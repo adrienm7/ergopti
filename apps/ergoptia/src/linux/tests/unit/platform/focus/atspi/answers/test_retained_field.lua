@@ -158,23 +158,25 @@ helpers.describe("retained field asked again", function()
 	end)
 end)
 
-helpers.describe("retained field's selected length", function()
-	helpers.it("is a whole count, or nothing", function()
-		local Focus = require("platform.focus.atspi_focus")
-		local function length(answer)
-			return Focus._native_watch_selection_length({ focus = "field", backend = { selection_length = function(node)
-				helpers.assert_eq(node, "field")
-				return answer
-			end } })
-		end
-		for _, case in ipairs({ { 0, 0 }, { 1, 1 }, { 7, 7 }, { -1, nil }, { 0.5, nil }, { "7", nil } }) do
-			helpers.assert_eq(length(case[1]), case[2], tostring(case[1]))
-		end
-		helpers.assert_nil(Focus._native_watch_selection_length(nil))
-		local reader = { selection_length = function() return 3 end }
-		for _, handles in ipairs({ { backend = reader }, { focus = "field" }, { focus = "field", backend = "reader" },
-			{ focus = "field", backend = {} } }) do
-			helpers.assert_nil(Focus._native_watch_selection_length(handles), helpers.inspect(handles))
-		end
-	end)
+helpers.describe("retained field's counts", function()
+	for question, method in pairs({ selection_length = "_native_watch_selection_length", caret_offset = "_native_watch_caret_offset" }) do
+		helpers.it(question .. " is a whole count, or nothing", function()
+			local ask = require("platform.focus.atspi_focus")[method]
+			local function count(answer)
+				return ask({ focus = "field", backend = { [question] = function(node)
+					helpers.assert_eq(node, "field")
+					return answer
+				end } })
+			end
+			for _, case in ipairs({ { 0, 0 }, { 1, 1 }, { 7, 7 }, { -1, nil }, { 0.5, nil }, { "7", nil } }) do
+				helpers.assert_eq(count(case[1]), case[2], tostring(case[1]))
+			end
+			helpers.assert_nil(ask(nil))
+			local reader = { [question] = function() return 3 end }
+			for _, handles in ipairs({ { backend = reader }, { focus = "field" }, { focus = "field", backend = "reader" },
+				{ focus = "field", backend = {} }, { focus = "field", backend = { [question] = 3 } } }) do
+				helpers.assert_nil(ask(handles), helpers.inspect(handles))
+			end
+		end)
+	end
 end)
