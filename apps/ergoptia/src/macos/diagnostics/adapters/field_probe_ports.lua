@@ -31,7 +31,6 @@ local M = {}
 --- @param ... any Its arguments.
 --- @return boolean|nil answer nil when absent or when it raised.
 local function optional_query(fn, ...)
-	if type(fn) ~= "function" then return nil end
 	local ok, answer = pcall(fn, ...)
 	if not ok or type(answer) ~= "boolean" then return nil end
 	return answer
@@ -349,7 +348,8 @@ local OWNED_CRASH_PROCESSES = {
 	{ "^" .. ENGINE_PROCESS, ENGINE_PROCESS },
 	-- The launcher executable is Ergoptia since the rename; reports of the builds
 	-- before it keep their former name for the day they stay recent.
-	{ "^ergoptiplus", "ergoptiplus" }, { "^ergoptia", "ergoptia" }, { "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },
+	{ "^ergoptiplus", "ergoptiplus" }, { "^ergoptia", "ergoptia" },
+	{ "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },
 	{ "^python", "python" }, { "^karabiner", "karabiner" },
 }
 
@@ -751,7 +751,6 @@ local function scratch_typing(keys, callback, options)
 				require("core.logger.engine.logger").error("diagnostics.adapters.field_probe_ports", "The selftest window was not retracted: %s.",
 					tostring(err))
 			end
-			publication = nil
 		end
 		if view then pcall(function() view:delete() end) end
 		if usercontent then pcall(usercontent.setCallback, usercontent, nil) end
@@ -844,7 +843,6 @@ local function scratch_typing(keys, callback, options)
 		read_field(function(text) observed(text == options.until_text) end)
 	end
 	local function finish_typing()
-		if settled then return end
 		if options.until_text or options.until_prediction then
 			return poll(math.max(1, math.floor((options.wait_seconds or SCRATCH_READ_SECONDS) / SCRATCH_POLL_SECONDS)))
 		end
@@ -861,15 +859,6 @@ local function scratch_typing(keys, callback, options)
 		-- A selftest key is consumed only by the keymap tap: with it off, the
 		-- key would reach whatever has the focus when it is delivered.
 		if not keymap_taps_enabled() then return settle(index == 1 and "keymap_tap_off" or "keymap_tap_lost") end
-		if publication == nil then
-			local published, generation = pcall(Selftest.publish, reason)
-			if not published then
-				require("core.logger.engine.logger").error("diagnostics.adapters.field_probe_ports", "The selftest window could not be published: %s.",
-					tostring(generation))
-				return settle("selftest_busy")
-			end
-			publication = generation
-		end
 		outcome.focused = true
 		started = started or hs.timer.absoluteTime()
 		-- The selftest class: the keymap decodes these keys as typing in this

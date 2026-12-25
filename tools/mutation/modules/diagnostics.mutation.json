@@ -1782,6 +1782,83 @@
 			"original": "_queue[_head] = nil",
 			"replacement": "do end",
 			"reason": "Only releases memory: the slot is below the head and is never read again."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "if name:lower():find(\"ergopti\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched word has no pattern character, so a plain find and a pattern find match alike."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "if timer then Timer.cancel(timer) end",
+			"original": "timer",
+			"replacement": "true",
+			"reason": "Timer.cancel answers true for a nil handle and does nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "local text = file:read(crash_read_bytes()) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only an empty report reads nil, and neither substitute holds a crash token."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "if view then pcall(function() view:delete() end) end",
+			"original": "view",
+			"replacement": "true",
+			"reason": "With no view the call on nil raises inside the pcall, which answers nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "if previous then pcall(function() previous:activate() end) end",
+			"original": "previous",
+			"replacement": "true",
+			"reason": "With no previous app the call on nil raises inside the pcall, which answers nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "if focus_polls > 0 and focus_polls % SCRATCH_REFOCUS_POLLS == 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first poll is never a multiple of the refocus period, ten polls."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "return Timer.after(SCRATCH_POLL_SECONDS, function() await_classification(0, nil, focus_polls + 1) end)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No earlier generation is carried, so the next classified poll restarts the count at zero."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "Timer.after(SCRATCH_SETTLE_SECONDS, function() await_classification(0, nil) end)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first poll has no earlier generation to match, so its count restarts at zero."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "local launcher = tonumber((os.getenv(\"ERGOPTI_LAUNCHER_PID\") or \"\"):match(\"^%d+$\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither substitute is a run of digits, so the process id of the driver is answered."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "local bundle = tostring(hs.processInfo.bundlePath or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither substitute ends with the engine bundle's path."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
+			"source": "{ \"^hammerspoon\", \"hammerspoon\" }, { \"^ollama\", \"ollama\" },",
+			"original": "\"hammerspoon\"",
+			"replacement": "\"\"",
+			"reason": "The engine executable is declared as Hammerspoon, so the first entry already names those reports."
 		}
 	]
 }
