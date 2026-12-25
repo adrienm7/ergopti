@@ -54,7 +54,8 @@ end
 --- @return string|nil reason
 function M.open(ports, vault, text, code)
 	local file, reason = File.parse(text)
-	if not file then return nil, reason end
+	-- The vault text travels in the transfer file: unreadable, it is that file that is damaged
+	if not file then return nil, reason == "malformed" and "damaged" or reason end
 	local key, recover_reason = Wrap.recover(ports, file, code)
 	if not key then return nil, recover_reason end
 	local transfer = {}

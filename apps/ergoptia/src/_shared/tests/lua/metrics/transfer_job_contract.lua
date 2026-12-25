@@ -188,6 +188,30 @@ local function transfer_cases()
 		helpers.assert_eq((select(2, computer(root .. "/x").jobs.open(path, code))), "not-a-transfer")
 	end)
 
+	it("calls a file cut or changed inside its header damaged, not a mistyped code", function(root)
+		local old = computer(root .. "/old")
+		local code = assert(old.keyring.create())
+		old.add(OLD, LEDGER, "old-host")
+		local path = root .. "/file"
+		outcome(old.jobs.export, path)
+		local bytes = read(path)
+		local header = assert(bytes:find("\n\n", 1, true))
+		for name, damaged in pairs({
+			["cut after its first line"] = bytes:sub(1, #File.HEADER + 1),
+			["cut inside the header"] = bytes:sub(1, header - 40),
+			["a payload line lost"] = (bytes:gsub("\npayload:", "\nload:", 1)),
+			["a vault line spoiled"] = (bytes:gsub("\nfolder:", "\nfolder:x", 1)),
+		}) do
+			write(path, damaged)
+			local opened, reason = computer(root .. "/new " .. name).jobs.open(path, code)
+			helpers.assert_nil(opened, name)
+			helpers.assert_eq(reason, "damaged", name)
+		end
+		write(path, bytes)
+		local _, reason = computer(root .. "/typo").jobs.open(path, code:sub(1, -6))
+		helpers.assert_eq(reason, "malformed", "a code with characters missing stays a typing mistake")
+	end)
+
 	it("names why nothing could be transferred", function(root)
 		local machine = computer(root)
 		helpers.assert_eq((select(2, outcome(machine.jobs.export, root .. "/file"))), "locked")
