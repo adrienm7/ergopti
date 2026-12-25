@@ -7,6 +7,7 @@
 	import '#lib/design/components.css';
 	import '#lib/design/settings.css';
 	import { asset } from '$app/paths';
+	import { page } from '$app/state';
 	import SiteHeader from '#lib/components/site/SiteHeader.svelte';
 	import ReadingSettings from '#lib/components/site/ReadingSettings.svelte';
 	import SiteFooter from '#lib/components/site/SiteFooter.svelte';
@@ -29,8 +30,13 @@
 	</p>
 {/if}
 <SiteHeader />
-<main id="content" tabindex="-1" data-pagefind-body>
-	{@render children()}
-</main>
-<SiteFooter counted={data.counter !== null} />
+{#if page.data.workspace}
+	<!-- A tool fills the screen under the header: its page never scrolls, so it has no footer. -->
+	<main id="content" class="workspace" tabindex="-1">{@render children()}</main>
+{:else}
+	<main id="content" tabindex="-1" data-pagefind-body>
+		{@render children()}
+	</main>
+	<SiteFooter counted={data.counter !== null} />
+{/if}
 <ReadingSettings />

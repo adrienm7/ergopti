@@ -99,6 +99,8 @@ const {
 	hasRetainedPhases
 } = require('./run-linux-managed-http-native.cjs');
 if (sha(bytes(path.join(ROOT, NODE_OWNER))) !== capturedNodeOwner) refuse();
+// The command itself: its former name is a link beside it, which `bytes` refuses.
+const COMMAND = path.basename(require('../lib/identifiers.cjs').linux_launchers.package);
 const HELP =
 	'Usage: luajit ergopti_hotstrings.lua [OPTIONS]\n\n' +
 	'  --config <path>     TOML file or directory of definitions.\n' +
@@ -657,7 +659,7 @@ async function run({
 			1200000
 		);
 		const out = outputReceipt(JSON.parse(build.stdout)),
-			wrapper = path.join(out, 'bin/ergopti-hotstrings');
+			wrapper = path.join(out, 'bin', COMMAND);
 		const wrapperHash = sha(bytes(wrapper));
 		fs.accessSync(wrapper, fs.constants.X_OK);
 		checkpoint = 'installed-help';
@@ -754,6 +756,7 @@ module.exports = {
 	readGitInventory,
 	unchanged,
 	helpReceipt,
+	COMMAND,
 	HELP,
 	LABELS,
 	SUMMARY

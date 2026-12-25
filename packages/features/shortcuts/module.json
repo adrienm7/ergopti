@@ -1,0 +1,36 @@
+{
+	"schema": 1,
+	"name": "shortcuts",
+	"kind": "package",
+	"description": "Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause.",
+	"entry": "src/common/engine/assignment.lua",
+	"test": "npm run test:shortcut-sequences-corpus && npm run test:auto-click-resize-vectors",
+	"platforms": {
+		"windows": true,
+		"macos": true,
+		"linux": true,
+		"web": "A browser page only hears the keys typed in it, so it holds no shortcut for the whole computer."
+	},
+	"where": [
+		{
+			"task": "Change how a shortcut sequence is recognised",
+			"path": "src/common/engine/sequences/engine.lua"
+		},
+		{
+			"task": "Change the anti-sleep presets",
+			"path": "catalog/common/keep_awake_presets.json"
+		},
+		{
+			"task": "Change a shortcut on Windows",
+			"path": "src/windows/engine/physical_slots.ahk"
+		},
+		{
+			"task": "Change a shortcut on macOS",
+			"path": "src/macos/engine/keyboard_shortcuts.lua"
+		},
+		{
+			"task": "Change a shortcut on Linux",
+			"path": "src/linux/engine/keyboard_shortcuts.lua"
+		}
+	]
+}

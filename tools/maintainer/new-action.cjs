@@ -22,6 +22,8 @@
  *    that generator itself, so a scaffold the generator would refuse is
  *    refused before any file is written.
  * 3. Then `npm run gen` writes the three drivers' catalogues.
+ * 4. An action macOS has also gets its row in the frozen projection of the
+ *    catalogue its menu test replays, or that test refuses the new action.
  * ==============================================================================
  */
 
@@ -36,6 +38,10 @@ const CATALOGUE_REL = path
 	.relative(repoPaths.REPO_ROOT, catalogue.CATALOGUE)
 	.split(path.sep)
 	.join('/');
+const PROJECTION_REL = repoPaths.rel(
+	'ergoptia.shared',
+	'tests/corpus/menus/script_action_original_catalogue_projection.json'
+);
 const DRIVERS = Object.freeze(['ahk', 'hs', 'linux']);
 const BEFORE = '[sg_actions._modifier_chords_placeholder]';
 
@@ -52,8 +58,36 @@ function splitCombo(combo) {
 }
 
 /**
+ * Adds an action to the projection of the macOS catalogue, after the action it follows.
+ * @param {string} text The projection's text.
+ * @param {string} id The action.
+ * @param {string[]} before The actions of its group that precede it, in catalogue order.
+ * @param {(code: string) => string} labelOf Its label in a language.
+ * @returns {string} The new text.
+ * @throws {Error} When macOS has no earlier action of the group to place it after.
+ */
+function withProjectedAction(text, id, before, labelOf) {
+	const projection = JSON.parse(text);
+	for (const [code, { rows }] of Object.entries(projection.locales)) {
+		const known = new Set(rows.map(([name]) => name));
+		const previous = before.findLast((name) => known.has(name));
+		if (!previous)
+			throw new Error(
+				`${PROJECTION_REL}: macOS has no action before ${id} in its group; add it by hand`
+			);
+		rows.splice(rows.findIndex(([name]) => name === previous) + 1, 0, [
+			id,
+			labelOf(code),
+			'action'
+		]);
+	}
+	projection.entries_per_locale += 1;
+	return `${JSON.stringify(projection, null, '\t')}\n`;
+}
+
+/**
  * Plans the action.
- * @param {Record<string, string>} texts The catalogue's and lib.localeInputs()' texts.
+ * @param {Record<string, string>} texts The texts of inputs().
  * @param {object} request The id, group, labels, keystrokes and reasons.
  * @returns {Record<string, string>} The changed files.
  */
@@ -110,15 +144,34 @@ function plan(texts, request) {
 	if (heading === -1) throw new Error(`--group « ${group} »: not a heading of [sg_order]`);
 	let at = heading + 1;
 	while (at < items.length && !/^\s*"(?:#|--)/.test(items[at])) at++;
+	const before = items.slice(heading + 1, at).map((line) => line.replace(/[\s",]/g, ''));
 	items.splice(at, 0, `    "${id}",`);
 	next = next.slice(0, itemsStart) + items.join('\n') + next.slice(itemsEnd);
 	// The generator is the judge: what it refuses, the scaffold refuses.
 	catalogue.generate(next);
 
-	return {
+	const key = `sg_actions.${id}`;
+	const files = {
 		[CATALOGUE_REL]: next,
-		...lib.planLocaleKeys(texts, [{ key: `sg_actions.${id}`, en: request.en, fr: request.fr }])
+		...lib.planLocaleKeys(texts, [{ key, en: request.en, fr: request.fr }])
 	};
+	if (claimed.includes('hs'))
+		files[PROJECTION_REL] = withProjectedAction(
+			texts[PROJECTION_REL],
+			id,
+			before,
+			(code) => JSON.parse(files[`${lib.LOCALES_REL}/${code}.json`])[key]
+		);
+	return files;
+}
+
+/**
+ * Lists the paths a plan reads.
+ * @param {string} root The repository root.
+ * @returns {string[]} The catalogue, the macOS projection and the locales.
+ */
+function inputs(root) {
+	return [CATALOGUE_REL, PROJECTION_REL, ...lib.localeInputs(root)];
 }
 
 async function main() {
@@ -128,7 +181,7 @@ async function main() {
 			'usage: npm run new:action -- <id> --group <heading> --en "<label>" --fr "<label>" [--ahk mods+key] [--hs mods+key] [--linux combo]'
 		);
 	const root = repoPaths.REPO_ROOT;
-	const files = plan(lib.readTexts(root, [CATALOGUE_REL, ...lib.localeInputs(root)]), {
+	const files = plan(lib.readTexts(root, inputs(root)), {
 		...options,
 		id: words[0]
 	});
@@ -140,4 +193,4 @@ async function main() {
 
 if (require.main === module) lib.run('new:action', main);
 
-module.exports = { plan, splitCombo, CATALOGUE_REL };
+module.exports = { plan, inputs, splitCombo, CATALOGUE_REL, PROJECTION_REL };

@@ -169,12 +169,11 @@ local function owns_session(generation, engine, session, stage)
 	return is_current(generation, stage) and engine.current_request_revision() == session
 end
 
---- Closes only the current failed surface and publishes its failure receipt.
+--- Closes the failed surface its caller still owns and publishes its failure receipt.
 --- @param generation number The screen reading generation.
 --- @param engine table The prediction engine.
 --- @param session number The admitted answer revision.
 local function close_failed_session(generation, engine, session)
-	if not owns_session(generation, engine, session, "failure") then return end
 	local revision = engine.close_answer_surface(session)
 	if revision ~= nil and owns_session(generation, engine, revision, "failure notice") then
 		show_notice("llm.vision.read_failed")
@@ -193,20 +192,17 @@ local function draft_answers(generation, engine, session, config, answer_set, sc
 	local function current()
 		return owns_session(generation, engine, session, "answer")
 	end
-	if not current() then return end
 	local answers = {}
 	local waiting_shown = false
 	local user_text = Vision.answer_user_text(screen)
 	local Profiles = require("ai.engine.settings.profiles")
 	local language = Profiles.prompt_language()
-	if not current() then return end
 	local total = #answer_set
 
 	--- Shows the answers so far; false when the user closed the surface.
 	--- @param remaining number Answers still to come.
 	--- @return boolean shown
 	local function publish(remaining)
-		if not current() then return false end
 		waiting_shown = remaining > 0
 		if engine.show_answers(session, answers, #answers + remaining) then return true end
 		Logger.info(LOG, "Screen reading stopped: its answers were dismissed or replaced.")
@@ -216,7 +212,6 @@ local function draft_answers(generation, engine, session, config, answer_set, sc
 	local step
 	--- Ends the screen reading once every answer was asked for.
 	local function finish()
-		if not current() then return end
 		if #answers == 0 then
 			Logger.warn(LOG, "Screen reading failed: no answer could be drafted.")
 			close_failed_session(generation, engine, session)

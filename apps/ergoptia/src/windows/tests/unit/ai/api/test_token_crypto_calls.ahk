@@ -94,9 +94,14 @@ _LTCC_FailureTold() {
 		Refused := LLM_ApiToken_Decrypt(LLM_API_TOKEN_DPAPI_PREFIX . "no base64!")))
 	AssertEqual(Envelope, Kept, "a sealed key is kept as it is")
 	AssertEqual(false, Refused)
-	AssertEqual(2, Lines.Length)
-	AssertContains(Lines[1], "DPAPI decryption failed")
-	AssertContains(Lines[2], "Rejected a malformed DPAPI token envelope.")
+	; A timer of another test may write here too, so only the lines on the sealing are counted.
+	Told := []
+	for Line in Lines
+		if InStr(Line, "DPAPI")
+			Told.Push(Line)
+	AssertEqual(2, Told.Length)
+	AssertContains(Told[1], "DPAPI decryption failed")
+	AssertContains(Told[2], "Rejected a malformed DPAPI token envelope.")
 	for Line in Lines
 		AssertFalse(InStr(Line, "YWJj") || InStr(Line, "base64!"), "nothing of the key is written")
 }

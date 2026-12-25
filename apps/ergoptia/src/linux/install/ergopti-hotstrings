@@ -59,7 +59,7 @@ _check_deps() {
 
 	if [ "${#missing[@]}" -gt 0 ]; then
 		ergopti_msg launcher.missing_dependencies "${missing[*]}" >&2
-		ergopti_msg_with "  " launcher.install_deps_hint >&2
+		ergopti_msg_with "  " launcher.install_deps_hint ergoptia >&2
 		ergopti_msg_with "  " launcher.manual_install_hint "${missing[*]}" >&2
 		exit 1
 	fi
@@ -142,7 +142,7 @@ case "${1:-}" in
 		;;
 	--help|-h)
 		cat << 'HELP'
-Utilisation : ergopti-hotstrings [OPTIONS]
+Utilisation : ergoptia [OPTIONS]
 
 Options :
   --install-deps    Installe les dépendances manquantes via apt/dnf/pacman

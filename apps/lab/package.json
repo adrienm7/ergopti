@@ -2,6 +2,6 @@
 	"name": "@ergopti/lab",
 	"version": "0.0.0",
 	"private": true,
-	"description": "The layout workshop of the app window and of the site's /lab page: it assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page.",
+	"description": "The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page.",
 	"license": "MIT"
 }

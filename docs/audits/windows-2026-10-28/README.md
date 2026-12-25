@@ -128,6 +128,15 @@ evidence paths stay in `evidence.tar.gz` and in Git history.
    Ollama DELETE failures only appeared under Wine: the native run of the
    whole suite on 11 November (20,286 tests) had no Ollama red.
 
+9. **Item 36, the updater's first trusted PowerShell host: retired on
+   24 December 2026** (maintainer). The « original23 » collector asked for a new
+   signed native program, only to start one diagnostic script that no CI ever ran.
+   Its 23 tests are all in the driver's own suite, which the Windows CI runs. The
+   collector, its source seal, inputs, oracle, SDK check and test left the
+   repository; they stay in Git history. Kept: the updater starts
+   `System32\WindowsPowerShell\v1.0\powershell.exe` by its whole path, and
+   `unit/updater/engine/test_staging_transport.ahk` refuses a name alone.
+
 ## Scope and qualification limits
 
 The final supplementary Wine meta/E2E batch is recorded in

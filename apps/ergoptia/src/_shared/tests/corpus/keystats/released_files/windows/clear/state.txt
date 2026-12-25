@@ -1,0 +1,7 @@
+﻿{
+	"data_sql_receipt": { "end": 8661, "index_high": 0, "index_low": 1820900, "volume": 1509949440 },
+	"next_event_id": 100,
+	"ngram_ctx": { "contexts": {}, "key_format": 1 },
+	"today_log_date": "2026-12-24",
+	"today_log_offset": 3816
+}

@@ -464,7 +464,7 @@ _CPC_AssertBulkFunctionStagesBeforePublishing(Name) {
 		; so the builder runs inside the callback the gateway calls under lease.
 		BuildPos := InStr(Owner, "Build() {")
 		Assert(BuildPos > 0 && InStr(Owner, BuilderName . "(", , BuildPos) > BuildPos
-			&& InStr(Owner, "ConfigCommitBuilt(ConfigurationFile, Context, Build)") > 0,
+			&& InStr(Owner, "ConfigCommitBuilt(ConfigurationFile, Context, Build, ") > 0,
 			"candidate construction must occur under the config lease")
 		LivePos := InStr(Owner, "RebuildHotstringsLive", , PersistPos + 1)
 		Assert(LivePos > PersistPos, "the in-process rebuild also follows the durable commit")

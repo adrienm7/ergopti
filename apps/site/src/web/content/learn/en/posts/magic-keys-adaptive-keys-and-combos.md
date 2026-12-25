@@ -65,7 +65,7 @@ sources:
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Ergoptia site texts (English locale)
-    url: https://github.com/adrienm7/ergopti/blob/dev/apps/site/src/web/routes/ergoptia/locales/en.js
+    url: https://github.com/adrienm7/ergopti/blob/30acefd8fc2f3f7e715001fbbc42da284f3fa21c/apps/site/src/web/routes/ergoptia/locales/en.js
     publisher: Ergopti repository
     accessed: 2026-12-21
   - title: Magic and repeat keys in the layout model

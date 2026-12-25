@@ -41,9 +41,9 @@ function addTable(into, table) {
 
 /**
  * An empty page.
- * @param {function(string): object} ngramsFromText - The analyser's counter.
- * @returns {{append: function(string): number, erase: function(number): number,
- *   cut: function(): void, text: function(): string, ngrams: function(): object}} The page.
+ * @param {(text: string) => object} ngramsFromText - The analyser's counter.
+ * @returns {{append: (text: string) => number, erase: (count: number) => number,
+ *   cut: () => void, text: () => string, ngrams: () => object}} The page.
  */
 export function createPageText(ngramsFromText) {
 	// Each segment is a list of code points; an erase may reach an earlier one.

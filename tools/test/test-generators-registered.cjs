@@ -19,7 +19,9 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { rel } = require('#paths');
 const { GENERATORS } = require('../build/generators.cjs');
+const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -68,6 +70,27 @@ for (const g of GENERATORS) {
 			g.script + ' must name its inputs'
 		);
 }
+
+// A check that regenerates the real tree hides a stale file from every check
+// that runs after it: run-writer-in-private-copy.cjs runs it in a copy.
+const npmScripts = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts;
+const writers = [
+	...['gen-all.cjs', 'build-domain.cjs'].map((name) => `${rel('tools.build')}/${name}`),
+	...[...registered].map((script) => `${rel('tools')}/${script}`)
+];
+/** The file a suite check starts, through its npm script when it names one. */
+const startedBy = ({ cmd, args }) => {
+	if (cmd !== 'npm') return args.find((arg) => !arg.startsWith('-'));
+	const name = args.slice(1).find((arg) => !arg.startsWith('-'));
+	return npmScripts[name].match(/^node (?:\.\/)?(\S+)/)?.[1];
+};
+assert.deepEqual(
+	loadInventory(ROOT)
+		.checks.filter((check) => writers.includes(startedBy(check)))
+		.map((check) => check.id),
+	[],
+	'these checks regenerate the real tree; run them in a private copy'
+);
 
 const hook = fs.readFileSync(path.join(ROOT, '.husky', 'pre-commit'), 'utf8');
 const regen = hook.indexOf('node tools/dev/regen-staged.cjs || exit 1');

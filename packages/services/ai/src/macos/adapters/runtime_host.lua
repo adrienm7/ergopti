@@ -165,9 +165,10 @@ end
 function M.write_file(path, content)
 	local handle = io.open(path, "wb")
 	if not handle then return false end
-	local ok = handle:write(content) ~= nil
-	handle:close()
-	return ok
+	local written = handle:write(content) ~= nil
+	-- Buffered bytes reach the disk at close: a full volume only fails there.
+	local closed = handle:close()
+	return written and closed ~= nil and closed ~= false
 end
 
 --- Reads a whole file.

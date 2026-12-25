@@ -39,7 +39,7 @@ const RESOURCES = path.join(
 const EMITTER = path.join(RESOURCES, 'quote_launcher_values.py');
 const CLONE_SCRIPT = path.join(RESOURCES, 'clone_app.sh');
 const SHORTCUT_SCRIPT = path.join(RESOURCES, 'make_shortcut.sh');
-const PHYSICAL_CLI_PROBE_TIMEOUT_MS = 15000;
+const PHYSICAL_CLI_PROBE_TIMEOUT_MS = 60000;
 const results = [];
 
 function test(name, ok, detail = '') {

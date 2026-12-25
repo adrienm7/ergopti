@@ -2824,6 +2824,18 @@
 		"moves.fr.in_line": {
 			"description": "Different layouts made for fr in the library: how many keep H, J, K and L in one row under one hand.",
 			"status": "generated"
+		},
+		"counts.actions_per_os.windows": {
+			"description": "How many actions the catalog offers on Windows.",
+			"status": "generated"
+		},
+		"counts.actions_per_os.macos": {
+			"description": "How many actions the catalog offers on macOS.",
+			"status": "generated"
+		},
+		"counts.actions_per_os.linux": {
+			"description": "How many actions the catalog offers on Linux.",
+			"status": "generated"
 		}
 	}
 }

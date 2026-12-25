@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title data-i18n="home_row.title"></title>
+		<script src="../a11y_prefs.js"></script>
+		<script src="../page_locale.js"></script>
+		<link rel="stylesheet" href="../theme.css" />
+		<link rel="stylesheet" href="../_generated/theme_scale.css" />
+		<link rel="stylesheet" href="../keyviz.css" />
+		<link rel="stylesheet" href="style.css" />
+		<script src="../host_bridge.js"></script>
+		<script src="../_generated/identifiers.js"></script>
+		<script src="../i18n.js"></script>
+		<script src="../_generated/key_names.js"></script>
+		<script src="../key_names.js"></script>
+		<script src="../layer_editor/_generated/layer_data.js"></script>
+		<script src="../layer_editor/layer_model.js"></script>
+		<script src="../_generated/keyviz_bundle.js"></script>
+		<script src="../layout_analysis/board/keyviz_board.js"></script>
+		<script src="../keyboard_map/model.js"></script>
+		<script src="../keyboard_map/words.js"></script>
+		<script src="../keyboards_editor/keys.js"></script>
+	</head>
+	<body>
+		<header>
+			<h1 data-i18n="home_row.title"></h1>
+			<p id="status" class="status" role="status" aria-live="polite"></p>
+			<p class="intro note" data-i18n="home_row.intro"></p>
+		</header>
+		<main>
+			<section role="region" id="restart-section" aria-labelledby="restart-note" hidden>
+				<p id="restart-note" data-i18n="home_row.restart_note"></p>
+				<button
+					type="button"
+					id="restart"
+					class="primary"
+					data-i18n="permission_assistant.restart_button"
+				></button>
+			</section>
+			<section role="region" aria-labelledby="keys-title">
+				<h2 id="keys-title" data-i18n="home_row.keys_title"></h2>
+				<p id="reason" class="reason" hidden></p>
+				<p class="check">
+					<input type="checkbox" id="enabled" />
+					<label for="enabled" data-i18n="home_row.enable"></label>
+				</p>
+				<p class="check">
+					<input type="checkbox" id="opposite" aria-describedby="opposite-note" />
+					<label for="opposite" data-i18n="home_row.opposite"></label>
+				</p>
+				<p id="opposite-note" class="note" data-i18n="home_row.opposite_note"></p>
+				<menu class="tools">
+					<li class="field">
+						<label for="order" data-i18n="home_row.order"></label>
+						<select id="order"></select>
+					</li>
+					<li id="chosen-field" class="field" hidden>
+						<label id="chosen-label" for="chosen"></label>
+						<select id="chosen"></select>
+					</li>
+					<li id="fingering-item" hidden>
+						<button type="button" id="fingering" data-i18n="home_row.fingering"></button>
+					</li>
+				</menu>
+				<p id="pick-note" class="note" data-i18n="home_row.pick_note"></p>
+				<figure id="board" class="board"></figure>
+				<ul class="hands" aria-hidden="true">
+					<li class="hand left" data-i18n="layout_analysis.details.hand_left"></li>
+					<li class="hand right" data-i18n="layout_analysis.details.hand_right"></li>
+				</ul>
+			</section>
+			<section role="region" class="columns" aria-labelledby="test-title">
+				<h2 id="test-title" data-i18n="layout_editor.preview.title"></h2>
+				<p class="field">
+					<label for="test" data-i18n="layout_try.text_label"></label>
+					<input
+						type="text"
+						id="test"
+						autocomplete="off"
+						spellcheck="false"
+						aria-describedby="test-note"
+					/>
+					<small id="test-note" class="note" data-i18n="home_row.test_note"></small>
+				</p>
+				<ol id="heard" class="heard" aria-live="polite" aria-labelledby="test-title"></ol>
+			</section>
+			<section role="region" id="times" class="columns" aria-labelledby="times-title">
+				<h2 id="times-title" data-i18n="home_row.times_title"></h2>
+			</section>
+			<section role="region" aria-labelledby="layer-title">
+				<h2 id="layer-title" data-i18n="home_row.layer_title"></h2>
+				<p class="check">
+					<input type="checkbox" id="one-shots" aria-describedby="layer-note" />
+					<label for="one-shots" data-i18n="home_row.layer_enable"></label>
+				</p>
+				<p id="layer-note" class="note" data-i18n="home_row.layer_note"></p>
+				<p id="layer-hand-field" class="field">
+					<label for="layer-hand" data-i18n="ui_typing.sfb_table_hand"></label>
+					<select id="layer-hand"></select>
+				</p>
+			</section>
+		</main>
+		<footer>
+			<button type="button" id="defaults" data-i18n="hs_config.btn_reset_default"></button>
+			<button type="button" id="close" data-i18n="common.close"></button>
+		</footer>
+		<script src="model.js"></script>
+		<script src="script.js"></script>
+	</body>
+</html>

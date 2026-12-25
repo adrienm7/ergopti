@@ -52,8 +52,9 @@ changes nothing by itself. The report is described in
   that is Control when held and Escape alone.
 
 The report covers only the keys Ergoptia sets on every keyboard: Caps Lock, Space, Enter,
-the modifiers and a few others, never a letter. To change a letter on one keyboard,
-choose that keyboard in the Tap-Holds menu.
+the modifiers and a few others. It leaves the letters out, and the Tap-Holds menu has two
+places for them. One puts [modifiers on the home row](article:what-are-home-row-mods),
+with a rule for each hand. The other changes any key of one keyboard you choose.
 
 ## Which rules stay in Karabiner?
 

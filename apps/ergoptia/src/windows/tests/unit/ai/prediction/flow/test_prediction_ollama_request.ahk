@@ -69,18 +69,24 @@ _LXI_ApiIgnoresOllamaWarmup() {
 }
 Test("LLM fire: an API request does not wait for a local server", _LXI_ApiIgnoresOllamaWarmup)
 
-; Five seconds must be over before the notice is given again.
+; The notice is given at most once in five seconds: this case waits them out,
+; because the source reads the clock of the computer itself.
 _LXI_WarmupNoticePace() {
 	_LXA_Run(Map("backend", "ollama", "model", "qwen2.5:3b"), _Body)
 	_Body(World) {
 		global _LLM_Ollama_IsReady, _LLM_Deps_State
 		_LLM_Ollama_IsReady := false, _LLM_Deps_State := "unknown"
-		AssertEqual(0, _NoticesAfter(World, 5000), "five seconds later")
-		AssertEqual(1, _NoticesAfter(World, 5001), "and just after them")
+		_LXF_Fire()
+		Asked := A_TickCount
+		AssertEqual(0, _Notices(World), "right after another request")
+		while A_TickCount - Asked <= 5100
+			Sleep(100) ; host-bound: the source reads A_TickCount
+		AssertEqual(1, _Notices(World), "once the five seconds are over")
+		AssertEqual(0, _Notices(World), "and not twice")
 	}
-	_NoticesAfter(World, Elapsed) {
+	_Notices(World) {
 		World.Clear()
-		_AAG_WithFn(TickElapsed, (Self, Start) => Elapsed, _LXF_Fire)
+		_LXF_Fire()
 		return World.Logged("Ollama warmup in progress — prediction deferred (retry shortly).")
 	}
 }

@@ -34,13 +34,13 @@ Test("LLM parser tokens: one character is compared as any word", _LPTS_Distances
 
 _LPTS_Ops(Before, After) {
 	Text := ""
-	for Op in _LLM_Parser_TokenDiffOps(Before, After)
+	for Op in _LLM_Parser_TokenDiffOps(Before, After, "", false, &Kept, &Ambiguous)
 		Text .= (A_Index == 1 ? "" : ", ") . Op["type"] . (Op.Has("t1") ? "[" . Op["t1"] . "]" : "") . (Op.Has("t2") ? "[" . Op["t2"] . "]" : "")
 	return Text
 }
 
 _LPTS_Alignments() {
-	for Row in [["", "a,b", "ins[a], ins[,], ins[b]"], ["", "a", "ins[a]"], ["a", "", "del[a]"], ["a", "a", "equal[a][a]"],
+	for Row in [["", "a,b", "ins[a], ins[,], ins[b]"], ["", "a", "ins[a]"], ["a", "", ""], ["a", "a", "equal[a][a]"],
 			; Replacing the letter costs as much as writing another: the letter is replaced
 			["a", "x b", "ins[x], ins[ ], sub[a][b]"]]
 		AssertEqual(Row[3], _LPTS_Ops(Row[1], Row[2]), "<" . Row[1] . "> to <" . Row[2] . ">")

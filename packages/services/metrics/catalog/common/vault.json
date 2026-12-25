@@ -26,6 +26,7 @@
 		"key_name": "ergopti-metrics-vault-device",
 		"reference_file": "metrics_vault_device.ref",
 		"copy_file": "metrics_vault_copy.key",
+		"noted_file": "metrics_vault_code.noted",
 		"windows_key_file": "vault_device.key",
 		"windows_copy_file": "vault_copy.key"
 	},

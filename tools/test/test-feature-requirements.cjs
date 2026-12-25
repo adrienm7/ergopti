@@ -161,7 +161,7 @@ check('a generator state field without a mapping fails', () => {
 	);
 	expectError(
 		mutated,
-		/reads state\.probe_unmapped_field but M\.REQUIREMENT_STATE_FEATURES does not map it/
+		/reads state\.probe_unmapped_field but M\.REQUIREMENT_STATE_FEATURES does not map it to the features it feeds \(or give/
 	);
 });
 

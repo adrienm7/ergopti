@@ -423,6 +423,21 @@ helpers.describe("the Hotstrings title says when its typing taps are down (hotst
 		end)
 	end)
 
+	helpers.it("(accessibility-rows) hotstrings waiting for the permission say so alone, with the warning dot", function()
+		with_wizard(true, function(world)
+			local Status = require("hotstrings.ui.menu.status")
+			local Gate = require("keyboard.adapters.event_tap_gate")
+			world.engine.taps_down = function() return { "keyDown" } end
+			world.engine.text_automation_state = function() return "window", "unread", 0 end
+			Gate.close("test")
+			local ok, status, signature = pcall(Status.read, world.engine, false, 1e18)
+			Gate.open("test")
+			helpers.assert_eq({ ok, status, signature }, { true, "warming", "accessibility" })
+			helpers.assert_eq((Status.read(world.engine, false, 1e18)), "unreachable",
+				"once granted, a tap that stays down is red again")
+		end)
+	end)
+
 	helpers.it("(hotstrings-taps-down-dot) a pause draws no dot, like the AI and Tap-Holds titles", function()
 		with_wizard(true, function(world)
 			boot(world)

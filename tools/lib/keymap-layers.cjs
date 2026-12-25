@@ -48,14 +48,15 @@ const SECTION_ALL = 'all';
 // and the AHK reader implement the same rules; the corpus holds them together.
 const BOM = '﻿';
 const CONTROL_CHARACTER = /[\u0000-\u0008\u000A-\u001F\u007F]/;
+// The s flag: U+2028 and U+2029 end no TOML line, but stop a plain `.`.
 const TABLE_HEADER =
-	/^\[[ \t]*[A-Za-z0-9_-]+(?:[ \t]*\.[ \t]*[A-Za-z0-9_-]+)*[ \t]*\][ \t]*(?:#.*)?$/;
-const KEY_VALUE = /^(?:[A-Za-z0-9_-]+|"((?:[^"\\]|\\.)*)"|'[^']*')[ \t]*=[ \t]*(.*)$/;
-const BASIC_STRING_VALUE = /^"((?:[^"\\]|\\.)*)"[ \t]*(?:#.*)?$/;
-const LITERAL_STRING_VALUE = /^'[^']*'[ \t]*(?:#.*)?$/;
-const BOOLEAN_VALUE = /^(?:true|false)[ \t]*(?:#.*)?$/;
-const INTEGER_VALUE = /^[+-]?(0|[1-9](?:_?[0-9])*)[ \t]*(?:#.*)?$/;
-const FLOAT_VALUE = /^[+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?[ \t]*(?:#.*)?$/;
+	/^\[[ \t]*[A-Za-z0-9_-]+(?:[ \t]*\.[ \t]*[A-Za-z0-9_-]+)*[ \t]*\][ \t]*(?:#.*)?$/s;
+const KEY_VALUE = /^(?:[A-Za-z0-9_-]+|"((?:[^"\\]|\\.)*)"|'[^']*')[ \t]*=[ \t]*(.*)$/s;
+const BASIC_STRING_VALUE = /^"((?:[^"\\]|\\.)*)"[ \t]*(?:#.*)?$/s;
+const LITERAL_STRING_VALUE = /^'[^']*'[ \t]*(?:#.*)?$/s;
+const BOOLEAN_VALUE = /^(?:true|false)[ \t]*(?:#.*)?$/s;
+const INTEGER_VALUE = /^[+-]?(0|[1-9](?:_?[0-9])*)[ \t]*(?:#.*)?$/s;
+const FLOAT_VALUE = /^[+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?[ \t]*(?:#.*)?$/s;
 // The most digits every loader holds exactly: JS numbers are exact to 2^53,
 // and AutoHotkey wraps a longer integer round instead of refusing it.
 const MAX_INTEGER_DIGITS = 15;

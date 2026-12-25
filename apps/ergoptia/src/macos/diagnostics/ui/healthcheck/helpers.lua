@@ -61,14 +61,6 @@ local function read(label, fn)
 	return value
 end
 
---- The folder part of a path.
---- @param path string|nil
---- @return string|nil
-local function dirname(path)
-	if type(path) ~= "string" then return nil end
-	return path:match("^(.*)/[^/]*$")
-end
-
 
 
 

@@ -90,6 +90,22 @@ Outside French layouts, most alternative layouts type digits without Shift,
 such as Dvorak, Colemak and Neo. Even US QWERTY does, which the author finds
 ironic for one of the least optimized layouts in the world.
 
+## How do you remember where the symbols are?
+
+Many symbols sit where a letter or a shape recalls them:
+
+- **By their name:** `#` is on `H` for hashtag, `&` on `M` for ampersand, `+` on `P`
+  for plus and `|` on `V` for vertical bar. `=` is on `L`, the last letter of the French
+  "égal".
+- **By their look:** `*` is on `X`, close to a multiplication sign. `/`, `` ` `` and `^`
+  are on `É`, `È` and `Ê`, whose accents they resemble.
+- **In pairs, side by side:** `<` and `>` are on `A` and `I`, `{` and `}` on `E` and
+  `U`, `(` and `)` on `S` and `N`, `[` and `]` on `T` and `R`. These four pairs are all
+  on the home row.
+
+A few dead keys follow the same idea, with Shift and AltGr: `E` gives exponents, `T` the
+diaeresis ("tréma" in French), and `R` the letters of number sets, such as ℝ.
+
 ## The trade-off
 
 Keeping few dead keys and symbol layers has a cost: Ergopti does not try to

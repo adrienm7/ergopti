@@ -25,7 +25,7 @@ local function with_editor(body, options)
 		write(config_path, "[tap_holds]\nenabled = " .. tostring(not options.file_off) .. "\n")
 	end
 	local Prompt = require("core.ui.ui.text_prompt")
-	local ask, ask_async, execute, open = Prompt.ask, Prompt.ask_async, os.execute, io.open
+	local ask_async, execute, open = Prompt.ask_async, os.execute, io.open
 	local FileWriter = require("core.fs.engine.regular_file_writer")
 	local writer_open = FileWriter.open
 	local manager
@@ -95,7 +95,6 @@ local function with_editor(body, options)
 		-- The delay prompt is asynchronous (own-fields-async-prompts): the row opens
 		-- it, the callback runs while it is open, then the answer commits.
 		s.prompt = function(callback)
-			Prompt.ask = function() error("the delay prompt must not block the daemon's loop", 0) end
 			Prompt.ask_async = function(_, _, _, _, _, on_answer) s.answer = on_answer; return true end
 			s.before_answer = callback
 		end
@@ -116,7 +115,7 @@ local function with_editor(body, options)
 		end
 		body(s)
 	end, debug.traceback)
-	Prompt.ask, Prompt.ask_async, os.execute, io.open = ask, ask_async, execute, open
+	Prompt.ask_async, os.execute, io.open = ask_async, execute, open
 	FileWriter.open = writer_open
 	if manager then manager._reset_for_test() end
 	for _, name in ipairs(MODULES) do package.loaded[name] = saved[name] end

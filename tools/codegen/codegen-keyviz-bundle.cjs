@@ -22,6 +22,7 @@
  *    refuses a hand edit.
  * 2. Deterministic: no minification, no source map, no timestamp; the
  *    lockfile pins rolldown, so the same sources give the same bytes.
+ *    The comments stay in the package: they type its API, and no page reads them.
  * 3. Fail fast: a bundle that does not define KEYVIZ with the package's
  *    entries throws.
  *
@@ -79,7 +80,7 @@ async function render({ entry, output: file }) {
 	const input = path.join(root, manifest.exports[entry]);
 	const bundle = await rolldown({ input, logLevel: 'silent' });
 	try {
-		const { output } = await bundle.generate({ format: 'iife', name: GLOBAL });
+		const { output } = await bundle.generate({ format: 'iife', name: GLOBAL, comments: false });
 		if (output.length !== 1) throw new Error(`keyviz bundle: ${output.length} chunks, expected 1`);
 		const header = [
 			`// ${path.relative(path.dirname(shared()), path.join(repoPaths.REPO_ROOT, file)).split(path.sep).join('/')}`,

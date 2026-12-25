@@ -30,7 +30,7 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -465,7 +465,7 @@ const PATHS = [
 		'linux',
 		'engine',
 		'linux/layouts/engine/registry/emulation.lua',
-		'options.accented = Emulation.accented_choices(choices, Accented.LETTERS,'
+		'options.accented, options.accented_picked = ShortcutLayout.accented_choices(choices, Accented.LETTERS,'
 	],
 	[
 		'tune',

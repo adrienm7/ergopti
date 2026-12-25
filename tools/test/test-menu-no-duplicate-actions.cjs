@@ -117,6 +117,7 @@ const LAYOUT_SECTIONS = [
 			'list:layout_emulation',
 			'list:layout_features_base',
 			'list:layout_features_altgr',
+			'choice:shortcut_layout',
 			'group:layout_emulated_rows'
 		]
 	},

@@ -19,6 +19,9 @@
  *    and the verify-change command spelled exactly as AGENTS.md runs it.
  * 3. Pure checkers, proven against planted bad inputs, so the gate cannot
  *    pass by reading nothing.
+ * 4. The module labels (repository-labels.cjs): one per module.json, put on a
+ *    pull request from the deepest module of each file and on an issue only
+ *    from an exact module name; the contributor's form offers every module.
  * ==============================================================================
  */
 
@@ -28,6 +31,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { loadModules } = require('../lib/modules.cjs');
+const { parseIssueFormYaml } = require('./support/issue-form-yaml.cjs');
+const labels = require('../ci/repository-labels.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const CODEOWNERS_LOCATIONS = [
@@ -138,10 +144,70 @@ failures.push(
 	)
 );
 
+// ── Labels ────────────────────────────────────────────────────────────────
+const PLANTED_DIR = repoPaths.rel('packages', 'g');
+const planted = [
+	{ name: 'one', dir: `${PLANTED_DIR}/one` },
+	{ name: 'one-catalog', dir: `${PLANTED_DIR}/one/catalog` }
+];
+assert.deepEqual(
+	labels.areasOfFiles(
+		[`${PLANTED_DIR}/one/catalog/a.toml`, `${PLANTED_DIR}/one-more/b.js`],
+		planted
+	),
+	['one-catalog'],
+	'a file counts for its deepest module, never for a folder with a longer name'
+);
+assert.deepEqual(
+	labels.pullRequestLabels(['bug', 'module: old'], ['one'], 'module: '),
+	['bug', 'module: one'],
+	'the module labels are replaced, the others kept'
+);
+assert.equal(labels.areaOfIssue('### Module\n\none\n\n### Goal\n\nx', planted), 'one');
+assert.equal(labels.areaOfIssue('### Module\n\n$(id) one', planted), null, 'an exact name only');
+assert.equal(labels.areaOfIssue(null, planted), null);
+assert.deepEqual(
+	labels.planSync(
+		[
+			{ name: 'Bug', color: '000000', description: 'x' },
+			{ name: 'mine', color: '111111', description: null }
+		],
+		[
+			{ name: 'bug', color: 'd73a4a', description: 'x' },
+			{ name: 'new', color: '222222', description: '' }
+		]
+	),
+	{
+		create: [{ name: 'new', color: '222222', description: '' }],
+		update: [{ name: 'bug', color: 'd73a4a', description: 'x' }]
+	},
+	'labels are created and corrected, never deleted'
+);
+const config = JSON.parse(fs.readFileSync(labels.LABELS_FILE, 'utf8'));
+const modules = loadModules();
+assert.throws(() => labels.areas(modules, [{ name: 'x', dir: modules[0].dir }]), /is a module now/);
+const known = labels.areas(modules);
+const wanted = labels.wantedLabels(config, known);
+assert.equal(wanted.length, config.general.length + known.length);
+for (const { name, color, description } of wanted)
+	if (!/^[0-9a-f]{6}$/.test(color) || description.length > labels.DESCRIPTION_MAX || name === '')
+		failures.push(`label « ${name} » is not one GitHub accepts`);
+const TASK_FORM_REL = repoPaths.rel('github', 'ISSUE_TEMPLATE', 'contributor_task.yml');
+const task = parseIssueFormYaml(fs.readFileSync(path.join(ROOT, TASK_FORM_REL), 'utf8'));
+const choice = task.body.find((item) => item.attributes?.label === labels.MODULE_HEADING);
+const options = [...known.map(({ name }) => name)].sort();
+if (JSON.stringify(choice?.attributes.options) !== JSON.stringify(options))
+	failures.push(`${TASK_FORM_REL}: the Module options must be ${options.join(', ')}`);
+if (choice?.validations?.required !== true)
+	failures.push(`${TASK_FORM_REL}: the module must be required`);
+for (const label of task.labels)
+	if (!wanted.some(({ name }) => name === label))
+		failures.push(`${TASK_FORM_REL}: labels.json has no « ${label} »`);
+
 if (failures.length > 0) {
 	for (const failure of failures) console.error(`FAIL ${failure}`);
 	process.exit(1);
 }
 console.log(
-	`contributor templates: ok (CODEOWNERS owned by @${owner}, ${PR_SECTIONS.length} PR sections)`
+	`contributor templates: ok (CODEOWNERS owned by @${owner}, ${PR_SECTIONS.length} PR sections, ${wanted.length} labels)`
 );

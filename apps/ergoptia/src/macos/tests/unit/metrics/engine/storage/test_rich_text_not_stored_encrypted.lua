@@ -38,7 +38,7 @@ local function typing_insert(enabled)
 		"metrics.engine.privacy.text_cipher" }, function()
 		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 		package.loaded["metrics.engine.privacy.text_cipher"] = {
-			is_enabled = function() return enabled end,
+			is_enabled = function() return enabled end, is_sealing = function() return enabled end,
 			encrypt = function(_, _, value)
 				if not enabled then return value end
 				return "ENVELOPE" .. #value
