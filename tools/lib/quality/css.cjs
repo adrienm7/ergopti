@@ -267,7 +267,7 @@ function insideLayer(node) {
 }
 
 function hasDeclarations(rule) {
-	return (rule.nodes || []).some((n) => n.type === 'decl');
+	return rule.nodes.some((n) => n.type === 'decl');
 }
 
 /**
