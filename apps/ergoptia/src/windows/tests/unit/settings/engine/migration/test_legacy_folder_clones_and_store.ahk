@@ -385,7 +385,7 @@ _LFC_ChangedCommandIsRefused() {
 		Said := ""
 		try LegacyFolderWriteShortcut(Copy, Fields)
 		catch as Err
-			Said := Err.Extra
+			Said := Err.Message
 		AssertContains(Said, Copy, "the refusal names the shortcut")
 		AssertContains(Said, "did not keep its new command line")
 	}

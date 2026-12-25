@@ -45,7 +45,7 @@ BundledAppsNative_RandomBytes(Count) {
 	Bytes := Buffer(Count)
 	; BCRYPT_USE_SYSTEM_PREFERRED_RNG
 	if DllCall("bcrypt\BCryptGenRandom", "Ptr", 0, "Ptr", Bytes, "UInt", Count, "UInt", 2, "UInt") != 0
-		throw OSError(A_LastError, -1, "Random bytes could not be generated.")
+		throw Error("Random bytes could not be generated: " . OSError(A_LastError).Message)
 	return Bytes
 }
 
