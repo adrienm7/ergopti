@@ -99,6 +99,188 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every later read tests for a table or goes through the captured facade, which refuses a non-table as nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every later read tests for a table or goes through the captured facade, which refuses a non-table as nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "Every later read tests for a table or goes through the captured facade, which refuses a non-table as nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not header_facade_current() or type(root) ~= \"table\" or getmetatable(root) ~= nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The facade and the root metatable are read again by current() before any header row is returned."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not header or type(header_current) ~= \"function\" or not header_current() then return {} end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "current() ran as the last step of the header build, so the receipt cannot have gone stale yet."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not separator_facade_current() then return {} end",
+			"original": "not separator_facade_current()",
+			"replacement": "false",
+			"reason": "The facade is read again right after get_array, before anything is published."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
+			"source": "if not separator_facade_current() then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The facade is read again right after get_array, before anything is published."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/dialogs.lua",
+			"source": "local printed = tostring(output or \"\"):gsub(\"[\\r\\n]+$\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing output only differs from a button whose label is the word mutated; none is."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/quit.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/quit.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/quit.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "local generation, published, dirty, stopped, pumping = 0, nil, false, false, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared with other generations, never with a fixed number."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "local reloads = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The reload count is only compared with an earlier reading of itself."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "if on_error then pcall(on_error, reason) end",
+			"original": "on_error",
+			"replacement": "true",
+			"reason": "pcall of a nil port fails inside pcall, which is the same silence."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "assert(type(items) == \"table\" and not ancestors[items], \"menu tree must be acyclic\")",
+			"original": "\"menu tree must be acyclic\"",
+			"replacement": "\"\"",
+			"reason": "The raised text is discarded: pump reports build-refused whatever it says."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "generation, dirty = generation + 1, true",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A generation only has to differ from every earlier one."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "generation, dirty = generation + 1, true",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A generation only has to differ from every earlier one."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/rebuild_owner.lua",
+			"source": "reloads = reloads + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A reload only has to make the count larger than the one a row captured."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/reload.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/reload.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/reload.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "An unreachable shared tree leaves the builder with no header, and command_row raises on a string as on nil."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/shortcut_hint.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{1}\", 1, true) or not template:find(\"{2}\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/command.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/transactions/uninstall.lua",
+			"source": "or (other == folder and other_index < index)) then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "other_index ~= index is already required, so less-than and less-or-equal agree."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/transactions/uninstall.lua",
+			"source": "local stat = read(\"/proc/self/stat\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither an empty text nor the word mutated matches the stat pattern."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/transactions/uninstall.lua",
+			"source": "for value in (fields or \"\"):gmatch(\"%S+\") do values[#values + 1] = value end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither an empty text nor the word mutated yields a twentieth field."
 		}
 	]
 }
