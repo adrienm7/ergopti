@@ -147,6 +147,41 @@
 			"original": "record(journal, count, M.OUTCOME.INSTALLED)",
 			"replacement": "do end",
 			"reason": "Only a repair reaches this with a success, and a repair has no journal to record into."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/streaming_panel.lua",
+			"source": "return ManifestMenu.build(\"llm_display_menu\", \"LLM\", nil, nil, display_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "The category only names a category switch, and this menu declares none."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/streaming_panel.lua",
+			"source": "[\"llm_display_leading\"] = function() return leading_rows end,",
+			"original": "leading_rows",
+			"replacement": "nil",
+			"reason": "The list is always empty, and the renderer skips a nil answer exactly as an empty one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/streaming_panel.lua",
+			"source": "[\"llm_display_remaining\"] = function() return rows end,",
+			"original": "rows",
+			"replacement": "nil",
+			"reason": "The list is always empty, and the renderer skips a nil answer exactly as an empty one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/streaming_panel.lua",
+			"source": "[\"llm_display_trailing\"] = function() return {} end,",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The list is always empty, and the renderer skips a nil answer exactly as an empty one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/trigger_panel.lua",
+			"source": "return ManifestMenu.build(\"llm_trigger_menu\", \"LLM\", nil, nil, shared_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "The category only names a category switch, and this menu declares none."
 		}
 	]
 }

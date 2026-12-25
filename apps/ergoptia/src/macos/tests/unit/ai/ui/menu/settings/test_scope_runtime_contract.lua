@@ -368,7 +368,7 @@ helpers.describe("LLM scope runtime native acknowledgements", function()
 	case("attempts no native write through a missing setter", function()
 		local w = world()
 		w.runtime.capture()
-		for key in pairs(w.values) do w.keymap["set_" .. key] = nil end
+		-- The prediction suspension keeps its setter, so the settings are reached
 		for _, key in pairs(w.runtime.fields) do
 			if key ~= "llm_enabled" then w.keymap["set_" .. key] = nil end
 		end
