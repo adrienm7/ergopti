@@ -3,21 +3,15 @@
 	"targets": [
 		{
 			"lane": "linux",
-			"mutate": [
-				"{metrics}/src/common/**/*.lua"
-			]
+			"mutate": ["{metrics}/src/common/**/*.lua"]
 		},
 		{
 			"lane": "macos",
-			"mutate": [
-				"{metrics}/src/common/**/*.lua"
-			]
+			"mutate": ["{metrics}/src/common/**/*.lua"]
 		},
 		{
 			"lane": "node",
-			"mutate": [
-				"{metrics}/src/web/**/*.js"
-			]
+			"mutate": ["{metrics}/src/web/**/*.js"]
 		}
 	],
 	"equivalents": [
@@ -125,6 +119,118 @@
 			"original": "\"locked\"",
 			"replacement": "\"\"",
 			"reason": "The backup job only asks whether the state is unlocked, so any other word refuses the copy alike."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "{ table_name = \"ngram_bigrams\", mark = \"bg\" },",
+			"original": "\"bg\"",
+			"replacement": "\"\"",
+			"reason": "The mark only names a field of the history entry, written and read through this same table; no correction reads it on an entry of its own."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "{ table_name = \"ngram_trigrams\", mark = \"tg\" },",
+			"original": "\"tg\"",
+			"replacement": "\"\"",
+			"reason": "The mark only names a field of the history entry, written and read through this same table; no correction reads it on an entry of its own."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "{ table_name = \"ngram_quadgrams\", mark = \"qg\" },",
+			"original": "\"qg\"",
+			"replacement": "\"\"",
+			"reason": "The mark only names a field of the history entry, written and read through this same table; no correction reads it on an entry of its own."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "{ table_name = \"ngram_pentagrams\", mark = \"pg\" },",
+			"original": "\"pg\"",
+			"replacement": "\"\"",
+			"reason": "The mark only names a field of the history entry, written and read through this same table; no correction reads it on an entry of its own."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "{ table_name = \"ngram_hexagrams\", mark = \"hx\" },",
+			"original": "\"hx\"",
+			"replacement": "\"\"",
+			"reason": "The mark only names a field of the history entry, written and read through this same table; no correction reads it on an entry of its own."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "{ table_name = \"ngram_heptagrams\", mark = \"hp\" },",
+			"original": "\"hp\"",
+			"replacement": "\"\"",
+			"reason": "The mark only names a field of the history entry, written and read through this same table; no correction reads it on an entry of its own."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "if token then Helpers.push_ngram(batch, family.table_name, date_str, app, token, 0, true, synth_type) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A flagged error ignores the delay it is given."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "if ctx.same_finger_run > ergo.same_finger_streak_max then ergo.same_finger_streak_max = ctx.same_finger_run end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Writing the maximum with its own value changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "if ctx.same_hand_run > ergo.same_hand_streak_max then ergo.same_hand_streak_max = ctx.same_hand_run end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Writing the maximum with its own value changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "local minutes = tonumber(minute) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A minute that is not a number falls in the first five-minute slot with either stand-in."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "if not slot then return nil, nil, nil end",
+			"original": "nil, nil, nil",
+			"replacement": "nil",
+			"reason": "The three locals that receive the result are nil either way."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "local prev_synth_type = \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The previous source is only compared with a source other than none, and only hotstring and llm count a trigger."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "if is_synthetic and synth_type ~= \"none\" and synth_type ~= prev_synth_type then",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The branch only acts for the sources hotstring and llm, which both pass this condition either way."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "prev_synth_type = is_synthetic and synth_type or \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The previous source is only compared with a source other than none, and only hotstring and llm count a trigger."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "if delay > b.max_delay then b.max_delay = delay end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Writing the maximum with its own value changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "if ctx.bs_run_len > er.cascade_max_len then er.cascade_max_len = ctx.bs_run_len end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Writing the maximum with its own value changes nothing."
 		}
 	]
 }
