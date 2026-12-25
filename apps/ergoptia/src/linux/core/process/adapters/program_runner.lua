@@ -8,6 +8,9 @@ local SpawnArgs = require("core.process.engine.spawn_args")
 local _, Native = pcall(require, "luv")
 local M = {}
 
+-- The states of a program that owes nothing: not started, refused, or over.
+local SETTLED = { prepared = true, refused = true, exited = true }
+
 function M.supported()
 	return type(Native) == "table" and type(Native.spawn) == "function"
 		and type(Native.fs_stat) == "function" and type(Native.kill) == "function"
@@ -37,10 +40,8 @@ end
 --- @return table handle Exact start, terminate and settlement capability.
 function M.spawn(executable, arguments, completed, admitted, native)
 	local port = native or Native
-	local process, pid = nil, nil
-	local state, cancelled = "prepared", false
-	local exited, code, group_absent, delivered = false, nil, false, false
-	local closing, retired, close_attempt = false, false, nil
+	local process, pid, code = nil, nil, nil
+	local state, cancelled, closing, group_absent = "prepared", false, false, false
 	local observers = {}
 	local handle = {}
 	local function authorized()
@@ -48,54 +49,39 @@ function M.spawn(executable, arguments, completed, admitted, native)
 		return ok and value == true
 	end
 	local function observe()
-		if state ~= "exited" and state ~= "refused" then return end
-		local pending = observers
-		observers = {}
-		for _, callback in ipairs(pending) do pcall(callback) end
+		for _, callback in ipairs(observers) do pcall(callback) end
 	end
+	local function finish()
+		if state ~= "running" then return end
+		process, pid, state = nil, nil, "exited"
+		if not cancelled and authorized() then pcall(completed, code) end
+		observe()
+	end
+	--- Closes the handle once the program exited and its group is gone.
 	local function refresh()
-		if not exited or state == "starting" or state == "exited" then return end
-		if not group_absent and pid then
+		if state ~= "running" or code == nil or closing then return end
+		if not group_absent then
 			local _, absent = ProcessGroup.signal(port, pid, 0)
 			group_absent = absent
 		end
 		if not group_absent then return end
-		if process then
-			if not retired then
-				if closing then return end
-				closing = true
-				local owned = process
-				-- Only this call can admit its callback, even when native close reenters.
-				local attempt = { admitted = false, callback_seen = false }
-				close_attempt = attempt
-				local ok, result, close_error = pcall(owned.close, owned, function()
-					if process ~= owned or close_attempt ~= attempt then return end
-					attempt.callback_seen = true
-					if not attempt.admitted then return end
-					retired = true
-					refresh()
-				end)
-				if not ok or close_error ~= nil or not (result == nil or result == 0 or result == true) then
-					close_attempt = nil
-					closing, retired = false, false
-					return
-				end
-				attempt.admitted = true
-				retired = attempt.callback_seen
-				if not retired then return end
-			end
-			process = nil
+		closing = true
+		-- Only this call can admit its callback, even when native close reenters.
+		local attempt = { admitted = false, seen = false }
+		local ok, result, close_error = pcall(process.close, process, function()
+			attempt.seen = true
+			if attempt.admitted then finish() end
+		end)
+		if not ok or close_error ~= nil or not (result == nil or result == 0 or result == true) then
+			closing = false
+			return
 		end
-		pid, state = nil, "exited"
-		if not delivered then
-			delivered = true
-			if not cancelled and authorized() then pcall(completed, code) end
-		end
-		observe()
+		attempt.admitted = true
+		if attempt.seen then finish() end
 	end
 	function handle.isSettled()
 		refresh()
-		return process == nil and state ~= "starting" and state ~= "running" and state ~= "unknown"
+		return SETTLED[state] == true
 	end
 	function handle.onSettled(callback)
 		if type(callback) ~= "function" then return false end
@@ -117,22 +103,18 @@ function M.spawn(executable, arguments, completed, admitted, native)
 			or not M.available(executable, port) then return false end
 		if arguments == nil or SpawnArgs.validate(executable, arguments) ~= "" or type(completed) ~= "function" then return false end
 		state = "starting"
-		local function terminal(exit_code, signal)
-			if exited then return end
-			exited, code = true, Exit.status(exit_code, signal)
-			if state == "starting" then return end
-			refresh()
-		end
-		local ok, acquired, native_pid = pcall(port.spawn, executable, {
+		local _, acquired, native_pid = pcall(port.spawn, executable, {
 			args = { unpack(arguments) }, stdio = { nil, nil, nil }, detached = true,
-		}, terminal)
-		if not ok then state = "unknown"; return false end
-		if acquired == nil or acquired == false then state = "refused"; observe(); return false end
-		process = acquired
-		if type(native_pid) == "number" and native_pid % 1 == 0 and native_pid > 0 then pid = native_pid end
-		if pid == nil then state = "unknown"; return false end -- Its group cannot be named.
-		state = "running"
-		if exited then refresh() end
+		}, function(exit_code, signal)
+			code = code or Exit.status(exit_code, signal)
+			refresh()
+		end)
+		if not acquired then state = "refused"; observe(); return false end
+		-- A start that raised, or named no process, may have started one: its group
+		-- cannot be named (and -1 would name every process), so it never settles.
+		if type(native_pid) ~= "number" or native_pid % 1 ~= 0 or native_pid <= 1 then state = "unknown"; return false end
+		process, pid, state = acquired, native_pid, "running"
+		refresh()
 		if cancelled or not authorized() then handle.terminate(); return false end
 		return true
 	end
