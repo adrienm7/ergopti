@@ -29,15 +29,16 @@ _KLR_LedgerAttributes(Path) {
 ; @returns {Array} Complete ledger paths preserving the supplied store prefix.
 ; @throws {KLRLedgerListingError} Native access, enumeration or path-type failure.
 KLR_ListLedgerPaths(MetricsDir) {
-	Root := MetricsDir . "by_device\"
-	Attributes := _KLR_LedgerAttributes(RTrim(Root, "\/"))
+	Folder := MetricsDir . "by_device"
+	Root := Folder . "\"
+	Attributes := _KLR_LedgerAttributes(Folder)
 	if Attributes = -1
 		return []
 	if !(Attributes & 0x10)
 		throw KLRLedgerListingError(267) ; ERROR_DIRECTORY
 	; WIN32_FIND_DATAW is 592 bytes on both supported pointer widths. The
 	; native filename begins at byte 44; never substitute a canonical FullPath.
-	Data := Buffer(592, 0)
+	Data := Buffer(592)
 	Handle := DllCall("Kernel32\FindFirstFileW", "Str", Root . "*", "Ptr", Data, "Ptr")
 	Code := A_LastError
 	if Handle = -1 {
@@ -48,7 +49,7 @@ KLR_ListLedgerPaths(MetricsDir) {
 	Paths := []
 	try {
 		loop {
-			Name := StrGet(Data.Ptr + 44, "UTF-16")
+			Name := StrGet(Data.Ptr + 44)
 			if (NumGet(Data, 0, "UInt") & 0x10) && Name != "." && Name != ".." {
 				Path := Root . Name . "\data.sql"
 				FileAttributes := _KLR_LedgerAttributes(Path)

@@ -1886,6 +1886,10 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_event_rollups.ahk
 #Include unit/metrics/engine/reader/test_replay_scope.ahk
 #Include unit/metrics/engine/reader/test_event_replay.ahk
+#Include unit/metrics/engine/reader_edges/test_file_edges.ahk
+#Include unit/metrics/engine/reader_edges/test_manifest_edges.ahk
+#Include unit/metrics/engine/reader_edges/test_cache_edges.ahk
+#Include unit/metrics/engine/reader_edges/test_ngram_edges.ahk
 #Include unit/metrics/engine/journal/test_prefetch_jobs.ahk
 #Include unit/metrics/engine/journal/test_prefetch_private_reads.ahk
 #Include unit/metrics/engine/journal/test_prefetch_cleanup.ahk

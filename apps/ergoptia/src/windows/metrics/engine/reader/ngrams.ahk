@@ -66,11 +66,8 @@ KLR_BuildNgramFilter(start_date, end_date, selected_apps := unset, exclude_date 
 				clauses.Push("date <= " . SQLite_Q(end_date))
 		if (exclude_date != "")
 				clauses.Push("date <> " . SQLite_Q(exclude_date))
-		if IsSet(selected_apps) {
-				app_predicate := KLR_BuildNgramAppPredicate(selected_apps)
-				if (app_predicate != "")
-						clauses.Push(app_predicate)
-		}
+		if IsSet(selected_apps)
+				clauses.Push(KLR_BuildNgramAppPredicate(selected_apps))
 		if (clauses.Length = 0)
 				return ""
 		out := " WHERE "
@@ -97,8 +94,7 @@ KLR_BuildNgramAppPredicate(selected_apps) {
 }
 
 KLR_BuildNgramAppClause(selected_apps) {
-		predicate := KLR_BuildNgramAppPredicate(selected_apps)
-		return predicate != "" ? " AND " . predicate : ""
+		return " AND " . KLR_BuildNgramAppPredicate(selected_apps)
 }
 
 ; One SQL projection owns the dashboard's source taxonomy. Source counts are
@@ -157,8 +153,7 @@ KLR_NgramProjectionQueries(start_date, end_date, selected_apps := unset, exclude
 				"sc_bg", ["ngram_shortcut_bigrams", "token"],
 				"kc", ["ngram_keycodes", "keycode"], "sc_kb", ["ngram_scancodes", "scancode"]) {
 				key := spec[2]
-				projection := key = "token" ? key : "CAST(" . key . " AS TEXT)"
-				queries[code] := "SELECT " . projection . " AS token, SUM(c) AS c,"
+				queries[code] := "SELECT CAST(" . key . " AS TEXT) AS token, SUM(c) AS c,"
 						. " 0 AS t, 0 AS e, 0 AS hs, 0 AS llm, 0 AS o FROM " . spec[1]
 						. where . " GROUP BY " . key
 		}
@@ -264,8 +259,8 @@ KLR_StudioStoreStamp(MetricsDir) {
  * @throws {Error} When the contract does not name the saved read.
  */
 _KLR_StudioSnapshotFormat() {
-		static Format := 0
-		if IsObject(Format)
+		static Format
+		if IsSet(Format)
 				return Format
 		Snapshot := KLR_StudioContract()["snapshot"]
 		if !(Snapshot is Map) || !Snapshot.Has("file") || !Snapshot.Has("format")
@@ -336,8 +331,10 @@ _KLR_StudioSnapshotFits(Json) {
  */
 KLR_StudioSnapshotDecode(Text) {
 		LineEnd := InStr(Text, "`n")
-		Header := LineEnd ? SubStr(Text, 1, LineEnd - 1) : ""
-		Json := LineEnd ? SubStr(Text, LineEnd + 1) : ""
+		; Without a line end both start with the same character, and none is both
+		; the header's first and the "{" of a projection: the check below refuses it.
+		Header := SubStr(Text, 1, LineEnd - 1)
+		Json := SubStr(Text, LineEnd + 1)
 		Prefix := _KLR_StudioSnapshotFormat()["header"]
 		if (SubStr(Header, 1, StrLen(Prefix)) !== Prefix) || (StrLen(Header) = StrLen(Prefix)) || InStr(Header, "`r")
 				|| (SubStr(Json, 1, 1) != "{") || (SubStr(Json, -1) != "}")
@@ -434,7 +431,7 @@ KLR__StudioFamily(db, Table, Query) {
 		FinalN := "CASE WHEN final > 0 THEN final END"
 		sql := "SELECT " . KLR_SqlJsonObjectAgg("token", TypedN) . " AS typed,"
 				. " COALESCE(SUM(" . TypedN . "), 0) AS typed_total,"
-				. " " . KLR_SqlJsonObjectAgg("token", FinalN) . " AS final,"
+				. KLR_SqlJsonObjectAgg("token", FinalN) . " AS final,"
 				. " COALESCE(SUM(" . FinalN . "), 0) AS final_total"
 				. " FROM (SELECT token, c - hs - llm - o AS typed, c AS final FROM (SELECT token, SUM(c) AS c,"
 				. KLR_NgramSourceProjection() . " FROM " . Table . " GROUP BY token) WHERE token <> '')"
@@ -540,17 +537,13 @@ KLR_BuildTodayIdxJson(db, selected_apps := unset, Complete := false, SnapshotDay
 		; Stitch the per-app dict into one outer JSON object. We trust the
 		; per-type fragments coming from KLR_SqlJsonObjectAgg are valid JSON
 		; objects already.
-		if (per_app.Count = 0)
-				return "{}"
 		parts := []
-		empty := '{}'
 		for app, types in per_app {
 				; A complete bucket has all thirteen type slots so the JS side can
 				; always read out[code][token] without a defensive check.
 				type_parts := []
 				for code in ["c", "bg", "tg", "qg", "pg", "hx", "hp", "w", "sc", "sc_bg", "w_bg", "kc", "sc_kb"] {
-						j := types.Has(code) ? types[code] : empty
-						type_parts.Push('"' . code . '":' . (j != "" ? j : empty))
+						type_parts.Push('"' . code . '":' . types.Get(code, "{}"))
 				}
 				joined := ""
 				for i, tp in type_parts
@@ -576,18 +569,25 @@ KLR_BuildTodayIdxJson(db, selected_apps := unset, Complete := false, SnapshotDay
 KLR_BuildRangeSplitTodayJson(db, start_date := "", end_date := "", selected_apps := unset,
 		SnapshotDay := "") {
 		today := SnapshotDay != "" ? SnapshotDay : FormatTime(A_Now, "yyyy-MM-dd")
-		yesterday := KLR_PrevDay(today)
-		future := (end_date != "" && StrCompare(end_date, today) > 0)
-				|| (start_date != "" && StrCompare(start_date, today) > 0 && end_date = "")
-		hist_end := future ? end_date : ((end_date != "" && StrCompare(end_date, today) < 0) ? end_date : yesterday)
-		exclude_date := future ? today : ""
+		Past := KLR__PastBounds(start_date, end_date, today)
 		historical := IsSet(selected_apps)
-				? KLR_BuildNgramsJson(db, start_date, hist_end, selected_apps, exclude_date)
-				: KLR_BuildNgramsJson(db, start_date, hist_end, , exclude_date)
+				? KLR_BuildNgramsJson(db, start_date, Past.End, selected_apps, Past.Exclude)
+				: KLR_BuildNgramsJson(db, start_date, Past.End, , Past.Exclude)
 		today_json := IsSet(selected_apps)
 				? KLR_BuildTodayIdxJson(db, selected_apps, true, today)
 				: KLR_BuildTodayIdxJson(db, , true, today)
 		return '{"historical":' . historical . ',"today":' . today_json . '}'
+}
+
+; The part of a range that is not today: its last day, and the day left out of it.
+; A requested later day can already hold events after a clock rollback: such a
+; range keeps its own end and leaves today out, which is told app by app beside it.
+; AHK v2 refuses `<` on two strings, hence StrCompare; no date comes first.
+KLR__PastBounds(start_date, end_date, today) {
+		if StrCompare(end_date, today) > 0 || (end_date = "" && StrCompare(start_date, today) > 0)
+				return {End: end_date, Exclude: today}
+		Ended := end_date != "" && StrCompare(end_date, today) < 0
+		return {End: Ended ? end_date : KLR_PrevDay(today), Exclude: ""}
 }
 
 KLR__StashAppTypeJson(per_app, app, code, j) {
@@ -700,18 +700,10 @@ KLR__FillTodayAuxTables(db, today, app_clause, today_idx) {
 KLR_ReadRangeSplitToday(db, start_date := "", end_date := "", selected_apps := unset, SnapshotDay := "") {
 		today := SnapshotDay != "" ? SnapshotDay : FormatTime(A_Now, "yyyy-MM-dd")
 
-		; A requested later day can already hold events after a clock rollback.
-		; Keep today's per-app projection separate from the other selected days.
-		yesterday := KLR_PrevDay(today)
-		; AHK v2 throws « Expected a Number but got a String » when comparing
-		; two strings with `<`. Use StrCompare for the lexicographic test.
-		future := (end_date != "" && StrCompare(end_date, today) > 0)
-				|| (start_date != "" && StrCompare(start_date, today) > 0 && end_date = "")
-		hist_end := future ? end_date : ((end_date != "" && StrCompare(end_date, today) < 0) ? end_date : yesterday)
-		exclude_date := future ? today : ""
+		Past := KLR__PastBounds(start_date, end_date, today)
 		historical := IsSet(selected_apps)
-				? KLR_ReadNgrams(db, start_date, hist_end, selected_apps, exclude_date)
-				: KLR_ReadNgrams(db, start_date, hist_end, , exclude_date)
+				? KLR_ReadNgrams(db, start_date, Past.End, selected_apps, Past.Exclude)
+				: KLR_ReadNgrams(db, start_date, Past.End, , Past.Exclude)
 
 		; Today: per-app n-gram dict for each app touched today.
 		today_idx := Map()
@@ -764,9 +756,6 @@ KLR_NewTodayBucket() {
 }
 
 KLR_PrevDay(yyyy_mm_dd) {
-		; Subtract one day from a YYYY-MM-DD string. AHK's DateAdd works on
-		; ``YYYYMMDDHH24MISS`` so we flatten and re-format.
-		flat := SubStr(yyyy_mm_dd, 1, 4) . SubStr(yyyy_mm_dd, 6, 2) . SubStr(yyyy_mm_dd, 9, 2)
-		flat := DateAdd(flat, -1, "Days")
-		return SubStr(flat, 1, 4) . "-" . SubStr(flat, 5, 2) . "-" . SubStr(flat, 7, 2)
+		; DateAdd reads a YYYYMMDD stamp, without separators.
+		return FormatTime(DateAdd(StrReplace(yyyy_mm_dd, "-"), -1, "Days"), "yyyy-MM-dd")
 }

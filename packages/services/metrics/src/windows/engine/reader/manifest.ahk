@@ -115,16 +115,17 @@ class KLRForegroundProjection {
 KLR_ForegroundSnapshotValid(Snapshot) {
 	if !(Snapshot is Map) || Snapshot.Count != 6
 		return false
-	App := Snapshot.Get("app", 0), Day := Snapshot.Get("day", 0)
+	App := Snapshot.Get("app", ""), Day := Snapshot.Get("day", "")
 	if !(App is String) || App == ""
 			|| !(Day is String) || !RegExMatch(Day, "^\d{4}-\d{2}-\d{2}$")
 		return false
-	loop StrLen(App)
-		if NumGet(StrPtr(App), (A_Index - 1) * 2, "UShort") == 0
+	if RegExMatch(App, "\x00")
+		return false
+	for Field in ["origin", "activity", "now", "timeout"] {
+		Value := Snapshot.Get(Field, "")
+		if !(Value is Integer) || Value < 0
 			return false
-	for Field in ["origin", "activity", "now", "timeout"]
-		if !(Snapshot.Get(Field, -1) is Integer) || Snapshot.Get(Field, -1) < 0
-			return false
+	}
 	return Snapshot["origin"] > 0 && Snapshot["origin"] <= Snapshot["now"]
 		&& Snapshot["activity"] <= Snapshot["now"] && Snapshot["timeout"] > 0
 }
@@ -291,7 +292,7 @@ KLR_BumpMap(m, k, delta) {
 }
 
 KLR_NumberOrZero(value) {
-		return IsNumber(value) ? value + 0 : 0
+		return IsNumber(value) ? Number(value) : 0
 }
 
 ; Merge a persisted JSON histogram into the canonical Map consumed by both
@@ -334,7 +335,7 @@ KLR_AppendJsonNumberArray(target, raw_json, field_name) {
 		}
 		for _, value in decoded {
 				if IsNumber(value)
-						target.Push(value + 0)
+						target.Push(Number(value))
 		}
 		return true
 }
@@ -451,12 +452,10 @@ KLR__MediaProjectionRows(db, where, ExecFn := unset) {
 		if Checks.Length != 1 || Checks[1]["ignore_check_constraints"] != 0
 				throw Error("Semantic media validation requires native CHECK enforcement.")
 		Schema := FSReadStrict(_SharedDir . "\metrics\data\db\media_schema.sql")
-		PressDeclarations := 0
-		HoldDeclarations := 0
 		Schema := StrReplace(Schema, "CREATE TABLE IF NOT EXISTS ngram_media_keys",
-				"CREATE TEMP TABLE " . Names[1], true, &PressDeclarations)
+				"CREATE TEMP TABLE " . Names[1], , &PressDeclarations)
 		Schema := StrReplace(Schema, "CREATE TABLE IF NOT EXISTS agg_app_day_media_hold",
-				"CREATE TEMP TABLE " . Names[2], true, &HoldDeclarations)
+				"CREATE TEMP TABLE " . Names[2], , &HoldDeclarations)
 		if PressDeclarations != 1 || HoldDeclarations != 1
 				throw Error("The shared semantic media schema declarations are unsupported.")
 		FailureMessage := ""

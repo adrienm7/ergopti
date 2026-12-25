@@ -117,10 +117,9 @@ KLR_CacheEnsureDir(md) {
 	try DirCreate(Dir)
 	catch
 		return false
-	Ignore := Dir . ".gitignore"
-	if !FSExists(Ignore)
-		try FSWriteCreateDurable(Ignore,
-			"# Rebuilt reader projection. Derived from data.sql, never synced.`n*`n")
+	; Create-only: a rule already there is kept.
+	try FSWriteCreateDurable(Dir . ".gitignore",
+		"# Rebuilt reader projection. Derived from data.sql, never synced.`n*`n")
 	return true
 }
 
@@ -171,21 +170,19 @@ _KLR_CacheLedgerStillValid(Row, logPath) {
 		return false
 	}
 	Path := Row.Get("path", "")
-	if Path = ""
-		return false
-	Attributes := _KLR_LedgerAttributes(Path)
-	if Attributes = -1 || (Attributes & 0x10)
+	; A missing file, or no path at all, is -1: every bit, the folder one included.
+	if _KLR_LedgerAttributes(Path) & 0x10
 		return false
 	Current := KLR_LedgerSnapshot(Path)
 	if !Current.Get("ok", false)
 		throw KLRLedgerSnapshotError("Metrics ledger identity could not be observed.")
-	if (Current.Get("volume", -1) != Row.Get("volume", -2))
-			|| (Current.Get("index_high", -1) != Row.Get("index_high", -2))
-			|| (Current.Get("index_low", -1) != Row.Get("index_low", -2)) {
+	if (Current["volume"] != Row.Get("volume", ""))
+			|| (Current["index_high"] != Row.Get("index_high", ""))
+			|| (Current["index_low"] != Row.Get("index_low", "")) {
 		KLR_PrefetchDebug(logPath, "KLR cache rejected: ledger replaced " . Path)
 		return false
 	}
-	if (Current.Get("size", 0) < Row.Get("end_offset", 0)) {
+	if Current["size"] < EndOffset {
 		KLR_PrefetchDebug(logPath, "KLR cache rejected: ledger shrank " . Path)
 		return false
 	}
@@ -239,7 +236,6 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 		KLR_CacheDiscard(md, logPath, Observed)
 		return 0
 	}
-	restored := 0
 	; Windows refuses to delete a file SQLite still holds open, so a rejection is
 	; decided here and carried out after the handle is closed. Discarding inside
 	; the try block silently failed and left every later worker re-reading and
@@ -252,7 +248,6 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 	; The table is dropped in a private copy (KLR_OpenCandidate), never in the
 	; shared file.
 	Upgraded := false
-	SavedAt := ""
 	try {
 		Version := _KLR_CacheMetaValue(stored, "format_version")
 		SavedAt := _KLR_CacheMetaValue(stored, "saved_at")
@@ -314,7 +309,6 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 			if !SQLite_BackupInto(restored, stored) {
 				try LoggerError("KLReader", "Metrics cache page copy failed; retaining the validated image.")
 				try SQLite_Close(restored)
-				restored := 0
 				; Read/allocation failure in a private copy does not invalidate
 				; the source metadata and identities already checked above.
 				return 0
@@ -324,7 +318,6 @@ KLR_CacheAttach(md, logPath, BeforeDiscard := 0) {
 						|| _KLR_CacheHasDurableTypingPayload(restored) {
 					try LoggerError("KLReader", "Metrics cache upgrade could not drop the durable typing payload; rebuilding.")
 					try SQLite_Close(restored)
-					restored := 0
 					rejected := true
 					return 0
 				}
@@ -458,7 +451,7 @@ KLR_CacheRetire(md) {
 ; completed Ergopti images whose hidden producer window no longer exists.
 ; Unknown/truncated files and SQLite recovery companions need separate review.
 KLR_CacheReapStages(md, logPath) {
-	Loop Files KLR_CachePath(md) . ".stage.*", "F" {
+	Loop Files KLR_CachePath(md) . ".stage.*" {
 		if !RegExMatch(A_LoopFileName, "^reader\.sqlite\.stage\.([1-9]\d{0,9})\.(\d{1,19})$", &Owner)
 			continue
 		Hwnd := Integer(Owner[1])
@@ -610,7 +603,7 @@ _KLR_CacheSaveGuarded(db, sizes, md, logPath, snapshots) {
 		Consumed := snapshots.Get(LedgerPath, 0)
 		Current := KLR_LedgerSnapshot(LedgerPath)
 		if !KLR_LedgerFileIsSame(Consumed, Current)
-				|| Consumed.Get("size", -1) < EndOffset || Current.Get("size", -1) < EndOffset
+				|| Consumed["size"] < EndOffset || Current["size"] < EndOffset
 				|| (Current["size"] = Consumed["size"] && !KLR_LedgerWriteTimeIsSame(Current, Consumed)) {
 			KLR_PrefetchDebug(logPath, "KLR cache save refused: consumed ledger identity changed " . LedgerPath)
 			return 0
@@ -627,8 +620,6 @@ _KLR_CacheSaveGuarded(db, sizes, md, logPath, snapshots) {
 	; millisecond cannot share a scratch name and splice each other's pages.
 	Path := KLR_CachePath(md)
 	Staged := Path . ".stage." . A_ScriptHwnd . "." . A_TickCount
-	try FSDelete(Staged)
-
 	dest := SQLite_Open(Staged)
 	if !dest {
 		; Native opening can create the owned file before reporting an error.
@@ -722,9 +713,10 @@ KLR_CacheAffectedDates(tails) {
 	if !(tails is Map)
 		return []
 	for LedgerPath, Tail in tails {
-		Sql := (Tail is Map) ? Tail.Get("sql", "") : ""
+		if !(Tail is Map) || !Tail.Has("sql")
+			continue
 		Position := 1
-		while Position := RegExMatch(Sql, "'(\d{4}-\d{2}-\d{2})'", &Found,
+		while Position := RegExMatch(Tail["sql"], "'(\d{4}-\d{2}-\d{2})'", &Found,
 				Position) {
 			Seen[Found[1]] := true
 			Position += Found.Len[0]
