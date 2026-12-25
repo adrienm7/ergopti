@@ -165,7 +165,7 @@ check('a state that enters itself is followed until its four best ways are found
 	]);
 });
 
-check('a chain listed against its order is followed four links, compiled in part too', () => {
+check('a chain listed against its order is followed four links, as nothing kept past them', () => {
 	// The state after the last one is entered at the fifth pass, which no compile makes.
 	const table = {
 		five: { d: 'y' },
@@ -176,7 +176,8 @@ check('a chain listed against its order is followed four links, compiled in part
 	};
 	const from = layoutOf({ KeyA: ['a'], KeyS: ['s'], KeyD: ['d'] }, table);
 	const to = layoutOf({ KeyA: [dead('one')], KeyS: ['s'], KeyD: ['d'] }, table);
-	const compiled = tried(from, to);
+	// Its fifth link would be kept: the trial compiles whole to leave it out.
+	const compiled = tried(from, to, 'whole');
 	assert.deepEqual(waysOf(compiled, 'x'), [`${A}+${S}+${S}+${S}+${D} 0+0+0+0+0`]);
 	assert.equal(compiled.ways.has('y'), false);
 	assert.equal(tried(to, from).ways.has('x'), false);

@@ -136,6 +136,12 @@ const file = require('node:path').resolve('sample/limit.cjs');
 const text = require('node:fs').readFileSync(file, 'utf8');
 if (vm.runInThisContext(text + '\\nlimit;', { filename: file }) !== 5) process.exit(1);
 `,
+	'sample/first.cjs': `'use strict';
+module.exports = (a, b) => a || b;
+`,
+	[`${TESTS}/test-first.cjs`]: `'use strict';
+if (require('${UP}/sample/first.cjs')(1, 2) !== 1) process.exit(1);
+`,
 	[`${TESTS}/test-red.cjs`]: `'use strict';
 require('${UP}/sample/add.cjs');
 process.exit(1);
@@ -198,6 +204,8 @@ const EXPECTED = {
 	'sample/count.cjs 3: 0 -> 1': 'killed',
 	'sample/count.cjs 3: -- -> ++': 'timeout',
 	'sample/count.cjs 4: console.log(left) -> void 0': 'killed',
+	'sample/first.cjs 2: a || b -> undefined': 'killed',
+	'sample/first.cjs 2: || -> &&': 'killed',
 	'sample/limit.cjs 2: 4 -> 5': 'killed',
 	'sample/limit.cjs 2: + -> -': 'killed',
 	'sample/limit.cjs 2: 1 -> 2': 'killed',

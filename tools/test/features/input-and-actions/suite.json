@@ -1169,7 +1169,7 @@
 		},
 		{
 			"id": "linux-desktop-focus-scripts",
-			"ordinal": 1100,
+			"ordinal": 1033,
 			"name": "under GNOME and KDE the desktop tells the daemon the focused window, its title and its owner, and nothing once disabled",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-desktop-focus-scripts.cjs"],

@@ -15,8 +15,8 @@
  * WHAT IS CHECKED:
  * 1. Loops worked by hand: each sequence and where its last key is pressed, how
  *    many four passes give, and those no change reaches.
- * 2. Loops that make a trial meet its sequences in another order, or offer
- *    some that a whole compile has no pass left for.
+ * 2. Loops that make a trial meet its sequences in another order; one that
+ *    would keep a sequence a whole compile has no pass left for compiles whole.
  * 3. A long chain listed in the order it is typed, whose states are all
  *    changed in the other order, still compiled in part.
  * ==============================================================================
@@ -60,7 +60,11 @@ check('a dead key that composes with itself is listed as a whole compile meets i
 check('a pass presses a looping key once more, so four passes give three ways', () => {
 	const loop = { 'dead:s': dead('q'), c: 'c', 'dead:q': 'c' };
 	const rows = { KeyA: [dead('s')] };
-	const compiled = tried(layoutOf(rows, { s: loop }), layoutOf(rows, { q: { c: 'a' }, s: loop }));
+	const compiled = tried(
+		layoutOf(rows, { s: loop }),
+		layoutOf(rows, { q: { c: 'a' }, s: loop }),
+		'whole'
+	);
 	const presses = (char) => compiled.ways.get(char).map((way) => way.keys.length);
 	// q is s twice. First pass: c3 = s+q. Second: a5 = q+c3 and c4 = s+c3. Third:
 	// a6, c5. Fourth and last: a7, c6.
@@ -115,6 +119,7 @@ check('a loop that no change reaches keeps the ways it had', () => {
 const LOOPS = [
 	{
 		name: 'a new loop behind a state the trial does not compile again',
+		how: 'whole',
 		from: [{ KeyA: [dead('s')], KeyS: [null, dead('p')] }, { s: { 'dead:p': dead('q') } }],
 		to: [
 			{ KeyA: [dead('s')], KeyS: ['a', dead('p')] },
@@ -123,6 +128,7 @@ const LOOPS = [
 	},
 	{
 		name: 'a loop entered through a state a late pass finds',
+		how: 'whole',
 		from: [
 			{ KeyA: [dead('r')] },
 			{ r: { 'dead:s': dead('q'), 'dead:p': 'x', 'dead:r': dead('s') } }
@@ -165,9 +171,9 @@ const LOOPS = [
 	})
 ];
 
-for (const { name, from, to } of LOOPS)
+for (const { name, from, to, how } of LOOPS)
 	check(name, () => {
-		const compiled = tried(layoutOf(...from), layoutOf(...to));
+		const compiled = tried(layoutOf(...from), layoutOf(...to), how);
 		// Every loop types something: the comparison is not of empty lists.
 		assert.ok([...compiled.ways.values()].some((list) => list[list.length - 1].keys.length > 1));
 	});
