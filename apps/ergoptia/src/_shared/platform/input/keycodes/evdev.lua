@@ -48,26 +48,16 @@ function M.load(json_decode, read_file, shared_root)
 		return nil, "json_decode must be a function"
 	end
 
-	-- Resolve shared root
+	-- Resolve shared root. pcall refuses a shared_root that is no function.
 	local root
-	if type(shared_root) == "function" then
-		local ok, r = pcall(shared_root)
-		if ok and type(r) == "string" then root = r end
-	end
+	local ok_root, given = pcall(shared_root)
+	if ok_root and type(given) == "string" then root = given end
 	if not root then
-		-- Walk up from this file's own directory: _shared/platform/input/keycodes/ →
-		-- _shared/ → _shared/. On standard Lua the source is a bare path;
-		-- on LuaJIT it carries a leading '@' which must be stripped first.
-		local src = debug and debug.getinfo and debug.getinfo(1, "S") and debug.getinfo(1, "S").source
-		if src and type(src) == "string" then
-			if src:sub(1, 1) == "@" then src = src:sub(2) end
-			-- src is .../_shared/platform/input/keycodes/evdev.lua — three levels up gives _shared/
-			local shared = NativePath.dirname(src)
-			shared = shared and NativePath.dirname(shared)
-			shared = shared and NativePath.dirname(shared)
-			shared = shared and NativePath.dirname(shared)
-			root = shared and (shared .. "/")
-		end
+		-- Walk up from this file: _shared/platform/input/keycodes/evdev.lua. The
+		-- source of a file chunk carries a leading "@".
+		local shared = (debug.getinfo(1, "S").source:gsub("^@", ""))
+		for _ = 1, 4 do shared = shared and NativePath.dirname(shared) end
+		root = shared and (shared .. "/")
 	end
 	if not root then
 		return nil, "cannot resolve _shared/ root"
@@ -82,7 +72,7 @@ function M.load(json_decode, read_file, shared_root)
 	else
 		local fh, err = io.open(path, "r")
 		if fh then raw = fh:read("*a"); fh:close()
-		else return nil, "cannot open " .. path .. ": " .. (err or "unknown error") end
+		else return nil, "cannot open " .. path .. ": " .. tostring(err) end
 	end
 	if not raw or raw == "" then
 		return nil, "empty or unreadable file: " .. path

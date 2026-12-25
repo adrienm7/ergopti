@@ -115,6 +115,50 @@ local function document_cases(helpers, Evdev, load_document)
 	end)
 end
 
+--- Runs body with one global or package slot replaced.
+local function replaced(owner, key, value, body)
+	local previous = owner[key]
+	owner[key] = value
+	local ok, err = pcall(body)
+	owner[key] = previous
+	if not ok then error(err, 0) end
+end
+
+--- Where the shared root comes from and what is left of an opened file.
+local function root_cases(helpers, Json)
+	helpers.describe("evdev keycode loader: its own root and file", function()
+		helpers.it("takes the root from its own file, whoever calls it", function()
+			local call = load([[local evdev, reader = ... evdev.load(function() end, reader) return]],
+				"@/elsewhere/a/b/c/caller.lua")
+			local asked
+			call(require("platform.input.keycodes.evdev"), function(path) asked = path end)
+			helpers.assert_true(asked:find("/elsewhere/", 1, true) == nil, asked)
+		end)
+
+		helpers.it("says the root cannot be resolved when its own path leads nowhere", function()
+			local module = "platform.input.keycodes.evdev"
+			replaced(package.loaded, "core.fs.engine.native_path", { dirname = function() return nil end }, function()
+				replaced(package.loaded, module, nil, function()
+					local layouts, err = require(module).load(Json.decode)
+					helpers.assert_eq(layouts, nil)
+					helpers.assert_eq(err, "cannot resolve _shared/ root")
+				end)
+			end)
+		end)
+
+		helpers.it("closes the file it read", function()
+			local closed = 0
+			replaced(io, "open", function()
+				return { read = function() return "raw" end, close = function() closed = closed + 1 end }
+			end, function()
+				require("platform.input.keycodes.evdev").load(function() return {} end, nil,
+					function() return ROOT end)
+			end)
+			helpers.assert_eq(closed, 1)
+		end)
+	end)
+end
+
 return function(helpers)
 	local Evdev = require("platform.input.keycodes.evdev")
 	local Json = require("core.text.engine.json")
@@ -128,5 +172,6 @@ return function(helpers)
 	end
 
 	reading_cases(helpers, Evdev, Json)
+	root_cases(helpers, Json)
 	document_cases(helpers, Evdev, load_document)
 end
