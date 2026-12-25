@@ -237,7 +237,7 @@ Test("palette window: nothing is typed when that window is gone or does not come
 
 _HPW_ChoicePage() {
 	for Lines in ["text", []]
-		AssertThrows(() => HotstringChoiceSession(Lines, 0), "a list needs lines")
+		AssertThrows(ObjBindMethod(HotstringChoiceSession, "Call", Lines, 0), "a list needs lines")
 	try HotstringChoiceSession([], 0)
 	catch ValueError as Err
 		AssertEqual("A choice list needs its lines.", Err.Message)
