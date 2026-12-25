@@ -193,8 +193,11 @@ h.describe("owned process input: how it ends", function()
 
 	h.it("(process-input) ignores a writer that says it is over and is not", function()
 		for _, settled in ipairs({ false, 1, "raise" }) do
-			with_fed(nil, function(_, input, child)
+			with_fed(nil, function(w, input, child)
 				input.settled = settled
+				input.told()
+				h.assert_eq({ child:is_running(), child.result, w.handles.stdin.closing }, { true, nil, false })
+				input.outcome = { ok = false }
 				input.told()
 				h.assert_eq({ child:is_running(), child.result }, { true })
 			end)

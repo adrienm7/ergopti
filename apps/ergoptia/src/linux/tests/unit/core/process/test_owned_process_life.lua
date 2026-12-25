@@ -77,6 +77,14 @@ h.describe("owned process: an ordinary end", function()
 		end)
 	end)
 
+	h.it("(process-life) may leave children behind before the start is over", function()
+		World.run(function(w)
+			w.answers["read_start stderr"] = function(default) w.exit(0, 0); return default() end
+			w.start()
+			h.assert_eq({ w.operation:is_running(), w.operation.result }, { false, result(0, "", "", Errors.PROCESS_GROUP_OUTLIVED_LEADER) })
+		end)
+	end)
+
 	h.it("(process-life) ends the children it leaves behind", function()
 		with_child(nil, function(w, child)
 			w.exit(0, 0)
@@ -284,6 +292,26 @@ h.describe("owned process: closing what it held", function()
 				h.assert_eq(w.done, { result(0) }, "and closes it when it can")
 			end)
 		end
+	end)
+
+	h.it("(process-life) believes no close that was answered with a refusal, whatever the handle says", function()
+		for _, answer in ipairs({ function() return nil, "x" end, function() return 0, "x" end, function() return false end, function() return 1 end, function() error("x") end }) do
+			with_child(nil, function(w, child)
+				w.answers["close stdout"] = function(default) default(); return answer() end
+				w.output("stdout")
+				h.assert_eq(child.cleanup_error, "native handle close refused")
+				w.finish()
+				w.answers["close stdout"] = nil
+				child:cancel()
+				w.acknowledge()
+				h.assert_eq({ child:is_settled(), child.cleanup_error, w.done }, { false, "native handle close ownership refused", {} })
+			end)
+		end
+		with_child(nil, function(w, child)
+			w.answers["close stdout"] = function(default) default(); w.closing_answers.stdout = function() error("x") end; return nil end
+			w.output("stdout")
+			h.assert_eq(child.cleanup_error, "native handle close refused")
+		end)
 	end)
 
 	h.it("(process-life) takes an answered close as libuv's own", function()

@@ -37,7 +37,7 @@ function M.stdin_settled(request)
 	local input = request.stdin_owner
 	if not input then return true end
 	local called, ack = pcall(input.is_settled, input.source)
-	return called and ack == true and request.stdin_owner == input
+	return called and ack == true
 end
 
 return M

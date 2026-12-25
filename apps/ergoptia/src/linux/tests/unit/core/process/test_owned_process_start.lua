@@ -19,7 +19,7 @@ local function nothing(reason) return { ok = false, exit_code = -1, stdout = "",
 --- Asserts one refusal that left nothing behind.
 local function refused(w, reason, name)
 	h.assert_eq({ w.operation.started, w.operation.error, w.done, w.settled }, { false, reason, { nothing(reason) }, 1 }, name)
-	h.assert_eq({ w.operation:is_settled(), w.operation:is_running(), w.operation:pid() }, { true, false, nil }, name)
+	h.assert_eq({ w.operation:is_settled(), w.operation:is_running(), w.operation:pid(), w.operation.cleanup_error }, { true, false, nil, nil }, name)
 end
 
 h.describe("owned process: requests it refuses", function()
@@ -182,7 +182,12 @@ h.describe("owned process: a child the system did not give", function()
 			w.answers.spawn = function() return "process", World.PID end
 			w.start()
 			w.acknowledge()
-			refused(w, "native process handle malformed")
+			h.assert_eq({ w.operation.started, w.operation.error, w.done, w.operation:is_settled() }, { false, "native process handle malformed", {}, false })
+			h.assert_eq({ w.calls[6], w.calls[7] }, { "kill sigterm", "kill sigkill" }, "a child it cannot hold is stopped by its group")
+			w.absent = true
+			w.exit(0, 9)
+			w.acknowledge()
+			h.assert_eq({ w.operation:is_settled(), w.done[1].error, w.settled }, { true, "native process handle malformed", 1 })
 		end)
 		for _, pid in ipairs({ 0, -4, 1.5, "8001", false }) do
 			with_world(function(w)
@@ -193,6 +198,14 @@ h.describe("owned process: a child the system did not give", function()
 				h.assert_eq(w.handles.process.closing, false, "a child that still runs is not forgotten")
 			end)
 		end
+	end)
+
+	h.it("(process-start) takes the smallest number a child can have", function()
+		World.run(function(w)
+			w.answers.spawn = function(default) return default(), 1 end
+			w.start()
+			h.assert_eq({ w.operation.error, w.operation:pid() }, { nil, 1 })
+		end)
 	end)
 
 	h.it("(process-start) stops the child whose output it cannot read", function()
@@ -258,6 +271,18 @@ h.describe("owned process: whose turn it is", function()
 				end)
 			end
 		end
+	end)
+
+	h.it("(process-start) tells nothing to a caller that left just after the start, even if it is back", function()
+		with_world(function(w)
+			local asked = 0
+			w.start({ authorized = function() asked = asked + 1; return asked ~= 4 end })
+			h.assert_eq({ w.operation.started, w.operation.error }, { true, Errors.PROCESS_SOURCE_ADMISSION_REFUSED })
+			w.absent = true
+			w.exit(0, 15)
+			w.acknowledge()
+			h.assert_eq({ w.done, w.settled }, { {}, 1 })
+		end)
 	end)
 
 	h.it("(process-start) lets the child go that a check inside its own start began", function()
