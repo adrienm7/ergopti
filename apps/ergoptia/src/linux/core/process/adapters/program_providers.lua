@@ -5,13 +5,13 @@ local Shared = require("apps.engine.program_providers")
 local Json = require("core.text.engine.json")
 local Paths = require("core.fs.engine.paths")
 local ConfigPaths = require("settings.engine.paths")
-local loaded, Native = pcall(require, "luv")
-if not loaded then Native = nil end
+-- Without luv, `Native` is the reason why, which is no table.
+local _, Native = pcall(require, "luv")
 local M = {}
 local catalogue_debt, catalogue_busy = nil, false
 
 local function integer(value, nonnegative)
-	return type(value) == "number" and value == value and value % 1 == 0
+	return type(value) == "number" and value % 1 == 0
 		and math.abs(value) <= Shared.MAX_SAFE_INTEGER and (not nonnegative or value >= 0)
 end
 local function absolute(value)
@@ -47,16 +47,15 @@ local function read_catalogue(native)
 	for _, name in ipairs({ "fs_open", "fs_fstat", "fs_read", "fs_close" }) do
 		if type(native[name]) ~= "function" then return nil end
 	end
-	local ok, path = pcall(Paths.shared, "shortcuts/data/actions/program_providers.json")
-	if not ok or not absolute(path) then return nil end
+	local _, path = pcall(Paths.shared, "shortcuts/data/actions/program_providers.json")
+	if not absolute(path) then return nil end
 	catalogue_busy = true
 	-- O_RDONLY | O_NONBLOCK never waits on a substituted FIFO.
-	local opened, fd = pcall(native.fs_open, path, 2048, 0)
-	if not opened or type(fd) ~= "number" then catalogue_busy = false; return nil end
+	local _, fd = pcall(native.fs_open, path, 2048, 0)
+	if type(fd) ~= "number" then catalogue_busy = false; return nil end
 	catalogue_debt = { native = native, fd = fd }
 	local read, raw = pcall(function()
-		local stat = native.fs_fstat(fd)
-		if type(stat) ~= "table" or stat.type ~= "file" then return nil end
+		if native.fs_fstat(fd).type ~= "file" then return nil end
 		return native.fs_read(fd, Shared.MAX_CATALOGUE_BYTES + 1, 0)
 	end)
 	catalogue_busy = false
@@ -85,13 +84,12 @@ function M.create(options)
 		return true
 	end
 	local function access(path, permission)
-		local ok, allowed, _, code = pcall(native.fs_access, path, permission)
-		if ok and type(allowed) == "boolean" then return allowed end
-		if ok and allowed == nil and (code == "EACCES" or code == "EPERM") then return false end
+		local _, allowed, _, code = pcall(native.fs_access, path, permission)
+		if type(allowed) == "boolean" then return allowed end
+		if code == "EACCES" or code == "EPERM" then return false end
 		return nil
 	end
 	local function identity(path)
-		if not absolute(path) then return nil, "identity_refused" end
 		local first, _, code = native.fs_lstat(path)
 		if first == nil then return nil, code == "ENOENT" and "missing" or "identity_refused" end
 		if first.type ~= "file" and first.type ~= "directory" then
@@ -102,7 +100,7 @@ function M.create(options)
 		local token = stamp(first, canonical)
 		local target = canonical and native.fs_stat(canonical)
 		if not token or stamp(target, canonical) ~= token then return nil, "identity_refused" end
-		local readable, executable = false, false
+		local readable, executable
 		if first.type == "file" then
 			readable, executable = access(canonical, "r"), access(canonical, "x")
 			if readable == nil or executable == nil then return nil, "identity_refused" end
@@ -119,20 +117,17 @@ function M.create(options)
 		local ok, names, truncated = pcall(function()
 			local result = {}
 			while true do
-				local entries, error_message = native.fs_readdir(directory)
-				if error_message ~= nil then return nil end
-				if entries == nil or #entries == 0 then return result, false end
-				if type(entries) ~= "table" or #entries ~= 1 or type(entries[1]) ~= "table"
-					or type(entries[1].name) ~= "string" then return nil end
-				local name = entries[1].name
-				if name ~= "." and name ~= ".." then
+				local entries, refused = native.fs_readdir(directory)
+				if refused then return nil end
+				if entries == nil then return result, false end
+				for _, entry in ipairs(entries) do
 					if #result == limit then return result, true end
-					result[#result + 1] = name
+					result[#result + 1] = assert(entry.name)
 				end
 			end
 		end)
 		if not retire() then return nil, "directory_close_refused" end
-		if not ok or names == nil then return nil, "discovery_refused" end
+		if not ok or not names then return nil, "discovery_refused" end
 		return { names = names, truncated = truncated }
 	end
 	local function interpreter(commands)
@@ -149,16 +144,12 @@ function M.create(options)
 		for _, command in ipairs(commands) do
 			for _, directory in ipairs(directories) do
 				local requested = directory .. command
-				local stat = native.fs_lstat(requested)
-				if stat ~= nil then
-					local canonical = native.fs_realpath(requested)
-					local value = canonical and identity(canonical)
-					local requested_token = stamp(stat, requested)
-					if value and value.kind == "file" and value.executable and requested_token
-						and native.fs_realpath(requested) == canonical
-						and stamp(native.fs_lstat(requested), requested) == requested_token then
-						return { executable = canonical, token = value.token }
-					end
+				local requested_token = stamp(native.fs_lstat(requested), requested)
+				local canonical = native.fs_realpath(requested)
+				local value = canonical and identity(canonical)
+				if requested_token and value and value.executable and native.fs_realpath(requested) == canonical
+					and stamp(native.fs_lstat(requested), requested) == requested_token then
+					return { executable = canonical, token = value.token }
 				end
 			end
 		end
