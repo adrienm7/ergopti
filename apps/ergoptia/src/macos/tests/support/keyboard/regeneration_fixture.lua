@@ -80,6 +80,17 @@ function M.assert_answered(answers, ok, reason, context)
 	helpers.assert_eq(answers[1].reason, reason, context)
 end
 
+--- The layout refresh timers still armed. Recoveries use the other timer port.
+--- @param calls table Observations of the scenario.
+--- @return table timers Running timers, oldest first.
+function M.layout_timers(calls)
+	local timers = {}
+	for _, timer in ipairs(calls.hs_timers) do
+		if timer.running then timers[#timers + 1] = timer end
+	end
+	return timers
+end
+
 --- Brings the generation a deploy prepared to ACTIVE, as Karabiner would.
 --- @param calls table Observations of the scenario.
 --- @return string token Exact token of the generation now in force.
