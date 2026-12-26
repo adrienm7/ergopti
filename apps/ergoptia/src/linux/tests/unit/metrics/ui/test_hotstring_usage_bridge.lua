@@ -21,6 +21,7 @@ local function fixture(flushing)
 	end
 	K.is_flush_pending = function() return flushing end
 	K.has_flush_debt = function() return false end
+	K.purge_generation = function() return 0 end
 	K.when_flush_settled = function() return true end
 	local B = H.load_module("metrics.ui.metrics_typing.bridge")
 	B._reset()

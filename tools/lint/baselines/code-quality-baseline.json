@@ -2562,7 +2562,7 @@
 			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/tests/support/notify_send_guard.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"apps/ergoptia/src/linux/tests/support/platform/focus_watch_worker_fixture.lua": {
 			"long_function": 1
@@ -12609,27 +12609,25 @@
 		},
 		"packages/services/metrics/src/linux/engine/keystats.lua": {
 			"complex_function": 13,
-			"dead_export": 2,
 			"long_file": 33,
 			"long_function": 2
 		},
 		"packages/services/metrics/src/linux/engine/ledger.lua": {
 			"complex_function": 3,
-			"dead_export": 7,
+			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
 		"packages/services/metrics/src/linux/engine/ledger_import.lua": {
 			"complex_function": 3,
-			"dead_export": 2,
+			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
 		"packages/services/metrics/src/linux/engine/ledger_rebuild.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"packages/services/metrics/src/linux/engine/pointer_metrics.lua": {
 			"complex_function": 2,

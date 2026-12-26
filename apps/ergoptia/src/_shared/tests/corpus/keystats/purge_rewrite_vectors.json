@@ -1,0 +1,235 @@
+{
+	"_description": "Which entries of a device's data.sql stay when a purge rewrites it (maintainer decision 2026-12-26). Each case gives the file's entries in order, every purge the device knows, and whether the device is registered as Linux; « stays » has one boolean per entry. Replayed by M.ledger_survivors of metrics/engine/maintenance.lua; Windows replays the same cases.",
+	"cases": [
+		{
+			"name": "a UTC row is held against the UTC instant",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"entries": [
+				{
+					"ts": "2026-12-26 09:59:59.999",
+					"utc_offset_min": 60
+				},
+				{
+					"ts": "2026-12-26 10:00:00.000",
+					"utc_offset_min": 60
+				},
+				{
+					"ts": "2026-12-26 10:00:00.001",
+					"utc_offset_min": 60
+				},
+				{
+					"tombstone": {
+						"ts": "2026-12-26 11:00:00.000",
+						"utc": "2026-12-26 10:00:00.000"
+					}
+				}
+			],
+			"stays": [false, false, true, true]
+		},
+		{
+			"name": "an older macOS or Windows row is held against the tombstone's local time",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"entries": [
+				{
+					"ts": "2026-12-26 10:30:00.000"
+				},
+				{
+					"ts": "2026-12-26 11:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 11:00:00.001"
+				},
+				{
+					"tombstone": {
+						"ts": "2026-12-26 11:00:00.000",
+						"utc": "2026-12-26 10:00:00.000"
+					}
+				}
+			],
+			"stays": [false, false, true, true]
+		},
+		{
+			"name": "a tombstone with its offset gives the local time as ts plus that offset",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000",
+					"utc_offset_min": 60
+				}
+			],
+			"entries": [
+				{
+					"ts": "2026-12-26 11:59:59.000"
+				},
+				{
+					"ts": "2026-12-26 12:00:00.001"
+				}
+			],
+			"stays": [false, true]
+		},
+		{
+			"name": "every Linux row is held against the UTC instant",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"entries": [
+				{
+					"ts": "2026-12-26 09:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 10:30:00.000"
+				},
+				{
+					"tombstone": {
+						"ts": "2026-12-26 11:00:00.000",
+						"utc": "2026-12-26 10:00:00.000"
+					}
+				}
+			],
+			"stays": [false, true, true]
+		},
+		{
+			"name": "only the newest tombstone of the file stays, and rows are held against it",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 13:00:00.000",
+					"utc": "2026-12-26 12:00:00.000"
+				}
+			],
+			"entries": [
+				{
+					"tombstone": {
+						"ts": "2026-12-26 11:00:00.000",
+						"utc": "2026-12-26 10:00:00.000"
+					}
+				},
+				{
+					"ts": "2026-12-26 11:00:00.000"
+				},
+				{
+					"tombstone": {
+						"ts": "2026-12-26 13:00:00.000",
+						"utc": "2026-12-26 12:00:00.000"
+					}
+				},
+				{
+					"ts": "2026-12-26 12:30:00.000"
+				}
+			],
+			"stays": [false, false, true, true]
+		},
+		{
+			"name": "a sibling's newer purge, not in this file, erases rows written after this file's own",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 13:00:00.000",
+					"utc": "2026-12-26 12:00:00.000"
+				}
+			],
+			"entries": [
+				{
+					"tombstone": {
+						"ts": "2026-12-26 11:00:00.000",
+						"utc": "2026-12-26 10:00:00.000"
+					}
+				},
+				{
+					"ts": "2026-12-26 11:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 12:00:00.001"
+				}
+			],
+			"stays": [true, false, true]
+		},
+		{
+			"name": "an unparsable entry is old text before the tombstone and stays after it",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"entries": [
+				{
+					"unparsable": true
+				},
+				{
+					"tombstone": {
+						"ts": "2026-12-26 11:00:00.000",
+						"utc": "2026-12-26 10:00:00.000"
+					}
+				},
+				{
+					"unparsable": true
+				},
+				{
+					"ts": "2026-12-26 12:00:00.000"
+				}
+			],
+			"stays": [false, true, true, true]
+		},
+		{
+			"name": "a file holding no tombstone keeps no unparsable entry",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"entries": [
+				{
+					"unparsable": true
+				},
+				{
+					"ts": "2026-12-26 12:00:00.000"
+				}
+			],
+			"stays": [false, true]
+		},
+		{
+			"name": "without a purge every row stays",
+			"linux": false,
+			"purges": [],
+			"entries": [
+				{
+					"ts": "2026-12-26 01:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 02:00:00.000",
+					"utc_offset_min": 60
+				}
+			],
+			"stays": [true, true]
+		}
+	]
+}
