@@ -223,6 +223,7 @@ local function copy_cases()
 			devices = machine.ports.devices, tool = machine.ports.tool, run = machine.ports.run,
 			hotstrings = function() return { { name = "perso é.toml", path = root .. "/perso é.toml" } } end,
 			log = machine.ports.log,
+			tell_stale = function() end,
 		})
 		helpers.assert_eq(outcome(job.now).reason, "no-backup-folder")
 		helpers.assert_true(job.set_folder(root .. "/cloud/"))
@@ -274,7 +275,8 @@ local function copy_guard_cases()
 			clock = function() return 1 end, vault_state = function() return "unlocked" end,
 			is_sealed = function() return true end, vault_path = function() return root .. "/metrics/vault.key" end,
 			devices = machine.ports.devices, tool = machine.ports.tool, run = machine.ports.run,
-			hotstrings = function() return {} end, log = machine.ports.log,
+			hotstrings = function() return {} end, log = machine.ports.log, tell_stale = function() end,
+			tell_stale = function() end,
 		})
 		job.set_folder(root)
 		helpers.assert_eq(outcome(job.now).reason, "copy-failed:same-folder")
@@ -330,7 +332,8 @@ local function folder_cases()
 				clock = function() return 1 end, vault_state = function() return "unlocked" end,
 				is_sealed = function() return true end, vault_path = function() return machine.root .. "/vault.key" end,
 				devices = function() return {} end, tool = machine.ports.tool, run = machine.ports.run,
-				hotstrings = function() return {} end, log = machine.ports.log,
+				hotstrings = function() return {} end, log = machine.ports.log, tell_stale = function() end,
+				tell_stale = function() end,
 			})
 			local result = outcome(job.now)
 			helpers.assert_eq({ result.ok, result.reason, result.copied }, { false, "copy-failed:metrics/vault.key", {} }, name)
@@ -384,6 +387,8 @@ function M.register(test_helpers, test_env)
 		copy_guard_cases()
 		folder_cases()
 	end)
+	require("tests.lua.metrics.backup_refresh_contract").register(helpers,
+		{ computer = computer, it = it, env = env, read = read, write = write, capture = capture, quote = quote })
 end
 
 return M

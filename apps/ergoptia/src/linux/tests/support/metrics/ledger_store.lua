@@ -148,12 +148,13 @@ local function digest_stream()
 	}
 end
 
-local function make_ledger(dir, store, identity, fs)
+local function make_ledger(dir, store, identity, fs, after_purge)
 	return Ledger.new({
 		metrics_dir = dir .. "/metrics",
 		identity = identity or { device_id = DEVICE, name = "host", os = "linux", os_version = "",
 			host_signature = "machine", created_at = TS, schema_version = 1 },
 		store = store, fs = fs or Ledger.native_ports(), digest_stream = digest_stream, now_ts = function() return TS end, logger = logger(),
+		after_purge = after_purge or function() return true end,
 	})
 end
 

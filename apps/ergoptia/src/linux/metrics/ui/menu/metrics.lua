@@ -364,12 +364,12 @@ local function _manifest_metrics_rows(ctx, k)
 		["exclude_apps"] = function()
 			local AppRows = require("apps.ui.menu.exclusion_rows")
 			local count = #k.get_disabled_apps()
-			local on = type(k.is_enabled) == "function" and k.is_enabled() == true
 			-- The add-application prompt's caption, not a row label.
 			local prompt_title = i18n_safe("menu.metrics.exclude_apps")
 			return { {
 				label = AppRows.caption(count),
-				disabled = on,
+				-- The manifest's own rule, as on macOS and Windows
+				disabled = ManifestMenu.resolve_disabled_when("metrics_menu", "exclude_apps", getters),
 				items = AppRows.rows({
 					get = k.get_disabled_apps,
 					set = k.set_disabled_apps,

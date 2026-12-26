@@ -19,6 +19,7 @@ for _, area in ipairs({
 	require("tests.manifests.hotstrings"),
 	require("tests.manifests.layouts"),
 	require("tests.manifests.menu"),
+	require("tests.manifests.metrics"),
 	require("tests.manifests.platform"),
 	require("tests.manifests.settings"),
 	require("tests.manifests.updater"),

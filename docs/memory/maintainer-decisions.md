@@ -5205,3 +5205,17 @@ Closed by the coordination of 2.0.0; the maintainer can reopen any of them.
 - A `layout.game_chat_vision` table that macOS 1.1.3 split is not rebuilt: its entry is ignored with a warning.
 
 Action: add no `SendInput` call, and remove the Linux probes only in a release after 2.0.0.
+
+## A purge erases the typed text from data.sql too (2026-12-26)
+
+The dashboard's Purge also erases the typed text from the history file `data.sql`, by one contract on the three systems.
+The dated tombstone is made durable first, then the file is rewritten beside itself with the heading, the newest
+tombstone and every row later than it (the comparison of `purge_schema.sql`), flushed and atomically replaced. A stop in
+between loses nothing and is finished at the next start. Each device rewrites only its own file, also after replaying a
+sibling's tombstone. No copy or temporary with the old text stays, also after a failure. Whoever keeps a position in the
+file must see it replaced and replay without importing a row twice. A refused rewrite is told to the user as a purge not
+finished and retried at the next start; it never reports success.
+
+Action: change the rule in `packages/services/metrics/src/common/maintenance.lua` (`ledger_survivors`) and its
+vectors `_shared/tests/corpus/keystats/purge_rewrite_vectors.json`; on Linux the store is the authority and the file is
+regenerated from it, so a line the store does not hold never survives a rewrite.

@@ -8249,6 +8249,7 @@
 	"dialog.metrics.import_failed": "Impossibile importare le statistiche. Nulla è stato sostituito. I log ne indicano il motivo.",
 	"dialog.metrics.backup_done": "Le statistiche e gli hotstring personali sono stati copiati in:\n{1}\n\nOgni giorno vi viene creata una nuova copia.",
 	"dialog.metrics.backup_failed": "Impossibile creare la copia. I log ne indicano il motivo.",
+	"dialog.metrics.backup_purge_pending": "La copia di sicurezza delle tue statistiche contiene ancora la cronologia che hai eliminato. Verrà aggiornata non appena sarà possibile scrivere nella sua cartella.",
 	"keyboard_map.window_title": "La mia tastiera",
 	"keyboard_map.view.label": "Cosa mostrare",
 	"keyboard_map.view.all": "Tutto",

@@ -102,6 +102,33 @@ helpers.describe("typed input withheld counters", function()
 				"handle_char must count " .. reason)
 		end
 	end)
+	helpers.it("still counts where the daemon has no monotonic clock", function()
+		local saved = package.loaded["core.logger.engine.monotonic"]
+		local ok, err = pcall(function()
+			for _, broken in ipairs({ true, {} }) do
+				package.loaded["core.logger.engine.monotonic"] = broken
+				package.loaded["metrics.engine.typed_input_withheld"] = nil
+				local counters = require("metrics.engine.typed_input_withheld")
+				counters.record("field_not_admitted")
+				helpers.assert_eq(counters.snapshot().counts.field_not_admitted, 1)
+				helpers.assert_nil(counters.snapshot().last_ms)
+			end
+		end)
+		package.loaded["core.logger.engine.monotonic"] = saved
+		package.loaded["metrics.engine.typed_input_withheld"] = nil
+		if not ok then error(err, 0) end
+	end)
+
+	helpers.it("refuses an observer that cannot be called, and says so", function()
+		local counters, restore = fresh(0)
+		local ok, err = pcall(function()
+			local refused, detail = pcall(counters.set_observer, "not a function")
+			helpers.assert_eq(refused, false)
+			helpers.assert_contains(tostring(detail), "observer must be a function or nil")
+		end)
+		restore()
+		if not ok then error(err, 0) end
+	end)
 end)
 
 return true

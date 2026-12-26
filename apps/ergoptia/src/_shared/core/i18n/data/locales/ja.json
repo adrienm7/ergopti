@@ -8249,6 +8249,7 @@
 	"dialog.metrics.import_failed": "統計をインポートできませんでした。何も置き換えられていません。理由はログにあります。",
 	"dialog.metrics.backup_done": "統計と個人用ホットストリングのコピー先:\n{1}\n\n毎日、新しいコピーが作成されます。",
 	"dialog.metrics.backup_failed": "コピーを作成できませんでした。理由はログにあります。",
+	"dialog.metrics.backup_purge_pending": "統計の安全用コピーには、消去した履歴がまだ残っています。フォルダーに書き込めるようになり次第、更新されます。",
 	"keyboard_map.window_title": "マイキーボード",
 	"keyboard_map.view.label": "表示する内容",
 	"keyboard_map.view.all": "すべて",

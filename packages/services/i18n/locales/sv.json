@@ -8249,6 +8249,7 @@
 	"dialog.metrics.import_failed": "Statistiken kunde inte importeras. Inget ersattes. Orsaken finns i loggarna.",
 	"dialog.metrics.backup_done": "Statistiken och de personliga hotstringarna har kopierats till:\n{1}\n\nEn ny kopia görs där varje dag.",
 	"dialog.metrics.backup_failed": "Kopian kunde inte göras. Orsaken finns i loggarna.",
+	"dialog.metrics.backup_purge_pending": "Säkerhetskopian av din statistik innehåller fortfarande den historik du har rensat. Den uppdateras så snart det går att skriva till dess mapp.",
 	"keyboard_map.window_title": "Mitt tangentbord",
 	"keyboard_map.view.label": "Vad som visas",
 	"keyboard_map.view.all": "Allt",

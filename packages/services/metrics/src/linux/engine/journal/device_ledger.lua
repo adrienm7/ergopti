@@ -33,11 +33,16 @@ local LOG = "metrics.engine.journal.device_ledger"
 --- migration ran at the previous pump) and `pending` (committed rows may await
 --- export; no query is spawned otherwise). `importer` replays the other devices'
 --- ledgers once this one is exported; `import_after` is the monotonic instant of
---- the next scan while all are caught up.
-local _state = { exporter = nil, refusal = nil, saw_migration = false, pending = false, importer = nil, import_after = 0 }
+--- the next scan while all are caught up. `retry_at` is the instant a refused
+--- export is started again.
+local _state = { exporter = nil, refusal = nil, saw_migration = false, pending = false, importer = nil, import_after = 0,
+	retry_at = nil }
 
 --- The metrics database the keystats module opened (metrics.engine.journal.sqlite_writer).
 local _store = nil
+
+--- Removes the collector's saved copies of the statistics (reset gives it).
+local _on_purge = nil
 
 
 
@@ -51,9 +56,10 @@ local _store = nil
 
 --- Takes the store just opened, and forgets the ledger of the former one.
 --- @param store table metrics.engine.journal.sqlite_writer, as keystats.lua holds it.
-function M.reset(store)
-	_store = store
-	_state.exporter, _state.refusal = nil, nil
+--- @param on_purge fun():boolean|nil Removes the saved copies after a purge.
+function M.reset(store, on_purge)
+	_store, _on_purge = store, on_purge
+	_state.exporter, _state.refusal, _state.retry_at, _state.erased, _state.rewritten = nil, nil, nil, nil, nil
 	VaultPass.reset()
 end
 
@@ -152,6 +158,8 @@ function M.start(identity, metrics_dir)
 		fs = Ledger.native_ports(), digest_stream = require("core.network.engine.openssl_digest").stream,
 		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
 		logger = Logger,
+		-- The safety copy still holds what was erased until it gets this file
+		after_purge = function() return TransferHost.service().backup.purged(identity.device_id) end,
 	})
 	local prepared, reason = ledger:prepare()
 	if not prepared then
@@ -178,9 +186,19 @@ function M.vault_opened() _state.reread = true end
 --- Asks for an export: rows were committed.
 function M.request_export() _state.pending = true end
 
---- Runs one step of the export and reports a refusal once.
+--- Runs one step of the export and reports a refusal once. A refused export is
+--- started again at the pace of the foreign scan, never at every tick.
 local function export_step()
+	if _state.retry_at and Monotonic.now_ms() >= _state.retry_at then
+		_state.retry_at = nil
+		_state.exporter:retry()
+	end
 	local status, reason = _state.exporter:step()
+	if status ~= "failed" then
+		_state.retry_at = nil
+	elseif not _state.retry_at then
+		_state.retry_at = Monotonic.now_ms() + Timings.ms("keystats", "ledger_import_interval_ms")
+	end
 	if status == "idle" then
 		_state.pending = false
 		VaultPass.ledger_written()
@@ -191,6 +209,61 @@ local function export_step()
 	elseif status ~= "failed" and _state.refusal ~= nil then
 		_state.refusal = nil
 	end
+	return status
+end
+
+--- Erases from data.sql what a purge removed from the store: the file is
+--- regenerated, then replaced, over the erase_step() calls that follow.
+--- @param done fun(erased:boolean) Called once, when the file holds none of it or
+---   its replacement was refused (it is tried again, at the latest at the next start).
+function M.erase(done)
+	if not _state.exporter then return done(_state.refusal == nil) end
+	_state.exporter:retry()
+	_state.exporter:request_rebuild()
+	_state.retry_at, _state.pending, _state.erased = nil, true, done
+	M.erase_step()
+end
+
+--- Takes the erasure a purge waits for one step further. It does not wait for a
+--- quiet keyboard: the user asked for it.
+function M.erase_step()
+	if not _state.erased or TextMigration.is_running() then return end
+	local status, done = export_step(), _state.erased
+	if status == "more" then return end
+	_state.erased = nil
+	done(status == "idle")
+end
+
+--- Purge rows in the store; nil when it cannot be read.
+local function purge_rows()
+	local rows = _store.query_rows(string.format("SELECT count(*) FROM events_system WHERE action='%s';",
+		require("metrics.engine.maintenance").TOMBSTONE_ACTION))
+	return rows and tonumber(rows[1])
+end
+
+--- Once the copies of a purge are gone: truncates a write-ahead log still holding
+--- the deleted pages (nothing to do in the canonical journal mode), then records
+--- the purge rows as swept.
+--- @param count integer|nil Purge rows, read now when absent.
+function M.purge_swept(count)
+	count = count or purge_rows()
+	if not count then return end
+	if _store.exec_sql("PRAGMA wal_checkpoint(TRUNCATE);") then _store.set_meta("purges_swept", count) end
+end
+
+--- A purge asked on another computer reaches this store through its ledger,
+--- and the copies saved beside it must go too. Each purge removes them once, and
+--- again at the next scan or start while one refuses to go.
+local function forget_purged()
+	if not _on_purge then return end
+	local count = purge_rows()
+	if not count or count == 0 or _store.get_meta("purges_swept") == tostring(count) then return end
+	-- This device's own file holds the erased text too
+	if _state.rewritten ~= count then
+		_state.exporter:request_rebuild()
+		_state.pending, _state.rewritten = true, count
+	end
+	if _on_purge() then M.purge_swept(count) end
 end
 
 --- Imports the next bounded slice of the other devices' ledgers. Runs only
@@ -207,6 +280,7 @@ local function import_step()
 	local now = Monotonic.now_ms()
 	if now < _state.import_after then return end
 	local status = _state.importer:step()
+	forget_purged()
 	_state.import_after = status == "more" and 0 or now + Timings.ms("keystats", "ledger_import_interval_ms")
 end
 
@@ -215,6 +289,7 @@ end
 function M.pump()
 	if not _state.exporter then return end
 	if TextMigration.is_running() then _state.saw_migration = true; return end
+	if _state.erased then return M.erase_step() end
 	-- After the migration check, so a migration that ends while keys arrive
 	-- still requests its rebuild at the first quiet tick.
 	if not InputActivity.config_folder_quiet() then return end

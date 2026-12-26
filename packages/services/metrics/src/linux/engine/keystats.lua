@@ -51,7 +51,6 @@ local PrivateWindow = require("metrics.engine.view.private_window")
 local SharedMetrics    = require("metrics.engine.metrics")
 local Utils            = require("metrics.engine.utils")
 local TokenEncoding    = require("metrics.engine.privacy.token_encoding")
-local WPM_RING_CAPACITY = SharedMetrics.DEFAULT_WPM_RING_CAPACITY
 local MAX_TYPING_INTERVAL_MS = Timings.ms("keystats", "max_keystroke_delay_ms")
 -- The WPM readouts' live speed and last source, the same tracker macOS reads.
 -- Counted here because every character that reaches the page passes here —
@@ -153,7 +152,7 @@ local BACKSPACE_MARKER = "[BS]"
 -- =========================================
 -- =========================================
 
--- Per-app accumulators: { [appId] = { keystroke_count, wpm_ring, char_window, ngrams } }
+-- Per-app accumulators: { [appId] = { keystroke_count, ngrams } }
 local _app_stats = {}
 
 -- Foreground application accounting is independent of keystroke collection so
@@ -235,7 +234,7 @@ local _pointer = PointerMetrics.new()
 local _flush_state, _flush_stopping, _flush_pumping = nil, false, false
 -- The dashboard's one Export or Purge, owned until its flush settles. One
 -- table: the main chunk sits at LuaJIT's limit of 200 locals.
-local _maintenance = { request = nil, running = false }
+local _maintenance = { request = nil, running = false, purges = 0 }
 local _flush_generation, _stop_final_dispatched, _stop_fallback_attempted = 0, false, false
 local _flush_listeners = {}
 local _last_flush_committed = false
@@ -502,8 +501,6 @@ end
 local function new_app_stats(timestamp_ms)
 	return {
 		keystroke_count = 0,
-		wpm_ring         = {},
-		char_window      = {},
 		ngrams           = {},
 		first_seen       = timestamp_ms,
 		typing_time_ms   = 0,
@@ -717,7 +714,7 @@ function M.init(opts)
 	local sqlite_opened = open_called and open_result == true
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
-	DeviceLedger.reset(SqliteWriter)
+	DeviceLedger.reset(SqliteWriter, function() return _maintenance.purged_elsewhere() end)
 	local identity = nil
 	if sqlite_opened then
 		local resolved, identity_or_reason = pcall(DeviceLedger.resolve, hostname, options.metrics_dir)
@@ -729,6 +726,8 @@ function M.init(opts)
 		end
 	end
 	_pointer.bind_fractions(_sqlite_path, _device_id)
+	-- Before the ledger starts: what a killed daemon left holds typed words.
+	_maintenance.sweep(identity and (options.metrics_dir or ConfigPaths.config("metrics")) .. "/by_device/" .. _device_id)
 	-- Verify the real device registration before any n-gram rewrite. A schema
 	-- can contain the word "linux" in an unrelated constraint and still reject
 	-- this OS; a failed transactional registration must leave keys untouched.
@@ -1014,8 +1013,6 @@ record_app_key = function(app_id, ch, timestamp_ms, clock)
 			app.ngrams[token] = (app.ngrams[token] or 0) + 1
 		end
 	end
-	live.wpm_ring[#live.wpm_ring + 1] = timestamp_ms
-	while #live.wpm_ring > WPM_RING_CAPACITY do table.remove(live.wpm_ring, 1) end
 end
 
 --- Records one app key while retaining its capture date independently of flush.
@@ -1804,7 +1801,7 @@ function M.on_app_focus(app_id, timestamp_ms)
 	if _focused_app_id == app_id then return end
 	-- A locked screen shows no application: remember the one the unlock returns to.
 	if _locked_foreground then
-		if _locked_foreground.app ~= app_id then _locked_foreground = { app = app_id } end
+		_locked_foreground.app = app_id
 		return
 	end
 	close_foreground(app_id, now, clock)
@@ -1834,7 +1831,10 @@ function M.on_screen_lock(locked, timestamp_ms)
 	end
 	local foreground = _locked_foreground
 	_locked_foreground = nil
-	if foreground.title then M.set_window_title(foreground.title_app, foreground.title, timestamp_ms) end
+	-- The title reported last may be that of a window the lock screen replaced.
+	if foreground.title and foreground.title_app == (foreground.app or foreground.title_app) then
+		M.set_window_title(foreground.title_app, foreground.title, timestamp_ms)
+	end
 	if foreground.app then M.on_app_focus(foreground.app, timestamp_ms) end
 end
 
@@ -1963,14 +1963,9 @@ function M.forget_manifest()
 	return true
 end
 
---- The dashboard's reset control: the cached projection, and Ergopti Studio's
---- saved « My typing » read, derived from the same store (Windows retires both
---- on the same reset).
----
---- The reset clears the filters and expects the next payload to be a clean
---- rebuild. Linux answered nothing at all, so the button reset the page and
---- left the backend serving the same cached manifest it had before — the one
---- visible symptom being that a reset changed nothing.
+--- The dashboard's reset control: forgets the cached projection and Ergopti
+--- Studio's saved « My typing » read, so the next payload is a clean rebuild
+--- (Windows retires both on the same reset).
 --- @return boolean True once neither remains.
 function M.clear_cache()
 	if not M.forget_manifest() then return false end
@@ -2478,7 +2473,7 @@ function M.set_enabled(enabled)
 		return false
 	end
 	_enabled = wanted
-	if not wanted then _live = new_live_tracker() end
+	if not wanted then _live = new_live_tracker(); _maintenance.sweep() end
 	settle_capture_policy()
 	Logger.debug(LOG, "Metrics collection: %s.", tostring(_enabled))
 	return true
@@ -2727,6 +2722,7 @@ function M.apply_configuration(candidate)
 	for index, app in ipairs(candidate.disabled_apps) do _disabled_list[index] = app end
 	_disabled_apps = exclusion_set(_disabled_list)
 	settle_capture_policy()
+	if not _enabled then _maintenance.sweep() end
 	Logger.debug(LOG, "Collector configuration applied without historical conversion.")
 	return true
 end
@@ -3286,6 +3282,7 @@ local function restore_flush_buffers(buffers)
 				for _, field in ipairs({ "text", "events", "times", "wall_times" }) do
 					tail[field] = prepend(tail[field], head[field])
 				end
+				tail.closed = head.closed
 				if head.mouse then
 					local mouse = tail.mouse or { clicks = 0, scrolls = 0, distance = 0 }
 					for _, field in ipairs({ "clicks", "scrolls", "distance" }) do mouse[field] = mouse[field] + head.mouse[field] end
@@ -3366,9 +3363,8 @@ local function dispatch_flush(periodic)
 	_pending_system_events = {}
 	-- Media left out of this flush (no media store yet) stays pending.
 	if #payload.raw.media > 0 then _pending_media_events = {} end
-	state.constructing = true
+	if _maintenance.request and _maintenance.request.tombstone then _maintenance.tombstone_only(snapshot) end
 	local called, operation = pcall(SqliteWriter.start_flush, _device_id, payload)
-	state.constructing = false
 	if not called then
 		Logger.error(LOG, "SQLite dispatch raised; uncertain ownership and source remain retained.")
 		return false
@@ -3578,19 +3574,50 @@ function M.get_ngrams(n)
 	return Metrics.get_ngrams(n)
 end
 
+--- Leaves a purge's flush its tombstone alone: what else it captured is older,
+--- and its daily counts and words, written after the tombstone, would bring back
+--- what was deleted. The COMMIT still moves every watermark past them and ends
+--- the words and sessions the walk held open.
+function _maintenance.tombstone_only(snapshot)
+	local raw = snapshot.payload.raw
+	for name in pairs(raw) do raw[name] = {} end
+	raw.system = { _maintenance.request.tombstone }
+	snapshot.payload.upserts = { { kind = "open_walk", args = { "[]" } } }
+	snapshot.watermarks.walker, snapshot.watermarks.open_walk = {}, "[]"
+end
+
+--- Removes the files a stopped job left (metrics/engine/left_files.lua).
+function _maintenance.sweep(ledger)
+	return require("metrics.engine.left_files").sweep({ store = _sqlite_path, ledger = ledger })
+end
+
+--- Drops what is kept from before a remote purge. A flush under way would restore it.
+function _maintenance.purged_elsewhere()
+	if _flush_state or not SqliteWriter.upsert_open_walk(_device_id, "[]") then return false end
+	_maintenance.purges, _persisted_open_walk = _maintenance.purges + 1, "[]"
+	_walker_contexts, _recovered_walks = {}, nil
+	Roi.owner.forget(Roi.state); Roi.pending = {}
+	return M.clear_cache() and _maintenance.sweep()
+end
+
 --- Completes the dashboard request once, with its receipt.
 --- @param request table The owned request.
 --- @param success boolean Whether the operation committed.
 --- @param path string|nil The Export copy.
-function _maintenance.finish(request, success, path)
+--- @param recorded boolean|nil True when a purge is committed although it failed:
+---   a file of the deleted data is still on disk.
+function _maintenance.finish(request, success, path, recorded)
 	if _maintenance.request ~= request then return end
 	_maintenance.request = nil
+	if request.kind == "purge" then _maintenance.purges = _maintenance.purges + 1 end
 	if success then
 		Logger.success(LOG, "Metrics %s done.", request.kind)
+	elseif recorded then
+		Logger.error(LOG, "Metrics %s recorded, but a file of the deleted data could not be removed.", request.kind)
 	else
 		Logger.error(LOG, "Metrics %s refused; the store is unchanged.", request.kind)
 	end
-	local called, err = pcall(request.complete, success, path)
+	local called, err = pcall(request.complete, success, path, recorded == true)
 	if not called then
 		Logger.error(LOG, "Metrics %s completion callback raised: %s.", request.kind, ErrorDescription.describe(err))
 	end
@@ -3621,14 +3648,14 @@ end
 function _maintenance.advance()
 	local request = _maintenance.request
 	if not request or _maintenance.running then return end
-	if _flush_stopping or not sqlite_available() then return _maintenance.finish(request, false) end
+	if _flush_stopping or not sqlite_available() then return _maintenance.finish(request, false, nil, request.erasing) end
 	if _flush_state then return end
+	if request.erasing then return DeviceLedger.erase_step() end
 	_maintenance.running = true
 	local called, err = pcall(function()
 		if request.kind == "export" then return _maintenance.export(request) end
 		if request.tombstone then
-			-- A failed COMMIT retains its snapshot in _flush_state, so a settled
-			-- store after the tombstone's dispatch is that tombstone committed.
+			-- A failed COMMIT keeps _flush_state, so a settled store here holds the tombstone.
 			_projection_cache = { manifest = {}, today = {} }
 			if _last_flush_committed ~= true then
 				-- Never let a refused purge commit later with a later flush.
@@ -3637,12 +3664,19 @@ function _maintenance.advance()
 				end
 			end
 			if _last_flush_committed ~= true then return _maintenance.finish(request, false) end
-			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
+			-- Repeated words, last uses, a return estimate and queued rows quote what was typed before.
+			Roi.owner.forget(Roi.state); Roi.pending = {}
 			if not require("metrics.engine.studio_snapshot").retire(_sqlite_path) then
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
-				return _maintenance.finish(request, false)
+				return _maintenance.finish(request, false, nil, true)
 			end
-			return _maintenance.finish(request, true)
+			if not _maintenance.sweep() then return _maintenance.finish(request, false, nil, true) end
+			DeviceLedger.purge_swept()
+			request.erasing = true
+			return DeviceLedger.erase(function(erased)
+				if not erased then return _maintenance.finish(request, false, nil, true) end
+				return _maintenance.finish(request, true)
+			end)
 		end
 		local Maintenance = require("metrics.engine.maintenance")
 		request.tombstone = Maintenance.tombstone(Calendar.capture().wall_ms / 1000,
@@ -3650,7 +3684,11 @@ function _maintenance.advance()
 		-- Linux rows stamp ts in UTC; the writer stores the offset of that
 		-- instant, from which the purge reads the tombstone's local time (KMD-1).
 		request.tombstone.ts = request.tombstone.metadata.utc
+		_maintenance.purges = _maintenance.purges + 1
 		_pending_system_events[#_pending_system_events + 1] = request.tombstone
+		-- Only this write's COMMIT may answer the purge: a dispatch that cannot
+		-- start (no key store yet) leaves the previous flush's verdict standing.
+		_last_flush_committed = false
 		flush_dispatch()
 	end)
 	_maintenance.running = false
@@ -3658,8 +3696,13 @@ function _maintenance.advance()
 		Logger.error(LOG, "Metrics %s raised: %s.", request.kind, ErrorDescription.describe(err))
 		return _maintenance.finish(request, false)
 	end
-	if request.tombstone and _maintenance.request == request and not _flush_state then _maintenance.advance() end
+	if request.tombstone and not request.erasing and _maintenance.request == request and not _flush_state then _maintenance.advance() end
 end
+
+--- Changes when a purge is queued and again when it is answered, so a reader
+--- spread over several turns knows its earlier pages hold deleted rows.
+--- @return integer
+function M.purge_generation() return _maintenance.purges end
 
 --- Owns one dashboard Export or Purge through this single writer. Both wait
 --- for the flush to settle; a Purge appends a tombstone to the ledger that

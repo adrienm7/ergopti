@@ -182,4 +182,5 @@ return {
 	"tests.unit.platform.focus.atspi.watch.test_paste_watch",
 	"tests.unit.platform.focus.atspi.watch.test_owner_paste",
 	"tests.unit.platform.focus.atspi.watch.test_worker_paste",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_mask_key_callbacks",
 }

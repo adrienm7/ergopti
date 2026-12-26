@@ -8249,6 +8249,7 @@
 	"dialog.metrics.import_failed": "आँकड़े आयात नहीं हो सके। कुछ भी बदला नहीं गया। कारण लॉग में है।",
 	"dialog.metrics.backup_done": "आँकड़े और व्यक्तिगत हॉटस्ट्रिंग यहाँ कॉपी किए गए:\n{1}\n\nवहाँ हर दिन एक नई प्रति बनती है।",
 	"dialog.metrics.backup_failed": "प्रति नहीं बनाई जा सकी। कारण लॉग में है।",
+	"dialog.metrics.backup_purge_pending": "आपके आँकड़ों की सुरक्षा प्रति में अब भी वह इतिहास है जिसे आपने मिटाया है। उसके फ़ोल्डर में लिखना संभव होते ही वह अपडेट हो जाएगी।",
 	"keyboard_map.window_title": "मेरा कीबोर्ड",
 	"keyboard_map.view.label": "क्या दिखाएँ",
 	"keyboard_map.view.all": "सब कुछ",
