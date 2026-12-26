@@ -46,6 +46,7 @@ helpers.describe("left statistics files: the report", function()
 		helpers.assert_eq(removed, true)
 		helpers.assert_contains(World.said(lines, "info"), "stopped statistics copy")
 		helpers.assert_eq(World.said(lines, "error"), "")
+		World.assert_tag(lines, MODULE)
 	end)
 
 	helpers.it("left-report: a work folder that stays is named", function()
