@@ -194,7 +194,7 @@ _HPLS_ShutdownClosingRowsSkipLiveFocus() {
 	Append := _DriverFuncBody("KL_AppendLog")
 	Assert(Append != "", "the append owner must exist")
 	AssertContains(Append, 'static ShutdownClosingTypes := Map("app_switch", true, "window_switch", true, "roi_snapshot", true)')
-	AssertContains(Append, 'if !FrozenClosing && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))')
+	AssertContains(Append, 'if !FrozenClosing && !Purge && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))')
 	Assert(InStr(Append, "ShutdownClosingTypes.Has(") < InStr(Append, "MF_ShouldFilterFor(ctx_app, ctx_title)"),
 		"the payload check still judges the closing rows after the live check")
 }
