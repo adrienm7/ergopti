@@ -206,7 +206,7 @@ test('« Apply the navigation layer » saves it through the driver and says the 
 		await page.settle();
 		assert.deepEqual(page.message(), { kind, text });
 		const [sent] = page.hostCalls.find((call) => call.name === 'applyNav').args;
-		assert.match(sent, /^# Compiled by Ergopti Studio/);
+		assert.match(sent, /^# Compiled by Ergopti \S+ from the navigation layer of «/);
 	}
 });
 

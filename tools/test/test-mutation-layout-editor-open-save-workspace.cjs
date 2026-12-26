@@ -40,6 +40,19 @@ function store(behave = {}) {
 	};
 }
 
+/** A page whose second save, the one of its first edit, waits for release(). */
+async function withSecondSaveHeld() {
+	let release;
+	const slow = new Promise((resolve) => (release = resolve));
+	let calls = 0;
+	const workspace = store({ save: () => (++calls === 2 ? slow : Promise.resolve()) });
+	const page = await boot({ host: { workspace } });
+	await page.advance(1000);
+	await typeOnKey(page, 'KeyA', 'é');
+	await page.advance(1000);
+	return { workspace, page, release };
+}
+
 // ================================
 // ======= 1/ Saving ==============
 // ================================
@@ -123,14 +136,7 @@ test('flushAutosave writes at once, and so does leaving the page', async () => {
 });
 
 test('a change made while a save runs is written after it', async () => {
-	let release;
-	const slow = new Promise((resolve) => (release = resolve));
-	let calls = 0;
-	const workspace = store({ save: () => (++calls === 2 ? slow : Promise.resolve()) });
-	const page = await boot({ host: { workspace } });
-	await page.advance(1000);
-	await typeOnKey(page, 'KeyA', 'é');
-	await page.advance(1000);
+	const { workspace, page, release } = await withSecondSaveHeld();
 	await typeOnKey(page, 'KeyS', 'ŝ');
 	await page.advance(1000);
 	assert.equal(workspace.saved.length, 2);
@@ -143,14 +149,7 @@ test('a change made while a save runs is written after it', async () => {
 });
 
 test('a change taken back while its save runs writes the former text again', async () => {
-	let release;
-	const slow = new Promise((resolve) => (release = resolve));
-	let calls = 0;
-	const workspace = store({ save: () => (++calls === 2 ? slow : Promise.resolve()) });
-	const page = await boot({ host: { workspace } });
-	await page.advance(1000);
-	await typeOnKey(page, 'KeyA', 'é');
-	await page.advance(1000);
+	const { workspace, page, release } = await withSecondSaveHeld();
 	page.click('#le-undo');
 	await page.advance(100);
 	release();

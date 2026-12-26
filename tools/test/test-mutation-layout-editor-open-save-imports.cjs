@@ -175,7 +175,7 @@ test('the navigation layer downloads as layers.toml and leaves the layout unsave
 	const file = await exported(page, 'nav');
 	assert.equal(file.name, 'layers.toml');
 	assert.equal(page.message().text, 'layers.toml saved.');
-	assert.match(file.bytes.toString(), /^# Compiled by Ergopti Studio/);
+	assert.match(file.bytes.toString(), /^# Compiled by Ergopti \S+ from the navigation layer of «/);
 	assert.equal(page.text('#le-doc-state'), `${NAME} •`);
 });
 
