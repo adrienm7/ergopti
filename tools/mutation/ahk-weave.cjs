@@ -240,13 +240,14 @@ function placeMutants(source, mutants, slots) {
  * @param {object[]} mutants Its mutants; the number of each is its index plus one.
  * @param {string} include The line that brings what a child script is told.
  * @param {boolean} [probe] Whether the script only notes the places it evaluates.
+ * @param {Set<number>} [noted] Places to note although none of these mutants is there.
  * @returns {{text: string, woven: number[], full: number[], apart: number[], places: Map<number, number>, owners: number[][]}}
  *   places gives the place of each woven mutant, the same for every script of a
  *   source. The script, and the indexes it holds, those a further script may hold, and
  *   those only a process of their own can judge. owners[i] lists the mutants
  *   on line i + 1 of the script, to find the one it refuses to load for.
  */
-function weave(source, mutants, include, probe = false) {
+function weave(source, mutants, include, probe = false, noted = new Set()) {
 	const slots = listSlots(source).map((slot, index) => ({
 		...slot,
 		place: index + 1,
@@ -262,7 +263,8 @@ function weave(source, mutants, include, probe = false) {
 		pieces.push(piece);
 		line += piece.split('\n').length - 1;
 	};
-	for (const slot of slots.filter(({ variants }) => variants.length > 0)) {
+	const used = ({ variants, place }) => variants.length > 0 || noted.has(place);
+	for (const slot of slots.filter(used)) {
 		if (slot.start < at) throw new Error(`two slots overlap at offset ${slot.start}`);
 		push(source.slice(at, slot.start));
 		const first = line;
@@ -271,9 +273,36 @@ function weave(source, mutants, include, probe = false) {
 			owners[owned] = [...(owners[owned] || []), ...slot.variants.map(({ number }) => number - 1)];
 		at = slot.end;
 	}
-	const told = `static __New() {\n\t\tif ${TOLD}.Log != ""\n\t\t\tFileAppend("x", ${TOLD}.Log)\n\t}`;
+	const told = [
+		'static __New() {',
+		`\t\tif ${TOLD}.Log == ""`,
+		'\t\t\treturn',
+		// A fixture may answer these itself, and would then hide that it loads the source.
+		'\t\tAppend := FileAppend, Open := FileOpen',
+		'\t\tif Append.IsBuiltIn',
+		`\t\t\tAppend("x", ${TOLD}.Log)`,
+		'\t\telse if Open.IsBuiltIn',
+		`\t\t\tOpen(${TOLD}.Log, "a").Write("x")`,
+		'\t\telse',
+		'\t\t\tthrow Error("A fixture that replaces both FileAppend and FileOpen hides what it loads.")',
+		'\t}'
+	].join('\n');
 	const own = `${include}\nclass ${SWITCH} {\n\tstatic On := ${TOLD}.Mutant, Met := Map()\n\t${told}\n}\n`;
 	return { text: `${pieces.join('')}${source.slice(at)}\n${own}`, ...placed, owners };
 }
 
-module.exports = { listSlots, SWITCH, weave };
+/**
+ * Finds the place of a mutant without weaving it.
+ * @param {string} source File text.
+ * @returns {(mutant: {start: number, end: number}) => number|undefined} The number « weave »
+ *   gives its place, or nothing for a mutant outside every one.
+ */
+function placeFinder(source) {
+	const slots = listSlots(source);
+	return (mutant) => {
+		const at = slots.findIndex(({ start, end }) => start <= mutant.start && mutant.end <= end);
+		return at === -1 ? undefined : at + 1;
+	};
+}
+
+module.exports = { listSlots, placeFinder, SWITCH, weave };
