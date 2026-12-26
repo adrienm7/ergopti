@@ -100,7 +100,7 @@ _THWR_ActiveOptions(Target) {
 	Tap := (Fields, ActionId) => _THWR_WithTab(Fields, IsTapHoldTapActive.Bind("tab", ActionId))
 	Hold := (Fields, Kind, Id) => _THWR_WithTab(Fields, IsTapHoldHoldActive.Bind("tab", _THWR_Option(Kind, Id)))
 	for Row in [[1, Map(), ""], [1, Map("tap_action", ""), ""], [0, Map("tap_action", "copy"), ""],
-			[1, Map("tap_action", "copy"), "copy"], [0, Map("tap_action", "copy"), "paste"], [0, Map(), "copy"]]
+			[1, Map("tap_action", "copy"), "copy"], [0, Map("tap_action", "copy"), "paste"], [0, Map(), "copy"], [0, Map(), "mutated"]]
 		_THWR_Strict("tap " . A_Index, Row[1], Tap.Call(Row[2], Row[3]))
 	Ctrl := Map("hold_modifier", "ctrl"), Nav := Map("hold_layer", "nav")
 	for Row in [[1, Map(), "none", ""], [0, Ctrl, "none", ""], [0, Nav, "none", ""], [1, Ctrl, "modifier", "ctrl"],
