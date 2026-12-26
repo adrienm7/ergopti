@@ -59,6 +59,11 @@ local SyntheticInput = require("platform.input.synthetic_input")
 local TableUtil = require("core.text.engine.table_util")
 local LOG            = "keystats"
 
+-- The transfer reads the ledger's owners: a purge is handed it here, metrics on or off
+require("metrics.engine.journal.purge_copy").attach(function()
+	return require("metrics.adapters.transfer_host").purge_ports()
+end)
+
 
 
 

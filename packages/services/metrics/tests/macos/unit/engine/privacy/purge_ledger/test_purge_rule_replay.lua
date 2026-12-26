@@ -17,7 +17,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local Paths = require("core.fs.engine.paths")
 local LedgerCursor = require("metrics.engine.journal.ledger_cursor")
-local Rewrite = require("metrics.engine.journal.purge_rewrite")
+local Memory = require("tests.support.metrics.purge_rewrite_memory")
 
 local HEADER = "-- ergopti metrics — device d — schema_version 2\nPRAGMA foreign_keys = OFF;\n"
 
@@ -74,25 +74,9 @@ end
 --- Rewrites a ledger to the end, one statement per slice.
 --- @return string content What data.sql holds afterwards.
 local function rewritten(ledger, purges)
-	local source, stage, clock = ledger, "", 0
-	local rewrite = Rewrite.new({ purges = purges, is_idle = function() return true end, budget_ms = 1,
-		now_ms = function() clock = clock + 1; return clock end,
-		files = {
-			read = function(offset, count) return source:sub(offset + 1, offset + count) end,
-			write = function(offset, text)
-				stage = stage:sub(1, offset) .. text .. stage:sub(offset + #text + 1)
-				return true
-			end,
-			discard = function() stage = "" end,
-			publish = function() source = stage; return "done" end,
-		} })
-	local status
-	for _ = 1, 1000 do
-		status = rewrite.step()
-		if status ~= "more" and status ~= "wait" then break end
-	end
+	local status, published = Memory.run(ledger, purges, { budget_ms = 1 })
 	helpers.assert_true(status == "done" or status == "unchanged", "the rewrite ended: " .. tostring(status))
-	return source
+	return published or ledger
 end
 
 --- Checks which marks stay, each after the one before it.

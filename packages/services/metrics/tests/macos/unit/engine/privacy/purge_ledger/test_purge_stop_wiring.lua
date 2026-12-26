@@ -24,3 +24,30 @@ helpers.describe("the engine stopped with the metrics off", function()
 		helpers.assert_eq({ calls[1][1], calls[1][2] }, { context.state.LOG_DIR, context.state.CACHE_DIR })
 	end)
 end)
+
+helpers.describe("a purge that has to tell the safety copy", function()
+	local COPY, TRANSFER = "metrics.engine.journal.purge_copy", "metrics.adapters.transfer_host"
+	local PATHS = { data_sql_path = "/metrics/by_device/device-a/data.sql" }
+
+	helpers.it("reaches the statistics transfer as soon as the engine is loaded", function()
+		package.loaded[COPY] = nil
+		ActivationFixture.load_keystats({})
+		local previous, told, answer = package.loaded[TRANSFER], {}, true
+		package.loaded[TRANSFER] = { purge_ports = function()
+			return { purged = function(device_id) told[#told + 1] = device_id return answer end }
+		end }
+		local PurgeCopy = require(COPY)
+		local accepted = PurgeCopy.tell(PATHS)
+		answer = false
+		local refused = PurgeCopy.tell(PATHS)
+		package.loaded[TRANSFER] = previous
+		helpers.assert_eq({ accepted, refused, told }, { true, false, { "device-a", "device-a" } })
+	end)
+
+	helpers.it("is not taken for told when the transfer cannot be reached", function()
+		package.loaded[COPY] = nil
+		local PurgeCopy = require(COPY)
+		helpers.assert_eq(PurgeCopy.tell(PATHS), false)
+		package.loaded[COPY] = nil
+	end)
+end)

@@ -202,15 +202,13 @@ function M.attach(engine_ports)
 	_engine = engine_ports
 end
 
---- To call once data.sql holds nothing of what a purge erased: the safety copy
---- still does. Also with the metrics off, before the engine attached anything.
---- @param device_id string This Mac's device folder.
---- @return boolean recorded False when the refresh of the copy could be lost.
-function M.ledger_purged(device_id)
-	local called, recorded = pcall(function() return M.service().backup.purged(device_id) end)
-	if called and recorded == true then return true end
-	Logger.error(LOG, "The safety copy's refresh after a purge could not be recorded.")
-	return false
+--- What a purge of data.sql tells the safety copy with (purge_copy.lua), also with
+--- the metrics off, before the engine attached anything.
+--- @return table ports { purged, owes_refresh, retry_refresh, set_closed_cache }
+function M.purge_ports()
+	local backup = M.service().backup
+	return { purged = backup.purged, owes_refresh = backup.owes_refresh, retry_refresh = backup.retry_refresh,
+		set_closed_cache = require("metrics.engine.privacy.text_migration").set_closed_cache }
 end
 
 --- What the maintenance timer asks: the vault everyone with statistics on has, and

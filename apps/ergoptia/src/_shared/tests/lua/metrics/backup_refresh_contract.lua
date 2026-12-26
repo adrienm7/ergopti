@@ -180,7 +180,10 @@ local function due_cases()
 		helpers.assert_eq(world.copied(OWN), AFTER)
 		helpers.assert_eq(world.told, 1)
 	end)
+end
 
+--- What must not be taken for a refreshed copy.
+local function refused_cases()
 	kit.it("does not take an empty folder left at the drive's place for the copy (metrics-backup-purge)", function(root)
 		local world = copier(root)
 		world.first_copy()
@@ -223,6 +226,7 @@ function M.register(test_helpers, test_kit)
 	helpers.describe("safety copy refresh after a purge (metrics-backup-purge)", function()
 		reachable_cases()
 		due_cases()
+		refused_cases()
 	end)
 end
 

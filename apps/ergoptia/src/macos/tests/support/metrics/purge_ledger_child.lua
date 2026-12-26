@@ -265,6 +265,8 @@ local function run(native)
 	own_home()
 	watch_ledger()
 	local manager = load_manager(native)
+	-- As metrics/engine/init.lua does when it is loaded
+	require("metrics.engine.journal.purge_copy").attach(function() return require("metrics.adapters.transfer_host").purge_ports() end)
 	if plan.off then return run_off(manager) end
 	assert(manager.init({ LOG_DIR = metrics_dir, CACHE_DIR = temporary .. "/cache-" .. plan.device,
 		buffer_events = {}, buffer_text = "", rich_chunks = {}, pending_keyup = {}, session_mouse_clicks = 0,

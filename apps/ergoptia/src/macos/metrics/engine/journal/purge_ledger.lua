@@ -25,6 +25,7 @@ local Json = require("core.text.engine.json")
 local Literal = require("core.fs.engine.sqlite.literal")
 local Queries = require("metrics.engine.queries")
 local Maintenance = require("metrics.engine.maintenance")
+local PurgeCopy = require("metrics.engine.journal.purge_copy")
 local Rewrite = require("metrics.engine.journal.purge_rewrite")
 local Sources = require("metrics.engine.journal.purge_sources")
 local LedgerReplay = require("metrics.engine.reader.ledger_replay")
@@ -55,6 +56,12 @@ end
 local function purge_mark(db)
 	return stored(db, "SELECT COUNT(*) || ':' || MAX(rowid) AS mark FROM events_system WHERE action='"
 		.. Literal.escape(Maintenance.TOMBSTONE_ACTION) .. "'", "mark")
+end
+
+--- Whether a finished rewrite covered this set of tombstones.
+local function is_recorded(db, mark)
+	return type(mark) == "string"
+		and stored(db, Queries.render("meta.get", "native", { key = REWRITTEN_KEY }), "value") == mark
 end
 
 local function known_purges(db)
@@ -94,8 +101,7 @@ local function settle(status, reason)
 	_job = nil
 	if job.handle then Scheduler.cancel(job.handle) end
 	if job.files then job.files.discard() end
-	if status == "done" and not require("metrics.adapters.transfer_host").ledger_purged(
-		job.owner.paths.data_sql_path:match("([^/]+)/[^/]+$")) then
+	if status == "done" and not PurgeCopy.tell(job.owner.paths) then
 		status, reason = "refused", "the safety copy was not told"
 	end
 	if status == "done" then
@@ -176,10 +182,7 @@ end
 function M.advance(writer)
 	if _job then return slice() end
 	local mark = purge_mark(writer.db)
-	if type(mark) ~= "string"
-		or stored(writer.db, Queries.render("meta.get", "native", { key = REWRITTEN_KEY }), "value") == mark then
-		return "done"
-	end
+	if type(mark) ~= "string" or is_recorded(writer.db, mark) then return "done" end
 	if _refused == mark then return "refused" end
 	local owner = { paths = writer.paths, is_idle = writer.is_idle, settled = writer.settled,
 		cache = function(change) change(writer.db) return true end,
@@ -187,6 +190,20 @@ function M.advance(writer)
 	local started, status = start(owner, mark, known_purges(writer.db))
 	if not started then return status end
 	return slice()
+end
+
+--- Whether a finished rewrite covered every given purge.
+--- @param db userdata The cache.
+--- @param purges table Tombstones { utc }.
+--- @return boolean
+function M.covers(db, purges)
+	if not is_recorded(db, purge_mark(db)) then return false end
+	local known = {}
+	for _, purge in ipairs(known_purges(db)) do known[purge.utc] = true end
+	for _, purge in ipairs(purges) do
+		if not known[purge.utc] then return false end
+	end
+	return true
 end
 
 --- Rewrites the history file when no writer runs (purge_offline.lua).
@@ -202,10 +219,7 @@ end
 --- @param owner table As advance takes it.
 function M.clean_pending_sources(owner)
 	local mark = purge_mark(owner.db)
-	if _job or type(mark) ~= "string" or _refused == mark
-		or stored(owner.db, Queries.render("meta.get", "native", { key = REWRITTEN_KEY }), "value") == mark then
-		return
-	end
+	if _job or type(mark) ~= "string" or _refused == mark or is_recorded(owner.db, mark) then return end
 	if not Sources.clean(owner.paths, known_purges(owner.db), require("core.timing.host_zone")) then
 		Logger.warn(LOG, "A journal file keeps purged text; the rewrite of the history file retries.")
 	end

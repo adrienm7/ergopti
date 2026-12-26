@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Rewrite = require("metrics.engine.journal.purge_rewrite")
+local Memory = require("tests.support.metrics.purge_rewrite_memory")
 local LedgerCursor = require("metrics.engine.journal.ledger_cursor")
 
 local PURGE = { ts = "2030-01-01 10:00:00.000", utc = "2030-01-01 10:00:00.000" }
@@ -22,45 +22,7 @@ local function batch(from, to, ts, text)
 		.. "('d', %d, '%s', '%s', '%s', 0);\nCOMMIT;\n", ts, from, to, to, ts, ts:sub(1, 10), text)
 end
 
---- Runs a rewrite to its end over a ledger held in memory.
---- @param ledger string
---- @param options table|nil { budget_ms, waits, appended } appended is added to
----        the ledger when the first publication is asked to wait.
---- @return string status, string published
-local function run(ledger, options)
-	options = options or {}
-	local source, stage, published, waits, clock = ledger, "", nil, options.waits or 0, 0
-	local rewrite = Rewrite.new({
-		purges = { PURGE }, is_idle = function() return true end,
-		budget_ms = options.budget_ms or 1000000,
-		now_ms = function() clock = clock + 1; return clock end,
-		files = {
-			read = function(offset, count) return source:sub(offset + 1, offset + count) end,
-			write = function(offset, text)
-				stage = stage:sub(1, offset) .. text .. stage:sub(offset + #text + 1)
-				return true
-			end,
-			discard = function() stage = "" end,
-			publish = function(source_size, stage_size)
-				if waits > 0 then
-					waits = waits - 1
-					source = source .. (options.appended or "")
-					return "wait"
-				end
-				if source_size ~= #source then return "wait" end
-				helpers.assert_eq(stage_size, #stage, "the stage has the size it is published with")
-				published = stage
-				return "done"
-			end,
-		},
-	})
-	local status
-	for _ = 1, 1000 do
-		status = rewrite.step()
-		if status ~= "more" and status ~= "wait" then break end
-	end
-	return status, published
-end
+local function run(ledger, options) return Memory.run(ledger, { PURGE }, options) end
 
 local function count(text, needle)
 	local _, found = text:gsub(needle, "")

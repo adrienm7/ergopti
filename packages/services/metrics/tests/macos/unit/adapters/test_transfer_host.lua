@@ -233,7 +233,9 @@ helpers.describe("statistics transfer host (vault-transfer-macos)", function()
 		os.execute("rm -rf " .. quote(root))
 		if not ok then error(failure, 0) end
 	end)
+end)
 
+helpers.describe("statistics transfer host after a purge (vault-transfer-macos)", function()
 	helpers.it("(vault-transfer-macos) says without a dialog that the copy still holds a purged history", function()
 		local root = os.tmpname()
 		os.remove(root)
@@ -261,7 +263,9 @@ helpers.describe("statistics transfer host (vault-transfer-macos)", function()
 		os.execute("rm -rf " .. quote(root))
 		if not ok then error(failure, 0) end
 	end)
+end)
 
+helpers.describe("statistics transfer programs (vault-transfer-macos)", function()
 	helpers.it("(vault-transfer-macos) names every program the shared scripts use by its absolute path", function()
 		local Host = require("metrics.adapters.transfer_host")
 		for _, list in ipairs({ require("metrics.engine.transfer.transfer_job").TOOLS,
