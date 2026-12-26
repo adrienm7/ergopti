@@ -1277,6 +1277,15 @@ public final class Reglages
 			"★ devant une hotstring : cette touche l’écrit tout de suite. ␣ devant une correction : Espace l’écrit. Les autres s’écrivent d’un appui."
 		);
 		ui.choice(
+			"Touche qui l’écrit",
+			"★ ou Espace, devant le mot",
+			KeyboardView.TIP_KEY,
+			KeyboardView.TIP_KEYS,
+			KeyboardView.TIP_KEY_NAMES,
+			KeyboardView.TIP_KEYS[0],
+			null
+		);
+		ui.choice(
 			"Suggestion seule",
 			"",
 			KeyboardView.TIP_PLACE,

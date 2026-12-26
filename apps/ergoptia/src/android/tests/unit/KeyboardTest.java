@@ -588,6 +588,24 @@ public class KeyboardTest {
 		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().matches("bonjour j.étais "));
 	}
 
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void tipKeys() throws Exception {
+		start(1170);
+		ready();
+		for (String s : KeyboardView.TIP_KEYS) {
+			Store.prefs(k).edit().putString(KeyboardView.TIP_KEY, s).commit();
+			after("ct");
+			lay();
+			shot(fr, "tipkey_star_" + s);
+			after("la maisno");
+			lay();
+			shot(fr, "tipkey_space_" + s);
+			Assert.assertTrue(v.tips.get(0).sure);
+			Assert.assertTrue(tipBox(0).right < tipBox(1).left);
+		}
+	}
+
 	/** The cursor put back in a word offers what it could be; a corrected word gives back what was typed. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")

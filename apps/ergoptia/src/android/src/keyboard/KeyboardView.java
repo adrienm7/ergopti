@@ -27,6 +27,16 @@ final class KeyboardView extends View {
 	static final String TIP_PLACE = "tipPlace",
 		TIP_AS_KEYS = "tipAsKeys",
 		TIP_ROUND = "tipRound";
+	/** How a suggestion shows the key that writes it: a small key, a part of the suggestion, or its color alone. */
+	static final String TIP_KEY = "tipKey";
+	static final String[] TIP_KEYS = { "key", "part", "light_part", "light_key", "light" },
+		TIP_KEY_NAMES = {
+			"Petite touche devant le mot",
+			"Coupée en deux, touche en couleur",
+			"Coupée en deux, toute en couleur",
+			"Petite touche, toute en couleur",
+			"Signe seul, toute en couleur",
+		};
 	static final String[] TIP_PLACES = { "center", "left" },
 		TIP_PLACE_NAMES = { "Au milieu", "À gauche" };
 
@@ -948,6 +958,10 @@ final class KeyboardView extends View {
 		float corner = prefs().getBoolean(TIP_AS_KEYS, true) ? this.round : prefs().getInt(TIP_ROUND, ROUND) * dp;
 		Dress star = Dress.of(style, colors, Board.STAR, 0, false);
 		Tip prior = null;
+		String keyed = prefs().getString(TIP_KEY, TIP_KEYS[0]);
+		boolean light = keyed.startsWith("light"),
+			part = keyed.endsWith("part"),
+			cap = keyed.endsWith("key");
 		if (!typing || !shownTools) for (Tip e : tips) {
 			p.setTypeface(face);
 			p.setTextSize(14 * dp);
@@ -957,11 +971,17 @@ final class KeyboardView extends View {
 			// Only the hotstring that the star key writes right now wears its colors and its sign; what Space will write, those
 			// of Enter and the sign of Space. What was typed is only recalled when the user asks for it.
 			boolean magic = e.starred();
-			int back = magic ? (star.bare ? colors.special : star.fill) : e.sure ? colors.enter : colors.key,
-				ink = magic ? star.ink : e.sure ? colors.enterInk : colors.ink;
-			boolean recalled = e.left != null && prefs().getBoolean("tipInput", false);
-			if (e.sure) pic = 20 * dp;
-			String from = recalled ? e.hint + "  →  " : magic ? e.left + "  " : "",
+			boolean named = magic || e.sure,
+				recalled = e.left != null && prefs().getBoolean("tipInput", false),
+				signed = named && !(magic && recalled);
+			int starFill = star.bare ? colors.special : star.fill,
+				signFill = magic ? starFill : light ? colors.enter : colors.special,
+				signInk = magic ? star.ink : Palette.readable(colors.ink, signFill, Palette.TEXT),
+				back = !named || !light ? colors.key : signFill,
+				ink = !named || !light ? colors.ink : signInk;
+			float side = part ? 32 * dp : cap ? bottom - top - 12 * dp : 20 * dp;
+			if (signed) pic = side;
+			String from = recalled ? e.hint + "  →  " : "",
 				s = cut(e.label, 210 * dp);
 			float fw = p.measureText(from),
 				lw = p.measureText(s),
@@ -973,9 +993,10 @@ final class KeyboardView extends View {
 			if (center) x = Math.max(x, Math.min((w - sw) / 2, gearBox.left - sw));
 			RectF r = new RectF(x, top + 2 * dp, x + sw, bottom - 2 * dp);
 			float pill = Math.min(corner, r.height() / 2);
-			p.setColor(magic || e.sure ? back : see(back));
+			p.setColor(named && light ? back : see(back));
 			c.drawRoundRect(r, pill, pill, p);
-			edge(c, r, magic || e.sure ? back : see(back), pill);
+			edge(c, r, named && light ? back : see(back), pill);
+			if (signed) sign(c, r, magic, side, part, cap, light, signFill, signInk, pill);
 			if (e.picture != null) c.drawBitmap(
 				e.picture,
 				null,
@@ -983,7 +1004,6 @@ final class KeyboardView extends View {
 				p
 			);
 			if (copied) Icons.draw(c, Icons.CLIPS, x + 20 * dp, r.centerY(), 20 * dp, colors.ink, false);
-			if (e.sure) Icons.draw(c, Icons.SPACE, x + 20 * dp, r.centerY(), 16 * dp, ink, false);
 			float at = x + 12 * dp + pic;
 			if (!from.isEmpty()) text(c, from, at + fw / 2, r.centerY(), 14 * dp, sw, ink, false);
 			text(c, s, at + fw + lw / 2, r.centerY(), 14 * dp, sw, ink, false);
@@ -1011,6 +1031,43 @@ final class KeyboardView extends View {
 			toolBoxes.add(r);
 			x += tw;
 		}
+	}
+
+	/** The key that writes a suggestion, at its left: the star, or Space. */
+	private void sign(
+		Canvas c,
+		RectF r,
+		boolean starred,
+		float side,
+		boolean part,
+		boolean cap,
+		boolean light,
+		int fill,
+		int ink,
+		float corner
+	) {
+		float x = r.left + (part ? side / 2 : cap ? 4 * dp + side / 2 : 12 * dp + side / 2 - 2 * dp);
+		if (part) {
+			c.save();
+			c.clipRect(r.left, r.top, r.left + side, r.bottom);
+			p.setColor(fill);
+			c.drawRoundRect(r, corner, corner, p);
+			c.restore();
+			p.setColor(Palette.mix(fill, ink, .35f));
+			c.drawRect(r.left + side - dp, r.top, r.left + side, r.bottom, p);
+		} else if (cap) {
+			RectF k = new RectF(r.left + 4 * dp, r.centerY() - side / 2, r.left + 4 * dp + side, r.centerY() + side / 2);
+			float round = Math.min(corner, side / 4);
+			p.setColor(Palette.mix(fill, Palette.BLACK, .45f));
+			c.drawRoundRect(new RectF(k.left, k.top + dp, k.right, k.bottom + dp), round, round, p);
+			p.setColor(
+				light ? Palette.mix(fill, Palette.ink(fill) == Palette.WHITE ? Palette.BLACK : Palette.WHITE, .4f) : fill
+			);
+			c.drawRoundRect(k, round, round, p);
+			edge(c, k, fill, round);
+		}
+		if (starred) text(c, "★", x, r.centerY(), 14 * dp, side, ink, false);
+		else Icons.draw(c, Icons.SPACE, x, r.centerY() - dp, 15 * dp, ink, false);
 	}
 
 	/** What a suggestion is and what writes it, for a screen reader. */
