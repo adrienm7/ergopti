@@ -154,6 +154,7 @@ _A4RouteWindowsUi() {
 		"open_healthcheck", MenuCommand.HEALTHCHECK)
 		Expected[Id] := "ui|" . Page
 	Expected["open_hotstrings_editor"] := "editor;ui|hotstrings_editor"
+	AssertEqual(12, Expected.Count, "one window per action")
 	_A4With(_A4RouteUi.Bind(Expected))
 }
 
@@ -172,6 +173,7 @@ _A4RouteScripts() {
 	ScriptInformation["PersonalInfoTomlPath"] := "C:\a4\info.toml"
 	try _A4With(_A4RouteScript)
 	finally ScriptInformation := Saved
+	AssertFalse(A_IsSuspended, "nothing was really paused")
 }
 
 _A4RouteScript() {
