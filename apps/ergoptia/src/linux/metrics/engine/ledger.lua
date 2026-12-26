@@ -376,6 +376,12 @@ function M.new(opts)
 		return true
 	end
 
+	--- Publishes a missing file whole or not at all: a full disk cuts its staging file.
+	local function publish_new(path, content)
+		local staged = path .. ".tmp"
+		return fs.write(staged, content) == true and fs.rename(staged, path) == true
+	end
+
 	--- Creates the folder, the identity and the Git exclusion, then decides
 	--- whether data.sql can be extended or must be regenerated.
 	--- @return boolean ok
@@ -391,13 +397,13 @@ function M.new(opts)
 			if refusal then return false, refusal end
 		end
 		local _, gitignore_status = fs.read_with_status(opts.metrics_dir .. "/.gitignore")
-		if gitignore_status == "absent" and not fs.write_new(opts.metrics_dir .. "/.gitignore", M.GITIGNORE) then
+		if gitignore_status == "absent" and not publish_new(opts.metrics_dir .. "/.gitignore", M.GITIGNORE) then
 			logger.warn(LOG, "The metrics folder's Git exclusion could not be written.")
 		end
 		local _, json_status = fs.read_with_status(self.device_json_path)
 		if json_status == "absent" then
 			local encoded = Json.encode(identity)
-			if not fs.write_new(self.device_json_path, encoded .. "\n") then
+			if not publish_new(self.device_json_path, encoded .. "\n") then
 				return false, "cannot publish device.json"
 			end
 		elseif json_status ~= "ok" then
