@@ -18,6 +18,12 @@
 			"sha256": "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701"
 		},
 		{
+			"use": "sdk",
+			"repository": "central",
+			"path": "org/robolectric/android-all-instrumented/8.0.0_r4-robolectric-r1-i7/android-all-instrumented-8.0.0_r4-robolectric-r1-i7.jar",
+			"sha256": "712196356bf61fbcb186f41135c33e6d3416be31543d7be120a33bc898cc1208"
+		},
+		{
 			"use": "coverage",
 			"repository": "central",
 			"path": "org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar",
