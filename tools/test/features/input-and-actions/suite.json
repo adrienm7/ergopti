@@ -1599,6 +1599,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-editor-tools-insight-names.cjs"],
 			"repro": "node tools/test/test-mutation-editor-tools-insight-names.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-gaps",
+			"ordinal": 1254,
+			"name": "behavior of the editor tools gaps",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-gaps.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-gaps.cjs"
+		},
+		{
+			"id": "js-mutation-template-engine-gaps",
+			"ordinal": 1255,
+			"name": "behavior of the template engine gaps",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-template-engine-gaps.cjs"],
+			"repro": "node tools/test/test-mutation-template-engine-gaps.cjs"
 		}
 	]
 }

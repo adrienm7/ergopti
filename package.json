@@ -1468,7 +1468,9 @@
 		"test:mutation-editor-page-templates": "node ./tools/test/test-mutation-editor-page-templates.cjs",
 		"test:mutation-editor-tools-config-messages": "node ./tools/test/test-mutation-editor-tools-config-messages.cjs",
 		"test:mutation-editor-tools-config-render": "node ./tools/test/test-mutation-editor-tools-config-render.cjs",
-		"test:mutation-editor-tools-insight-names": "node ./tools/test/test-mutation-editor-tools-insight-names.cjs"
+		"test:mutation-editor-tools-insight-names": "node ./tools/test/test-mutation-editor-tools-insight-names.cjs",
+		"test:mutation-editor-tools-gaps": "node ./tools/test/test-mutation-editor-tools-gaps.cjs",
+		"test:mutation-template-engine-gaps": "node ./tools/test/test-mutation-template-engine-gaps.cjs"
 	},
 	"type": "module",
 	"imports": {

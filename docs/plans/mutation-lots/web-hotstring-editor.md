@@ -8,7 +8,7 @@ Hotstring editor and its templates. Branch `mutation/web-hotstring-editor`. Test
 
 Done and pushed: behavior tests for the 25 files, in `tools/test/test-mutation-editor-*.cjs` and `test-mutation-template-*.cjs` (helpers in `tools/test/lib/`), all registered in `input-and-actions/suite.json`. Bugs they found are fixed, each in its own commit (`git log --grep='^fix' origin/dev..HEAD`). The score since these tests is **not measured**: the figures below are the ones before them.
 
-Under way: checking by hand, on a sample of mutants per file, that the tests fail; then tests for what survives.
+Checked by hand on 30 mutants per file (mutant written into a copy, tests run until one fails): 670 of 691 failed a test before the two `*-gaps.cjs` files. This is a sample, not the score. The other survivors looked unobservable (a bound a clamp repeats, a sort value of the same sign, a date table only used to clamp a day); judge them when the measure reports them.
 
 To resume, once the Node lane repair is announced in `conversation.md`:
 
