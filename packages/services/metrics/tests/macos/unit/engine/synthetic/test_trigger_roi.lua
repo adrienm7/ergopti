@@ -4,3 +4,4 @@
 local helpers = require("tests.helpers")
 local corpus = assert(loadfile(helpers.shared("tests/corpus/keystats/trigger_roi.lua")))()
 corpus(helpers)
+require("tests.lua.metrics.typing.trigger_roi_edge_contract").register(helpers)

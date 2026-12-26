@@ -82,13 +82,14 @@ end
 --- Splits a file's first bytes into its parts.
 --- @param head string At least the header, at most MAX_HEADER_BYTES bytes.
 --- @return table|nil { vault_text, envelope, size } size: bytes before the payload.
---- @return string|nil reason "not-a-transfer" or "malformed"
+--- @return string|nil reason "not-a-transfer", or "damaged": a header cut or changed.
+---   Never "malformed", the word for a recovery code typed wrong.
 function M.parse_header(head)
 	if type(head) ~= "string" or head:sub(1, #M.HEADER + 1) ~= M.HEADER .. "\n" then return nil, "not-a-transfer" end
 	local close = head:find("\n\n", 1, true)
-	if not close then return nil, "malformed" end
+	if not close then return nil, "damaged" end
 	local vault_text, envelope = head:sub(#M.HEADER + 2, close):match("^(.*\n)payload:([^\n]+)\n$")
-	if not vault_text then return nil, "malformed" end
+	if not vault_text then return nil, "damaged" end
 	return { vault_text = vault_text, envelope = envelope, size = close + 1 }
 end
 

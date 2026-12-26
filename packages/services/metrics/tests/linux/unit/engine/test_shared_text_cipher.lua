@@ -114,3 +114,5 @@ helpers.describe("shared typed-text cipher policy (Linux)", function()
 end)
 
 require("tests.lua.metrics.never_clear_contract")
+
+require("tests.lua.metrics.transfer.text_cipher_policy_contract").register(helpers)
