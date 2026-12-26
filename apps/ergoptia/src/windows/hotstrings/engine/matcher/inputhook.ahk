@@ -2062,8 +2062,7 @@ _PrefixCommitBackspace() {
 	global _PrefixBuffer
 	_PrefixRestoreIdleForgottenWord()
 	BufferBefore := HSE_Buffer
-	if (BufferBefore == "")
-		TypographyLayer_Erased(1)
+	TypographyLayer_Backspaced(SubStr(BufferBefore, -1))
 	HSE_FeedBackspace(true, true)
 	HotstringReminder_Backspaced(BufferBefore)
 	if (_PrefixBuffer == "") {

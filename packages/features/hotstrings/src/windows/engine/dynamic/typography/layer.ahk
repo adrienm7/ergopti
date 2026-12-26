@@ -213,7 +213,17 @@ TypographyLayer_Hold(Buffer) {
 }
 
 /**
- * Follows a Backspace the buffer was too short for, or the return of a held one.
+ * Follows a Backspace.
+ * @param {String} Char The character it took from the buffer, "" when that was empty.
+ */
+TypographyLayer_Backspaced(Char) {
+	global _TypographyLayer
+	if IsObject(_TypographyLayer) && IsObject(_TypographyLayer.Engine)
+		Typography_Backspaced(_TypographyLayer.Engine, Char)
+}
+
+/**
+ * Follows the return to the buffer of a text that was kept.
  * @param {Integer} Count How many characters of the kept text are gone from it.
  */
 TypographyLayer_Erased(Count) {

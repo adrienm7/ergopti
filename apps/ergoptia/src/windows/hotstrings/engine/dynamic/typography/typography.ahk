@@ -89,7 +89,7 @@ Typography_Forget(Engine) {
 	Engine.Last := 0
 	Engine.Kept := 0
 	Engine.SpacedQuote := false
-	Engine.QuoteOpen := false
+	Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
 	Engine.Braces := 0
 }
 
@@ -99,6 +99,9 @@ Typography_Forget(Engine) {
  * @param {String} Buffer The buffer before the reset.
  */
 Typography_Hold(Engine, Buffer) {
+	; The first hold after an edit: what an undo of that edit returns to.
+	if IsObject(Engine.Last) && !Engine.Last.HasOwnProp("HeldBefore")
+		Engine.Last.HeldBefore := Engine.Held
 	Engine.Held := SubStr(Engine.Held . Buffer, -Engine.Limit)
 	Engine.HeldIsFresh := true
 }
@@ -114,13 +117,36 @@ Typography_Erased(Engine, Count) {
 }
 
 /**
+ * Follows a Backspace that erased one character before the caret.
+ * @param {Object} Engine
+ * @param {String} Char The character the driver took from its own text, "" when that
+ *   text was already empty and the kept one ends on screen.
+ */
+Typography_Backspaced(Engine, Char) {
+	Engine.Provisional := 0, Engine.Last := 0
+	if Char == "" {
+		Char := SubStr(Engine.Held, -1)
+		Typography_Erased(Engine, 1)
+	}
+	if Char == Engine.Profile["quote_open"] && Char !== Engine.Profile["quote_close"]
+		Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
+}
+
+/**
  * Records that Backspace just undid an edit: its place is left alone.
  * @param {Object} Engine
  * @param {String} Erase The text given back, the edit's Erase.
  */
 Typography_Undone(Engine, Erase) {
-	if IsObject(Engine.Last) && Engine.Last.Erase == Erase
-		Engine.Kept := Engine.Last
+	Last := Engine.Last, Engine.Last := 0
+	if !IsObject(Last) || Last.Erase !== Erase
+		return
+	Engine.Kept := Last
+	; The text before the edit is back too: what was kept of it, and the quotation the
+	; edit opened or closed, are undone.
+	if Last.HasOwnProp("HeldBefore")
+		Engine.Held := Last.HeldBefore
+	Engine.QuoteOpen := Last.QuoteOpen, Engine.QuoteOpenOnLine := Last.QuoteOpenOnLine
 }
 
 /**
@@ -147,6 +173,7 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 		return
 	; What a reset forgot, then the buffer, until the buffer alone fills the context.
 	Text := StrLen(Before) < Engine.Limit ? Engine.Held . Before : Before
+	QuoteOpen := Engine.QuoteOpen, QuoteOpenOnLine := Engine.QuoteOpenOnLine
 	Correction := _Typography_Settle(Engine, Char, Text)
 	if !IsObject(Correction)
 		Correction := _Typography_Convert(Engine, Char, Text, StartKnown)
@@ -161,7 +188,7 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 	if StrLen(Correction.Erase) > StrLen(Before) + StrLen(Char)
 		Engine.Held := Remaining
 	Engine.Last := { Before: SubStr(Remaining, -TYPOGRAPHY_PLACE_CHARS), Erase: Correction.Erase,
-		IsWhole: StrLen(Remaining) < TYPOGRAPHY_PLACE_CHARS }
+		IsWhole: StrLen(Remaining) < TYPOGRAPHY_PLACE_CHARS, QuoteOpen: QuoteOpen, QuoteOpenOnLine: QuoteOpenOnLine }
 	return Correction
 }
 

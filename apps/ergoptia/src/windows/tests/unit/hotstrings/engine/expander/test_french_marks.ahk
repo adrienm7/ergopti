@@ -56,11 +56,13 @@ Test("french marks: a longer hotstring still waits past the no-break space (fren
 ; =============================
 ; =============================
 
+_HFM_Engine(Language := "fr") => Typography_New(_TypographyJson("\hotstrings\data\typography.json"),
+	{ Language: Language, Apostrophe: true, Quotes: true, Spaces: true, Ellipsis: true, Dashes: true })
+
 ; The quote typed after a text longer than the rules still see, Between(Engine) being
 ; what came after the opening one.
 _HFM_NextQuote(Between, Language := "fr") {
-	Engine := Typography_New(_TypographyJson("\hotstrings\data\typography.json"),
-		{ Language: Language, Apostrophe: true, Quotes: true, Spaces: true, Ellipsis: true, Dashes: true })
+	Engine := _HFM_Engine(Language)
 	Typography_Typed(Engine, '"', "", true)
 	Between(Engine)
 	Edit := Typography_Typed(Engine, '"', StrReplace(Format("{:" . Engine.Limit + 1 . "}", ""), " ", "a") . " ", true)
@@ -76,3 +78,27 @@ _HFM_ClosedByHand() {
 	AssertExact(Profile["inner_open"], _HFM_NextQuote((Engine) => 0), "one that is still open holds an inner one")
 }
 Test("french marks: a quotation closed by hand is over (french-marks)", _HFM_ClosedByHand)
+
+; The marks after Backspace took back a quotation: from the text on screen, from the
+; text a pause kept, or by giving the straight quote back first.
+_HFM_ErasedMark() {
+	Opening := "«" . Chr(0xA0), Long := StrReplace(Format("{:300}", ""), " ", "a") . " "
+	for Pauses in [false, true]
+		AssertExact(Opening, SubStr(_TLS_Erased('un "', Pauses, 2, Long . '"'), -2), "the next quote opens a new quotation, pause " . Pauses)
+	AssertExact("“", SubStr(_TLS_Erased('un "ab', false, 1, Long . '"'), -1), "one whose mark is still there holds an inner one")
+	Engine := _HFM_Engine()
+	Undo(Before) {
+		Edit := Typography_Typed(Engine, '"', Before, true)
+		Typography_Hold(Engine, Before . Edit.Insert)
+		Typography_Undone(Engine, Edit.Erase)
+	}
+	Typography_Hold(Engine, "l'eau. ")
+	Undo("")
+	AssertExact("l'eau. ", Engine.Held, "the text kept before the undone mark stays")
+	AssertExact(Opening, Typography_Typed(Engine, '"', Long, true).Insert, "a quotation taken back is not open")
+	Engine := _HFM_Engine()
+	Typography_Typed(Engine, '"', "", true)
+	Typography_Undone(Engine, "another text")
+	AssertExact("“", Typography_Typed(Engine, '"', Long, true).Insert, "the undo of another text takes nothing back")
+}
+Test("french marks: a quotation whose mark was erased is over (french-marks)", _HFM_ErasedMark)
