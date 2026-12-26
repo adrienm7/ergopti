@@ -124,7 +124,7 @@ local function state_cases(helpers, Editor)
 		helpers.it("(sequence-editor-edges) a page is heard only once it said it is ready", function()
 			local _, seen = world(Editor, {})
 			local late = Editor.new(seen.ports)
-			helpers.assert_nil((late:handle({ action = "remove", session = late.token, trigger = "double-shift" })))
+			helpers.assert_nil((late:handle({ action = "setting", session = late.token, key = "show_hints", value = false })))
 			helpers.assert_eq(#seen.writes, 0)
 		end)
 
