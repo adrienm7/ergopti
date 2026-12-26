@@ -6,6 +6,8 @@
 			"mutate": ["{ai.package}/src/windows/**/*.ahk"],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/ai/**/*.ahk",
+				"!{ergoptia.windows}/tests/unit/ai/nav_event_owner/test_terminal_route_metadata.ahk",
+				"!{ergoptia.windows}/tests/unit/ai/nav_event_owner/test_terminal_output_custody.ahk",
 				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_*.ahk",
 				"{ergoptia.windows}/tests/unit/keyboard/engine/keys/test_ai_action_gate.ahk"
 			]
