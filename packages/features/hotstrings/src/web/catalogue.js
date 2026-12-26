@@ -165,7 +165,7 @@ export function defaultSelection(index, mode) {
 function resolve(index, selection) {
 	const byFamily = new Map();
 	for (const identity of selection) {
-		const cut = typeof identity === 'string' ? identity.indexOf(SEPARATOR) : -1;
+		const cut = typeof identity === 'string' ? identity.indexOf(SEPARATOR) : 0;
 		if (cut < 1) throw new RangeError(`hotstring catalogue: ${identity} is no section identity`);
 		const family = familyOf(index, identity.slice(0, cut));
 		const section = identity.slice(cut + 1);

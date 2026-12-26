@@ -117,6 +117,29 @@ helpers.describe("typography in the daemon", function()
 		helpers.assert_eq(world.backspace(), "le «\194\160détail\194\160» ?")
 	end)
 
+end)
+
+helpers.describe("typography in the daemon: a Backspace into the text the layer keeps", function()
+	helpers.it("forgets a quotation taken back and erased", function()
+		local world = daemon()
+		world.type('un "')
+		helpers.assert_eq(world.backspace(), 'un "')
+		helpers.assert_eq(world.backspace(), "un ")
+		helpers.assert_true(not world.type('mot"'):find("»", 1, true), "no closing mark without an opening one")
+	end)
+
+	helpers.it("replaces no space that a Backspace erased after a final hotstring", function()
+		local world = daemon({ mappings = { { trigger = "vv", replacement = "v ", auto_expand = true,
+			final_result = true } } })
+		helpers.assert_eq(world.type("vv"), "v ")
+		world.pause()
+		helpers.assert_eq(world.backspace(), "v")
+		helpers.assert_eq(world.type("?"), "v\226\128\175?")
+	end)
+
+end)
+
+helpers.describe("typography in the daemon: hotstrings, windows and switches", function()
 	helpers.it("keeps a quotation open around a final hotstring", function()
 		local world = daemon({ mappings = { { trigger = "adn", replacement = "ADN", is_word = true,
 			auto_expand = true, final_result = true } } })

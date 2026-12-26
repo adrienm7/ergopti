@@ -2686,7 +2686,11 @@ local function main()
 		-- leaves it where it was.
 		local effect = "edited"
 		if one_character then
+			-- The typography layer keeps what it took from the buffer: it is told
+			-- which character went, or that the buffer had none left to give.
+			local erased = engine:current_buffer():match("[%z\1-\127\194-\244][\128-\191]*$")
 			engine:backspace()
+			require("hotstrings.engine.dynamic.typography.layer").erased(erased)
 		else
 			effect = WordReset.apply_control(engine, key_name, detail, _cached_app_id)
 		end
