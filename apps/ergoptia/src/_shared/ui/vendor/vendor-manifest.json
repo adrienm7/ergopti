@@ -53,9 +53,9 @@
 		{
 			"file": "fflate.umd.js",
 			"package": "fflate",
-			"version": "0.8.2",
-			"source": "https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js",
-			"sha256": "c3b34f2e9f5e74d4d7d64e01cac7a0c01954c6c406414d42185c7b53d6875ddf"
+			"version": "0.8.3",
+			"source": "https://cdn.jsdelivr.net/npm/fflate@0.8.3/umd/index.js",
+			"sha256": "462ef8041fc970e3615a20a9dd2b2e3047a073b2da729ef4f02b634bba8b7b83"
 		}
 	]
 }
