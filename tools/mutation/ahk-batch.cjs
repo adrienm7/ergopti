@@ -35,6 +35,7 @@ const { composeBatches } = require('./ahk-compose.cjs');
 const { ANY, Fitness } = require('./ahk-fitness.cjs');
 const { judging } = require('./ahk-judge.cjs');
 const { runScript } = require('./ahk-process.cjs');
+const { openMutants, readSteps, refusalOf, refusesNote } = require('./ahk-steps.cjs');
 const { placeFinder, weave } = require('./ahk-weave.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 const { listMutants } = require('./mutants.cjs');
@@ -52,9 +53,10 @@ const PROOFS = 4;
 // one beyond the second runs after them, whatever it killed.
 const QUICK_MS = 100;
 const LONG_MS = 3000;
+// The processes in a row a source may end on their first mutant before its tests are doubted.
+const STUCK = 2;
 // The test time a mutant may take in the first round.
 const BATCH_TEST_MS = 2000;
-const QUOTED_OUTPUT = 300;
 
 /**
  * Judges some mutants in one process.
@@ -133,7 +135,7 @@ async function judgeBatch(session, desktop, { runner, told, budget }, tests, mut
 	});
 	const result = steps();
 	fs.rmSync(dir, { recursive: true, force: true });
-	return { ...result, refusedLine: refusedLine(output), output };
+	return { ...result, refusedLine: refusalOf(result, output), output };
 }
 
 /** The pace of a test: 1 for the quick ones, 3 for the long ones. */
@@ -153,51 +155,6 @@ function limitAfter({ ready, trying, running }, tests) {
 	return SILENCE_MS + PATIENCE * PROOFS * (running === null ? quick : tests[running].ms);
 }
 
-/** Reads the lines a judging runner wrote. */
-function readSteps(steps) {
-	const states = new Map();
-	const capped = new Map();
-	const unusable = new Map();
-	const killers = new Map();
-	let stopped = null;
-	let trying = null;
-	let running = null;
-	let suspect = null;
-	const tried = new Map();
-	let places = null;
-	const ready = /^ready$/m.test(steps);
-	const absent = steps.startsWith('absent');
-	// The script may still be writing the last line.
-	for (const line of steps.split('\n').slice(0, -1).filter(Boolean)) {
-		const [number, state, kind, why] = line.split('\t');
-		if (!state) continue;
-		[trying, running] = [null, null];
-		if (number === 'trying') trying = Number(state) - 1;
-		else if (number === 'tried') tried.set(Number(state) - 1, kind);
-		else if (number === 'suspect') [suspect, stopped] = [Number(state) - 1, null];
-		else if (number === 'unusable')
-			unusable.set(Number(state) - 1, { kind, why, early: states.size === 0 });
-		else if (number === 'slots') places = state === 'unknown' ? null : state.split(',').map(Number);
-		else if (state === 'started') stopped = Number(number);
-		else if (state === 'running') running = Number(kind) - 1;
-		else if (['killed', 'survived', 'capped'].includes(state)) {
-			if (state === 'capped')
-				capped.set(Number(number), { left: Number(kind), tried: Number(why) });
-			if (state === 'killed') killers.set(Number(number), { index: Number(kind) - 1, by: why });
-			states.set(Number(number), state);
-			stopped = null;
-		}
-	}
-	const ended = { stopped, trying, running, suspect };
-	return { states, capped, killers, ...ended, ready, absent, unusable, tried, places };
-}
-
-/** The line AutoHotkey refused to load the script for, or null. */
-function refusedLine(output) {
-	const refusal = /\((\d+)\) : ==> /.exec(output);
-	return refusal ? Number(refusal[1]) : null;
-}
-
 /** Judges the mutants of a lane, many in each process. */
 class BatchJudge {
 	/** @param {object} parts session, roots, tree, suite, runner, reaching and each of the lane. */
@@ -211,6 +168,8 @@ class BatchJudge {
 		this.places = new Map();
 		// Of each source, where its mutants are and which places every script notes.
 		this.sites = new Map();
+		// Of each source, the processes in a row that ended on their first mutant.
+		this.stuck = new Map();
 	}
 
 	/** The places of a source that hold a mutant, and how to find the one of a mutant. */
@@ -405,15 +364,24 @@ class BatchJudge {
 		const learn = (index, reached) => fitness.learn(mutant, known[index], bare ? ANY : reached);
 		const result = await this.launch(worker, mutant, text, listed, mutants, learn);
 		if (result.suspect !== null) fitness.suspect(mutant, known[result.suspect]);
-		// A test that hangs by itself would end every process on its first mutant.
-		else if (result.stopped !== null && result.states.size === 0)
+		else if (this.isStuck(mutant, result))
 			for (const index of mutants.find(({ number }) => number === result.stopped)?.tests || [])
-				fitness.suspect(mutant, known[index]);
+				fitness.doubt(mutant, known[index]);
 		if (result.trying !== null)
 			fitness.note(mutant, known[result.trying], 'endless', '', result.states.size === 0);
 		for (const [index, { kind, why, early }] of result.unusable)
 			fitness.note(mutant, known[index], kind, why, early);
 		return { ...result, tests: known };
+	}
+
+	/**
+	 * Whether the processes of a source keep ending on their first mutant. A mutant that
+	 * never ends does so once; a test that hangs by itself does it with every one.
+	 */
+	isStuck({ file }, { stopped, states }) {
+		const inRow = stopped !== null && states.size === 0 ? (this.stuck.get(file) || 0) + 1 : 0;
+		this.stuck.set(file, inRow);
+		return inRow === STUCK;
 	}
 
 	/** The file of the test that killed a mutant, with the state its failure depends on. */
@@ -452,39 +420,4 @@ class BatchJudge {
 	}
 }
 
-/** Whether a script did not load for a line that only notes a place. */
-const refusesNote = ({ owners }, { refusedLine: line }) =>
-	line !== null && owners[line - 1]?.length === 0;
-
-/** The two halves of a list, or nothing of a single mutant: it is judged alone. */
-function halves(list) {
-	const middle = Math.ceil(list.length / 2);
-	return list.length > 1 ? [list.slice(0, middle), list.slice(middle)] : [];
-}
-
-/**
- * The woven mutants another process can still judge after one ended, as the
- * lists to run. One mutant the script does not load with never condemns the
- * others: its line names a few, and halves of those find it. A test that never
- * ends condemns none of them. A source this process never loads leaves all its
- * mutants to processes of their own.
- */
-function openMutants(
-	{ woven, owners },
-	{ states, stopped, trying = null, suspect = null, absent, refusedLine: line, output }
-) {
-	if (absent) return [];
-	if (trying !== null || suspect !== null) return [woven.filter((index) => !states.has(index + 1))];
-	if (line !== null) {
-		const guilty = new Set(owners[line - 1] || woven);
-		return [woven.filter((index) => !guilty.has(index)), ...halves([...guilty])];
-	}
-	if (woven.length > 0 && states.size === 0 && stopped === null) {
-		const said = output.trim().slice(-QUOTED_OUTPUT);
-		console.log(`  windows: a batch of ${woven.length} mutants judged none: ${said}`);
-		return halves(woven);
-	}
-	return [woven.filter((index) => !states.has(index + 1) && index + 1 !== stopped)];
-}
-
-module.exports = { BatchJudge, limitAfter, openMutants, paceOf, readSteps, refusedLine };
+module.exports = { BatchJudge, limitAfter, paceOf };
