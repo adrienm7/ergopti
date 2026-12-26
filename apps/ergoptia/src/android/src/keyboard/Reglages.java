@@ -733,6 +733,7 @@ public final class Reglages
 			);
 		}
 		reset("shape", "digits", "zero", "last", "dead", "middle", "beyond", "edge");
+		Modifiers.settings(ui, mode, again);
 	}
 
 	private static String[] with(String[] all, String more) {

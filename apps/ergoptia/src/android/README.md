@@ -12,6 +12,7 @@ types with any layout of the repository's library and expands the shipped hotstr
   several fingers; `Spoken`: the keys for a screen reader.
 - `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
   the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
+- `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Emojis`: the page of emojis, with `EmojiRows` (the list), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search) and `EmojiUses`
   (the most used ones, whose counts fade by half in two weeks).
 - `ClipPage`: the page of copied texts, with `ClipRows` and `ClipCell` (its three styles), `ClipChips` and

@@ -335,6 +335,7 @@ public class Clavier
 		view.stop();
 		view.shift = view.alt = 0;
 		view.byHand = false;
+		view.mods.clear();
 		view.pad(Pad.of(a.inputType));
 		numbers = Pad.of(a.inputType) != null;
 		showing = true;
@@ -611,8 +612,24 @@ public class Clavier
 		value(v);
 	}
 
+	/** Whether Ctrl or Alt was waiting for this key, sent with it: a text of the layout, or a key of Board. */
+	private boolean combined(String text, int kind) {
+		// Nearly every key stops here, before the connection is taken, which forgets the text already read.
+		if (view == null || !view.mods.armed()) return false;
+		InputConnection c = getCurrentInputConnection();
+		if (c == null) return false;
+		last = null;
+		words.lift();
+		// The capital that opens a sentence is not a Shift: Ctrl C stays Ctrl C there.
+		if (text != null) view.mods.send(c, text, view.held() || view.shift == 2);
+		else view.mods.send(c, Modifiers.key(kind), 0);
+		done();
+		return true;
+	}
+
 	@Override
 	public void value(String v) {
+		if (combined(v, 0)) return;
 		if (view.dead != null) {
 			Map<String, String> t = layout.dead.get(view.dead);
 			view.dead = null;
@@ -657,6 +674,7 @@ public class Clavier
 			selected.save();
 			return;
 		}
+		if (combined(null, Board.ENTER)) return;
 		if (typing != null) {
 			((Page) list).entered();
 			return;
@@ -687,6 +705,7 @@ public class Clavier
 
 	@Override
 	public void back() {
+		if (combined(null, Board.BACK)) return;
 		if (
 			last != null &&
 			Store.prefs(this).getBoolean("undo", true) &&
@@ -731,6 +750,7 @@ public class Clavier
 
 	@Override
 	public void move(int by) {
+		if (combined(null, by < 0 ? Board.LEFT : Board.RIGHT)) return;
 		last = null;
 		history.cut();
 		for (int i = 0; i < Math.abs(by); i++) sendDownUpKeyEvents(
@@ -782,7 +802,8 @@ public class Clavier
 			done();
 			return;
 		}
-		if (a.equals("back")) back();
+		if (a.equals("escape")) go(KeyEvent.KEYCODE_ESCAPE, 0);
+		else if (a.equals("back")) back();
 		else if (a.equals("word")) word();
 		else if (a.equals("enter")) enter();
 		else if (a.equals("tab")) tab();
@@ -800,12 +821,14 @@ public class Clavier
 			SharedPreferences p = Store.prefs(this);
 			(Mode.now(p, true) == Mode.WHOLE ? Mode.SPLIT : Mode.WHOLE).use(p);
 		} else if (a.equals("delete")) {
+			if (combined(null, Board.DELETE)) return;
 			last = null;
 			remember(History.DELETE);
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_FORWARD_DEL);
 			done();
 		} else if (a.equals("deleteword")) after();
 		else if (a.equals("lineup") || a.equals("linedown")) {
+			if (combined(null, a.equals("lineup") ? Board.ARROW_UP : Board.ARROW_DOWN)) return;
 			last = null;
 			sendDownUpKeyEvents(a.equals("lineup") ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN);
 		} else if (a.equals("newline")) {
@@ -890,10 +913,7 @@ public class Clavier
 
 	private void go(int key, int meta) {
 		last = null;
-		long t = SystemClock.uptimeMillis();
-		InputConnection c = getCurrentInputConnection();
-		c.sendKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, key, 0, meta));
-		c.sendKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, key, 0, meta));
+		view.mods.send(getCurrentInputConnection(), key, meta);
 	}
 
 	@Override
@@ -901,6 +921,7 @@ public class Clavier
 
 	@Override
 	public void tab() {
+		if (combined(null, Board.TAB)) return;
 		last = null;
 		remember(History.SPACE);
 		sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB);
