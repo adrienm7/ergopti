@@ -62,6 +62,8 @@ _SQRL_Watched() {
 			for Subscriber in HookDispatcher._subscribers[HookDispatcherConst.%Event%]
 				Found := Found || Subscriber == _ShortcutSequencesOnPointer
 			AssertTrue(Found, "a click or the wheel is heard: " . Event)
+			Key := HookDispatcherConst.%Event% . ":" . ObjPtr(_ShortcutSequencesOnPointer)
+			AssertEqual("ShortcutSequences", HookDispatcher._subscriber_names.Get(Key, ""), "its cost is named: " . Event)
 		}
 		ShortcutSequencesStop()
 		AssertFalse(Watcher.InProgress, "stop releases the keyboard")
