@@ -3500,6 +3500,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/logger/test_clock_number_limits.ahk
 #Include unit/core/logger/test_clock_and_budget_rules.ahk
 #Include unit/core/logger/test_logger_files_steps.ahk
+#Include unit/core/logger/test_logger_late_moments.ahk
 #Include unit/core/logger/test_logger_lines_steps.ahk
 #Include unit/core/timing/test_registry_and_reload_boundaries.ahk
 #Include unit/core/timing/test_first_calls.ahk

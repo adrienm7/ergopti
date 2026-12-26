@@ -2308,6 +2308,244 @@
 			"reason": "Without a sink the variable is 0, and calling a number raises inside the \"try\" of the next line."
 		},
 		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if !DirExist(Dir)",
+			"original": "!DirExist(Dir)",
+			"replacement": "(true)",
+			"reason": "Creating a folder that is there does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Debt := 0",
+			"original": "Debt := 0",
+			"replacement": "",
+			"reason": "Read only once the claim is 1, and that claim has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Debt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only once the claim is 1, and that claim has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "LoggerFlushForRead(FlushFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number has a Call method: both leave the usual door."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "LoggerReadAfterFlush(Read, Refuse, Ports := 0, Attempt := 1) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Anything but a Map stands for no ports."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if LoggerFlushForRead(Ports.Get(\"flush\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number has a Call method: both leave the usual door."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "_LOGGER_TEST_SINK != 0",
+			"replacement": "(true)",
+			"reason": "Calling a number raises, and the try drops it: nothing is heard either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if !(Path is String) || Path == \"\" || !(Line is String)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The append refuses a path that is empty or no text by itself, and writes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "0, 0, 0, 0, 0, MaxBytes)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number has a Call method and no number is a list of records: each leaves the usual door."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "BomBytes := StrPut(Chr(0xFEFF), \"UTF-8\") - 1",
+			"original": "0xFEFF",
+			"replacement": "65280",
+			"reason": "Both characters take three bytes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "CurrentBytes := FileExist(Path) ? FileGetSize(Path) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A new file has room: the line and its first bytes were checked against the cap above, and either number leaves the sum below it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "NextBytes := CurrentBytes + PayloadBytes + (CurrentBytes == 0 ? BomBytes : 0)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The term is 0 for a file that is there, and a new file has room: the line and its first bytes were checked against the cap above."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if LOGGER_RING_BUFFER.Length == 0 {",
+			"original": "LOGGER_RING_BUFFER.Length == 0",
+			"replacement": "(false)",
+			"reason": "The next lines copy an empty list into an empty list."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "return (Now - Since + 0x100000000) & 0xFFFFFFFF",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Adding or removing the whole range leaves the low 32 bits alone."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Date := SubStr(Stamp, 1, 10)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The date is only compared with the one this line kept before. No run lasts a thousand years."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Date := SubStr(Stamp, 1, 10)",
+			"original": "10",
+			"replacement": "11",
+			"reason": "The date is only compared with the one this line kept before. The eleventh character is always the space."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (_LOGGER_REPEAT_STREAKS.Count == 0) {",
+			"original": "(_LOGGER_REPEAT_STREAKS.Count == 0)",
+			"replacement": "(false)",
+			"reason": "Without a streak the other branches close nothing and keep the same date."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "} else if (_LOGGER_REPEAT_OLDEST != \"\"",
+			"original": "(_LOGGER_REPEAT_OLDEST != \"\"\n\t\t\t\tand _LoggerElapsedMs(Now, _LOGGER_REPEAT_OLDEST) >= LOGGER_REPEAT_WINDOW_MS)",
+			"replacement": "(true)",
+			"reason": "Each streak checks its own window afterwards; this line only saves going through them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "} else if (_LOGGER_REPEAT_OLDEST != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A streak that is held always has an oldest start, so the test is true either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "and _LoggerElapsedMs(Now, _LOGGER_REPEAT_OLDEST) >= LOGGER_REPEAT_WINDOW_MS) {",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Each streak checks its own window afterwards; this line only saves going through them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Closing.Length == 0)",
+			"original": "(Closing.Length == 0)",
+			"replacement": "(false)",
+			"reason": "With nothing to close the loops do nothing and the oldest start is found again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "while (Slot >= 1 and Closing[Slot].Seq > Current.Seq) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Each streak takes its own number from a counter that only grows, so two are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "OldestAge := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No age is negative."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Age > OldestAge) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two streaks of one age have the same start, and only the start is kept."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Victim := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only tells that no streak was seen: no number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Evicted := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only tells that nothing was evicted: no number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (!IsObject(Victim) or Streak.Used < Victim.Used)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Each streak takes its own number from a counter that only grows, so two are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Victim.Start == _LOGGER_REPEAT_OLDEST)",
+			"original": "(Victim.Start == _LOGGER_REPEAT_OLDEST)",
+			"replacement": "(true)",
+			"reason": "Finding the oldest start again gives the same one when it did not leave."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_REPEAT_USE += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only orders the streaks: any step that grows keeps the order."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_REPEAT_SEQ += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number only orders the streaks: any step that grows keeps the order."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if !DirExist(LogDir) {",
+			"original": "!DirExist(LogDir)",
+			"replacement": "(false)",
+			"reason": "A folder that does not exist gives no file to look at."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Retired := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No folder is searched for names that start with that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Retired .= (Retired == \"\" ? \"\" : \"|\") . \"\\Q\" . Prefix . \"\\E\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Adds an empty first choice, and every name searched starts with a prefix, never with its date."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Retired .= (Retired == \"\" ? \"\" : \"|\") . \"\\Q\" . Prefix . \"\\E\"",
+			"original": "\"\\Q\"",
+			"replacement": "\"\"",
+			"reason": "The former prefixes hold letters and underscores only: they mean themselves."
+		},
+		{
 			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
 			"source": "Cause := Report.Get(\"cause\", \"\")",
 			"original": "\"\"",
