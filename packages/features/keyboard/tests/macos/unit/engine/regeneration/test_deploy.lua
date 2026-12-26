@@ -182,6 +182,17 @@ helpers.describe("a deploy refused by rules an older release left", function()
 		end)
 	end)
 
+	helpers.it("forgets them once the bridge is leaving", function()
+		with_remap(nil, function(remap, _, ports)
+			ports.generator.REFUSAL_LEGACY_CONFLICTS = "legacy_conflicts"
+			ports.generator.merge_and_deploy_config = refusing("legacy_conflicts")
+			assert_fails(remap, "deploy-failed", "legacy rules")
+			helpers.assert_eq(remap.legacy_rule_conflicts().count, 2)
+			remap.revoke("reload")
+			helpers.assert_nil(remap.legacy_rule_conflicts())
+		end)
+	end)
+
 	helpers.it("records nothing for any other refusal", function()
 		for label, deploy in pairs({
 			["another kind"] = refusing("symlink"),

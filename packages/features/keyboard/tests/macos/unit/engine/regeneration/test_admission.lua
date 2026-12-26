@@ -182,21 +182,19 @@ end)
 
 helpers.describe("a regeneration request behind a paused or absent runtime", function()
 	helpers.it("is refused when the pause state cannot be read", function()
-		for label, answer in pairs({
-			["raised"] = function() error("no pause state") end,
-			["a word"] = function() return "paused" end,
-			["nothing"] = function() return nil end,
-			["no reader"] = false,
-			["no module"] = "module",
+		for label, case in pairs({
+			["raised"] = { answer = function() error("no pause state") end, cause = "no pause state" },
+			["a word"] = { answer = function() return "paused" end, cause = "returned a non-boolean" },
+			["nothing"] = { answer = function() return nil end, cause = "returned a non-boolean" },
+			["no reader"] = { cause = "is_paused is unavailable" },
+			["no module"] = { module = "not a module", cause = "is_paused is unavailable" },
 		}) do
 			with_remap(nil, function(remap, calls, ports)
-				if answer == "module" then
-					package.loaded["shortcuts.engine"] = "not a module"
-				else
-					ports.shortcuts.is_paused = answer or nil
-				end
+				ports.shortcuts.is_paused = case.answer
+				if case.module then package.loaded["shortcuts.engine"] = case.module end
 				assert_refused(remap, calls, "pause-state-unavailable")
 				helpers.assert_eq(calls.log_count("error", "Karabiner regeneration pause-state query failed"), 1, label)
+				helpers.assert_eq(calls.log_count("error", case.cause), 1, label)
 			end)
 		end
 	end)

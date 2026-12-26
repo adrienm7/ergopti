@@ -49,6 +49,8 @@ helpers.describe("a regeneration kept until the layout settles", function()
 				layout_timers(calls)[1]:fire()
 				helpers.assert_eq(#calls.builds, 1, phase)
 				helpers.assert_eq(calls.builds[1].layout, "layout-b", phase)
+				helpers.assert_eq(#layout_timers(calls), 0, phase .. ": the event has nothing left to do before the answer")
+				helpers.assert_eq(calls.log_count("info", "Deferred"), 0, phase)
 				acknowledge(calls)
 				assert_answered(answers, true, "resumed", phase)
 			end)
@@ -87,6 +89,7 @@ helpers.describe("a regeneration kept until the layout settles", function()
 				helpers.assert_eq(#answers, 0, phase)
 				helpers.assert_eq(#layout_timers(calls), 0, phase .. ": the lease wakes it, no timer")
 				helpers.assert_eq(calls.log_count("error") + calls.log_count("warn"), 0, phase)
+				helpers.assert_eq(calls.log_count("info", "Deferred"), 0, phase .. ": the request waits, not a plain refresh")
 				calls.phase = "prepared"
 				calls.phase_listener("prepared", calls.status_token)
 				layout_timers(calls)[1]:fire()
@@ -109,6 +112,7 @@ helpers.describe("a regeneration kept until the layout settles", function()
 				layout_timers(calls)[1]:fire()
 				helpers.assert_eq(#answers, 0, label)
 				helpers.assert_eq(calls.log_count("warn", "retry 1/3 in 1.0 s (lease-status-unavailable)"), 1, label)
+				helpers.assert_eq(calls.log_count("warn"), 1, label .. ": one failure, one retry")
 				ports.lease.status = healthy
 				layout_timers(calls)[1]:fire()
 				acknowledge(calls)
@@ -135,6 +139,7 @@ helpers.describe("a kept regeneration that can no longer run", function()
 			layout_timers(calls)[1]:fire()
 			assert_answered(answers, false, "layout-regeneration-unsafe-phase")
 			helpers.assert_eq(calls.log_count("error", "reached unsafe lease phase 'uninitialized'"), 1)
+			helpers.assert_eq(calls.log_count("info", "Deferred"), 0)
 			helpers.assert_eq(#calls.builds, 0)
 		end)
 	end)
@@ -203,8 +208,12 @@ end)
 local function with_activation(phase, body)
 	with_remap(nil, function(remap, calls, ports)
 		local on_done, answers = recorder()
-		if phase == "prepared" then ports.lease.start_paused = function() return true end end
+		local start = ports.lease.start_paused
+		if phase == "prepared" then
+			ports.lease.start_paused = function(on_ready) calls.answer_start = on_ready; return true end
+		end
 		remap.regenerate(on_done)
+		ports.lease.start_paused = start
 		local token = calls.current_token
 		if phase == "resuming" then calls.deliver_ready(token) end
 		helpers.assert_eq(calls.phase, phase)
@@ -233,6 +242,15 @@ helpers.describe("a layout change during an activation", function()
 		end
 	end)
 
+	helpers.it("stops rules that went live before their answer arrived", function()
+		with_activation("resuming", function(_, calls, _, answers, token)
+			calls.phase = "active"
+			calls.change_layout("layout-b")
+			helpers.assert_eq(calls.stop_exact_tokens, { token })
+			helpers.assert_eq(#answers, 0)
+		end)
+	end)
+
 	helpers.it("stops nothing that is inert or not its own", function()
 		for label, status in pairs({
 			["inert"] = function(token) return "prepared", { token = token, activation_blocked = false } end,
@@ -257,8 +275,12 @@ helpers.describe("a layout change during an activation that cannot stop yet", fu
 			["refused"] = function() return false end,
 			["raised"] = function() error("no worker") end,
 		}) do
-			for _, phase in ipairs({ "starting", "resuming" }) do
-				with_activation(phase, function(_, calls, ports, answers, token)
+			for _, caught in ipairs({
+				{ during = "starting", found = "starting" },
+				{ during = "resuming", found = "resuming" },
+				{ during = "resuming", found = "active" },
+			}) do
+				with_activation(caught.during, function(_, calls, ports, answers, token)
 					local healthy, attempts = ports.lease.stop_exact, {}
 					ports.lease.stop_exact = function(stopped, reason)
 						attempts[#attempts + 1] = { stopped, reason }
@@ -267,10 +289,10 @@ helpers.describe("a layout change during an activation that cannot stop yet", fu
 					calls.change_layout("layout-b")
 					helpers.assert_eq(calls.log_count("error", "Could not fence in-flight layout-invalidated generation " .. token), 1, label)
 					-- Its worker answered: the attempt is over, its generation still lives.
-					local pending = phase == "starting" and calls.start_callbacks or calls.resume_callbacks
+					local pending = caught.during == "starting" and calls.start_callbacks or calls.resume_callbacks
 					table.remove(pending, 1).callback(false, "worker-lost")
 					helpers.assert_eq(#answers, 0, label .. ": the request is kept")
-					calls.phase = phase
+					calls.phase = caught.found
 					attempts = {}
 					layout_timers(calls)[1]:fire()
 					helpers.assert_eq(attempts[1], { token, "layout_changed_during_activation" }, label)
@@ -280,6 +302,7 @@ helpers.describe("a layout change during an activation that cannot stop yet", fu
 					layout_timers(calls)[1]:fire()
 					helpers.assert_eq(calls.stop_exact_tokens[#calls.stop_exact_tokens], token, label)
 					helpers.assert_eq(calls.log_count("warn", "(layout-generation-fence-failed)"), 1, label)
+					helpers.assert_eq(calls.log_count("info", "re-resolved"), 0, label .. ": the event stays with the kept request")
 					layout_timers(calls)[1]:fire()
 					helpers.assert_eq(calls.builds[#calls.builds].layout, "layout-b", label)
 					acknowledge(calls)
@@ -295,6 +318,14 @@ helpers.describe("a layout change during an activation that cannot stop yet", fu
 			layout_timers(calls)[1]:fire()
 			helpers.assert_eq(#calls.builds, 1, "two attempts of one request never overlap")
 			helpers.assert_eq(#answers, 0)
+			helpers.assert_eq(calls.log_count("info", "re-resolved"), 0, "the event stays with the kept request")
+			calls.answer_start(false, "worker-lost")
+			helpers.assert_eq(#answers, 0)
+			helpers.assert_eq(#layout_timers(calls), 1, "the end of the attempt wakes the kept request")
+			layout_timers(calls)[1]:fire()
+			helpers.assert_eq(calls.builds[2].layout, "layout-b")
+			acknowledge(calls)
+			assert_answered(answers, true, "resumed")
 		end)
 	end)
 end)

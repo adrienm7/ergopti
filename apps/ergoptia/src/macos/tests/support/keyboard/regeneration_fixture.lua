@@ -91,6 +91,37 @@ function M.layout_timers(calls)
 	return timers
 end
 
+--- Counts the rebinds a scenario asks of the shortcuts.
+--- @param ports table Doubles of the scenario.
+--- @return table seen { rebinds }, updated as the scenario runs.
+function M.watch_rebinds(ports)
+	local seen = { rebinds = 0 }
+	ports.shortcuts.rebind_for_layout = function()
+		seen.rebinds = seen.rebinds + 1
+		return true
+	end
+	return seen
+end
+
+--- Changes the layout and lets macOS settle it.
+--- @param calls table Observations of the scenario.
+--- @param layout string|nil New layout, "layout-b" by default.
+function M.change_and_settle(calls, layout)
+	calls.change_layout(layout or "layout-b")
+	local timers = M.layout_timers(calls)
+	helpers.assert_eq(#timers, 1, "one layout change owns one timer")
+	helpers.assert_true(timers[1]:fire())
+end
+
+--- Whether the event still waits for the lease: the next settled phase replays it.
+--- @param calls table Observations of the scenario.
+--- @return integer replays Timers the settled phase armed.
+function M.replays_when_settled(calls)
+	helpers.assert_eq(#M.layout_timers(calls), 0, "a kept event owns no timer of its own")
+	calls.phase_listener("prepared", calls.status_token)
+	return #M.layout_timers(calls)
+end
+
 --- Brings the generation a deploy prepared to ACTIVE, as Karabiner would.
 --- @param calls table Observations of the scenario.
 --- @return string token Exact token of the generation now in force.

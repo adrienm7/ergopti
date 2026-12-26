@@ -108,15 +108,16 @@ helpers.describe("what every regeneration resolves before it builds", function()
 	end)
 
 	helpers.it("stops on a layout it cannot resolve", function()
-		for label, resolve in pairs({
-			["raised"] = function() error("no key map") end,
-			["no convention"] = function() return 1 end,
-			["unknown convention"] = function() return 1, "jis" end,
+		for label, case in pairs({
+			["raised"] = { resolve = function() error("no key map") end, cause = "no key map" },
+			["no convention"] = { resolve = function() return 1 end, cause = "no valid virtual keyboard convention" },
+			["unknown convention"] = { resolve = function() return 1, "jis" end, cause = "no valid virtual keyboard convention" },
 		}) do
 			with_remap(nil, function(remap, calls, ports)
-				ports.config.resolve_layout_actions = resolve
+				ports.config.resolve_layout_actions = case.resolve
 				assert_stopped(remap, calls, "layout-resolution-failed",
 					"Karabiner regeneration layout-action resolution failed", label)
+				helpers.assert_eq(calls.log_count("error", case.cause), 1, label)
 			end)
 		end
 	end)

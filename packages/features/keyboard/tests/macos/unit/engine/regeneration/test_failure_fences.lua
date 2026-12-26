@@ -171,6 +171,11 @@ helpers.describe("the end of a fence that something newer overtook", function()
 			calls.phase, calls.status_token, calls.current_token = "idle", nil, nil
 			complete(true, "stopped")
 			helpers.assert_eq(pending_recoveries(calls), 0, "two producers must not restart one request")
+			calls.phase_listener("idle", nil)
+			helpers.assert_true(calls.drain_until(function() return calls.phase == "starting" end))
+			Fixture.acknowledge(calls)
+			helpers.assert_eq(calls.log_count("debug", "Cancelled Karabiner lease auto-recovery"), 0,
+				"no recovery was ever opened beside the kept request")
 		end)
 	end)
 end)
@@ -197,6 +202,40 @@ helpers.describe("a deploy that may be half published", function()
 		end
 	end)
 
+	helpers.it("leaves the restart to the resume that owns it", function()
+		with_remap({ initial_phase = "active" }, function(remap, calls, ports)
+			local fences = {}
+			ports.lease.stop_exact = function(token, _, on_fenced)
+				fences[#fences + 1] = { token = token, recovers = on_fenced ~= nil }
+				return true
+			end
+			calls.next_deploy_failure = "false"
+			local on_resumed, resumed = recorder()
+			helpers.assert_eq(remap.resume(on_resumed), false)
+			assert_answered(resumed, false, "deploy-failed", "resume")
+			helpers.assert_eq(fences, { { token = calls.current_token, recovers = false } },
+				"the user was told; nothing restarts behind that answer")
+		end)
+	end)
+
+	helpers.it("fences nothing for a generation that lost its token", function()
+		with_remap(nil, function(remap, calls, ports)
+			local on_done, answers = recorder()
+			remap.regenerate(on_done)
+			local healthy, reads = ports.lease.status, 0
+			ports.lease.status = function()
+				reads = reads + 1
+				if reads == 1 then return healthy() end
+				return "active", { activation_blocked = false }
+			end
+			calls.deliver_ready(calls.current_token)
+			assert_answered(answers, false, "stale-lease-input-start")
+			helpers.assert_eq(#calls.stop_exact_tokens, 0)
+		end)
+	end)
+end)
+
+helpers.describe("the fence of a deploy that may be half published", function()
 	helpers.it("stops the attempted generation when its phase is unknown", function()
 		for label, status in pairs({
 			["status lost"] = function() error("status lost") end,
@@ -324,6 +363,58 @@ helpers.describe("releasing what only live rules may own", function()
 		end
 	end)
 
+	helpers.it("keeps a shortcut or a watcher it could not release, and tries again", function()
+		for label, case in pairs({
+			["shortcut refused"] = { owner = "registrar", port = "unbind", answer = function() return false end,
+				logged = "Lease-bound hotkey teardown failed for hotkey_cycle_windows: false" },
+			["shortcut raised"] = { owner = "registrar", port = "unbind", answer = function() error(true, 0) end,
+				logged = "Lease-bound hotkey teardown failed for hotkey_cycle_windows: true" },
+			["watcher refused"] = { owner = "watchers", port = "stop_gesture_watcher", answer = function() return false end,
+				logged = "Lease-bound gesture watcher teardown failed for committed: false" },
+			["watcher raised"] = { owner = "watchers", port = "stop_gesture_watcher", answer = function() error(true, 0) end,
+				logged = "Lease-bound gesture watcher teardown failed for committed: true" },
+		}) do
+			with_remap(nil, function(remap, calls, ports)
+				activate(remap, calls)
+				calls.phase = "idle"
+				local registrar = package.loaded["platform.input.hotkey_registrar"]
+				local owner = case.owner == "registrar" and registrar or ports.watchers
+				local release = owner[case.port]
+				owner[case.port] = case.answer
+				helpers.assert_eq(remap.teardown_local(), false, label)
+				helpers.assert_eq(calls.log_count("error", case.logged), 1, label)
+				local released = 0
+				owner[case.port] = function(handle)
+					if handle then released = released + 1 end
+					return release(handle)
+				end
+				helpers.assert_eq(remap.teardown_local(), true, label)
+				helpers.assert_eq(released, case.owner == "registrar" and 4 or 1, label .. ": nothing was forgotten")
+			end)
+		end
+	end)
+
+	helpers.it("stops a watcher itself when its owner has no stop", function()
+		for label, stops in pairs({ ["stopped"] = true, ["raised"] = false }) do
+			with_remap(nil, function(remap, calls, ports)
+				local asked = 0
+				ports.watchers.start_gesture_watcher = function()
+					return { stop = function()
+						asked = asked + 1
+						if not stops then error("native stop") end
+					end }
+				end
+				ports.watchers.stop_gesture_watcher = nil
+				activate(remap, calls)
+				calls.phase = "idle"
+				helpers.assert_eq(remap.teardown_local(), stops, label)
+				helpers.assert_eq(asked, 1, label)
+			end)
+		end
+	end)
+end)
+
+helpers.describe("what the switch and a missing classifier leave behind", function()
 	helpers.it("survives a classifier that never loaded", function()
 		Fixture.with_loader("metrics.adapters.kc_bridge", function() error("no metrics") end, function()
 			with_remap({ initial_phase = "idle" }, function(_, calls)

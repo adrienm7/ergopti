@@ -90,8 +90,8 @@ helpers.describe("the timer of a layout change", function()
 			calls.change_layout("layout-b")
 			for _, phase in ipairs({ "active", "paused", "prepared", "idle" }) do
 				calls.phase_listener(phase, calls.status_token)
+				helpers.assert_eq(#calls.hs_timers, 1, phase .. ": the armed timer is kept, not replaced")
 				helpers.assert_eq(#layout_timers(calls), 1, phase)
-				helpers.assert_eq(layout_timers(calls)[1].delay, 0.5, phase)
 			end
 		end)
 	end)
@@ -106,6 +106,16 @@ helpers.describe("the timer of a layout change", function()
 			calls.phase_listener("idle", nil)
 			helpers.assert_eq(#calls.hs_timers, 1, "a revoked bridge replays no event")
 			helpers.assert_eq(calls.log_count("error") + calls.log_count("warn"), 0)
+		end)
+	end)
+
+	helpers.it("is disarmed by the end of the lease once a teardown was asked", function()
+		with_remap(nil, function(remap, calls)
+			remap.revoke("reload")
+			calls.input_source_callback("layout-b")
+			calls.phase_listener("idle", nil)
+			for _, timer in ipairs(calls.hs_timers) do timer:fire(true) end
+			helpers.assert_eq(calls.resolve_count, 0, "a bridge that is leaving resolves nothing more")
 		end)
 	end)
 
@@ -189,11 +199,12 @@ helpers.describe("a layout timer macOS refuses", function()
 			local delays = replace_timers(function(attempt, _, create)
 				if attempt ~= 1 then return create() end
 			end)
-			calls.pause_queries_until_failure = 1
 			calls.change_layout("layout-b")
 			helpers.assert_eq(delays, { 5, 5 }, "the key map is not published yet")
+			calls.pause_queries_until_failure = 1
+			calls.change_layout("layout-c")
 			layout_timers(calls)[1]:fire()
-			helpers.assert_eq(delays, { 5, 5, 10 }, "the settle delay is paid: only the retry's own remains")
+			helpers.assert_eq(delays, { 5, 5, 5, 1.0 }, "the settle delay is paid: only the retry's own remains")
 		end)
 	end)
 end)
@@ -288,7 +299,7 @@ helpers.describe("what waits for a layout refresh that keeps failing", function(
 			calls.remaining_layout_timer_failures = 4
 			calls.change_layout("layout-b")
 			helpers.assert_eq(calls.log_count("error",
-				"remap recovery remains fail-closed until a new layout event (timer-arm-failed)"), 1)
+				"exhausted after 3 retry attempt(s); remap recovery remains fail-closed until a new layout event (timer-arm-failed)"), 1)
 			helpers.assert_eq(calls.log_count("error", "the current lease state was retained"), 0)
 			local builds = #calls.builds
 			for _ = 1, 10 do calls.fire_next_async_timer() end
