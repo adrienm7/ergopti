@@ -227,7 +227,7 @@ local function sequences()
 			state.calls, state.status = {}, "cancelled"
 			local ok, reason = capture.restore_compose(mark)
 			helpers.assert_eq(ok, false)
-			helpers.assert_contains(reason, "the restored Compose sequence reads canceled, not composing")
+			helpers.assert_contains(reason, ("the restored Compose sequence reads %s, not composing"):format("cancelled"))
 			helpers.assert_eq(state.calls[#state.calls], { "compose_reset" })
 			helpers.assert_eq(Session.count(state, "compose_reset"), 2)
 			helpers.assert_eq(press(capture, state, 0x61, "nothing").pending, {})

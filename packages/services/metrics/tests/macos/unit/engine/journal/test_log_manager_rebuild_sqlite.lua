@@ -123,7 +123,7 @@ end
 
 local function child()
  local temporary = assert(arg[2])
- local driver = assert(arg[0]:match('^(.*)/tests/unit/'))
+ local driver = assert(arg[1])
  local shared_dir = driver .. '/../_shared'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared_dir .. '/?.lua;' .. shared_dir
   .. '/?/init.lua;' .. package.path
