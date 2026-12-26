@@ -124,13 +124,16 @@ Test("home row input: a letter is sent at the level the emulation takes (home-ro
 global _THHI_PRESS := _HomeRowPressKey, _THHI_RELEASE := _HomeRowReleaseKey
 
 ; Runs Body(World) with the driver's own press and release, whose edges are recorded
-; in the world's log instead of sent. World["refuse"] makes Windows refuse them.
+; in the world's log instead of sent. World["refuse"] makes Windows refuse them: the
+; ledger then owes a release, so it is one of the test's own (_TSUH_Begin), or every
+; later test would find that debt.
 _THHI_WithRealKeys(Body) {
 	global _THR_ON
 	Inner(World) {
-		global _HomeRowPressKey, _HomeRowReleaseKey, _AHK_SendEvent, _AHK_SendBatch, _TapHoldKeyIsDown
+		global _HomeRowPressKey, _HomeRowReleaseKey, _AHK_SendEvent, _AHK_SendBatch
 		global _THHI_PRESS, _THHI_RELEASE
-		Saved := [_AHK_SendEvent, _AHK_SendBatch, _TapHoldKeyIsDown]
+		SavedSend := _AHK_SendEvent
+		_TSUH_Begin(Map(), Map())
 		World["refuse"] := false
 		Edge(Keys) {
 			if World["refuse"]
@@ -140,10 +143,12 @@ _THHI_WithRealKeys(Body) {
 		try {
 			_HomeRowPressKey := _THHI_PRESS, _HomeRowReleaseKey := _THHI_RELEASE
 			_AHK_SendEvent := Edge, _AHK_SendBatch := Edge
-			_TapHoldKeyIsDown := (Name, Mode) => false
 			Body.Call(World)
 			HomeRowReleaseAll()
-		} finally _AHK_SendEvent := Saved[1], _AHK_SendBatch := Saved[2], _TapHoldKeyIsDown := Saved[3]
+		} finally {
+			_AHK_SendEvent := SavedSend
+			_TSUH_End()
+		}
 	}
 	_THHI_With(_THR_ON, Inner)
 }
