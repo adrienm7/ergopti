@@ -21,7 +21,8 @@ const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const DICTIONARY = repoPaths.abs('dictionary.package');
 const OUT = path.join(IOS, 'out');
-const RESOURCES = path.join(OUT, 'resources');
+/** Never « resources »: iOS would take the keyboard for a bundle of the old Mac kind and miss its Info.plist. */
+const RESOURCES = path.join(OUT, 'carried');
 const PREPARED = path.join(ANDROID, 'out');
 /** What the Android build prepares that both keyboards read, and what each folder of it becomes here. */
 const SHARED = [

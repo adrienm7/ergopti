@@ -22,7 +22,7 @@ enum Store {
 
 	/// The folder of the data, which only the keyboard carries: the app reads it there.
 	static let resources: URL = {
-		let folder = "resources"
+		let folder = "carried"
 		if let own = Bundle.main.url(forResource: folder, withExtension: nil) { return own }
 		let plugIns = Bundle.main.builtInPlugInsURL!
 		return plugIns.appendingPathComponent("Keyboard.appex").appendingPathComponent(folder)

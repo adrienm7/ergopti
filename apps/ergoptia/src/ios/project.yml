@@ -63,7 +63,7 @@ targets:
     sources:
       - path: ${APP_ROOT}/src/keyboard
       - path: ${APP_ROOT}/src/shared
-      - path: ${APP_ROOT}/out/resources
+      - path: ${APP_ROOT}/out/carried
         type: folder
     dependencies:
       - package: KeyboardCore

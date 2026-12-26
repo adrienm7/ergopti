@@ -10,7 +10,7 @@ import XCTest
 enum Fixtures {
 	static let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 		.deletingLastPathComponent().appendingPathComponent("out")
-	static let resources = out.appendingPathComponent("resources")
+	static let resources = out.appendingPathComponent("carried")
 
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
