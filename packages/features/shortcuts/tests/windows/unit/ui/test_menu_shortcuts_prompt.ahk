@@ -146,3 +146,25 @@ _SMP_OneAtATime() {
 	AssertEqual("OK", Later.Result, "once closed, a new dialog can open")
 }
 Test("wrap symbol question: a second request while one is open is canceled", _SMP_OneAtATime)
+
+; Windows can deliver a Close or Escape while the dialog is still being shown,
+; and its handler destroys the window before the opening code goes on.
+_SMP_ClosedWhileOpening() {
+	Caption := WindowTitle("SMP early")
+	Seen := { Destroyed: 0 }
+	OnShow(wParam, lParam, Message, Hwnd) {
+		Box := GuiFromHwnd(Hwnd)
+		if wParam && Box && Box.Title == Caption && !Seen.Destroyed {
+			Seen.Destroyed += 1
+			Box.Destroy()
+		}
+	}
+	OnMessage(0x0018, OnShow)
+	try Answer := _WS_SymbolPrompt("early?", "SMP early", false)
+	finally OnMessage(0x0018, OnShow, 0)
+	AssertEqual(1, Seen.Destroyed, "the dialog was closed during its own opening")
+	AssertEqual("Cancel", Answer.Result, "it reads as canceled, without an error")
+	Later := _SMP_Ask(true, (Parts) => _SMP_Click(Parts.Ok))
+	AssertEqual("OK", Later.Result, "and the next request opens a dialog again")
+}
+Test("wrap symbol question: a dialog closed while opening is a cancel, not an error", _SMP_ClosedWhileOpening)
