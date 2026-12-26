@@ -103,6 +103,7 @@ return {
 	"tests.unit.metrics.engine.storage.test_keystats_flush_retention",
 	"tests.unit.metrics.engine.storage.test_keystats_live_reads",
 	"tests.unit.metrics.engine.storage.test_keystats_reports",
+	"tests.unit.metrics.engine.storage.test_keystats_request_order",
 	"tests.unit.metrics.engine.storage.test_keystats_write_snapshot",
 	"tests.unit.metrics.engine.storage.test_ledger_import_devices",
 	"tests.unit.metrics.engine.storage.test_ledger_import_proof",
