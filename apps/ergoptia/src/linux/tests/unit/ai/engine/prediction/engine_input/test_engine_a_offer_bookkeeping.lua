@@ -55,6 +55,14 @@ World.it("erases nothing for a streamed partial, and draws it alone", { preferen
 	helpers.assert_eq(w.rows(), { ANSWER .. " demain" }, "the partial leaves with the answer")
 end)
 
+World.it("erases nothing for the partial of one candidate among several",
+	{ preferences = { ["llm.display.streaming"] = true, ["llm.profiles.num_predictions"] = 2 } }, function(w)
+		w.engine.predict(WORD, EDITOR)
+		w.chats[1].delta(ANSWER)
+		helpers.assert_eq(w.rows(), { ANSWER })
+		helpers.assert_eq(w.engine.get_suggestions()[1].deletes, 0)
+	end)
+
 World.it("judges no display while only the wait is drawn", {}, function(w)
 	w.engine.predict(WORD, EDITOR)
 	helpers.assert_eq(w.display.shown, 0)

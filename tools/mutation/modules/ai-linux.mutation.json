@@ -1519,6 +1519,69 @@
 			"original": "Logger.debug(LOG, \"No live prediction asked for this keystroke: live mode has no usable configuration.\")",
 			"replacement": "do end",
 			"reason": "live mode starts only after live_config() answered, which caches it for the whole run"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if partial then append_unique(visible, partial, 0) end",
+			"original": "partial",
+			"replacement": "true",
+			"reason": "append_unique() ignores anything that is no candidate table"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if concurrent.streaming[index] then append_unique(visible, concurrent.streaming[index], 0) end",
+			"original": "concurrent.streaming[index]",
+			"replacement": "true",
+			"reason": "append_unique() ignores anything that is no candidate table"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #visible > 0 or meta.loading then",
+			"original": "#visible > 0 or meta.loading",
+			"replacement": "true",
+			"reason": "publish() runs only with a candidate or while the request is still loading"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #visible > 0 or meta.loading then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "publish() runs only with a candidate or while the request is still loading"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if concurrent.on then",
+			"original": "concurrent.on",
+			"replacement": "true",
+			"reason": "only a concurrent request counts its calls or holds streamed rows, so for a single one both statements change nothing read"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_inflight_backend = nil",
+			"original": "_inflight_backend = nil",
+			"replacement": "do end",
+			"reason": "every reader of the in-flight backend tests _predicting first, and the one transaction runs quiesce_configuration(), which clears it, before its snapshot"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "elseif stage == \"after\" then",
+			"original": "stage == \"after\"",
+			"replacement": "true",
+			"reason": "the modal reports only before, after and refused, and a refused receipt drops the owner in either branch"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "elseif stage == \"refused\" then",
+			"original": "stage == \"refused\"",
+			"replacement": "true",
+			"reason": "the modal reports only before, after and refused, and a refused receipt drops the owner in either branch"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if flow and _vision_flow == flow then _vision_flow = nil end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the only flow passed here is the current one, which vision_current() just verified"
 		}
 	]
 }

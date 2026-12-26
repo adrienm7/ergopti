@@ -117,6 +117,7 @@ Captures.it("captures nothing when the vision settings are unreadable", { world 
 		helpers.assert_eq(region(w), false)
 		helpers.assert_eq(#w.captures, 0)
 		helpers.assert_eq(#w.targets, 0)
+		helpers.assert_eq(w.notices, {}, "no model is reported missing from settings that were never read")
 	end)
 
 

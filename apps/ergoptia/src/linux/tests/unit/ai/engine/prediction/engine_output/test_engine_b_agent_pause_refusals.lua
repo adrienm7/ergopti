@@ -80,6 +80,16 @@ helpers.describe("engine agent: a triage that offers nothing says why", function
 		end)
 	end)
 
+	helpers.it("says that typing superseded System 2's answer", function()
+		with_engine(AUTO, function(world)
+			World.reach_system2(world)
+			world.type(SENTENCE .. " soir")
+			world.system2.chats[1].on_done(MAIL)
+			helpers.assert_true(world.logged("info: Agent answer ignored: typing superseded it."))
+			helpers.assert_eq(#world.engine.get_suggestions(), 0)
+		end)
+	end)
+
 	helpers.it("says that the answer holds no action", function()
 		with_engine(AUTO, function(world)
 			World.reach_system2(world)
@@ -116,6 +126,7 @@ helpers.describe("engine agent: an answer delivered a second time is ignored", f
 			World.reach_system2(world)
 			world.system2.chats[1].on_done(MAIL)
 			helpers.assert_eq(#world.engine.get_suggestions(), 1)
+			world.engine.dismiss()
 			world.shown = nil
 			world.system2.chats[1].on_done(MAIL)
 			helpers.assert_nil(world.shown)
