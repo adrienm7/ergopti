@@ -2418,6 +2418,8 @@ local function _forget_new_purge(db)
 	if type(newest) ~= "string" then return nil end
 	for row in db:nrows("SELECT value FROM meta WHERE key=" .. _sq(PURGE_FORGOTTEN_KEY)) do seen = row.value end
 	if type(seen) == "string" and seen >= newest then return nil end
+	-- A purge another computer made: a word it deleted must not be completed here
+	Aggregator.reset_ngram_ctx()
 	local removed = require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
 	if db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "
 		.. _sq(newest) .. ");") ~= sqlite3.OK then
@@ -2502,6 +2504,28 @@ function M.request_metrics_maintenance(kind, complete)
 	end
 	M.ingest_once()
 	return true
+end
+
+--- The rows of a batch whose counts may be added. A purge tombstone in the batch
+--- deletes every row up to its instant as it is inserted, so their counts must
+--- not be added back afterwards, nor a word they left open be completed.
+--- @param entries table Items read from today.log.
+--- @return table items
+local function _entries_to_aggregate(entries)
+	local purged_at = nil
+	for _, item in ipairs(entries) do
+		if item.entry.action == Maintenance.TOMBSTONE_ACTION and type(item.entry.timestamp) == "string"
+			and (purged_at == nil or item.entry.timestamp > purged_at) then
+			purged_at = item.entry.timestamp
+		end
+	end
+	if not purged_at then return entries end
+	Aggregator.reset_ngram_ctx()
+	local later = {}
+	for _, item in ipairs(entries) do
+		if type(item.entry.timestamp) == "string" and item.entry.timestamp > purged_at then later[#later + 1] = item end
+	end
+	return later
 end
 
 function M.ingest_once()
@@ -2628,7 +2652,7 @@ function M.ingest_once()
 		for _, sql in ipairs(statements) do
 			_exec_sqlite_or_error(db, sql, "cannot persist ingest event")
 		end
-		for _, item in ipairs(entries) do
+		for _, item in ipairs(_entries_to_aggregate(entries)) do
 			local et = item.entry.type
 			if et == "typing" then
 				Aggregator.walk_typing(item.entry)

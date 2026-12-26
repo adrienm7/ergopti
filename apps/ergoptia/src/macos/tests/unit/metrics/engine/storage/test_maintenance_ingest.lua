@@ -37,7 +37,10 @@ local function child()
  local tombstone = { type = 'system_event', action = 'metrics_purge', timestamp = '2026-11-06 10:00:00.000',
   utc = (require('metrics.engine.local_time').from_local('2026-11-06 10:00:00.000',
    require('core.timing.host_zone'))) }
- local batches, offset = { { { entry = typing } }, { { entry = tombstone } } }, 0
+ -- Rows still waiting when the user purges share the tombstone's own batch.
+ local waiting = { type = 'typing', timestamp = '2026-11-06 09:30:00.000', app = 'Editor', text = 'z',
+  events = { { 'z', 100, {} }, { ' ', 100, {} } } }
+ local batches, offset = { { { entry = typing } }, { { entry = waiting }, { entry = tombstone } } }, 0
  package.loaded['metrics.engine.journal.rotation'] = { get_date = function() return '2026-11-06' end,
   get_offset = function() return offset end, set_offset = function(n) offset = n end,
   read_new_entries = function()
@@ -69,6 +72,13 @@ local function child()
  local purge_reply = replies[1]
  local typing_after = count('SELECT COUNT(*) AS n FROM events_typing')
  local derived_after = count("SELECT COUNT(*) AS n FROM agg_app_day WHERE date <= '2026-11-06'")
+ -- A word begun before the purge must not be completed into it afterwards.
+ local words_after = count("SELECT COUNT(*) AS n FROM ngram_words WHERE date <= '2026-11-06'")
+  + count("SELECT COUNT(*) AS n FROM ngram_chars WHERE date <= '2026-11-06'")
+ table.insert(batches, { { entry = { type = 'typing', timestamp = '2026-11-06 11:00:00.000', app = 'Editor',
+  text = ' ', events = { { ' ', 100, {} } } } } })
+ manager.ingest_once()
+ local old_word = count("SELECT COUNT(*) AS n FROM ngram_words WHERE token IN ('a', 'z', 'az')")
  own({ kind = 'export', complete = function(ok, p) replies[#replies + 1] = { ok, p } end })
  manager.ingest_once()
  local export_reply = replies[2]
@@ -77,7 +87,7 @@ local function child()
  assert(writer.close_db())
  print(json.encode({ kind = 'done', typing_before = typing_before, replies_after_typing = replies_after_typing,
   replies_after_tombstone = replies_after_tombstone, purge_ok = purge_reply and purge_reply[1],
-  typing_after = typing_after, derived_after = derived_after, export_ok = export_reply and export_reply[1],
+  typing_after = typing_after, derived_after = derived_after, words_after = words_after, old_word = old_word, export_ok = export_reply and export_reply[1],
   export_path = export_reply and export_reply[2], copied = copied ~= nil }))
 end
 if arg and arg[0] and arg[0]:match('test_maintenance_ingest%.lua$') then child(); return end
@@ -100,6 +110,7 @@ with tempfile.TemporaryDirectory(prefix='ergopti-maintenance-') as tmp:
  assert result['typing_before']==1 and result['replies_after_typing']==0,result
  assert result['replies_after_tombstone']==1,('a purge answers once its tombstone committed',result)
  assert result['purge_ok'] is True and result['typing_after']==0 and result['derived_after']==0,result
+ assert result['words_after']==0 and result['old_word']==0,('purged words come back',result)
  assert result['export_ok'] is True and result['copied'] is True,result
  assert re.search(r'/ergopti-metrics-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.sqlite$',result['export_path']),result
 print('PASS: maintenance settles through the ingest')
