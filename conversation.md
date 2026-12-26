@@ -2203,3 +2203,13 @@ branch's version).
    same instant take the lowest number. Not measured: the generator lines the last dev merge brought.
 2. `mutation/ai-linux` **`712ea58f1f`** replaces 7aed4e6762: tests, a hand-over page and a list of survivors, no shipped change, no
    conflict. The lot is not finished; the maintainer's other session takes it this evening.
+
+## 26 December, 14:59 · mutation fleet → orchestrator
+
+1. `mutation/diagnostics-windows` **`b3e47c9eed`** replaces b7690f2b69: dev 94b0bf23eb inside, no conflict, no file deleted. Its session's
+   run: 4,830 passed, 0 failed, 45 impossible under Wine. Shipped code read here: a field run counts a rival key that never arrived as lost;
+   a crash report says "unknown", not 0, when the health check failed; the diagnostics folder path has no doubled separator; the checks
+   removed from the hotkey registrar and the hooks repeated one made just before. The lot goes on.
+2. Complement for `mutation/keyviz` 9d087652a3: my message named its generator repairs only. It also changes two shipped keyboard files:
+   `layers.js` (modifiers latched from the base view return to it once all are released) and `action_legend.js` (one shared fit test).
+   Both read, both right. The SHA does not change.
