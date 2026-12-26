@@ -455,11 +455,19 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 		local manager = assert(helpers.read_module_source("metrics.engine.journal.log_manager"))
 		local advance = manager:match("_advance_maintenance = function%(db, settled%)(.-)\nend\n")
 		helpers.assert_true(advance ~= nil, "_advance_maintenance must be found")
-		local found = advance:find("if found then", 1, true)
-		local retire = advance:find('require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path)', 1, true)
-		local finish = advance:find("return _finish_maintenance(request, retired)", 1, true)
-		helpers.assert_true(found ~= nil and retire ~= nil and finish ~= nil and found < retire and retire < finish,
-			"a committed purge reports success only once the saved read is gone")
+		-- The saved read leaves with the other private copies, before the purge is answered
+		local forget = advance:find("_forget_new_purge(db)", 1, true)
+		local answer = advance:find("_answer_purge(db, request, settled, removed)", 1, true)
+		helpers.assert_true(forget ~= nil and answer ~= nil and forget < answer,
+			"a committed purge is answered only after the private copies were removed")
+		local forgetting = manager:match("local function _forget_new_purge%(db%)(.-)\nend\n")
+		helpers.assert_true(forgetting ~= nil and forgetting:find(".forget_purged(_paths.sqlite_path", 1, true) ~= nil,
+			"a recorded purge removes the private copies of its own store")
+		local copies = assert(helpers.read_module_source("metrics.adapters.private_copies"))
+		local forget_purged = copies:match("function M%.forget_purged%(store_path, kept%)(.-)\nend\n")
+		helpers.assert_true(forget_purged ~= nil
+			and forget_purged:find('require("metrics.engine.studio_snapshot").retire(store_path)', 1, true) ~= nil,
+			"the saved read is one of the private copies")
 		local fresh = manager:find("local cache_was_fresh = fs.attributes(_paths.sqlite_path) == nil", 1, true)
 		local rebuilt = manager:find('if cache_was_fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path) then', 1, true)
 		helpers.assert_true(fresh ~= nil and rebuilt ~= nil and fresh < rebuilt,
