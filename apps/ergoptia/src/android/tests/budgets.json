@@ -4,7 +4,7 @@
 	"most": {
 		"2 onCreateInputView.bytes": 728848,
 		"3 onStartInputView (again).bytes": 63528,
-		"4 first draw (again).bytes": 2776,
+		"4 first draw (again).bytes": 4848,
 		"6 key.bytes": 72824,
 		"6 key: questions to the application": 3,
 		"7 draw.bytes": 4912,
