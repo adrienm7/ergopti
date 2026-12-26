@@ -93,7 +93,16 @@ said="$(bash install.sh greet)"
 # The machine is out of reach, and the check is not root.
 [ "$(id -u)" != 0 ]
 ! touch /home/.mutation-probe 2>/dev/null
-[ -z "$(ls -A /run)" ]
+# No system bus, systemd or user session socket.
+[ ! -e /run/systemd ]
+[ ! -e /run/dbus ]
+[ ! -e /run/user ]
+# No network but its own loopback, which answers.
+[ "$(tail -n +3 /proc/net/dev | cut -d: -f1 | tr -d ' ')" = lo ]
+python3 -c 'import socket as s; a=s.create_server(("127.0.0.1", 0)); s.create_connection(a.getsockname())'
+# The shared folders are its own.
+[ ! -e MARKER ]
+echo left > /tmp/.mutation-left
 status=0; systemctl daemon-reload 2>/dev/null || status=$?
 [ "$status" = 126 ]
 `,
@@ -104,7 +113,10 @@ status=0; systemctl daemon-reload 2>/dev/null || status=$?
 /** The lane on a planted repository, or its refusal. */
 async function lane(repo) {
 	repo.write('install.sh', SCRIPT);
-	for (const [file, text] of Object.entries(CHECKS)) repo.write(file, text);
+	const marker = path.join(os.tmpdir(), `shell-lane-marker-${process.pid}`);
+	fs.writeFileSync(marker, '');
+	for (const [file, text] of Object.entries(CHECKS))
+		repo.write(file, text.replace('MARKER', marker));
 	repo.commit('planted');
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'shell-lane-'));
 	const printed = [];
@@ -132,7 +144,7 @@ async function lane(repo) {
 		try {
 			opened = await openShellLane(options);
 		} catch (error) {
-			assert.match(error.message, /needs unprivileged mount namespaces/);
+			assert.match(error.message, /needs unprivileged namespaces/);
 			return 'refused';
 		} finally {
 			console.log = log;
@@ -153,9 +165,11 @@ async function lane(repo) {
 		assert.equal(states['comparison = => !='], 'killed');
 		assert.equal(states['status exit 0 => exit 1'], 'killed');
 		assert.equal(states['strictness -eu => -e'], 'survived');
+		assert.equal(fs.existsSync('/tmp/.mutation-left'), false, "a check's /tmp stays its own");
 		return 'ran';
 	} finally {
 		console.log = log;
+		fs.rmSync(marker, { force: true });
 		fs.rmSync(base, { recursive: true, force: true });
 	}
 }

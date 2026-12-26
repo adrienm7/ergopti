@@ -11,10 +11,11 @@
  *
  * FEATURES & RATIONALE:
  * 1. A mutated installer must not reach this machine. Each check runs in its
- *    own mount namespace where /home is read-only and /run is empty, as the
- *    normal user, with a home and a temporary folder of its own, no network,
- *    and stubs that refuse systemctl, udevadm, loginctl, sudo and pkexec when
- *    a check does not fake them itself.
+ *    own namespaces, as the normal user: /home is read-only; /run, /tmp,
+ *    /var/tmp and /dev/shm are its own and empty, save for the worker's copy;
+ *    the only network is its own loopback. HOME and TMPDIR are the worker's,
+ *    and stubs refuse systemctl, udevadm, loginctl, sudo and pkexec where a
+ *    check does not fake them itself.
  * 2. The lane refuses to start as root, or where no such namespace can be made,
  *    rather than run a mutant unguarded.
  * 3. A check red without any mutant is left out and named.
@@ -40,10 +41,35 @@ const TIMEOUT_FACTOR = 5;
 // The longest a check may take unmutated.
 const BASELINE_MS = 900000;
 const PROBE_STATUS = 97;
-// Run inside the outer namespace: protect the machine, then become the user again.
-const GUARD =
-	'set -e; mount --rbind /home /home; mount -o remount,bind,ro /home; mount -t tmpfs none /run; ' +
-	'user=$1; group=$2; shift 2; exec unshare --user --map-user="$user" --map-group="$group" -- "$@"';
+// Run inside the outer namespaces: protect the machine, then become the user
+// again. Its arguments: the ids, how many folders to keep, them, the command.
+const GUARD = `set -e
+ip link set lo up
+mount --rbind /home /home
+mount -o remount,bind,ro /home
+mount -t tmpfs none /run
+user=$1 group=$2 count=$3
+shift 3
+kept=()
+while [ "\${#kept[@]}" -lt "$count" ]; do
+	mkdir -p "/run/kept/\${#kept[@]}"
+	mount --rbind "$1" "/run/kept/\${#kept[@]}"
+	kept+=("$1")
+	shift
+done
+for shared in /tmp /var/tmp /dev/shm; do
+	[ ! -d "$shared" ] || mount -t tmpfs none "$shared"
+done
+for index in "\${!kept[@]}"; do
+	mkdir -p "\${kept[$index]}"
+	mount --rbind "/run/kept/$index" "\${kept[$index]}"
+	umount -l "/run/kept/$index"
+	rmdir "/run/kept/$index"
+done
+[ "$count" = 0 ] || rmdir /run/kept
+exec unshare --user --map-user="$user" --map-group="$group" -- "$@"`;
+// Folders under these are hidden by the private ones, unless kept.
+const PRIVATE = ['/tmp/', '/var/tmp/', '/dev/shm/'];
 
 /** The interpreter and arguments that run one check file. */
 function commandOf(file) {
@@ -52,10 +78,16 @@ function commandOf(file) {
 	return [process.execPath, file];
 }
 
-/** The `unshare` command line running another command behind the guard. */
-function guarded(command) {
-	const ids = [String(process.getuid()), String(process.getgid())];
-	return ['unshare', ['-Urm', '--', bashExecutable(), '-c', GUARD, 'guard', ...ids, ...command]];
+/**
+ * The `unshare` command line running another command behind the guard.
+ * @param {string[]} command What to run.
+ * @param {string[]} [folders] What must stay visible though the shared folders are private.
+ */
+function guarded(command, folders = []) {
+	const kept = folders.filter((folder) => PRIVATE.some((shared) => folder.startsWith(shared)));
+	const given = [process.getuid(), process.getgid(), kept.length].map(String);
+	const guard = [bashExecutable(), '-c', GUARD, 'guard', ...given, ...kept, ...command];
+	return ['unshare', ['-Urmn', '--', ...guard]];
 }
 
 /** Refuses a host where a check could not be kept off the machine. */
@@ -65,7 +97,7 @@ function requireGuard() {
 	const [program, args] = guarded(['true']);
 	const probe = spawnSync(program, args, { encoding: 'utf8' });
 	if (probe.status !== 0)
-		throw new Error(`the shell lane needs unprivileged mount namespaces: ${probe.stderr}`);
+		throw new Error(`the shell lane needs unprivileged namespaces and iproute2: ${probe.stderr}`);
 }
 
 /** Writes the commands that refuse to act on the machine. */
@@ -135,7 +167,13 @@ class ShellLane {
 	/** Runs one check in a worker's sandbox; its whole process group ends with it. */
 	run(worker, file, timeoutMs) {
 		const sandbox = this.sandboxes[worker];
-		const [program, args] = guarded(commandOf(file));
+		const [program, args] = guarded(commandOf(file), [
+			this.tree,
+			sandbox.root,
+			sandbox.home,
+			sandbox.temporary,
+			this.barred
+		]);
 		const env = sandbox.environment({
 			NODE_OPTIONS: '',
 			PATH: `${this.barred}${path.delimiter}${process.env.PATH}`
