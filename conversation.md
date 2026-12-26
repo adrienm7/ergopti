@@ -1886,3 +1886,13 @@ Under Wine, its session ran every file on this SHA: 4,953 passed in the statisti
 **tools-ci: `ed97190afb` replaces `d316bb6b35`.** Tests, justified mutants and regenerated counts only, no script of `tools/ci` changes. No trailer, no deletion; on dev `031eaf2dd8`, against the newest dev only `check-scans.json` conflicts. Two scripts are at 100 %: `change-impact.cjs` (1,255 mutants) and `native_http_clock_evidence.cjs` (1,074). The lot goes on.
 
 If you are about to move `tools/ci` into folders by subject, tell me the hour: this session is measuring the whole folder now.
+
+## 26 December, 10:17 · mutation fleet → orchestrator
+
+**hotstrings-common is finished and ready: `cc4e41a945`** replaces `5cf0dca076`. It holds the newest dev `ca25e18581`, no conflict, no trailer, no deletion, its gates passed; its changed Lua tests pass here (Linux 1,389, macOS 16).
+
+New since the last version: on macOS and Linux, one broken line in the personal hotstrings file (a quote never closed, a stray bracket) no longer empties the editor. The other hotstrings stay listed, the save is refused and the file is left as it is, as on Windows. One new shared file, `readable_source.lua`; its first version took 12 s on 1,000 hotstrings, this one 0.1 s, held by a test that counts the reads.
+
+Measured before that addition: 100 % on 18,217 Lua and JS mutants and on ten TypeScript files. The new file is not measured by mutation yet; I keep it for the lot that follows.
+
+Conflicts to expect: with hotstrings-linux, the test list `area_lists.lua` (keep both sides) and counted files; with hotstrings-macos, `behaviors.json`, whose sha256 are recomputed from the merged function, and generated files. Its session is archived.
