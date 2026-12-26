@@ -1235,6 +1235,7 @@ M._local_ledger_replay_cursor = _local_ledger_replay_cursor
 local _recovery_pace
 -- Assigned beside M.request_metrics_maintenance; the ingest settles it.
 local _advance_maintenance
+local _abandon_maintenance
 
 --- Meta key holding the resumable state of a pending local-ledger replay. It
 --- is written when a fresh cache is created and removed once the replayed
@@ -2386,15 +2387,70 @@ local _maintenance_request = nil
 --- @param request table The owned request.
 --- @param success boolean Whether the operation committed.
 --- @param path string|nil The Export copy.
-local function _finish_maintenance(request, success, path)
+local function _finish_maintenance(request, success, path, state)
 	if _maintenance_request ~= request then return end
 	_maintenance_request = nil
 	if success then
 		Logger.success(LOG, "Metrics %s done.", request.kind)
+	elseif state == "recorded" then
+		Logger.warn(LOG, "Metrics %s recorded; it applies with the next pass.", request.kind)
 	else
 		Logger.error(LOG, "Metrics %s refused; the store is unchanged.", request.kind)
 	end
-	Logger.callback(LOG, "Metrics " .. request.kind .. " completion", function() request.complete(success, path) end)
+	Logger.callback(LOG, "Metrics " .. request.kind .. " completion",
+		function() request.complete(success, path, state) end)
+end
+
+--- Meta key of the newest purge whose private copies were removed.
+local PURGE_FORGOTTEN_KEY = "purge_copies_removed"
+
+--- Removes the private copies of the history once for each purge the store
+--- newly holds, whether this Mac asked for it or another computer's ledger
+--- carried it.
+--- @param db userdata The writer's SQLite handle.
+--- @return boolean|nil removed False when a copy stays; nil when no purge is new.
+local function _forget_new_purge(db)
+	local newest, seen = nil, nil
+	for row in db:nrows("SELECT MAX(json_extract(metadata_json, '$.utc')) AS utc FROM events_system WHERE action="
+		.. _sq(Maintenance.TOMBSTONE_ACTION)) do newest = row.utc end
+	if type(newest) ~= "string" then return nil end
+	for row in db:nrows("SELECT value FROM meta WHERE key=" .. _sq(PURGE_FORGOTTEN_KEY)) do seen = row.value end
+	if type(seen) == "string" and seen >= newest then return nil end
+	local removed = require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
+	if db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "
+		.. _sq(newest) .. ");") ~= sqlite3.OK then
+		Logger.error(LOG, "Cannot record that the purged copies were removed: %s.", tostring(db:errmsg()))
+	end
+	return removed
+end
+
+--- Answers a Purge the writer can no longer watch.
+_abandon_maintenance = function()
+	local request = _maintenance_request
+	if request and request.kind == "purge" then _finish_maintenance(request, false, nil, "recorded") end
+end
+
+--- Answers a waiting Purge once its tombstone is stored, or the ingest settled
+--- without it.
+--- @param db userdata
+--- @param request table The waiting request.
+--- @param settled boolean Whether today.log was read to its end.
+--- @param removed boolean|nil False when a private copy of the history stays.
+local function _answer_purge(db, request, settled, removed)
+	-- The writer stores a row's ts in UTC (KMD-1) while the tombstone's ts is
+	-- local time; its UTC instant, kept in the row's metadata, names it.
+	local found = false
+	for _ in db:nrows("SELECT 1 FROM events_system WHERE action=" .. _sq(Maintenance.TOMBSTONE_ACTION)
+		.. " AND json_extract(metadata_json, '$.utc')=" .. _sq(request.tombstone.metadata.utc) .. " LIMIT 1") do
+		found = true
+	end
+	if found then
+		-- The store is purged: the page drops its data even when a copy of it
+		-- stays for the next start to remove, and says so.
+		return _finish_maintenance(request, true, nil, removed == false and "held" or nil)
+	end
+	-- A tombstone still waiting for the disk is applied by a later pass
+	if settled then _finish_maintenance(request, false, nil, _has_deferred_logs() and "recorded" or nil) end
 end
 
 --- Acts on the store after an ingest: a Purge completes once its tombstone
@@ -2403,25 +2459,10 @@ end
 --- @param db userdata The writer's SQLite handle.
 --- @param settled boolean Whether today.log was read to its end.
 _advance_maintenance = function(db, settled)
+	local removed = _forget_new_purge(db)
 	local request = _maintenance_request
 	if not request then return end
-	if request.kind == "purge" then
-		-- The writer stores a row's ts in UTC (KMD-1) while the tombstone's ts is
-		-- local time; its UTC instant, kept in the row's metadata, names it.
-		local found = false
-		for _ in db:nrows("SELECT 1 FROM events_system WHERE action=" .. _sq(Maintenance.TOMBSTONE_ACTION)
-			.. " AND json_extract(metadata_json, '$.utc')=" .. _sq(request.tombstone.metadata.utc) .. " LIMIT 1") do
-			found = true
-		end
-		if found then
-			-- The store is purged whatever follows: every copy of it goes now, and the
-			-- page resets even when one file stays for the next start to remove.
-			require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
-			return _finish_maintenance(request, true)
-		end
-		if settled then _finish_maintenance(request, false) end
-		return
-	end
+	if request.kind == "purge" then return _answer_purge(db, request, settled, removed) end
 	if not settled then return end
 	local folder, reason = Maintenance.downloads_dir(os.getenv)
 	if not folder or not FileSystem.exists(folder) then
@@ -3222,6 +3263,8 @@ end
 --- @param opts table|nil `{ process_exit = true }` for the process-lifecycle stop.
 --- @return boolean complete True only when every owned resource was released.
 function M.stop(opts)
+	-- A purge still waiting is journaled: it applies at the next start
+	_abandon_maintenance()
 	_physical_sink_active = false
 	_physical_sink_generation = _physical_sink_generation + 1
 	local process_exit = type(opts) == "table" and opts.process_exit == true

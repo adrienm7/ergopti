@@ -42,7 +42,7 @@ local _store = nil
 -- ==========================
 
 local function temporary()
-	return (os.getenv("TMPDIR") or "/tmp/"):gsub("/?$", "/")
+	return ((os.getenv("TMPDIR") or "/tmp/"):gsub("/?$", "/"))
 end
 
 --- @return string path Typing dashboard snapshot; it is staged in path .. ".partial".

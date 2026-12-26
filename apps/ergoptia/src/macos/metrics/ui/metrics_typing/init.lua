@@ -247,11 +247,12 @@ local function request_maintenance(generation, webview, action, maintenance_id)
 		delivery_failure(generation, webview, "metrics maintenance", "invalid owner")
 		return
 	end
-	local function answer(success, path)
+	local function answer(success, path, state)
 		local encoded_path = type(path) == "string" and encode_delivery(generation, webview, "metrics maintenance", path)
 		submit_javascript(generation, webview, "metrics maintenance completion", string.format(
-			"window.complete_metrics_maintenance&&window.complete_metrics_maintenance(%d,%s,%s);",
-			maintenance_id, tostring(success == true), encoded_path or "null"))
+			"window.complete_metrics_maintenance&&window.complete_metrics_maintenance(%d,%s,%s%s);",
+			maintenance_id, tostring(success == true), encoded_path or "null",
+			(state == "held" or state == "recorded") and ",'" .. state .. "'" or ""))
 	end
 	local accepted = _get_log_manager().request_metrics_maintenance(MAINTENANCE[action], answer)
 	if accepted ~= true then answer(false) end

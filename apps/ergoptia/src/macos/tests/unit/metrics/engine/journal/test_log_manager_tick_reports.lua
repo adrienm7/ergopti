@@ -119,8 +119,66 @@ end)
 local TOMBSTONE = "SELECT 1 FROM events_system WHERE action="
 
 local function request(manager, kind, replies)
-	return manager.request_metrics_maintenance(kind, function(ok, path) replies[#replies + 1] = { ok, path } end)
+	return manager.request_metrics_maintenance(kind, function(ok, path, state)
+		replies[#replies + 1] = { ok, path, state }
+	end)
 end
+
+--- Counts how often the private copies of the history are removed.
+local function watch_copies(removed)
+	local calls = {}
+	package.loaded["metrics.adapters.private_copies"].forget_purged = function()
+		calls[#calls + 1] = true
+		return removed
+	end
+	return calls
+end
+
+helpers.describe("a purge from the store or from another computer", function()
+	local NEWEST = { { utc = "2026-03-04 10:00:00.000" } }
+
+	helpers.it("removes this Mac's saved copies for a purge row it did not ask for", function()
+		World.with(nil, function(manager, world)
+			local calls = watch_copies(true)
+			world.rows["MAX(json_extract"] = NEWEST
+			manager.ingest_once()
+			helpers.assert_eq(#calls, 1)
+		end)
+	end)
+
+	helpers.it("removes them once: a purge already handled is left alone", function()
+		World.with(nil, function(manager, world)
+			local calls = watch_copies(true)
+			world.rows["MAX(json_extract"] = NEWEST
+			world.rows["SELECT value FROM meta WHERE key='purge_copies_removed'"] = {
+				{ value = "2026-03-04 10:00:00.000" } }
+			manager.ingest_once()
+			helpers.assert_eq(#calls, 0)
+		end)
+	end)
+
+	helpers.it("says a purge is done while a copy stays", function()
+		World.with(nil, function(manager, world)
+			watch_copies(false)
+			world.rows[TOMBSTONE] = { {} }
+			world.rows["MAX(json_extract"] = NEWEST
+			local replies = {}
+			helpers.assert_eq(request(manager, "purge", replies), true)
+			helpers.assert_eq(replies, { { true, nil, "held" } })
+		end)
+	end)
+
+	helpers.it("says a purge is recorded when the writer stops before it applied", function()
+		World.with(nil, function(manager, world)
+			world.ingest_blocked = true
+			local replies = {}
+			manager.ingest_once = function() end
+			helpers.assert_eq(request(manager, "purge", replies), true)
+			manager.stop()
+			helpers.assert_eq(replies, { { false, nil, "recorded" } })
+		end)
+	end)
+end)
 
 helpers.describe("a dashboard Purge", function()
 	for _, case in ipairs({
@@ -135,11 +193,12 @@ helpers.describe("a dashboard Purge", function()
 			World.with(nil, function(manager, world)
 				package.loaded["metrics.engine.studio_snapshot"].retire = function() return case[3] end
 				world.rows[TOMBSTONE] = case[2] and { {} } or nil
+				world.rows["MAX(json_extract"] = case[2] and { { utc = "2026-03-04 10:00:00.000" } } or nil
 				local replies = {}
 				helpers.assert_eq(request(manager, "purge", replies), true)
 				local purged = case[5]
 				if purged == nil then purged = case[2] and case[3] end
-				helpers.assert_eq(replies, { { purged } })
+				helpers.assert_eq(replies, { { purged, nil, case[5] == true and "held" or nil } })
 				helpers.assert_eq(world.appended[1].action, "metrics_purge")
 				helpers.assert_true(logged(world, case[4]) ~= nil, case[4])
 			end)
