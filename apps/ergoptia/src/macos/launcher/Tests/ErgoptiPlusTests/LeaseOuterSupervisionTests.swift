@@ -340,6 +340,8 @@ final class LeaseOuterSupervisionTests: XCTestCase {
 			XCTAssertEqual(next(), "READY")
 			say("PAUSE")
 			LeaseGuardianFixture.until("asked") { heard.contains("SET 2") }
+			// The command is heard just before the supervisor notes when it was sent.
+			for _ in 0..<50 { usleep(LauncherTimings.testFastPoll.microseconds) }
 			advance(1.25)
 			XCTAssertEqual(next(), "PAUSED")
 			say("STOP")
