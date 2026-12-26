@@ -1547,6 +1547,10 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_speech_selection_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
+		Names["unit/shortcuts/engine/test_win_keepawake_session.ahk"] := true
+		Names["unit/shortcuts/engine/test_win_keepawake_session_keys.ahk"] := true
+		Names["unit/shortcuts/engine/test_win_path_tools.ahk"] := true
+		Names["unit/shortcuts/engine/test_win_search_action.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_selection_action.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbol_add_dialog.ahk"] := true
 		Names["unit/shortcuts/engine/test_wrap_symbols_default_off.ahk"] := true
@@ -3217,6 +3221,10 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_speech_selection_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_keepawake_session.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_keepawake_session_keys.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_path_tools.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_search_action.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_selection_action.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbol_add_dialog.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_wrap_symbols_default_off.ahk
