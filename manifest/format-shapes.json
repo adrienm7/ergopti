@@ -5464,6 +5464,7 @@
 				"accents[].color": ["string"],
 				"accents[].name": ["string"],
 				"contrast": ["table"],
+				"contrast.edge": ["number"],
 				"contrast.sign": ["number"],
 				"contrast.text": ["number"],
 				"gold": ["string"],

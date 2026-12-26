@@ -197,7 +197,8 @@ public class Clavier
 	private void refresh() {
 		load();
 		view.requestLayout();
-		if (changed) {
+		// Android changes its own setting without a word to the keyboard.
+		if (changed || view.colors.strongEdge != Palette.strongEdge(this)) {
 			view.rebuild();
 			if (stage != null) stage.refresh();
 		}
