@@ -195,7 +195,13 @@
 				"{shortcuts}/tests/macos/unit/engine/text_actions/*.lua",
 				"{shortcuts}/tests/macos/unit/engine/text_actions/clipboard/*.lua",
 				"{shortcuts}/tests/macos/unit/engine/text_actions/fifo/test_borrowed_clipboard_output_types.lua",
-				"{shortcuts}/tests/macos/unit/engine/text_actions/fifo/test_cross_family_clipboard_admission.lua"
+				"{shortcuts}/tests/macos/unit/engine/text_actions/fifo/test_cross_family_clipboard_admission.lua",
+				"{keyboard.package}/tests/macos/unit/engine/regeneration/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/lifecycle_resources/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/settings_edit/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/layers/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/capsword/*.lua",
+				"{keyboard.package}/tests/macos/unit/engine/text_and_network/*.lua"
 			]
 		}
 	],

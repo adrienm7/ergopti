@@ -2,24 +2,75 @@
 
 Key handling, layers and their settings. Branch `mutation/keyboard-macos-engine`. Tests: macos. Rules: [README.md](README.md).
 
-## Work to do
+## Under way
 
-State at 16:23 UTC: 2,430 of 11,399 mutants judged (21 %), score 63.2 % on those, 895 survivors, 0 of them reached by no test. A file marked « N of M » is partly measured (an even 1/8 sample, plus what full runs reached), « all » is complete. « not measured » has no verdict at all. Run the file again before writing against it: only `keyboard-macos-engine.survivors.tsv` lists the survivors known so far.
+State on 27 December, 00:02 (Paris). Branch `mutation/keyboard-macos-engine-tests`. The table of 25 December (2,430 mutants judged, 63.2 %) is replaced by the figures of each part below; no run of the whole lot was made since, so there is no score of the lot.
 
-| File                                | Measured       |  Score | Survivors | No test reaches |
-| ----------------------------------- | -------------- | -----: | --------: | --------------: |
-| `init.lua`                          | 1,172 of 9,370 | 55.1 % |       526 |               0 |
-| `layers/nav_layer.lua`              | 249 of 1,020   | 70.7 % |        73 |               0 |
-| `layers/script_chord_rules.lua`     | all            | 83.3 % |        42 |               0 |
-| `layers/scope_layer.lua`            | all            | 74.1 % |        50 |               0 |
-| `layers/nav_layer_save.lua`         | all            | 57.7 % |        63 |               0 |
-| `composed_text.lua`                 | all            | 56.8 % |        64 |               0 |
-| `capsword_auto_off.lua`             | all            | 63.2 % |        35 |               0 |
-| `layers/script_chord_catalogue.lua` | all            | 81.4 % |        11 |               0 |
-| `capsword_reports.lua`              | all            | 81.8 % |         8 |               0 |
-| `network_download.lua`              | all            | 74.2 % |         8 |               0 |
-| `capsword_output.lua`               | all            | 44.0 % |        14 |               0 |
-| `keys/capslock_chord_evidence.lua`  | all            | 92.3 % |         1 |               0 |
+### How to resume
+
+```bash
+npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-engine.mutation.json \
+  --file='**/engine/init.lua' --budget=3000 --report=/tmp/engine.json
+```
+
+- `init.lua` holds 9,370 mutants: share it by line range, as below. The tool has no such filter; a preload does it without touching the tool (`node -r <file> tools/mutation/run.cjs ...`): it wraps `LISTERS['.lua']` of `tools/mutation/lanes.cjs` and keeps the mutants whose `line` is in the wanted ranges. Verdicts and cache keys stay the tool's own.
+- To go fast, give each writer a copy of the configuration outside the checkout, reduced to the test files that reach its lines.
+- An edit of `init.lua` throws away all its verdicts: correct its bugs together, last.
+- Before each commit, `VERIFY_CHANGE_SCOPE=<file of the changed paths, NUL-separated>` with `node tools/test/test-code-quality-ratchet.cjs` and `node tools/test/test-product-name-literals.cjs`: a `describe` body of more than 80 lines and an export no other file names are refused.
+
+### Bugs
+
+- Corrected: a settings edit whose rules could not be deployed left `config.toml` at the refused values; a `tap_hold.toml` held by another program locked every keyboard setting until the next launch.
+- Open, minor: a refused disable can be answered `(false, "ready")` when the lease controller gives no reason (`init.lua`, `finish_recovery`).
+- Open, minor: the caller of a failed bulk edit is answered before the inverse deployment ends (`init.lua`, `reject_bulk_settings_candidate`); an edit started from the callback is refused as busy.
+
+### Enable, disable, setters: `init.lua` 296-361, 3289-3444, 3676-4219, 4938-5701
+
+No status written yet; see the commits.
+
+### Regeneration and layout changes: `init.lua` 362-431, 494-643, 1180-1540, 2846-3191, 6340-6901
+
+No status written yet; see the commits.
+
+### Lease and guardian recovery: `init.lua` 432-493, 644-1179, 1541-2845
+
+No status written yet; see the commits.
+
+### Lifecycle: `init.lua` 1-295, 3192-3288, 3445-3675, 6902-7880
+
+No status written yet; see the commits.
+
+### Bulk settings, backups, restore: `init.lua` 4220-4937, 5702-6339
+
+**Agent 5: settings the user edits (init.lua 4220-4937, 5702-6339; 1,898 mutants)**
+
+Tests: packages/features/keyboard/tests/macos/unit/engine/settings_edit/ (16 files, 120 cases, all green and committed).
+Support: tests/support/keyboard/settings_edit_fixture.lua (recorded save, files, deploy, log) and navigation_inventory_fixture.lua.
+
+**Done**
+
+- Tests written for every function of the part, the navigation inventory (5735-6012) included.
+- Measured with an early version of the tests: 5702-5734 + 6013-6078 + 4220-4267: 135 killed of 140. The 5 alive got tests since, except
+  6078 `return 0 -> nil` (equivalent: `tonumber(nil) or 0` is 0).
+- 4268-4600: 260 killed of 339, before test_scope_layer, test_scope_backup, test_edit_ownership and test_edit_retry existed.
+
+**Under way**
+
+- Measuring 4220-4937 again, by function, with only the settings_edit tests selected (a5.mutation.json).
+
+**Left**
+
+- Measure 4601-4937, 6079-6339 and 5735-6012 (736 mutants, never measured); list the equivalents.
+- a5.full.mutation.json also selects the older tests that reach these lines: run the last survivors with it.
+
+**To know**
+
+- The three bugs are in a5.bugs.md; the tests pin none of the wrong behavior.
+- Editing a test file throws away the kills it gave: add cases in a new file while measuring.
+
+### Every other file of the lot
+
+No status written yet; see the commits.
 
 ### How it was measured
 
