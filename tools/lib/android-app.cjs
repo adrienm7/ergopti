@@ -66,11 +66,13 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/ui/layout_analysis/',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
-		'{packages}/features/touch-keyboard/catalog/common/',
+		'{packages}/features/dictionary/catalog/languages/',
 		'{packages}/features/dictionary/src/android/engine/',
+		'{packages}/features/dictionary/_generated/android/engine/',
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
 		'{packages}/features/hotstrings/src/web/',
-		'{packages}/features/hotstrings/web/'
+		'{packages}/features/hotstrings/web/',
+		'{packages}/features/touch-keyboard/catalog/common/'
 	].map(expand)
 );
 

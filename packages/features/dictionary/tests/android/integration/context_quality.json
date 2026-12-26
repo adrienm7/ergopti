@@ -56,7 +56,7 @@
 		},
 		"at_most": {
 			"made_another_word": 1.4,
-			"right_words_changed": 11,
+			"right_words_changed": 18,
 			"wrong_letters_noisy": 1.3
 		}
 	},
@@ -71,7 +71,7 @@
 		},
 		"at_most": {
 			"made_another_word": 1.8,
-			"right_words_changed": 6,
+			"right_words_changed": 11,
 			"wrong_letters_noisy": 1.2
 		}
 	},
@@ -85,8 +85,8 @@
 			"next_letter_first": 62.6
 		},
 		"at_most": {
-			"made_another_word": 0.9,
-			"right_words_changed": 5,
+			"made_another_word": 1.0,
+			"right_words_changed": 7,
 			"wrong_letters_noisy": 1.0
 		}
 	},
@@ -96,11 +96,11 @@
 			"next_in_three": 29.7,
 			"keys_saved_one": 31.6,
 			"keys_saved_three": 41.4,
-			"repaired": 80.1,
+			"repaired": 80.0,
 			"next_letter_first": 59.6
 		},
 		"at_most": {
-			"made_another_word": 1.8,
+			"made_another_word": 1.9,
 			"right_words_changed": 14,
 			"wrong_letters_noisy": 1.1
 		}

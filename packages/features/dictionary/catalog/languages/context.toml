@@ -146,43 +146,60 @@ elisions = []
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
 
 [languages.de]
+# A compound no list has is a word: letters are parted only when the two words are
+# common, and « anlegte » stays whole.
+glued = { cost_space = 0, min_part_score = 45 }
+# A noun has its capital anywhere: a word with one inside a sentence is corrected
+# too, from this many letters. A shorter one is more often a foreign name.
+capital_nouns = 5
 # A noun has a capital anywhere: « leben » and « Leben » are one word here, shown
 # the way the sentences write it most.
 pairs = { min_context = 4, min_count = 4 }
 triples = { min_context = 18, min_count = 6 }
-vocabulary = { max_words = 25000, capital_share = 0.5 }
+# A spelling no dictionary has, but which is a listed word without its accents, is
+# left out: « Strasse » is « Straße », not a name.
+vocabulary = { max_words = 25000, capital_share = 0.5, refuse_bare = true }
 chatty = ["ich", "mich", "mir", "mein", "meine", "meinen", "du", "dich", "dir", "dein", "deine", "deinen", "wir", "uns", "ihr", "euch", "ja", "nein", "danke", "bitte", "hallo", "tschüss", "okay", "ok"]
 ligature = false
 elisions = []
 stock_names = ["boston", "elke", "johannes", "john", "layla", "liisa", "maria", "marias", "markku", "mary", "sami", "tom", "toms", "yanni", "ziri"]
 
 [languages.es]
+glued = { cost_space = -12, min_part_score = 38 }
 pairs = { min_context = 5, min_count = 7 }
 triples = { min_context = 40, min_count = 9 }
+vocabulary = { refuse_bare = true }
 chatty = ["yo", "me", "mí", "mi", "mis", "tú", "te", "ti", "tu", "tus", "nos", "nosotros", "sí", "no", "gracias", "hola", "adiós", "vale", "buenos", "buenas"]
 ligature = false
 elisions = []
 stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
 
 [languages.it]
+glued = { cost_space = -12, min_part_score = 38 }
 pairs = { min_context = 4, min_count = 4 }
 triples = { min_context = 18, min_count = 6 }
+vocabulary = { refuse_bare = true }
 chatty = ["io", "mi", "mio", "mia", "tu", "ti", "tuo", "tua", "ci", "noi", "vi", "voi", "sì", "no", "grazie", "ciao", "buongiorno", "scusa", "ok"]
 ligature = false
 elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell", "dev", "dov", "gliel", "l", "m", "mezz", "n", "nell", "nient", "null", "qualcos", "quand", "quell", "quest", "s", "sant", "senz", "sott", "sull", "t", "tutt", "un", "v"]
 stock_names = ["boston", "john", "mary", "sami", "tom", "tatoeba"]
 
 [languages.pt]
+glued = { cost_space = -12, min_part_score = 38 }
 pairs = { min_context = 4, min_count = 4 }
 triples = { min_context = 18, min_count = 6 }
+vocabulary = { refuse_bare = true }
 chatty = ["eu", "me", "mim", "meu", "minha", "meus", "minhas", "você", "vocês", "te", "teu", "tua", "nós", "nos", "sim", "não", "obrigado", "obrigada", "oi", "olá", "tchau"]
 ligature = false
 elisions = []
 stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]
 
 [languages.nl]
+# Compounds again, but OpenTaal lists most of them.
+glued = { cost_space = -6, min_part_score = 42 }
 pairs = { min_context = 3, min_count = 3 }
 triples = { min_context = 9, min_count = 3 }
+vocabulary = { refuse_bare = true }
 chatty = ["ik", "me", "mij", "mijn", "jij", "je", "jou", "jouw", "we", "wij", "ons", "jullie", "ja", "nee", "bedankt", "dank", "hallo", "hoi", "doei", "oké"]
 ligature = false
 elisions = []

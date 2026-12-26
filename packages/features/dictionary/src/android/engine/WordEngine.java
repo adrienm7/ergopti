@@ -86,6 +86,8 @@ public final class WordEngine {
 	private final int foreignAccent;
 	private final int seldomBare;
 	private final int minScore;
+	/** From how many letters a word with a capital inside a sentence is corrected; 0 when only names have one. */
+	private final int capitalNouns;
 
 	/**
 	 * @param languages The languages words are offered in.
@@ -103,6 +105,9 @@ public final class WordEngine {
 			names.addAll(Arrays.asList(rules.list("languages." + vocabulary.language + ".stock_names")));
 		}
 		for (int i = 0; i < likelihood.length; i++) likelihood[i] = Math.pow(10, (i - CERTAIN_SCORE) / 10.0);
+		int nouns = 0;
+		for (Vocabulary vocabulary : languages) nouns = Math.max(nouns, rules.numberIfAny("languages." + vocabulary.language + ".capital_nouns"));
+		capitalNouns = nouns;
 		step = rules.number("ranking.fallback_cost");
 		detected = rules.number("detection.words");
 		maxForeign = rules.number("detection.max_cost");
@@ -718,13 +723,15 @@ public final class WordEngine {
 		if (touches != null && touches.length != 2 * typed.length()) {
 			throw new IllegalArgumentException(touches.length / 2 + " touches for " + typed.length() + " letters");
 		}
-		// A capital inside a sentence is a name.
-		if (shape == Letters.Shape.MIXED || (shape == Letters.Shape.TITLE && !context.startsSentence())) return null;
+		// A capital inside a sentence is a name, but in a language that writes every noun with one.
+		boolean inside = shape == Letters.Shape.TITLE && !context.startsSentence();
+		if (shape == Letters.Shape.MIXED || (inside && capitalNouns == 0)) return null;
 		if (typed.indexOf(Letters.APOSTROPHE) >= 0) return null;
 		Map<String, Integer> learnedAfter = user.after(context.second);
 		String accented = withAccents(context, typed, learnedAfter, rules.number("correction.accent_margin", strength));
-		if (accented != null) return new Correction(letters.write(accented, shape), Kind.ACCENT);
+		if (accented != null && isCapital(accented, inside)) return new Correction(letters.write(accented, shape), Kind.ACCENT);
 		if (typed.length() < minWordLength || isRight(typed, shape)) return null;
+		if (inside && (typed.length() < capitalNouns || isPossessive(typed))) return null;
 
 		Contest contest = new Contest();
 		String plain = letters.fold(typed);
@@ -749,7 +756,19 @@ public final class WordEngine {
 		if (contest.kind == null || contest.score < minScore) return null;
 		boolean close = contest.second != NEVER
 			&& contest.score - contest.second < rules.number("correction.margin", strength);
-		return close ? null : new Correction(letters.write(contest.shown, shape), contest.kind);
+		if (close || !isCapital(contest.shown, inside)) return null;
+		return new Correction(letters.write(contest.shown, shape), contest.kind);
+	}
+
+	/** Whether a word is a known one with the « s » of « Berlins ». */
+	private boolean isPossessive(String lower) {
+		int end = lower.length() - 1;
+		return lower.charAt(end) == 's' && isRight(lower.substring(0, end), Letters.Shape.TITLE);
+	}
+
+	/** Whether an answer has a capital of its own, which one inside a sentence needs: a name is no noun mistyped. */
+	private boolean isCapital(String shown, boolean needed) {
+		return !needed || letters.shape(shown) == Letters.Shape.TITLE;
 	}
 
 	/**

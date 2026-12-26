@@ -37,8 +37,10 @@ const { sharedClass } = require('./make-data.cjs');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
-/** The word engine of the dictionary module, that the application compiles with its own sources. */
-const ENGINE = path.join(repoPaths.abs('dictionary.package'), 'src', 'android', 'engine');
+/** The word engine that the application compiles with its own sources, and its part generated from the Lua the computers run. */
+const ENGINE = ['src', '_generated'].map((folder) =>
+	path.join(repoPaths.abs('dictionary.package'), folder, 'android', 'engine')
+);
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
 const PLATFORM =
@@ -194,9 +196,11 @@ function main() {
 		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc']
 	]);
 	fs.writeFileSync(path.join(OUT, 'gen', 'keyboard', 'Shared.java'), sharedClass());
-	const sources = [path.join(ANDROID, SOURCES), path.join(OUT, 'gen', 'keyboard'), ENGINE].flatMap(
-		(folder) => fs.readdirSync(folder).map((file) => path.join(folder, file))
-	);
+	const sources = [
+		path.join(ANDROID, SOURCES),
+		path.join(OUT, 'gen', 'keyboard'),
+		...ENGINE
+	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
 	run('javac', [
 		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],

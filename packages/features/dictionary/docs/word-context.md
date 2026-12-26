@@ -37,8 +37,8 @@ where it was measured to help phone messages, speech is added to what is written
 | French   | 25,000 | 2.55 MB | 1.02 MB    | 8.0 MB |
 | English  | 20,000 | 1.88 MB | 0.79 MB    | 4.1 MB |
 
-The files are not mounted in the desktop applications. Neither are the `words.txt` of the languages below: only Android
-reads them.
+The files are not mounted in the desktop applications. Neither are the `words.txt` of the languages below. The
+Android app does not hold these five languages yet: with them it weighs 12.2 MB, for a budget of 3.8 MB.
 
 ## Measured quality
 
@@ -120,9 +120,13 @@ German text of that kind was found.
 
 What an engine should know:
 
-- A word is kept without its capital and shown with the one the sentences give it
-  most: « haus » is offered as « Haus ». « leben » and « Leben », « morgen » and « Morgen »
-  are one word, shown one way. A correction (« strasse ») gives the lower case.
+- A word is kept without its capital and shown, offered and corrected with the one the
+  sentences give it most: « strasse » becomes « Straße ». « leben » and « Leben », « morgen »
+  and « Morgen » are one word, shown one way.
+- A noun has its capital inside a sentence too, where other languages only have names
+  (`capital_nouns`): from five letters such a word is corrected, by another word with a
+  capital only. Two letters swapped, 69 % of the nouns are repaired (none before) and 6
+  right ones of 2,666 change; in the articles, full of foreign names, 31 of 6,645.
 - « ß » reads « ss » without its accent, and its capital is « ẞ ». « gross », « weiss » and
   « strasse » are not words here, nor is the old « daß »: they become « groß », « weiß »,
   « straße » and « dass ». Swiss German, which never writes « ß », would need its own list.
@@ -191,3 +195,21 @@ What an engine should know:
   para/pára, por/pôr, vem/vêm, faca/faça, sai/saí, pode/pôde. Dutch: een/één.
 - Italian writes « l’ », « un’ », « dell’ » as words of their own, like French
   (`elisions`).
+
+## Words stuck together
+
+When no other mistake explains the letters, two words typed without their space are
+parted. How freely is a line of each language (`glued`), measured on 2026-12-26 on
+every pair of neighboring words of the sentences kept aside, stuck, then on the words
+as written, which must stay whole (articles in brackets):
+
+|            | Space costs | Least score | Pairs parted | Right words parted        |
+| ---------- | ----------- | ----------- | ------------ | ------------------------- |
+| Spanish    | -12         | 38          | 74 % (66)    | 0 of 7,290 (0 of 18,828)  |
+| Italian    | -12         | 38          | 78 % (61)    | 1 of 6,290 (12 of 19,217) |
+| Portuguese | -12         | 38          | 77 % (58)    | 0 of 8,095 (6 of 19,408)  |
+| Dutch      | -6          | 42          | 67 % (55)    | 0 of 7,682 (5 of 19,548)  |
+| German     | 0           | 45          | 46 % (28)    | 0 of 10,559 (9 of 21,639) |
+
+German joins words and parts its verbs: with the values of French, 52 % are parted but
+« anlegte », « vorsieht » and « bereitlegen » are cut too, 26 right words in all.
