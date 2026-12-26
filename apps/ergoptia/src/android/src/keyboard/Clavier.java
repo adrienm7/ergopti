@@ -1634,10 +1634,10 @@ public class Clavier
 		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
 	}
 
-	/** The page of GIFs, on the words just written; a password is never searched. */
+	/** The page of GIFs, on the words just written, which wait there for a touch; a private field gives none. */
 	private void gifs() {
 		if (locked || !Web.on(Store.prefs(this))) return;
-		String words = secret ? "" : Web.asked(before());
+		String words = secret || !learns || !plain ? "" : Web.asked(before());
 		view.stop();
 		closeList();
 		list = new Gifs(this, this, view.colors, view.getWidth(), words);

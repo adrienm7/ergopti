@@ -1,0 +1,151 @@
+package keyboard;
+
+import android.content.*;
+import android.text.*;
+import android.view.*;
+import android.view.inputmethod.*;
+import java.io.*;
+import java.util.*;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
+
+/** What the keyboard keeps to itself, and what it does when a file, a site or an application lets it down. */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34, qualifiers = "w390dp-h860dp-notnight-480dpi")
+public class GuardTest {
+
+	private static final int TEXT = InputType.TYPE_CLASS_TEXT,
+		PASSWORD = TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
+	/** The keyboard, its view and its fake field, with what presses its keys. */
+	private final KeyboardTest t = new KeyboardTest();
+	private final Web.Net net = Web.net;
+
+	@Before
+	public void phone() {
+		t.french();
+		t.start(1170);
+	}
+
+	@After
+	public void offline() {
+		Web.net = net;
+	}
+
+	/** Enters another field, as an application does. */
+	private void field(int type, int options) {
+		t.k.onFinishInputView(true);
+		t.k.onFinishInput();
+		t.k.i.inputType = type;
+		t.k.i.imeOptions = options;
+		t.k.onStartInput(t.k.i, false);
+		t.k.onStartInputView(t.k.i, false);
+		t.lay();
+	}
+
+	private void write(String s) {
+		t.k.f.e.replace(0, t.k.f.e.length(), s);
+		Selection.setSelection(t.k.f.e, s.length());
+	}
+
+	private static Object get(Object o, Class<?> c, String name) throws Exception {
+		java.lang.reflect.Field f = c.getDeclaredField(name);
+		f.setAccessible(true);
+		return f.get(o);
+	}
+
+	private Object part(String name) throws Exception {
+		return get(t.k, Clavier.class, name);
+	}
+
+	/** Leaves the other threads the time to answer. */
+	private void settle() throws Exception {
+		for (int i = 0; i < 12; i++) {
+			Thread.sleep(40);
+			ShadowLooper.idleMainLooper(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+			t.lay();
+		}
+	}
+
+	// ----- The search of GIFs -----
+
+	private static final String ONE =
+		"{\"data\":{\"memes\":[{\"name\":\"one\",\"url\":\"https://i.imgflip.com/one.png\",\"width\":300}]}}";
+	/** The addresses asked, in order. */
+	private final List<String> asked = Collections.synchronizedList(new ArrayList<String>());
+
+	private static byte[] png() {
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888);
+		ByteArrayOutputStream o = new ByteArrayOutputStream();
+		b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
+		return o.toByteArray();
+	}
+
+	/** Turns the search on, with one source that needs a key; `pictures` gives the pictures. */
+	private void web(final Web.Net pictures) {
+		Store.prefs(t.k)
+			.edit()
+			.putBoolean(Web.ON, true)
+			.putString(Web.KEY + "giphy", "k")
+			.putString(Web.SOURCE, Web.Source.GIPHY.name())
+			.commit();
+		Web.net = new Web.Net() {
+			public byte[] read(String a, int most) throws IOException {
+				asked.add(a);
+				return a.contains("i.imgflip.com") ? pictures.read(a, most) : ONE.getBytes("UTF-8");
+			}
+		};
+	}
+
+	/** How many times a text went to a site. */
+	private int sent(String text) {
+		int n = 0;
+		synchronized (asked) {
+			for (String a : asked) if (a.contains(text)) n++;
+		}
+		return n;
+	}
+
+	private Gifs gifs() {
+		t.k.tool(9);
+		return (Gifs) t.fr.getChildAt(2);
+	}
+
+	/** The last words are ready in the search; they leave only once the user asks. */
+	@Test
+	public void gifsWaitForATouch() throws Exception {
+		web((a, n) -> png());
+		field(TEXT, 0);
+		write("Eddy Malou");
+		Gifs g = gifs();
+		settle();
+		Assert.assertEquals(asked.toString(), 0, asked.size());
+		View ask = (View) get(g, Gifs.class, "state");
+		Assert.assertEquals(View.VISIBLE, ask.getVisibility());
+		ask.performClick();
+		settle();
+		Assert.assertEquals(1, sent("q=Eddy+Malou"));
+	}
+
+	/** A field that keeps to itself what is typed gives the search no word. */
+	@Test
+	public void gifsForgetPrivateWords() throws Exception {
+		web((a, n) -> png());
+		int[][] fields = {
+			{ TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING },
+			{ TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0 },
+			{ TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 0 },
+			{ PASSWORD, 0 },
+		};
+		for (int[] f : fields) {
+			field(f[0], f[1]);
+			write("mots discrets");
+			Assert.assertEquals("", get(gifs(), Gifs.class, "search").toString());
+			settle();
+		}
+		Assert.assertEquals(0, sent("discrets"));
+	}
+}

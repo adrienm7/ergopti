@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Builds the app with a throwaway key, then runs its two suites over the very
  * classes and resources of that build: EngineCheck (the hotstrings against the web
- * engine, every layout on every board) and KeyboardTest (the keyboard under
+ * engine, every layout on every board), KeyboardTest and GuardTest (the keyboard under
  * Robolectric, without a phone). JaCoCo measures both.
  *
  * FEATURES & RATIONALE:
@@ -173,7 +173,7 @@ function main() {
 	run('java', [
 		...[watch, '-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
 		...['-cp', classpath(TESTS, CLASSES, needed, api)],
-		...['org.junit.runner.JUnitCore', 'keyboard.KeyboardTest']
+		...['org.junit.runner.JUnitCore', 'keyboard.KeyboardTest', 'keyboard.GuardTest']
 	]);
 	const table = path.join(OUT, 'coverage.csv');
 	const report = spawnSync(
