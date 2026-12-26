@@ -1,0 +1,28 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"packages/features/tap-hold/src/windows/**/*.ahk",
+				"{ergoptia.windows}/tap_hold/ui/*.ahk"
+			],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/keyboard/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/settings/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/menu/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/layout_matrix/*.ahk",
+				"{ergoptia.windows}/tests/unit/layouts/engine/*.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/*.ahk",
+				"{ergoptia.windows}/tests/unit/shortcuts/engine/sequences/*.ahk",
+				"{ergoptia.windows}/tests/unit/onboarding/*.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/*.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/*.ahk",
+				"{ergoptia.windows}/tests/unit/hotstrings/engine/prefix/*.ahk",
+				"{ergoptia.windows}/tests/unit/ai/menu/*.ahk",
+				"{ergoptia.windows}/tests/unit/ai/navigation/*.ahk"
+			]
+		}
+	],
+	"equivalents": []
+}

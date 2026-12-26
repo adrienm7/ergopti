@@ -4,7 +4,23 @@ Tap-hold engine, its settings writer and menus. Branch `mutation/tap-hold-window
 
 ## Work to do
 
-Not measured yet: the measuring session of this lot fills this section.
+Measurement under way: scores follow. The list below comes from the coverage of the 469 unit test files of the configuration (which functions any of them enters); meta tests judge no mutant in this lane.
+
+### What no unit test enters
+
+| File                        | Never entered by a unit test                                                                                                                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine/writer.ahk`         | `WriteTapDanceSlot`, `_TH_BuildTapDanceCandidate`, `WriteTapHoldBatch` (no-op stub); `_TH_BuildKeyDefs`, `_TH_BuildHoldOptions`, `_TH_EnumerateHoldModifierCombos` run only as the script loads                  |
+| `engine/tap_dance.ahk`      | `TapDanceShape.IsDance`, `_TapDanceReadPressTouched` (another key, click or wheel during the press), `_TapDanceJudgeActivity`                                                                                    |
+| `engine/roll.ahk`           | `TapHoldOwnHoldModifier`, `TapHoldOwnHoldLayer`, `_TapHoldRollOwnModifier`, `_TapHoldRollOwnLayer` (the entry points of a typing key's hold); `_TapHoldReadRollKeys` runs only as the script loads               |
+| `engine/home_row.ahk`       | `_StartOneShot` (one-shot modifier on the layer), `Forget` (suspend), `Reconcile` (a release the lock screen took)                                                                                               |
+| `engine/home_row_input.ahk` | `_HomeRowPressOwned`, `_HomeRowReleaseOwned` (Alt and Win release masked so no menu opens), `_HomeRowStillHeld`, `_HomeRowReport`                                                                                |
+| `ui/menu_taphold.ahk`       | `_TH_ResetAllToDefaults`, `_TH_DisableAll`, `_TH_ApplyTap`, `_TH_ApplyDanceSlot`, `_TH_NoneHoldOpt`, the `Call` of the disable, tap picker, dance picker, delay picker, global delay and delay reset row classes |
+| `ui/home_row_window.ahk`    | `HomeRowWindow_Open`, `_HomeRowWindowPush`, `HomeRowWindow_Deliver`, `_HomeRowWindowFingering`                                                                                                                   |
+
+`roll_keys.ahk` is a block of static hotkeys with two mutants: no test file includes it, by design.
+
+`tests/meta/keyboard/tap_hold/test_corpus_home_row.ahk` and `test_corpus_tap_dance.ahk` replay the shared corpora through `HomeRowMachine` and the tap-dance machine, but the lane takes unit tests only: a unit file replaying the same corpora is the cheapest way to hold those two machines.
 
 ## Files and number of mutants
 
