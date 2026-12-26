@@ -62,7 +62,7 @@ page names what it wants, and the build stops when the data no longer has it.
 | Every page is in the accessibility scan                    | `test:site-accessibility-ratchet`                                                         |
 | No broken internal link                                    | the build itself                                                                          |
 | Posts dated from the full history                          | `test:site-content`, and the build on a shallow clone                                     |
-| Titles, descriptions, links, sitemaps, weight of a page    | `tools/site-seo` gate, on both builds in CI                                               |
+| Titles, descriptions, links, sitemaps, weight of a page    | `build-site-seo.cjs --check`, on both builds in CI                                        |
 | LCP 1.0 s at most, CLS 0, TBT 0, INP 50 ms at most         | by hand on three pages; `tools/site-seo` holds the browser gate (`budget`), not run in CI |
 | Readable without script, images or styles                  | by hand on five pages; no gate yet                                                        |
 | Correct in very old browsers                               | not checked yet                                                                           |

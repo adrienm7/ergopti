@@ -53,7 +53,7 @@
 		"demo:emulator": "vite --config packages/features/emulator/vite.config.js",
 		"prebuild": "node ./tools/build/build-menu-manifest.js && node ./tools/codegen/settings/codegen-feature-inventory.cjs && node ./tools/dev/site/write-branch.js && node ./tools/build/build-site-static.cjs && node ./tools/codegen/site/codegen-site-history.cjs",
 		"build": "vite build",
-		"postbuild": "node ./tools/build/build-site-islands.cjs && pagefind --site build --quiet",
+		"postbuild": "node ./tools/build/build-site-islands.cjs && pagefind --site build --quiet && node ./tools/build/build-site-seo.cjs",
 		"preview": "vite preview",
 		"lint": "prettier --check . && node ./tools/lint/lint-conventions.js --fail-on-violations",
 		"ci:install-ergopti-altgr-layout": "pwsh -NoProfile -File ./tools/test/install-ci-ergopti-altgr-layout.ps1",
