@@ -20,6 +20,7 @@ test('a ledger bound of 1 is a positive integer', () => {
 	assert.doesNotThrow(() =>
 		validate({
 			format_version: 1,
+			ledger_version: 1,
 			idle_cut_ms: 1,
 			max_events: 1,
 			max_events_json_bytes_per_keystroke: 1,
