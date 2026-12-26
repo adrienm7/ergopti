@@ -180,7 +180,8 @@ end
 ---   writer's handle, files and idleness; settled runs when a later slice ends.
 --- @return string status "done", "running" or "refused"
 function M.advance(writer)
-	if _job then return slice() end
+	if _job and slice() == "running" then return "running" end
+	-- A purge that arrived since that rewrite started has its own to wait for
 	local mark = purge_mark(writer.db)
 	if type(mark) ~= "string" or is_recorded(writer.db, mark) then return "done" end
 	if _refused == mark then return "refused" end
