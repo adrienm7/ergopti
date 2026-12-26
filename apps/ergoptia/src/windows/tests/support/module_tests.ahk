@@ -855,6 +855,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/personal/saving/test_saved_text.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_section_settings.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_window_consent.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_write_consent_edges.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_write_steps.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_count_regex_vs_entry_pattern_divergence.ahk"] := true
 		Names["unit/hotstrings/engine/personal/test_delay_edit_non_integer_personal_truncation.ahk"] := true
@@ -2553,6 +2554,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_saved_text.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_section_settings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_window_consent.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_write_consent_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_write_steps.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_count_regex_vs_entry_pattern_divergence.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/test_delay_edit_non_integer_personal_truncation.ahk
