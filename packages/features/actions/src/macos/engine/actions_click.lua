@@ -343,8 +343,10 @@ local function invalidate_hold_acquisition(parent)
 	hold_acquisition_epochs[parent] = (hold_acquisition_epochs[parent] or 0) + 1
 	hold_acquisitions[parent] = nil
 	if not attempt then return true end
-	if active_hold_acquisition == attempt then active_hold_acquisition = nil end
 	local boundary_in_flight = attempt.mouse_down_boundary == true
+	-- A press under way keeps its turn until acquire_hold has compensated it: a
+	-- successor taken before would lose its taps and its button to that release
+	if not boundary_in_flight then active_hold_acquisition = nil end
 	if not boundary_in_flight and attempt.mouse_event ~= nil then
 		if SyntheticInput.discard_mouse_event(attempt.mouse_event) then
 			attempt.mouse_event = nil
@@ -871,10 +873,10 @@ local function acquire_hold(side, parent, binding)
 			label, tostring(post_error))
 		if hold_acquisitions[scope_id] == attempt then
 			hold_acquisitions[scope_id] = nil
-			if active_hold_acquisition == attempt then active_hold_acquisition = nil end
 			hold_acquisition_epochs[scope_id] =
 				(hold_acquisition_epochs[scope_id] or 0) + 1
 		end
+		active_hold_acquisition = nil
 		return false
 	end
 

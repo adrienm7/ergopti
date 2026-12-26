@@ -90,6 +90,31 @@ helpers.describe("a pause inside the press of one button", function()
 	end
 end)
 
+helpers.describe("a click asked for inside a press that a pause gave up", function()
+	for _, side in ipairs({ "left", "right" }) do
+		for _, asked in ipairs({ { side = side, owner = OWNER }, { side = side, owner = SIBLING },
+			{ side = OTHER[side], owner = OWNER }, { side = OTHER[side], owner = SIBLING } }) do
+			helpers.it("waits for that press to be released: " .. side .. ", then " .. asked.side .. " of " .. asked.owner,
+				function()
+					Desk.run(function(Click, desk)
+						local again, inner = Click["toggle_" .. asked.side .. "_click"], nil
+						desk.on["post:down"] = function()
+							desk.on["post:down"] = nil
+							Click.force_cleanup(OWNER)
+							inner = again(asked.owner)
+						end
+						helpers.assert_eq(Click["toggle_" .. side .. "_click"](OWNER), false)
+						helpers.assert_eq(inner, false)
+						Desk.assert_released(desk, "the press given up")
+						helpers.assert_eq(again(asked.owner), true, "the next one is held")
+						desk.press_key()
+						Desk.assert_released(desk, "a key")
+					end)
+				end)
+		end
+	end
+end)
+
 helpers.describe("what a pause gives back while a click is taken", function()
 	helpers.it("is given back before the pause ends, and once", function()
 		Desk.run(function(Click, desk)
@@ -160,6 +185,20 @@ helpers.describe("a pause that meets one refusal", function()
 			end
 			helpers.assert_eq(Click.force_cleanup(OWNER), false)
 			helpers.assert_eq(desk.running(), {})
+		end)
+	end)
+
+	helpers.it("says so for the key watcher it asked for, stuck by the other feature's key", function()
+		Desk.run(function(Click, desk)
+			Click.toggle_left_click(OWNER)
+			Click.toggle_right_click(SIBLING)
+			Click.toggle_left_click(OWNER)
+			desk.on["stop:1"] = Desk.refusal("false")
+			desk.press_key()
+			refuse_once(desk, 1)
+			helpers.assert_eq(Click.force_cleanup(OWNER), false)
+			helpers.assert_eq(desk.running(), {})
+			helpers.assert_eq(Click.force_cleanup(OWNER), true)
 		end)
 	end)
 
