@@ -136,6 +136,17 @@ _KLBF_Meanwhile(Home) {
 }
 Test("Copy after a purge: a purge or a folder that comes meanwhile keeps it due (backup-purge)", _KLBF_Run.Bind(_KLBF_Meanwhile))
 
+; A folder chosen while the day's copy is being written has received nothing of it.
+_KLBF_Chosen(Home) {
+	Other := Home.Root . "\other", Saved := FSWriteGate.Fn, Done := false
+	DirCreate(Other)
+	FSWriteGate.Fn := (Path) => InStr(Path, Home.Cloud) == 1 && !Done ? (Done := true, KL_Backup_SetFolder(Other)) : 0
+	try AssertTrue(KL_Backup_Now(Home.Metrics, Home.Config)["ok"])
+	finally FSWriteGate.Fn := Saved
+	AssertEqual(Other . " 0", _KL_Backup_State()["folder"] . " " . _KL_Backup_State()["copied_at"], "the choice stays, and its copy is due")
+}
+Test("Statistics copy: a folder chosen during a copy is kept (backup-chosen)", _KLBF_Run.Bind(_KLBF_Chosen))
+
 
 
 

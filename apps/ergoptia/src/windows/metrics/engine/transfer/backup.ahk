@@ -185,7 +185,8 @@ KL_Backup_Now(MetricsDir, ConfigDir) {
 		Reason := _KL_Backup_Copy(Folder, _KL_Backup_AllFiles.Bind(MetricsDir, ConfigDir), Copied, false, &Detail)
 		if Detail != ""
 			LoggerError("Keystats", "Statistics copy failed on {1}.", Detail)
-		if Reason == "" && !_KL_Backup_Remember(Folder, _KL_Backup_Now())
+		; A folder chosen meanwhile has not received this copy
+		if Reason == "" && _KL_Backup_State()["folder"] == Folder && !_KL_Backup_Remember(Folder, _KL_Backup_Now())
 			Reason := KL_BACKUP_COPY_FAILED . "state"
 	}
 	if Reason != ""
