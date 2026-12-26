@@ -1463,6 +1463,8 @@ public class Clavier
 	@Override
 	public void onFinishInput() {
 		super.onFinishInput();
+		// With a physical keyboard alone, the view that saves them never opens.
+		if (learnedWords.isDone()) learned().save();
 		// What is copied from now on comes from no field.
 		app = "";
 		visit++;

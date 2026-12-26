@@ -683,4 +683,13 @@ public class GuardTest {
 		android.graphics.Bitmap shown = (android.graphics.Bitmap) get(f, Fond.class, "still");
 		Assert.assertTrue(shown.getByteCount() + " bytes", shown.getByteCount() <= 4 * 12000000);
 	}
+
+	/** The words typed on a physical keyboard are saved too, although no key is on screen. */
+	@Test
+	public void physicalWordsAreSaved() throws Exception {
+		field(TEXT, 0);
+		for (int i = 0; i < 2; i++) t.k.value("zibeline ");
+		t.k.onFinishInput();
+		Assert.assertTrue(new Learned(t.k).owns("zibeline"));
+	}
 }
