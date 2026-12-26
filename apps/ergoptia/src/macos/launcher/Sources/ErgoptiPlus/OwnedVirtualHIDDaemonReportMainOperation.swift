@@ -324,16 +324,18 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 			}
 			// The shell waits for its helper: an end it cannot be asked any more (this launcher was replaced, or the
 			// meeting place removed) is never known later, and waiting for it would keep this process forever.
-			if scriptFinished { result = .cleanupPending; return result }
+			if scriptFinished { return endUnknown() }
 		}
 		if scriptFinished && channel?.hasAcceptedPeer() != true {
 			result = cancelled ? .cancelled : adminEntered ? .cleanupPending : .unavailable
 			if !adminEntered || cancelled { return retire() ? result : .cleanupPending }
-			return .cleanupPending // A returned script with no authenticated helper leaves staging custody unknown.
+			return endUnknown() // A returned script with no authenticated helper leaves staging custody unknown.
 		}
 		if !entered && refused { result = .unavailable; return retire() ? result : .cleanupPending }
 		return .pending
 	}
+	/// The administrator's shell has returned, but how its helper ended is not known: only the meeting place is removed.
+	private func endUnknown() -> Result { _ = channel?.retire(shellReturned: true); result = .cleanupPending; return result }
 	func retire() -> Bool {
 		lock.lock(); defer { lock.unlock() }; if closed { return true }; guard scriptFrames == 0, !adminEntered || cancelled || channel?.exited() != nil else { return false }
 		if queryAttempted && !queryNativeClosed { return false }
@@ -464,9 +466,12 @@ extension OwnedVirtualHIDDaemonReportRequestChannel {
 		}
 		func hasAcceptedPeer() -> Bool { lock.lock(); defer { lock.unlock() }; return monitor != nil }
 		func failed() -> Bool { lock.lock(); defer { lock.unlock() }; return refused }
-		func retire() -> Bool {
+		/// Closes the meeting and removes its folder. A folder or a socket that is not exactly the one made here,
+		/// or whose permissions were changed, belongs to whoever changed it: it stays.
+		/// - Parameter shellReturned: The shell waits for its helper, so nobody is left to meet even if its end is not readable.
+		func retire(shellReturned: Bool = false) -> Bool {
 			lock.lock(); defer { lock.unlock() }; if closed { return true }
-			if monitor != nil && exited() == nil { return false }; var complete = true
+			if monitor != nil && !shellReturned && exited() == nil { return false }; var complete = true
 			for held in descriptors.reversed() where held !== directory && held !== parent { if !held.close() { complete = false } }
 			guard complete else { refused = true; return false }
 			if routeCreated {

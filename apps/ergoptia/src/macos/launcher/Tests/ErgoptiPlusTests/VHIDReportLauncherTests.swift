@@ -335,7 +335,7 @@ final class VHIDReportLauncherTests: XCTestCase {
 	/// The application may be replaced while the prompt waits for the password: the request still ends.
 	func testALauncherReplacedDuringThePromptEnds() throws {
 		let changes: [(Fixture) -> Void] = [{ $0.publisherUsers = (502, 502) }, { XCTAssertEqual(chmod(URL(fileURLWithPath: $0.route).deletingLastPathComponent().path, 0o755), 0) }]
-		for change in changes {
+		for (index, change) in changes.enumerated() {
 			fixture.prompted = { fixture in
 				let end = try VHIDReportEnd.connect(fixture.route), request = end.receive(64)
 				XCTAssertEqual(request.count, 64)
@@ -347,8 +347,18 @@ final class VHIDReportLauncherTests: XCTestCase {
 			XCTAssertEqual(try run(), 75)
 			XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - started, 5)
 			XCTAssertEqual(fixture.written, [])
+			let place = URL(fileURLWithPath: fixture.route).deletingLastPathComponent().path
+			XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.route), "nobody can meet any more")
+			XCTAssertEqual(FileManager.default.fileExists(atPath: place), index == 1, "a folder somebody changed is not removed")
 			try renew()
 		}
+	}
+
+	/// The administrator's shell may fail before its helper connects: the meeting folder does not stay.
+	func testAShellThatEndsAloneLeavesNoFolder() throws {
+		fixture.prompted = { _ in [NSAppleScript.errorNumber: 77] }
+		XCTAssertEqual(try run(), 75)
+		XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: fixture.root.path), ["Downloaded.app"])
 	}
 
 	/// Whatever is lost on the way, no report is said, and no prompt opens after the loss.
