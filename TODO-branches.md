@@ -203,8 +203,11 @@ git fetch origin --prune && grep -E '^- \[ \] delete ' TODO-branches.md | sed -E
 - [ ] delete `windows-exe-size` at `3f6ccf2713`: every commit was replayed on dev, some adapted
 - [ ] delete `windows-suite-order` at `92fecc06df`: replayed on dev; what differs is recorded counts, seals or tests dev has since rewritten
 
-## 3. Keep (8, and `main`, `dev`, `gh-pages`, `sparkle-appcasts`, `coordination`)
+## 3. Keep (17, and `main`, `dev`, `gh-pages`, `sparkle-appcasts`, `coordination`)
 
+- `android-037`, `android-audit`, `android-audit-fixes`, `android-comfort`, `android-performance`, `android-tests`, `deps-security`,
+  `ios-keyboard`: the features session still works on them
+- `fix-site-reds`: on `dev`, but the features session ends it itself
 - `android-alpha`: work in progress of the features session
 - `dependabot/npm_and_yarn/npm_and_yarn-aaf5c04653`: open pull request of Dependabot: close the request, GitHub removes the branch
 - `dependabot/uv/static/ergopti_plus/macos/uv-9fea418d9d`: open pull request of Dependabot: close the request, GitHub removes the branch
@@ -214,7 +217,7 @@ git fetch origin --prune && grep -E '^- \[ \] delete ' TODO-branches.md | sed -E
 - `v2-macos-shared-mode-deletion`: the removal of the shared Karabiner mode is not on dev (TODO.md plans it)
 - `v2-reorg-tools-7`: its folders for tools/build and tools/diagnostics are being replayed on dev; delete it once they are there
 
-## 4. Mutation branches (63 to delete, 8 to keep)
+## 4. Mutation branches (64 to delete, 7 to keep)
 
 To delete:
 
@@ -246,6 +249,7 @@ To delete:
 - [ ] delete `mutation/generator` at `645a231591`: its lot is on `dev` as one commit
 - [ ] delete `mutation/go` at `74ea9bad93`: its lot is on `dev` as one commit
 - [ ] delete `mutation/hotstrings-common` at `cc4e41a945`: its lot is on `dev` as one commit
+- [ ] delete `mutation/hotstrings-linux` at `ac41936fd1`: its lot is on `dev`
 - [ ] delete `mutation/hotstrings-macos` at `c685e1d2e6`: its lot is on `dev` as one commit
 - [ ] delete `mutation/keyboard-linux` at `22b50b9aeb`: its pages, lists and settings are in `docs/plans/mutation-lots` and `tools/mutation/modules`
 - [ ] delete `mutation/keyboard-lua` at `865f33ad56`: its lot is on `dev` as one commit
@@ -259,8 +263,8 @@ To delete:
 - [ ] delete `mutation/linux-manifests` at `77c7552534`: its lot is on `dev` as one commit
 - [ ] delete `mutation/lua-success-errors` at `452df735cb`: its lot is on `dev` as one commit
 - [ ] delete `mutation/measure-python` at `f606ab1d13`: its pages, lists and settings are in `docs/plans/mutation-lots` and `tools/mutation/modules`
-- [ ] delete `mutation/measure-tools` at `3d7afe9f1f`: its pages, lists and settings are in `docs/plans/mutation-lots` and `tools/mutation/modules`
-- [ ] delete `mutation/measure-web` at `3f701f9357`: its pages, lists and settings are in `docs/plans/mutation-lots` and `tools/mutation/modules`
+- [ ] delete `mutation/measure-tools` at `edd4973b8a`: its pages, lists and settings are in `docs/plans/mutation-lots` and `tools/mutation/modules`
+- [ ] delete `mutation/measure-web` at `57c6b77812`: its pages, lists and settings are in `docs/plans/mutation-lots` and `tools/mutation/modules`
 - [ ] delete `mutation/menu` at `1d3aca7e34`: its lot is on `dev` as one commit
 - [ ] delete `mutation/menu-windows` at `f1c34ca23c`: its lot is on `dev` as one commit
 - [ ] delete `mutation/metrics-common` at `0ea28a77d5`: its lot is on `dev` as one commit
@@ -285,7 +289,6 @@ To delete:
 To keep:
 
 - `mutation/ai-common-policy`: one contract test of the AI profiles is not on `dev`
-- `mutation/hotstrings-linux`: a session was still writing there this evening
 - `mutation/hotstrings-windows`: holds work `dev` does not have; its lot is still to finish
 - `mutation/metrics-common-b`: to be compared with `dev` by the metrics lot
 - `mutation/metrics-macos`: the macOS side of « Purge » is only there
