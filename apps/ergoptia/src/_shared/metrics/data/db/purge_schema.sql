@@ -28,10 +28,14 @@
 -- newest tombstone and every row later than it, is flushed, and atomically
 -- replaces the old one. Which entries stay is M.ledger_survivors
 -- (metrics/engine/maintenance.lua), with the comparisons of the triggers below.
--- A rewrite that is refused leaves the purge unfinished: it is reported as such
--- and retried at the next start. A reader keeping a position in the file finds
--- it replaced and shorter, and replays it: INSERT OR IGNORE and the guards
--- below import no row twice and bring none back.
+-- Batches stay whole (BEGIN ... COMMIT) with their surviving rows, with their
+-- « ingest batch » and « day rollover » markers and the newest consumed
+-- position. A rewrite that is refused leaves the purge unfinished: it is
+-- reported as such and retried at the next start. A reader keeping a position
+-- in the file notices the replaced file by its identity (its content), or has
+-- its position reset by the writer in the same durable step, never by size
+-- alone: the new file can grow past an old position before it is read again.
+-- INSERT OR IGNORE and the guards below import no row twice and bring none back.
 -- ============================================================================
 
 CREATE INDEX IF NOT EXISTS idx_events_system_action_ts ON events_system(action, ts);
