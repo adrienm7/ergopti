@@ -79,7 +79,7 @@ helpers.describe("MLX downloaded model server", function()
 			end
 			eq(world.fire(3), true)
 			local journal = world.take()
-			eq(journal[#journal], "canceled no port")
+			eq(journal[#journal], ("%s no port"):format("cancelled"))
 		end)
 	end)
 
