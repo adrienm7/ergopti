@@ -26,6 +26,7 @@ local STUBBED = {
 	"gestures.engine.actions",
 	"shortcuts.ui.step_value_prompt",
 	"shortcuts.engine.workflows",
+	"shortcuts.engine.workflows.editor_host",
 }
 
 --- Reads a shared JSON file of the repository.
@@ -141,6 +142,15 @@ local function install()
 		owner = function() return world.owner end,
 		abort_all = function() world.aborted = world.aborted + 1 end,
 	}
+	-- The real shared host, kept at hand: a case speaks to it as the page does
+	-- once its message is read, whatever form the native bridge hands it in.
+	local EditorHost = require("shortcuts.engine.workflows.editor_host")
+	package.loaded["shortcuts.engine.workflows.editor_host"] = setmetatable({
+		new = function(ports)
+			world.host = EditorHost.new(ports)
+			return world.host
+		end,
+	}, { __index = EditorHost })
 	world.window = require("shortcuts.ui.menu.user_workflows")
 	return world
 end
@@ -152,9 +162,15 @@ local function case(name, body)
 	end)
 end
 
---- Sends one page message through the channel of the last window.
+--- Hands the open window's host one page message.
 local function send(world, body)
-	world.channels[#world.channels].callback({ body = body })
+	world.host.on_message(body)
+end
+
+--- Posts one page message on a channel, both as an object and as its JSON text.
+local function post(callback, body)
+	callback({ body = body })
+	callback({ body = Json.encode(body) })
 end
 
 --- The payloads a view received for one page function, decoded as the page does.
@@ -313,17 +329,20 @@ helpers.describe("the macOS user workflows window refusals", function()
 end)
 
 helpers.describe("the macOS user workflows window lifetime", function()
-	case("ignores what is not a page message of the open window", function(world)
+	case("answers the page messages of the open window only", function(world)
 		world.window.open()
 		local callback = world.channels[1].callback
 		callback(nil)
-		callback({ body = "ready" })
+		callback({ body = 7 })
 		helpers.assert_eq(#world.views[1].scripts, 0)
+		post(callback, { action = "ready" })
+		helpers.assert_true(#received(world.views[1], "initData") >= 1, "the open window is answered")
+		local answered = #world.views[1].scripts
 		send(world, { action = "close" })
-		callback({ body = { action = "ready" } })
-		helpers.assert_eq(#world.views[1].scripts, 0, "a closed window answers nothing")
+		post(callback, { action = "ready" })
+		helpers.assert_eq(#world.views[1].scripts, answered, "a closed window answers nothing")
 		world.window.open()
-		callback({ body = { action = "ready" } })
+		post(callback, { action = "ready" })
 		helpers.assert_eq(#world.views[2].scripts, 0, "a former window does not speak for the new one")
 	end)
 
