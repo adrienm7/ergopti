@@ -35,6 +35,7 @@ return {
 	"tests.unit.keyboard.test_pair_engine_ports",
 	"tests.unit.keyboard.test_pair_holds",
 	"tests.unit.keyboard.test_pair_input_authority",
+	"tests.unit.keyboard.test_pair_options_are_freed",
 	"tests.unit.keyboard.test_pair_projection",
 	"tests.unit.keyboard.test_pair_retirement",
 	"tests.unit.keyboard.test_pair_settings_answers",
