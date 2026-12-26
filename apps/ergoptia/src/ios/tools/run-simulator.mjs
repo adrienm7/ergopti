@@ -113,13 +113,15 @@ function prepare(device, app) {
 	write('-g', 'AppleLocale', '-string', 'fr_FR');
 	const preferences = 'com.apple.keyboard.preferences';
 	write(preferences, 'KeyboardLastUsed', '-string', keyboard);
-	write(preferences, 'KeyboardsCurrentAndNext', '-string', keyboard);
 	// The keyboard of the Mac would otherwise fold away the one on the screen.
 	for (const domain of [preferences, 'com.apple.Preferences'])
 		write(domain, 'AutomaticMinimizationEnabled', '-bool', 'NO');
 }
 
-/** Opens the keyboard without the tests, and pictures the screen while it comes. */
+/**
+ * Opens the keyboard without the tests, and pictures the screen while it comes.
+ * An app that ends then would only make each test fail in minutes: it stops the run here.
+ */
 async function open(name, device) {
 	simctl('launch', device, APP_ID, '-tries');
 	const started = Date.now();
@@ -127,6 +129,8 @@ async function open(name, device) {
 		await wait(Math.max(0, seconds * 1000 - (Date.now() - started)));
 		simctl('io', device, 'screenshot', path.join(SHOTS, `${name}-opening-${seconds}.png`));
 	}
+	if (!simctl('spawn', device, 'launchctl', 'list').includes(`UIKitApplication:${APP_ID}[`))
+		throw new Error('the app ended while the keyboard was opening, see its crash report');
 }
 
 /** Keeps what the simulator says of our keyboard: whether it knows it, its log and its crash reports. */
