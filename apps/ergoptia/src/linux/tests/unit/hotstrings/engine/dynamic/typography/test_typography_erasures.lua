@@ -120,6 +120,14 @@ helpers.describe("typography: what a Backspace keeps", function()
 		helpers.assert_nil(typed(self, "a", "l"))
 	end)
 
+	helpers.it("completes no pending mark after a Backspace", function()
+		local self = engine()
+		typed(self, "'", "")
+		-- The text still ends with a straight quote: another one stood there.
+		self:erased("'")
+		helpers.assert_nil(typed(self, "a", "'"))
+	end)
+
 	helpers.it("leaves no place alone for an undo after a Backspace", function()
 		local self = engine()
 		local edit = typed(self, "?", "mot")
