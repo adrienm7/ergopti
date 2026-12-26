@@ -772,6 +772,21 @@ the trace wrote a file there and the send had no segment, so which one waited is
 known. Action: on the next such red, read `GameKeys.Send` in the stall's culprit. Named,
 Windows held the send; not named, look outside the key's path.
 
+### project-ahk-key-before-the-first-statement
+
+AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statement, and
+the settings each new thread copies are not published yet. A key struck in between makes
+the hook ask for a `#HotIf` answer: the main thread counts one more thread, then reads a
+null pointer (0xc0000005 at 0x14005F01E, traced under Wine on 2026-12-26). Wine ignores
+the fault and the count stays one too high: the driver boots, serves keys until its boot
+ends, then runs no hotkey and no timer, without a line in the log. Seen in about one
+reload in 400 under a typist striking every 15 ms on a loaded host, as « did not complete
+its reloads before the deadline: 5 of 6 ». On a real Windows it is not measured. Nothing
+the script runs comes early enough, `BootHotkeyWindowOpen` included. Action: only fewer
+static `#HotIf` hotkeys (750 today) close it, by registering them from the script. To
+see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
+« ignoring exception ».
+
 ### project-webview-must-end-before-the-script-does
 
 A WebView2 controller still being created when the driver exits crashes it.
