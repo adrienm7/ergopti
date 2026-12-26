@@ -1,0 +1,28 @@
+# Resuming the mutation campaign
+
+Written 26 December, 23:54 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
+
+## Notes
+
+- The Node lane repair (a test that uses `vm` never gets the mutant) is awaited from `tools-maintainer-mutation`; it goes to dev first, then the `web-*` and Node lots measure.
+- `swift` never goes to dev before the test on a real Mac.
+- `tools-build-node` starts after `keyboard-languages` has landed on dev.
+- Not started: `web-packages`, `tools-dev-bench` (also: the documentation asks for `sudo`, which empties `gate-user.env`), `tools-diagnostics-rest`, `tools-build-node`, then the lots to finish of the README.
+- Bugs under way: modifier tap after a pause (`shortcuts-lua`, `shortcuts-macos`, `shortcuts-windows`); keyboard settings not restored or locked on macOS (`keyboard-macos-engine`).
+- Fixed on `web-hotstring-editor-tests`, not on dev: six bugs of the hotstring editor.
+- After every lot: sort `tools/build` and `tools/diagnostics` (`TODO.md`, branch `reorg/tools-build-diagnostics`).
+
+## Branches
+
+| Branch | Last push | Commits not on dev | Head | Last subject |
+| --- | --- | ---: | --- | --- |
+| `mutation/actions-macos-shortcuts-tests` | 26/12 23:02 | 1 | `5eb13162c2` | test(actions): measure every shortcut engine test folder |
+| `mutation/actions-workflows-lua-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
+| `mutation/gestures-macos-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/keyboard-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/shortcuts-lua-tests` | 26/12 23:04 | 1 | `34fd39cd65` | test(mutation): read every shortcut test folder for the shared and Linux rules |
+| `mutation/web-dialogs-tests` | 26/12 23:29 | 22 | `7f5eae9e57` | test(ui): register the dialog page tests |
+| `mutation/web-hotstring-editor-tests` | 26/12 23:37 | 46 | `adf303848d` | test(editor): register the remaining hotstring editor checks |
+| `mutation/web-imports-palette-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
