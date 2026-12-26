@@ -1454,6 +1454,559 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The replacement comes from LLM_PickBestInstalledDisplayName: either a name whose resolved tag is in the installed list, or an installed tag itself. Both resolve before the log_unknown branch, so the flag changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Used[Candidate] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if (overrides is Map and overrides.Count > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With Count == 0 the for loop over the empty Map pushes nothing, so >= builds the same rows."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "return Source is Map && Source.Get(\"path\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only meets \"is String\"; neither 0 nor 1 is a String."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "&& Source.Get(\"content\", 0) is String && Source.Get(\"present\", -1) is Integer",
+			"original": "-",
+			"replacement": "",
+			"reason": "The Get default only meets \"is Integer\"; -1, 1 and -2 all pass it, and the next condition reads Source[\"present\"] itself."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "&& Source.Get(\"content\", 0) is String && Source.Get(\"present\", -1) is Integer",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The Get default only meets \"is Integer\"; -1, 1 and -2 all pass it, and the next condition reads Source[\"present\"] itself."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "&& Source.Get(\"menu\", 0) is Map && Source.Get(\"features\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only meets \"is Map\"; neither 0 nor 1 is a Map."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "RawRows.CaseSense := \"On\"",
+			"original": "RawRows.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "An AutoHotkey Map is case-sensitive already; the assignment restates the default."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !RawRows.Has(Path)",
+			"original": "!RawRows.Has(Path)",
+			"replacement": "(false)",
+			"reason": "Without the guard RawRows[Path] throws inside the same try, whose catch returns the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Unreachable: a physical Integer against a live Boolean is a leaf found under manifest namespaces, and the snapshot emits a raw row for every such leaf (inline tables are expanded into rows too, tried)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !(Live is String) || !(MenuState.Get(\"api_entries\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only meets \"is Array\"; neither 0 nor 1 is an Array."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !(PhysicalProfiles is Array) || !(LiveProfiles is Array)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "With && two unreadable lists still return false; with one unreadable, the comparison of false with a serialised String is false as well."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "return ConfigReportPersistenceFailure(\"the custom LLM profile action\", Options.Get(\"notify\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ConfigReportPersistenceFailure calls NotifyFn only if HasMethod(NotifyFn), so 0 and 1 both fall back to NotifierSend."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "_LLM_Menu_WriteProfileSource.Bind(Source), _LLM_Menu_ProfileNotifyFailure.Bind(Source, Options.Get(\"notify\", 0)),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The bound NotifyFn is only used through HasMethod; 0 and 1 both fall back to NotifierSend."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Options.Get(\"acquire\", 0), Options.Get(\"settle\", 0), Options.Get(\"collect\", _LLM_Menu_ProfileProjectionUpdates),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CommitMutation calls AcquireFn and SettleFn only if HasMethod; 0 and 1 both select the production port."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "SeenIds[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Overrides := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "\"Overrides is Map\" is false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Valid[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Valid[Profile[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "\"label\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "\"system_multi\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "\"raw_prompt\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "\"batch\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "\"stop_sequences\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Seen[Copy[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "return ConfigReportPersistenceFailure(\"the custom LLM profile creation\", Options.Get(\"notify\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ConfigReportPersistenceFailure calls NotifyFn only if HasMethod(NotifyFn), so 0 and 1 both fall back to NotifierSend."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "LLM_Menu_PromptEditProfile(profile, Port := 0, OpeningSource := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "OpeningSource is only tested with \"is Map\"; 0 and 1 both capture a new source."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "return ConfigReportPersistenceFailure(\"the custom LLM profile edit\", Options.Get(\"notify\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ConfigReportPersistenceFailure calls NotifyFn only if HasMethod(NotifyFn), so 0 and 1 both fall back to NotifierSend."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "LLM_Menu_GetHotkeyProfileOrder(MenuState := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MenuState is only tested with \"is Map\"; 0 and 1 both select the live menu."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "global _LLM_Menu_ProfileHotkeyOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of the owner tests \"is Map\"; 0 and 1 both mean no owner."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "LLM_Menu_BindProfileHotkeys(HotkeyFn := 0, HotIfFn := 0, LogFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "ResetFn := 0, SelectFn := 0, KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !HasMethod(SelectFn, \"Call\")",
+			"original": "!HasMethod(SelectFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "_LLM_Menu_MakeProfileHotkey and _LLM_Menu_OnProfileHotkey substitute the same native selection for a non-callable SelectFn."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "FailureDetail := \"\"",
+			"original": "FailureDetail := \"\"",
+			"replacement": "",
+			"reason": "FailureDetail is read only on a fatal reset or a degraded status, and both paths assign it first (the catch, the reset handler or the native refusal)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "FailureDetail := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "FailureDetail is read only after the catch, the reset handler or the native refusal has assigned it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "ResetFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject(ResetFailure) is false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !NativePublished",
+			"original": "!NativePublished",
+			"replacement": "(true)",
+			"reason": "On success TerminalStatus is ready and FailureDetail is never read, so assigning it then changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "_LLM_Menu_BuildProfileHotkeyPlan(SelectFn := 0, KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !HasMethod(SelectFn, \"Call\")",
+			"original": "!HasMethod(SelectFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "_LLM_Menu_MakeProfileHotkey substitutes the same native selection for a non-callable SelectFn."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "_LLM_Menu_LogProfileHotkeyFailure(Message, LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Plan := Owner.Get(\"plan\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "\"Plan is Array\" is false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "|| Entry.Get(\"spec\", \"\") != \"^\" . Index",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both \"\" and \"mutated\" differ from every \"^n\", so a missing spec is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "|| !(Entry.Get(\"profile_idx\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are Integers; the next condition reads the key again with its own default."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "|| !HasMethod(Entry.Get(\"callback\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod(.., \"Call\") is false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "SeenNative[NativeId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "SeenPhysical[PhysicalId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Plan := _LLM_Menu_ProfileHotkeyOwner.Get(\"plan\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "\"Plan is Array\" is false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "_LLM_Menu_IsProfileHotkeyActive(ThisHotkey := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A ready owner (checked first) holds only the identities of the nine ^digit chords, so neither \"\" nor \"mutated\" matches any entry."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "_LLM_Menu_MakeProfileHotkey(idx, SelectFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !HasMethod(SelectFn, \"Call\")",
+			"original": "!HasMethod(SelectFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "_LLM_Menu_OnProfileHotkey substitutes the same native selection for a non-callable SelectFn."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "_LLM_Menu_OnProfileHotkey(idx, SelectFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_IsEdit     := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "IsEdit is read only after _PromptEdWeb_BeginContext has assigned it (TryOpen, PushInit behind a current context)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_EditId     := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No context is current while ContextEpoch is 0, and BeginContext assigns EditId together with the first epoch."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_InitPrompt := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "InitName is read only by PushInit behind a current context, which BeginContext creates after assigning it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_InitBatch  := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "InitBatch is read only by PushInit behind a current context, which BeginContext creates after assigning it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_OpeningSource := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both \"no source\" for every reader reachable before the first BeginContext: RefusalCurrent also needs ResetDone, and only a reset sets it, which writes 0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_DeferHook   := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The hooks are only tested with IsObject, false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_PersistHook := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The hooks are only tested with IsObject, false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_CloseHook   := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The hooks are only tested with IsObject, false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "_PromptEdWeb_BeginContext(Existing, Source := 0, ExpectedContext := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Source and ExpectedContext are only tested with \"is Map\" / \"is Object\"; a stored source of 1 is not a Map for any reader, and every production caller passes a source."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "_PromptEdWeb_TryOpen(Existing, OpeningSource := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "OpeningSource is only tested with \"is Map\"; 0 and 1 both capture a new source."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Installed := false, FactoryFailed := false, FailureReason := \"\", ResetForRefusal := false, Host := 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "FailureReason is read only when FactoryFailed, which is set together with it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Installed := false, FactoryFailed := false, FailureReason := \"\", ResetForRefusal := false, Host := 0",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The surviving occurrence is ResetForRefusal: it is read only when FactoryFailed, and every such path assigns it in the finally block first (Installed and FactoryFailed mutants are killed)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Installed := false, FactoryFailed := false, FailureReason := \"\", ResetForRefusal := false, Host := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Host is only tested with IsObject before it is assigned, false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Published := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "If publication is refused the window was never published, so the !StartupCurrent(g) half of the same test returns anyway."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !_PromptEdWeb_StartupCurrent(g)",
+			"original": "!_PromptEdWeb_StartupCurrent(g)",
+			"replacement": "(false)",
+			"reason": "When the window is no longer current, Reset(g) returns false, so ResetForRefusal blocks the refusal message and the result is the same true after the same cleanup."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !_PromptEdWeb_StartupCurrent(g)",
+			"original": "!_PromptEdWeb_StartupCurrent(g)",
+			"replacement": "(false)",
+			"reason": "_PromptEdWeb_BeginSubscriptions rechecks the same predicate at once and the opening returns true with the same cleanup."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !_PromptEdWeb_StartupCurrent(g)",
+			"original": "!_PromptEdWeb_StartupCurrent(g)",
+			"replacement": "(false)",
+			"reason": "_PromptEdWeb_Subscribe rechecks currency before any SDK call and returns false, giving the same true."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !_PromptEdWeb_StartupCurrent(g)",
+			"original": "!_PromptEdWeb_StartupCurrent(g)",
+			"replacement": "(false)",
+			"reason": "The next _PromptEdWeb_Subscribe rechecks retired, owner and currency before any SDK call, giving the same true."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !Installed || !_PromptEdWeb_StartupCurrent(g)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The only extra work is _PromptEdWeb_HtmlUrl, which builds a string without side effect, and the next line returns on the same lost currency."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "FailureType is read only when Failed, which is set together with it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The surviving occurrence is FailureValue, read only when Failed, which is set together with it (the Subscription one is killed)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Subscription := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local only drops its reference after the handle was stored; it is never read again."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !IsSet(Msg)",
+			"original": "!IsSet(Msg)",
+			"replacement": "(false)",
+			"reason": "JsonParse of an unset Msg raises inside the next try, Payload stays unset and the following line returns."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "SetTimer(Callback, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both periods are a one-shot run on the next timer tick (Windows timer resolution exceeds 2 ms)."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if IsSet(_PromptEdWeb_Controller)",
+			"original": "IsSet(_PromptEdWeb_Controller)",
+			"replacement": "(true)",
+			"reason": "With no controller, reading the unset variable raises inside the try, so nothing happens either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if IsObject(Host)",
+			"original": "IsObject(Host)",
+			"replacement": "(false)",
+			"reason": "_PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host retired; in between SubscriptionOwner is already 0 (every subscribe check refuses) and the released handles are still held by the Host record."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Host.retired := true",
+			"original": "Host.retired := true",
+			"replacement": "",
+			"reason": "_PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host retired; in between SubscriptionOwner is already 0 (every subscribe check refuses) and the released handles are still held by the Host record."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "Host.retired := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host retired; in between SubscriptionOwner is already 0 (every subscribe check refuses) and the released handles are still held by the Host record."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "} else if IsSet(RetiredController)",
+			"original": "IsSet(RetiredController)",
+			"replacement": "(true)",
+			"reason": "Reading an unset RetiredController raises inside the try, which is swallowed."
 		}
 	]
 }
