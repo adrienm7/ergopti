@@ -67,3 +67,51 @@ for name, refuse in pairs(REFUSING) do
 		helpers.assert_nil(w.profiles_init)
 	end)
 end
+
+
+
+
+
+-- ==============================
+-- ==============================
+-- ======= 2/ The Backend =======
+-- ==============================
+-- ==============================
+
+--- An admission recording the phases it is asked, always granting them.
+local function granting(asked)
+	return function(phase) asked[#asked + 1] = phase; return true end
+end
+
+for name, refuse in pairs(REFUSING) do
+	World.it("asks no admission to switch backend once it " .. name, {}, function(w)
+		local asked = {}
+		refuse(w)
+		helpers.assert_eq(w.engine.set_backend("api", granting(asked)), false)
+		helpers.assert_eq(asked, {})
+	end)
+
+	World.it("asks no second admission when it " .. name .. " while the offer is withdrawn", {}, function(w)
+		local asked = {}
+		w.engine.predict(w.buffer)
+		w.last().done("encore une fois")
+		w.on.hide = function()
+			w.on.hide = nil
+			refuse(w)
+		end
+		helpers.assert_eq(w.engine.set_backend("api", granting(asked)), false)
+		helpers.assert_eq(asked, { "before" })
+	end)
+
+	World.it("names nothing to warm up once it " .. name, {}, function(w)
+		helpers.assert_eq(type(w.engine.warmup_target()), "table")
+		refuse(w)
+		helpers.assert_nil(w.engine.warmup_target())
+	end)
+end
+
+World.it("takes no callable table for an admission", {}, function(w)
+	local callable = setmetatable({}, { __call = function() return true end })
+	helpers.assert_eq(w.engine.set_backend("api", callable), false)
+	helpers.assert_eq(w.engine.get_backend(), "ollama")
+end)
