@@ -1033,11 +1033,21 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/keys/test_tap_keys_kana_native.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_timings_config.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_user_lctrl_held.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_capsword_entry_and_touch.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_capsword_state_ports.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_chord_notation_answers.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_loader_bindings.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_loader_context.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_loader_toml.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_entry.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_helpers.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_nav_layer_hold.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_nav_layer_rows.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_save.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_nav_layer_save_refusals.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_table.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_one_shot_shift.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_sticky_modifier_press.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_activity_cancel.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_copilot_chord.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_duration_transaction.ahk"] := true
@@ -2738,11 +2748,21 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys_kana_native.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_timings_config.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_user_lctrl_held.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_entry_and_touch.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_capsword_state_ports.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_chord_notation_answers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_bindings.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_context.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_toml.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_entry.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_helpers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_hold.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_rows.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_save.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_save_refusals.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_table.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_one_shot_shift.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_sticky_modifier_press.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_activity_cancel.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_copilot_chord.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_duration_transaction.ahk
