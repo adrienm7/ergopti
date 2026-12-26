@@ -3044,6 +3044,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Parts := TOML_ParseKeyPath(Update.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "PrefixParts := TOML_ParseKeyPath(ParentPrefix, true)",
 			"original": "true",
 			"replacement": "false",
@@ -3069,6 +3076,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Segments := TOML_ParseKeyPath(_TOML_DocumentToken(Member, &Position, \"=\"), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The member comes from a document whose keys were read strictly, and the two readings only differ on a key this reader refuses."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -3198,6 +3212,20 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Path.Length <= Segments.Length",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A path that is no longer than the member it is under leaves nothing to insert, and the call for an empty path answers false whatever the member holds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Path.Length <= Segments.Length",
+			"original": "Path.Length <= Segments.Length",
+			"replacement": "(false)",
+			"reason": "A path that is no longer than the member it is under leaves nothing to insert, and the call for an empty path answers false whatever the member holds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "if PhysicalRecord.Kind != \"header\" || SubStr(Trim(PhysicalRecord.Text), 1, 2) == \"[[\"",
 			"original": "\"[[\"",
 			"replacement": "\"\"",
@@ -3216,6 +3244,13 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "A shortcut: TOML_CoerceValue below decodes such a text the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Delimiter, 1, 1) == Chr(39)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The delimiter is the same quote three times, so its second character is its first. The other 1 of the line, spelled the same, is killed."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -3254,10 +3289,24 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Of the « return false » of the file, the one after « Segment == Segments[Index] » cannot run: a path under a member starts with all its segments, which the lines above have just compared. The others, spelled the same, are killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "throw ValueError(\"The physical TOML candidate differs from the requested model\")",
 			"original": "\"The physical TOML candidate differs from the requested model\"",
 			"replacement": "\"\"",
 			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "while InStr(\" \" . Chr(9), SubStr(Body, Next, 1)) && Next <= StrLen(Body)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only a blank that ends the text tells them apart, and neither it nor the empty text after it is the line feed the next line looks for."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
