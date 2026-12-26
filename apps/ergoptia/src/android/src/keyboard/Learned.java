@@ -48,6 +48,9 @@ final class Learned {
 		SHORTEST = 3,
 		SHORTEST_START = 2,
 		LONGEST = 40;
+	/** Those the engine is told, the best ones: together less than it holds (learning.max_entries), or it sorts them out while the user types. */
+	static final int TOLD_WORDS = 2000,
+		TOLD_PAIRS = 2900;
 	private static final long DAY = 86400000L;
 
 	private static final class Entry {
@@ -278,13 +281,16 @@ final class Learned {
 	synchronized String memory() {
 		StringBuilder b = new StringBuilder();
 		if (!prefs().getBoolean(ON, true)) return "";
-		for (Map<String, Entry> m : java.util.Arrays.asList(words, pairs))
-			for (Map.Entry<String, Entry> e : m.entrySet()) {
-				if (!e.getKey().equals(Hotstrings.lower(e.getKey()))) continue;
-				b.append(e.getValue().count).append('\t').append(e.getValue().day).append('\t').append(e.getKey());
-				if (m == words && kept.contains(e.getKey())) b.append("\tkept");
+		for (Map<String, Entry> m : java.util.Arrays.asList(words, pairs)) {
+			List<String> l = new ArrayList<String>();
+			for (String k : m.keySet()) if (k.equals(Hotstrings.lower(k))) l.add(k);
+			Collections.sort(l, best(m));
+			for (String k : l.subList(0, Math.min(l.size(), m == words ? TOLD_WORDS : TOLD_PAIRS))) {
+				b.append(m.get(k).count).append('\t').append(m.get(k).day).append('\t').append(k);
+				if (m == words && kept.contains(k)) b.append("\tkept");
 				b.append('\n');
 			}
+		}
 		return b.toString();
 	}
 
