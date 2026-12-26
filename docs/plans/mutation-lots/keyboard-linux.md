@@ -2,6 +2,47 @@
 
 `mutation/keyboard-lua` (`865f33ad56`) already holds tests and a configuration at 100 % for the shared engine and part of these files: merge it first, then measure only the rest. Branch `mutation/keyboard-linux`. Tests: linux. Rules: [README.md](README.md).
 
+## State of the lot
+
+Branch `mutation/keyboard-linux-tests`, 27 December, 00:05 (Paris). The tests are in new files listed in
+`apps/ergoptia/src/linux/tests/manifests/keyboard.lua`. The numbers below come from quick loops that ran each mutant
+against the new tests only; **the official run of `tools/mutation/run.cjs` has not confirmed them yet**.
+
+| File                                                                                                        | Killed / mutants | Left                                       |
+| ----------------------------------------------------------------------------------------------------------- | ---------------: | ------------------------------------------ |
+| `combination_engine.lua`, lines 337-653                                                                     |        726 / 744 | the 18 listed as equivalents               |
+| `combination_engine.lua`, the other lines                                                                   |        876 / 913 | the 37 listed as equivalents               |
+| `combinations_scope.lua`                                                                                    |        837 / 871 | the 34 listed as equivalents               |
+| `ui/menu/shortcuts.lua`                                                                                     |      1020 / 1046 | about 26, being judged                     |
+| `ui/action_picker/bridge.lua`                                                                               |        544 / 572 | the 28 listed as equivalents               |
+| `user_action_editor`, `keyboard_map`, `sequences_editor`, `typed_layout`                                    |        287 / 287 | nothing                                    |
+| `user_workflows_bridge.lua`                                                                                 |                  | tests written, waiting for the fixes below |
+| `nav_layer.lua`                                                                                             |        under way | tests committed, first loop under way      |
+| `caps_word_auto_off.lua`                                                                                    |     not measured | tests committed                            |
+| `key_combinations.lua`, `menu_key_combinations.lua`                                                         |        under way | tests committed                            |
+| `wrap_on_type`, `wrap_symbol_settings`, `layout_switch`, `tap_copy`, `nav_layer_save`, `caps_word_contacts` |                  | done before this lot                       |
+
+To resume: `npm ci`, then
+`node tools/mutation/run.cjs tools/mutation/modules/keyboard-linux.mutation.json --file=<path>` file by file (the first
+run measures the coverage of 704 test files, about 35 minutes on four cores). Adding a name to a test manifest throws
+that coverage away: write into files already listed while measuring.
+
+Bugs fixed, each in its own commit with its test:
+
+- The pair engine kept every delivered frame and every replaced engine in memory for the session.
+- A key struck while another waited for its partner was lost when the settings were saved at that moment, and the first
+  pair struck after the AI switch moved followed its old state.
+
+Bugs found, not fixed yet:
+
+- Workflow window (Linux): closing it keeps the binding that waited for « New workflow… », so a later workflow is bound
+  to an unrelated shortcut, and its test run goes on; the image dialog has the title of an import. Windows is suspected
+  of keeping the binding too.
+- Action picker (Linux): a message of the page sent as JSON text raises.
+- Workflow editor (Linux and macOS), files of other lots: the page's message reaches Lua as a table where an empty JSON
+  array is an empty object, so a save is refused with `bad_type /workflows`.
+- `tap_hold/engine/engine.lua` (other lot): a replaced engine with a typing roll stays in memory.
+
 ## Work to do
 
 Measured on 2026-12-26 with `mutation/keyboard-lua` merged: **59.5 %** over
