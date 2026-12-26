@@ -25,9 +25,9 @@ local LedgerScrub = require("core.fs.adapters.ledger_scrub")
 local LOG = "keystats.purge_offline"
 
 --- Records, in the cache root, the files a finished pass covered.
-local COVERED_FILE = "purge-covered"
+local COVERED_FILE = require("metrics.engine.maintenance").TOMBSTONE_ACTION .. "_covered"
 
-local SLICE_GAP_SEC = 0.05
+local SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
 
 -- The pass in flight, or nil
 local _job = nil

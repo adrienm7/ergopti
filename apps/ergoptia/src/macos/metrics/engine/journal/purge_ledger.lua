@@ -35,7 +35,8 @@ local REWRITTEN_KEY = Maintenance.TOMBSTONE_ACTION .. "_ledger_rewritten"
 local STAGE_SUFFIX = ".purge"
 
 --- The pause between two slices, and between two looks at a busy ledger.
-local SLICE_GAP_SEC, BUSY_GAP_SEC = 0.05, 1
+local SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
+local BUSY_GAP_SEC = 1
 
 -- The rewrite in flight { rewrite, files, owner, mark, handle }, and the purges
 -- whose rewrite was refused since this start

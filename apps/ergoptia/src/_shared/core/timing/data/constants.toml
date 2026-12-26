@@ -861,6 +861,11 @@ sqlite_read_busy_timeout_ms = 500
 # HS: aggregator.lua THINK_PAUSE_THRESHOLD_MS.
 think_pause_ms = 2000
 
+# Pause between two slices of a purge's rewrite of the ledger.
+# HS: metrics/engine/journal/purge_ledger.lua, metrics/engine/journal/purge_offline.lua.
+purge_rewrite_slice_gap_ms = 50
+
+
 # Cap for inter-keystroke delay used in WPM bucketing / n-gram analysis.
 # AHK: keystats.ahk / keystats_walker.ahk WPM_MAX_DELAY_MS.
 # HS: aggregator.lua MAX_KEYSTROKE_DELAY_MS / log_manager.lua WPM_MAX_EVENT_DELAY_MS.
