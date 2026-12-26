@@ -986,6 +986,12 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/altgr/test_owner_matrix.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_probe_real_layouts.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_script_chord_dispatch.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_effective_text.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_evidence.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_handover.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_owner.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_press.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_star_slot_start.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_takes_its_lctrl.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_altgr_role_edges.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_changes_while_waiting.ahk"] := true
@@ -2703,6 +2709,12 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_owner_matrix.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_probe_real_layouts.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_script_chord_dispatch.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_effective_text.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_evidence.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_handover.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_owner.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_star_slot_start.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_takes_its_lctrl.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_altgr_role_edges.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_changes_while_waiting.ahk
