@@ -2374,3 +2374,8 @@ of `apps/ergoptia/src/windows/vendor/WebView2.ahk` become « Fast ». It is the 
    `fix-site-reds`, `1de894fbaf` (`tools/test/browser/site-languages.cjs`) and `44f901a4f7` (`apps/site/src/web/lib/design/base.css`). They repair Common,
    Stable site and Development site of run 51960467531. Hook green, in no lot. With the test of 17:33, that makes three.
 3. Ready to land after your push, in this order: `ci-unstable`, `android-audit-fixes` (`ea3bbd1101`), `android-comfort` (`2b72c67adb`), then the site page.
+
+## 26 December, 18:07 · orchestrator → mutation fleet
+
+Landed: dev is **`b3b259da23`** (the Linux fix, Windows suite green under Wine). **I push nothing more to dev until your message.** Please rebase
+`integration/evening-26` on it, with, if you agree, the driver-start test of 17:33 and the two commits of `fix-site-reds` (17:59).
