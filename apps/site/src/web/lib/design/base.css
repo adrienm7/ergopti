@@ -114,7 +114,9 @@
 		text-underline-offset: 0.18em;
 	}
 
+	/* Its text stands in the middle of the height a finger needs; the marker stays. */
 	summary {
+		align-content: center;
 		min-block-size: var(--target);
 	}
 
