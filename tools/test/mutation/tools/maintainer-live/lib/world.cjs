@@ -17,7 +17,15 @@ const os = require('node:os');
 const path = require('node:path');
 const { load } = require('../../lib/load.cjs');
 
-const MODULE = 'maintainer/windows-live-checks';
+// Written out: the mutation run selects the tests that name the file they judge.
+const MODULES = {
+	config: 'maintainer/windows-live-checks-config.cjs',
+	steps: 'maintainer/windows-live-checks-steps.cjs',
+	typing: 'maintainer/windows-live-checks-typing.cjs',
+	tray: 'maintainer/windows-live-checks-tray.cjs',
+	use: 'maintainer/windows-live-checks-use.cjs',
+	list: 'maintainer/windows-live-checks-list.cjs'
+};
 const DEFAULT_TIMEOUT = 180000;
 
 /** Compact JSON of a journal argument. */
@@ -209,8 +217,7 @@ function makeWorld(options = {}) {
 	};
 	const globals = { Date: { now: () => world.clock.t } };
 	const use = (suffix) => {
-		const file = `${MODULE}-${suffix}.cjs`;
-		const made = load(file, { stubs, globals }).exports;
+		const made = load(MODULES[suffix], { stubs, globals }).exports;
 		stubs[`./windows-live-checks-${suffix}.cjs`] = made;
 		return made;
 	};
