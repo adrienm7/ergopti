@@ -118,75 +118,24 @@ function editable(area) {
 	};
 }
 
-/**
- * Loads the page.
- * @param {object} [options]
- * @param {string} [options.search] The address's query.
- * @param {string} [options.hash] The address's anchor.
- * @param {boolean} [options.framed] Whether another page frames it.
- * @param {boolean} [options.loading] Whether the document is still being read.
- * @param {object} [options.data] The library.
- * @param {Function} [options.before] Given the context before the page runs.
- * @returns {object} The page and what a test does with it.
- */
-function loadTryPage(options = {}) {
-	const document = makeDocument('layout_try');
-	const create = document.createElement;
-	document.createElement = (tag) => grow(create(tag), document);
-	const scripts = [];
-	document.head = { append: (node) => scripts.push(node) };
-	const root = grow(document.byId.get('layout-try'), document);
-	Object.defineProperty(root, 'innerHTML', {
-		set: (markup) => parse(markup, root, document)
-	});
-	const find = (scope, id) => walk(scope).find((el) => el.id === id) || null;
-	const prepare = (scope) => {
-		scope.querySelector = (selector) => {
-			const id = /^#([\w-]+)$/.exec(selector);
-			if (!id) throw new Error(`unsupported selector: ${selector}`);
-			return find(scope, id[1]);
-		};
-		scope.querySelectorAll = (selector) => {
-			if (selector !== '[data-i18n]') throw new Error(`unsupported selector: ${selector}`);
-			return walk(scope).filter((el) => el.getAttribute('data-i18n') !== null);
-		};
-		return scope;
-	};
-	prepare(root);
-	document.everything = () => walk(root);
-	const sent = [];
-	const errors = [];
-	const drawings = [];
-	const sandbox = {
-		document,
-		console: { log() {}, warn() {}, error: (...args) => errors.push(args) },
-		URLSearchParams,
-		location: {
-			search: options.search || '',
-			hash: options.hash || '',
-			origin: 'https://studio.example'
-		},
-		_i18n_strings: STRINGS,
-		LAYOUT_ANALYSIS_DATA: options.data || library()
-	};
-	sandbox.window = sandbox;
-	sandbox.parent = options.framed
-		? { postMessage: (message, origin) => sent.push([structuredClone(message), origin]) }
-		: sandbox;
-	const context = vm.createContext(withMutant(sandbox));
-	const run = (file) => vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
-	// The popover installs itself once the document is read: only its words are used.
-	document.readyState = 'loading';
-	for (const file of SCRIPTS) run(path.join(UI, file));
-	delete document.listeners.DOMContentLoaded;
-	document.readyState = options.loading ? 'loading' : 'complete';
-	context.LAYOUT_KEYVIZ = {
-		...context.LAYOUT_KEYVIZ,
-		draw: (container, config) => drawings.push({ container, config })
-	};
-	if (options.before) options.before(context);
-	run(PAGE);
+const find = (scope, id) => walk(scope).find((el) => el.id === id) || null;
 
+/** Answers the two selectors the page asks of its root. */
+function prepare(scope) {
+	scope.querySelector = (selector) => {
+		const id = /^#([\w-]+)$/.exec(selector);
+		if (!id) throw new Error(`unsupported selector: ${selector}`);
+		return find(scope, id[1]);
+	};
+	scope.querySelectorAll = (selector) => {
+		if (selector !== '[data-i18n]') throw new Error(`unsupported selector: ${selector}`);
+		return walk(scope).filter((el) => el.getAttribute('data-i18n') !== null);
+	};
+	return scope;
+}
+
+/** What a test does with the loaded page. */
+function controls({ context, document, root, sent, errors, scripts, drawings }) {
 	const el = (id) => find(root, id);
 	let area = null;
 	const field = () => {
@@ -247,6 +196,64 @@ function loadTryPage(options = {}) {
 		/** Lets every pending promise of the page settle. */
 		settle: () => new Promise((resolve) => setImmediate(resolve))
 	};
+}
+
+/**
+ * Loads the page.
+ * @param {object} [options]
+ * @param {string} [options.search] The address's query.
+ * @param {string} [options.hash] The address's anchor.
+ * @param {boolean} [options.framed] Whether another page frames it.
+ * @param {boolean} [options.loading] Whether the document is still being read.
+ * @param {object} [options.data] The library.
+ * @param {Function} [options.before] Given the context before the page runs.
+ * @returns {object} The page and what a test does with it.
+ */
+function loadTryPage(options = {}) {
+	const document = makeDocument('layout_try');
+	const create = document.createElement;
+	document.createElement = (tag) => grow(create(tag), document);
+	const scripts = [];
+	document.head = { append: (node) => scripts.push(node) };
+	const root = grow(document.byId.get('layout-try'), document);
+	Object.defineProperty(root, 'innerHTML', {
+		set: (markup) => parse(markup, root, document)
+	});
+	prepare(root);
+	document.everything = () => walk(root);
+	const sent = [];
+	const errors = [];
+	const drawings = [];
+	const sandbox = {
+		document,
+		console: { log() {}, warn() {}, error: (...args) => errors.push(args) },
+		URLSearchParams,
+		location: {
+			search: options.search || '',
+			hash: options.hash || '',
+			origin: 'https://studio.example'
+		},
+		_i18n_strings: STRINGS,
+		LAYOUT_ANALYSIS_DATA: options.data || library()
+	};
+	sandbox.window = sandbox;
+	sandbox.parent = options.framed
+		? { postMessage: (message, origin) => sent.push([structuredClone(message), origin]) }
+		: sandbox;
+	const context = vm.createContext(withMutant(sandbox));
+	const run = (file) => vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
+	// The popover installs itself once the document is read: only its words are used.
+	document.readyState = 'loading';
+	for (const file of SCRIPTS) run(path.join(UI, file));
+	delete document.listeners.DOMContentLoaded;
+	document.readyState = options.loading ? 'loading' : 'complete';
+	context.LAYOUT_KEYVIZ = {
+		...context.LAYOUT_KEYVIZ,
+		draw: (container, config) => drawings.push({ container, config })
+	};
+	if (options.before) options.before(context);
+	run(PAGE);
+	return controls({ context, document, root, sent, errors, scripts, drawings });
 }
 
 module.exports = { library, loadTryPage };

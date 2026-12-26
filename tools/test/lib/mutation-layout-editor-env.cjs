@@ -104,22 +104,22 @@ function localStorageOf(options) {
  */
 function createStorage(entries) {
 	const items = new Map(Object.entries(entries || {}));
-	const box = {
-		full: false,
-		closed: false,
-		items,
-		getItem(key) {
-			if (box.closed) throw new Error('storage unavailable');
-			return items.has(key) ? items.get(key) : null;
-		},
-		setItem(key, value) {
-			if (box.closed || box.full) throw new Error('storage refused');
-			items.set(key, String(value));
-		},
-		removeItem(key) {
-			if (box.closed) throw new Error('storage unavailable');
-			items.delete(key);
-		}
+	const box = { full: false, closed: false, items };
+	/** Throws what the browser throws when the test asks for a refusal. */
+	const refuse = (refused, message) => {
+		if (refused) throw new Error(message);
+	};
+	box.getItem = (key) => {
+		refuse(box.closed, 'storage unavailable');
+		return items.has(key) ? items.get(key) : null;
+	};
+	box.setItem = (key, value) => {
+		refuse(box.closed || box.full, 'storage refused');
+		items.set(key, String(value));
+	};
+	box.removeItem = (key) => {
+		refuse(box.closed, 'storage unavailable');
+		items.delete(key);
 	};
 	return box;
 }

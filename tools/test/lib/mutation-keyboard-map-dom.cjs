@@ -12,7 +12,10 @@
 
 'use strict';
 
-const VOID_TAGS = new Set(['meta', 'link', 'input', 'img', 'br']);
+const {
+	Document: BaseDocument
+} = require('../ui-pages/support/mutation-user-workflows-document.cjs');
+
 const FOCUSABLE_TAGS = new Set(['button', 'input', 'select']);
 const COMPOUND = /^([a-z][\w-]*)?((?:[#.][\w-]+|\[[\w-]+(?:="[^"]*")?\]|:checked)*)$/;
 const PART = /([#.])([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]|(:checked)/g;
@@ -66,66 +69,16 @@ function compile(selector) {
 // =================================
 // =================================
 
-class Element {
+// The tree, attributes and classes are those of the workflow editor's document;
+// its element class is not exported, so it is read off one of its elements.
+const BaseElement = Object.getPrototypeOf(new BaseDocument('').createElement('div')).constructor;
+
+class Element extends BaseElement {
 	constructor(tag, document) {
-		this.tag = tag;
-		this.ownerDocument = document;
-		this.attributes = new Map();
-		this.childNodes = [];
-		this.parentNode = null;
-		this.listeners = {};
-		this.typed = '';
+		super(tag, document);
 		this.isChecked = false;
-		this.selected = 0;
 		this.scrollWidth = 0;
 		this.clientWidth = 0;
-	}
-
-	get children() {
-		return this.childNodes.filter((node) => node instanceof Element);
-	}
-
-	get descendants() {
-		return this.children.flatMap((child) => [child, ...child.descendants]);
-	}
-
-	get isConnected() {
-		let at = this;
-		while (at.parentNode) at = at.parentNode;
-		return at === this.ownerDocument.root;
-	}
-
-	getAttribute(name) {
-		return this.attributes.has(name) ? this.attributes.get(name) : null;
-	}
-
-	setAttribute(name, value) {
-		this.attributes.set(name, String(value));
-	}
-
-	get id() {
-		return this.getAttribute('id') || '';
-	}
-
-	set id(value) {
-		this.setAttribute('id', value);
-	}
-
-	get className() {
-		return this.getAttribute('class') || '';
-	}
-
-	get classList() {
-		return { contains: (name) => this.className.split(/\s+/).includes(name) };
-	}
-
-	get hidden() {
-		return this.attributes.has('hidden');
-	}
-
-	set hidden(on) {
-		if (on) this.setAttribute('hidden', '');
-		else this.attributes.delete('hidden');
 	}
 
 	get type() {
@@ -148,18 +101,15 @@ class Element {
 				other.isChecked = false;
 	}
 
+	/** A radio answers its value attribute, every other control as usual. */
 	get value() {
-		if (this.tag === 'option') return this.getAttribute('value') ?? this.textContent;
-		if (this.tag === 'select') return this.children[this.selected]?.value ?? '';
-		return this.getAttribute('value') !== null && this.type === 'radio'
-			? this.getAttribute('value')
-			: this.typed;
+		if (this.type === 'radio' && this.getAttribute('value') !== null)
+			return this.getAttribute('value');
+		return super.value;
 	}
 
 	set value(value) {
-		if (this.tag === 'select')
-			this.selected = this.children.findIndex((option) => option.value === String(value));
-		else this.typed = String(value);
+		super.value = value;
 	}
 
 	get dataset() {
@@ -177,16 +127,6 @@ class Element {
 		return { baseVal: { consolidate: () => ({ matrix: { e, f } }) } };
 	}
 
-	get textContent() {
-		return this.childNodes
-			.map((node) => (node instanceof Element ? node.textContent : node))
-			.join('');
-	}
-
-	set textContent(value) {
-		this.replaceChildren(String(value));
-	}
-
 	detach(node) {
 		if (node instanceof Element && node.parentNode)
 			node.parentNode.childNodes = node.parentNode.childNodes.filter((other) => other !== node);
@@ -201,10 +141,6 @@ class Element {
 		return node;
 	}
 
-	append(...nodes) {
-		for (const node of nodes) this.childNodes.push(this.adopt(node));
-	}
-
 	insertBefore(node, before) {
 		const child = this.adopt(node);
 		const at = before === null ? this.childNodes.length : this.childNodes.indexOf(before);
@@ -217,18 +153,8 @@ class Element {
 		this.detach(this);
 	}
 
-	replaceChildren(...nodes) {
-		for (const child of this.children) child.parentNode = null;
-		this.childNodes = [];
-		this.append(...nodes);
-	}
-
 	querySelectorAll(selector) {
 		return this.descendants.filter(compile(selector));
-	}
-
-	querySelector(selector) {
-		return this.querySelectorAll(selector)[0] || null;
 	}
 
 	closest(selector) {
@@ -239,10 +165,6 @@ class Element {
 
 	contains(node) {
 		return node === this || this.descendants.includes(node);
-	}
-
-	addEventListener(type, listener) {
-		(this.listeners[type] = this.listeners[type] || []).push(listener);
 	}
 
 	focus() {
@@ -258,34 +180,13 @@ class Element {
 // =================================
 // =================================
 
-class Document {
+class Document extends BaseDocument {
 	constructor(html) {
+		super('');
+		// Read again with this document's own elements.
 		this.root = new Element('#document', this);
-		this.body = null;
-		this.listeners = {};
-		this.focused = null;
 		this.parse(html);
-	}
-
-	parse(html) {
-		const stack = [this.root];
-		for (const [, close, tag, attributes, text] of html.matchAll(
-			/<!--[^]*?-->|<!doctype[^>]*>|<(\/?)([a-z][a-z0-9]*)([^>]*)>|([^<]+)/g
-		)) {
-			const parent = stack[stack.length - 1];
-			if (text !== undefined) {
-				if (text.trim() !== '') parent.append(text.trim());
-			} else if (close) {
-				if (stack.pop().tag !== tag) throw new Error(`unbalanced </${tag}>`);
-			} else if (tag) {
-				const node = this.createElement(tag);
-				for (const [, name, value] of attributes.matchAll(/([\w-]+)(?:="([^"]*)")?/g))
-					node.setAttribute(name, value ?? '');
-				parent.append(node);
-				if (tag === 'body') this.body = node;
-				if (!VOID_TAGS.has(tag)) stack.push(node);
-			}
-		}
+		this.body = this.root.descendants.find((node) => node.tag === 'body') || null;
 	}
 
 	/** As in a browser, the body holds the focus when no control does. */
@@ -303,22 +204,6 @@ class Document {
 		const node = new Element(tag, this);
 		node.namespaceURI = namespace;
 		return node;
-	}
-
-	getElementById(id) {
-		return this.root.descendants.find((node) => node.id === id) || null;
-	}
-
-	querySelectorAll(selector) {
-		return this.root.querySelectorAll(selector);
-	}
-
-	querySelector(selector) {
-		return this.root.querySelector(selector);
-	}
-
-	addEventListener(type, listener) {
-		(this.listeners[type] = this.listeners[type] || []).push(listener);
 	}
 }
 
