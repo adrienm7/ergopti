@@ -989,11 +989,15 @@ local function build_window(channel, opening_generation, focus_owner)
 	if webview == nil or webview ~= candidate or closed or not candidate_is_owned() then return false end
 	_wv_committed = true
 
-	-- Safety: if didFinishNavigation fires very fast and queues pile up,
-	-- flush after 1.5 s regardless.
-	local scheduled = DeferredWork.after(require("core.timing.engine.timings").sec("ui", "webview_ready_safety_flush_ms"), function()
-		if candidate_is_owned() and not _ready then flush_queue() end
-	end, "changelog.ready_fallback")
+	-- Safety: neither the navigation event nor the page's « ready » may come in time.
+	local scheduled = require("core.ui.adapters.page_loaded").follow(candidate, {
+		name = "injectReleases",
+		seconds = require("core.timing.engine.timings").sec("ui", "webview_ready_safety_flush_ms"),
+		label = "changelog.ready_fallback",
+		waiting = function() return candidate_is_owned() and not _ready end,
+		on_loaded = flush_queue,
+		on_refused = function(category) Logger.error(LOG, "Changelog page question: %s.", category) end,
+	})
 
 	return scheduled == true and candidate_is_owned()
 end
