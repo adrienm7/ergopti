@@ -169,9 +169,21 @@ function checkFailing() {
 		file: 'unit/a.ahk',
 		test: status,
 		status,
+		detail: status === 'fail' ? 'the file is gone' : '',
 		ms: 1
 	}));
-	const passed = coverage.settle(ended, { tests: new Map(), files: new Map() });
+	const said = [];
+	const { log } = console;
+	console.log = (line) => said.push(line);
+	let passed;
+	try {
+		passed = coverage.settle(ended, { tests: new Map(), files: new Map() });
+	} finally {
+		console.log = log;
+	}
+	assert.deepEqual(said, [
+		'  windows: unit/a.ahk: « fail » is red under coverage: the file is gone'
+	]);
 	assert.deepEqual(
 		passed.map(({ test }) => test),
 		['pass']
@@ -374,7 +386,7 @@ function checkRunner() {
 			],
 			'../code.ahk': ['global SPEED := 0', 'Load() {', '\treturn OnlyInTests()', '}'],
 			'late.ahk': ['Late() => 1'],
-			'unit/test_wanted.ahk': ['/** One line. */', 'Test("a", () => _Shared())'],
+			'unit/test_wanted.ahk': ['/** One line. */', 'Test("a", () => "x" . _Shared())'],
 			'unit/test_dropped.ahk': ['#Include ../late.ahk', 'Test("b", () => _Shared())'],
 			'unit/test_helper.ahk': [
 				'/** One line. */',
@@ -386,7 +398,7 @@ function checkRunner() {
 			'unit/test_setup.ahk': ['SPEED := 4'],
 			'unit/test_stub.ahk': ['OnlyInTests() {', '}'],
 			'unit/other_name.ahk': ['Test("e", 0)'],
-			'unit/helpers.ahk': ['; Test("in a comment", 0)', 'Help() => A.Test(1)'],
+			'unit/helpers.ahk': ['; Test("in a comment", 0)', 'Help() => A.Test(1) . A._Shared()'],
 			'unit/test_new.ahk': ['Test("d", 0)']
 		};
 		fs.mkdirSync(path.join(suite, 'tests', 'unit'), { recursive: true });
