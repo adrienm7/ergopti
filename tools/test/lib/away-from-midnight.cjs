@@ -1,6 +1,6 @@
+// tools/test/lib/away-from-midnight.cjs
+
 /**
- * tools/test/lib/away-from-midnight.cjs
- *
  * ==============================================================================
  * MODULE: Away From Midnight (test helper)
  *
