@@ -651,6 +651,230 @@
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-words.cjs"],
 			"repro": "npm run test:metrics-words"
+		},
+		{
+			"id": "js-mutation-metrics-controls-filters",
+			"ordinal": 1203,
+			"name": "Dashboard Period, Source and Reset Filters",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-controls-filters.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-controls-filters.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-controls-keys",
+			"ordinal": 1204,
+			"name": "Dashboard Keyboard Geometry, Fingers and Key Names",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-controls-keys.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-controls-keys.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-controls-maintenance",
+			"ordinal": 1205,
+			"name": "Dashboard Export and Purge Controls",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-controls-maintenance.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-controls-maintenance.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-controls-modal",
+			"ordinal": 1206,
+			"name": "Dashboard Application Window",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-controls-modal.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-controls-modal.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-ngrams",
+			"ordinal": 1207,
+			"name": "Typing Metrics N-Gram Merging",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-ngrams.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-ngrams.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-answer-parts",
+			"ordinal": 1208,
+			"name": "Parts Of The Metrics Answers",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-answer-parts.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-answer-parts.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-computer-cards",
+			"ordinal": 1209,
+			"name": "Computer Figures Of The Screen-Time Window",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-computer-cards.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-computer-cards.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-day-cards",
+			"ordinal": 1210,
+			"name": "Day And Focus Figures Of The Screen-Time Window",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-day-cards.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-day-cards.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-format-keys",
+			"ordinal": 1211,
+			"name": "Key Sequences And Shortcut Chips Of The Typing Dashboard",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-format-keys.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-format-keys.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-format-numbers",
+			"ordinal": 1212,
+			"name": "Typing Dashboard Numbers, Dates And Trend Arrows",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-format-numbers.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-format-numbers.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-numbers",
+			"ordinal": 1213,
+			"name": "Numbers, Percentages And Durations Of The Metrics Windows",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-numbers.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-numbers.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-records-cards",
+			"ordinal": 1214,
+			"name": "Streaks, Records And Daily Goal Of The Screen-Time Window",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-records-cards.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-records-cards.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-typing-parts",
+			"ordinal": 1215,
+			"name": "Stored Keys, Finger Names And Typing Answer Parts",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-typing-parts.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-typing-parts.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-figures-work-cards",
+			"ordinal": 1216,
+			"name": "Application, Typing And Switch Figures Of The Screen-Time Window",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-figures-work-cards.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-figures-work-cards.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-characters",
+			"ordinal": 1217,
+			"name": "Typing Metrics Characters and Modifiers Tabs",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-characters.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-characters.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-colors",
+			"ordinal": 1218,
+			"name": "Typing Metrics Table Colors and Finger Distance",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-colors.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-colors.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-projection",
+			"ordinal": 1219,
+			"name": "Typing Metrics Table Figures",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-projection.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-projection.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-rows",
+			"ordinal": 1220,
+			"name": "Typing Metrics Table Rows, a Batch at a Time",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-rows.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-rows.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-tabs",
+			"ordinal": 1221,
+			"name": "Typing Metrics Table Tabs, Search and Sort",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-tabs.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-tabs.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-tools-find-bar",
+			"ordinal": 1222,
+			"name": "Find in Page Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-tools-find-bar.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-tools-find-bar.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-tools-hotstring-habit",
+			"ordinal": 1223,
+			"name": "Hotstring Habit Card Figures Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-tools-hotstring-habit.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-tools-hotstring-habit.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-tools-hotstring-usage",
+			"ordinal": 1224,
+			"name": "Hotstring Usage Request Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-tools-hotstring-usage.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-tools-hotstring-usage.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-tools-page-entry",
+			"ordinal": 1225,
+			"name": "Typing Page Entry Point Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-tools-page-entry.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-tools-page-entry.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-tools-pc-keycodes",
+			"ordinal": 1226,
+			"name": "PC Scan Codes on the Heatmap Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-tools-pc-keycodes.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-tools-pc-keycodes.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-tools-time-axis",
+			"ordinal": 1227,
+			"name": "Typing Charts Time Axis Test",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-tools-time-axis.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-tools-time-axis.cjs"
+		},
+		{
+			"id": "js-mutation-screen-time-state-publications",
+			"ordinal": 1228,
+			"name": "Screen-Time Publications and Retained Figures",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-screen-time-state-publications.cjs"],
+			"repro": "node tools/test/test-mutation-screen-time-state-publications.cjs"
+		},
+		{
+			"id": "js-mutation-screen-time-state-rollup",
+			"ordinal": 1229,
+			"name": "Screen-Time Figures of a Selection",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-screen-time-state-rollup.cjs"],
+			"repro": "node tools/test/test-mutation-screen-time-state-rollup.cjs"
+		},
+		{
+			"id": "js-mutation-screen-time-state-selection",
+			"ordinal": 1230,
+			"name": "Screen-Time Selection Rules",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-screen-time-state-selection.cjs"],
+			"repro": "node tools/test/test-mutation-screen-time-state-selection.cjs"
 		}
 	]
 }
