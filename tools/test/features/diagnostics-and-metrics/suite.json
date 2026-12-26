@@ -955,6 +955,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-screen-time-state-helpers.cjs"],
 			"repro": "node tools/test/test-mutation-screen-time-state-helpers.cjs"
+		},
+		{
+			"id": "js-mutation-screen-time-state-views",
+			"ordinal": 1241,
+			"name": "Screen-Time Views",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-screen-time-state-views.cjs"],
+			"repro": "node tools/test/test-mutation-screen-time-state-views.cjs"
+		},
+		{
+			"id": "js-mutation-screen-time-state-window",
+			"ordinal": 1242,
+			"name": "Screen-Time Window and Its Filters",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-screen-time-state-window.cjs"],
+			"repro": "node tools/test/test-mutation-screen-time-state-window.cjs"
 		}
 	]
 }
