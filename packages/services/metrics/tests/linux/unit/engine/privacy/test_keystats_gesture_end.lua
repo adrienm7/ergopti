@@ -75,9 +75,9 @@ end)
 
 helpers.describe("keystats counts a tap where it ends once its touch began unseen", function()
 	World.it("in the application admitted while the finger was down", function(w)
-		w.kl.bind_touchpads(function() return { path = "/dev/pad", name = "pad", units_x = 30, units_y = 30 } end,
-			function() return { known = true, enabled = true, map = "lrm", source = "test" } end,
-			function() return w.now end)
+		local pad = { path = "/dev/pad", name = "pad", units_x = 30, units_y = 30 }
+		local taps = { known = true, enabled = true, map = "lrm", source = "test" }
+		w.kl.bind_touchpads(function() return pad end, function() return taps end, function() return w.now end)
 		w.kl.on_app_focus(APP, w.advance(10))
 		w.kl.set_secure_field(true, true)
 		local function frame(at_ms) w.kl.record_pointer("frame", 0, 0, PAD, at_ms * 1000) end
