@@ -151,6 +151,7 @@ function M.with_bindings(options, scenario)
 			ensure_loaded = function(check) desk.loaded_with = check end,
 			has_assignments = function()
 				boundary(desk, "tap_keys.has_assignments")
+				assert(desk.loaded_with, "the assignments were asked before they were loaded")
 				return desk.assigned
 			end,
 			decide = function(keycode, keyboard_type)
