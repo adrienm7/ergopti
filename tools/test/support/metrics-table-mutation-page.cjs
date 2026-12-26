@@ -118,6 +118,15 @@ function loadTablePage(os = 'mac') {
 	context.cancelAnimationFrame = (id) => frames.delete(id);
 	context.CSS = { escape: (value) => value };
 	context.driver_meta = { os };
+	// The page fixture's classes ignore toggle's second argument; a browser's do not.
+	for (const element of elements.values()) {
+		const list = element.classList;
+		if (!list.contains) continue;
+		list.toggle = (name, on = !list.contains(name)) => {
+			list[on ? 'add' : 'remove'](name);
+			return on;
+		};
+	}
 	const tabs = tabButtons(page.html);
 	const tablist = listeningNode();
 	const queryAll = context.document.querySelectorAll;
