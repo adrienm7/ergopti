@@ -254,18 +254,32 @@ jobs:
           macos_signing_certificate_base64: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 }}
           macos_signing_certificate_password: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
 
-  # The signed APK, or a run that says why there is none: this call never fails,
+  # The signed APK, or a run that says why there is none: this job never fails the prerelease,
   # and the prerelease goes on without it.
   android:
     name: 'Android APK'
     needs: [plan]
-    uses: ./.github/workflows/ci-android.yml
-    with:
-      release: true
-      ref: ${{ needs.plan.outputs.sha }}
-    secrets:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Test the Android keyboard and sign its APK
+        # The other systems of a release do not wait for this app to be right.
+        continue-on-error: true
+        timeout-minutes: 20
+        uses: ./.github/actions/build-android
+        with:
+          release: 'true'
+          keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
 
   # Publishes only when every selected build succeeded; an unselected OS is
   # skipped, never a failure that would still publish the others.

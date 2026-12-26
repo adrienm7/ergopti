@@ -1,5 +1,5 @@
 {
-	"_comment": "The libraries the Android keyboard is built and tested with, each at one version with its SHA-256; tools/libraries.cjs downloads and checks them. None ships in the app. use: api holds the classes the code compiles against, sdk the Android Robolectric runs, test what KeyboardTest needs, coverage JaCoCo.",
+	"_comment": "The libraries the Android keyboard is built and tested with, each at one version with its SHA-256; libraries.cjs downloads and checks them. None ships in the app. use: api holds the classes the code compiles against, sdk the Android Robolectric runs, test what KeyboardTest needs, coverage JaCoCo.",
 	"repositories": {
 		"central": "https://repo1.maven.org/maven2",
 		"google": "https://maven.google.com"

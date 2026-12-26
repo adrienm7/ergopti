@@ -720,10 +720,12 @@ for (const [id, condition] of Object.entries(ALLOWED_JOB_IFS)) {
 // The same holds one level down: a gating step with continue-on-error turns its
 // own failure green, and its job then gates nothing. The report-only AHK annotator
 // may set it, the step before it remains the gate; and Wine's install, which gates
-// nothing: without Wine the Windows lane loads the driver itself.
+// nothing: without Wine the Windows lane loads the driver itself. A release goes on without
+// the Android app, whose own job in ci.yml stays fatal (test-android-app.cjs).
 const ALLOWED_STEP_CONTINUE_ON_ERROR = {
 	'Annotate AHK results': 'true',
-	'Install the Wine archives and AutoHotkey': 'true'
+	'Install the Wine archives and AutoHotkey': 'true',
+	'Test the Android keyboard and sign its APK': 'true'
 };
 for (const entry of pipeline.files()) {
 	for (const pipelineJob of pipeline.jobs(entry.rel)) {
@@ -789,7 +791,7 @@ const release = pipeline.job('release');
 const releaseNeeds = pipeline.needsOf(release);
 check(
 	JSON.stringify(releaseNeeds) ===
-		JSON.stringify(['publication-plan', 'promo-film', 'macos-update']),
+		JSON.stringify(['publication-plan', 'promo-film', 'android-apk', 'macos-update']),
 	'release waits only on its complete publication admission and the film it publishes'
 );
 check(

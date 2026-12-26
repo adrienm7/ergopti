@@ -569,7 +569,25 @@ const WINDOWS_FILE_RETENTION = [
 	}
 ];
 
+// The shared build-android action signs and uploads for a release alone; its report is
+// kept whatever the tests say, and its last step names the failure of a release.
+const ANDROID_STEP_CONDITIONS = [
+	[ENTRY, 'android'],
+	[RELEASE_BOX, 'android-apk']
+].flatMap(([rel, job]) =>
+	[
+		['Require the signing key of a release', "inputs.release == 'true'"],
+		['Keep the coverage report and the pictures of the screens', 'always()'],
+		['Sign the APK of the release', "inputs.release == 'true'"],
+		['Upload the APK as a release asset', "inputs.release == 'true'"],
+		[
+			'Say that the release goes on without the APK',
+			"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"
+		]
+	].map(([name, condition]) => [rel, job, name, condition])
+);
 const STEP_CONDITIONS = [
+	...ANDROID_STEP_CONDITIONS,
 	[
 		LINUX_BOX,
 		'test-linux',
@@ -1493,6 +1511,7 @@ for (const [key, value] of planOutputs) {
 				...['lane', 'unit_scope', 'tail'].flatMap((name) =>
 					['windows', 'macos', 'linux'].map((os) => name + '_' + os)
 				),
+				'android',
 				'common_site',
 				'common_scope',
 				'complete'
@@ -2298,6 +2317,8 @@ const PUBLICATION_INPUTS = [
 const PUBLICATION_SECRETS = [
 	'PAT_ERGOPTI',
 	'HOMEBREW_TAP_TOKEN',
+	'ANDROID_KEYSTORE_BASE64',
+	'ANDROID_KEYSTORE_PASS',
 	'WINDOWS_SIGNING_CERTIFICATE_BASE64',
 	'WINDOWS_SIGNING_CERTIFICATE_PASSWORD',
 	'WINDOWS_SIGNER_SUBJECT',

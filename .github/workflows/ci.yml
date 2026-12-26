@@ -667,7 +667,21 @@ jobs:
     name: 'Android'
     needs: [validate]
     if: needs.validate.outputs.android == 'true'
-    uses: ./.github/workflows/ci-android.yml
+    # The Ubuntu whose build tools the app is tried with.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Build and test the Android keyboard
+        uses: ./.github/actions/build-android
+        with:
+          release: 'false'
 
   # ─────────────────────────────────────────────────
   # 2.5) Common — shared JavaScript, property, mutation and site suites

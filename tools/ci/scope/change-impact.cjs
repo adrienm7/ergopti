@@ -55,7 +55,7 @@ const CommonScope = require('./common-scope.cjs');
 const PartPlan = require('./part-plan.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { summaryTable } = require('./plan-summary.cjs');
-const Android = require('../lib/android-app.cjs');
+const Android = require('../../lib/android-app.cjs');
 
 const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
@@ -152,6 +152,11 @@ function lanesOfAppFile(file) {
 function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 	const readers = (names, shared = true) =>
 		LANES.filter((lane) => names.some((name) => named(name, lane, shared)));
+	if (file.startsWith(Android.APP)) {
+		// As for a driver tree, the folders above the app are no read of it.
+		const inside = namesOf(file).filter((name) => name.length >= Android.APP.length);
+		return result('android', readers(inside, false), false, [], 'the Android app');
+	}
 	const narrower = Classes.impactClass(file, {
 		// The top folders are too broad a name to count as a read of one file.
 		readers: (path_) =>
@@ -172,8 +177,6 @@ function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 		const lanes = readers(namesOf(file));
 		return result('docs', lanes, false, [], lanes.length ? 'read by a lane source' : 'docs');
 	}
-	if (file.startsWith(Android.APP))
-		return result('android', readers(namesOf(file), false), false, [], 'the Android app');
 	if (file.startsWith(APP + '/')) {
 		const features = Features.domainsOfFile(file, domains);
 		const own = driverTreeOf(file);
