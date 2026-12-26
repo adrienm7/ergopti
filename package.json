@@ -154,6 +154,7 @@
 		"test:tray-paused-icon-shape": "node ./tools/test/test-tray-paused-icon-shape.cjs",
 		"test:hotstring-import-choices": "node ./tools/test/test-hotstring-import-choices.cjs",
 		"test:hotstring-import": "node ./tools/test/test-hotstring-import.cjs",
+		"test:hotstring-import-hostile-files": "node ./tools/test/test-hotstring-import-hostile-files.cjs",
 		"test:hotstring-import-command-line": "node ./tools/test/test-hotstring-import-command-line.cjs",
 		"test:hotstring-template-windows-gate": "node ./tools/test/test-hotstring-template-windows-gate.cjs",
 		"test:locale-order": "node ./tools/test/test-locale-order-single-source.cjs",
