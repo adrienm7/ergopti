@@ -68,7 +68,8 @@ Play(Label, Work, Said := 0, Every := false, Kinds := [0, "raise"]) {
 Later(Wall, Cpu := 1) => (Clocks.Wall += Wall, Clocks.Cpu := Cpu < 0 ? -1 : Clocks.Cpu + Cpu)
 Profile() => Moment(_BOOT_PROFILE_START) . " " . Moment(_BOOT_PROFILE_LAST) . " " . _BOOT_PROFILE_BEGUN
 
-; The boot timed.
+; The boot timed. The old process is 70 s old: past the age of this machine its tick would
+; fall below zero, which the profile reads as now (a host up for 15 minutes, 2026-12-26).
 Play("begin", () => (BootProfile_Begin(), Profile()), , true), Play("begin twice", () => (BootProfile_Begin(), BootProfile_Begin())), Play("begin before the process", () => (Clocks.Created := 200000001, BootProfile_Begin(), Profile())), Play("begin at once", () => (Clocks.Created := 200000000, BootProfile_Begin(), Profile()))
 Stamped(Cpus, Wall := 2) {
 	for Cpu in Cpus
@@ -76,7 +77,7 @@ Stamped(Cpus, Wall := 2) {
 	BootProfile_Begin()
 	return _BootProfileStampStore("drain").Length
 }
-Play("stamps", () => Stamped([1, 3.5, 4])), Play("stamps without the time of the process", () => Stamped([1, 2]), Map("GetProcessTimes1", 0)), Play("stamps of an old process", () => (Clocks.Created := -9000000000, Stamped([1]))), Play("stamps without processor", () => Stamped([-1, -1])), Play("stamps, processor lost", () => Stamped([1, -1])), Play("stamps, processor found", () => Stamped([-1, 1])), Play("stamps at zero", () => Stamped([0, 0])), Play("stamps before a process known at zero", () => (_BootProfileStampStore("push", "s"), _BootProfileReplayStamps(0), "told"))
+Play("stamps", () => Stamped([1, 3.5, 4])), Play("stamps without the time of the process", () => Stamped([1, 2]), Map("GetProcessTimes1", 0)), Play("stamps of an old process", () => (Clocks.Created := -500000000, Stamped([1]))), Play("stamps without processor", () => Stamped([-1, -1])), Play("stamps, processor lost", () => Stamped([1, -1])), Play("stamps, processor found", () => Stamped([-1, 1])), Play("stamps at zero", () => Stamped([0, 0])), Play("stamps before a process known at zero", () => (_BootProfileStampStore("push", "s"), _BootProfileReplayStamps(0), "told"))
 Play("stamps too many", () => (Many(66), _BootProfileStampStore("drain").Length)), Play("stamps as many as may be", () => (Many(64), _BootProfileStampStore("drain").Length)), Play("stamps none", () => (_BootProfileReplayStamps(5), "told"))
 Many(Count) {
 	Loop Count
