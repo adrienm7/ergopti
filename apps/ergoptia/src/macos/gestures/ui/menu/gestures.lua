@@ -84,7 +84,9 @@ function M.build(ctx)
 	--- @param previous boolean Previously published posture.
 	--- @return boolean committed
 	local function apply_gesture_posture(enabled, label)
-		local lifecycle = enabled and gestures.enable_all or gestures.disable_all
+		-- No `and … or`: a missing `enable_all` must be refused, never become `disable_all`.
+		local lifecycle
+		if enabled then lifecycle = gestures.enable_all else lifecycle = gestures.disable_all end
 		if type(lifecycle) ~= "function" then
 			Logger.error(LOG, "Gesture toggle refused because its lifecycle contract is incomplete.")
 			return false

@@ -87,7 +87,10 @@ function M.new(options)
 		if keyboard.apply_configuration(configuration, target.keyboard_claims) ~= true
 			or taps.apply_configuration(configuration, gestures.is_assignable) ~= true then return false end
 		for id, enabled in pairs(target.keys) do
-			if (enabled and bindings.enable or bindings.disable)(id) ~= true
+			-- No `and … or`: a missing `enable` must be refused, never become `disable`.
+			local lifecycle
+			if enabled then lifecycle = bindings.enable else lifecycle = bindings.disable end
+			if type(lifecycle) ~= "function" or lifecycle(id) ~= true
 				or bindings.is_enabled(id) ~= enabled then return false end
 		end
 		if bindings.set_chatgpt_url(target.url) ~= true or bindings.get_chatgpt_url() ~= target.url then return false end
