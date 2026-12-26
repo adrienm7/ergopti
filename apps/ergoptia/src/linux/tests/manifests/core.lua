@@ -278,4 +278,5 @@ return {
 	"tests.unit.platform.input.synthetic_input.test_x11_selection_stamp",
 	"tests.unit.gestures.engine.actions.test_window_switch_worker",
 	"tests.unit.gestures.engine.actions.test_window_switch_worker_transport",
+	"tests.unit.gestures.engine.actions.test_window_switch_lifecycle",
 }
