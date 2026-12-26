@@ -40,6 +40,7 @@ const FAKE_SPAWN = `(() => {
 		if (options?.stdio !== 'inherit') return real(cmd, args, options);
 		fs.appendFileSync(process.env.DRILL_LOG, JSON.stringify({ cmd, args, cwd: options.cwd, lua: options.env.LUA, git: options.env.GIT_DIR, shell: options.shell }) + '\\n');
 		if (args[0] === 'archive') fs.writeFileSync(args[args.indexOf('-o') + 1], 'tar');
+		if (cmd === 'git' && args[0] === 'init') fs.mkdirSync(path.join(options.cwd, '.git', 'info'), { recursive: true });
 		if (cmd === 'tar') {
 			const manifest = path.join(options.cwd, ${JSON.stringify(repoPaths.MANIFEST_REL)});
 			fs.mkdirSync(path.dirname(manifest), { recursive: true });
@@ -297,39 +298,46 @@ function aProductRenameRunsItsGates(work) {
 	const name = reversed[0].toUpperCase() + reversed.slice(1);
 	assert.deepEqual(done.calls.slice(2, 6).map(gitOf), [
 		'git init -q',
-		'git add -A',
+		'git add -Af',
 		'git commit -q -m drill base',
 		'git update-ref refs/remotes/origin/dev HEAD'
 	]);
 	const tool = (id, file, ...args) =>
 		[node, path.join(done.scratch, repoPaths.rel(id, file)), ...args].join(' ');
-	assert.deepEqual(lines.slice(6, 13), [
-		tool(
-			'tools.maintainer',
-			'rename-product.cjs',
-			'--product',
-			'app',
-			'--set',
-			`display=${name}`,
-			'--set',
-			`file_stem=${name}`,
-			'--set',
-			`folder=${name.toLowerCase()}`,
-			'--apply'
-		),
-		tool('tools.test', 'test-product-name-literals.cjs', '--totals'),
-		tool('tools.test', 'test-rename-product.cjs'),
-		tool('tools.test', 'test-legacy-folder-names.cjs'),
-		tool('tools.test', 'test-log-file-names-single-source.cjs'),
-		tool('tools.test', 'test-generator-output-ownership.cjs'),
-		tool('tools.test', 'test-i18n-product-placeholders.cjs', '--expect-app', name)
-	]);
-	expectGates(done, GATES.product.linux, 13);
+	const gates = [
+		['test-product-name-literals.cjs', '--totals'],
+		['test-rename-product.cjs'],
+		['test-legacy-folder-names.cjs'],
+		['test-log-file-names-single-source.cjs'],
+		['test-repo-path-literals.cjs', '--totals'],
+		['test-packaging-paths-exist.cjs'],
+		['test-markdown-links.cjs'],
+		['test-dev-tool-paths.cjs'],
+		['test-menu-manifest.cjs'],
+		['test-linux-package-layout.cjs'],
+		['test-macos-bundle-payload.cjs'],
+		['test-homebrew-cask.cjs'],
+		['test-update-asset-signature.cjs'],
+		['test-module-readmes.cjs'],
+		['test-site-learn-content.cjs'],
+		['test-gui-title-audit.cjs'],
+		['test-generator-output-ownership.cjs']
+	].map(([file, ...args]) => tool('tools.test', file, ...args));
+	gates.unshift(
+		tool('tools.maintainer', 'rename-product.cjs', '--product', 'app', '--name', name, '--apply')
+	);
+	gates.push(tool('tools.test', 'test-i18n-product-placeholders.cjs', '--expect-app', name));
+	assert.deepEqual(lines.slice(6, 6 + gates.length), gates);
+	const moved = 6 + gates.length;
+	// The packages link must not leave the scratch tree dirty before the rename.
+	const exclude = path.join(done.scratch, '.git', 'info', 'exclude');
+	assert.equal(fs.readFileSync(exclude, 'utf8'), 'node_modules\n');
+	expectGates(done, GATES.product.linux, moved);
 	linked(done);
 	assert.match(lines[0], /^git archive --format=tar -o .*rename-drill-head-\d+\.tar HEAD$/);
 	const archived = done.calls[0].args[3];
 	assert.ok(!fs.existsSync(path.join(path.dirname(done.scratch), path.basename(archived))));
-	const after = 13 + GATES.product.linux.length;
+	const after = moved + GATES.product.linux.length;
 	assert.deepEqual(done.calls.slice(after).map(gitOf), [
 		'git add -A -- . :(exclude)node_modules',
 		'git commit -q -m drill renamed',
@@ -338,7 +346,7 @@ function aProductRenameRunsItsGates(work) {
 	assert.match(done.stdout, new RegExp(`the application is now ${name} in the scratch copy\\.`));
 	const plain = drill(work, ['--product']);
 	assert.equal(plain.status, 0, plain.stderr);
-	assert.equal(plain.calls.length, 13);
+	assert.equal(plain.calls.length, moved);
 }
 
 function theArgumentsAreClosed(work) {
