@@ -353,7 +353,7 @@ jobs:
           ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
           ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled() && steps.ollama-native-seal.outcome == 'success') }}
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-artifact
         with:
           name: managed-ollama-build-${{ env.MACOS_STAGE_ARCHITECTURE }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
@@ -606,7 +606,7 @@ jobs:
           ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
           ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-artifact
         with:
           name: selected-release-native-ownership-${{ env.MACOS_STAGE_ARCHITECTURE }}-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 7
@@ -700,7 +700,7 @@ jobs:
           ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
           ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-artifact
         with:
           overwrite: true
           name: managed-ollama-launcher-build-${{ env.MACOS_STAGE_ARCHITECTURE }}-${{ github.run_id }}
@@ -775,7 +775,7 @@ jobs:
           ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
           ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-artifact
         with:
           overwrite: true
           name: managed-ollama-native-python-${{ env.MACOS_STAGE_ARCHITECTURE }}-${{ github.run_id }}
@@ -1395,7 +1395,7 @@ jobs:
           ERGOPTI_RELEASE_CHANNEL: '${{ inputs.channel }}'
           ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE: '${{ env.MACOS_STAGE_ARCHITECTURE }}'
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_SCENARIO != 'xctest') }}
-        uses: actions/upload-artifact@v4
+        uses: ./.github/actions/upload-artifact
         with:
           overwrite: true
           name: managed-ollama-inputs-${{ env.MACOS_STAGE_ARCHITECTURE }}-${{ github.sha }}-${{ github.run_id }}

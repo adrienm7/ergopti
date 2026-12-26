@@ -1,5 +1,5 @@
 {
-	"provenance": "Reviewed 144 original executable blocks, frozen Mac packet b09d1147; authored stage infrastructure. Never refresh from the workflow under test. Human-lot transport transposes only the reviewed metadata bindings and adds one genuine Unit map admission; never refresh from the workflow under test. The macOS 26 launcher XCTest, native probes and build-host self-tests move from package-macos to the launcher-native E2E role as reviewed entries under its role guard; Build receives and republishes their two receipts. The cold native MLX bootstrap leaves package-macos for the last Apple silicon launch lot, which runs on macOS 26 and receives it from its own build as reviewed entries under the launch role and its host guard; Build keeps only the crash-on-launch smoke test that gates signing. The managed Ollama build role leaves the E2E matrix for its own e2e-ollama-build job, reviewed entries moved unchanged with the E2E admission and receipt steps under the workflow's read-only token (it reads no run listing): a matrix cell cannot need another cell, so the E2E job and Build need that job and its receivers no longer race a queued build. On 2026-12-18 the clean managed Ollama build of e2e-ollama-build and the application build of package-macos moved, step for step, into the shared build-managed-ollama and build-macos actions that prerelease-fast.yml also runs; each job keeps its admission and its role guard on the action call, and the inlined action steps carry only their intrinsic release predicates. The later stages run on inputs.tail and macos-rows-ok admits the Unit stage alone, both against the persisted change impact plan. On 2026-12-23 the Apple silicon cells of a run that publishes nothing left the stages for apple-ollama-build, apple-e2e and apple-launch, which run the steps of the job named by same_steps through its YAML anchor, and for the verdict apple-ok (maintainer: a missing Apple silicon Mac holds no other result). The Apple silicon jobs spare every branch but main; apple-unproven shows, in red, the cells no Mac ran (2026-12-24). The same day the cells of a release left its stages too: Build runs on macos-26-intel, the crash-on-launch guard of the release archive moved from the shared build action to every launch lot, and apple-ok republishes the two receipts of the launcher cell, which Build did.",
+	"provenance": "Reviewed 144 original executable blocks, frozen Mac packet b09d1147; authored stage infrastructure. Never refresh from the workflow under test. Human-lot transport transposes only the reviewed metadata bindings and adds one genuine Unit map admission; never refresh from the workflow under test. The macOS 26 launcher XCTest, native probes and build-host self-tests move from package-macos to the launcher-native E2E role as reviewed entries under its role guard; Build receives and republishes their two receipts. The cold native MLX bootstrap leaves package-macos for the last Apple silicon launch lot, which runs on macOS 26 and receives it from its own build as reviewed entries under the launch role and its host guard; Build keeps only the crash-on-launch smoke test that gates signing. The managed Ollama build role leaves the E2E matrix for its own e2e-ollama-build job, reviewed entries moved unchanged with the E2E admission and receipt steps under the workflow's read-only token (it reads no run listing): a matrix cell cannot need another cell, so the E2E job and Build need that job and its receivers no longer race a queued build. On 2026-12-18 the clean managed Ollama build of e2e-ollama-build and the application build of package-macos moved, step for step, into the shared build-managed-ollama and build-macos actions that prerelease-fast.yml also runs; each job keeps its admission and its role guard on the action call, and the inlined action steps carry only their intrinsic release predicates. The later stages run on inputs.tail and macos-rows-ok admits the Unit stage alone, both against the persisted change impact plan. On 2026-12-23 the Apple silicon cells of a run that publishes nothing left the stages for apple-ollama-build, apple-e2e and apple-launch, which run the steps of the job named by same_steps through its YAML anchor, and for the verdict apple-ok (maintainer: a missing Apple silicon Mac holds no other result). The Apple silicon jobs spare every branch but main; apple-unproven shows, in red, the cells no Mac ran (2026-12-24). The same day the cells of a release left its stages too: Build runs on macos-26-intel, the crash-on-launch guard of the release archive moved from the shared build action to every launch lot, and apple-ok republishes the two receipts of the launcher cell, which Build did. On 2026-12-26 GitHub's artifact service refused one evidence upload of the Intel runtime cell, which skipped every later step that runs on success only: the uploads that steps or jobs come after, five in the managed Ollama roles, run through the upload-artifact action of the repository, which tries twice, reviewed entries of its four steps.",
 	"jobs": [
 		{
 			"id": "test-hs",
@@ -193,8 +193,31 @@
 				},
 				{
 					"name": "Hand the clean native source build to its receiving cell",
-					"uses": "actions/upload-artifact@v4",
+					"uses": "./.github/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-build' && (!cancelled() && steps.ollama-native-seal.outcome == 'success') }}"
+				},
+				{
+					"name": "Upload the artifact",
+					"id": "first",
+					"uses": "actions/upload-artifact@v4",
+					"continue-on-error": true
+				},
+				{
+					"name": "Wait before the second try",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"shell": "bash"
+				},
+				{
+					"name": "Upload the artifact again",
+					"id": "second",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"continue-on-error": true
+				},
+				{
+					"name": "Refuse an artifact that was not uploaded",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' && steps.second.outcome != 'success' }}",
+					"shell": "bash"
 				},
 				{
 					"name": "Retain the clean native source build evidence",
@@ -304,8 +327,31 @@
 				},
 				{
 					"name": "Retain selected-release native ownership receiving",
-					"uses": "actions/upload-artifact@v4",
+					"uses": "./.github/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}"
+				},
+				{
+					"name": "Upload the artifact",
+					"id": "first",
+					"uses": "actions/upload-artifact@v4",
+					"continue-on-error": true
+				},
+				{
+					"name": "Wait before the second try",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"shell": "bash"
+				},
+				{
+					"name": "Upload the artifact again",
+					"id": "second",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"continue-on-error": true
+				},
+				{
+					"name": "Refuse an artifact that was not uploaded",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' && steps.second.outcome != 'success' }}",
+					"shell": "bash"
 				},
 				{
 					"name": "Admit the canonical native toolchain and public inputs",
@@ -321,8 +367,31 @@
 				},
 				{
 					"name": "Retain independent native launcher compiler diagnostics",
-					"uses": "actions/upload-artifact@v4",
+					"uses": "./.github/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}"
+				},
+				{
+					"name": "Upload the artifact",
+					"id": "first",
+					"uses": "actions/upload-artifact@v4",
+					"continue-on-error": true
+				},
+				{
+					"name": "Wait before the second try",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"shell": "bash"
+				},
+				{
+					"name": "Upload the artifact again",
+					"id": "second",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"continue-on-error": true
+				},
+				{
+					"name": "Refuse an artifact that was not uploaded",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' && steps.second.outcome != 'success' }}",
+					"shell": "bash"
 				},
 				{
 					"name": "Prepare locked native HTTP receiving clients",
@@ -337,8 +406,31 @@
 				},
 				{
 					"name": "Retain actual private-session and numeric TLS peer diagnostics",
-					"uses": "actions/upload-artifact@v4",
+					"uses": "./.github/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always() && env.MACOS_STAGE_SCENARIO != 'xctest') }}"
+				},
+				{
+					"name": "Upload the artifact",
+					"id": "first",
+					"uses": "actions/upload-artifact@v4",
+					"continue-on-error": true
+				},
+				{
+					"name": "Wait before the second try",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"shell": "bash"
+				},
+				{
+					"name": "Upload the artifact again",
+					"id": "second",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"continue-on-error": true
+				},
+				{
+					"name": "Refuse an artifact that was not uploaded",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' && steps.second.outcome != 'success' }}",
+					"shell": "bash"
 				},
 				{
 					"name": "Name the Intel XCTest SwiftPM build",
@@ -464,8 +556,31 @@
 				},
 				{
 					"name": "Upload qualified native inputs for the application catalogue",
-					"uses": "actions/upload-artifact@v4",
+					"uses": "./.github/actions/upload-artifact",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (env.MACOS_STAGE_SCENARIO != 'xctest') }}"
+				},
+				{
+					"name": "Upload the artifact",
+					"id": "first",
+					"uses": "actions/upload-artifact@v4",
+					"continue-on-error": true
+				},
+				{
+					"name": "Wait before the second try",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"shell": "bash"
+				},
+				{
+					"name": "Upload the artifact again",
+					"id": "second",
+					"uses": "actions/upload-artifact@v4",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' }}",
+					"continue-on-error": true
+				},
+				{
+					"name": "Refuse an artifact that was not uploaded",
+					"if": "${{ !cancelled() && steps.first.outcome == 'failure' && steps.second.outcome != 'success' }}",
+					"shell": "bash"
 				},
 				{
 					"name": "Retain actual native producer, catalogue and receiving evidence",

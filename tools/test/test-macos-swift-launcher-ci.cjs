@@ -727,12 +727,33 @@ const ALLOWED_STEP_CONTINUE_ON_ERROR = {
 	'Install the Wine archives and AutoHotkey': 'true',
 	'Test the Android keyboard and sign its APK': 'true'
 };
+// Nor does a try of an upload that GitHub may refuse, as long as a later step of the
+// same shared action reads its outcome and fails the job (test-managed-ollama-handoff.cjs
+// holds that action to its four steps).
+const judgedLater = (steps, index) => {
+	const id = pipeline.stepField(steps[index].body, 'id');
+	return (
+		pipeline.stepField(steps[index].body, 'uses') === 'actions/upload-artifact@v4' &&
+		id !== null &&
+		steps
+			.slice(index + 1, index + 4)
+			.some(
+				({ body }) =>
+					pipeline.stepField(body, 'continue-on-error') === null &&
+					(pipeline.stepField(body, 'if') ?? '').includes(`steps.${id}.outcome`) &&
+					/^ +exit 1$/m.test(body)
+			)
+	);
+};
 for (const entry of pipeline.files()) {
 	for (const pipelineJob of pipeline.jobs(entry.rel)) {
-		for (const pipelineStep of pipeline.steps(pipelineJob.body)) {
+		const jobSteps = pipeline.steps(pipelineJob.body);
+		for (const [index, pipelineStep] of jobSteps.entries()) {
 			const value = pipeline.stepField(pipelineStep.body, 'continue-on-error');
 			check(
-				value === null || ALLOWED_STEP_CONTINUE_ON_ERROR[pipelineStep.name] === value,
+				value === null ||
+					ALLOWED_STEP_CONTINUE_ON_ERROR[pipelineStep.name] === value ||
+					judgedLater(jobSteps, index),
 				`${entry.rel}: step "${pipelineStep.name}" of job \`${pipelineJob.id}\` sets continue-on-error: ${value}; ` +
 					`only ${Object.keys(ALLOWED_STEP_CONTINUE_ON_ERROR).join(' and ')} may`
 			);

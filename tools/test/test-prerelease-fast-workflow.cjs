@@ -117,8 +117,8 @@ check('both workflows run the same build and publication actions', () => {
 			.actions()
 			.map((entry) => entry.rel)
 			.sort(),
-		// Wine loads the driver for a test; no package comes from it.
-		[...Object.values(ACTIONS), ACTIONS.linux.replace('build-linux', 'install-wine')]
+		// Wine loads the driver for a test and the upload keeps evidence; no package comes from them.
+		[...Object.values(ACTIONS), ACTION('install-wine'), ACTION('upload-artifact')]
 			.map((action) => `${action.slice(2)}/action.yml`)
 			.sort()
 	);
