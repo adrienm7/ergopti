@@ -209,17 +209,29 @@ local function export_step()
 	end
 end
 
+--- Purge rows in the store; nil when it cannot be read.
+local function purge_rows()
+	local rows = _store.query_rows(string.format("SELECT count(*) FROM events_system WHERE action='%s';",
+		require("metrics.engine.maintenance").TOMBSTONE_ACTION))
+	return rows and tonumber(rows[1])
+end
+
+--- Records the purge rows as swept, once their copies are gone.
+--- @param count integer|nil Purge rows, read now when absent.
+function M.purge_swept(count)
+	count = count or purge_rows()
+	if not count then return end
+	_store.set_meta("purges_swept", count)
+end
+
 --- A purge asked on another computer reaches this store through its ledger,
 --- and the copies saved beside it must go too. Each purge removes them once, and
 --- again at the next scan or start while one refuses to go.
 local function forget_purged()
 	if not _on_purge then return end
-	local rows = _store.query_rows(string.format("SELECT count(*) FROM events_system WHERE action='%s';",
-		require("metrics.engine.maintenance").TOMBSTONE_ACTION))
-	local count = rows and tonumber(rows[1])
-	-- The meta row counts the purges whose saved copies are gone.
+	local count = purge_rows()
 	if not count or count == 0 or _store.get_meta("purges_swept") == tostring(count) then return end
-	if _on_purge() then _store.set_meta("purges_swept", count) end
+	if _on_purge() then M.purge_swept(count) end
 end
 
 --- Imports the next bounded slice of the other devices' ledgers. Runs only

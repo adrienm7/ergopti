@@ -3672,6 +3672,7 @@ function _maintenance.advance()
 				return _maintenance.finish(request, false, nil, true)
 			end
 			if not _maintenance.sweep() then return _maintenance.finish(request, false, nil, true) end
+			DeviceLedger.purge_swept()
 			return _maintenance.finish(request, true)
 		end
 		local Maintenance = require("metrics.engine.maintenance")

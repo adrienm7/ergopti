@@ -144,5 +144,38 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 				"a trigger used only before the purge is named again")
 		end)
 	end)
+end)
 
+helpers.describe("a purge asked here, seen again by the ledger scan (Linux)", function()
+	Home.it("sweeps a purge asked here once, and keeps what is typed after it (purge-own-once)", function()
+		Native.with(function(collector)
+			local metrics_dir, database = Home.path("metrics-own"), Home.fresh_db()
+			assert(collector.init(Home.options({ sqlite_path = database, metrics_dir = metrics_dir })))
+			require("tests.support.metrics.consent_fixture").enable(collector)
+			type_now(collector, { "o", "l", "d", " " })
+			Native.flush(collector)
+			local answered
+			assert(collector.request_metrics_maintenance("purge", function(success) answered = success end))
+			helpers.assert_true(tick(collector, function() collector.pump_flush() return answered ~= nil end))
+			local generation = collector.purge_generation()
+			require("core.events.input_activity")._reset()
+			type_now(collector, { "k", "e", "p" })
+			local interval = require("core.timing.engine.timings").ms("keystats", "ledger_import_interval_ms")
+			local Monotonic = require("core.logger.engine.monotonic")
+			local real, scans = Monotonic.now_ms, 0
+			Monotonic.now_ms = function() return real() + 2 * interval end
+			local ok, failure = pcall(tick, collector, function()
+				collector.pump_flush()
+				scans = scans + 1
+				return scans > 60
+			end)
+			Monotonic.now_ms = real
+			assert(ok, failure)
+			helpers.assert_eq(collector.purge_generation(), generation, "the own purge is swept a second time")
+			type_now(collector, { "t", " " })
+			Native.flush(collector)
+			local words = Store.sql(database, "SELECT token FROM ngram_words;")
+			helpers.assert_true(words:find("kept", 1, true) ~= nil, "what was typed since is dropped: " .. words)
+		end)
+	end)
 end)
