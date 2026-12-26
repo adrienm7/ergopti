@@ -17,6 +17,8 @@ return {
 	"tests.unit.settings.preferences.test_hotstring_preference_writes",
 	"tests.unit.settings.preferences.test_legacy_hotstring_refusals",
 	"tests.unit.hotstrings.engine.engine.test_engine_wrapper",
+	"tests.unit.hotstrings.engine.engine.test_repeat_key_refusals",
+	"tests.unit.hotstrings.engine.catalogue.test_personal_info_fields_loading",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_admission",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_preparation",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_delivery",

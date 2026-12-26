@@ -156,6 +156,55 @@
 			"original": "candidate_hotstrings[key] = value",
 			"replacement": "do end",
 			"reason": "The probe compares custom records only, which depend on terminators; other leaves were already reported by the first resolve."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/repeat_key.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only an absent file reaches the fallback and the codec ignores a line without '=', so both decode to a table with no [hotstrings] (tried a missing config.toml)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/repeat_key.lua",
+			"source": "if type(buffer) ~= \"string\" or type(magic_key) ~= \"string\" or magic_key == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty key is already refused by the suffix test (sub(-0) is the whole buffer); only the literal key 'mutated' differs, which MagicKey.validate refuses as more than one character."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/repeat_key.lua",
+			"source": "if not previous then return nil end",
+			"original": "not previous",
+			"replacement": "false",
+			"reason": "With no previous character the next tests still return nil: is_hotstring_word_char(nil) is false (tried resolve of the key alone)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/personal_info_fields.lua",
+			"source": "mask_char            = \"•\",",
+			"original": "\"•\"",
+			"replacement": "\"\"",
+			"reason": "FAIL_CLOSED never passes validate_policy (math.huge % 1 is NaN), so mask draws its own bullet and redact_for_log falls back to U+2022 for an empty mask_char."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/personal_info_fields.lua",
+			"source": "reveal_head          = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "FAIL_CLOSED never passes validate_policy (min_length math.huge), so mask hides every character without reading reveal_head (tried a value with separators)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/personal_info_fields.lua",
+			"source": "reveal_tail          = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "FAIL_CLOSED never passes validate_policy (min_length math.huge), so mask hides every character without reading reveal_tail (tried a value with separators)."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/personal_info_fields.lua",
+			"source": "preserve_separators  = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "FAIL_CLOSED never passes validate_policy, so mask hides separators too without reading preserve_separators (tried 'ab 12-cd')."
 		}
 	]
 }
