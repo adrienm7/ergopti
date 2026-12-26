@@ -125,7 +125,9 @@ public class Clavier
 	public View onCreateInputView() {
 		frame = new Frame(this);
 		view = new KeyboardView(this, this);
+		// The keys wrote in a page of the former view: they go back to the application.
 		list = null;
+		typing = null;
 		fond = new Fond(this);
 		frame.addView(
 			fond,
@@ -164,7 +166,9 @@ public class Clavier
 		learns = (a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0;
 		int c = a.inputType & InputType.TYPE_MASK_CLASS,
 			v = a.inputType & InputType.TYPE_MASK_VARIATION;
+		locked = ((android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE)).isKeyguardLocked();
 		secret =
+			locked ||
 			(c == InputType.TYPE_CLASS_TEXT &&
 				(v == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
 					v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
@@ -196,6 +200,8 @@ public class Clavier
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
 	private boolean mails, mailField, siteField, learns;
+	/** Whether the screen is locked: whoever holds the phone sees nothing of what was copied, learned or photographed. */
+	private boolean locked;
 	/** Whether this field takes digits: no word, no hotstring and no correction there. */
 	private boolean numbers;
 	/** Whether this field takes ordinary sentences, that may be corrected. */
@@ -662,7 +668,7 @@ public class Clavier
 			);
 			return;
 		}
-		if (captures.picture != null) {
+		if (captures.picture != null && !locked) {
 			final boolean direct = image(captures.mime);
 			l.add(
 				new Tip("", direct ? "Insérer la capture" : "Copier la capture", captures.picture) {
@@ -683,7 +689,7 @@ public class Clavier
 		view.likely.putAll(words.next(before()));
 		final String copied = clips.fresh();
 		if (w.isEmpty() && copied != null) l.add(
-			new Tip(Icons.CLIPS, copied.trim().replaceAll("\\s+", " "), null) {
+			new Tip(Icons.CLIPS, Clips.brief(copied), null) {
 				public void run() {
 					clips.used();
 					paste(copied);
@@ -784,7 +790,7 @@ public class Clavier
 				}
 			}
 		);
-		final String copied = clips.fresh(),
+		final String copied = locked ? null : clips.fresh(),
 			code = Pad.code(copied);
 		if (code != null) l.add(
 			new Tip(Icons.CLIPS, code, null) {
@@ -1126,6 +1132,10 @@ public class Clavier
 
 	@Override
 	public void clips() {
+		if (locked) {
+			said("Déverrouille le téléphone pour voir les textes copiés");
+			return;
+		}
 		view.stop();
 		closeList();
 		list = new ClipPage(this, clips, this, view.colors, view.getWidth());
@@ -1341,7 +1351,7 @@ public class Clavier
 
 	/** The page of GIFs, on the words just written; a password is never searched. */
 	private void gifs() {
-		if (!Web.on(Store.prefs(this))) return;
+		if (locked || !Web.on(Store.prefs(this))) return;
 		String words = secret ? "" : Web.asked(before());
 		view.stop();
 		closeList();

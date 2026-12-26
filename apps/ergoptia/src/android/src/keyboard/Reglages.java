@@ -220,7 +220,9 @@ public final class Reglages
 	private void choose(Intent i) {
 		if (i == null) return;
 		if (i.hasExtra(PAGE)) {
-			show(i.getIntExtra(PAGE, MENU));
+			// Any application may open this page: a number that is none of ours opens the menu.
+			int asked = i.getIntExtra(PAGE, MENU);
+			show(asked >= 0 && asked < PAGES.length ? asked : MENU);
 			i.removeExtra(PAGE);
 		}
 		if (!i.getBooleanExtra(CHOOSE, false)) return;
@@ -2103,7 +2105,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Internet ne sert qu’à la recherche de GIF, désactivée tant que tu ne l’actives pas : elle envoie alors les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet ne sert qu’à la recherche de GIF, désactivée tant que tu ne l’actives pas : elle envoie alors les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."

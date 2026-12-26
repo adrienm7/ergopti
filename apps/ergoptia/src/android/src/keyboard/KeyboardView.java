@@ -1494,9 +1494,26 @@ final class KeyboardView extends View {
 		invalidate();
 	}
 
+	/** Repeats this while its finger stays; one at a time, so that a second finger never leaves the first one's behind. */
+	private void again(Runnable what) {
+		if (repeat != null) hand.removeCallbacks(repeat);
+		repeat = what;
+		hand.postDelayed(repeat, 400);
+	}
+
+	/** What the suggestion under this point writes; null elsewhere. */
+	private String offered(float x, float y) {
+		for (int i = 0; i < tipBoxes.size() && i < tips.size(); i++) if (tipBoxes.get(i).contains(x, y)) return tips
+			.get(i)
+			.label;
+		return null;
+	}
+
 	private void down(int id, float x, float y) {
 		touched = SystemClock.uptimeMillis();
 		if (board == null) return;
+		// The letter another finger still holds is written first and changes the suggestions: the one that was seen is kept.
+		String offer = offered(x, y);
 		if (join(id, x, y)) return;
 		flush();
 		// Fast typing: a second finger ends the key the first one still holds.
@@ -1520,8 +1537,12 @@ final class KeyboardView extends View {
 			}
 			if (nameBox.contains(x, y)) host.list();
 			else if (gearBox.contains(x, y)) host.settings();
-			else for (int i = 0; i < tipBoxes.size(); i++) if (tipBoxes.get(i).contains(x, y)) {
-				tips.get(i).run();
+			else if (offer != null) {
+				for (Tip t : tips)
+					if (t.label.equals(offer)) {
+						t.run();
+						break;
+					}
 				return;
 			}
 			for (int i = 0; i < toolBoxes.size(); i++) if (toolBoxes.get(i).contains(x, y)) {
@@ -1561,28 +1582,30 @@ final class KeyboardView extends View {
 			f.done = true;
 			layered(other);
 			if (Layers.repeats(other)) {
-				repeat = new Runnable() {
-					int n;
+				again(
+					new Runnable() {
+						int n;
 
-					public void run() {
-						layered(other);
-						hand.postDelayed(this, ++n > 12 ? 35 : 75);
+						public void run() {
+							layered(other);
+							hand.postDelayed(this, ++n > 12 ? 35 : 75);
+						}
 					}
-				};
-				hand.postDelayed(repeat, 400);
+				);
 			}
 		} else if (repeats(kind)) {
 			f.done = true;
 			again(kind);
-			repeat = new Runnable() {
-				int n;
+			again(
+				new Runnable() {
+					int n;
 
-				public void run() {
-					again(kind);
-					hand.postDelayed(this, ++n > 12 ? 35 : 75);
+					public void run() {
+						again(kind);
+						hand.postDelayed(this, ++n > 12 ? 35 : 75);
+					}
 				}
-			};
-			hand.postDelayed(repeat, 400);
+			);
 		} else if (kind == Board.CHAR || kind == Board.TEXT || kind == Board.GLOBE) {
 			f.hold = new Runnable() {
 				public void run() {

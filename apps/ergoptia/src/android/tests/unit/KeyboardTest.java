@@ -829,6 +829,151 @@ public class KeyboardTest {
 		Assert.assertNull(Pad.code(null));
 	}
 
+	private void lock(boolean yes) {
+		Shadows.shadowOf((android.app.KeyguardManager) k.getSystemService(Context.KEYGUARD_SERVICE)).setKeyguardLocked(yes);
+	}
+
+	/** Over the lock screen, nothing copied, learned or searched shows, whatever the field. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void lockedScreen() throws Exception {
+		start(1170);
+		ready();
+		((android.content.ClipboardManager) k.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(
+			ClipData.newPlainText("a", "493021")
+		);
+		ShadowLooper.idleMainLooper();
+		lock(true);
+		for (int type : new int[] { InputType.TYPE_CLASS_TEXT, InputType.TYPE_CLASS_NUMBER }) {
+			field(type);
+			k.captured();
+			Assert.assertFalse(bar(), bar().contains("493021"));
+			k.clips();
+			Assert.assertEquals(2, fr.getChildCount());
+			k.tool(4);
+			Assert.assertEquals(2, fr.getChildCount());
+			k.onFinishInputView(false);
+			field(type);
+			k.f.e.append("bonj");
+			k.onUpdateSelection(0, 0, 4, 4, -1, -1);
+			Assert.assertEquals("", bar());
+		}
+		lock(false);
+		field(InputType.TYPE_CLASS_NUMBER);
+		k.captured();
+		Assert.assertTrue(bar(), bar().contains("493021"));
+		k.clips();
+		Assert.assertEquals(3, fr.getChildCount());
+	}
+
+	/** The phone turns while a search is open: the keys write in the application again, and Enter works. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void turnedDuringSearch() throws Exception {
+		start(1170);
+		k.emojis();
+		k.typing(
+			new PageInput(
+				v,
+				new Runnable() {
+					public void run() {}
+				}
+			)
+		);
+		fr = (FrameLayout) k.onCreateInputView();
+		lay();
+		v = (KeyboardView) fr.getChildAt(1);
+		k.f.e.clear();
+		k.value("a");
+		eq("a");
+		k.enter();
+	}
+
+	/** A copied book does not hold the keys back. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void hugeCopy() throws Exception {
+		start(1170);
+		StringBuilder b = new StringBuilder("  Début 😀");
+		while (b.length() < 90000) b.append(" mot 1234");
+		((android.content.ClipboardManager) k.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(
+			ClipData.newPlainText("a", b)
+		);
+		ShadowLooper.idleMainLooper();
+		k.captured();
+		for (Tip t : v.tips) Assert.assertTrue(t.label.length() < 500);
+		Assert.assertTrue(Clips.brief(b.toString()).startsWith("Début 😀 mot"));
+		Assert.assertEquals("a b", Clips.brief(" a \n b "));
+		Assert.assertNull(Pad.code(b.toString()));
+		k.clips();
+		lay();
+	}
+
+	/** The address given for one picture never opens the next one. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void oneAddressOnePicture() throws Exception {
+		start(1170);
+		java.io.File a = Partage.fresh(k, "png");
+		Assert.assertTrue(a.createNewFile());
+		android.net.Uri first = Partage.uri(k, a);
+		java.io.File b = Partage.fresh(k, "png");
+		Assert.assertTrue(b.createNewFile());
+		Assert.assertNotEquals(a.getName(), b.getName());
+		Assert.assertFalse(a.exists());
+		Assert.assertNotEquals(first.getPath(), Partage.uri(k, b).getPath());
+	}
+
+	/** Another application cannot bring the settings down with a page that does not exist. */
+	@Test
+	public void unknownPage() {
+		for (int page : new int[] { 99, -7, Integer.MIN_VALUE })
+			Robolectric.buildActivity(Reglages.class, new android.content.Intent().putExtra(Reglages.PAGE, page)).setup();
+	}
+
+	/** Two fingers on keys that repeat: once both are up, nothing more is erased. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void twoRepeats() throws Exception {
+		start(1170);
+		k.f.e.append("un texte assez long pour perdre beaucoup de lettres");
+		float[] back = at(Board.BACK, null);
+		java.lang.reflect.Method down = KeyboardView.class.getDeclaredMethod("down", int.class, float.class, float.class);
+		down.setAccessible(true);
+		down.invoke(v, 0, back[0], back[1]);
+		down.invoke(v, 1, back[0] + 4, back[1]);
+		v.stop();
+		int left = k.f.e.length();
+		ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals(left, k.f.e.length());
+	}
+
+	/** A suggestion tapped while a letter is still held never crashes, and writes the word that was seen or none. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void tipOverHeldLetter() throws Exception {
+		start(1170);
+		ready();
+		java.lang.reflect.Method down = KeyboardView.class.getDeclaredMethod("down", int.class, float.class, float.class);
+		down.setAccessible(true);
+		v.shift = 0;
+		for (String held : new String[] { "KeyU", "KeyZ", "KeyP" })
+			for (int i = 0; i < 4; i++) {
+				after("bonjo");
+				lay();
+				shot(fr, "held");
+				if (i >= ((java.util.List<?>) g("tipBoxes")).size()) break;
+				RectF box = tipBox(i);
+				String seen = v.tips.get(i).label;
+				float[] p = at(Board.CHAR, held);
+				down.invoke(v, 0, p[0], p[1]);
+				down.invoke(v, 1, box.centerX(), box.centerY());
+				v.stop();
+				String e = k.f.e.toString();
+				Assert.assertTrue(held + " " + seen + " " + e, e.startsWith("bonjo") || e.contains(seen));
+			}
+	}
+
 	/** Answers of the sites, in the forms their documentation gives. */
 	private static final String GIPHY =
 			"{\"data\":[{\"title\":\"Eddy Malou\",\"url\":\"https://giphy.com/gifs/x\",\"images\":{\"original\":{\"url\":\"https://media.giphy.com/o.gif?cid=1\",\"width\":\"480\"},\"fixed_height_small\":{\"url\":\"https://media.giphy.com/s.gif\",\"width\":\"200\"},\"original_still\":{\"url\":\"https://media.giphy.com/still.png\",\"width\":\"220\"}}}]}",

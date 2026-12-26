@@ -17,6 +17,9 @@ import android.widget.TextView;
 /** One copied text: a tap pastes it, a long press opens its actions, a swipe pins or deletes it. */
 final class ClipCell extends LinearLayout {
 
+	/** A longer text is shown in part. */
+	private static final int LONG = 1000;
+
 	interface Host {
 		void take(Clips.Clip k);
 		void actions(Clips.Clip k, View near);
@@ -178,7 +181,7 @@ final class ClipCell extends LinearLayout {
 		picture.setVisibility(seen ? VISIBLE : GONE);
 		picture.setImageBitmap(seen ? BitmapFactory.decodeFile(clips.thumbnail(k).getPath()) : null);
 		text.setVisibility(seen && style == CARDS ? GONE : VISIBLE);
-		String s = seen ? of.title : k.text.trim();
+		String s = seen ? of.title : k.text.length() > LONG ? Clips.brief(k.text) : k.text.trim();
 		if (s.length() > PREVIEW) s = s.substring(0, PREVIEW);
 		text.setText(style == LINES ? s.replaceAll("\\s+", " ") : s);
 
