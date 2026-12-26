@@ -580,6 +580,7 @@ function main() {
 			'tools/test/validate-ahk-suite-manifest.cjs',
 			'tools/test/validate-ahk-e2e-manifest.cjs',
 			'tools/test/test-ahk-test-coverage.cjs',
+			'tools/lib/android-app.cjs',
 			'tools/lib/script-source.cjs',
 			'tools/lint/format.cjs',
 			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',

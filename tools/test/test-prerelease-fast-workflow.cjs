@@ -60,6 +60,7 @@ const ACTIONS = {
 	linux: ACTION('build-linux'),
 	ollama: ACTION('build-managed-ollama'),
 	macos: ACTION('build-macos'),
+	android: ACTION('build-android'),
 	publish: ACTION('publish-release')
 };
 const PLAN_SCRIPT = repoPaths.rel('tools.ci', 'fast-prerelease-plan.sh');
@@ -97,6 +98,7 @@ check('both workflows run the same build and publication actions', () => {
 		['package-linux', ACTIONS.linux],
 		['e2e-ollama-build', ACTIONS.ollama],
 		['package-macos', ACTIONS.macos],
+		['android-apk', ACTIONS.android],
 		['release', ACTIONS.publish]
 	]) {
 		const calls = pipeline
@@ -108,6 +110,7 @@ check('both workflows run the same build and publication actions', () => {
 	assert.equal(stepsUsing('linux', ACTIONS.linux).length, 1);
 	assert.equal(stepsUsing('macos-ollama', ACTIONS.ollama).length, 1);
 	assert.equal(stepsUsing('macos', ACTIONS.macos).length, 1);
+	assert.equal(stepsUsing('android', ACTIONS.android).length, 1);
 	assert.equal(stepsUsing('publish', ACTIONS.publish).length, 1);
 	assert.deepEqual(
 		pipeline
@@ -131,6 +134,7 @@ check('neither caller keeps a copy of a shared step', () => {
 		[WORKFLOW('ci-linux.yml'), 'package-linux'],
 		[WORKFLOW('ci-macos.yml'), 'e2e-ollama-build'],
 		[WORKFLOW('ci-macos.yml'), 'package-macos'],
+		[WORKFLOW('ci-release.yml'), 'android-apk'],
 		[WORKFLOW('ci-release.yml'), 'release']
 	].map(([rel, id]) => ({
 		where: `${rel} ${id}`,

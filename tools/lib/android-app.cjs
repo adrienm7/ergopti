@@ -28,7 +28,7 @@ const APP = `${rel('ergoptia.android')}/`;
 /** The exit code of a download the network refused (EX_TEMPFAIL): nothing was tested. */
 const NETWORK_EXIT = 75;
 
-/** The Ubuntu packages that build the app; tools/build-apk.cjs says what each does. */
+/** The Ubuntu packages that build the app; its build-apk.cjs says what each does. */
 const PACKAGES = Object.freeze([
 	'aapt',
 	'apksigner',
@@ -52,8 +52,9 @@ const INPUTS = Object.freeze(
 		'manifest/paths.json',
 		'manifest/platforms.json',
 		'manifest/products.json',
-		'{github}/workflows/ci-android.yml',
+		'{github}/actions/build-android/',
 		'{site_img}/logo/logo_simple_square.svg',
+		'{tools.build}/android.cjs',
 		'{tools.build}/site-library-ranking.cjs',
 		'{tools.lib}/android-app.cjs',
 		'{tools.lib}/paths.cjs',

@@ -23,6 +23,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Android = require('../lib/android-app.cjs');
 const Impact = require('../ci/change-impact.cjs');
@@ -31,7 +32,7 @@ const products = require('../lib/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
-const workflow = (name) => fs.readFileSync(repoPaths.abs('github.workflows', name), 'utf8');
+const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
 
 /** The app's files run its job and no desktop lane; the data it reads runs its job too. */
@@ -109,37 +110,53 @@ function checkDownloads() {
 /** A host without the tools says what to install. */
 function checkHost() {
 	assert.match(Android.unavailable('/nowhere'), /aapt.*apt-get install aapt /);
-	assert.match(workflow('ci-android.yml'), /tools\/lib\/android-app\.cjs packages/);
 }
 
-/** The steps of the workflow's job, each from its dash to the next. */
-const steps = (text) => text.split(/\n(?= {6}- )/).slice(1);
+function checkAction() {
+	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-android/action.yml'), 'utf8');
+	assert.match(text, /tools\/lib\/android-app\.cjs packages/);
+	const { steps } = YAML.parse(text).runs;
+	const keyed = steps.filter((step) => JSON.stringify(step).includes('inputs.keystore'));
+	assert.deepEqual(
+		keyed.map(({ name }) => name),
+		['Require the signing key of a release', 'Sign the APK of the release'],
+		'The key reaches no test and no package'
+	);
+	const upload = steps.find((step) => step.with?.name === 'assets-android');
+	assert.equal(upload.if, "inputs.release == 'true'");
+	const suffix = ANDROID_APK.slice(products.name('app', 'asset_stem').length);
+	assert.deepEqual(upload.with.path.trim().split('\n'), [
+		`\${{ runner.temp }}/android-apk/*${suffix}`,
+		`\${{ runner.temp }}/android-apk/*${suffix}.sha256`
+	]);
+}
 
-function checkWorkflow() {
-	const text = workflow('ci-android.yml');
-	const secret = /secrets\.ANDROID_KEYSTORE/;
-	const named = steps(text)
-		.filter((step) => secret.test(step))
-		.map((step) => /name: (.+)/.exec(step)[1]);
-	assert.deepEqual(named, ['Look for the signing key', 'Sign the APK of the release']);
-	const [head] = text.split(/\n {4}steps:\n/);
-	assert.doesNotMatch(head, secret, 'The job hands the key to no other step');
-	assert.match(text, /continue-on-error: \$\{\{ inputs\.release \}\}/);
-	const [upload] = steps(text).filter((step) => step.includes('name: assets-android'));
-	assert.match(upload, /if: inputs\.release && steps\.key\.outputs\.run == 'true'/);
-	const apk = `${products.name('app', 'asset_stem')}-android.apk`;
-	for (const file of [apk, `${apk}.sha256`])
-		assert.ok(upload.includes(`${app('out', file)}\n`), `${file} is uploaded`);
-	assert.ok(!/test\.apk/.test(upload), 'The APK of the tests is never published');
-	const [caller, job] = ANDROID_JOB.split(' / ');
-	assert.ok(text.includes(`name: '${job}'`));
-	assert.ok(workflow('ci.yml').includes(`name: '${caller}'`));
-	for (const file of ['ci-release.yml', 'prerelease-fast.yml'])
-		assert.match(
-			workflow(file),
-			/uses: \.\/\.github\/workflows\/ci-android\.yml\n {4}with:\n {6}release: true\n/,
-			`${file} signs the APK`
-		);
+/** The step of a job that runs the action. */
+function call(file, job) {
+	const body = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8')).jobs[
+		job
+	];
+	const step = body.steps.find(({ uses }) => uses === './.github/actions/build-android');
+	assert.ok(step, `${file}: ${job} builds the app`);
+	return { body, step };
+}
+
+/** A change's red is fatal; a release goes on without the app, and says it. */
+function checkCallers() {
+	const tests = call('ci.yml', 'android');
+	assert.equal(tests.body.name, ANDROID_JOB, 'The change plan reads this job as the proof');
+	assert.equal(tests.step['continue-on-error'], undefined);
+	assert.deepEqual(tests.step.with, { release: 'false' });
+	for (const [file, job, publisher] of [
+		['ci-release.yml', 'android-apk', 'release'],
+		['prerelease-fast.yml', 'android', 'publish']
+	]) {
+		const { step } = call(file, job);
+		assert.equal(step['continue-on-error'], true, `${file}: the release goes on`);
+		assert.equal(step.with.release, 'true');
+		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
+		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
+	}
 }
 
 /** EngineCheck can fail: each of its findings is counted, and a count ends it in error. */
@@ -156,6 +173,7 @@ function checkEngineCheck() {
 checkScope();
 checkDownloads();
 checkHost();
-checkWorkflow();
+checkAction();
+checkCallers();
 checkEngineCheck();
 console.log(`Android app: ${Android.INPUTS.length} inputs, ${LOCK.libraries.length} libraries OK`);

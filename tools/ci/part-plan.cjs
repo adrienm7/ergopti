@@ -32,8 +32,8 @@ const TAIL_STAGES = ' / (?:Integration tests|E2E tests|Build|Install and launch)
 const SITE_STAGES = /^Common \/ (?:E2E tests|Build|Install and launch)/;
 /** The job whose success proves a run's whole site chain green. */
 const SITE_BASELINE_JOB = 'Common / Install and launch (Site accessibility judge)';
-/** The job that builds and tests the Android app (ci-android.yml). */
-const ANDROID_JOB = 'Android / Tests and build';
+/** The job that builds and tests the Android app (ci.yml). */
+const ANDROID_JOB = 'Android';
 // The row a lane keeps when only its tail runs: the source-reading tests.
 const GATE_ROW = 'meta';
 

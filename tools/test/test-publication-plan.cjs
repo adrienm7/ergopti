@@ -375,6 +375,7 @@ function validateWorkflow(workflow) {
 	assert.deepEqual(Object.keys(releaseJobs), [
 		'publication-plan',
 		'promo-film',
+		'android-apk',
 		'macos-update',
 		'release'
 	]);
@@ -402,7 +403,14 @@ function validateWorkflow(workflow) {
 	// The planner's decisions stay in the plan; Release forwards the release fields.
 	for (const key of FIELDS.filter((key) => sources[key] !== 'scope'))
 		assert.equal(preflight.outputs[key], '${{ steps.plan.outputs.' + key + ' }}');
-	assert.deepEqual(releaseJobs.release.needs, ['publication-plan', 'promo-film', 'macos-update']);
+	assert.deepEqual(releaseJobs.release.needs, [
+		'publication-plan',
+		'promo-film',
+		'android-apk',
+		'macos-update'
+	]);
+	assert.deepEqual(releaseJobs['android-apk'].needs, ['publication-plan']);
+	assert.equal(releaseJobs['android-apk'].if, releaseJobs.release.if);
 	// The film renders only for a release; a failed render leaves Publish unrun.
 	assert.deepEqual(releaseJobs['promo-film'].needs, ['publication-plan']);
 	assert.deepEqual(releaseJobs['macos-update'].needs, ['publication-plan']);

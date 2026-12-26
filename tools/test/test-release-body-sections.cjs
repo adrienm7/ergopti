@@ -42,7 +42,8 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const products = require('../lib/products.cjs');
+const { fillCatalogue } = products;
 
 const fs = require('fs');
 const path = require('path');
@@ -68,6 +69,8 @@ const EN = fillCatalogue(
 		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
+/** The one optional file of a release. */
+const ANDROID_APK = `${products.name('app', 'asset_stem')}-android.apk`;
 const CI_ENV = {
 	VERSION: '1.2.3',
 	TAG: 'v1.2.3',
@@ -300,7 +303,7 @@ function buildCiBody(
 		}
 
 		// The APK of the release is there only when its job signed one.
-		if (trimmed === 'if [ -s release-assets/Ergoptia-android.apk ]; then') {
+		if (trimmed === `if [ -s release-assets/${ANDROID_APK} ]; then`) {
 			conditions.push(env.ANDROID_APK === true);
 			continue;
 		}
@@ -453,8 +456,10 @@ function checkAndroidSection(modules) {
 	const env = { ...CI_ENV, ANDROID_APK: true };
 	const { downloads } = modules.splitReleaseBody(buildCiBody(env, CHANGELOG_MD));
 	expect(
-		downloads.includes(`/releases/download/${CI_ENV.TAG}/Ergoptia-android.apk)`) &&
-			downloads.includes(`${heading}Ergoptia\n\n${stageOf('android').notice}\n`),
+		downloads.includes(`/releases/download/${CI_ENV.TAG}/${ANDROID_APK})`) &&
+			downloads.includes(
+				`${heading}${products.name('app', 'display')}\n\n${stageOf('android').notice}\n`
+			),
 		'the APK must come with its section and the stage of the app'
 	);
 }
@@ -973,7 +978,6 @@ function checkUnsignedQualificationBody(modules) {
 function checkFastBody(modules) {
 	// Asset names from the product manifest, never spelled here: the Windows
 	// and macOS assets still carry the former stem, the Linux ones the current.
-	const products = require('../lib/products.cjs');
 	const current = products.name('app', 'asset_stem');
 	const former = products.manifest.products.app.former[0].asset_stem;
 	const [exe, app, deb] = [`${former}.exe`, `${former}.app.zip`, `${current}-linux-amd64.deb`];

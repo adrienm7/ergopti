@@ -161,17 +161,30 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The signed APK, or a run that says why there is none: this call never fails.
+  # The signed APK, or a run that says why there is none: this job never fails the release.
   android-apk:
     name: 'Android APK'
     needs: [publication-plan]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
-    uses: ./.github/workflows/ci-android.yml
-    with:
-      release: true
-    secrets:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Test the Android keyboard and sign its APK
+        # The other systems of a release do not wait for this app to be right.
+        continue-on-error: true
+        timeout-minutes: 20
+        uses: ./.github/actions/build-android
+        with:
+          release: 'true'
+          keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
 
   # An installed macOS copy updates with the code it already has, so only the
   # published applications show that they accept this source: they are updated
@@ -196,7 +209,7 @@ jobs:
   # A missing plan fails preflight instead of silently skipping publication.
   release:
     name: 'Publish'
-    needs: [publication-plan, promo-film, macos-update, android-apk]
+    needs: [publication-plan, promo-film, android-apk, macos-update]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:

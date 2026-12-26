@@ -500,7 +500,7 @@ function sourceProblems(pkg, mac, rootCaller) {
 	if (
 		releaseJobs.length !== 1 ||
 		JSON.stringify(pipeline.needsOf(releaseJobs[0].body)) !==
-			JSON.stringify(['publication-plan', 'promo-film', 'macos-update'])
+			JSON.stringify(['publication-plan', 'promo-film', 'android-apk', 'macos-update'])
 	)
 		errors.push('release-preflight');
 	return errors;

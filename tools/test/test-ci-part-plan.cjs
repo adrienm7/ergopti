@@ -21,6 +21,7 @@ const { rel, expand } = require('#paths');
 const { TREES_REL } = require('../lib/paths.cjs');
 const Impact = require('../ci/change-impact.cjs');
 const PartPlan = require('../ci/part-plan.cjs');
+const { ANDROID_JOB } = PartPlan;
 const CommonLots = require('../ci/common-lots.cjs');
 const Classes = require('../ci/impact-classes.cjs');
 const CommonScope = require('../ci/common-scope.cjs');
@@ -148,6 +149,24 @@ held(() => {
 		selected.length > 0 && selected.length < names.length / 10,
 		`a few checks, not all: ${selected.length} of ${names.length}`
 	);
+});
+// The Android app: its own job, no desktop lane, no site; a push that left it red runs it again.
+held(() => {
+	const source = first(new RegExp('^' + rel('ergoptia.android') + '/src/.+\\.java$'));
+	const run = after(source);
+	assert.equal(run.values.android, 'true');
+	assert.deepEqual(run.lanes, {});
+	assert.equal(run.site, false);
+	assert.equal(after('TODO.md').values.android, 'false');
+	const carried = plan(
+		[
+			{ head: 'b', jobs: { android: 'failure' } },
+			{ head: 'a', jobs: { '*': 'success' } }
+		],
+		{ a: ['TODO.md', source], b: ['TODO.md'] }
+	);
+	assert.equal(carried.values.android, 'true');
+	assert.match(carried.values.carried_reds, new RegExp(ANDROID_JOB));
 });
 // A site page and the site's content: the site chain alone.
 for (const file of [

@@ -17,7 +17,7 @@
  * 4. The build is watched: a shared file it reads and android-app.cjs does not name
  *    fails the run, since a change to that file would test nothing.
  *
- * USAGE:  node {ergoptia.android}/tools/run-tests.cjs [--raise]
+ * USAGE:  npm run test:android [-- --raise]
  * ==============================================================================
  */
 
