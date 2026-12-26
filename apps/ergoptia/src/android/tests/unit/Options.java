@@ -102,9 +102,7 @@ public abstract class Options extends Bench {
 		int count = body().size();
 		Assert.assertTrue(Reglages.PAGES[i], i == Reglages.PRIVACY || count > 0);
 		for (int n = 0; n < count; n++) {
-			List<View> all = body();
-			if (n >= all.size()) break;
-			View w = all.get(n);
+			View w = body().get(n);
 			String where = Reglages.PAGES[i] + " / " + words(w);
 			Map<String, ?> before = new HashMap<>(p.getAll());
 			Switch s = inside(w);
@@ -124,7 +122,12 @@ public abstract class Options extends Bench {
 			ShadowActivity.IntentForResult asked = Shadows.shadowOf(a).getNextStartedActivityForResult();
 			if (asked != null) a.onActivityResult(asked.requestCode, Activity.RESULT_CANCELED, null);
 			restore(before);
-			if (again()) a.show(i);
+			// A key added or removed changes the lines in sight: without this, the next ones would be skipped.
+			if (again() || body().size() != count) {
+				a.show(i);
+				settle(a);
+			}
+			Assert.assertEquals(where + " leaves other controls behind", count, body().size());
 		}
 	}
 
@@ -175,6 +178,8 @@ public abstract class Options extends Bench {
 		}
 	}
 
+	/** A list longer than this is not one row's own. */
+	private static final int SHARED = 20;
 	private final Set<String> actions = new HashSet<>();
 
 	/** Every line of a list of choices, each kept; the buttons of any other window. */
@@ -191,8 +196,8 @@ public abstract class Options extends Bench {
 		int lines = l.getAdapter().getCount();
 		int tried = 0;
 		Set<Object> kept = new HashSet<>();
-		// The gestures and the layers offer the same actions on every row: the first row tries them all.
-		boolean seen = lines == Gestes.IDS.length && !actions.add(where.split(" / ")[0]);
+		// The rows of a page share their long lists, of actions or of keys to add: the first row tries every line.
+		boolean seen = lines > SHARED && !actions.add(where.split(" / ")[0] + lines);
 		for (int i = 0; i < lines; i += seen ? lines / 3 : 1) {
 			tried++;
 			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
