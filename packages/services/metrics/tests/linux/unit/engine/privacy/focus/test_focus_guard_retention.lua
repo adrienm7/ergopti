@@ -195,6 +195,7 @@ helpers.describe("Retrying a context that failed", function()
 			state.listener(other)
 		end },
 		{ "a successful read and a navigation", function(guard, state)
+			state.notify = false
 			state.now = state.now + 1000
 			guard.refresh(true)
 			state.answer()
@@ -202,16 +203,20 @@ helpers.describe("Retrying a context that failed", function()
 			guard.invalidate()
 		end },
 	}) do
-		it("does not relaunch a helper that could not start, after " .. case[1], function()
+		it("waits for the desktop after a read the detector abandoned, after " .. case[1], function()
 			local guard, state = world()
 			guard.refresh(true)
 			state.answer(nil, false)
 			guard.refresh(true)
 			case[2](guard, state)
-			state.dispatch = function() return nil end
+			state.dispatch = function(request)
+				state.epoch = state.epoch + 1
+				return request.operation
+			end
 			state.now = state.now + 250
 			guard.refresh(true)
 			local asked = #state.requests
+			state.requests[asked].settled = true
 			state.now = state.now + 5000
 			guard.refresh(true)
 			guard.refresh(true)
