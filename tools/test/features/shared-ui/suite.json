@@ -1561,6 +1561,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-remap-keys.cjs"],
 			"repro": "npm run test:mutation-remap-keys"
+		},
+		{
+			"id": "mutation-import-readers-dates",
+			"ordinal": 1237,
+			"name": "Each date format of another tool types the same text once imported, and what cannot be translated is reported.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-readers-dates.cjs"],
+			"repro": "npm run test:mutation-import-readers-dates"
 		}
 	]
 }

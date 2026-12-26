@@ -153,6 +153,7 @@
 		"test:hotstring-template-picker": "node ./tools/test/test-hotstring-template-picker.cjs",
 		"test:tray-paused-icon-shape": "node ./tools/test/test-tray-paused-icon-shape.cjs",
 		"test:hotstring-import-choices": "node ./tools/test/test-hotstring-import-choices.cjs",
+		"test:mutation-import-readers-dates": "node ./tools/test/test-mutation-import-readers-dates.cjs",
 		"test:mutation-remap-keys": "node ./tools/test/test-mutation-remap-keys.cjs",
 		"test:mutation-import-adapters-a-rockettypist": "node ./tools/test/test-mutation-import-adapters-a-rockettypist.cjs",
 		"test:mutation-remap-core": "node ./tools/test/test-mutation-remap-core.cjs",
