@@ -49,7 +49,7 @@ function readNames(source) {
 		if (token.type !== 'name') return;
 		const name = token.text.toLowerCase();
 		const next = tokens[index + 1]?.text;
-		if (tokens[index - 1]?.text !== '.') {
+		if (!isMember(tokens, index)) {
 			uses.add(name);
 			if (next === '(') calls.add(name);
 		}
@@ -66,6 +66,12 @@ function readNames(source) {
 		}
 	});
 	return { defines, uses, calls, effects };
+}
+
+/** Whether a name is that of a member: a dot with a blank after it joins two texts. */
+function isMember(tokens, index) {
+	const previous = tokens[index - 1];
+	return previous?.text === '.' && previous.end === tokens[index].start;
 }
 
 /** Whether the parentheses opening at an index are followed by a function body. */

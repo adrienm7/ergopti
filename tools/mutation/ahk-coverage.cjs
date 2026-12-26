@@ -36,6 +36,7 @@ const COVERAGE_FILES = 12;
 const COVERAGE_LIMIT_MS = 600000;
 const COVERAGE_FORMAT = 5;
 const QUOTED_OUTPUT = 2000;
+const QUOTED_FAULT = 300;
 
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
 
@@ -378,16 +379,18 @@ class Coverage {
 	}
 
 	/** Keeps the name of a test that fails here, or ends the process, without any mutant. */
-	noteFailing({ file, test }) {
+	noteFailing({ file, test, detail }) {
 		const at = path.posix.join(this.suite, file);
 		if (!this.failing.has(at)) this.failing.set(at, new Set());
 		this.failing.get(at).add(test);
+		const why = detail.slice(0, QUOTED_FAULT) || 'it ended the process';
+		console.log(`  windows: ${file}: « ${test} » is red under coverage: ${why}`);
 	}
 
 	/** The passed tests with what each entered, its file's loading included. */
 	settle(ended, reached) {
-		return ended.flatMap(({ file, test, status, ms }, index) => {
-			if (status === 'fail') this.noteFailing({ file, test });
+		return ended.flatMap(({ file, test, status, ms, detail }, index) => {
+			if (status === 'fail') this.noteFailing({ file, test, detail });
 			if (status !== 'pass') return [];
 			const ids = [...(reached.tests.get(index + 1) || []), ...(reached.files.get(file) || [])];
 			return [{ file: path.posix.join(this.suite, file), test, ms, reached: [...new Set(ids)] }];
