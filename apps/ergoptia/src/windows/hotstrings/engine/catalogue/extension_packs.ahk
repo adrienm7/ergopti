@@ -109,7 +109,8 @@ HotstringExtensions_ShippedRoot(RegistryDir) {
  */
 HotstringExtensions_Prepare(Target, Roots) {
 	global _HotstringBoundSources
-	Packs := _HotstringExtensions_AcceptOwners(HotstringExtensions_Scan(Roots, _HotstringExtensions_LeftOut))
+	Packs := HotstringExtensions_Scan(Roots, _HotstringExtensions_LeftOut)
+	_HotstringExtensions_AcceptOwners(Packs)
 	_HotstringBoundSources := HotstringExtensions_RouteBound(Packs)
 	HotstringExtensions_Seed(Target, Packs, ManifestDefaultFor)
 	return Packs
@@ -120,7 +121,6 @@ HotstringExtensions_Prepare(Target, Roots) {
  * accept_bound_owners does on macOS: two extensions that supply one category or
  * section cost the later one, never the start.
  * @param {Array} Packs Discovered packs; the refused ones are taken out of it.
- * @returns {Array} Packs.
  */
 _HotstringExtensions_AcceptOwners(Packs) {
 	Found := Map(), Accepted := [], Kept := Map(), Refused := []
@@ -139,7 +139,6 @@ _HotstringExtensions_AcceptOwners(Packs) {
 			Refused.Push(Packs.Length - A_Index + 1)
 	for Position in Refused
 		Packs.RemoveAt(Position)
-	return Packs
 }
 
 ; Why a pack cannot load beside the accepted ones, with the name of the one that
@@ -222,7 +221,10 @@ HotstringExtensions_Register(Target, Packs, MasterOn) {
 HotstringExtensions_Scan(Roots, OnError := unset) {
 	ById := Map()
 	for Root in Roots {
-		try PackDirs := _HotstringExtensions_PackDirs(Root)
+		; A {pack: Dir} root names one extension directory itself: the layout
+		; extension shipped in the registry folder sits beside layouts that are
+		; not installed, so its parent cannot be scanned (extensions.lua root_dirs).
+		try PackDirs := IsObject(Root) ? [_HotstringExtensions_PackDir(Root)] : FSListDirectoryStrict(Root, true)
 		catch as Err {
 			if !IsSet(OnError)
 				throw Err
@@ -249,16 +251,11 @@ HotstringExtensions_Scan(Roots, OnError := unset) {
 	return Packs
 }
 
-; The extension folders one root contributes.
-_HotstringExtensions_PackDirs(Root) {
-	; A {pack: Dir} root names one extension directory itself: the layout
-	; extension shipped in the registry folder sits beside layouts that are
-	; not installed, so its parent cannot be scanned (extensions.lua root_dirs).
-	if !IsObject(Root)
-		return FSListDirectoryStrict(Root, true)
+; The extension folder a {pack: Dir} root names.
+_HotstringExtensions_PackDir(Root) {
 	if !Root.HasOwnProp("pack") || !(Root.pack is String) || Root.pack == ""
 		throw ValueError("Invalid extension pack root.")
-	return [RTrim(Root.pack, "\/")]
+	return RTrim(Root.pack, "\/")
 }
 
 ; Reads one extension folder. With OnError a file that cannot be read costs that
