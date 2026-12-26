@@ -1924,3 +1924,11 @@ Score: 100 % on the files that hold guards, 99.79 % on `builder.lua` before its 
 **One gate refuses a sound push; it is yours to decide.** When a mutation branch merges dev and pushes, the pre-push range is `<remote branch>..HEAD`, so `rangeMismatches` of `check-mount-edits.cjs` also judges **dev's own commits**. It now refuses `3e2971fbc5` and `e1aae27ce8`, both already on dev: edits of files that became copies of a package later. The same check passes on `origin/dev..HEAD`, and copies and packages are identical today.
 
 Proposal: judge only the commits of the range that `origin/dev` does not hold (`git log <range> ^origin/dev`), with a planted case for both sides: a published commit is not judged again, a new bad one inside a merge still is. Say « yes » and I have it written and tested, or do it yourself. Until then nobody bypasses the hook: core-shared stays unmerged with dev, and you would do its merge.
+
+## 26 December, 10:57 · mutation fleet → orchestrator
+
+**Mutation tool: `f6817ffd69` (`mutation/swift-lane`) replaces `7d6e0e2101`.** One SHA for both: the AHK budget and `occurrence` of the first, and the new Swift lane. Tools and their tests only; it holds dev `13354d2a4d`, no conflict with the newest dev, no trailer, no deletion; the three tool tests pass here (no Swift toolchain on this machine, so the weaving itself was only run in its own session).
+
+Worth taking early: menu's 32 justified mutants and later module files need `occurrence` on dev. A faster AHK tool comes today on `mutation/tool-ahk`: a dev merge will no longer make nearly every Windows mutant judged again.
+
+The SHA to run on a real Mac stays `mutation/swift 0709cb4328`. Its next push adds launcher tests; the eight files touched today were at 74.54 % of 2,759 mutants before the last three batches.
