@@ -621,6 +621,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/adapters/test_touchpad_hid.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_hid_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_registry.ahk"] := true
+		Names["unit/gestures/adapters/test_touchpad_registry_reading.ahk"] := true
 		Names["unit/gestures/adapters/test_virtual_desktops.ahk"] := true
 		Names["unit/gestures/engine/actions/test_emit_actions.ahk"] := true
 		Names["unit/gestures/engine/actions/test_paste_admission.ahk"] := true
@@ -2308,6 +2309,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_hid.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_hid_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_registry.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_registry_reading.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_virtual_desktops.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_emit_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_paste_admission.ahk

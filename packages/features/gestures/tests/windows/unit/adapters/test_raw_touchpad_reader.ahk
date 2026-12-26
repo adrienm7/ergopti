@@ -11,7 +11,6 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\..\..\..\apps\ergoptia\src\windows\tests\support\platform_child.ahk
 
 ; The lines of one start.
 _RTR_Started(Extra*) {
