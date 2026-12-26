@@ -14,7 +14,7 @@
 
 local helpers = require("tests.helpers")
 
-local SLOTS = { "metrics.adapters.private_copies", "metrics.engine.studio_snapshot",
+local SLOTS = { "metrics.adapters.private_copies", "metrics.engine.save_admission", "metrics.engine.studio_snapshot",
 	"metrics.engine.view.studio_ngrams", "metrics.ui.metrics_typing.snapshot", "core.logger.engine.logger",
 	"core.fs.engine.dir" }
 

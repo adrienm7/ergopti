@@ -26,8 +26,8 @@ local ENOENT_ERROR_CODE = 2
 
 local PENDING_SUFFIX = ".purge-pending"
 
-local _purges = 0
-local _off = false
+local Admission = require("metrics.engine.save_admission")
+
 --- db.sqlite of the store opened in this session, or nil.
 local _store = nil
 
@@ -61,18 +61,9 @@ function M.apps_path() return temporary() .. "ergopti_metrics_apps_cache_v3.json
 -- ====================================
 -- ====================================
 
---- @return integer generation Ticket a build takes before it reads the store.
-function M.generation() return _purges end
-
---- @param generation integer|nil Ticket of the build that wants to save.
---- @return boolean admitted False once a purge followed the read, or while the
----         metrics are off.
-function M.may_save(generation)
-	return not _off and (generation == nil or generation == _purges)
-end
-
---- @param off boolean True once the metrics are switched off.
-function M.set_off(off) _off = off == true end
+M.generation = Admission.generation
+M.may_save = Admission.may_save
+M.set_off = Admission.set_off
 
 
 
@@ -123,7 +114,7 @@ end
 --- @param kept table Paths of kept copies of an older cache.
 --- @return boolean removed False when a file remains; the next start retries.
 function M.forget_purged(store_path, kept)
-	_purges = _purges + 1
+	Admission.note_purge()
 	_store = store_path
 	local removed = M.remove_leftovers()
 	for _, path in ipairs({ M.typing_path(), M.apps_path(), table.unpack(kept) }) do
@@ -148,7 +139,8 @@ end
 --- @param store_path string db.sqlite.
 --- @param kept table Paths of kept copies of an older cache.
 function M.start(store_path, kept)
-	_off, _store = false, store_path
+	Admission.set_off(false)
+	_store = store_path
 	local opened, marker = pcall(io.open, store_path .. PENDING_SUFFIX, "r")
 	if opened and marker then
 		marker:close()
