@@ -104,14 +104,16 @@ struct OwnedLogDirectory {
 
 enum OwnedLogDirectoryResolver {
 	/// Resolves, creates when missing, opens, and validates one log folder.
-	/// - Parameter path: Absolute folder path as configured by the driver.
+	/// - Parameters:
+	///   - path: Absolute folder path as configured by the driver.
+	///   - resolve: The symlink-free path of an existing one, or nil with errno; only a test names another one.
 	/// - Returns: The open directory, or the exact user-fixable refusal.
-	static func open(_ path: String) -> Result<OwnedLogDirectory, LogDirectoryFailure> {
+	static func open(_ path: String, resolve: (String) -> String? = { realPath($0) }) -> Result<OwnedLogDirectory, LogDirectoryFailure> {
 		guard let normalized = normalizedAbsoluteDirectoryPath(path) else {
 			return .failure(LogDirectoryFailure(path: path, refusal: .invalidPath))
 		}
 		let resolvedPath: String
-		switch resolveCreatingMissing(normalized) {
+		switch resolveCreatingMissing(normalized, resolve) {
 		case let .success(value): resolvedPath = value
 		case let .failure(refusal):
 			return .failure(LogDirectoryFailure(path: normalized, refusal: refusal))
@@ -166,8 +168,8 @@ enum OwnedLogDirectoryResolver {
 	}
 
 	/// Returns the symlink-free path of `path`, creating missing trailing folders.
-	private static func resolveCreatingMissing(_ path: String) -> Result<String, LogDirectoryRefusal> {
-		if let resolved = realPath(path) { return .success(resolved) }
+	private static func resolveCreatingMissing(_ path: String, _ resolve: (String) -> String?) -> Result<String, LogDirectoryRefusal> {
+		if let resolved = resolve(path) { return .success(resolved) }
 		let resolveError = errno
 		guard resolveError == ENOENT else { return .failure(refusalForOpenError(resolveError)) }
 
@@ -175,12 +177,12 @@ enum OwnedLogDirectoryResolver {
 		// Creating a dangling link's target would write wherever the link points,
 		// so only a genuinely absent component is created.
 		var attributes = stat()
-		if Darwin.lstat(path, &attributes) == 0 { return .failure(.danglingSymlink(link: path)) }
+		if Darwin.lstat(path, &attributes) == 0 { return resolveFound(path, resolve) }
 		// The root always resolves, so this ends there at the latest.
 		let parent = (path as NSString).deletingLastPathComponent
 		let leaf = (path as NSString).lastPathComponent
 		let resolvedParent: String
-		switch resolveCreatingMissing(parent) {
+		switch resolveCreatingMissing(parent, resolve) {
 		case let .success(value): resolvedParent = value
 		case let .failure(refusal): return .failure(refusal)
 		}
@@ -192,14 +194,19 @@ enum OwnedLogDirectoryResolver {
 			}
 			return .failure(.cannotCreate(errorCode: createError))
 		}
-		// A concurrent creator may have won with a link; resolution decides again.
-		if let resolved = realPath(candidate) { return .success(resolved) }
-		let finalError = errno
-		if finalError == ENOENT, Darwin.lstat(candidate, &attributes) == 0,
-			(attributes.st_mode & S_IFMT) == S_IFLNK {
-			return .failure(.danglingSymlink(link: candidate))
+		return resolveFound(candidate, resolve)
+	}
+
+	/// Resolves a name that exists: another process may have created it, as a folder or as a link, since it was
+	/// missing. Only a link that still leads nowhere is dangling.
+	private static func resolveFound(_ path: String, _ resolve: (String) -> String?) -> Result<String, LogDirectoryRefusal> {
+		if let resolved = resolve(path) { return .success(resolved) }
+		let resolveError = errno
+		var attributes = stat()
+		if resolveError == ENOENT, Darwin.lstat(path, &attributes) == 0, (attributes.st_mode & S_IFMT) == S_IFLNK {
+			return .failure(.danglingSymlink(link: path))
 		}
-		return .failure(refusalForOpenError(finalError))
+		return .failure(refusalForOpenError(resolveError))
 	}
 
 	private static func realPath(_ path: String) -> String? {
