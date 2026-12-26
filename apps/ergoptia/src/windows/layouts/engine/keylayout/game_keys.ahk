@@ -192,10 +192,10 @@ GameKeys_AppsWith(Settings, Platform, App, Choice) {
 		throw ValueError("An application identity is required to set its game keys.")
 	if Choice != "" && !GameKeys_ValidChoice(Choice)
 		throw ValueError("Not a game-key choice: " . Choice)
-	Stored := _GameKeys_StoredKey(Settings, Platform, Key)
+	; Every spelling this OS takes for the application goes with it.
 	Apps := Map()
 	for Name, Value in Settings["apps"]
-		if Name !== Stored
+		if GameKeys_AppKey(Platform, Name) !== Key
 			Apps[Name] := Value
 	if Choice != ""
 		Apps[Key] := Choice

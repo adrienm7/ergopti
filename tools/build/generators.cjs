@@ -9,16 +9,11 @@
  * what they touch, regenerate, diff, restore).
  *
  * WHY OUTPUTS ARE DECLARED AND NOT GUESSED:
- * The drift gate used to name two files by hand and fell four behind, then to
- * snapshot whole `_generated/` directories, which misses the generators that
- * write elsewhere: build-domain.cjs writes twelve files, three of them far from
- * any `_generated/` folder (`_shared/layouts/engine/layers/terminators_catalogue.lua`,
- * `_shared/menu/data/menu_manifest.json` and `{docs}/architecture.md`). A
- * directory-scoped gate would overwrite those and never restore them.
- *
- * So each entry states its own outputs, measured by running the generator and
- * recording which files it wrote. A generator that gains an output updates this
- * list, and both consumers follow automatically.
+ * Some generators write far from any `_generated/` folder (build-domain.cjs
+ * writes the menu manifest and `{docs}/architecture.md`), so a gate that
+ * snapshots directories would overwrite those files and never restore them.
+ * Each entry states its own outputs, measured by running the generator; one that
+ * gains an output updates this list, and both consumers follow.
  *
  * Register leaf generators only: build-domain.cjs is a build-and-validation
  * aggregate already covered separately by the JS suite. Registering it here

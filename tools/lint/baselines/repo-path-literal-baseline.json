@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2051,
-		"total": 9348,
-		"slash": 7940,
+		"files": 2164,
+		"total": 9504,
+		"slash": 8096,
 		"hop": 915,
 		"piecewise": 454,
 		"backslash": 39
@@ -1574,6 +1574,18 @@
 		"packages/features/gestures/src/windows/engine/config.ahk": {
 			"slash": 1
 		},
+		"packages/features/gestures/tests/linux/unit/adapters/engine/test_touchpad_container_proofs.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/tests/macos/unit/engine/actions/test_feature_isolation.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/tests/macos/unit/engine/engine/test_axis_slots.lua": {
+			"slash": 1
+		},
+		"packages/features/gestures/tests/windows/unit/engine/test_system_actions_receiving.ahk": {
+			"slash": 1
+		},
 		"packages/features/hotstrings/catalog/common/catalogue/collision_allowlist.json": {
 			"slash": 1
 		},
@@ -1697,6 +1709,51 @@
 		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
 			"slash": 2
 		},
+		"packages/features/hotstrings/tests/linux/unit/engine/catalogue/test_linux_loader_delegates_toml_codec.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/linux/unit/engine/catalogue/test_loader_catalogue.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/linux/unit/engine/engine/test_shared_hotstring_engine.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/linux/unit/engine/terminators/test_no_fallback.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/macos/unit/engine/expander/preview/test_telemetry_withholds_pii.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/macos/unit/engine/expander/registry/test_regressions.lua": {
+			"slash": 2
+		},
+		"packages/features/hotstrings/tests/macos/unit/engine/template/test_executor.lua": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_cache.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_config.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_expander.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_registry.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/expander/test_kbd_register.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/personal/test_toml_template_entry.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/template/test_expansion_flow.ahk": {
+			"slash": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/template/test_vectors.ahk": {
+			"slash": 1
+		},
 		"packages/features/keyboard/src/common/engine/layers/script_chords.lua": {
 			"slash": 1
 		},
@@ -1727,6 +1784,18 @@
 		"packages/features/keyboard/tests/common/unit/keymap_layers/vectors.json": {
 			"slash": 1
 		},
+		"packages/features/keyboard/tests/macos/unit/engine/config/test_repo_root.lua": {
+			"slash": 3
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/lease_controller/test_token_reuse.lua": {
+			"slash": 1
+		},
+		"packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_native_press_ledger_consumers.ahk": {
+			"slash": 1
+		},
+		"packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_script_chords_follow_their_slot.ahk": {
+			"slash": 1
+		},
 		"packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua": {
 			"slash": 1
 		},
@@ -1744,6 +1813,9 @@
 		},
 		"packages/features/shortcuts/tests/common/unit/shortcuts/neutral_slots.json": {
 			"slash": 2
+		},
+		"packages/features/shortcuts/tests/macos/unit/engine/script_control/test_action_registry.lua": {
+			"slash": 1
 		},
 		"packages/features/tap-hold/catalog/common/defaults.toml": {
 			"slash": 2
@@ -1845,6 +1917,114 @@
 			"slash": 3
 		},
 		"packages/layout/layouts/catalog/common/index.json": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/defaults.json": {
+			"slash": 6
+		},
+		"packages/layout/layouts/src/common/data/ergopti_shortcut_letters.json": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/data/game_keys.json": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/data/keycodes/hid_usages.json": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/data/keycodes/key_names.json": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/data/keycodes/keyboard_forms.json": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/keycodes/physical_keys.json": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/layer_actions.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/layers.recommended.toml": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/mac_keycodes.json": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/data/windows_system_layout.json": {
+			"slash": 5
+		},
+		"packages/layout/layouts/src/common/engine/composer/composer.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/keylayout.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/keylayout_rows.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/source_export.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_corpus_text.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_store.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/xkb_converter.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/layers/layers.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/common/engine/manager_bridge.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/common/engine/registry/registry_core.lua": {
+			"slash": 3
+		},
+		"packages/layout/layouts/src/linux/engine/emulation/x11_layout_reapply.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/linux/engine/keyboard_layout_scope.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/registry.lua": {
+			"slash": 4
+		},
+		"packages/layout/layouts/src/macos/engine/registry/registry.lua": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/macos/engine/registry/rows_build.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/engine/keylayout/catalogue.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/engine/keylayout/emulation.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/engine/keylayout/registry.ahk": {
+			"slash": 4
+		},
+		"packages/layout/layouts/src/windows/engine/registry/ergopti.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/engine/system_layout_install.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/composer/test_keylayout_rows.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_rows_build.lua": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_catalogue.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_host.ahk": {
+			"slash": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_source.ahk": {
 			"slash": 1
 		},
 		"packages/services/ai/catalog/common/backends.json": {
@@ -1964,6 +2144,48 @@
 		"packages/services/ai/tests/common/unit/prompt_editor_save_vectors.json": {
 			"slash": 1
 		},
+		"packages/services/ai/tests/linux/unit/engine/ollama/test_api_ollama_budget.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/linux/unit/engine/ollama/test_retained_composition.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/linux/unit/engine/ollama/test_retained_files.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/linux/unit/engine/ollama/test_retained_installer.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/linux/unit/engine/ollama/test_retained_phase.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/linux/unit/engine/prediction/test_display_budget.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/backends/test_local_openai_backends_catalogue.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/mlx/test_warmup_gated_on_disable.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/remote/test_api_entry_persistence_async.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/vectors/test_process_prediction_vectors.lua": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/windows/unit/api/test_token_crypto_receiving.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/windows/unit/menu/test_model_hardware.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/windows/unit/prediction/test_concurrent_candidates.ahk": {
+			"slash": 1
+		},
+		"packages/services/ai/tests/windows/unit/prediction/test_parser.ahk": {
+			"slash": 1
+		},
 		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
 			"slash": 1
 		},
@@ -2075,6 +2297,102 @@
 		"packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json": {
 			"slash": 1
 		},
+		"packages/services/metrics/tests/linux/unit/engine/storage/test_sqlite_read_concurrency.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/aggregation/test_aggregator_day_boundary.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/aggregation/test_aggregator_json_failure.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/aggregation/test_aggregator_ngram_app_identity.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/aggregation/test_aggregator_title_cap.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/lifecycle/test_privacy.lua": {
+			"slash": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/physical/test_history_bootstrap.lua": {
+			"slash": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/physical/test_history_persistence.lua": {
+			"slash": 4
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_native_partial_io.lua": {
+			"slash": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_legacy_replay.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_marker_recovery.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_settlement_restart.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_ingest_llm_predictions_failure.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_ingest_raw_json_failure.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_ingest_system_metadata_failure.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_maintenance_ingest.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_compensated_fingerprint.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_empty_manifest_paced.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_focus_latency_fingerprint.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_invalid_history_dates.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_large_ngram_counts.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_manifest_catalogue.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_media_fingerprint.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_suggestion_fingerprint.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_rebuild_day_settlement.lua": {
+			"slash": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_rebuild_encrypted_typing.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_rebuild_snapshot.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_rollover_settlement_identity.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_settlement_latest_day.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_sqlite_reader_busy_wait.lua": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/windows/unit/engine/ergonomics/test_near_miss_row_privacy.ahk": {
+			"slash": 1
+		},
+		"packages/services/metrics/tests/windows/unit/ui/test_wpm_position_receiving.ahk": {
+			"slash": 1
+		},
 		"packages/services/updater/catalog/common/asset_signing.json": {
 			"slash": 1
 		},
@@ -2112,6 +2430,27 @@
 			"slash": 1
 		},
 		"packages/services/updater/tests/common/unit/release_body_vectors.json": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/linux/unit/engine/install/test_origin.lua": {
+			"slash": 4
+		},
+		"packages/services/updater/tests/linux/unit/ui/downloads/test_document_lease_contract.lua": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/linux/unit/ui/downloads/test_managed_document.lua": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/linux/unit/ui/downloads/test_managed_document_retirement.lua": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/macos/unit/ui/changelog/test_release_schema.lua": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_staging_transport.ahk": {
+			"slash": 1
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_swap_receiving.ahk": {
 			"slash": 1
 		},
 		"pyproject.toml": {

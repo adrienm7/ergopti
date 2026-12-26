@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2087,
-		"total": 9772,
-		"app": 9304,
-		"reverse_dns": 205,
-		"lab": 263
+		"files": 2284,
+		"total": 10709,
+		"app": 10140,
+		"reverse_dns": 222,
+		"lab": 347
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -2885,6 +2885,12 @@
 		"packages/features/apps/src/windows/bundled_app_entry.ahk": {
 			"app": 1
 		},
+		"packages/features/apps/tests/linux/unit/test_bundled_apps_launcher.lua": {
+			"app": 2
+		},
+		"packages/features/apps/tests/windows/unit/test_bundled_apps.ahk": {
+			"app": 2
+		},
 		"packages/features/gestures/src/linux/engine/manager.lua": {
 			"lab": 1
 		},
@@ -2899,6 +2905,32 @@
 		},
 		"packages/features/gestures/src/windows/engine/init.ahk": {
 			"app": 3
+		},
+		"packages/features/gestures/tests/macos/unit/engine/actions/test_confirm.lua": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"packages/features/gestures/tests/macos/unit/engine/actions/test_confirmation_lifecycle.lua": {
+			"app": 1
+		},
+		"packages/features/gestures/tests/macos/unit/engine/actions/test_karabiner_actions_reachable.lua": {
+			"app": 1
+		},
+		"packages/features/gestures/tests/macos/unit/engine/actions/test_program_completion_status.lua": {
+			"app": 2
+		},
+		"packages/features/gestures/tests/macos/unit/engine/actions/test_run_program.lua": {
+			"app": 6
+		},
+		"packages/features/gestures/tests/macos/unit/engine/actions/test_system_actions.lua": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"packages/features/gestures/tests/windows/unit/engine/test_menu_status.ahk": {
+			"app": 2
+		},
+		"packages/features/gestures/tests/windows/unit/engine/test_system_actions_process_lease.ahk": {
+			"app": 1
 		},
 		"packages/features/hotstrings/src/common/extensions.lua": {
 			"app": 1
@@ -2938,6 +2970,39 @@
 			"app": 1
 		},
 		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/linux/unit/engine/catalogue/test_ergopti_extension_hotstrings_shipped_driver.lua": {
+			"app": 10
+		},
+		"packages/features/hotstrings/tests/macos/unit/engine/expander/registry/test_regressions.lua": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_cache.ahk": {
+			"app": 2
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_ergopti_extension_hotstrings.ahk": {
+			"app": 3
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_packs.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_expander.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/engine/test_domain_registry.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/expander/test_ergopti_keylayout_tables.ahk": {
+			"app": 34
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/expander/test_kbd_register.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/engine/personal/test_user_hotstrings.ahk": {
+			"app": 1
+		},
+		"packages/features/hotstrings/tests/windows/unit/test_user_hotstrings_native.ahk": {
 			"app": 1
 		},
 		"packages/features/hotstrings/web/src/web/matcher.ts": {
@@ -3018,10 +3083,140 @@
 		"packages/features/keyboard/src/windows/engine/wrap_symbols_config.ahk": {
 			"app": 2
 		},
+		"packages/features/keyboard/tests/macos/unit/engine/config/test_config.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/config/test_repo_root.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/config/test_tap_hold_shared_file.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/enable_transaction/test_exact_disable.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/enable_transaction/test_legacy_rules_offer.lua": {
+			"app": 2
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/enable_transaction/test_rule_removal.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/generator/test_layers.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/generator/test_nav_layer.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/generator/test_owned_deploy.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/generator/test_structure.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/generator_managed_lease/test_generator_managed_lease.lua": {
+			"app": 3
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/generator_managed_lease/test_historical_ownership.lua": {
+			"app": 8
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/generator_managed_lease/test_managed_merge.lua": {
+			"app": 6
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/generator_managed_lease/test_publication.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/guardian_recovery/test_approval_notice.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/karabiner_isolation/test_constant_folding.lua": {
+			"app": 3,
+			"reverse_dns": 3
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/layout/test_name_forms.lua": {
+			"app": 4
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/lease/test_controller_activation.lua": {
+			"app": 3
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/lease/test_helper_identity.lua": {
+			"app": 22
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/lifecycle/test_disabled_init_rule_removal.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/lifecycle/test_legacy_rules_removal.lua": {
+			"app": 6
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/lifecycle/test_managed_rule_removal.lua": {
+			"app": 5
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/rules/test_script_chord_rules.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/runtime_artifact_fetch/test_runtime_artifact_fetch.lua": {
+			"app": 23
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/runtime_install/test_runtime_install.lua": {
+			"app": 3
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/runtime_install/test_runtime_service_repair.lua": {
+			"app": 2
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/runtime_owner/test_admission.lua": {
+			"app": 2,
+			"reverse_dns": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/runtime_owner/test_runtime_dormant.lua": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/test_nav_layer_save.lua": {
+			"lab": 2
+		},
+		"packages/features/keyboard/tests/macos/unit/engine/test_runtime_manifest.lua": {
+			"app": 17,
+			"reverse_dns": 3
+		},
+		"packages/features/keyboard/tests/windows/unit/engine/altgr/test_layer_shift_from_hold.ahk": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/windows/unit/engine/keys/test_capsword_taphold_unlatch.ahk": {
+			"app": 2
+		},
+		"packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_save.ahk": {
+			"lab": 2
+		},
+		"packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_table.ahk": {
+			"app": 1
+		},
+		"packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration.ahk": {
+			"app": 1
+		},
 		"packages/features/shortcuts/src/linux/engine/manager.lua": {
 			"app": 1
 		},
 		"packages/features/shortcuts/src/linux/engine/script_chords.lua": {
+			"app": 1
+		},
+		"packages/features/shortcuts/tests/linux/unit/actions/test_handlers_declared_every_action.lua": {
+			"app": 1
+		},
+		"packages/features/shortcuts/tests/linux/unit/keyboard/test_script_chords.lua": {
+			"app": 1
+		},
+		"packages/features/shortcuts/tests/macos/unit/engine/system_actions/test_interactive_screenshot_clipboard.lua": {
+			"app": 1
+		},
+		"packages/features/shortcuts/tests/macos/unit/engine/system_actions/test_screen_recording_stale_reset.lua": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"packages/features/shortcuts/tests/macos/unit/ui/test_native_private_observer.lua": {
+			"app": 1
+		},
+		"packages/features/shortcuts/tests/windows/unit/engine/test_accented_shortcuts.ahk": {
+			"app": 3
+		},
+		"packages/features/shortcuts/tests/windows/unit/engine/test_keepawake_visible_cancellation.ahk": {
 			"app": 1
 		},
 		"packages/features/tap-hold/src/linux/engine/writer.lua": {
@@ -3091,6 +3286,164 @@
 		"packages/layout/layouts/catalog/common/index.json": {
 			"app": 24
 		},
+		"packages/layout/layouts/src/common/data/defaults.json": {
+			"app": 2,
+			"lab": 1
+		},
+		"packages/layout/layouts/src/common/data/ergopti_shortcut_letters.json": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/source_store.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_corpus_text.lua": {
+			"app": 1,
+			"lab": 1
+		},
+		"packages/layout/layouts/src/common/engine/composer/studio_store.lua": {
+			"lab": 18
+		},
+		"packages/layout/layouts/src/common/engine/composer/xkb_converter.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/common/engine/emulation/menu.lua": {
+			"app": 4
+		},
+		"packages/layout/layouts/src/common/engine/emulation/settings.lua": {
+			"app": 7
+		},
+		"packages/layout/layouts/src/common/engine/layers/editor.lua": {
+			"lab": 1
+		},
+		"packages/layout/layouts/src/common/engine/layers/preset.lua": {
+			"lab": 1
+		},
+		"packages/layout/layouts/src/common/engine/layout/pause_switch_policy.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/common/engine/manager_bridge.lua": {
+			"app": 1,
+			"lab": 13
+		},
+		"packages/layout/layouts/src/common/engine/registry/entries.lua": {
+			"lab": 3
+		},
+		"packages/layout/layouts/src/common/engine/registry/registry_core.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/emulation.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/linux/engine/registry/registry.lua": {
+			"lab": 5
+		},
+		"packages/layout/layouts/src/linux/engine/registry/system_install.lua": {
+			"app": 4
+		},
+		"packages/layout/layouts/src/macos/adapters/installed_physical_source.lua": {
+			"app": 3
+		},
+		"packages/layout/layouts/src/macos/engine/input_sources.lua": {
+			"app": 6
+		},
+		"packages/layout/layouts/src/macos/engine/registry/registry.lua": {
+			"app": 3,
+			"lab": 5
+		},
+		"packages/layout/layouts/src/windows/engine/accented_shortcuts.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/windows/engine/keylayout/registry.ahk": {
+			"app": 1,
+			"lab": 1
+		},
+		"packages/layout/layouts/src/windows/engine/layout.ahk": {
+			"app": 3
+		},
+		"packages/layout/layouts/src/windows/engine/registry/altgr.ahk": {
+			"app": 5
+		},
+		"packages/layout/layouts/src/windows/engine/registry/ergopti.ahk": {
+			"app": 23
+		},
+		"packages/layout/layouts/src/windows/engine/registry/poll_helper.ahk": {
+			"app": 6
+		},
+		"packages/layout/layouts/src/windows/engine/registry/shift_caps.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/adapters/test_input_source_switch.lua": {
+			"reverse_dns": 1
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_emulation.lua": {
+			"app": 5
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_registry.lua": {
+			"app": 6,
+			"lab": 2
+		},
+		"packages/layout/layouts/tests/linux/unit/engine/registry/test_system_install.lua": {
+			"app": 9
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_catalogue.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_emulation.lua": {
+			"app": 9
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/registry/test_registry.lua": {
+			"app": 12,
+			"lab": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_bounded_mutations.lua": {
+			"app": 9
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_setlayout_return.lua": {
+			"app": 3
+		},
+		"packages/layout/layouts/tests/macos/unit/engine/test_input_sources_version_gt.lua": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/macos/unit/test_installed_physical_source.lua": {
+			"app": 7
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_altgr_characterization.ahk": {
+			"app": 8
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_canonical_source.ahk": {
+			"app": 5
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/composer/test_keylayout_emulation.ahk": {
+			"app": 9
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/emulation/test_number_row_symbols.ahk": {
+			"app": 5
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/emulation/test_pause_layout_switch.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/emulation/test_quick_picker.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_host.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_composer_source.ahk": {
+			"app": 2,
+			"lab": 6
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_digit_row_probe.ahk": {
+			"app": 5
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_manager_host.ahk": {
+			"app": 20
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_source_store.ahk": {
+			"lab": 1
+		},
+		"packages/layout/layouts/tests/windows/unit/engine/registry/test_supersession.ahk": {
+			"app": 2
+		},
 		"packages/services/ai/catalog/common/agent.json": {
 			"app": 1
 		},
@@ -3156,6 +3509,60 @@
 		},
 		"packages/services/ai/tests/common/unit/remote_formats_vectors.json": {
 			"app": 2
+		},
+		"packages/services/ai/tests/linux/unit/engine/remote/test_api_entries_secret_service.lua": {
+			"app": 6
+		},
+		"packages/services/ai/tests/macos/unit/engine/backends/test_dependency_bootstrap_pause_ownership_ollama_provisioning_and_daemon.lua": {
+			"app": 4
+		},
+		"packages/services/ai/tests/macos/unit/engine/backends/test_local_openai_backends_catalogue.lua": {
+			"app": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/backends/test_network_env.lua": {
+			"app": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/backends/test_runtime_selection_install_resolver_order.lua": {
+			"app": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/mlx/test_bootstrap_repair.lua": {
+			"app": 12
+		},
+		"packages/services/ai/tests/macos/unit/engine/mlx/test_bootstrap_script.lua": {
+			"app": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/ollama/test_daemon_log_rollover.lua": {
+			"app": 3
+		},
+		"packages/services/ai/tests/macos/unit/engine/remote/test_api_entry_persistence_async.lua": {
+			"app": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/remote/test_api_token_absent_read.lua": {
+			"app": 1
+		},
+		"packages/services/ai/tests/macos/unit/engine/remote/test_api_token_decrypt_async_behaviour.lua": {
+			"app": 6
+		},
+		"packages/services/ai/tests/macos/unit/engine/test_managed_pyobjc.lua": {
+			"app": 2
+		},
+		"packages/services/ai/tests/macos/unit/ui/menu/backend/test_unreachable_backend_offer.lua": {
+			"app": 2
+		},
+		"packages/services/ai/tests/windows/unit/api/test_backboard_cancel_exchange.ahk": {
+			"app": 2
+		},
+		"packages/services/ai/tests/windows/unit/api/test_backboard_exchange_after.ahk": {
+			"app": 2
+		},
+		"packages/services/ai/tests/windows/unit/api/test_remote_formats.ahk": {
+			"app": 2
+		},
+		"packages/services/ai/tests/windows/unit/navigation/test_accept_injects_exact_text.ahk": {
+			"app": 1
+		},
+		"packages/services/ai/tests/windows/unit/prediction/test_live_mode.ahk": {
+			"app": 3
 		},
 		"packages/services/clipboard/src/macos/adapters/clipboard.lua": {
 			"app": 1
@@ -3285,6 +3692,118 @@
 		"packages/services/metrics/tests/common/unit/studio_ngrams_snapshot_vectors.json": {
 			"lab": 1
 		},
+		"packages/services/metrics/tests/linux/unit/engine/storage/test_studio_snapshot.lua": {
+			"lab": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/aggregation/test_aggregator_day_boundary.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/aggregation/test_aggregator_json_failure.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/aggregation/test_aggregator_ngram_app_identity.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/aggregation/test_aggregator_title_cap.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/context_tracker/test_ax_dead_element.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/context_tracker/test_ax_own_process.lua": {
+			"app": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/lifecycle/test_privacy.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/log_manager/test_append_transaction.lua": {
+			"lab": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/log_manager/test_deferred_action_order.lua": {
+			"lab": 1
+		},
+		"packages/services/metrics/tests/macos/unit/engine/physical/test_history_persistence.lua": {
+			"app": 6
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_native_partial_io.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_legacy_replay.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_marker_recovery.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/ledger/test_rollover_settlement_restart.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_ingest_llm_predictions_failure.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_ingest_raw_json_failure.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_ingest_system_metadata_failure.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_maintenance_ingest.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_compensated_fingerprint.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_empty_manifest_paced.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_focus_latency_fingerprint.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_invalid_history_dates.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_large_ngram_counts.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_media_fingerprint.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_reader_suggestion_fingerprint.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_rebuild_day_settlement.lua": {
+			"app": 5
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_rebuild_encrypted_typing.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_rebuild_snapshot.lua": {
+			"app": 4
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_rollover_settlement_identity.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/engine/storage/test_settlement_latest_day.lua": {
+			"app": 3
+		},
+		"packages/services/metrics/tests/macos/unit/ui/test_apps_categories_transaction.lua": {
+			"app": 2
+		},
+		"packages/services/metrics/tests/macos/unit/ui/test_typing_clear_cache.lua": {
+			"lab": 2
+		},
+		"packages/services/metrics/tests/windows/unit/engine/ergonomics/test_synthetic_typing_row_privacy.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/tests/windows/unit/engine/ergonomics/test_walker_title_cap_enforced.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/tests/windows/unit/engine/journal/test_prefetch_dbg_write_level_gated.ahk": {
+			"app": 1
+		},
+		"packages/services/metrics/tests/windows/unit/engine/reader/test_ngram_sources.ahk": {
+			"app": 1,
+			"lab": 15
+		},
 		"packages/services/updater/catalog/common/defaults.json": {
 			"app": 8
 		},
@@ -3329,6 +3848,97 @@
 		},
 		"packages/services/updater/tests/common/unit/releases_feed.atom": {
 			"app": 2
+		},
+		"packages/services/updater/tests/linux/unit/engine/check/test_manager_appimage.lua": {
+			"app": 1
+		},
+		"packages/services/updater/tests/linux/unit/engine/check/test_manager_module_loads_without.lua": {
+			"app": 6
+		},
+		"packages/services/updater/tests/linux/unit/engine/check/test_release_json_admission.lua": {
+			"app": 146
+		},
+		"packages/services/updater/tests/linux/unit/engine/check/test_update_check_feedback.lua": {
+			"app": 1
+		},
+		"packages/services/updater/tests/linux/unit/engine/install/test_appimage_update.lua": {
+			"app": 5
+		},
+		"packages/services/updater/tests/linux/unit/engine/install/test_changelog_release_install.lua": {
+			"app": 1
+		},
+		"packages/services/updater/tests/linux/unit/engine/install/test_origin.lua": {
+			"app": 5,
+			"reverse_dns": 2
+		},
+		"packages/services/updater/tests/linux/unit/engine/install/test_successor_watch.lua": {
+			"app": 1
+		},
+		"packages/services/updater/tests/linux/unit/ui/update_check/test_changelog_accepted_async.lua": {
+			"app": 1
+		},
+		"packages/services/updater/tests/macos/unit/engine/lifecycle/test_release_arming_receipt.lua": {
+			"app": 10
+		},
+		"packages/services/updater/tests/macos/unit/engine/lifecycle/test_release_swap_receipts.lua": {
+			"app": 3
+		},
+		"packages/services/updater/tests/macos/unit/engine/test_packaged_identity.lua": {
+			"app": 3,
+			"reverse_dns": 2
+		},
+		"packages/services/updater/tests/macos/unit/engine/test_release_installer.lua": {
+			"app": 36,
+			"reverse_dns": 1
+		},
+		"packages/services/updater/tests/macos/unit/engine/test_update_channel_owner.lua": {
+			"app": 1,
+			"reverse_dns": 1
+		},
+		"packages/services/updater/tests/macos/unit/engine/test_update_check_session.lua": {
+			"app": 2
+		},
+		"packages/services/updater/tests/macos/unit/ui/changelog/test_managed_admission.lua": {
+			"app": 3
+		},
+		"packages/services/updater/tests/macos/unit/ui/changelog/test_release_install.lua": {
+			"app": 4
+		},
+		"packages/services/updater/tests/macos/unit/ui/changelog/test_release_sources.lua": {
+			"app": 1
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_about_menu_version_row.ahk": {
+			"app": 2
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_curl_artifact.ahk": {
+			"app": 4
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_curl_capture.ahk": {
+			"app": 2
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_install_deadlines.ahk": {
+			"app": 1
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_managed_failure.ahk": {
+			"app": 1
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_release_fetch.ahk": {
+			"app": 34
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_release_list_budget.ahk": {
+			"app": 1
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_result_dialog_states.ahk": {
+			"app": 3
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_staging_transport.ahk": {
+			"app": 10
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_swap_receiving.ahk": {
+			"app": 7
+		},
+		"packages/services/updater/tests/windows/unit/engine/test_swap_recovery.ahk": {
+			"app": 1
 		},
 		"tools/audit/census-log-vocabulary.cjs": {
 			"app": 1

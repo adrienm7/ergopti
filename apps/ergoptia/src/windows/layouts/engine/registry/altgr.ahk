@@ -239,7 +239,7 @@ ScriptAltGrPressedJustBefore(PriorKey := unset) {
         PriorKey := _ALTGR_PRIOR_KEY_QUERY.Call()
     JustBefore := (PriorKey != "") and (GetKeySC(PriorKey) == 0x138 or PriorKey = GetKeyName("SC138"))
     if LoggerIsDebugEnabled()
-        LoggerDebug("ScriptAltGr", "Script shortcut key after '{1}': {2}.", PriorKey,
+        LoggerDebug("ScriptAltGr", "Script shortcut key: {1}.",
             JustBefore ? "right after AltGr, a shortcut" : "not right after AltGr, typed as text")
     return JustBefore
 }

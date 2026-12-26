@@ -599,7 +599,6 @@ function M.load(text, os, ctx, toml_decode)
 	local function reject(err)
 		result.errors[#result.errors + 1] = err
 		result.ok = false
-		result.layers, result.written = {}, {}
 		return result
 	end
 	local function report(err)

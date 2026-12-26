@@ -72,9 +72,9 @@ local function descriptor(layout, variant, options, source)
 	layout = trim(layout or "")
 	variant = trim(variant or "")
 	options = trim(options or "")
-	if layout == "" or not layout:match("^[%w_%-]+$") then return nil end
-	if variant ~= "" and not variant:match("^[%w_%-]+$") then variant = "" end
-	if options ~= "" and not options:match("^[%w_%-:,]+$") then options = "" end
+	if not layout:match("^[%w_%-]+$") then return nil end
+	if not variant:match("^[%w_%-]+$") then variant = "" end
+	if not options:match("^[%w_%-:,]+$") then options = "" end
 	return { layout = layout, variant = variant, options = options, source = source }
 end
 
@@ -87,16 +87,19 @@ end
 -- ====================================
 -- ====================================
 
+-- A source that could not be read is nil: its text holds none of the names below,
+-- and a layout list without a name gives no descriptor.
+
 --- Parses GNOME's input sources, e.g. `[('xkb', 'fr+ergopti'), ('ibus', 'x')]`.
 --- @param sources_text string `gsettings get … sources` (or mru-sources) output.
 --- @param options_text string|nil `gsettings get … xkb-options` output.
 --- @return table|nil
 function M.parse_gnome(sources_text, options_text)
-	for kind, id in tostring(sources_text or ""):gmatch("%(%s*'([^']*)'%s*,%s*'([^']*)'%s*%)") do
+	for kind, id in tostring(sources_text):gmatch("%(%s*'([^']*)'%s*,%s*'([^']*)'%s*%)") do
 		if kind == "xkb" then
 			local layout, variant = id:match("^([^+]+)%+(.+)$")
 			local options = {}
-			for option in tostring(options_text or ""):gmatch("'([^']*)'") do
+			for option in tostring(options_text):gmatch("'([^']*)'") do
 				options[#options + 1] = option
 			end
 			return descriptor(layout or id, variant, table.concat(options, ","), "gnome")
@@ -113,7 +116,7 @@ end
 --- @return table|nil
 function M.parse_kxkbrc(text)
 	local in_layout, fields = false, {}
-	for line in (tostring(text or "") .. "\n"):gmatch("([^\n]*)\n") do
+	for line in (tostring(text) .. "\n"):gmatch("([^\n]*)\n") do
 		local section = line:match("^%s*%[([^%]]+)%]%s*$")
 		if section then
 			in_layout = section == "Layout"
@@ -124,7 +127,6 @@ function M.parse_kxkbrc(text)
 	end
 	if fields.Use ~= "true" then return nil end
 	local layouts = split_commas(fields.LayoutList)
-	if #layouts == 0 then return nil end
 	-- VariantList is index-aligned with LayoutList and keeps empty slots, so the
 	-- first field is read directly rather than through split_commas.
 	local variant = (fields.VariantList or ""):match("^([^,]*)")
@@ -135,9 +137,8 @@ end
 --- @param text string
 --- @return table|nil
 function M.parse_localectl(text)
-	text = tostring(text or "")
+	text = tostring(text)
 	local layout = text:match("X11 Layout:%s*([^\n]+)")
-	if not layout then return nil end
 	local variant = text:match("X11 Variant:%s*([^\n]+)")
 	local options = text:match("X11 Options:%s*([^\n]+)")
 	-- Variants are index-aligned with layouts; an empty first slot is the default.
@@ -151,13 +152,13 @@ end
 --- @return table|nil
 function M.parse_keyboard_defaults(text)
 	local fields = {}
-	for line in (tostring(text or "") .. "\n"):gmatch("([^\n]*)\n") do
+	for line in (tostring(text) .. "\n"):gmatch("([^\n]*)\n") do
 		local key, raw = line:match("^%s*(XKB%u+)%s*=%s*(.-)%s*$")
 		if key then
 			local quote = raw:sub(1, 1)
 			local value
 			if quote == "'" or quote == '"' then
-				local finish = raw:find(quote, 2, true)
+				local finish = raw:find(quote, 2)
 				if finish then
 					local tail = raw:sub(finish + 1)
 					if tail:match("^%s*$") or tail:match("^%s+#") then value = raw:sub(2, finish - 1) end
@@ -169,7 +170,6 @@ function M.parse_keyboard_defaults(text)
 		end
 	end
 	local layouts = split_commas(fields.XKBLAYOUT)
-	if #layouts == 0 then return nil end
 	return descriptor(layouts[1], (fields.XKBVARIANT or ""):match("^([^,]*)"),
 		fields.XKBOPTIONS, "keyboard-defaults")
 end
@@ -180,7 +180,6 @@ end
 function M.from_env(getenv)
 	getenv = getenv or os.getenv
 	local layouts = split_commas(getenv("XKB_DEFAULT_LAYOUT"))
-	if #layouts == 0 then return nil end
 	return descriptor(layouts[1], (getenv("XKB_DEFAULT_VARIANT") or ""):match("^([^,]*)"),
 		getenv("XKB_DEFAULT_OPTIONS"), "env")
 end
