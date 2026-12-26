@@ -12,6 +12,7 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.gestures.system_actions_probe")
 local SystemCommands = require("core.process.engine.system_commands")
+local run_with_stubs = require("tests.support.gestures.stub_tools").run
 
 local with_actions, ports = Fixture.with_actions, Fixture.ports
 
@@ -137,7 +138,10 @@ helpers.describe("system actions clipboard, notifications and applications (syst
 			with_actions({ installed = { [client] = true } }, function(Actions, log)
 				local seen = ports()
 				Actions.HANDLERS.clear_notifications(seen.deps)
-				helpers.assert_eq(seen.commands, { SystemCommands.fill("{ " .. Actions.CLEAR_NOTIFICATIONS .. "; }") })
+				helpers.assert_eq(#seen.commands, 1)
+				local calls = run_with_stubs(seen.commands[1],
+					{ dunstctl = "exit 1", makoctl = "exit 1", ["swaync-client"] = "exit 1" })
+				helpers.assert_eq(calls, "dunstctl close-all\nmakoctl dismiss --all\nswaync-client --close-all\n")
 				helpers.assert_eq(log.lines, { "info Clearing the notifications." })
 			end)
 		end
