@@ -261,6 +261,9 @@ helpers.describe("Linux topology daemon: the one sampler", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Linux topology daemon: a failure, a stop and a reset", function()
 	it("linux-topology-failure: a failing tick is logged once and recording stays off", function()
 		with_module(function(module, world)
 			local starts = 0
