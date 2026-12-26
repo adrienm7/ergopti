@@ -287,6 +287,8 @@ public class Bench {
 				made = bytes() - bytes;
 			if (!kept) continue;
 			add("6 key: finger up to text", "ms", (written - down) / MILLION);
+			// The end of a word looks for a hotstring, corrects and learns before it writes.
+			if (letter.equals(" ")) add("6 key: finger up to text, for a space", "ms", (written - down) / MILLION);
 			add("6 key: all the main thread does", "ms", (end - t) / MILLION);
 			add("6 key: after its text (suggestions)", "ms", (end - written) / MILLION);
 			add("6 key.bytes", "B", made);
