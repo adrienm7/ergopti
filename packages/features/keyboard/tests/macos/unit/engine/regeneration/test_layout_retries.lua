@@ -31,6 +31,14 @@ local function replace_timers(build)
 	return delays
 end
 
+--- Starts a coordinator for a Mac that takes five seconds to publish a key map.
+local function start_slow_engine()
+	package.loaded["core.timing.engine.timings"] = { sec = function() return 5 end }
+	package.loaded["keyboard.engine"] = nil
+	local slow = require("keyboard.engine")
+	helpers.assert_true(slow.init({ expand_path = function(path) return path end, read = function() end }))
+end
+
 --- Gives native file handles a stop() method while a scenario runs: the host's
 --- timers are userdata, which Lua code cannot create.
 --- @param stop function Method of the native handle.
@@ -196,10 +204,7 @@ end)
 helpers.describe("the delay before a refused timer is asked for again", function()
 	helpers.it("waits at least as long as macOS needs to publish the key map", function()
 		with_remap(nil, function(_, calls)
-			package.loaded["core.timing.engine.timings"] = { sec = function() return 5 end }
-			package.loaded["keyboard.engine"] = nil
-			local slow = require("keyboard.engine")
-			helpers.assert_true(slow.init({ expand_path = function(path) return path end, read = function() end }))
+			start_slow_engine()
 			local delays = replace_timers(function(attempt, _, create)
 				if attempt ~= 1 then return create() end
 			end)
@@ -214,10 +219,7 @@ helpers.describe("the delay before a refused timer is asked for again", function
 
 	helpers.it("does not pay the settle delay twice for a replay that could not be armed", function()
 		with_remap(nil, function(_, calls)
-			package.loaded["core.timing.engine.timings"] = { sec = function() return 5 end }
-			package.loaded["keyboard.engine"] = nil
-			local slow = require("keyboard.engine")
-			helpers.assert_true(slow.init({ expand_path = function(path) return path end, read = function() end }))
+			start_slow_engine()
 			local delays = replace_timers(function(attempt, _, create)
 				if attempt ~= 2 then return create() end
 			end)
