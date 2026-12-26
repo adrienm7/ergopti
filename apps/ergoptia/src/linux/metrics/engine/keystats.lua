@@ -3369,6 +3369,7 @@ local function dispatch_flush(periodic)
 	_pending_system_events = {}
 	-- Media left out of this flush (no media store yet) stays pending.
 	if #payload.raw.media > 0 then _pending_media_events = {} end
+	if _maintenance.request and _maintenance.request.tombstone then _maintenance.tombstone_only(snapshot) end
 	state.constructing = true
 	local called, operation = pcall(SqliteWriter.start_flush, _device_id, payload)
 	state.constructing = false
@@ -3581,6 +3582,18 @@ function M.get_ngrams(n)
 	return Metrics.get_ngrams(n)
 end
 
+--- Leaves a purge's flush its tombstone alone: what else it captured is older,
+--- and its daily counts and words, written after the tombstone, would bring back
+--- what was deleted. The COMMIT still moves every watermark past them and ends
+--- the words and sessions the walk held open.
+function _maintenance.tombstone_only(snapshot)
+	local raw = snapshot.payload.raw
+	for name in pairs(raw) do raw[name] = {} end
+	raw.system = { _maintenance.request.tombstone }
+	snapshot.payload.upserts = { { kind = "open_walk", args = { "[]" } } }
+	snapshot.watermarks.walker, snapshot.watermarks.open_walk = {}, "[]"
+end
+
 --- Removes the files a stopped job left (metrics/engine/left_files.lua).
 function _maintenance.sweep(ledger)
 	return require("metrics.engine.left_files").sweep({ store = _sqlite_path, ledger = ledger })
@@ -3645,6 +3658,8 @@ function _maintenance.advance()
 				end
 			end
 			if _last_flush_committed ~= true then return _maintenance.finish(request, false) end
+			-- A pending hotstring return estimate quotes the text typed before.
+			Roi.owner.discard(Roi.state)
 			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
 			if not require("metrics.engine.studio_snapshot").retire(_sqlite_path) then
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
@@ -3660,6 +3675,9 @@ function _maintenance.advance()
 		-- instant, from which the purge reads the tombstone's local time (KMD-1).
 		request.tombstone.ts = request.tombstone.metadata.utc
 		_pending_system_events[#_pending_system_events + 1] = request.tombstone
+		-- Only this write's COMMIT may answer the purge: a dispatch that cannot
+		-- start (no key store yet) leaves the previous flush's verdict standing.
+		_last_flush_committed = false
 		flush_dispatch()
 	end)
 	_maintenance.running = false
