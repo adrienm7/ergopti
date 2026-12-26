@@ -1001,26 +1001,60 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/layers/test_nav_layer_save.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_table.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_activity_cancel.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_buffered_data_snapshot_leaves.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_buffered_data_snapshot_ports.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_copilot_chord.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_duration_transaction.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_global_transaction.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_hand_sections.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_hold_picker_options.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_home_row.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_input_events.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_input_lost_release.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_input_modifiers.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_input_taking.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_machine_corpus.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_machine_play.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_settings_inline.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_settings_read.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_home_row_window.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_window_open.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_window_session.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_home_row_window_table.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_key_history.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_loader.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_loader_answers.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_loader_merge.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_loader_refusals.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_loader_tables.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_lone_tap.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_menu_taphold_commands.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_menu_taphold_prompts.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_menu_taphold_reset.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_menu_taphold_rows.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_migration.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_migration_boot.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_migration_registry.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_one_shot_second_tap.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_one_shot_timeout.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_overlay_and_modifiers.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_owned_press.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_prior_key.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_roll.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_holds.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_keys_hotkeys.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_press.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_shared_list.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_roll_waiting_keys.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_shared_file.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_copy_check.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_dance.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_altgr.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_config.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_events.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_late_press.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_machine.ahk"] := true
+		Names["unit/keyboard/engine/tap_hold/test_tap_dance_sends.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_tap_keeps_held_modifiers.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk"] := true
@@ -2669,26 +2703,60 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_save.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_table.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_activity_cancel.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_buffered_data_snapshot_leaves.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_buffered_data_snapshot_ports.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_copilot_chord.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_duration_transaction.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_global_transaction.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_hand_sections.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_hold_picker_options.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_input_events.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_input_lost_release.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_input_modifiers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_input_taking.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_machine_corpus.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_machine_play.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_settings_inline.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_settings_read.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window_open.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window_session.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_home_row_window_table.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_key_history.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader_answers.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader_merge.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader_refusals.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_loader_tables.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_lone_tap.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_menu_taphold_commands.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_menu_taphold_prompts.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_menu_taphold_reset.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_menu_taphold_rows.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration_boot.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_migration_registry.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_one_shot_second_tap.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_one_shot_timeout.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_overlay_and_modifiers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_owned_press.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_prior_key.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_holds.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_keys_hotkeys.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_shared_list.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_roll_waiting_keys.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_shared_file.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_copy_check.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_altgr.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_config.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_events.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_late_press.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_machine.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_dance_sends.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_tap_keeps_held_modifiers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
