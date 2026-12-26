@@ -119,8 +119,8 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 			guard system.shape(bytes) else { markRefused(); return }; try source.verify()
 			guard queryPurpose(helper: helper, hashes: Set(hashes)), sourceCurrent(), let leaf = publisher?.leaf else { markRefused(); return }
 			let issuer = Issuer(self), channel = OwnedVirtualHIDDaemonReportRequestChannel.Main.acquire(from: issuer)
-			lock.lock(); self.channel = channel; let stopped = self.stopped; lock.unlock()
-			guard !stopped, channel.current() else { markRefused(); return }
+			lock.lock(); self.channel = channel; let early = stopped; lock.unlock()
+			guard !early, channel.current() else { markRefused(); return }
 			let generation = UUID().uuidString, stage = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/.runtime-installer-" + generation + "/Helper.app")
 			let expectation = HelperExpectation(issuer: issuer, channel: channel, hashes: Set(hashes), stage: stage)
 			guard let slices = OwnedRuntimeInstallMainOperation.sliceCodeHashes(helper, system: system.request) else { markRefused(); return }
