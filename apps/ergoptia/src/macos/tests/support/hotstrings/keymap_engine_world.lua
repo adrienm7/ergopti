@@ -272,4 +272,14 @@ function M.with(options, body)
 	if not ok then error(err, 0) end
 end
 
+--- Runs `body(world)` with Quartz carrying the given device bits for each Shift.
+function M.with_shift_masks(left, right, body)
+	M.with(function(w)
+		hs.eventtap.event.rawFlagMasks = { deviceLeftShift = left, deviceRightShift = right }
+		local ok, err = pcall(body, w)
+		hs.eventtap.event.rawFlagMasks = nil
+		if not ok then error(err, 0) end
+	end)
+end
+
 return M

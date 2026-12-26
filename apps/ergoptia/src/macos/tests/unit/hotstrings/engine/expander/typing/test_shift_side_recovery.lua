@@ -14,15 +14,7 @@ local it = helpers.it
 local LEFT, RIGHT, OTHER, CAPS = 56, 60, 55, 57
 local SHIFT = { shift = true }
 
---- A world whose Quartz carries the given device bits for each Shift.
-local function with_masks(left, right, body)
-	World.with(function(w)
-		hs.eventtap.event.rawFlagMasks = { deviceLeftShift = left, deviceRightShift = right }
-		local ok, err = pcall(body, w)
-		hs.eventtap.event.rawFlagMasks = nil
-		if not ok then error(err, 0) end
-	end)
-end
+local with_masks = World.with_shift_masks
 
 --- One Shift edge, then the side reported.
 local function edge(w, code, raw, flags)
