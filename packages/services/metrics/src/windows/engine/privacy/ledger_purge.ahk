@@ -43,8 +43,8 @@ class KLLedgerPurge {
 	static SCAN_CHARS := 1048576
 	; What the comment lines say of today.log: the place a transaction read it to, and a
 	; change of day, after which the places start from zero again.
-	static PLACE := "-- === ingest batch [^\n]*\(offset \d+ -> (\d{1,18}),"
-	static NEW_DAY := "-- === day rollover "
+	static PLACE := "-- === ingest batch [^\n]*\(offset \d+ -> \d+,"
+	static NEW_DAY := "m)^-- === day rollover .*$"
 	static active := false
 	; The folder to clean with the metrics off, when Keystats names none.
 	static metrics_dir := ""
@@ -243,12 +243,11 @@ _KL_LedgerPurge_Done(Said) {
 ; ===================================
 
 ; What the rule needs to know of a history before its first statement is judged: its own
-; newest purge, of which one row stays (the last of Rows equal ones), and which transaction
-; tells the newest place of today.log: the furthest one of the newest day, kept even empty.
-; @returns {Object} Instant and Rows, "" and 0 when there is none; Batch, its number, or 0.
+; newest purge, of which one row stays (the last of Rows equal ones).
+; @returns {Object} Instant and Rows, "" and 0 when there is none.
 _KL_LedgerPurge_Look(Path) {
 	static ACTION := "'" . KLMaintenance.TOMBSTONE_ACTION . "'", INSERT := KL_MIG_INSERT_PREFIX . "events_system "
-	Seen := {Instant: "", Rows: 0, Batch: 0}, Place := -1, Batches := 0
+	Seen := {Instant: "", Rows: 0}
 	Reader := FSOpenReadStrict(Path), Text := ""
 	try {
 		loop {
@@ -269,17 +268,6 @@ _KL_LedgerPurge_Look(Path) {
 						Seen.Rows := Order ? 1 : Seen.Rows + 1, Seen.Instant := Instant
 				}
 				At += StrLen(ACTION)
-			}
-			At := 1
-			while At := RegExMatch(Part, KLLedgerPurge.PLACE . "|" . KLLedgerPurge.NEW_DAY, &Found, At) {
-				At += Found.Len[0]
-				if Found[1] == "" {
-					Place := -1
-					continue
-				}
-				Batches += 1
-				if Integer(Found[1]) >= Place
-					Seen.Batch := Batches, Place := Integer(Found[1])
 			}
 			if Chunk == ""
 				return Seen
@@ -349,14 +337,20 @@ _KL_LedgerPurge_Rewrite(Path, Asked, Own) {
 
 ; Which statements of a history stay after a purge: the shared rule (ledger_survivors of
 ; _shared/metrics/engine/maintenance.lua). Fed in the order of the file, it answers the
-; text to write: whole transactions, each with the comment lines before it.
+; text to write: whole transactions, each with the comment lines before it. The last one
+; written tells the newest place of today.log, and stays even empty: an emptied one waits
+; here, with what stays after it, until another follows or the file ends.
 class KLLedgerPurgeRows {
 	; @param Asked {String} The latest purge known, of this device or another.
 	; @param Own {Object} What _KL_LedgerPurge_Look answered for this history.
 	__New(Asked, Own) {
-		this.Purge := StrSplit(Asked, "|"), this.Own := Own, this.Rows := Own.Rows, this.Batches := 0
+		this.Purge := StrSplit(Asked, "|"), this.Own := Own, this.Rows := Own.Rows
 		; The BEGIN whose rows are being read, and those that stay so far.
 		this.Opening := "", this.Batch := ""
+		; The last transaction when nothing of it stayed, and what stays after it.
+		this.Emptied := "", this.After := ""
+		; The changes of day no transaction followed yet.
+		this.Days := ""
 		; Whether the last row that could be read is later than every purge: one that cannot
 		; be read stays or goes with it.
 		this.Later := false, this.Started := false
@@ -364,38 +358,58 @@ class KLLedgerPurgeRows {
 
 	; @returns {String} What is to be written now, or "".
 	Take(Statement) {
-		Word := SubStr(Statement, _KL_Mig_StatementStart(Statement))
+		Start := _KL_Mig_StatementStart(Statement), Word := SubStr(Statement, Start)
 		if RegExMatch(Word, "i)^BEGIN\b") {
-			this.Started := true, this.Opening := Statement, this.Batch := ""
+			this.Started := true, this.Opening := this.Days . Statement, this.Batch := "", this.Days := ""
 			return ""
 		}
 		if this.Opening != "" && RegExMatch(Word, "i)^(?:COMMIT|END)\b") {
-			Whole := this.IsPlace() || this.Batch != "" ? this.Opening . this.Batch . Statement : ""
+			Whole := this.Opening . this.Batch . Statement, Stays := this.Batch != ""
+			IsPlace := RegExMatch(this.Opening, KLLedgerPurge.PLACE)
 			this.Opening := "", this.Batch := ""
-			return Whole
+			return IsPlace ? this.Follow(Whole, Stays) : Stays ? this.Put(Whole) : ""
 		}
+		if this.Opening == "" && (Days := this.DaysOf(SubStr(Statement, 1, Start - 1))) != ""
+			; A change of day belongs to the transaction after it, not to a row between them
+			this.Days .= Days, Statement := RegExReplace(SubStr(Statement, 1, Start - 1), KLLedgerPurge.NEW_DAY) . Word
 		if !this.Stays(Statement, Word)
 			return ""
 		if this.Opening == ""
-			return Statement
+			return this.Put(Statement)
 		this.Batch .= Statement
 		return ""
 	}
 
 	; What follows the last statement: a write that was cut, or comment lines. A change of day
-	; with nothing after it says that today.log starts from zero, and stays.
+	; no transaction follows says that today.log starts from zero, and stays.
 	End(Rest) {
+		Last := this.Emptied . this.After . this.Days
 		if !this.Started || this.Later
-			return this.Opening . this.Batch . Rest
-		Days := "", At := 1
-		while At := RegExMatch(Rest, "m)^" . KLLedgerPurge.NEW_DAY . ".*$", &Day, At)
-			Days .= "`n" . Day[0], At += Day.Len[0]
-		return Days . "`n"
+			return Last . this.Opening . this.Batch . Rest
+		return Last . this.DaysOf(this.Opening . Rest) . "`n"
 	}
 
-	; Whether the transaction being read tells the newest place of today.log.
-	IsPlace() {
-		return RegExMatch(this.Opening, KLLedgerPurge.PLACE) && (this.Batches += 1) = this.Own.Batch
+	; One more transaction that tells a place: the emptied one before it is no longer the last.
+	Follow(Whole, Stays) {
+		Text := this.After . (Stays ? Whole : "")
+		this.Emptied := Stays ? "" : Whole, this.After := ""
+		return Text
+	}
+
+	; What stays is written at once, or behind the emptied transaction that waits.
+	Put(Text) {
+		if this.Emptied == ""
+			return Text
+		this.After .= Text
+		return ""
+	}
+
+	; The changes of day among comment lines, one line each.
+	DaysOf(Text) {
+		Days := "", At := 1
+		while At := RegExMatch(Text, KLLedgerPurge.NEW_DAY, &Day, At)
+			Days .= "`n" . Day[0], At += Day.Len[0]
+		return Days
 	}
 
 	Stays(Statement, Word) {

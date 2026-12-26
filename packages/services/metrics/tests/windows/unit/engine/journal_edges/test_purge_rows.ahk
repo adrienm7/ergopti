@@ -82,11 +82,8 @@ Test("Purge of the rows: a row without a date goes with its neighbors (purge-row
 ; The cases every driver replays.
 _PGRW_Vectors(Home) {
 	Cases := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\purge_rewrite_vectors.json", "UTF-8"))["cases"]
-	AssertTrue(Cases.Length >= 17)
+	AssertTrue(Cases.Length >= 19)
 	for Case_ in Cases {
-		; Without a purge nothing is written again: every row stays (purge-files)
-		if !Case_["purges"].Length
-			continue
 		Asked := "", Text := "", Path := Keystats.data_sql_path
 		for Purge in Case_["purges"]
 			Asked := KL_LedgerPurge_Later(Asked, KL_LedgerPurge_Instant(Purge["utc"],
@@ -96,7 +93,13 @@ _PGRW_Vectors(Home) {
 		if FSExists(Path)
 			FileDelete(Path)
 		FileAppend("-- heading`n" . Text, Path, "UTF-8-RAW")
-		_KL_LedgerPurge_Rewrite(Path, Asked, _KL_LedgerPurge_Look(Path))
+		if Asked != ""
+			_KL_LedgerPurge_Rewrite(Path, Asked, _KL_LedgerPurge_Look(Path))
+		else {
+			; Without a purge the cleaning looks at the file and leaves it as it is
+			Keystats.ledger_purge := KLLedgerPurge.UNKNOWN
+			AssertTrue(KL_LedgerPurge_Run(), Case_["name"])
+		}
 		Left := FileRead(Path, "UTF-8"), Expected := "", Actual := ""
 		for Stays in Case_["stays"] {
 			Index := A_Index, Item := Case_["items"][Index]
