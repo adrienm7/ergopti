@@ -8,6 +8,12 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.hotstrings.engine.magic_key.test_magic_key_session",
+	"tests.unit.settings.preferences.test_delimiter_entries",
+	"tests.unit.settings.preferences.test_delimiter_publication",
+	"tests.unit.settings.preferences.test_delimiter_runtime",
+	"tests.unit.settings.preferences.test_hotstring_preference_reading",
+	"tests.unit.settings.preferences.test_hotstring_preference_writes",
 	"tests.unit.settings.preferences.test_legacy_hotstring_refusals",
 	"tests.unit.hotstrings.engine.engine.test_engine_wrapper",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_admission",

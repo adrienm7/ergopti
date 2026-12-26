@@ -100,6 +100,62 @@
 			"original": "physical_modifiers = {}",
 			"replacement": "do end",
 			"reason": "finished is already true, so no later neutralize or finish reads physical_modifiers."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/matcher/preferences.lua",
+			"source": "local document = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "For an absent file the codec decodes both \"\" and the bare word \"mutated\" to an empty table, so no leaf or write differs."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/matcher/terminator_settings.lua",
+			"source": "local document = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "For an absent file the codec decodes both texts to an empty table, so no setting differs."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/matcher/terminator_settings.lua",
+			"source": "local listed = type(stored) == \"table\" and (next(stored) == nil or #stored > 0)",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "A stored map that passes the changed test has no list items, so ipairs yields the same empty list whether it counts as listed or not."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/matcher/terminator_settings.lua",
+			"source": "local listed = type(stored) == \"table\" and (next(stored) == nil or #stored > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Admitting a keyed table as listed changes nothing: ipairs over it yields no entry, like the empty list used otherwise."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/matcher/terminator_settings.lua",
+			"source": "if now[key] and not placed[key] then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "One occurrence per key is admitted so placed is never set on entry, and a removed key appends nil, a no-op."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/matcher/terminator_settings.lua",
+			"source": "if now[key] and not placed[key] then",
+			"original": "now[key] and not placed[key]",
+			"replacement": "true",
+			"reason": "One occurrence per key is admitted so placed is never set on entry, and a removed key appends nil, a no-op."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/matcher/terminator_settings.lua",
+			"source": "for key, value in pairs(document) do candidate[key] = value end",
+			"original": "candidate[key] = value",
+			"replacement": "do end",
+			"reason": "The admission probe reads only candidate.hotstrings, which is assigned right after the copy."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/matcher/terminator_settings.lua",
+			"source": "for key, value in pairs(hotstrings) do candidate_hotstrings[key] = value end",
+			"original": "candidate_hotstrings[key] = value",
+			"replacement": "do end",
+			"reason": "The probe compares custom records only, which depend on terminators; other leaves were already reported by the first resolve."
 		}
 	]
 }
