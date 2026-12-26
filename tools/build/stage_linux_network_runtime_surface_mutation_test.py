@@ -6,11 +6,19 @@ Covers: Output, Host.
 
 import contextlib
 import io
+import subprocess
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from stage_linux_network_runtime_mutation_support import PYTHON, STAGER, Base, stat_line
+from stage_linux_network_runtime_mutation_support import (
+    LDD,
+    PYTHON,
+    STAGER,
+    TOOL,
+    Base,
+    stat_line,
+)
 
 
 class Output(Base):
@@ -31,6 +39,22 @@ class Output(Base):
         with self.assertRaises(STAGER.RuntimeRefused) as caught:
             STAGER.run([PYTHON, "-c", code])
         self.assertEqual(caught.exception.relayed, line)
+
+    def test_only_the_last_line_of_the_error_output_is_relayed(self):
+        line = "Native network packaging refused: Inner reason."
+        code = f"import sys; sys.stderr.write('first\\nsecond\\n{line}\\n'); sys.exit(1)"
+        with self.assertRaises(STAGER.RuntimeRefused) as caught:
+            STAGER.run([PYTHON, "-c", code])
+        self.assertEqual(caught.exception.relayed, line)
+
+    def test_an_interpreter_with_only_its_script_is_named_by_the_script(self):
+        self.assertEqual(STAGER.command_label(["python3", "tool.py"]), "tool.py")
+
+    def test_the_file_run_as_a_program_reads_its_command_line(self):
+        answer = subprocess.run(
+            [PYTHON, "-B", str(TOOL), "--help"], capture_output=True, text=True, check=True
+        )
+        self.assertIn("--appdir", answer.stdout)
 
     def test_undecodable_standard_output_is_not_accepted(self):
         with self.assertRaises(UnicodeDecodeError):
@@ -54,6 +78,19 @@ class Host(Base):
         listing = f"\tfake-{self.ROOT_LINE}{library}\n"
         self.patch("run", lambda arguments, **options: listing)
         self.refused("Tray library absent from the build host.", STAGER.tray_sources)
+
+    def test_every_dependency_listing_is_asked_of_ldd(self):
+        calls = []
+
+        def run(arguments, **options):
+            calls.append(arguments[0])
+            return LDD if arguments[1].endswith("seed") else ""
+
+        self.patch("run", run)
+        self.patch("regular_source", Path)
+        self.patch("recipient_base", lambda name: name == "libfoo.so.1")
+        STAGER.recipient_dependencies([self.tmp / "seed"])
+        self.assertEqual(calls, ["ldd", "ldd"])
 
     def test_every_lua_probe_runs_as_an_inline_script(self):
         calls = []

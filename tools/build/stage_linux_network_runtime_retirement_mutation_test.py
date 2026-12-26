@@ -1,7 +1,8 @@
 # tools/build/stage_linux_network_runtime_retirement_mutation_test.py
 """The command owner's reservation, retirement and restoration, under injected faults.
 
-Covers: Reservation, Retirement, Acquisition.
+Covers: Reservation, Retirement, Acquisition. Each TestCase runs real children,
+one at a time.
 """
 
 import contextlib
@@ -312,6 +313,13 @@ class Deadline(Owner):
     def test_a_budget_already_spent_starts_nothing(self):
         self.refused_run("Native packaging deadline refused.", budget_seconds=0)
         self.assertEqual(self.spawned, [])
+
+    def test_a_command_has_twenty_seconds_unless_told_otherwise(self):
+        def expire():
+            self.clock.now += 20
+
+        self.after_spawn = expire
+        self.refused_run(LATE)
 
     def test_a_command_is_late_at_the_deadline_itself(self):
         def expire():

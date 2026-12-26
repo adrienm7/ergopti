@@ -289,6 +289,26 @@ class Copy(Base):
             owners,
         )
 
+    def test_a_failed_close_does_not_replace_the_copy_refusal(self):
+        source = self.file("s", b"abc")
+        destination = self.tmp / "o/x"
+        real = os.close
+
+        def close(descriptor):
+            target = os.readlink(f"/proc/self/fd/{descriptor}")
+            real(descriptor)
+            if target == str(destination):
+                raise OSError("unacknowledged")
+
+        with (
+            mock.patch.object(STAGER.os, "write", lambda descriptor, data: 0),
+            mock.patch.object(STAGER.os, "close", close),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            self.refused(
+                "Native packaging write refused.", STAGER.copy_unique, source, destination, {}
+            )
+
     def test_a_refusal_before_the_output_exists_reports_no_retirement_debt(self):
         source = self.file("s", mode=0o4755)
         with contextlib.redirect_stderr(io.StringIO()) as written:
