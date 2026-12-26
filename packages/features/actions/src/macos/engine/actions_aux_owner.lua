@@ -434,7 +434,10 @@ local function terminate_shell(entry)
 end
 
 local function publish_shell_timeout(entry)
-	if not entry_is_current(entry) or entry.terminal_received == true then return false end
+	-- The result came first: this late timer was the last thing it waited for.
+	if not entry_is_current(entry) or entry.terminal_received == true then
+		return maybe_release_shell(entry)
+	end
 	entry.terminal_received = true
 	-- A due timer can settle after pause revoked its parent's business authority.
 	-- Keep the exact process cleanup continuation without publishing stale work.

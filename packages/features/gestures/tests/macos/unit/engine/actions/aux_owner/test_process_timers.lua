@@ -157,6 +157,33 @@ helpers.describe("a process timer that will not stop is reported and waited for"
 	end)
 end)
 
+helpers.describe("a result that comes while a due deadline will not stop", function()
+	it("is the only thing the action hears", function(world)
+		local process, results, deadline = opened(world, "just in time")
+		deadline.cancel_mode = false
+		world.fire(deadline)
+		process.terminal("done")
+		world.stop(deadline)
+		helpers.assert_eq(results, { table.pack("done") })
+		helpers.assert_eq(process.terminations, 0)
+		helpers.assert_eq(world.reported("exceeded its"), false)
+		process.vanish()
+		helpers.assert_eq(world.owner.has_pending(), false)
+	end)
+
+	-- Regression: the late end of the deadline released nothing, so the finished
+	-- process stayed pending until the next pause.
+	it("leaves nothing pending once the timer is gone too", function(world)
+		local process, _, deadline = opened(world, "gone first")
+		deadline.cancel_mode = false
+		world.fire(deadline)
+		process.finish("done")
+		helpers.assert_eq(world.owner.has_pending(), true)
+		world.stop(deadline)
+		helpers.assert_eq(world.owner.has_pending(), false)
+	end)
+end)
+
 helpers.describe("a process timer that cannot be observed is reported", function()
 	for _, case in ipairs({ { mode = false, detail = "false" }, { mode = "raise", detail = "the double raised" } }) do
 		it("and observed again at the next stop, after " .. tostring(case.mode), function(world)
