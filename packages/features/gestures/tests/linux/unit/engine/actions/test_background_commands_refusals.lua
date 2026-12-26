@@ -123,6 +123,9 @@ helpers.describe("Background command refusals", function()
 		helpers.assert_contains(world.errors[1], "'mute' cannot be observed: no collector timer.")
 	end))
 
+end)
+
+helpers.describe("Background command results", function()
 	helpers.it("arms one timer at a time and again while commands still run", in_world(function(world)
 		world.runner.run("true", "one")
 		world.runner.run("/bin/sleep 0.3", "two")

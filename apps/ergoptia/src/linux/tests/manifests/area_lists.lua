@@ -9,6 +9,7 @@
 
 local MODULES = {}
 for _, area in ipairs({
+	require("tests.manifests.actions_opening"),
 	require("tests.manifests.ai"),
 	require("tests.manifests.ai_common"),
 	require("tests.manifests.core"),

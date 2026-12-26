@@ -141,6 +141,9 @@ helpers.describe("copy_selected_path: what xdg-open receives", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("copy_selected_path: searches and exact paths", function()
 	helpers.it("searches plain text", function()
 		with_session(function(Subject, world)
 			helpers.assert_eq(Subject.open("a & b"), true)
@@ -226,6 +229,9 @@ helpers.describe("copy_selected_path: the file manager's selection", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("copy_selected_path: a manager with nothing to copy", function()
 	helpers.it("opens the primary selection when no file is selected", function()
 		with_session(function(Subject, world)
 			for _, answer in ipairs({
@@ -241,17 +247,17 @@ helpers.describe("copy_selected_path: the file manager's selection", function()
 	end)
 end)
 
-helpers.describe("copy_selected_path: who has the focus", function()
-	--- @param world table
-	--- @param bus any
-	--- @param path any
-	--- @param conclusive any
-	local function atspi(world, app, bus, path, conclusive)
-		world.atspi = function()
-			return { app_id = app, window_bus_name = bus, window_object_path = path }, conclusive
-		end
+--- @param world table
+--- @param bus any
+--- @param path any
+--- @param conclusive any
+local function atspi(world, app, bus, path, conclusive)
+	world.atspi = function()
+		return { app_id = app, window_bus_name = bus, window_object_path = path }, conclusive
 	end
+end
 
+helpers.describe("copy_selected_path: who has the focus", function()
 	helpers.it("takes the manager's window from AT-SPI when the compositor names none", function()
 		with_session(function(Subject, world)
 			world.window = function() return { appId = "" }, "ignored" end
@@ -300,6 +306,9 @@ helpers.describe("copy_selected_path: who has the focus", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("copy_selected_path: a focus that moves or cannot be read", function()
 	helpers.it("stops authorizing once the focus cannot be read or leaves the manager", function()
 		with_session(function(Subject, world)
 			local retained = Subject.capture_file_manager()
