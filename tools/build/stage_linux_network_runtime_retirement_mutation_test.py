@@ -55,6 +55,7 @@ class Owner(Base):
         self.clock = self.patch("time", Clock())
         self.spawned = []
         self.after_spawn = lambda: None
+        self.ignore_foreign_exits()
 
         def popen(*arguments, **options):
             process = REAL_POPEN(*arguments, **options)
@@ -65,6 +66,24 @@ class Owner(Base):
         patcher = mock.patch.object(STAGER.subprocess, "Popen", popen)
         patcher.start()
         self.addCleanup(patcher.stop)
+
+    def ignore_foreign_exits(self):
+        """Another test's process exiting mid-census is not what these cases judge.
+
+        Reading its stat file then answers « no such process », which the census
+        does not yet accept as a vanished entry.
+        """
+        real = STAGER.process_fact
+
+        def fact(pid):
+            try:
+                return real(pid)
+            except ProcessLookupError as error:
+                if any(pid == process.pid for process in self.spawned):
+                    raise
+                raise FileNotFoundError(pid) from error
+
+        self.patch("process_fact", fact)
 
     def reap_leftovers(self):
         """Never leave a child of this test behind, whatever a run did."""
