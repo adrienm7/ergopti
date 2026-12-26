@@ -1728,7 +1728,10 @@ KeyCombinationChordHandle(KeyId, Ports := 0) {
 		Now := Ports["tick"].Call()
 		if !_KeyCombinationChordIsCurrent(Owner)
 			return ""
-		Chosen := _KeyCombinationChordPolicy.Choose(First, KeyId, TickElapsed(WaitAt, Now))
+		; The last chord can be removed while its first key waits: no policy is left
+		; to choose with, and both keys are sent on.
+		Policy := _KeyCombinationChordPolicy
+		Chosen := IsObject(Policy) ? Policy.Choose(First, KeyId, TickElapsed(WaitAt, Now)) : false
 		if ((Chosen is Map) && !AiActionBlocked(Chosen["action"])) {
 			PreviousCritical := Critical("On")
 			try {

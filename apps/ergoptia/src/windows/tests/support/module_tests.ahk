@@ -986,6 +986,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/altgr/test_script_chord_dispatch.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_takes_its_lctrl.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_altgr_role_edges.ahk"] := true
+		Names["unit/keyboard/engine/key_combinations/test_chord_changes_while_waiting.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_configuration.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_engine.ahk"] := true
 		Names["unit/keyboard/engine/key_combinations/test_chord_engine_steps.ahk"] := true
@@ -2690,6 +2691,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_script_chord_dispatch.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_takes_its_lctrl.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_altgr_role_edges.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_changes_while_waiting.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_configuration.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine_steps.ahk
