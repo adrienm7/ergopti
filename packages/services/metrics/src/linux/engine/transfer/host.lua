@@ -43,7 +43,8 @@ local _engine = nil
 local function work_folder()
 	local name = Random.bytes(8)
 	if not name then return nil end
-	local path = Paths.cache("transfer-" .. Codec.to_hex(name))
+	-- Named after this process, so a start removes the folder of a killed daemon
+	local path = Paths.cache(require("metrics.engine.left_files").work_folder_name(Codec.to_hex(name)))
 	local made = Shell.exec_checked(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(Paths.cache()) .. " && "
 		.. SystemCommands.path("mkdir") .. " -m 700 " .. Shell.quote(path))
 	return made == true and path or nil
