@@ -170,6 +170,38 @@ helpers.describe("a purge from the store or from another computer", function()
 		end)
 	end)
 
+	helpers.it("empties the saved typing context, which holds the words being typed", function()
+		World.with(nil, function(manager, world)
+			watch_copies(true)
+			world.rows["COUNT(*)"] = ONE
+			world.db.sql = {}
+			manager.ingest_once()
+			local emptied, recorded
+			for index, sql in ipairs(world.db.sql) do
+				if sql == "UPDATE meta SET value='{}' WHERE key='ngram_ctx_json';" then emptied = index end
+				if sql:find("'metrics_purge_copies_removed'", 1, true) and sql:find("INSERT", 1, true) then
+					recorded = index
+				end
+			end
+			helpers.assert_true(emptied ~= nil, "a restart would bring the purged words back")
+			helpers.assert_true(recorded ~= nil and emptied < recorded, "recorded only once it is empty")
+		end)
+	end)
+
+	helpers.it("tries again at the next tick while the saved context cannot be emptied", function()
+		World.with(nil, function(manager, world)
+			local calls = watch_copies(true)
+			world.rows["COUNT(*)"] = ONE
+			world.refuse = "value='{}' WHERE key='ngram_ctx_json'"
+			world.db.sql = {}
+			manager.ingest_once()
+			for _, sql in ipairs(world.db.sql) do
+				helpers.assert_true(sql:find("INSERT OR REPLACE INTO meta", 1, true) == nil, sql)
+			end
+			helpers.assert_eq(#calls, 1)
+		end)
+	end)
+
 	helpers.it("says a purge is done while a copy stays", function()
 		World.with(nil, function(manager, world)
 			watch_copies(false)

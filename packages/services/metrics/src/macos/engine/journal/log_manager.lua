@@ -2419,9 +2419,12 @@ local function _forget_new_purge(db)
 	-- A purge another computer made: a word it deleted must not be completed here
 	Aggregator.reset_ngram_ctx()
 	local removed = require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
-	if db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "
+	-- The saved context holds the words being typed: a restart would bring the
+	-- purged ones back. Unrecorded until it is empty, so a refusal is tried again
+	if db:exec("UPDATE meta SET value='{}' WHERE key='ngram_ctx_json';") ~= sqlite3.OK
+		or db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "
 		.. _sq(mark) .. ");") ~= sqlite3.OK then
-		Logger.error(LOG, "Cannot record that the purged copies were removed: %s.", tostring(db:errmsg()))
+		Logger.error(LOG, "Cannot forget the purged typing context: %s.", tostring(db:errmsg()))
 	end
 	return removed
 end
