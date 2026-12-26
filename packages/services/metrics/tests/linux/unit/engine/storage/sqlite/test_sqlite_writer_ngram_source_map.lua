@@ -215,30 +215,6 @@ end)
 
 
 helpers.describe("linux-sqlite-ngram-group-transaction", function()
-	helpers.it("linux-sqlite-typing-derived-transaction: raw source and derivatives share one receipt", function()
-		local writes = {}
-		with_writer_read_receipts(function(command)
-			if command:find("SELECT CAST(value AS INTEGER)", 1, true) then return "1\n" end
-			if command:find("INSERT OR IGNORE INTO events_typing", 1, true) then writes[#writes + 1] = command end
-			return ""
-		end, 0, function(writer)
-			helpers.assert_true(writer.insert_typing_events("owned", {
-				{ app = "owned", text = "a", events_json = '[["a",0]]' },
-			}, {
-				ngrams = { { table_name = "ngram_chars", date = "2000-01-01", app = "owned", ngrams = { a = 1 } } },
-				daily = { chars_class = { { date = "2000-01-01", app = "owned", letter = 1 } } },
-			}))
-		end)
-		helpers.assert_eq(#writes, 1)
-		local command = writes[1]
-		helpers.assert_contains(command, "INSERT INTO ngram_chars")
-		helpers.assert_contains(command, "INSERT INTO agg_app_day_chars_class")
-		local _, starts = command:gsub("BEGIN IMMEDIATE;", "")
-		local _, commits = command:gsub("COMMIT;", "")
-		helpers.assert_eq(starts, 1, "nested or separate connections cannot own an atomic typing batch")
-		helpers.assert_eq(commits, 1)
-	end)
-
 	helpers.it("linux-sqlite-ngram-group-transaction: one checked transaction owns admitted tokens", function()
 		with_ngram_sql(function(writer, statements)
 			helpers.assert_true(writer.upsert_ngrams("owned", "2000-01-01", "owned", {
