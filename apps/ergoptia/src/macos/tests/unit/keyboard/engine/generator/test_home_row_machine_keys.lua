@@ -62,3 +62,24 @@ local function read_cases()
 end
 
 helpers.describe("home row keys for Karabiner (mac-home-row-keys)", read_cases)
+
+local Events = require("tap_hold.engine.home_row_events")
+
+local function word_cases()
+	helpers.it("writes its variables, terms and sums in Karabiner's words", function()
+		local name = "ke_held_hr_x"
+		helpers.assert_eq(Events.name("x"), name)
+		helpers.assert_eq(Events.set_instant("x", 200),
+			{ set_variable = { name = name, expression = "system.now.milliseconds + 199" } })
+		helpers.assert_eq(Events.past("x"), { type = "expression_if", expression = "system.now.milliseconds >= " .. name .. " + 1" })
+		helpers.assert_eq(Events.any_of("x", "y"), { type = "expression_if", expression = name .. " + ke_held_hr_y >= 1" })
+	end)
+
+	helpers.it("has one combination for each set of the four modifiers", function()
+		helpers.assert_eq(Events.COMBINATIONS, 2 ^ #Events.MODIFIERS - 1)
+		local chords = Events.chords("a", "x", 10)
+		helpers.assert_eq({ #chords, #chords[15].modifiers, chords[15].conditions[1].value }, { 15, 4, 25 })
+	end)
+end
+
+helpers.describe("home row words for Karabiner (mac-home-row-keys)", word_cases)
