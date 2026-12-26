@@ -625,6 +625,8 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/actions/test_speech_actions.ahk"] := true
 		Names["unit/gestures/engine/actions/test_terminal_chords.ahk"] := true
 		Names["unit/gestures/engine/actions/test_window_placement.ahk"] := true
+		Names["unit/gestures/engine/test_assignment_batch.ahk"] := true
+		Names["unit/gestures/engine/test_assignment_persistence.ahk"] := true
 		Names["unit/gestures/engine/test_binding_identity.ahk"] := true
 		Names["unit/gestures/engine/test_clear_boot_marker.ahk"] := true
 		Names["unit/gestures/engine/test_cycle_candidates.ahk"] := true
@@ -2298,6 +2300,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_speech_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_terminal_chords.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/actions/test_window_placement.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_assignment_batch.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_assignment_persistence.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_binding_identity.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_clear_boot_marker.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_cycle_candidates.ahk
