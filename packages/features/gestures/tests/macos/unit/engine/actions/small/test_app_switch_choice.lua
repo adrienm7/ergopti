@@ -197,6 +197,15 @@ helpers.describe("the windows of the active application are cycled", function()
 	end)
 end)
 
+helpers.describe("the cycle does not depend on how the windows are stacked", function()
+	for _, ids in ipairs({ { 51, 53, 52, 54 }, { 54, 53, 52, 51 }, { 52, 54, 51, 53 }, { 51, 52, 53, 54 } }) do
+		it("front to back " .. table.concat(ids, " "), refusing(cycle_desk(51, ids)), function(switch, focused)
+			helpers.assert_eq(switch.app_window(1), false)
+			helpers.assert_eq(focused, { 52, 53, 54 })
+		end)
+	end
+end)
+
 helpers.describe("a cycle that must not start", function()
 	it("without a frontmost application", cycle_desk(51, { 51, 52 }), function(switch, focused, logged)
 		local manager = package.loaded["platform.focus.window_manager"]
