@@ -37,7 +37,7 @@ _TCWR_Mismatches(Cases) {
 
 _TCWR_PlainRows() {
 	AssertEqual("", _TCWR_Mismatches([
-		["[s]`na = 2`nb = 1`n", "[s]`na = 1 # c`nb = 1`n", _TCWR_Set("s", "a", 2)],
+		["[s]`na = 2 # c`nb = 1`n", "[s]`na = 1 # c`nb = 1`n", _TCWR_Set("s", "a", 2)],
 		['[s]`na = "x"', '[s]`n"a" = 1', _TCWR_Set("s", "a", "x")], ["[s]`na = [1]`n", "[s]`na = 1`n", _TCWR_Set("s", "a", [1])],
 		["[s]`r`na = 2`r`n", "[s]`r`na = 1`r`n", _TCWR_Set("s", "a", 2)],
 		["unchanged", "[s]`na = 1 # c`n", _TCWR_Set("s", "a", 1)], ["unchanged", "[s]`na = 1.0`n", _TCWR_Set("s", "a", 1)],

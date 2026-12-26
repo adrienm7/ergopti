@@ -76,7 +76,7 @@ Test("toml writer admission: changed dotted leaves and unowned root/table-array 
 
 _TBUI_QuotedDotRemainsRepresentable() {
 	Path := _TBUI_NewPath(), Source := Chr(0xFEFF) . '[settings]`n"nested.value" = 1 # canonical writer owns this leaf`n'
-	Expected := Chr(0xFEFF) . '[settings]`n"nested.value" = 2`n'
+	Expected := Chr(0xFEFF) . '[settings]`n"nested.value" = 2 # canonical writer owns this leaf`n'
 	try {
 		AssertTrue(FSWriteCreateDurable(Path, Source) == 1)
 		Candidate := TOML_BuildUpdatedContent(Path,
@@ -194,7 +194,7 @@ _TBUI_ConfigDocumentVectors() {
 			Expected: '[[future]]`nname="first" # generation one`n[[future]]`nname="second" # generation two`n[layout]`nergopti_base = false`n' },
 		{ Id: "literal versus nested dots", Source: 'layout.ergopti_base = true`n["layout.extra"]`n"literal.dot" = "001" # exact literal`n',
 			Updates: [{ Section: '"layout.extra"', Key: "literal.dot", Value: "002" }],
-			Expected: 'layout.ergopti_base = true`n["layout.extra"]`n"literal.dot" = "002"`n' },
+			Expected: 'layout.ergopti_base = true`n["layout.extra"]`n"literal.dot" = "002" # exact literal`n' },
 		{ Id: "new namespace with native-readable header", Source: 'layout.ergopti_base = true`n[future]`nold = "001" # retained`n',
 			Updates: [{ Section: "script", Key: "locale", Value: "fr" }],
 			Expected: 'layout.ergopti_base = true`n[future]`nold = "001" # retained`n[script]`nlocale = "fr"`n' },

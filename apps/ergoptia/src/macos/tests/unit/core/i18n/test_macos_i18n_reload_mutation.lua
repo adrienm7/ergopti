@@ -173,15 +173,18 @@ end
 
 --- Deliveries deferred during a change.
 local function cases_deferred_deliveries()
-	helpers.it("keeps a deferred delivery whose timer cannot be stopped", function()
+	helpers.it("applies a deferred delivery whose spent timer cannot be stopped", function()
 		with_i18n(nil, function(i18n, w)
 			assert(i18n.set_locale("de"))
 			w.on("publish", function() w.timers[1].callback() end)
 			w.answer("cancel", false)
 			w.clear()
 			helpers.assert_eq(i18n.persist_locale("en"), true)
-			helpers.assert_eq(w.logs[#w.logs], "error Locale reload is blocked by retained timer cleanup.")
-			helpers.assert_eq(#w.timers, 1)
+			helpers.assert_eq(w.logs[#w.logs], "warn Locale reload timer has fired and could not be stopped; reloading anyway.")
+			helpers.assert_eq(#w.timers, 2, "the reload is armed again")
+			w.clear()
+			w.fire(2)
+			helpers.assert_eq(w.journal, { "reload" })
 		end)
 	end)
 

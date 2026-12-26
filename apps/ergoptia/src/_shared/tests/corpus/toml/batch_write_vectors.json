@@ -956,7 +956,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# retained\n[settings]\npersonal.future.enabled = false # untouched owner\npersonal.future.text = \"001\"\nowned = 2\n[foreign]\nkeep = [1, 2]\n"
+				"content": "# retained\n[settings]\npersonal.future.enabled = false # untouched owner\npersonal.future.text = \"001\"\nowned = 2 # own comment\n[foreign]\nkeep = [1, 2]\n"
 			}
 		},
 		{
@@ -972,7 +972,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# retained\n[settings]\npersonal.future.enabled = true\npersonal.future.text = \"001\"\nowned = 1 # own comment\n[foreign]\nkeep = [1, 2]\n",
+				"content": "# retained\n[settings]\npersonal.future.enabled = true # untouched owner\npersonal.future.text = \"001\"\nowned = 1 # own comment\n[foreign]\nkeep = [1, 2]\n",
 				"decoded": [
 					{
 						"path": ["settings", "personal", "future", "enabled"],
@@ -1047,7 +1047,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\nllm.agent_mode = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\nllm.agent_mode = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1095,7 +1095,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\nllm.\"agent_mode\" = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\nllm.\"agent_mode\" = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1143,7 +1143,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\n\"team.name\".agent_mode = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\n\"team.name\".agent_mode = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1191,7 +1191,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\n'team=name'.agent_mode = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\n'team=name'.agent_mode = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1239,7 +1239,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\n\"\\u00C9quipe\".agent_mode = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\n\"\\u00C9quipe\".agent_mode = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1633,7 +1633,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# before\n[a]\nsetting = 0.12345678901234566\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
+				"content": "# before\n[a]\nsetting = 0.12345678901234566 # owned\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
 				"decoded": [
 					{
 						"path": ["a", "setting"],
@@ -1659,7 +1659,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# before\n[a]\nsetting = 9007199254740992\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
+				"content": "# before\n[a]\nsetting = 9007199254740992 # owned\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
 				"decoded": [
 					{
 						"path": ["a", "setting"],
@@ -1685,7 +1685,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# before\n[a]\nsetting = -0.0\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
+				"content": "# before\n[a]\nsetting = -0.0 # owned\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
 				"decoded": [
 					{
 						"path": ["a", "setting"],
@@ -2168,7 +2168,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "[a]\nchild.setting = true\nchild.future=9007199254740993 # foreign\n"
+				"content": "[a]\nchild.setting = true # owned\nchild.future=9007199254740993 # foreign\n"
 			}
 		},
 		{

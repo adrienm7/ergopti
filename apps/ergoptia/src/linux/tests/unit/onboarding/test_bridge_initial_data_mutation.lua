@@ -50,6 +50,18 @@ local function initial_data_cases()
 		end)
 	end)
 
+	helpers.it("reads the tap-hold file the injected writer names", function()
+		local bridge = Fixture.bridge()
+		local state, seen = Fixture.state()
+		local asked = {}
+		state.tap_hold_writer = { FILE_NAME = "injected.toml" }
+		state.tap_hold_loader = { key_report = function(_, file) asked[#asked + 1] = file; return { keys = {} } end }
+		seen.values.config_dir = "/virtual/custom"
+		with_sources(function() bridge._build_init_data(state) end)
+		helpers.assert_true(#asked > 0, "the tap-hold keys were asked")
+		for _, file in ipairs(asked) do helpers.assert_eq(file:match("[^/]+$"), "injected.toml") end
+	end)
+
 	helpers.it("sends nothing when an owner, the strings or the catalogue is missing", function()
 		local bridge, log = Fixture.bridge()
 		local state, seen = Fixture.state()

@@ -721,6 +721,7 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.dynamic.test_unicode_suffix",
 	"tests.unit.hotstrings.engine.engine.test_expansion_delay",
 	"tests.unit.hotstrings.engine.catalogue.test_ergopti_extension_hotstrings_shipped_driver",
+	"tests.unit.hotstrings.engine.catalogue.test_extension_inline_choices",
 	"tests.unit.hotstrings.engine.catalogue.test_extension_category_name_masked_in_log",
 	"tests.unit.hotstrings.engine.catalogue.test_ergopti_extension_hotstrings_exact_safe_integer",
 	"tests.unit.hotstrings.engine.catalogue.test_extension_geometry_routing",

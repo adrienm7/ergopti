@@ -232,6 +232,21 @@
 				}
 			],
 			"windows_canonical": "[settings]\na = 3\nz = 4\n"
+		},
+		{
+			"id": "rewritten_rows_keep_trailing_comments",
+			"source": "[settings]\ncount = 1 # note\nlabel = \"a # b\"   # tail\nlist = [\n  1, # inside the replaced value\n  2,\n] # after\n",
+			"updates": [
+				{ "section": "settings", "key": "count", "kind": "integer", "value": 2 },
+				{ "section": "settings", "key": "label", "kind": "integer", "value": 3 },
+				{ "section": "settings", "key": "list", "kind": "integer", "value": 4 }
+			],
+			"retained": ["count = 2 # note\n", "label = 3   # tail\n", "list = 4 # after\n"],
+			"owned": [
+				{ "section": "settings", "key": "count", "kind": "integer", "value": 2 },
+				{ "section": "settings", "key": "label", "kind": "integer", "value": 3 },
+				{ "section": "settings", "key": "list", "kind": "integer", "value": 4 }
+			]
 		}
 	]
 }

@@ -79,7 +79,7 @@ local function register_dotted_edits(helpers)
 
 	it("batch shapes edit a dotted line through its own full path", function()
 		check(helpers, Writer, {
-			{ "at the root", "a.b.x = 1 # own\nz = 2\n", { set("a.b", "x", 3) }, "a.b.x = 3\nz = 2\n" },
+			{ "at the root", "a.b.x = 1 # own\nz = 2\n", { set("a.b", "x", 3) }, "a.b.x = 3 # own\nz = 2\n" },
 			{ "at the root, another kind of scalar", "a.x = 1\n", { set("a", "x", "s") }, 'a.x = "s"\n' },
 			{ "at the root, over several lines", 'a.x = """one\ntwo"""\nz = 2\n', { set("a", "x", true) }, "a.x = true\nz = 2\n" },
 			{ "at the root, a switch", "a.x = false\n", { set("a", "x", true) }, "a.x = true\n" },

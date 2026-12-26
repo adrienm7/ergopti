@@ -68,7 +68,8 @@ function M.matcher(document, platform)
 		end
 	end
 	return function(identity)
-		if type(identity) ~= "string" or identity == "" then return false end
+		-- No declared identity is empty, so "" matches none.
+		if type(identity) ~= "string" then return false end
 		if platform == "macos" then return exact[identity] == true end
 		local lower = identity:lower()
 		if platform == "windows" then return exact[lower] == true end

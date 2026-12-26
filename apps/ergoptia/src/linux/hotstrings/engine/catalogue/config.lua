@@ -33,6 +33,7 @@ local Loader = require("hotstrings.engine.loader")
 local Shell = require("core.process.adapters.shell_runner")
 local Writer = require("core.text.engine.toml_codec.writer")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
+local InlineUpdates = require("core.text.engine.toml_codec.inline_updates")
 local DelayResolver = require("hotstrings.engine.delay_resolver")
 local Priority = require("hotstrings.engine.priority")
 local Extensions = require("hotstrings.engine.extensions")
@@ -1794,6 +1795,25 @@ local function choice_refusal()
 	if _scope_owner ~= nil then return "scope-pending" end
 end
 
+--- Replaces the changes an existing inline table holds with one edit of that
+--- table, so a quoted group name such as an extension pack's keeps its line.
+--- @param content string Exact source bytes.
+--- @param operations table `{ path, value|delete }` changes.
+--- @return table operations The same changes, addressed to what the file holds.
+local function folded_operations(content, operations)
+	local rows, originals = {}, {}
+	for _, operation in ipairs(operations) do
+		local parent = {}
+		for index = 1, #operation.path - 1 do parent[index] = operation.path[index] end
+		local row = { section = KeyPath.render(parent), key = operation.path[#operation.path],
+			value = operation.value, delete = operation.delete }
+		rows[#rows + 1], originals[row] = row, operation
+	end
+	local untouched, folded = InlineUpdates.fold(content, rows, "hotstrings")
+	for _, row in ipairs(untouched) do folded[#folded + 1] = originals[row] end
+	return folded
+end
+
 --- Publishes candidate choices to the engine, then to config.toml.
 ---
 --- The engine goes first so a catalogue it refuses never reaches the file. A
@@ -1872,7 +1892,7 @@ local function commit_choices(changes, label)
 		if not require("hotstrings.engine.catalogue.personal_metadata").exact_rows_available(source.content or "", personal_rows) then
 			return false, "ambiguous-personal-preference-owner"
 		end
-		local rows = LeafRows.prepare(source.content or "", operations)
+		local rows = LeafRows.prepare(source.content or "", folded_operations(source.content or "", operations))
 		for _, row in ipairs(rows) do
 			local parts = KeyPath.parse(row.section, true)
 			if parts and #parts == 3 and parts[1] == "hotstrings" and parts[2] == "modules"
