@@ -1854,6 +1854,7 @@ local function arbitrate(chars, char_len, is_ignored, delay_gate, covering)
 		local fired, reason = run_end_char_checks(nil)
 		if fired then return true end
 		if M.is_mask_reason(reason) then return false, reason end
+		if reason == "expired" then expired = true end
 	end
 	return false, expired and "expired" or nil
 end
