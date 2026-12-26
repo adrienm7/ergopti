@@ -130,6 +130,23 @@ final class Store {
 		}
 	}
 
+	/** No file or answer read here is nested deeper; beyond, reading it would fill the stack. */
+	private static final int DEEPEST = 32;
+
+	/** Reads an object that comes from outside the application. */
+	static JSONObject json(String s) throws JSONException {
+		int deep = 0;
+		boolean quoted = false;
+		for (int i = 0; i < s.length(); i++) {
+			char c = s.charAt(i);
+			if (quoted && c == '\\') i++;
+			else if (c == '"') quoted = !quoted;
+			else if (!quoted && (c == '{' || c == '[') && ++deep > DEEPEST) throw new JSONException("trop de niveaux");
+			else if (!quoted && (c == '}' || c == ']')) deep--;
+		}
+		return new JSONObject(s);
+	}
+
 	static String text(java.io.File f) throws IOException {
 		InputStream in = new java.io.FileInputStream(f);
 		try {

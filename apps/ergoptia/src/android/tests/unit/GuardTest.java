@@ -223,4 +223,26 @@ public class GuardTest {
 		settle();
 		Assert.assertEquals(asked.toString(), 1, sent("q=chat"));
 	}
+
+	private static String nested(int times) {
+		StringBuilder b = new StringBuilder("{\"data\":");
+		for (int i = 0; i < times; i++) b.append("{\"a\":");
+		return b.toString();
+	}
+
+	/** An answer is only read as far as it makes sense, and a picture no larger than the screen needs. */
+	@Test
+	public void gifAnswersStayWithinBounds() throws Exception {
+		try {
+			Web.parse(nested(200000));
+			Assert.fail("read");
+		} catch (IOException e) {
+			Assert.assertTrue(e.getMessage(), e.getMessage().contains("niveaux"));
+		}
+		Assert.assertEquals("a bracket in a text is no level", "[[[", Store.json("{\"a\":\"[[[\"}").getString("a"));
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(4000, 40, android.graphics.Bitmap.Config.ARGB_8888);
+		ByteArrayOutputStream o = new ByteArrayOutputStream();
+		b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
+		Assert.assertEquals(1000, Gifs.read(t.k, o.toByteArray()).getIntrinsicWidth());
+	}
 }
