@@ -5020,6 +5020,8 @@ screenshot.
 - The garbage collector stays paused for the whole macOS boot: a faster start is worth about 35 MB more memory.
 - A job GitHub never started is run again up to three times, half an hour apart, with a token limited to that; a job
   that ran and failed never is (once until 2026-12-23, when half the Apple silicon jobs were refused).
+  Since 2026-12-26 a job whose checkout failed counts as never started: a network cut of GitHub, before anything
+  of ours ran, had held a prerelease back.
 - Nothing waits for macOS 26 on Apple silicon, on dev, a prerelease or a release (2026-12-24). To publish, macOS 15 on
   both processors is required, and a missing one is tried again; Build runs on macOS 26 Intel.
 - The recommended set protects English for every language and layout: « Je tape aussi en anglais » starts ticked in the
