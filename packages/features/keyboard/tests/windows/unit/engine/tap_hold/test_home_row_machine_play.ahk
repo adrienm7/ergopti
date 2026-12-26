@@ -204,6 +204,8 @@ _THHR_LoneModifiers() {
 			"up F 200 | -shift? -ctrl? D -D F -F", "up D 220"]],
 		["without the rule both hands were letters", ["opposite_hand", false], ["down F 0", "tick 200 | +ctrl", "down K 300",
 			"tick 500 | +shift", "up F 500 | -ctrl? -shift? F -F K -K", "up K 600"]],
+		["a key under no hand", ["hands", Map("K", "right")], ["down F 0", "tick 200 | +ctrl", "up F 450 | -ctrl? F -F",
+			"down U 900 | (U)"]],
 		["a click", [], ["down F 0", "tick 200 | +ctrl", "click 250", "up F 300 | -ctrl"]],
 		["a click under a one-shot", [], ["layer on 0", "down F 10 | +ctrl", "click 20", "up F 40 | -ctrl", "layer off 50",
 			"down U 90 | (U)"]],
