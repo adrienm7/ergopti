@@ -485,8 +485,8 @@ final class Ui {
 	private void mark(LinearLayout r, int at) {
 		for (int i = 0; i < r.getChildCount(); i++) {
 			TextView t = (TextView) r.getChildAt(i);
-			t.setBackground(i == at ? shape(card, px(11)) : null);
-			t.setTextColor(i == at ? hot : dim);
+			t.setBackground(i == at ? shape(hot, px(11)) : null);
+			t.setTextColor(i == at ? onHot : dim);
 			t.setSelected(i == at);
 		}
 	}
