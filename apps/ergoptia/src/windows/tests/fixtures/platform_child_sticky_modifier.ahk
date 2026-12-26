@@ -17,7 +17,11 @@ global World := Map()
 
 class Capture {
 	EndReason := "", EndKey := "", EndMods := ""
-	KeyOpt(*) {
+	; Whether any key ends the capture, as the sticky action asks before it starts.
+	AnyKeyEnds := false
+	KeyOpt(Keys, Options) {
+		if (Keys == "{All}" && Options == "E")
+			this.AnyKeyEnds := true
 	}
 	Wait() {
 		global World
@@ -42,7 +46,7 @@ _SIHO_CustomModifierReplay(Custom, KeyName, SendKey, &Restore) {
 	Restore := World["restore"]
 	return World["replay"]
 }
-SIHO_StartOwned(Hook, Owner, Exclusive) => (Out("start " . Owner . " " . Exclusive), World["token"])
+SIHO_StartOwned(Hook, Owner, Exclusive) => (Out("start " . Owner . " " . Exclusive . " on any key " . Hook.AnyKeyEnds), World["token"])
 SIHO_StopOwned(Token, Hook) => (Out("stop " . Token), World["stop"])
 TextPressKey(Key, Held) {
 	Line := "press " . Key

@@ -142,6 +142,7 @@ _NLH_Activation() {
 		AssertFalse(ActivateLayer(Stale), "nor a press from before a teardown")
 		AssertFalse(LayerEnabled)
 		ActivateLayer()
+		Stale.Closed := true, Stale.ReleaseOk := true
 		AssertFalse(DisableLayer(Stale), "which ends nothing either")
 		AssertTrue(LayerEnabled)
 		DisableLayer()

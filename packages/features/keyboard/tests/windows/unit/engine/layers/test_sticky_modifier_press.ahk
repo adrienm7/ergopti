@@ -12,7 +12,7 @@
 
 #Include %A_ScriptDir%/support/platform_child.ahk
 
-global _SMP_CAPTURE := "capture L0 T2", _SMP_START := "start sticky-modifier 1"
+global _SMP_CAPTURE := "capture L0 T2", _SMP_START := "start sticky-modifier 1 on any key 1"
 
 _SMP_Expect(Scenario, Presses*) {
 	Lines := []
