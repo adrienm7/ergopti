@@ -18,6 +18,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const data = (...parts) =>
@@ -85,7 +86,7 @@ for (const { id } of JSON.parse(data('hotstrings.json')).families)
 	assert.ok(catalog.includes(id), `hotstrings.json: the catalog has no family « ${id} »`);
 
 /** What a copy is must be told by its form, and by one form only. */
-const { kinds, days, usualDays } = JSON.parse(
+const { kinds, days, styles, usualDays } = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 const recognized = (text) =>
@@ -106,5 +107,75 @@ assert.ok(
 	days.some(({ count }) => count === usualDays),
 	'the usual number of days is one of the choices'
 );
+
+/** The settings: every setting once, every default among its choices, every condition on a setting that exists. */
+const { pages } = JSON.parse(data('settings', 'pages.json'));
+const choices = JSON.parse(data('settings', 'choices.json'));
+const rows = Object.values(pages).flatMap((sections) =>
+	sections.flatMap((section) => section.rows)
+);
+const settings = new Map(rows.filter(({ id }) => id).map((row) => [row.id, row]));
+assert.equal(settings.size, rows.filter(({ id }) => id).length, 'a setting is described twice');
+const lists = {
+	choices,
+	look: JSON.parse(data('look.json')),
+	clipboard: { days, styles }
+};
+const TYPES = { switch: 'boolean', slider: 'number' };
+for (const row of rows) {
+	if (row.type === 'slot') continue;
+	if (row.type === 'choice') {
+		const [file, name] = row.choices.split('.');
+		const ids = lists[file][name].map(({ id, count }) => id ?? count);
+		assert.ok(ids.includes(row.default), `${row.id}: « ${row.default} » is none of its choices`);
+	} else assert.equal(typeof row.default, TYPES[row.type], row.id);
+	if (row.type === 'slider')
+		assert.ok(row.min <= row.default && row.default <= row.max, `${row.id}: beyond its ends`);
+}
+for (const { when } of [...rows, ...Object.values(pages).flat()])
+	if (when) assert.ok(settings.has(when.id), `when: no setting « ${when.id} »`);
+
+/**
+ * The defaults the Android code reads a setting with, when it writes them as plain values.
+ * @param {Record<string, string>} sources The Java sources, by class.
+ * @returns {[string, boolean|number][]} Each key with its default.
+ */
+function defaultsIn(sources) {
+	// Several classes name a key ON: each is the one of its class.
+	const names = new Map(
+		Object.entries(sources).flatMap(([type, source]) =>
+			[...source.matchAll(/\b([A-Z][A-Z_]*) = "([^"]+)"/g)].map(([, name, text]) => [
+				`${type}.${name}`,
+				text
+			])
+		)
+	);
+	const reads =
+		/\.get(?:Boolean|Int)\(\s*(?:"(\w+)"|(?:(\w+)\.)?([A-Z][A-Z_]*)),\s*(true|false|-?\d+)\s*\)/g;
+	return Object.entries(sources).flatMap(([type, source]) =>
+		[...source.matchAll(reads)].map(([, text, owner, name, value]) => [
+			text ?? names.get(`${owner ?? type}.${name}`),
+			JSON.parse(value)
+		])
+	);
+}
+assert.deepEqual(
+	defaultsIn({ A: 'ON = "a"; p.getBoolean(ON, true); p.getInt(B.ON, 3)', B: 'ON = "b";' }),
+	[
+		['a', true],
+		['b', 3]
+	]
+);
+const JAVA = repoPaths.abs('ergoptia.android', 'src', 'keyboard');
+const read = defaultsIn(
+	Object.fromEntries(
+		fs
+			.readdirSync(JAVA)
+			.map((name) => [path.parse(name).name, fs.readFileSync(path.join(JAVA, name), 'utf8')])
+	)
+).filter(([key]) => settings.has(key));
+assert.ok(read.length > 20, 'the code reads its settings another way: this check sees none');
+for (const [key, value] of read)
+	assert.equal(value, settings.get(key).default, `the code reads « ${key} » with another default`);
 
 console.log('[OK] the data of the phone keyboards agrees with itself.');

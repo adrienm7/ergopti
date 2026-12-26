@@ -646,6 +646,18 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-settings-choices",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/choices.json"],
+			"version": 1,
+			"data_keys": [""]
+		},
+		{
+			"id": "touch-keyboard-settings-pages",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/pages.json"],
+			"version": 1,
+			"data_keys": ["pages"]
+		},
+		{
 			"id": "touch-keyboard-shapes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/shapes.json"],
 			"version": 1

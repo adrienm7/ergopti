@@ -37,12 +37,8 @@ final class Learned {
 		TAKE = "learnTake";
 	static final int TWICE = 2;
 	/** What accepts the first suggestion besides a tap. */
-	static final String[] TAKES = { "tap", "star", "space" },
-		TAKE_NAMES = {
-			"Un appui dessus seulement",
-			"La touche ★, si aucune hotstring ne part",
-			"Espace, tant que le mot n’est pas fini",
-		};
+	static final String[] TAKES = Shared.Choices.LEARN_TAKE_ID,
+		TAKE_NAMES = Shared.Choices.LEARN_TAKE_NAME;
 	static final int MOST_WORDS = 3000,
 		MOST_PAIRS = 6000,
 		SHORTEST = 3,

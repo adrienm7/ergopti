@@ -1,0 +1,275 @@
+{
+	"_comment": "The lists of the settings, each under the id of its setting. Android compiles them in, iOS reads them.",
+	"look": [
+		{
+			"id": "relief",
+			"name": "En relief"
+		},
+		{
+			"id": "flat",
+			"name": "Plates"
+		},
+		{
+			"id": "outline",
+			"name": "Contour seul"
+		},
+		{
+			"id": "bare",
+			"name": "Lettres sans touche"
+		}
+	],
+	"edge": [
+		{
+			"id": "auto",
+			"name": "Automatique : claire en sombre, foncée en clair"
+		},
+		{
+			"id": "lighter",
+			"name": "Plus claire"
+		},
+		{
+			"id": "darker",
+			"name": "Plus foncée"
+		},
+		{
+			"id": "none",
+			"name": "Aucune"
+		}
+	],
+	"font": [
+		{
+			"id": "sans-serif",
+			"name": "Simple"
+		},
+		{
+			"id": "sans-serif-condensed",
+			"name": "Étroite"
+		},
+		{
+			"id": "serif",
+			"name": "Avec empattements"
+		},
+		{
+			"id": "monospace",
+			"name": "Machine à écrire"
+		},
+		{
+			"id": "casual",
+			"name": "Manuscrite"
+		}
+	],
+	"padOrder": [
+		{
+			"id": "phone",
+			"name": "Téléphone : 1 2 3 en haut"
+		},
+		{
+			"id": "calculator",
+			"name": "Calculatrice : 7 8 9 en haut"
+		}
+	],
+	"padShape": [
+		{
+			"id": "keys",
+			"name": "Comme les autres touches"
+		},
+		{
+			"id": "round",
+			"name": "Rondes"
+		},
+		{
+			"id": "bare",
+			"name": "Chiffres seuls, sans fond"
+		}
+	],
+	"padSides": [
+		{
+			"id": "left",
+			"name": "Outils à gauche, Effacer à droite"
+		},
+		{
+			"id": "right",
+			"name": "Effacer à gauche, outils à droite"
+		},
+		{
+			"id": "none",
+			"name": "Sans outils"
+		}
+	],
+	"padLetters": [
+		{
+			"id": "phone",
+			"name": "Pour un numéro de téléphone"
+		},
+		{
+			"id": "always",
+			"name": "Toujours"
+		},
+		{
+			"id": "never",
+			"name": "Jamais"
+		}
+	],
+	"padPlace": [
+		{
+			"id": "center",
+			"name": "Au centre"
+		},
+		{
+			"id": "left",
+			"name": "À gauche"
+		},
+		{
+			"id": "right",
+			"name": "À droite"
+		}
+	],
+	"tips": [
+		{
+			"id": 0,
+			"name": "Aucune"
+		},
+		{
+			"id": 1,
+			"name": "1"
+		},
+		{
+			"id": 2,
+			"name": "2"
+		},
+		{
+			"id": 3,
+			"name": "3"
+		},
+		{
+			"id": 4,
+			"name": "4"
+		},
+		{
+			"id": 5,
+			"name": "5"
+		}
+	],
+	"tipKey": [
+		{
+			"id": "key",
+			"name": "Petite touche devant le mot"
+		},
+		{
+			"id": "part",
+			"name": "Coupée en deux, touche en couleur"
+		},
+		{
+			"id": "light_part",
+			"name": "Coupée en deux, toute en couleur"
+		},
+		{
+			"id": "light_key",
+			"name": "Petite touche, toute en couleur"
+		},
+		{
+			"id": "light",
+			"name": "Signe seul, toute en couleur"
+		}
+	],
+	"tipPlace": [
+		{
+			"id": "center",
+			"name": "Au milieu"
+		},
+		{
+			"id": "left",
+			"name": "À gauche"
+		}
+	],
+	"correct": [
+		{
+			"id": "auto",
+			"name": "Corriger à la fin du mot"
+		},
+		{
+			"id": "offer",
+			"name": "Proposer seulement"
+		},
+		{
+			"id": "off",
+			"name": "Ne rien corriger"
+		}
+	],
+	"wordsBold": [
+		{
+			"id": "quiet",
+			"name": "Prudent : seulement les évidences"
+		},
+		{
+			"id": "normal",
+			"name": "Normal"
+		},
+		{
+			"id": "eager",
+			"name": "Audacieux : corrige et propose plus"
+		}
+	],
+	"learnTimes": [
+		{
+			"id": 1,
+			"name": "1 fois"
+		},
+		{
+			"id": 2,
+			"name": "2 fois"
+		},
+		{
+			"id": 3,
+			"name": "3 fois"
+		},
+		{
+			"id": 5,
+			"name": "5 fois"
+		}
+	],
+	"learnTake": [
+		{
+			"id": "tap",
+			"name": "Un appui dessus seulement"
+		},
+		{
+			"id": "star",
+			"name": "La touche ★, si aucune hotstring ne part"
+		},
+		{
+			"id": "space",
+			"name": "Espace, tant que le mot n’est pas fini"
+		}
+	],
+	"dictationLanguage": [
+		{
+			"id": "fr-FR",
+			"name": "Français"
+		},
+		{
+			"id": "en-US",
+			"name": "Anglais (États-Unis)"
+		},
+		{
+			"id": "en-GB",
+			"name": "Anglais (Royaume-Uni)"
+		},
+		{
+			"id": "es-ES",
+			"name": "Espagnol"
+		},
+		{
+			"id": "de-DE",
+			"name": "Allemand"
+		},
+		{
+			"id": "it-IT",
+			"name": "Italien"
+		},
+		{
+			"id": "pt-PT",
+			"name": "Portugais"
+		}
+	]
+}
