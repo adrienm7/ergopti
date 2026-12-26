@@ -969,6 +969,7 @@ local MODULES = {
 	"tests.unit.gestures.engine.engine.test_incremental",
 	"tests.unit.gestures.engine.engine.test_incremental_direction_matrix",
 	"tests.unit.gestures.engine.engine.test_close_ack",
+	"tests.unit.gestures.engine.engine.test_running_owners",
 	"tests.unit.gestures.engine.engine.test_reading_start",
 	"tests.unit.gestures.engine.engine.test_reading_dispatch",
 	"tests.unit.gestures.engine.engine.test_running_system",
