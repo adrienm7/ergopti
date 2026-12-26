@@ -52,4 +52,11 @@ return {
 	"tests.unit.gestures.test_desktop_overlap_notice",
 	"tests.unit.gestures.test_binding_source_stores",
 	"tests.unit.gestures.test_gesture_scope_owner",
+	"tests.unit.gestures.engine.engine.test_mt_decoder_joins",
+	"tests.unit.gestures.engine.engine.test_mt_decoder_options",
+	"tests.unit.gestures.engine.engine.test_mt_decoder_state",
+	"tests.unit.gestures.engine.engine.test_mt_decoder_timing",
+	"tests.unit.gestures.engine.engine.test_running_screenshots",
+	"tests.unit.gestures.engine.engine.test_tap_detector_edges",
+	"tests.unit.gestures.engine.engine.test_tap_detector_keys",
 }
