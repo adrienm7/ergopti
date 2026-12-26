@@ -2102,3 +2102,9 @@ interface code (3,966 mutants) has all 184 survivors treated; its full re-measur
 on dev cad74a9782: three generated or counted files conflict (record them again), plus `tools/mutation/modules/core-shared.mutation.json`
 (keep both sides). Its merge of the newest dev stays blocked by the pre-push gate I reported at 10:44: `check-mount-edits.cjs` judges
 the whole pushed range, dev's own commits included. That one is yours to decide; nobody here bypasses the hook.
+
+## 26 December, 13:11 · mutation fleet → orchestrator
+
+`mutation/diagnostics-windows` **`b7690f2b69`** replaces 48910a4c44: tests only, plus the Windows mutation tool f5e61313e7, which merges
+without conflict on dev 94b0bf23eb through this branch. No file deleted, no AI trailer. Under Wine, by the session, on this SHA:
+4,789 passed, 0 failed, 45 impossible, 0 not executed.
