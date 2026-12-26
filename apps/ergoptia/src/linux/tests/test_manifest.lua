@@ -469,6 +469,7 @@ local MODULES = {
 	"tests.unit.keyboard.tap_hold.test_migration_registry",
 	"tests.unit.keyboard.tap_hold.test_copy_report",
 	"tests.unit.keyboard.tap_hold.test_engine_small_rules",
+	"tests.unit.keyboard.tap_hold.test_engine_key_table",
 	"tests.unit.keyboard.tap_hold.test_home_row_edges",
 	"tests.unit.keyboard.tap_hold.test_keyboards_editor_edges",
 	"tests.unit.keyboard.tap_hold.test_keyboard_names",
