@@ -41,15 +41,26 @@ _SysA3_RadioStarts() {
 }
 Test("radio actions: a worker that cannot start is reported (sysa3-radio)", _SysA3_RadioStarts)
 
-; The statements the radio logic rests on: each must be its own statement, and a
-; computer without the radio must leave with the code the driver reads.
+; PowerShell is not run here, so the worker is held to the statements its
+; behavior rests on: a failed or refused call ends it with a nonzero exit, a
+; missing radio with the code the driver reads, and it flips from the state of
+; the first radio.
 _SysA3_RadioScript() {
 	Script := GestureRadioScript("bluetooth_toggle")
-	AssertContains(Script, "if ($radios.Count -eq 0) { exit 3 }")
-	AssertContains(Script, "$ErrorActionPreference = 'Stop'; [void]")
-	AssertContains(Script, "$wanted = if ($radios[0].State -eq 'On') { 'Off' } else { 'On' }; foreach")
+	for Statement in [
+		"$ErrorActionPreference = 'Stop'; [void]",
+		"$_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and ",
+		"$_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperation*' } | Select-Object -First 1",
+		"$task = $asTask.MakeGenericMethod($type).Invoke($null, @($operation)); $task.Wait(); $task.Result }",
+		"if ($access -ne 'Allowed') { throw ('Radio access: ' + $access) }",
+		"$radios = @($all | Where-Object { $_.Kind -eq 'Bluetooth' })",
+		"if ($radios.Count -eq 0) { exit 3 }",
+		"$wanted = if ($radios[0].State -eq 'On') { 'Off' } else { 'On' }; foreach ($radio in $radios) {",
+		"if ($set -ne 'Allowed') { throw ('Radio state: ' + $set) } }"]
+		AssertTrue(InStr(Script, Statement, true) > 0, "the worker must run: " . Statement)
 }
-Test("radio actions: the worker leaves with the code of a missing radio (sysa3-radio)", _SysA3_RadioScript)
+Test("radio actions: the worker stops on every refusal and flips the first radio's state (sysa3-radio)",
+	_SysA3_RadioScript)
 
 _SysA3_RadioExit() {
 	Power := _SysA3Power()
