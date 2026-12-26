@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_wpm_canon_corpus.lua
+--- tests/unit/metrics/engine/keystats/test_wpm_canon_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Words Per Minute Canon Corpus (Linux)

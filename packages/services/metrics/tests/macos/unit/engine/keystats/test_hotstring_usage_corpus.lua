@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_hotstring_usage_corpus.lua
+--- tests/unit/metrics/engine/keystats/test_hotstring_usage_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Usage Corpus (macOS)

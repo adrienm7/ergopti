@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_phase_stats_core.lua
+--- tests/unit/metrics/engine/keystats/test_phase_stats_core.lua
 
 --- ==============================================================================
 --- MODULE: Phase Stats Core

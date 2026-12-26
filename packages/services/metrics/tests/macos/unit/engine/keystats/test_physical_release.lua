@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_physical_release.lua
+--- tests/unit/metrics/engine/keystats/test_physical_release.lua
 
 --- ==============================================================================
 --- MODULE: Physical Release And Interval

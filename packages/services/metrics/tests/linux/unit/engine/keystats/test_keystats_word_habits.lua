@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_word_habits.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_word_habits.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Word Habits and Live Speed (Linux)

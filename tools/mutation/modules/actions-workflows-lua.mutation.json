@@ -165,7 +165,7 @@
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts_and_gestures/**/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/gestures_and_apps/**/*.lua",
 				"{ergoptia.macos}/tests/unit/core/ui/editors/**/*.lua",
-				"!{metrics}/tests/macos/unit/engine/core/*.lua",
+				"!{metrics}/tests/macos/unit/engine/keystats/*.lua",
 				"!{ergoptia.macos}/tests/unit/core/ui/tooltip/*.lua",
 				"!{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/*.lua",
 				"!{ergoptia.macos}/tests/unit/hotstrings/menu/groups/*.lua",

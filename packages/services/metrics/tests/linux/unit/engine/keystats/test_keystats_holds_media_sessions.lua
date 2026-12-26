@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_holds_media_sessions.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_holds_media_sessions.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Holds, Media Keys and Sessions (Linux)

@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_keystats_once_only.lua
+--- tests/unit/metrics/engine/keystats/test_keystats_once_only.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Exact Totals (Linux)

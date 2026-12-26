@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_physical_capture.lua
+--- tests/unit/metrics/engine/keystats/test_physical_capture.lua
 
 --- ==============================================================================
 --- MODULE: Physical Capture Permission

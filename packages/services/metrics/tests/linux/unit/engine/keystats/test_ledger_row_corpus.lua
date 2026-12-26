@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_ledger_row_corpus.lua
+--- tests/unit/metrics/engine/keystats/test_ledger_row_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Ledger Row Format Corpus (Linux)

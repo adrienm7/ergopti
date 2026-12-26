@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_aggregator_helpers.lua
+--- tests/unit/metrics/engine/keystats/test_aggregator_helpers.lua
 
 --- ==============================================================================
 --- MODULE: Aggregator Helpers

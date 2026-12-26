@@ -3319,7 +3319,7 @@
 		"{metrics}/tests/macos/unit/engine/aggregation/*.lua",
 		"{metrics}/tests/macos/unit/engine/capture_engine/*.lua",
 		"{metrics}/tests/macos/unit/engine/context_tracker/*.lua",
-		"{metrics}/tests/macos/unit/engine/core/*.lua",
+		"{metrics}/tests/macos/unit/engine/keystats/*.lua",
 		"{metrics}/tests/macos/unit/engine/journal/*.lua",
 		"{metrics}/tests/macos/unit/engine/lifecycle/*.lua",
 		"{metrics}/tests/macos/unit/engine/log_manager/*.lua",

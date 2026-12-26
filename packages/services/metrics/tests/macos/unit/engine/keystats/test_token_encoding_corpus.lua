@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_token_encoding_corpus.lua
+--- tests/unit/metrics/engine/keystats/test_token_encoding_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Token Encoding Corpus (macOS)

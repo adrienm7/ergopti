@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/core/test_aggregation_corpus.lua
+--- tests/unit/metrics/engine/keystats/test_aggregation_corpus.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Aggregation Corpus Consumer (Linux)
