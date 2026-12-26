@@ -62,9 +62,22 @@ _HS_ComputeGrandTotal() {
 			}
 		}
 		; ── Personal hotstrings (standard file + extensions)
+		PersonalActiveCount := 0
 		PersonalPath := IsSet(ScriptInformation) ? ScriptInformation.Get("PersonalTomlPath", "") : ""
-		if (PersonalPath != "" and FileExist(PersonalPath))
-			Total += _HS_PersonalActiveCount(ReadPersonalToml())
+		if (PersonalPath != "" and FileExist(PersonalPath)) {
+			PersonalTomlData := ReadPersonalToml()
+			for _, SecName2 in PersonalTomlData["sections_order"] {
+				if (SecName2 == "-" or !PersonalTomlData["sections"].Has(SecName2))
+					continue
+				PV2Id    := StrLower(SecName2)
+				PEnabled := Features["hotstrings"].Has("personal")
+					and Features["hotstrings"]["personal"].Has(PV2Id)
+					and (Features["hotstrings"]["personal"][PV2Id] is Map) and Features["hotstrings"]["personal"][PV2Id].Has("enabled") and Features["hotstrings"]["personal"][PV2Id]["enabled"]
+				if PEnabled
+					PersonalActiveCount += PersonalTomlData["sections"][SecName2]["entries"].Length
+			}
+		}
+		Total += PersonalActiveCount
 		Total += PersonalFileControls.ActiveCount()
 		Total += HotstringExtensions_Count(Features, _HotstringExtensionPacks, IsCategoryGated("Hotstrings"))
 		GrandTotal := _HS_GatedCount(IsCategoryGated("Hotstrings"), Total)
@@ -81,41 +94,6 @@ _HS_ComputeGrandTotal() {
 				_HS_GrandTotalReadOwner := 0
 		} finally Critical(PreviousCritical)
 	}
-}
-
-; The sections a personal file really holds, in its order and without its separators.
-_HS_PersonalSectionNames(TomlData) {
-	Names := []
-	for SecName in TomlData["sections_order"]
-		if (SecName != "-" && TomlData["sections"].Has(SecName))
-			Names.Push(SecName)
-	return Names
-}
-
-; How many hotstrings the sections switched on hold.
-_HS_PersonalActiveCount(TomlData) {
-	global Features
-	Personal := Features["hotstrings"].Get("personal", Map())
-	Total := 0
-	for SecName in _HS_PersonalSectionNames(TomlData) {
-		Section := Personal.Get(StrLower(SecName), 0)
-		if (Section is Map && Section.Get("enabled", false))
-			Total += TomlData["sections"][SecName]["entries"].Length
-	}
-	return Total
-}
-
-; A list in the order of its names, whatever their case.
-; @param NameOf {Func} The name of one item.
-_HS_ByName(List, NameOf) {
-	Sorted := []
-	for Item in List {
-		Place := 1
-		while (Place <= Sorted.Length && StrCompare(NameOf(Sorted[Place]), NameOf(Item)) <= 0)
-			Place += 1
-		Sorted.InsertAt(Place, Item)
-	}
-	return Sorted
 }
 
 ; Invalidates hotstring-related caches, including an uncached calculation.
@@ -1043,8 +1021,14 @@ _HS_PersonalRows(Options := unset) {
 		; from the renderer, so its callbacks hold a handle that only the renderer
 		; can redraw, and only while it still publishes that child.
 		; An empty inventory has no dynamic leaf source to admit on any driver.
-		SectionNames := _HS_PersonalSectionNames(TomlData)
-		if SectionNames.Length {
+		HasDefaultChoices := false
+		for _, SecName in TomlData["sections_order"] {
+			if SecName != "-" && TomlData["sections"].Has(SecName) {
+				HasDefaultChoices := true
+				break
+			}
+		}
+		if HasDefaultChoices {
 			; Admit the actual record source before allocating callback-owned menus.
 			DefaultChoiceDefinition := _MR_FindItemById("hotstring_personal_default_choice", MenuCommand.PERSONAL_DEFAULT_SECTION)
 			if !(DefaultChoiceDefinition is Map) || _MR_Get(DefaultChoiceDefinition, "type") != "check"
@@ -1058,7 +1042,11 @@ _HS_PersonalRows(Options := unset) {
 
 		CurDefaultSec := _EditorPrefGet("default_section", "")
 		DefaultRows := []
-		for SecName in SectionNames {
+		for _, SecName in TomlData["sections_order"] {
+			if (SecName == "-")
+				continue
+			if !TomlData["sections"].Has(SecName)
+				continue
 			SecLabel := DisambiguatedLabels[SecName]
 			DefaultChoice := MenuRenderer_CheckRow("hotstring_personal_default_choice", MenuCommand.PERSONAL_DEFAULT_SECTION,
 				Map(MenuCommand.PERSONAL_DEFAULT_SECTION, _MakeSetDefaultSectionFn(SecName, PersonalMenu, TomlData, DefaultChild, DisambiguatedLabels)),
@@ -1098,24 +1086,26 @@ _HS_PersonalRows(Options := unset) {
 			return []
 		SectionRows := []
 
-		for _, SecName in TomlData["sections_order"] {
-			if (SecName == "-") {
-				Boundary := MenuRenderer_TemplateRows("hotstrings_parameter_boundary", Map(), Map(), Map())
-				if !(Boundary is Array)
-					return []
-				for Separator in Boundary
-					SectionRows.Push(Separator)
-				continue
-			}
-			if !TomlData["sections"].Has(SecName)
-				continue
-			SecData  := TomlData["sections"][SecName]
-			SecLabel := DisambiguatedLabels[SecName] . " (" . FmtCount(SecData["entries"].Length) . ")"
-			; v2 path for a runtime-discovered personal section: the Features
-			; node (and config.toml section) key the lowercased TOML section name.
-			Row := MenuRowWithLabel("hotstrings.personal." . StrLower(SecName), SecLabel, "Hotstrings")
-			if (Row != "") {
-				SectionRows.Push(MenuRowEntry_Switch(Row, SecName))
+		if (TomlData["sections_order"].Length > 0) {
+			for _, SecName in TomlData["sections_order"] {
+				if (SecName == "-") {
+					Boundary := MenuRenderer_TemplateRows("hotstrings_parameter_boundary", Map(), Map(), Map())
+					if !(Boundary is Array)
+						return []
+					for Separator in Boundary
+						SectionRows.Push(Separator)
+					continue
+				}
+				if !TomlData["sections"].Has(SecName)
+					continue
+				SecData  := TomlData["sections"][SecName]
+				SecLabel := DisambiguatedLabels[SecName] . " (" . FmtCount(SecData["entries"].Length) . ")"
+				; v2 path for a runtime-discovered personal section: the Features
+				; node (and config.toml section) key the lowercased TOML section name.
+				Row := MenuRowWithLabel("hotstrings.personal." . StrLower(SecName), SecLabel, "Hotstrings")
+				if (Row != "") {
+					SectionRows.Push(MenuRowEntry_Switch(Row, SecName))
+				}
 			}
 		}
 		PersonalRows := MenuRenderer_TemplateRows("hotstring_personal_content_frame", Map(),
@@ -1128,12 +1118,23 @@ _HS_PersonalRows(Options := unset) {
 		_HS_CategoryMenu("Personal", "", PersonalRows,
 			(_Targets, Enabled) => _HS_SelectionNotice(t("menu.hotstrings.personal_header"), Enabled,
 				HS_TogglePersonalAllSections(Enabled, Options)), PersonalMenu)
+		PersonalActiveCount := 0
+		for _, SecName2 in TomlData["sections_order"] {
+			if (SecName2 == "-" or !TomlData["sections"].Has(SecName2))
+				continue
+			PV2Id    := StrLower(SecName2)
+			PEnabled := Features["hotstrings"].Has("personal")
+				and Features["hotstrings"]["personal"].Has(PV2Id)
+				and (Features["hotstrings"]["personal"][PV2Id] is Map) and Features["hotstrings"]["personal"][PV2Id].Has("enabled") and Features["hotstrings"]["personal"][PV2Id]["enabled"]
+			if PEnabled
+				PersonalActiveCount += TomlData["sections"][SecName2]["entries"].Length
+		}
 		; Counted and ticked by the rule of every other category (HS_FamilyChecked):
 		; the row read checked only while every section was on, so a file with one
 		; section of two on read « Personnels (12) » unticked beside a partly ticked
 		; « Autocorrection » that read checked. Linux and macOS draw the shared rule
 		; (personal-family-check).
-		PersonalTotal := _HS_GatedCount(IsGated and IsCategoryGated("Personal"), _HS_PersonalActiveCount(TomlData))
+		PersonalTotal := _HS_GatedCount(IsGated and IsCategoryGated("Personal"), PersonalActiveCount)
 		PersonalTitle := GetCategoryTitle("Personal") . " (" . FmtCount(PersonalTotal) . ")"
 		Rows.Push(MenuRowEntry_Mark(Map(
 			"label",   PersonalTitle,
@@ -1150,7 +1151,19 @@ _HS_PersonalRows(Options := unset) {
 	if _HS_RenderTree(TreeCopy, Rows, OwnedMenus) != true
 		return []
 	if (RootNode != false) {
-		for TF in _HS_ByName(RootNode["tomls"], (File) => File.stem) {
+		FileNodeList := RootNode["tomls"]
+		loop FileNodeList.Length {
+			i := A_Index
+			loop FileNodeList.Length - i {
+				j := A_Index
+				if (StrCompare(FileNodeList[j].stem, FileNodeList[j+1].stem) > 0) {
+					tmp := FileNodeList[j]
+					FileNodeList[j] := FileNodeList[j+1]
+					FileNodeList[j+1] := tmp
+				}
+			}
+		}
+		for _, TF in FileNodeList {
 			FileRow := _HS_TomlFileRow(TF)
 			if !(FileRow is Map)
 				return []
@@ -1372,10 +1385,21 @@ _HS_RenderTree(Tree, Rows, OwnedMenus := unset) {
 	FolderNames := []
 	for FolderName in Tree
 		FolderNames.Push(FolderName)
+	loop FolderNames.Length {
+		i := A_Index
+		loop FolderNames.Length - i {
+			j := A_Index
+			if (StrCompare(FolderNames[j], FolderNames[j+1]) > 0) {
+				tmp := FolderNames[j]
+				FolderNames[j] := FolderNames[j+1]
+				FolderNames[j+1] := tmp
+			}
+		}
+	}
 	; The folder rows of THIS level go back to the caller as data: the top level
 	; is a list provider, and each folder hands its subfolders to its own frame.
 	FolderRows := []
-	for FolderName in _HS_ByName(FolderNames, (Name) => Name) {
+	for _, FolderName in FolderNames {
 		Node := Tree[FolderName]
 		if Node.Get("unavailable", false) {
 			Unavailable := _HS_PersonalUnavailableRow("directory", FolderName)
@@ -1384,11 +1408,23 @@ _HS_RenderTree(Tree, Rows, OwnedMenus := unset) {
 			continue
 		}
 		FolderChild := MenuRenderer_TemplateChild(OwnedMenus)
+		FileNodeList := Node["tomls"]
+		loop FileNodeList.Length {
+			i := A_Index
+			loop FileNodeList.Length - i {
+				j := A_Index
+				if (StrCompare(FileNodeList[j].stem, FileNodeList[j+1].stem) > 0) {
+					tmp := FileNodeList[j]
+					FileNodeList[j] := FileNodeList[j+1]
+					FileNodeList[j+1] := tmp
+				}
+			}
+		}
 		SubfolderRows := []
 		if Node["subfolders"].Count > 0 && _HS_RenderTree(Node["subfolders"], SubfolderRows, OwnedMenus) != true
 			return false
 		FileRows := []
-		for TF in _HS_ByName(Node["tomls"], (File) => File.stem) {
+		for _, TF in FileNodeList {
 			FileRow := _HS_TomlFileRow(TF)
 			if !(FileRow is Map)
 				return false
