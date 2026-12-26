@@ -2,9 +2,9 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4098,
-		"total": 17737,
+		"total": 17732,
 		"complex_function": 3052,
-		"dead_export": 523,
+		"dead_export": 518,
 		"long_function": 4884,
 		"duplicate_block": 3317,
 		"long_file": 5649,
@@ -12614,7 +12614,7 @@
 		},
 		"packages/services/metrics/src/linux/engine/ledger.lua": {
 			"complex_function": 3,
-			"dead_export": 6,
+			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 1
