@@ -20,7 +20,10 @@ const zlib = require('node:zlib');
 const { fold, readCharset, withLigature } = require('../build/build-dictionaries.cjs');
 const repoPaths = require('./repo-paths.cjs');
 
-const DICTIONARIES_DIR = repoPaths.abs('dictionary.package', 'catalog/common/dictionaries');
+/** The records of the words: those the desktop ships, and those only Android reads. */
+const DICTIONARIES = ['common/dictionaries/sources.json', 'languages/words_sources.json'].map(
+	(file) => repoPaths.abs('dictionary.package', `catalog/${file}`)
+);
 
 /** The start of a sentence, as a context. */
 const START = '^';
@@ -129,7 +132,11 @@ function readDictionary(language) {
 	const words = new Set();
 	const frequent = new Map();
 	let section = '';
-	const text = fs.readFileSync(path.join(DICTIONARIES_DIR, `${language}.txt`), 'utf8');
+	const records = DICTIONARIES.flatMap(
+		(file) => JSON.parse(fs.readFileSync(file, 'utf8')).dictionaries
+	);
+	const { path: file } = records.find((record) => record.language === language);
+	const text = fs.readFileSync(path.join(repoPaths.REPO_ROOT, repoPaths.expand(file)), 'utf8');
 	for (const line of text.split('\n')) {
 		if (line.startsWith('@')) section = line;
 		const [head, list] = line.split('\t');

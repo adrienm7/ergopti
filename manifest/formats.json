@@ -324,6 +324,11 @@
 			"version": 1
 		},
 		{
+			"id": "dictionary-words-sources",
+			"files": ["{dictionary.package}/catalog/languages/words_sources.json"],
+			"version": 1
+		},
+		{
 			"id": "dictionary-excluded-apps",
 			"files": ["{dictionary.package}/catalog/common/excluded_apps.json"],
 			"version": 1

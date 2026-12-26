@@ -22,6 +22,9 @@ import java.util.Random;
 public final class Measure {
 	private static final String[] AZERTY = { "azertyuiop", "qsdfghjklm", "  wxcvbn" };
 	private static final String[] QWERTY = { "qwertyuiop", "asdfghjkl", " zxcvbnm" };
+	private static final String[] QWERTZ = { "qwertzuiopü", "asdfghjklöä", " yxcvbnm" };
+	private static final String[] SPANISH = { "qwertyuiop", "asdfghjklñ", " zxcvbnm" };
+	private static final String[] PORTUGUESE = { "qwertyuiop", "asdfghjklç", " zxcvbnm" };
 	private static final float[] QWERTY_SHIFT = { 0f, 0.5f, 0.5f };
 	private static final float[] AZERTY_SHIFT = { 0f, 0f, 0f };
 	/** How far a finger falls from the middle of a key, in key widths: a slip in about one word out of six. */
@@ -90,6 +93,26 @@ public final class Measure {
 		return -1;
 	}
 
+	/** The letters of the usual keyboard of a language, but French. */
+	private static String[] rows(String language) {
+		switch (language) {
+			case "de":
+				return QWERTZ;
+			case "es":
+				return SPANISH;
+			case "pt":
+				return PORTUGUESE;
+			default:
+				return QWERTY;
+		}
+	}
+
+	/** The words of a language: with those the desktop ships, or beside its words in context. */
+	static Path dictionary(Path catalog, String language, String folder) {
+		Path shipped = catalog.resolve("common/dictionaries/" + language + ".txt");
+		return Files.exists(shipped) ? shipped : catalog.resolve("languages/" + folder + "/words.txt");
+	}
+
 	public static void main(String[] arguments) throws IOException {
 		Path catalog = Paths.get(arguments[0]);
 		String language = arguments[1];
@@ -97,11 +120,12 @@ public final class Measure {
 		Letters letters = new Letters(read(common.resolve("charset.txt")));
 		Rules rules = new Rules(read(catalog.resolve("languages/context.toml")));
 		long start = System.nanoTime();
-		Vocabulary vocabulary = new Vocabulary(Files.readAllBytes(common.resolve("dictionaries/" + language + ".txt")),
+		Vocabulary vocabulary = new Vocabulary(Files.readAllBytes(dictionary(catalog, language, arguments[2])),
 			Files.readAllBytes(catalog.resolve("languages/" + arguments[2] + "/context.txt")), letters);
 		System.out.printf("load %.0f ms%n", (System.nanoTime() - start) / NANOS_PER_MILLI);
 		boolean french = language.equals("fr");
-		List<KeyNeighbours.Key> keys = french ? keys(AZERTY, AZERTY_SHIFT) : keys(QWERTY, QWERTY_SHIFT);
+		List<KeyNeighbours.Key> keys = french ? keys(AZERTY, AZERTY_SHIFT)
+			: keys(rows(language), QWERTY_SHIFT);
 		KeyNeighbours near = new KeyNeighbours(keys);
 		List<Vocabulary> all = Collections.singletonList(vocabulary);
 		WordEngine engine = new WordEngine(letters, rules, all, all, near, new UserWords(letters, rules));

@@ -1,0 +1,53 @@
+{
+	"description": "The word lists only Android reads ({dictionary.package}/catalog/languages/<language>/words.txt), built by build-dictionaries.cjs like the ones the desktop applications ship, whose records are in {dictionary.package}/catalog/common/dictionaries/sources.json. Each record names its inputs, pinned by SHA-256, with the role of each and the rules that choose among their words (inflected-words.cjs), its SPDX licence and the attribution NOTICE.txt repeats; output pins the committed file.",
+	"dictionaries": [
+		{
+			"language": "de",
+			"path": "{dictionary.package}/catalog/languages/german/words.txt",
+			"title": "German inflected forms of UniMorph and words of Tatoeba ranked by OpenSubtitles 2018 frequencies",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "UniMorph German, taken from the English Wiktionary (CC BY-SA 3.0, adapted under version 4.0 as its section 4b allows); Tatoeba contributors (CC BY 2.0 FR), through OPUS (J. Tiedemann, 2012); frequencies from Hermit Dave's FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"rules": {
+				"min_sentences": 3,
+				"only_used": ["V;SBJV", "V;IMP"],
+				"adjectives": {
+					"add": ["e", "en", "em", "er", "es"],
+					"suffixes": ["isch", "lich", "los", "voll", "sam", "bar", "ig", "iert"],
+					"kinds": ["V.PTCP", "ADJ;CMPR"]
+				},
+				"one_spelling": {
+					"pairs": [["ß", "ss"]],
+					"ratio": 3
+				}
+			},
+			"inputs": [
+				{
+					"name": "unimorph-deu-d226d211.tsv",
+					"role": "forms",
+					"url": "https://github.com/unimorph/deu, file deu at commit d226d2112d3490d8f04ece10d4538123d4297a39",
+					"sha256": "8bc98487e3caf86188e2c072ebf2dc734f2ca35afef016bb399eb5a43e69d7c0",
+					"licence": "CC BY-SA 3.0, read in the repository's README.md on 2026-12-26"
+				},
+				{
+					"name": "tatoeba-v2023-04-12-de.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/de.txt.gz",
+					"sha256": "9a0c846db1a9847a6ded516ff107f0da09fb30dd4dda33c8dcfd6ec9fccc35d4",
+					"licence": "CC BY 2.0 FR, https://tatoeba.org/en/downloads"
+				},
+				{
+					"name": "de_50k",
+					"role": "subtitles",
+					"path": "{corpus}/catalog/languages/german/frequency/opensubtitles_2018/de_50k.txt",
+					"sha256": "d9e50546fd7e8b6fe6542a2b33c51d1331092b2a3916ec09f80d97856068705b",
+					"licence": "CC BY-SA 4.0"
+				}
+			],
+			"output": {
+				"sha256": "20daa32ca0ed8904c97a2b56ddfc1fb8e6b81f05f53ab0e47f75b09f8555e3d4",
+				"bytes": 3340073,
+				"words": 200817
+			}
+		}
+	]
+}
