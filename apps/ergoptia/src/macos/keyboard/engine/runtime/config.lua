@@ -202,13 +202,13 @@ local function timing_leaf(section, key, default, path, section_name, declaratio
 	if section[key] == nil then return default, false end
 	local raw = section[key]
 	if declaration ~= nil then
-		local checked = ValueCheck.check_value(ValueCheck.declaration(declaration),
-			type(raw) == "number" and raw * (scale or 1) or raw)
+		local declared = ValueCheck.declaration(declaration)
+		local checked = ValueCheck.check_value(declared, type(raw) == "number" and raw * (scale or 1) or raw)
 		-- The model is whole milliseconds: the generator writes integers.
 		if checked.ok and raw % 1 == 0 then return raw, false end
 		Outdated.report_in_file(path, { section_name, key }, string.format(
 			"%s is refused (%s, %s..%s); the canonical default is used", tostring(raw),
-			checked.ok and "not_integer" or checked.reason, tostring(checked.min), tostring(checked.max)), Logger)
+			checked.ok and "not_integer" or checked.reason, tostring(declared.min), tostring(declared.max)), Logger)
 		return default, true
 	end
 	local called, value = pcall(tonumber, raw)

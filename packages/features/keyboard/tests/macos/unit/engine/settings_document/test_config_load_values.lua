@@ -68,13 +68,11 @@ local function timing_cases()
 		end)
 	end
 
-	helpers.it("runs a delay of a fraction of a millisecond as the default", function()
-		World.with(META .. "[tap_hold]\ntime_activation_seconds = 0.3005\n", nil, function(world)
-			helpers.assert_eq(World.load(world).tap_hold_timeout_ms, 200)
-			local warnings = World.said(world, "warn")
-			helpers.assert_eq(#warnings, 1)
-			helpers.assert_contains(warnings[1], "300.5 is refused (not_integer, ")
-		end)
+	-- The warning gave its bounds as « nil..nil »: a fraction is no fault of the
+	-- declared range, so the refusal carried none.
+	helpers.it("names the bounds of a delay refused for a fraction of a millisecond (fraction-bounds)", function()
+		check({ tap_hold = META .. "[tap_hold]\ntime_activation_seconds = 0.3005\n", says = { outdated(place, TAP_HOLD,
+			"300.5 is refused (not_integer, 0.001..10); the canonical default is used") } })
 	end)
 
 	helpers.it("reads the chord window in milliseconds, up to a second", function()
