@@ -22,12 +22,15 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { isDefinition, isMember, killStates } = require('./ahk-kill-state.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const RUNNER = 'run_all.ahk';
 const INCLUDE = /^#Include (?:\*i )?([^\s;"]+\.ahk).*$/gim;
 // Test files run_all.ahk does not list yet are included before this comment.
 const END_OF_TESTS = '; Watchdog: kill the process if RunTests()';
+// Where a test finds the child scripts and the data it names.
+const FIXTURES = ['fixtures', 'support'];
 const FRAMEWORK = /^(?:test|assert\w*)$/;
 
 const isTest = (file) => /^(?:unit|meta)\//.test(file);
@@ -68,23 +71,6 @@ function readNames(source) {
 	return { defines, uses, calls, effects };
 }
 
-/** Whether a name is that of a member: a dot with a blank after it joins two texts. */
-function isMember(tokens, index) {
-	const previous = tokens[index - 1];
-	return previous?.text === '.' && previous.end === tokens[index].start;
-}
-
-/** Whether the parentheses opening at an index are followed by a function body. */
-function isDefinition(tokens, open) {
-	let depth = 0;
-	for (let index = open; index < tokens.length; index += 1) {
-		if (tokens[index].text === '(') depth += 1;
-		else if (tokens[index].text === ')') depth -= 1;
-		if (depth === 0) return ['{', '=>'].includes(tokens[index + 1]?.text);
-	}
-	return false;
-}
-
 /** Reads every file the runner includes, once. */
 function readTree(tests, extra) {
 	const files = new Map();
@@ -98,6 +84,19 @@ function readTree(tests, extra) {
 	};
 	[RUNNER, ...extra].forEach(visit);
 	return files;
+}
+
+/** The texts of what a test may name without including it, by lower-case file name. */
+function readFixtures(tests) {
+	const found = new Map();
+	for (const folder of FIXTURES.map((name) => path.join(tests, name)).filter(fs.existsSync))
+		for (const entry of fs.readdirSync(folder, { recursive: true, withFileTypes: true }))
+			if (entry.isFile()) {
+				const name = entry.name.toLowerCase();
+				const text = fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8');
+				found.set(name, [...(found.get(name) || []), text]);
+			}
+	return found;
 }
 
 /** The test files every runner keeps: they set or define what production code uses. */
@@ -117,10 +116,11 @@ function alwaysKept(files, production, owner) {
  * Reads the suite of one checkout.
  * @param {string} tests Its windows/tests folder.
  * @param {string[]} [extra] Test files run_all.ahk may not include yet.
- * @returns {{write: (selected: string[]) => string, dependencies: (file: string) => string[], registering: Set<string>}}
+ * @returns {{write: (selected: string[]) => string, dependencies: (file: string) => string[], killStates: () => (file: string) => string, registering: Set<string>}}
  *   write() gives the text of a runner holding the selected files, paths below
  *   tests/; dependencies() lists what a test file runs with, itself included:
  *   the test files kept beside it and the suite's own framework and support;
+ *   killStates() tells what a kill by a test file depends on;
  *   registering holds the listed test files that register tests, whatever their name.
  */
 function openRunner(tests, extra = []) {
@@ -171,7 +171,12 @@ function openRunner(tests, extra = []) {
 	const registering = new Set(
 		[...listed].filter((file) => isTest(file) && files.get(file).calls.has('test'))
 	);
-	return { dependencies, registering, write };
+	const states = () => {
+		const text = (file) => fs.readFileSync(path.join(tests, file), 'utf8');
+		const texts = new Map([...files.keys()].map((file) => [file, text(file)]));
+		return killStates(texts, RUNNER, [...always], readFixtures(tests));
+	};
+	return { dependencies, killStates: states, registering, write };
 }
 
 module.exports = { openRunner };
