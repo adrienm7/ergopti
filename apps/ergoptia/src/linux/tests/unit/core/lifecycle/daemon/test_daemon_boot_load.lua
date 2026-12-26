@@ -12,7 +12,6 @@ local World = require("tests.support.core.daemon_world")
 local Optional = require("tests.support.core.daemon_optional")
 local Ports = require("tests.support.core.daemon_ports")
 
-local helper = {}
 
 --- Runs a case, then puts back the globals it replaced.
 function helper.keeping_globals(body)
@@ -225,4 +224,4 @@ helpers.describe("a load that fails", function()
 	end)
 end)
 
-return helper
+return helpers

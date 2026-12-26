@@ -9,9 +9,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+-- The file of the engine module, under the driver folder.
+local ENGINE_FILE = "/" .. ("hotstrings.engine.engine"):gsub("%.", "/") .. ".lua"
 local uv = require("luv")
 
-local helper = {}
 
 local ROOTS = { "ERGOPTI_LITERAL_DRIVER_ROOT", "ERGOPTI_LITERAL_SHARED_ROOT", "ERGOPTI_LITERAL_DIRECT",
 	"ERGOPTI_LITERAL_DAEMON", "ERGOPTI_LITERAL_NATIVE_MODULES" }
@@ -131,7 +132,7 @@ local function assert_literal(world, report, driver, label)
 	helpers.assert_eq(report.ERGOPTI_LITERAL_DRIVER_ROOT, driver, label)
 	helpers.assert_eq(report.ERGOPTI_LITERAL_DAEMON, "1", label)
 	helpers.assert_eq(uv.fs_realpath(report.ERGOPTI_LITERAL_SHARED_ROOT), world.shared, label)
-	helpers.assert_eq(uv.fs_realpath(report.literal_engine or ""), world.driver .. "/hotstrings/engine/engine.lua", label)
+	helpers.assert_eq(uv.fs_realpath(report.literal_engine or ""), world.driver .. ENGINE_FILE, label)
 end
 
 helpers.describe("the folder the daemon is started from", function()
@@ -146,7 +147,7 @@ helpers.describe("the folder the daemon is started from", function()
 				assert_plain(report, label)
 				for name, file in pairs({
 					ergopti_hotstrings = world.driver .. "/ergopti_hotstrings.lua",
-					engine = world.driver .. "/hotstrings/engine/engine.lua",
+					engine = world.driver .. ENGINE_FILE,
 					["core.text.engine.utils_core"] = world.shared .. "/core/text/engine/utils_core.lua",
 					["dictionary.engine"] = world.shared .. "/dictionary/engine/init.lua",
 				}) do
@@ -278,4 +279,4 @@ helpers.describe("the literal roots a launcher exports", function()
 	end)
 end)
 
-return helper
+return helpers

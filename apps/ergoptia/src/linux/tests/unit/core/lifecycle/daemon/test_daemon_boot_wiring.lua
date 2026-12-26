@@ -12,7 +12,6 @@ local World = require("tests.support.core.daemon_world")
 local Optional = require("tests.support.core.daemon_optional")
 local Ports = require("tests.support.core.daemon_ports")
 
-local helper = {}
 
 local mapping = World.mapping
 local TRAY = { "--device", "/d", "--config", "/c", "--tray" }
@@ -213,4 +212,4 @@ helpers.describe("a reload of the catalogue", function()
 	end)
 end)
 
-return helper
+return helpers

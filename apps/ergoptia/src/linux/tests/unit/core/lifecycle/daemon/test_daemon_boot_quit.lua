@@ -13,7 +13,6 @@ local World = require("tests.support.core.daemon_world")
 local Optional = require("tests.support.core.daemon_optional")
 local Ports = require("tests.support.core.daemon_ports")
 
-local helper = {}
 
 local TRAY = { "--device", "/d", "--config", "/c", "--tray" }
 local REFUSED = "Tap-hold initialization refused; refusing input capture"
@@ -189,4 +188,4 @@ helpers.describe("the programmable hotstrings at start", function()
 	end)
 end)
 
-return helper
+return helpers
