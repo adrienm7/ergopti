@@ -182,6 +182,160 @@
 			"reason": "Replacing the marker with itself gives the same text."
 		},
 		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "local _look = { app = nil, ref = nil, tracker = nil, timer = nil, generation = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The look generation is only compared for equality, so its starting value changes nothing; late-look tests behave the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "_look = { app = nil, ref = nil, tracker = nil, timer = nil, generation = 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Teardown restarts the generation; it is only compared for equality. Tore down, restarted and ran looks: same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "if _machine ~= nil and _deps ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Machine and collaborators are set and cleared together. Tried a pause before init: same state, no error."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "_look = { app = nil, ref = nil, tracker = nil, timer = nil, generation = _look.generation + 1 }",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Each stop still yields a generation never used before. Late captures and matches are still dropped."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "_look = { app = nil, ref = nil, tracker = nil, timer = nil, generation = _look.generation + 1 }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Each stop still yields a generation never used before. Late captures and matches are still dropped."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "if _refused[app] == nil then",
+			"original": "_refused[app] == nil",
+			"replacement": "true",
+			"reason": "A refusal stops the run, so a game is refused once. Answered one capture twice with a refusal: one warning."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "if generation ~= _look.generation or _look.tracker == nil then return end",
+			"original": "generation ~= _look.generation or _look.tracker == nil",
+			"replacement": "false",
+			"reason": "Both callbacks check the generation right before calling settle. Late capture and match answers tried."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "if generation ~= _look.generation or _look.tracker == nil then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both callbacks check the generation right before calling settle. Late capture and match answers tried."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "settle(generation, { reason = capture_reason or \"capture_unavailable\" }, vision.now() - started)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "A refused look ignores its elapsed time. Capture refusals tried: same reason, warning and state."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "if generation ~= _look.generation then return end",
+			"original": "generation ~= _look.generation",
+			"replacement": "false",
+			"reason": "settle repeats the generation check. A match answered after the game left changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "settle(generation, { reason = refusal }, vision.now() - started)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "A refused look ignores its elapsed time. Matcher refusal tried: same reason, warning and state."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/game_chat_mode.lua",
+			"source": "if _look.tracker ~= nil then M._stop_looks() end",
+			"original": "_look.tracker ~= nil",
+			"replacement": "true",
+			"reason": "Stopping with no run has no timer and logs nothing; it only advances the generation. Games without reference tried."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "for name in pairs(groups) do if group_objects[name] == nil then return false end end",
+			"original": "group_objects[name] == nil",
+			"replacement": "false",
+			"reason": "An added group also fails the image comparison two lines below. Tried adding a group after a commit: revoked."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "if _state ~= owner.state or _publication_epoch ~= token then owner.guard = nil; return false end",
+			"original": "owner.guard = nil",
+			"replacement": "do end",
+			"reason": "The old guard was taken before the inverse advanced the epoch, so it answers false anyway. Rebuild bumping the epoch tried."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "if not same_image(snapshot_registry(), owner.original) then owner.guard = nil; return false end",
+			"original": "owner.guard = nil",
+			"replacement": "do end",
+			"reason": "The old guard was taken before the inverse advanced the epoch, so it answers false anyway. Rebuild editing state tried."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "\"hotstring delay projection must be finite and non-negative\")",
+			"original": "\"hotstring delay projection must be finite and non-negative\"",
+			"replacement": "\"\"",
+			"reason": "The transaction withholds the error text and logs only its type. Delays -1, NaN, inf tried: same log."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "kind        = kind or \"lua\",",
+			"original": "or",
+			"replacement": "and",
+			"reason": "record_group has one caller, which always passes \"lua\". Loaded a Lua file: kind is lua."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "kind        = kind or \"lua\",",
+			"original": "\"lua\"",
+			"replacement": "\"\"",
+			"reason": "record_group has one caller, which always passes \"lua\", so the fallback is never read. Loaded a Lua file."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "return string.format(\"#%s (%s, '%s')\", tostring(order or \"?\"), M.file_origin(path),",
+			"original": "\"?\"",
+			"replacement": "\"\"",
+			"reason": "Every loaded group was stamped with an order before its label is built. Loaded a TOML file: label says #1."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "enabled_sections = enabled_sections + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The count is only compared with zero. Files with all, some and no sections disabled tried."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "enabled_sections = enabled_sections + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count is only compared with zero. Files with all, some and no sections disabled tried."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "\"registered hotstring delay must be finite and non-negative\")",
+			"original": "\"registered hotstring delay must be finite and non-negative\"",
+			"replacement": "\"\"",
+			"reason": "The transaction withholds the error text and logs only its type. A resolver answering -1 on load tried."
+		},
+		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
 			"source": "CoreState.llm_private_mark = \"\"",
 			"original": "CoreState.llm_private_mark = \"\"",

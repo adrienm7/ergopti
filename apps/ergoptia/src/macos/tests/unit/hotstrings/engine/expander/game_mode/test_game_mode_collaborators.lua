@@ -14,7 +14,8 @@ local THIS_FILE = "test_game_mode_collaborators"
 
 --- The message a call raises, made from this file so a position can be read.
 local function refusal(call)
-	local ok, message = pcall(function() call() end)
+	-- Unwrapped, so the closure that calls the module is the only frame with a position.
+	local ok, message = pcall(call)
 	helpers.assert_eq(ok, false, "the call must be refused")
 	return tostring(message)
 end
