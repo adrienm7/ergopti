@@ -2799,6 +2799,20 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Excluded := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "One more key kept out of the run is read by the exact walk, which gives the same members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Guard := Excluded == \"\" ? \"\" : '(?!(?:' . Excluded . ')\")'",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The guard only says which members the run may skip. Without a key to look for, a stricter one leaves them to the exact walk, which skips them as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "Ws := \"[ \\t\\r\\n]*+\"",
 			"original": "\"[ \\t\\r\\n]*+\"",
 			"replacement": "\"\"",
@@ -2897,10 +2911,24 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "return _JsonMemberSpanTreeAt(&text, &position, wellFormed, [], 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The list of parts is empty, so either number is past its end."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "useRun := selective && selection.Run != \"\" && depth + 3 <= JSON_MAX_NESTING_DEPTH",
 			"original": "<=",
 			"replacement": "<",
 			"reason": "One level below the limit the run is not tried, and the exact walk reads the members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "val := _JsonParseValue(&text, &pos, 0, 0, true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second number says that there are no fast patterns. With the other one each search for them raises in its try, and the exact walk reads the value as it does without them. The depth, spelled the same, is killed."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
