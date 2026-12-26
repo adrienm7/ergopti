@@ -245,3 +245,13 @@ _JsMs_Message(Callback) {
 }
 Test("json strings: contents are escaped once, HTML delimiters on request", _JsMs_Literals)
 Test("json accounting: containers, decoded units and document passes are counted", _JsMs_Accounting)
+
+_JsMs_KeysOfPatterns() {
+	for Key in ["a+b", "a.b", "(", "[x", "$", "a|b"] {
+		Members := JsonObjectMembers('{"z":0,"' . Key . '":1,"y":2}', [Key])
+		AssertEqual("1 1", Members.Count . " " . Members.Get(Key, "absent"), "the member « " . Key . " » is found among those skipped")
+	}
+	AssertEqual("", _JsonSkipMembersRun(["a", "b\E"], true), "a key that would end its own quotation leaves nothing to skip at once")
+	AssertTrue(_JsonSkipMembersRun(["a", "b\e"], true) != "")
+}
+Test("json members: a key is found whatever it means in a pattern", _JsMs_KeysOfPatterns)
