@@ -1529,6 +1529,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_auto_click_owner_library.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_owner_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_policy_units.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_ports.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_search_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_session_units.ahk"] := true
@@ -3241,6 +3242,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_owner_library.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_owner_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_policy_units.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_ports.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_search_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_session_units.ahk
