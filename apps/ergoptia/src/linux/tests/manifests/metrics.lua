@@ -138,6 +138,7 @@ return {
 	"tests.unit.metrics.ui.test_typing_dashboard_answers",
 	"tests.unit.metrics.ui.test_widget_choices",
 	"tests.unit.metrics.ui.test_widget_display",
+	"tests.unit.metrics.ui.test_widget_edges",
 	"tests.unit.metrics.ui.test_widget_editing",
 	"tests.unit.metrics.ui.test_widget_painting",
 	"tests.unit.metrics.ui.test_widget_refresh",
