@@ -875,6 +875,111 @@
 			"original": "\"no_dock_frame\"",
 			"replacement": "\"\"",
 			"reason": "Only the position and size of this placement are returned."
+		},
+		{
+			"file": "{metrics}/src/web/live_wpm.js",
+			"source": "while (keepFrom < stamps.length && nowMs - stamps[keepFrom] > windowMs) keepFrom++;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra index holds no stamp, and a comparison with none is false."
+		},
+		{
+			"file": "{metrics}/src/web/live_wpm.js",
+			"source": "if (keepFrom > 0) stamps = stamps.slice(keepFrom);",
+			"original": "keepFrom > 0",
+			"replacement": "true",
+			"reason": "Slicing from zero copies the same stamps."
+		},
+		{
+			"file": "{metrics}/src/web/live_wpm.js",
+			"source": "if (keepFrom > 0) stamps = stamps.slice(keepFrom);",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Slicing from zero copies the same stamps."
+		},
+		{
+			"file": "{metrics}/src/web/live_wpm.js",
+			"source": "prune(nowMs);",
+			"original": "prune(nowMs)",
+			"replacement": "void 0",
+			"reason": "Every reader prunes with its own later time; this only bounds the list between two readings."
+		},
+		{
+			"file": "{metrics}/src/web/live_wpm.js",
+			"source": "for (let index = stamps.length - 1; left > 0 && index >= 0; index--) {",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The two indexes past the end hold no stamp, so nothing more is taken back."
+		},
+		{
+			"file": "{metrics}/src/web/metrics_calendar.js",
+			"source": "return isNaN(t) ? NaN : metricsLocalDayOrdinal(new Date(t));",
+			"original": "isNaN(t)",
+			"replacement": "false",
+			"reason": "The local day of an invalid date is not a number either."
+		},
+		{
+			"file": "{metrics}/src/web/metrics_chart_values.js",
+			"source": "if (!(fontSize > 0)) throw new Error('metrics_chart_values.js: the page body has no font size');",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No page renders body text at one pixel or less, so both bounds refuse only a missing size."
+		},
+		{
+			"file": "{metrics}/src/web/metrics_hotstrings.js",
+			"source": "b[order] - a[order] || b[other] - a[other] || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A sort reads only the sign of the answer."
+		},
+		{
+			"file": "{metrics}/src/web/metrics_hotstrings.js",
+			"source": "(row) => JSON.stringify([row.family || '', row.trigger]),",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A missing family only needs a key no named family has."
+		},
+		{
+			"file": "{metrics}/src/web/metrics_hotstrings.js",
+			"source": "(row) => row.family || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A missing family only needs a key no named family has; its label stays empty."
+		},
+		{
+			"file": "{metrics}/src/web/metrics_rebuild_banner.js",
+			"source": "label.textContent = progress_state.visible ? progress_state.text : '';",
+			"original": "progress_state.visible",
+			"replacement": "true",
+			"reason": "A state that is not visible carries an empty text."
+		},
+		{
+			"file": "{metrics}/src/web/metrics_wpm.js",
+			"source": "if (typeof totalChars !== 'number' || totalChars <= 0) return 0;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "No character gives a speed of zero by either branch."
+		},
+		{
+			"file": "{metrics}/src/web/page_text.js",
+			"source": "for (let s = segments.length - 1; left > 0 && s >= 0; s--) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Once nothing is left to erase, every further segment gives up no character."
+		},
+		{
+			"file": "{metrics}/src/web/page_text.js",
+			"source": "if (segments[segments.length - 1].length > 0) segments.push([]);",
+			"original": "segments[segments.length - 1].length > 0",
+			"replacement": "true",
+			"reason": "An extra empty segment adds no text and is not counted."
+		},
+		{
+			"file": "{metrics}/src/web/page_text.js",
+			"source": "if (segments[segments.length - 1].length > 0) segments.push([]);",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An extra empty segment adds no text and is not counted."
 		}
 	]
 }
