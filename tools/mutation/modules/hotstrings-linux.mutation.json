@@ -1528,6 +1528,139 @@
 			"original": "_override_source = previous_source",
 			"replacement": "do end",
 			"reason": "apply_configuration assigns _override_source only after a committed load, so it still holds the previous value here."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/legacy_hotstring_storage.lua",
+			"source": "local states, custom, present = {}, {}, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "With no list stored, both lists are empty and yield no leaf whether or not this returns early."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/legacy_hotstring_storage.lua",
+			"source": "local raw = storage.get(LEGACY_CUSTOM_KEY, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The key was just found present, so the default of get is never read."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/legacy_hotstring_storage.lua",
+			"source": "local raw = storage.get(LEGACY_STATE_KEY, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The key was just found present, so the default of get is never read."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/legacy_hotstring_storage.lua",
+			"source": "if not present then return end",
+			"original": "not present",
+			"replacement": "false",
+			"reason": "With no list stored, both lists are empty and yield no leaf whether or not this returns early."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/legacy_hotstring_storage.lua",
+			"source": "local raw = storage.get(CATEGORY_KEY, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The key was just found present, so the default of get is never read."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/legacy_hotstring_storage.lua",
+			"source": "if LEGACY_REPEAT_DEFAULT ~= Manifest.default_for(REPEAT_PATH) then",
+			"original": "LEGACY_REPEAT_DEFAULT ~= Manifest.default_for(REPEAT_PATH)",
+			"replacement": "true",
+			"reason": "The manifest's repeat default is off and the legacy one on, so the condition always holds."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/legacy_hotstring_storage.lua",
+			"source": "local document = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "For an absent file the codec decodes both texts to an empty table."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/legacy_hotstring_storage.lua",
+			"source": "if status == \"absent\" and not Shell.run(SystemCommands.path(\"mkdir\") .. \" -p \" .. Shell.quote(directory) .. \" 2>/dev/null\") then",
+			"original": "\" 2>/dev/null\"",
+			"replacement": "\"\"",
+			"reason": "Only what mkdir prints on stderr is dropped; its status and the answer are the same."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/catalogue/language_settings.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "For an absent file the codec decodes both texts to an empty table."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "if app ~= nil and refused[app] == nil then",
+			"original": "app ~= nil and refused[app] == nil",
+			"replacement": "true",
+			"reason": "stop_with only runs with a live tracker, whose app is non-nil and not yet refused; tried double and late failing captures and a nil application"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "if app ~= nil and refused[app] == nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "same as above: app is never nil and never already refused when stop_with runs"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
+			"original": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"c",
+			"replacement": "do end",
+			"reason": "stop_with drops the tracker on the next line and nothing reads what observe wrote; tried failing captures with and without a reason, same refusal"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
+			"original": "or",
+			"replacement": "and",
+			"reason": "stop_with drops the tracker on the next line and nothing reads what observe wrote; tried failing captures with and without a reason, same refusal"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
+			"original": "capture_unavailable",
+			"replacement": "",
+			"reason": "stop_with drops the tracker on the next line and nothing reads what observe wrote; tried failing captures with and without a reason, same refusal"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "if tracker == nil then return end",
+			"original": "tracker == nil",
+			"replacement": "false",
+			"reason": "every caller of schedule reads tracker.interval_ms or has just built the tracker, so it is never nil there; tried a stop before a late answer, which returns earlier"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "cancel()",
+			"original": "cancel()",
+			"replacement": "do end",
+			"reason": "the look.update that settings_changed calls next always cancels the timer itself (the tracker was dropped); tried an edit while running and after a stop"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "app = nil",
+			"original": "app = nil",
+			"replacement": "do end",
+			"reason": "the tracker is already nil, so update reads app in no condition and reassigns it; tried an edit while running, out of game and after a stop"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/reminder.lua",
+			"source": "if before == \"\" then return nil, before end",
+			"original": "before == \"\"",
+			"replacement": "false",
+			"reason": "for an empty text the loop runs from -1 down to 0, so no turn, and the same nil, \"\" is returned; tried an erase with nothing before it"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/reminder.lua",
+			"source": "for keep = TextUtils.utf8_len(before) - 1, 0, -1 do",
+			"original": "-",
+			"replacement": "+",
+			"reason": "utf8_sub clamps to the text's length, and the longer prefixes count one Backspace more than the target, so the same prefix is found; tried ASCII and combining marks"
 		}
 	]
 }
