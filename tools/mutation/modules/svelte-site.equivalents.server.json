@@ -357,7 +357,7 @@
 		"reason": "The condition is then never true, and an entry with a * segment is passed over anyway: no root is or starts with a folder containing a *."
 	},
 	{
-		"file": "routes/(site)/[[lang=language]]/ergoptia/text-expansion/[family]/+page.server.js",
+		"file": "text-expansion/[family]/+page.server.js",
 		"source": "const EXAMPLES = /: .*$/;",
 		"mutator": "Regex",
 		"replacement": "/: .*/",
