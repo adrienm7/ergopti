@@ -320,7 +320,7 @@ def developer_archive(catalogue_bytes, asset):
     """Return the asset a developer clone built from its pinned sources, or None.
 
     Only an unpublished catalogue, which names no download URL, may point here:
-    tools/dev/stage-macos-dev-ollama-catalogue.py generated it with the release
+    tools/dev/run-app/stage-macos-dev-ollama-catalogue.py generated it with the release
     producer and kept the archive in the clone. A sealed bundle has no such
     folder, so its unpublished catalogue stays unavailable. The bytes are still
     admitted against the catalogue's SHA-256 and size before extraction.

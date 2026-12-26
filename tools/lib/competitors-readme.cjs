@@ -29,7 +29,7 @@ const SECTION_WORDS = Object.freeze({
 	compared: (version, day) => `compared with ${version} on ${day}`,
 	platforms: PLATFORM_NAMES,
 	licences: Object.freeze({}),
-	noLicence: 'licence not stated',
+	noLicence: 'license not stated',
 	shared: 'Shared facts:',
 	better: 'Does better:',
 	taken: 'Taken:',

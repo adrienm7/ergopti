@@ -35,7 +35,10 @@ const { PENDING } = require('../maintainer/scaffold-lib.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const LOCALES_REL = path.posix.join(repoPaths.rel('i18n.package'), 'locales');
-const ALLOWLIST_REL = repoPaths.rel('tools.lint', 'locale-identical-to-english-allowlist.json');
+const ALLOWLIST_REL = repoPaths.rel(
+	'tools.lint',
+	'baselines/locale-identical-to-english-allowlist.json'
+);
 const REFERENCE = 'en';
 const META_PREFIX = '_meta.';
 const CATEGORIES = Object.freeze(['absent', 'empty', 'untranslated']);

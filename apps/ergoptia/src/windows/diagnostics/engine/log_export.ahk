@@ -17,7 +17,7 @@
 ;    nothing else in the folder, a user file or a retired topical file.
 ; 2. The scrub rules are generated (_generated/log_export_data.ahk) from
 ;    _shared/core/logger/data/log_export.toml, the runtime port of
-;    tools/dev/field-log-scrub.py: plain markers, so the three drivers withhold
+;    tools/dev/field-report/field-log-scrub.py: plain markers, so the three drivers withhold
 ;    exactly the same text, and a bundled trigger is withheld too.
 ; ==============================================================================
 

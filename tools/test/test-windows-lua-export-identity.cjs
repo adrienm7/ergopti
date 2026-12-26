@@ -31,8 +31,8 @@ const PIN = path.join(
 	'ergoptia',
 	'src',
 	'windows',
-	'shortcuts',
-	'native',
+	'platform',
+	'script_native',
 	'ergopti_lua_export.pin.json'
 );
 const IDENTITY = path.join(VENDOR, 'ergopti_lua_export.json');

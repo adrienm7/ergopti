@@ -1754,6 +1754,40 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-change-impact-command.cjs"],
 			"repro": "npm run test:change-impact-command"
+		},
+		{
+			"id": "american-english",
+			"ordinal": 1124,
+			"name": "the American English check refuses planted British forms and keeps names and other languages",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-american-english.cjs"],
+			"repro": "npm run test:american-english"
+		},
+		{
+			"id": "american-english-texts",
+			"ordinal": 1125,
+			"name": "every English text a user reads is American",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/lint/check-american-english.cjs"],
+			"repro": "npm run lint:american-english",
+			"always": true
+		},
+		{
+			"id": "platform-stages",
+			"ordinal": 1126,
+			"name": "the release stage of each system comes from the platforms manifest: one value changes every surface, and no text types it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-platform-stages.cjs"],
+			"repro": "npm run test:platform-stages",
+			"always": true
+		},
+		{
+			"id": "driver-files-single-list",
+			"ordinal": 1127,
+			"name": "every check that reads driver tests takes them from the one shared list, so a test kept elsewhere stays read",
+			"cmd": "node",
+			"args": ["tools/test/test-driver-files-single-list.cjs"],
+			"repro": "npm run test:driver-files-single-list"
 		}
 	]
 }

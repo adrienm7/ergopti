@@ -16,7 +16,9 @@
  * 2. A table keyed by data (a language, a key, a trigger) is one path, « * »:
  *    without that, each new entry would read as a new field. The register names
  *    it (`data_keys`), unless a key of it could be no field's name.
- * 3. Pure: the register, the files and the record are handed in, so the gate
+ * 3. A `strict` format has readers that refuse a field they do not know, so a
+ *    field added to it breaks them as a field gone would.
+ * 4. Pure: the register, the files and the record are handed in, so the gate
  *    proves each rule on planted formats.
  * ==============================================================================
  */
@@ -30,6 +32,7 @@ const FIELDS = Object.freeze([
 	'field',
 	'data_keys',
 	'user_kept',
+	'strict',
 	'migrations'
 ]);
 const FIELD_NAME = /^_?[a-z][a-zA-Z0-9]*(?:_[a-zA-Z0-9]+)*$/;
@@ -84,6 +87,28 @@ function shapeOf(documents, keyed = [], recorded = {}) {
 	};
 	visit(documents, '');
 	return Object.fromEntries(Object.entries(shape).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+/**
+ * The rows of a SQL schema as one document: each table of a prefix, its columns
+ * and a value of the type each holds.
+ * @param {string} text CREATE TABLE statements, one column a line.
+ * @param {string} prefix The tables to read.
+ * @returns {Record<string, Record<string, string|number>>}
+ */
+function readTables(text, prefix) {
+	const tables = {};
+	for (const [, name, body] of text.matchAll(
+		/^CREATE TABLE IF NOT EXISTS (\w+) \(\n([\s\S]*?)\n\);/gm
+	)) {
+		if (!name.startsWith(prefix)) continue;
+		tables[name] = {};
+		for (const line of body.split('\n')) {
+			const column = /^\s*([a-z]\w*)\s+(TEXT|INTEGER|REAL)\b/.exec(line);
+			if (column) tables[name][column[1]] = column[2] === 'TEXT' ? '' : 0;
+		}
+	}
+	return tables;
 }
 
 /**
@@ -156,6 +181,7 @@ function judgeShape(format, shape, old) {
 			refused: true
 		};
 	const { breaking, added } = compareShapes(old.shape, shape);
+	if (format.strict) breaking.push(...added.splice(0).map((path) => `${path} is new`));
 	if (format.version > old.version)
 		return format.migrations?.[format.version]
 			? { problem: 'its shape moved; run npm run formats:record', refused: false }
@@ -240,4 +266,4 @@ function check(register, tree, record) {
 	return { problems, record: fresh };
 }
 
-module.exports = { check, shapeOf };
+module.exports = { check, readTables, shapeOf };

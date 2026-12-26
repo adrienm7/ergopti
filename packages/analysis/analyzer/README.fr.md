@@ -43,7 +43,7 @@ un seul module ES, `dist/index.mjs`, dont les exports nommés sont les membres d
 
 ## Données
 
-<!-- translates: 730435770faf -->
+<!-- translates: 7c0de339b013 -->
 
 Le dossier `catalog/common/` contient les fichiers JSON écrits à la main que lit le générateur de
 code :

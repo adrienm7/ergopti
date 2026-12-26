@@ -204,7 +204,7 @@ Debian's and Ubuntu's `wineserver` aborts with `free(): invalid pointer` when
 `XDG_RUNTIME_DIR`. The whole driver boots there too, through the startup smoke's
 `_DriverStartupSmokeInspect` seam; Wine has no Windows PowerShell, so the private
 copy must leave out `ShellRunner_CheckWinPsAtStart`, which waits forever inside
-the boot. `tools/dev/bench-ahk-keystroke.cjs --wine` does both. A native call
+the boot. `tools/dev/ahk/bench-ahk-keystroke.cjs --wine` does both. A native call
 costs far more than on Windows (`GetKeyState` about 20 us): give the script time
 and the number of native calls beside a Wine duration.
 
@@ -290,7 +290,7 @@ is absent: that is the only parse-time switch between two include graphs.
 Calls to a function the graph lacks are not load errors (`#Warn VarUnset` is
 off), so a variant needs a static check of its references
 (`test-ahk-ai-runtime-boundary.cjs`). Measure a cut with
-`tools/dev/bench-ahk-parse.cjs`; the plan is
+`tools/dev/ahk/bench-ahk-parse.cjs`; the plan is
 `apps/ergoptia/docs/design/windows-ai-parse-split.md`. Since 2026-12-13 a source run with
 the AI and the agent off loads `ai/graph_off.ahk` through the ignored
 `_generated/ai_off/` forwarder that `ai/off_variant.ahk` writes once its menu
@@ -298,7 +298,7 @@ snapshot exists; a symbol the rest of the driver reads from the runtime needs
 an answer in that port with the same parameters (the boundary test fails
 otherwise), and a change to the IA or agent menu is checked by the smoke's
 `ai-and-agent-off` fixture, which boots both graphs and compares their menus.
-`tools/dev/bench-ahk-startup.cjs --ai-off-interleave` pairs their boots.
+`tools/dev/ahk/bench-ahk-startup.cjs --ai-off-interleave` pairs their boots.
 
 About two thirds of the parse remains in the shipped executable: merging the
 669 included files into one, as Ahk2Exe does, took `/validate` from 1,045 to
@@ -617,7 +617,7 @@ still carrying its Mark-of-the-Web. Hide the console through the launcher
 load counts like a compile. Load a framework assembly by strong name
 (`[Reflection.Assembly]::Load`), a prebuilt file with `LoadFrom`, and compile
 new worker C# at build time like `tools/build/build_windows_screen_vision.ps1`
-or `windows/shortcuts/native/script_assemblies` (`assemblies.json`, one assembly per
+or `windows/platform/script_native/script_assemblies` (`assemblies.json`, one assembly per
 script block, built by `tools/build/build_windows_script_assemblies.ps1`)
 (a `built_by` required asset of the bundle manifest, built in every Windows
 job that runs the AHK suites or writes the bundle; a Windows source run builds
@@ -745,7 +745,7 @@ and `LLM_NavEventOwner_Stop`, which joins its hook thread, waited behind that ke
 4 s in one Wine trace. Action:
 nothing slow before `ExitKeyRelease` once the exit is accepted, and code that saves
 during the exit asks `KL_CaptureHeld` or `ExitKeyReleaseHoldsSuspend`, never
-`A_IsSuspended` alone. Measure with `tools/dev/bench-ahk-reload.cjs`.
+`A_IsSuspended` alone. Measure with `tools/dev/ahk/bench-ahk-reload.cjs`.
 
 ### project-ahk-exit-loses-the-key-in-hand
 
