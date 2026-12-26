@@ -1,7 +1,8 @@
 # Ergopti keyboard for Android (prototype)
 
-An input method in plain Java, without any dependency or network permission. It
-types with any layout of the repository's library and expands the shipped hotstrings.
+An input method in plain Java, without any dependency. It types with any layout of the
+repository's library and expands the shipped hotstrings. Only the search of GIFs goes on
+the Internet (`Web`): it is off until the user turns it on, and sends nothing before a touch.
 
 - `src/`: `Clavier` (the service: text, hotstrings, physical keyboard), `KeyboardView`
   (drawing and touch), `Board` and `Bottom` (where the keys go), `Layout`, `Hotstrings`
@@ -22,7 +23,8 @@ types with any layout of the repository's library and expands the shipped hotstr
 - `tools/make-assets.mjs` writes the layouts and hotstrings from the shared data;
   `tools/build-apk.cjs` builds and signs the APK.
 - `tests/unit/EngineCheck.java` compares the engine with the web engine and lays out
-  every layout; `KeyboardTest.java` runs the keyboard under Robolectric.
+  every layout; `KeyboardTest.java` runs the keyboard under Robolectric, and `GuardTest.java`
+  holds what it keeps private and what it does with broken files, silent sites and refusals.
 
 ## Build and test
 
