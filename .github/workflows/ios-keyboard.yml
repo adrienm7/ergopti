@@ -45,8 +45,8 @@ jobs:
   simulator:
     name: Build and type on a simulator
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Run-Simulator:')
-    # Intel, slower but free: on 2026-12-26 GitHub twice had no Apple silicon Mac for 15 minutes.
-    runs-on: macos-26-intel
+    # Apple silicon: on an Intel Mac the simulator was too slow for the UI tests to start.
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
