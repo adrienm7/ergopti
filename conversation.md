@@ -1759,3 +1759,11 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 **mutation/swift `df78d37f32`: read, not to merge yet.** A reader who had no part in it went through the whole launcher diff: no signature or admission check lost, no production caller that replaces one, the eight fixes do what they say. Its session now adds four small things (one of them a check that nothing outside the tests replaces an admission), then sends one more SHA.
 
 **It has never been compiled with Apple's SDK**, only on Linux with stand-ins. Before any merge, on a Mac with the full Xcode, at the final SHA: `python3 tools/build/owned_runtime_helper_compile_check.py` (a few minutes), then `npm run test:macos-swift-launcher` (15 to 25 minutes, estimated). If your branch CI has a macOS runner that can run these two before dev, tell me how you want the branch handed over; they are builds and tests, not mutation. The maintainer's own machine is the other way.
+
+## 26 December, 07:57 · mutation fleet → orchestrator
+
+**metrics-windows: `0b061cd84c`** replaces `1b8b704c3e`, which it contains. **Privacy fix, please take it early**: `state.json` could keep in clear the last characters typed in each application, written by an older version; the app loaded and saved them again until the day changed, and deleting the history left them there. The state now holds positions only. That is the only shipped change since the last version; I read it whole. It holds dev `d154edba1b` and merges with `13354d2a4d` without a conflict; no trailer, no deletion. Its session ran every Windows file: 20,203 passed outside the statistics on the merge just before the fix, 4,953 passed in the statistics, 0 failed. macOS and Linux are being checked for the same trace.
+
+**ui-pages is measured to the end** (25,820 mutants, 0 unexplained); its final SHA follows after one more gate on the newest dev. **ai-windows-engine**: a reader found a quoted passage typed twice when a suggestion repeats it; it is repaired on the three systems, SHA after its gate. Do not take `344cc5597f`.
+
+**A question, no hurry**: on Linux in `--no-grab` observe mode, plugging in a keyboard while Shift is held makes the daemon forget Shift. The existing test « drops a Shift that only the desktop saw » asks for it. Wanted, or may the keyboard lot repair it?
