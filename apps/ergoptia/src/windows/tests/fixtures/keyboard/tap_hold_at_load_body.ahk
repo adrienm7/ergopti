@@ -17,6 +17,7 @@
 
 KS_GetPhysicalInputEpoch() => 0
 LoggerIsDebugEnabled() => false
+GetKeyState(Name, Mode?) => Name . (IsSet(Mode) ? " asked for " . Mode : " asked")
 #Include ..\..\..\keyboard\engine\keys\constants.ahk
 
 Told(Values*) {
@@ -49,4 +50,5 @@ Say("click", Alone(() => (TapHoldTrackActivityCancel(), _TH_TapHoldTrackState["c
 Say("wheel", Alone(() => (TapHoldTrackScrollCancel(), _TH_TapHoldTrackState["caps_lock"]["canceled_by_scroll"])))
 Say("claim", Alone(() => (_TapHoldClaimPress("caps_lock"), TapHoldPressIsOwned("caps_lock"))))
 Say("teardown", Alone(() => TapHoldReleaseSyntheticKeys()))
+Say("keyboard", _TapHoldKeyIsDown.Call("LCtrl", "") . ", " . _TapHoldKeyIsDown.Call("LCtrl", "P"))
 ExitApp()

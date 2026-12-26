@@ -139,8 +139,9 @@ _CCHK_RecordsBody() {
 		"nothing known is never the same place")
 	_TapCopyPending := First
 	AssertEqual("0 0", TapCopyCheckStart(0, "tab", "send") . " " . _TapCopyPending, "a clipboard that cannot be read ends the check before it")
+	Timers := 0, _TapCopyTimerFn := (*) => Timers += 1
 	Asked := KCX_Play(Map("_TapCopyCheckCurrent", false, "LoggerWarn", 0), () => TapCopyCheckStart(5, "tab", "send"))
-	AssertEqual(1, InStr(Asked, "0 | _TapCopyCheckCurrent("), "a check superseded as it starts asks for no timer")
+	AssertEqual("0 0", SubStr(Asked, 1, 1) . " " . Timers, "a check superseded as it starts asks for no timer")
 	AssertEqual("0 1", _CCHK_PausedCheck(true), "a pause before the counter is read ends the check and whatever still holds it")
 	AssertEqual("0 1", _CCHK_PausedCheck(false), "so does one while it is read")
 	_TapCopyPending := 0

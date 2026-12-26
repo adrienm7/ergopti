@@ -102,7 +102,7 @@ Test("shared tap-hold timings: a modifier key pressed alone taps for longer", _S
 _STHT_BeforeTheRegistry() {
 	AssertChildReport(["delays", "0 0 0 0 0 0", "window", "''", "bounds", "5 3", "dispatch", "'' 0 0 0 0 0 ''", "reasons",
 		"another key during hold, first key of a key combination, another key in the key history during hold", "copy", "1 0 0", "state", "0 0 0 0 0 0 0 0 0 0 0",
-		"press", "done 1", "click", "done other input", "wheel", "done 1", "claim", "done 1", "teardown", "done 1"],
+		"press", "done 1", "click", "done other input", "wheel", "done 1", "claim", "done 1", "teardown", "done 1", "keyboard", "LCtrl asked, LCtrl asked for P"],
 		TestReportOfChild("fixtures\keyboard\tap_hold_at_load_body.ahk"))
 }
 Test("shared tap-hold timings: before the registry is read no delay is made up", _STHT_BeforeTheRegistry)

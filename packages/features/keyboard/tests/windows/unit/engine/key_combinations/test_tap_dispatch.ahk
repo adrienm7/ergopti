@@ -95,9 +95,11 @@ _TDIS_CommandsBody() {
 	}
 	for ActionId, Typing in TAP_HOLD_TYPING_TAP_ACTIONS
 		AssertEqual(1, Typing, ActionId . " types")
-	TapHold := Map("keys", Map("enter", Map("tap_action", "run")), "layers", Map())
+	Judge := (ActionId) => KCX_Play(Map("TapHoldTapAction", ActionId), TapHoldTapIsCommand.Bind("enter"))
+	AssertEqual("1", SubStr(Judge("run"), 1, 1), "prerequisite: the action is known")
+	AssertEqual("0", SubStr(Judge("gone"), 1, 1), "an action the catalogue lost is no command")
 	GESTURE_ACTIONS := unset
-	AssertEqual(0, TapHoldTapIsCommand("enter"), "with no catalogue read nothing is a command")
+	AssertEqual("0", SubStr(Judge("run"), 1, 1), "with no catalogue read nothing is")
 }
 Test("tap dispatch: a command is an action, or a key under Ctrl, Alt or Win", _TDIS_Commands)
 
