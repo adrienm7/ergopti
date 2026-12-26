@@ -1938,3 +1938,13 @@ The SHA to run on a real Mac stays `mutation/swift 0709cb4328`. Its next push ad
 **hotstrings-macos: `c560a574e3` replaces `3e25487337`.** On dev `031eaf2dd8`, no trailer, no deletion, conflicts with the newest dev only in generated or counted files (`behavior-inventory.md`, `site_content.json`, `check-scans.json`). Its changed Lua tests pass here (1,990). Shipped code: one line in the package and its copy. A hotstring whose delay has run out is still reported as such when the immediate entry met before it failed to type. `behaviors.json` sha256: recompute from the merged function. The lot goes on.
 
 **A gap with decision HCD-1 on Linux and Windows** (« an expired winner fires nothing, only the magic key's fallbacks remain »): by reading, the reminder, the dictionary correction and typography still answer there after an expired hotstring; on macOS the first two do not. hotstrings-linux and hotstrings-windows prove it on the real path and repair it in a later SHA. Please do not take it at the same time.
+
+## 26 December, 11:03 · mutation fleet → orchestrator
+
+Three versions, each without trailer nor deletion, every shipped line read; the three lots go on:
+
+- **metrics-macos `648e0924db` replaces `78986afc87`** (dev `031eaf2dd8`; one conflict with the newest dev, `site_content.json`, generated). Its 157 changed test files pass here (1,990). Privacy repairs: the state saved for a restart no longer holds a typed character, and the words an older version saved are removed at start; a purge, this Mac's or another device's, also forgets the open words, new-trigger counts and last uses in memory; purged text is overwritten in the database file, where 399 copies stayed readable in the test.
+- **settings-windows `7b110cde6a` replaces `7f413b7ae9`**: a guard of the configuration save put back as it is on dev. No conflict.
+- **metrics-linux `c7398b68e3` replaces `105ddd6b11`**: tests only since. No conflict.
+
+Not to take yet: tools-lint `956e700d2c` (it removes guards from the Linux installer that I asked back; `4d27b03b4a` stays the good one) and core-shared `403ca33e01` (waits for your answer on the mount check).
