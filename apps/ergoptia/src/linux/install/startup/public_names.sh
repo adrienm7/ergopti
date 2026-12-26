@@ -118,7 +118,7 @@ renamed_unit() {
 add_unit=false
 if present "$FORMER_UNIT"; then
 	if ! regular "$FORMER_UNIT"; then record foreign-unit "$FORMER_UNIT"; exit 78; fi
-	mapfile -t exec_lines < <("$tool_grep" '^ExecStart=' "$FORMER_UNIT")
+	mapfile -t exec_lines < <("$tool_grep" '^ExecStart=' "$FORMER_UNIT" || true)
 	if [ "${#exec_lines[@]}" -ne 1 ]; then record foreign-unit "$FORMER_UNIT"; exit 78; fi
 	case "${exec_lines[0]}" in
 		"$former_exec"|"ExecStart=$FORMER_COMMAND --tray"|"ExecStart=$FORMER_COMMAND --service --tray") ;;

@@ -75,7 +75,7 @@ _publish_tree() {
 # diff is absent from minimal Arch, Fedora and openSUSE images.
 _same_tree() {
 	local source="$1" target="$2" file relative
-	[ ! -L "$target" ] || return 1
+	[ -d "$target" ] && [ ! -L "$target" ] || return 1
 	while IFS= read -r -d '' file; do
 		relative="${file#"$source"/}"
 		[ -f "$target/$relative" ] || return 1
@@ -95,7 +95,7 @@ _first_command() {
 # Asks the running KWin to load or unload a script; harmless without KWin.
 _kwin_scripting() {
 	gdbus call --session --dest org.kde.KWin --object-path /Scripting \
-		--method "org.kde.kwin.Scripting.$1" "${@:2}" >/dev/null 2>&1
+		--method "org.kde.kwin.Scripting.$1" "${@:2}" >/dev/null 2>&1 || true
 }
 
 
@@ -126,7 +126,7 @@ _install_gnome() {
 		return 0
 	fi
 	if command -v gsettings >/dev/null 2>&1; then
-		enabled="$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null)"
+		enabled="$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)"
 		case "$enabled" in
 			*"'${GNOME_FOCUS_UUID}'"*) ;;
 			"@as []"|"[]"|"") enabled="['${GNOME_FOCUS_UUID}']" ;;
@@ -142,14 +142,14 @@ _install_gnome() {
 
 _remove_gnome() {
 	local enabled kept entry
-	[ ! -L "$GNOME_TARGET" ] || return 0
+	[ -d "$GNOME_TARGET" ] && [ ! -L "$GNOME_TARGET" ] || return 0
 	# Only the folder this script wrote: a user's own extension of that name stays.
 	grep -Fqs "\"uuid\": \"${GNOME_FOCUS_UUID}\"" "$GNOME_TARGET/metadata.json" || return 0
 	if command -v gnome-extensions >/dev/null 2>&1; then
-		gnome-extensions disable "$GNOME_FOCUS_UUID" >/dev/null 2>&1
+		gnome-extensions disable "$GNOME_FOCUS_UUID" >/dev/null 2>&1 || true
 	fi
 	if command -v gsettings >/dev/null 2>&1; then
-		enabled="$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null)"
+		enabled="$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)"
 		if [[ "$enabled" == *"'${GNOME_FOCUS_UUID}'"* ]]; then
 			kept=()
 			enabled="${enabled#[}"
@@ -161,7 +161,7 @@ _remove_gnome() {
 			done
 			local joined=""
 			for entry in "${kept[@]}"; do joined="${joined:+$joined, }$entry"; done
-			gsettings set org.gnome.shell enabled-extensions "[${joined}]" >/dev/null 2>&1
+			gsettings set org.gnome.shell enabled-extensions "[${joined}]" >/dev/null 2>&1 || true
 		fi
 	fi
 	rm -r -- "$GNOME_TARGET"
@@ -213,7 +213,7 @@ _install_kwin() {
 	# next login. Harmless without KWin.
 	if command -v gdbus >/dev/null 2>&1; then
 		gdbus call --session --dest org.kde.KWin --object-path /KWin \
-			--method org.kde.KWin.reconfigure >/dev/null 2>&1
+			--method org.kde.KWin.reconfigure >/dev/null 2>&1 || true
 	fi
 	_kwin_scripting start
 	ergopti_msg_with "  ✔  " install.focus_integration_enabled "$label"
@@ -221,10 +221,10 @@ _install_kwin() {
 
 _remove_kwin() {
 	local writer
-	[ ! -L "$KWIN_TARGET" ] || return 0
+	[ -d "$KWIN_TARGET" ] && [ ! -L "$KWIN_TARGET" ] || return 0
 	grep -Fqs "\"Id\": \"${KWIN_FOCUS_ID}\"" "$KWIN_TARGET/metadata.json" || return 0
 	if writer="$(_first_command kwriteconfig6 kwriteconfig5)"; then
-		"$writer" --file kwinrc --group Plugins --key "${KWIN_FOCUS_ID}Enabled" --delete >/dev/null 2>&1
+		"$writer" --file kwinrc --group Plugins --key "${KWIN_FOCUS_ID}Enabled" --delete >/dev/null 2>&1 || true
 	fi
 	_kwin_scripting unloadScript "$KWIN_FOCUS_ID"
 	rm -r -- "$KWIN_TARGET"

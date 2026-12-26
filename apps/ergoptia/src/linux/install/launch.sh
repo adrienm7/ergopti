@@ -211,7 +211,7 @@ ergopti_restart_lock_holders() {
 		[ "$fd" -ef "$lock_path" ] || continue
 		pid="${fd#/proc/}"
 		pid="${pid%%/*}"
-		if [ "$pid" != "$$" ]; then holders+=("$pid"); fi
+		if [ "$pid" != "$$" ] && [ "$pid" != "${BASHPID:-$$}" ]; then holders+=("$pid"); fi
 	done
 	if [ "${#holders[@]}" -eq 0 ]; then return 1; fi
 	for pid in "${holders[@]}"; do

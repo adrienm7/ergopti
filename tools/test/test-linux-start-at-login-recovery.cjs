@@ -217,16 +217,36 @@ function failures() {
 		assert.match(run.stderr, /code=invalid-source role=desktop/);
 		assert.equal(at.entry(), before);
 	});
-	check('a write that fails keeps the previous entry', () => {
-		const at = installation();
-		plant(at.desktop, managed(at.launcher, '# mine\n[Desktop Action A]\nName=a\n'));
-		const before = at.entry();
-		const run = at.run('disable', {
-			'BASH_FUNC_printf%%': '() { case "$*" in *"# mine"*) return 1 ;; esac; builtin printf "$@"; }'
+	// The loop that rewrites an entry runs with errexit off: each write must
+	// report its own failure, or a truncated entry is published.
+	for (const [written, pattern] of [
+		['a line it keeps', '*"# mine"*'],
+		// The one write of three parts: the command line in its place.
+		['the command line', '"%s%s%s "*'],
+		['the choice at the end of the group', '*Hidden=*']
+	])
+		check(`a failed write of ${written} keeps the previous entry`, () => {
+			const at = installation();
+			plant(at.desktop, managed(at.launcher, '# mine\n[Desktop Action A]\nName=a\n'));
+			const before = at.entry();
+			const run = at.run('disable', {
+				'BASH_FUNC_printf%%': `() { case "$*" in ${pattern}) return 1 ;; esac; builtin printf "$@"; }`
+			});
+			assert.notEqual(run.status, 0);
+			assert.equal(at.entry(), before);
+			assert.deepEqual(temporaries(at), []);
 		});
-		assert.notEqual(run.status, 0);
-		assert.equal(at.entry(), before);
-		assert.deepEqual(temporaries(at), []);
+	check('an entry with a second primary group states the choice once', () => {
+		const at = installation('source');
+		plant(at.desktop, managed('/gone/launcher', '[Desktop Action A]\n[Desktop Entry]\n'));
+		assert.equal(at.run('enable').status, 0);
+		assert.equal(
+			at
+				.entry()
+				.split('\n')
+				.filter((line) => line === 'Hidden=false').length,
+			1
+		);
 	});
 }
 

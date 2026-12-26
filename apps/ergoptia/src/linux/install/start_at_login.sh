@@ -264,9 +264,9 @@ if [ -f "$DESKTOP_FILE" ]; then
 fi
 hidden=false
 if [ "$ACTION" = disable ]; then hidden=true; fi
-# Run with errexit on: a failed write ends the script, and the trap restores.
+# Each write returns its own failure: the loop runs left of ||, where errexit is off.
 write_desktop_choice() {
-	local line normalized carriage group= newline= last_newline=true
+	local line normalized carriage group= inserted=false newline= last_newline=true
 	while :; do
 		line= newline=
 		if IFS= read -r line; then newline=$'\n'; else [ -n "$line" ] || break; fi
@@ -274,15 +274,17 @@ write_desktop_choice() {
 		normalized="${normalized#"${normalized%%[![:space:]]*}"}"
 		case "$normalized" in
 			\[*\]*)
-				# One primary group is all an owned entry has: leaving it is its end.
-				if [ "$group" = main ]; then printf 'Hidden=%s\nX-Ergopti-Startup=true\n' "$hidden"; fi
+				if [ "$group" = main ] && ! "$inserted"; then
+					printf 'Hidden=%s\nX-Ergopti-Startup=true\n' "$hidden" || return 1
+					inserted=true
+				fi
 				normalized="${normalized%"${normalized##*[![:space:]]}"}"
 				if [ "$normalized" = '[Desktop Entry]' ]; then group=main; else group=other; fi ;;
 			*)
 				if [ "$group" = main ] && [[ "$normalized" =~ ^Exec[[:space:]]*= ]]; then
 					carriage=
 					if [ -n "$newline" ] && [[ "$line" = *$'\r' ]]; then carriage=$'\r'; fi
-					printf '%s%s%s' "$desktop_exec" "$carriage" "$newline"
+					printf '%s%s%s' "$desktop_exec" "$carriage" "$newline" || return 1
 					if [ -n "$newline" ]; then last_newline=true; else last_newline=false; fi
 					continue
 				fi
@@ -290,12 +292,12 @@ write_desktop_choice() {
 					continue
 				fi ;;
 		esac
-		printf '%s%s' "$line" "$newline"
+		printf '%s%s' "$line" "$newline" || return 1
 		if [ -n "$newline" ]; then last_newline=true; else last_newline=false; fi
-	done < "$desktop_previous"
-	if [ "$group" = main ]; then
-		if ! "$last_newline"; then printf '\n'; fi
-		printf 'Hidden=%s\nX-Ergopti-Startup=true\n' "$hidden"
+	done < "$desktop_previous" || return 1
+	if [ "$group" = main ] && ! "$inserted"; then
+		if ! "$last_newline"; then printf '\n' || return 1; fi
+		printf 'Hidden=%s\nX-Ergopti-Startup=true\n' "$hidden" || return 1
 	fi
 }
 if [ -n "$desktop_previous" ]; then
