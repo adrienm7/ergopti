@@ -147,6 +147,12 @@ _TKWJ_ForbiddenEdits(State) {
 	KeepAwakeLibraryOwner.data := Map("edits", Map("unported", 1))
 	_TKWJ_Refused(State, "unported", ["two"])
 	_TKWJ_Refused(State, "set_active", ["two"])
+	State.Logs := []
+	State.Page.Scripts := []
+	_KALMessage(State.Page, Map("action", "edit"))
+	AssertEqual("invalid_request", _TKWH_Payload(State.Page.Scripts[1], "onDoc")["reason"], "a bare edit")
+	AssertTrue(_TKWH_Logged(State,
+		"warn KeepAwakeLibrary: The library window asked for an edit it may not make: ."))
 	AssertEqual(0, State.Rebuilds)
 }
 Test("keep-awake library: an edit the page may not make is refused (keep-awake-library-forbidden-edit)",
