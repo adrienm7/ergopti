@@ -154,13 +154,7 @@ helpers.describe("karabiner variables: a fence that is refused", function()
 	end)
 
 	helpers.it("says at once that the fence failed when no retry can be armed", function()
-		for _, step in ipairs({
-			{ "throw", "timer broke", false },
-			{ function() return "handle", true end, "timer unavailable", false },
-			{ function(timer) return timer, false end, "timer unavailable", true },
-			{ function(timer) timer.fired = true return timer, true end, "timer unavailable", true },
-			{ function(timer) timer.callback() return timer, true end, "timer unavailable", true },
-		}) do
+		for _, step in ipairs(Fixture.unusable_timers()) do
 			with_hung_writer(function(_, world)
 				world.stop_plan[1] = false
 				world.timer_plan[2] = step[1]

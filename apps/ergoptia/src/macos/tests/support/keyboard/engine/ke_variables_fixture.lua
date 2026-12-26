@@ -189,6 +189,19 @@ local function add_moves(world)
 	end
 end
 
+--- Lists the timers no owner may rely on, one per way the port can fail.
+--- @return table cases { plan, detail logged, whether a handle must be canceled }.
+function M.unusable_timers()
+	return {
+		{ "throw", "timer broke", false },
+		{ function() return "handle", true end, "timer unavailable", false },
+		{ function(timer) return timer, false end, "timer unavailable", true },
+		{ function(timer) return timer, nil end, "timer unavailable", true },
+		{ function(timer) timer.fired = true return timer, true end, "timer unavailable", true },
+		{ function(timer) timer.callback() return timer, true end, "timer unavailable", true },
+	}
+end
+
 --- Runs one scenario over a fresh bridge and restores every module it replaced.
 --- @param scenario function fn(bridge, world).
 function M.with_bridge(scenario)

@@ -89,7 +89,9 @@ helpers.describe("karabiner variables: a timer that refuses to stop", function()
 			helpers.assert_eq(holds(world.take("lines"), uncancelled("fence retry", "false")), true)
 		end)
 	end)
+end)
 
+helpers.describe("karabiner variables: a write behind a timer that refuses to stop", function()
 	helpers.it("refuses a write while the timer lives, without ending the lease", function()
 		with_bridge(function(bridge, world)
 			world.cancel_plan = { false, false }
@@ -147,7 +149,9 @@ helpers.describe("karabiner variables: a timer that refuses to stop", function()
 			helpers.assert_eq(#world.children, 3)
 		end)
 	end)
+end)
 
+helpers.describe("karabiner variables: the timers kept for a later stop", function()
 	helpers.it("keeps two timers and stops both before the next write", function()
 		with_bridge(function(bridge, world)
 			-- A's fence retry and B's watchdog refuse to stop at the same moment.

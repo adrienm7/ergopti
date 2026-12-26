@@ -10,16 +10,24 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Identifiers = require("core.text.engine.identifiers")
+local DevSource = require("core.lifecycle.engine.dev_source")
 
 local MODULE = "keyboard.adapters.karabiner.lease_helper"
 local DEV_SOURCE = "core.lifecycle.engine.dev_source"
 local PATH_ENV = "ERGOPTI_LAUNCHER_EXECUTABLE"
 local DEVICE_ENV = "ERGOPTI_LAUNCHER_DEVICE"
 local INODE_ENV = "ERGOPTI_LAUNCHER_INODE"
-local DRIVER = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos"
-local HELPER = "/Applications/Ergoptia.app/Contents/MacOS/Ergoptia"
+local APP = Identifiers.app.name
+local BUNDLE = "/Applications/" .. Identifiers.app.bundle
+local RESOURCES = "/Contents/Resources" .. DevSource.DRIVER_SUBPATH
+local DRIVER = BUNDLE .. RESOURCES
+local HELPER = BUNDLE .. "/Contents/MacOS/" .. APP
+local LINK = "/Volumes/Link/" .. APP
+-- The messages keep the name the application had when they were written.
+local FORMER_NAME = Identifiers.macos_former.bundle:gsub("%.app$", "")
 
-local NOT_BUNDLED = "native helper requires a bundled ErgoptiPlus driver tree"
+local NOT_BUNDLED = "native helper requires a bundled " .. FORMER_NAME .. " driver tree"
 local NO_PATH = "running launcher did not export its exact helper path"
 local NO_IDENTITY = "running launcher did not export a canonical helper file identity"
 local NOT_THE_LAUNCHER =
@@ -143,8 +151,8 @@ helpers.describe("karabiner lease helper: the bundle that holds the driver", fun
 	helpers.it("refuses a driver tree outside an application", function()
 		assert_refused(NOT_BUNDLED, {
 			{ driver = 7 },
-			{ driver = "/Users/dev/ergopti/apps/ergoptia/src/macos" },
-			{ driver = "/Applications/Ergoptia/Contents/Resources/apps/ergoptia/src/macos" },
+			{ driver = "/Users/dev/clone" .. DevSource.DRIVER_SUBPATH },
+			{ driver = "/Applications/" .. APP .. RESOURCES },
 			{ driver = DRIVER .. "/" },
 			{ driver = (DRIVER:gsub("macos$", "linux")) },
 		})
@@ -171,7 +179,7 @@ helpers.describe("karabiner lease helper: the bundle that holds the driver", fun
 			return nil
 		end
 		local clone = function() return "/clone" end
-		assert_refused("developer runtime is not inside an ErgoptiPlus application bundle", {
+		assert_refused("developer runtime is not inside an " .. FORMER_NAME .. " application bundle", {
 			{ driver = false, dev_root = clone, launcher_executable = nowhere },
 			{ driver = false, dev_root = clone, launcher_executable = nowhere, process_info = {} },
 			{ driver = false, dev_root = clone, launcher_executable = nowhere, host = function() _G.hs = nil end },
@@ -194,7 +202,7 @@ end)
 helpers.describe("karabiner lease helper: what the launcher exported", function()
 	helpers.it("returns the launcher's own spelling with the identity it proved", function()
 		assert_accepted({})
-		assert_accepted({ path = "/Volumes/Link/Ergoptia" })
+		assert_accepted({ path = LINK })
 	end)
 
 	helpers.it("explains a missing path", function()
@@ -212,10 +220,10 @@ helpers.describe("karabiner lease helper: what the launcher exported", function(
 
 	helpers.it("refuses a launcher under another name", function()
 		assert_refused(NOT_THE_LAUNCHER, {
-			{ path = "/Applications/Ergoptia.app/Contents/MacOS/Other" },
+			{ path = BUNDLE .. "/Contents/MacOS/Other" },
 			{ path = "/" },
 			{ driver = false, dev_root = function() return "/clone" end,
-				launcher_executable = function() return "/Applications/Ergoptia.app/Contents/MacOS/Other" end },
+				launcher_executable = function() return BUNDLE .. "/Contents/MacOS/Other" end },
 		})
 	end)
 end)
@@ -237,14 +245,13 @@ end
 
 helpers.describe("karabiner lease helper: the file behind both paths", function()
 	helpers.it("refuses a file that is not the launcher's own", function()
-		local link = "/Volumes/Link/Ergoptia"
 		assert_refused(NOT_THE_LAUNCHER, {
 			{ link = "raises" }, { link = false }, { link = "file" },
 			{ link = file({ mode = "link" }) }, { link = file({ dev = 17 }) }, { link = file({ ino = 98 }) },
-			{ path = link, link = only_bundled(nil) },
-			{ path = link, link = only_bundled(file({ dev = 17 })) },
-			{ path = link, link = only_bundled(file({ ino = 98 })) },
-			{ path = link, link = function(path) return path == link and file() or nil end },
+			{ path = LINK, link = only_bundled(nil) },
+			{ path = LINK, link = only_bundled(file({ dev = 17 })) },
+			{ path = LINK, link = only_bundled(file({ ino = 98 })) },
+			{ path = LINK, link = function(path) return path == LINK and file() or nil end },
 		})
 	end)
 
@@ -264,8 +271,8 @@ helpers.describe("karabiner lease helper: the file behind both paths", function(
 	helpers.it("refuses a real path outside the executables of an application", function()
 		assert_refused(NOT_THE_LAUNCHER, {
 			{ resolved = "raises" }, { resolved = false }, { resolved = 7 },
-			{ resolved = "/Applications/Ergoptia.app/Contents/MacOS/Other" },
-			{ resolved = "/Applications/Ergoptia/Contents/MacOS/Ergoptia" },
+			{ resolved = BUNDLE .. "/Contents/MacOS/Other" },
+			{ resolved = "/Applications/" .. APP .. "/Contents/MacOS/" .. APP },
 			{ resolved = HELPER .. "/x" },
 		})
 	end)

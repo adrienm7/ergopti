@@ -9,9 +9,13 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Identifiers = require("core.text.engine.identifiers")
 local Contract = require("keyboard.adapters.karabiner.lease_contract")
 
 local TOKEN = "00112233445566778899aabbccddeeff"
+-- The messages keep the name the application had when they were written.
+local FORMER_NAME = Identifiers.macos_former.bundle:gsub("%.app$", "")
+local MARKER = "[" .. FORMER_NAME .. " managed:"
 local UUID = "00112233-4455-6677-8899-aabbccddeeff"
 
 local function token_error(token)
@@ -86,7 +90,7 @@ helpers.describe("Karabiner lease contract: names built and read", function()
 	helpers.it("explains a logical name the driver does not own", function()
 		for _, name in ipairs({ "personal", "", false }) do
 			helpers.assert_eq({ Contract.runtime_variable_name(name, TOKEN) },
-				{ nil, "runtime variable must be an ErgoptiPlus-owned logical name" })
+				{ nil, "runtime variable must be an " .. FORMER_NAME .. "-owned logical name" })
 		end
 	end)
 
@@ -168,7 +172,7 @@ helpers.describe("Karabiner lease contract: the marker of a managed rule", funct
 	helpers.it("reads back the token and the mode it wrote", function()
 		for _, mode in ipairs({ "normal", "pause" }) do
 			local prefix = Contract.managed_description_prefix(TOKEN, mode)
-			helpers.assert_eq(prefix, "[ErgoptiPlus managed:" .. TOKEN .. ":" .. mode .. "] ")
+			helpers.assert_eq(prefix, MARKER .. TOKEN .. ":" .. mode .. "] ")
 			helpers.assert_eq({ Contract.parse_managed_description(prefix .. "Tab" ) }, { TOKEN, mode })
 		end
 	end)
@@ -177,11 +181,11 @@ helpers.describe("Karabiner lease contract: the marker of a managed rule", funct
 		for _, description in ipairs({
 			7,
 			"My rule",
-			" [ErgoptiPlus managed:" .. TOKEN .. ":normal] Tab",
-			"[ErgoptiPlus managed:" .. TOKEN .. ":normal]Tab",
-			"[ErgoptiPlus managed:" .. TOKEN .. ":other] Tab",
-			"[ErgoptiPlus managed:" .. TOKEN:sub(2) .. ":normal] Tab",
-			"[ErgoptiPlus managed:" .. TOKEN .. "0:pause] Tab",
+			" " .. MARKER .. TOKEN .. ":normal] Tab",
+			MARKER .. TOKEN .. ":normal]Tab",
+			MARKER .. TOKEN .. ":other] Tab",
+			MARKER .. TOKEN:sub(2) .. ":normal] Tab",
+			MARKER .. TOKEN .. "0:pause] Tab",
 		}) do
 			helpers.assert_eq(table.pack(Contract.parse_managed_description(description)), { nil, n = 1 },
 				tostring(description))

@@ -185,15 +185,7 @@ helpers.describe("karabiner variables: a state that cannot be encoded or guarded
 
 	helpers.it("ends the lease when no watchdog can be armed, without starting the child", function()
 		local prefix = "error: Could not arm Karabiner variable-writer watchdog: "
-		local steps = {
-			{ "throw", "timer broke", false },
-			{ function() return "handle", true end, "timer unavailable", false },
-			{ function(timer) return timer, false end, "timer unavailable", true },
-			{ function(timer) return timer, nil end, "timer unavailable", true },
-			{ function(timer) timer.fired = true return timer, true end, "timer unavailable", true },
-			{ function(timer) timer.callback() return timer, true end, "timer unavailable", true },
-		}
-		for _, step in ipairs(steps) do
+		for _, step in ipairs(Fixture.unusable_timers()) do
 			local effects = { "spawn 1" .. SPAWN, "arm 1 for 5.00 s", "terminate 1" }
 			if step[3] then effects[#effects + 1] = "cancel 1" end
 			assert_poisoned("timer_plan", step[1], "watchdog-unavailable", prefix .. step[2], effects)
@@ -272,13 +264,7 @@ helpers.describe("karabiner variables: a child that fails", function()
 	end)
 
 	helpers.it("ends the lease when the retry cannot be armed", function()
-		for _, step in ipairs({
-			{ "throw", "timer broke", false },
-			{ function() return "handle", true end, "timer unavailable", false },
-			{ function(timer) return timer, false end, "timer unavailable", true },
-			{ function(timer) timer.fired = true return timer, true end, "timer unavailable", true },
-			{ function(timer) timer.callback() return timer, true end, "timer unavailable", true },
-		}) do
+		for _, step in ipairs(Fixture.unusable_timers()) do
 			with_bridge(function(bridge, world)
 				world.timer_plan[2] = step[1]
 				bridge.set("capsword", 1, world.settles("first"))
@@ -299,7 +285,9 @@ helpers.describe("karabiner variables: a child that fails", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("karabiner variables: the retry of a failed launch", function()
 	helpers.it("ignores a retry delivered twice", function()
 		with_bridge(function(bridge, world)
 			bridge.set("capsword", 1)

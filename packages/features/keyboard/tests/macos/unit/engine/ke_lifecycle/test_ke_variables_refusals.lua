@@ -9,10 +9,13 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Identifiers = require("core.text.engine.identifiers")
 local Fixture = require("tests.support.keyboard.engine.ke_variables_fixture")
 
 local TOKEN_A, TOKEN_B = Fixture.TOKEN_A, Fixture.TOKEN_B
 local with_bridge = Fixture.with_bridge
+-- The messages keep the name the application had when they were written.
+local FORMER_NAME = Identifiers.macos_former.bundle:gsub("%.app$", "")
 
 --- Asserts that one write is refused with this single line and no effect.
 --- @param line string The complete log line, with its level.
@@ -57,7 +60,7 @@ helpers.describe("karabiner variables: a request the driver cannot own", functio
 		assert_refused("error: set(): 'ergopti_mode_x' is already generation-scoped — logical writers cannot claim it.",
 			"ergopti_mode_x", 1)
 		assert_refused(
-			"error: set(): 'personal_layer' is not an ErgoptiPlus runtime variable — personal state is untouched.",
+			"error: set(): 'personal_layer' is not an " .. FORMER_NAME .. " runtime variable — personal state is untouched.",
 			"personal_layer", 1)
 	end)
 

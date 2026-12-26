@@ -111,6 +111,17 @@ end)
 -- ===============================
 -- ===============================
 
+--- Installs a third lease from a settlement callback, the way a reload can.
+local function install_third(bridge, world, continue)
+	return function()
+		world.token = TOKEN_C
+		bridge.set("layer_active", 7)
+		if continue then continue() end
+	end
+end
+
+local CHANGED = "error: set(): exact Karabiner lease generation changed during validation."
+
 helpers.describe("karabiner variables: a new lease ends the former writes", function()
 	helpers.it("retires the running and the waiting state, then starts its own", function()
 		with_bridge(function(bridge, world)
@@ -139,18 +150,9 @@ helpers.describe("karabiner variables: a new lease ends the former writes", func
 			helpers.assert_eq(#world.children, 2)
 		end)
 	end)
+end)
 
-	--- Installs a third lease from a settlement callback, the way a reload can.
-	local function install_third(bridge, world, continue)
-		return function()
-			world.token = TOKEN_C
-			bridge.set("layer_active", 7)
-			if continue then continue() end
-		end
-	end
-
-	local CHANGED = "error: set(): exact Karabiner lease generation changed during validation."
-
+helpers.describe("karabiner variables: a write overtaken by a third lease", function()
 	helpers.it("refuses the write whose lease a retired callback replaced", function()
 		with_bridge(function(bridge, world)
 			bridge.set("capsword", 1, install_third(bridge, world))

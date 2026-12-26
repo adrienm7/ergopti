@@ -9,10 +9,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Identifiers = require("core.text.engine.identifiers")
 
 local MODULE = "keyboard.adapters.karabiner.ke_paths"
 local MODULES = { MODULE, "core.fs.engine.app_dirs", "core.text.engine.identifiers" }
 local OFFICIAL = "/Library/Application Support/org.pqrs/Karabiner-Elements/"
+local APP = Identifiers.product_names.app_file
 local USER = "~/Library/Application Support/"
 
 --- Runs a scenario on the paths of an invented product.
@@ -67,9 +69,9 @@ helpers.describe("Karabiner paths: both runtimes", function()
 			helpers.assert_eq(paths.OWNED, {
 				RUNTIME_DIR = runtime,
 				FORMER_DIRS = { "/Library/Application Support/Older", "/Library/Application Support/Oldest" },
-				CLI = runtime .. "/bin/ergoptia_remap_cli",
-				CORE_SERVICE = runtime .. "/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
-				CONSOLE = runtime .. "/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",
+				CLI = runtime .. "/bin/" .. APP:lower() .. "_remap_cli",
+				CORE_SERVICE = runtime .. "/" .. APP .. "-Remap-Core.app/Contents/MacOS/" .. APP .. "-Remap-Core",
+				CONSOLE = runtime .. "/" .. APP .. "-Remap-Console.app/Contents/MacOS/" .. APP .. "-Remap-Console",
 				CORE_JOB_FILE = "/Library/LaunchDaemons/test.core.plist",
 				CORE_LABEL = "test.core",
 				VIRTUAL_HID_LABEL = "test.vhid",

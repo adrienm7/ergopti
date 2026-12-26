@@ -94,7 +94,9 @@ helpers.describe("karabiner variables: a lease that ends during a launch", funct
 			helpers.assert_eq(#world.stops, 0)
 		end)
 	end)
+end)
 
+helpers.describe("karabiner variables: what a lease that ended leaves behind", function()
 	helpers.it("does not retry the failed child of an ended lease", function()
 		with_lease_ended("outer", nil, function(_, world, accepted)
 			helpers.assert_eq(accepted, true)
@@ -140,7 +142,9 @@ helpers.describe("karabiner variables: a lease that ends during a launch", funct
 				"settled outer false writer-fenced r2", "settled inner false writer-fenced r1" })
 		end)
 	end)
+end)
 
+helpers.describe("karabiner variables: the retries of a lease that ended", function()
 	helpers.it("cancels the retry that waits when the running child hangs", function()
 		with_bridge(function(bridge, world)
 			while_encoding(world, 1, "outer", function()
@@ -187,20 +191,33 @@ end)
 -- =================================
 -- =================================
 
-helpers.describe("karabiner variables: a lease replaced during a launch", function()
-	--- Launches « outer » for A while B becomes the lease and runs `inner`.
-	local function with_replaced(payload, inner, scenario)
-		with_bridge(function(bridge, world)
-			while_encoding(world, 1, payload, function()
-				world.token = TOKEN_B
-				inner(bridge, world)
-				world.forget()
-			end)
-			bridge.set("capsword", 1, world.settles("outer"))
-			scenario(bridge, world)
+--- Launches « outer » for A while B becomes the lease and runs `inner`.
+local function with_replaced(payload, inner, scenario)
+	with_bridge(function(bridge, world)
+		while_encoding(world, 1, payload, function()
+			world.token = TOKEN_B
+			inner(bridge, world)
+			world.forget()
 		end)
-	end
+		bridge.set("capsword", 1, world.settles("outer"))
+		scenario(bridge, world)
+	end)
+end
 
+--- Makes the state that waited fail to launch after `meanwhile` ran.
+--- @return table effects, table lines What followed.
+local function after_failed_launch(bridge, world, meanwhile)
+	bridge.set("layer_active", 1)
+	bridge.set("capsword", 1, world.settles("waiting"))
+	while_encoding(world, 2, "", function()
+		meanwhile()
+		world.forget()
+	end)
+	world.finish(1, 0)
+	return world.take("effects"), world.take("lines")
+end
+
+helpers.describe("karabiner variables: a lease replaced during a launch", function()
 	helpers.it("leaves the running, the waiting and the known state of the new lease alone", function()
 		with_replaced("", function(bridge, world)
 			bridge.set("capsword", 1, world.settles("running"))
@@ -228,20 +245,9 @@ helpers.describe("karabiner variables: a lease replaced during a launch", functi
 			helpers.assert_eq(world.take("effects")[1], "spawn 3" .. SPAWN .. "ergopti_layer_active_B=1")
 		end)
 	end)
+end)
 
-	--- Makes the state that waited fail to launch after `meanwhile` ran.
-	--- @return table effects, table lines What followed.
-	local function after_failed_launch(bridge, world, meanwhile)
-		bridge.set("layer_active", 1)
-		bridge.set("capsword", 1, world.settles("waiting"))
-		while_encoding(world, 2, "", function()
-			meanwhile()
-			world.forget()
-		end)
-		world.finish(1, 0)
-		return world.take("effects"), world.take("lines")
-	end
-
+helpers.describe("karabiner variables: a waiting state that cannot launch any more", function()
 	helpers.it("discards a waiting state that cannot launch when the new lease already writes", function()
 		with_bridge(function(bridge, world)
 			local effects, lines = after_failed_launch(bridge, world, function()
@@ -289,6 +295,20 @@ end)
 -- ===============================
 -- ===============================
 
+--- Fails « outer » behind a newer value of the same name, whose arrival settles it.
+local function with_superseding_failure(on_superseded, scenario)
+	with_bridge(function(bridge, world)
+		while_encoding(world, 1, "outer", function()
+			bridge.set("capsword", 2)
+			bridge.set("capsword", 3)
+		end)
+		bridge.set("capsword", 1, world.settles("outer", function() on_superseded(bridge, world) end))
+		world.forget()
+		world.finish(2, 9)
+		scenario(bridge, world)
+	end)
+end
+
 helpers.describe("karabiner variables: failures that share one retry", function()
 	helpers.it("writes the failed and the waiting state together", function()
 		with_bridge(function(bridge, world)
@@ -332,21 +352,9 @@ helpers.describe("karabiner variables: failures that share one retry", function(
 			helpers.assert_eq(world.take("effects"), { "cancel 4", "settled second true written r2" })
 		end)
 	end)
+end)
 
-	--- Fails « outer » behind a newer value of the same name, whose arrival settles it.
-	local function with_superseding_failure(on_superseded, scenario)
-		with_bridge(function(bridge, world)
-			while_encoding(world, 1, "outer", function()
-				bridge.set("capsword", 2)
-				bridge.set("capsword", 3)
-			end)
-			bridge.set("capsword", 1, world.settles("outer", function() on_superseded(bridge, world) end))
-			world.forget()
-			world.finish(2, 9)
-			scenario(bridge, world)
-		end)
-	end
-
+helpers.describe("karabiner variables: a failure that a newer value supersedes", function()
 	helpers.it("adds the state its callback writes to the retry, without a second child", function()
 		with_superseding_failure(function(bridge) bridge.set("layer_active", 1) end, function(_, world)
 			helpers.assert_eq(world.take("effects"),
