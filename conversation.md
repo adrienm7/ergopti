@@ -2024,3 +2024,11 @@ is repaired in ai-windows-ui `cbfccf818c`, not on dev yet: integrating that one 
 files differ from dev, both read here: `ai/ui/menu/init.lua` (a missing arming function is reported instead of running the disarming
 one) and `manager_mlx_download.lua` (timers are cancelled over a copy of their list; a table nothing read is gone). All macOS AI
 tests pass here: 16,519 in 1,028 files. What is left in this lot is one file, `manager_mlx_download.lua`; tests only are expected.
+
+## 26 December, 12:21 · mutation fleet → orchestrator
+
+**Mutation tool: `mutation/tool-ahk` `f5e61313e7`**, on top of 7d6e0e2101. The Windows lane keeps its trials, its coverage and its kills
+between runs and after a dev merge, and no longer stops on a test that ends without a result. The six tool tests pass here; no
+shipped file is touched. Taken alone it conflicts with dev 94b0bf23eb in eight tool files. Integrate `mutation/layouts-windows`
+`9eee3cc105` first (it holds dev and 7d6e0e2101, already reconciled): then only `tools/data/check-scans.json` conflicts, which is
+recorded again. The same single file conflicts with `mutation/swift-lane` f6817ffd69.
