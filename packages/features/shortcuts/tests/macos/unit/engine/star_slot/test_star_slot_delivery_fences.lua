@@ -15,7 +15,7 @@ local function silent(label, change)
 	World.run(function(w)
 		w.bound()
 		change(w)
-		w.press()
+		helpers.assert_true(w.press() ~= true, label)
 		helpers.assert_eq(w.state.actions, {}, label)
 	end)
 end
@@ -60,6 +60,7 @@ local DURING = {
 	execute = function(w) w.spec.execute = function() error("replaced executor") end end,
 	paused = function(w) w.spec.context.paused = function() return false end end,
 	inhibited = function(w) w.spec.context.inhibited = function() return false end end,
+	probe = function() setmetatable(package.loaded["layouts.adapters.keyboard_source_probe"], {}) end,
 }
 
 helpers.describe("★ key slot: a change while a bound press is judged", function()
@@ -154,6 +155,41 @@ helpers.describe("★ key slot: the physical key the source names", function()
 			w.state.requests[1].observer(nil)
 			helpers.assert_eq(w.state.projections[1].source.status, "unavailable")
 			helpers.assert_eq(w.state.projections[1].source.candidates, {})
+		end)
+	end)
+end)
+
+helpers.describe("★ key slot: the last checks before the executor", function()
+	helpers.it("(star-last) asks no further gate once its owner is gone", function()
+		World.run(function(w)
+			local reads = 0
+			local inhibited, paused = w.spec.context.inhibited, w.spec.context.paused
+			local during
+			w.spec.context.paused = function()
+				if during then during = false; w.subject.stop() end
+				return paused()
+			end
+			w.spec.context.inhibited = function() reads = reads + 1 return inhibited() end
+			w.bound()
+			local press = w.native.hotkey._bound[1].pressed_fn
+			during, reads = true, 0
+			press()
+			helpers.assert_eq(reads, 0)
+		end)
+	end)
+
+	helpers.it("(star-last) does not act when reading the claims stopped the slot", function()
+		World.run(function(w)
+			w.bound()
+			local claims = w.registrar.physical_claims
+			local press = w.native.hotkey._bound[1].pressed_fn
+			w.registrar.physical_claims = function()
+				w.registrar.physical_claims = claims
+				w.subject.stop()
+				return claims()
+			end
+			press()
+			helpers.assert_eq(w.state.actions, {})
 		end)
 	end)
 end)

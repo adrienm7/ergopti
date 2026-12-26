@@ -34,6 +34,34 @@ function M.run(body)
 			local bound = native.hotkey._bound
 			return bound[#bound].pressed_fn()
 		end
+		--- Runs `action` once when the source id is next read.
+		function w.on_source_read(action)
+			local source_id = state.source_id
+			state.source_id = nil
+			setmetatable(state, { __index = function(_, key)
+				if key ~= "source_id" then return nil end
+				setmetatable(state, nil)
+				state.source_id = source_id
+				action()
+				return source_id
+			end })
+		end
+		--- Runs `action` once while the next source proof is being requested.
+		function w.on_request(action)
+			setmetatable(state.requests, { __newindex = function(requests, index, value)
+				setmetatable(requests, nil)
+				rawset(requests, index, value)
+				action()
+			end })
+		end
+		function w.broker() return package.loaded["layouts.adapters.input_source_broker"] end
+		function w.errors()
+			local found = {}
+			for _, entry in ipairs(w.logs) do
+				if entry[1] ~= "debug" then found[#found + 1] = entry end
+			end
+			return found
+		end
 		body(w)
 	end)
 end
