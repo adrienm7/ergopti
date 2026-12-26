@@ -90,6 +90,7 @@ return {
 	"tests.unit.settings.publication.test_publication_binding_mutation",
 	"tests.unit.settings.publication.test_publication_defaults_mutation",
 	"tests.unit.settings.publication.test_publication_notices_mutation",
+	"tests.unit.settings.publication.test_publication_quoted_category",
 	"tests.unit.settings.scope.test_global_scope_mutation",
 	"tests.unit.settings.scope.test_registry_mutation",
 	"tests.unit.settings.scope.test_scope_composition_mutation",
