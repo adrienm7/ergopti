@@ -232,6 +232,8 @@ _MMTP_Presentation(Root) {
 	AssertFalse(Valid(Include))
 	AssertFalse(Valid(Map("type", "include", "section", "part")), "a section including itself")
 	AssertFalse(Valid(Map("type", "include", "section", "")))
+	Root[""] := [Label]
+	AssertFalse(Valid(Map("type", "include", "section", "")), "an include naming no section reads none")
 	Root["part"] := [Label, Label]
 	AssertTrue(_MR_TemplateInertPresentation("part", Map()))
 	AssertFalse(_MR_TemplateInertPresentation("part", Map(), "l"), "a named row is unique")
@@ -417,3 +419,23 @@ _MMTP_Child(Root) {
 }
 Test("manifest templates: a template child is repainted only while it is the renderer's",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMTP_Child))
+
+_MMTP_TwinRows(Root) {
+	Root["m"] := [Map("type", "list", "id", "rows")]
+	Twin() => Map("label", "Aye", "checked", 0, "action", (*) => 0)
+	Ledger := [], Child := MenuRenderer_TemplateChild(Ledger)
+	try {
+		AssertEqual(0, MenuRenderer_FillTemplateChild(Child, "m", Map(), Map(),
+			Map("rows", () => [Twin(), Twin()]), &Admitted))
+		AssertFalse(_MR_TemplateChildMenu(Child), "a child that lost a row is never handed out")
+	} finally MenuDispatcher_PruneMenu(Ledger[1])
+}
+Test("manifest templates: a child is refused when two rows share one caption",
+	() => _MMFX_With(Map(), _MMFX_Strings(), _MMTP_TwinRows))
+
+; A value a hair off a whole number rounds to six decimals and keeps no bare dot.
+_MMTP_FreeNumber() {
+	for Case_ in [[5.0, "5"], [2.5, "2.5"], [3.0000001, "3"], [0.125, "0.125"]]
+		AssertEqual(Case_[2], _MR_FormatFreeNumber(Case_[1]))
+}
+Test("manifest templates: a free number is captioned without trailing zeros or dot", _MMTP_FreeNumber)

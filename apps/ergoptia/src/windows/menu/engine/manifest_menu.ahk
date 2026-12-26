@@ -3135,7 +3135,7 @@ MenuRenderer_FillTemplateChild(Child, ManifestKey, Commands, StateGetters, Child
 	Checks := Map()
 	for Index, Row in Rows {
 		if Row.Has("checked")
-			Checks[Row["label"]] := Checks.Has(Row["label"]) ? 0 : Index
+			Checks[Row["label"]] := Index
 	}
 	Child._checks := Checks
 	Child._drawn := Rows.Length
