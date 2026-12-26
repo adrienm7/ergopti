@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a screen reader can ask of a floating keyboard, without sliding a finger (Stage.java). -->
+<resources>
+	<item type="id" name="go_left"/>
+	<item type="id" name="go_right"/>
+	<item type="id" name="go_up"/>
+	<item type="id" name="go_down"/>
+	<item type="id" name="smaller"/>
+	<item type="id" name="larger"/>
+</resources>

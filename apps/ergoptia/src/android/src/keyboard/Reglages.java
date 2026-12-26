@@ -1160,6 +1160,7 @@ public final class Reglages
 		ui.slider("Marge sur les côtés", "", "side" + e, mode.side(prefs), 0, 80, 1);
 		ui.slider("Marge sous le clavier", "", "below" + e, 4, 0, 80, 1);
 		reset("height", "width", "hand", "gap", "side", "below", "apart");
+		Stands.settings(ui, mode != Mode.NARROW, again);
 	}
 
 	// ----- Theme -----
