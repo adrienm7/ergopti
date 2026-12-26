@@ -126,7 +126,7 @@ _TFWR_InlineRecords() {
 	Gone := Map("delete", true)
 	_TLSB_Rows(_TOML_InlineTableRewriteRecord, [
 		["s:t = { a = 2, b = 1 } # c", "t = { a = 1, b = 1 } # c", Map("a", Change(2))], ["s:t = { b = 1 }", "t = { a = 1, b = 1 }", Map("a", Gone)],
-		["s:t = {}", "t = { a = 1 }", Map("a", Gone)], ["s:t = { a = 1}", "t = {}", Map("a", Change(1))], ["s:t = {}", "t = {}", Map("a", Gone)],
+		["s:t = {}", "t = { a = 1 }", Map("a", Gone)], ["s:t = { a = 1}", "t = {}", Map("a", Change(1))], ["s:t = {}", "t = {}", Map("a", Gone)], ["s:t = { a = 5}", "t = { }", Map("a", Change(5))],
 		["s:t = { a = 5, b = 1}", "t = { a.x = 1, b = 1, a.y = 2}", Map("a", Change(5))], ['s:t =`t{ "x y" = "v"}', "t =`t{}", Map("x y", Change("v"))],
 		["s:t = {A = 1, a = 3}", "t = {A = 1, a = 2}", Map("a", Change(3))],
 		["ValueError: An inline edit requires an assignment record", "t", Map()], ["ValueError: An inline edit requires a table container", "t = 1", Map()],

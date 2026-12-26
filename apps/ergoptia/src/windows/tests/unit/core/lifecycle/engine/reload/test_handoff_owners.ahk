@@ -105,7 +105,8 @@ _HandoffOwner_Between() {
 		"finished with nothing to tear down", "invoke=1 claim=record commit=1 end=1 | finished armed 1 owned 00 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / commit / success /",
 		"a reason in another case", "invoke=1 claim=record lowercase=0 | claimed armed 1 owned 10 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / /",
 		"an exit asked again before the successor ended", "invoke=1 prepareexit=0 prepareexit=0 | stopping,stop_deferred=1,stop_mode=abandon,stop_origin=pending,stop_reason=Menu" . P.Requested . ",stop_watch_armed=1 armed 2 owned 10 | authorize launch now" . P.Wait . " /" . P.Killed . " arm(500) / alive /",
-		"an exit whose successor is no longer proved ended", "invoke=1 watch=1 abandon=0 | abandon_ready" . P.Undone . ",stop_mode=abandon,stop_origin=pending,stop_reason=Menu" . P.Requested . " armed 1 owned 10 | authorize launch now" . P.Wait . " / / <stopping>! <busy 1>!" . P.Killed . P.Stopped . " abort <abandon_ready> <busy 0>! /"]
+		"an exit whose successor is no longer proved ended", "invoke=1 watch=1 abandon=0 | abandon_ready" . P.Undone . ",stop_mode=abandon,stop_origin=pending,stop_reason=Menu" . P.Requested . " armed 1 owned 10 | authorize launch now" . P.Wait . " / / <stopping>! <busy 1>!" . P.Killed . P.Stopped . " abort <abandon_ready> <busy 0>! /",
+		"a bundle that is no object", "numbered=0 | no record armed 0 owned 00 | /"]
 }
 
 ; What happens while a callback runs.

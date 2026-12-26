@@ -66,6 +66,8 @@ for Change in ["drop", "swap", "twin"]
 	Story.One("a retired record released after a " . Change, Retired.Bind(Change))
 Story.One("finished with nothing to tear down", Steps.Bind("invoke claim commit end")), Story.One("a reason in another case", Steps.Bind("invoke claim lowercase")), Story.One("the end of a successor nobody knows", Steps.Bind("invoke refuse next lost next next"), Map("alive2", 1, "alive3", 1))
 Story.One("an exit asked again before the successor ended", Steps.Bind("invoke prepareexit prepareexit"), Map("alive2", 1, "alive3", 1)), Story.One("an exit whose successor is no longer proved ended", Steps.Bind("invoke watch abandon"), Said("<abandon_ready>1", "unended")), Story.One("the refusal that cannot be armed, dropped", Steps.Bind("invoke refuse drop next next"), Map("arm2", Error("no timer")))
+Numbered(*) => (Reload.Bundle := 5, Play.prepare())
+Play.DefineProp("numbered", {call: Numbered}), Story.One("a bundle that is no object", Steps.Bind("numbered"))
 Refused(Change, *) => (Elsewhere(Change), 0)
 for Change in ["drop", "swap", "twin", "odd"]
 	Story.One("the commit refused after a " . Change, Steps.Bind("invoke claim commit"), Map("commit1", Refused.Bind(Change)))
