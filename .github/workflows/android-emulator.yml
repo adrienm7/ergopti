@@ -1,16 +1,12 @@
 # .github/workflows/android-emulator.yml
 
 # Types with the Android keyboard in the fields of real applications, on an
-# emulated phone. One push of this file is one run; nothing else starts it. It
-# holds no secret: the app is signed with a key made for the run alone.
+# emulated phone. Only a person starts it. It holds no secret: the app is signed
+# with a key made for the run alone.
 
 name: Android emulator
 
 on:
-  push:
-    branches: [android-tests]
-    paths:
-      - .github/workflows/android-emulator.yml
   workflow_dispatch:
 
 permissions:
