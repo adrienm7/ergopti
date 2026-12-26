@@ -303,3 +303,22 @@ test('a long date line, trailing blank lines and an inner BOM are handled exactl
 	const inner = sync({ [LOCAL]: '/p', '/p': 'a\uFEFFb' });
 	assert.equal(inner.fs.files.get(PUBLIC), `\uFEFF${DATE}\na\uFEFFb`);
 });
+
+test('a banner line that ends a code line delimits no personal section', () => {
+	const half = `x := 1 ${BAR}\n${BAR}\n; === 2/ PERSONAL SHORTCUTS ===\n${BAR}\n${BAR}\n`;
+	const content = (secret) => `${half}${KEPT}${secret}\n${LAYOUT}tail\n`;
+	const run = sync({ [LOCAL]: '/p', '/p': content('mine'), [PUBLIC]: content('theirs') });
+	assert.match(run.fs.files.get(PUBLIC), /mine/);
+});
+
+test('only the blank lines after #InputLevel stay outside the personal section', () => {
+	const content = (secret) => `${PERSONAL}; note\n#InputLevel 2\n${secret}\n${LAYOUT}tail\n`;
+	const run = sync({ [LOCAL]: '/p', '/p': content('a::b'), [PUBLIC]: content('c::d') });
+	assert.deepEqual(run.lines.at(-1), SKIPPED);
+});
+
+test('a change in the blank lines after #InputLevel is synced', () => {
+	const content = (blank) => `${PERSONAL}; note\n#InputLevel 2\n${blank}mine\n${LAYOUT}tail\n`;
+	const run = sync({ [LOCAL]: '/p', '/p': content('\n'), [PUBLIC]: content('') });
+	assert.notDeepEqual(run.lines.at(-1), SKIPPED);
+});

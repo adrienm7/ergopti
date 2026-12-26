@@ -28,11 +28,13 @@ _OWOC_BootError(Failure, Mode) {
 ; window, host, shared environment owner, SDK create and Promise await are real.
 class _OWOC_Core {
 	__New() {
-		this.Settings := {}, this.Navigations := 0
+		this.Settings := {}, this.Navigations := 0, this.Folders := Map(), this.Url := ""
 	}
 	WebMessageReceived(Callback) => {Callback: Callback}
 	NavigationCompleted(Callback) => {Callback: Callback}
-	SetVirtualHostNameToFolderMapping(*) => 0
+	SetVirtualHostNameToFolderMapping(Host, Folder, Access) {
+		this.Folders[Host] := Folder
+	}
 	; The boot script the page runs first: its locale and reading seed (LTP-09).
 	AddScriptToExecuteOnDocumentCreated(Js) {
 		_OWOC_Require(InStr(Js, "window._i18n_locale=") == 1 && InStr(Js, "window.__ergopti_reading="),
@@ -40,7 +42,7 @@ class _OWOC_Core {
 		_OWOC_Require(this.Navigations == 0, "The seed precedes the navigation.")
 	}
 	Navigate(Url) {
-		this.Navigations += 1
+		this.Navigations += 1, this.Url := Url
 	}
 }
 class _OWOC_Controller {
@@ -189,6 +191,17 @@ _OWOC_RecordNativeShow(State, Mode, Environment) {
 		. " active_native_callbacks=" . State.ActiveCallbacks . " critical_at_show=" . State.CriticalAtShow . "`n", "*")
 }
 
+; The window has the manifest size and the page's origin serves the shared UI.
+_OWOC_RequireShownPage(Core) {
+	global _ob_gui, _SharedDir
+	Size := _OnbWeb_Geometry()
+	WinGetClientPos(, , &Width, &Height, "ahk_id " . _ob_gui.Hwnd)
+	_OWOC_Equal(Size.w * A_ScreenDPI // 96, Width, "the window opens at the wizard's width")
+	_OWOC_Equal(Size.h * A_ScreenDPI // 96, Height, "the window opens at the wizard's height")
+	_OWOC_Require(RegExMatch(Core.Url, "^https://([^/]+)/", &Origin), "the page is loaded from an origin")
+	_OWOC_Equal(_SharedDir . "\ui", Core.Folders.Get(Origin[1], ""), "that origin serves the shared UI folder")
+}
+
 _OWOC_OpenGeneration(Mode) {
 	global _WebView_SharedEnv, _WebView_SharedEnvRetired, _ob_gui, _OnbWeb_Controller
 	global _OnbWeb_WebView, _OnbWeb_ResetDone, _OnbWeb_SessionEpoch
@@ -232,6 +245,7 @@ _OWOC_OpenGeneration(Mode) {
 			_OWOC_Require(_ob_gui is Gui)
 			_OWOC_Equal(Environment.Controllers[1], _OnbWeb_Controller)
 			_OWOC_Equal(0, Environment.Controllers[1].Closed)
+			_OWOC_RequireShownPage(Environment.Controllers[1].CoreWebView2)
 			if Mode == "reset-then-close" {
 				Window := _ob_gui, Hwnd := Window.Hwnd, Controller := _OnbWeb_Controller
 				_OnbWeb_Reset()

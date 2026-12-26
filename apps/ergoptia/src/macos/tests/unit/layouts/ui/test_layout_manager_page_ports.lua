@@ -245,7 +245,7 @@ helpers.describe("layout manager page ports: a layout's extension packs", functi
 			helpers.assert_eq(calls.applied, { "x" })
 			helpers.assert_eq(calls.changed, { "x" })
 			helpers.assert_eq(calls.reloaded, {})
-			helpers.assert_eq(#world.errors, 0)
+			helpers.assert_eq({ #world.errors, world.told.info }, { 0, 1 })
 		end)
 	end)
 

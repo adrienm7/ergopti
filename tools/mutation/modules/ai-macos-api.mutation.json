@@ -590,8 +590,8 @@
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
-			"source": "Logger.debug(LOG, \"Zombie kill deferred \u2014 new server PGID not yet known.\")",
-			"original": "Logger.debug(LOG, \"Zombie kill deferred \u2014 new server PGID not yet known.\")",
+			"source": "Logger.debug(LOG, \"Zombie kill deferred — new server PGID not yet known.\")",
+			"original": "Logger.debug(LOG, \"Zombie kill deferred — new server PGID not yet known.\")",
 			"replacement": "do end",
 			"reason": "The only caller of the sweep sets the pending flag to false just before it, so the deferral cannot be reached."
 		},
@@ -2609,14 +2609,14 @@
 			"source": "settle_token_resolutions(\"resolver_preflight\", false)",
 			"original": "\"resolver_preflight\"",
 			"replacement": "\"\"",
-			"reason": "The reason and flag only reach waiters when notification is on; this caller passes false, and the string is never read then."
+			"reason": "A preflight only runs over the debt of a failed cleanup, which already detached every waiter, so there is none to notify or name."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/api/remote.lua",
 			"source": "settle_token_resolutions(\"resolver_preflight\", false)",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The reason and flag only reach waiters when notification is on; this caller passes false, and the string is never read then."
+			"reason": "A preflight only runs over the debt of a failed cleanup, which already detached every waiter, so there is none to notify or name."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/api/remote.lua",
@@ -2816,14 +2816,14 @@
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/api/remote.lua",
-			"source": "if Logger and Logger.warn then Logger.warn(\"llm.api_remote\", \"api_providers.json not found via Paths \u2014 using empty catalogue (test/CI graceful)\") end",
+			"source": "if Logger and Logger.warn then Logger.warn(\"llm.api_remote\", \"api_providers.json not found via Paths — using empty catalogue (test/CI graceful)\") end",
 			"original": "Logger and Logger.warn",
 			"replacement": "true",
 			"reason": "The logger module is always present and always has warn."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/api/remote.lua",
-			"source": "if Logger and Logger.warn then Logger.warn(\"llm.api_remote\", \"api_providers.json not found via Paths \u2014 using empty catalogue (test/CI graceful)\") end",
+			"source": "if Logger and Logger.warn then Logger.warn(\"llm.api_remote\", \"api_providers.json not found via Paths — using empty catalogue (test/CI graceful)\") end",
 			"original": "and",
 			"replacement": "or",
 			"reason": "The logger module is always present and always has warn."
@@ -3247,6 +3247,1623 @@
 			"original": "not override",
 			"replacement": "false",
 			"reason": "Without the guard the nil override goes to opaque_prelude, which refuses with the same reason."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(body) ~= \"string\" or body == \"\" then return nil end",
+			"original": "type(body) ~= \"string\" or body == \"\"",
+			"replacement": "false",
+			"reason": "Decoding a value that is no string, or an empty one, fails inside the pcall and answers nil just the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(body) ~= \"string\" or body == \"\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Decoding a value that is no string, or an empty one, fails inside the pcall and answers nil just the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(body) ~= \"string\" or body == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Decoding a value that is no string, or an empty one, fails inside the pcall and answers nil just the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(handle) ~= \"table\" or handle.timer == nil then",
+			"original": "type(handle) ~= \"table\" or handle.timer == nil",
+			"replacement": "false",
+			"reason": "A settled or absent handle left in the slot has no live timer, which every reader and the next cancellation check."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_resume_timer = nil",
+			"original": "_warmup_resume_timer = nil",
+			"replacement": "do end",
+			"reason": "A settled or absent handle left in the slot has no live timer, which every reader and the next cancellation check."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _warmup_resume_timer == handle then _warmup_resume_timer = nil end",
+			"original": "_warmup_resume_timer == handle",
+			"replacement": "false",
+			"reason": "A settled or absent handle left in the slot has no live timer, which every reader and the next cancellation check."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _warmup_resume_timer == handle then _warmup_resume_timer = nil end",
+			"original": "_warmup_resume_timer = nil",
+			"replacement": "do end",
+			"reason": "A settled or absent handle left in the slot has no live timer, which every reader and the next cancellation check."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(lease) ~= \"table\" or type(lease.cancel) ~= \"function\" then return false end",
+			"original": "type(lease) ~= \"table\" or type(lease.cancel) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The lease is always a resolver table; without a cancel the pcall below fails and answers the same false."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(lease) ~= \"table\" or type(lease.cancel) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The lease is always a resolver table; without a cancel the pcall below fails and answers the same false."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _warmup_token_lease == lease then _warmup_token_lease = nil end",
+			"original": "_warmup_token_lease == lease",
+			"replacement": "true",
+			"reason": "The lease being cancelled is the one in the slot, since nothing runs that could replace it."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(handle) ~= \"table\" or _warmup_resume_observers[handle] == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Neither caller reads what observing a settlement returns."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(TimerScheduler.onSettled) ~= \"function\" then return false end",
+			"original": "type(TimerScheduler.onSettled) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Neither caller reads what observing a settlement returns."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(TimerScheduler.onSettled) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Neither caller reads what observing a settlement returns."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_resume_observers[handle] = nil",
+			"original": "_warmup_resume_observers[handle] = nil",
+			"replacement": "do end",
+			"reason": "A settled handle is never observed again, so dropping its mark is not observable."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _warmup_resume_timer == handle then _warmup_resume_timer = nil end",
+			"original": "_warmup_resume_timer == handle",
+			"replacement": "true",
+			"reason": "A settled or absent handle left in the slot has no live timer, which every reader and the next cancellation check."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _warmup_resume_timer == handle then _warmup_resume_timer = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "A settled or absent handle left in the slot has no live timer, which every reader and the next cancellation check."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Neither caller reads what observing a settlement returns."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Neither caller reads what observing a settlement returns."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(handle) == \"table\" and handle.timer ~= nil then",
+			"original": "type(handle) == \"table\" and handle.timer ~= nil",
+			"replacement": "true",
+			"reason": "A committed timer carries its live handle and commitment, which the branch just above has already stored."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "handle.committed = true",
+			"original": "handle.committed = true",
+			"replacement": "do end",
+			"reason": "A committed timer carries its live handle and commitment, which the branch just above has already stored."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_resume_timer = handle",
+			"original": "_warmup_resume_timer = handle",
+			"replacement": "do end",
+			"reason": "A committed timer carries its live handle and commitment, which the branch just above has already stored."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(_warmup_client.onSettled) ~= \"function\" then",
+			"original": "type(_warmup_client.onSettled) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Without the guard the missing function raises inside the pcall, which falls back to the same recovery."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _warmup_client_recovery_token == token then",
+			"original": "_warmup_client_recovery_token == token",
+			"replacement": "true",
+			"reason": "A refused registration leaves the token just assigned, since nothing ran that could replace it."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "local outcome = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "outcome is read only once the continuation has run, and a committed run assigns true while a refused one assigns the recovery's answer."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "temperature, max_tokens, 1, false, nil, on_fail, ApiCommon.new_dedup_stats(), on_raw, current)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A raw reader takes the reply before any batch parsing, so the batch flag is never read."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "(type(entry.model) == \"string\" and entry.model ~= \"\") and entry.model or nil,",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The request resolves the model again from the entry and the provider default, so passing nil or the entry's own model is the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "(type(entry.model) == \"string\" and entry.model ~= \"\") and entry.model or nil,",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "The request resolves the model again from the entry and the provider default, so passing nil or the entry's own model is the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "(type(entry.model) == \"string\" and entry.model ~= \"\") and entry.model or nil,",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The request resolves the model again from the entry and the provider default, so passing nil or the entry's own model is the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "(type(entry.model) == \"string\" and entry.model ~= \"\") and entry.model or nil,",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "The request resolves the model again from the entry and the provider default, so passing nil or the entry's own model is the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "(type(entry.model) == \"string\" and entry.model ~= \"\") and entry.model or nil,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The request resolves the model again from the entry and the provider default, so passing nil or the entry's own model is the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "(type(entry.model) == \"string\" and entry.model ~= \"\") and entry.model or nil,",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The request resolves the model again from the entry and the provider default, so passing nil or the entry's own model is the same."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "spec.temperature, spec.max_tokens, 1, false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A raw reader takes the reply before any batch parsing, so the batch flag is never read."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "local token = entry.token or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A nil token never passes key_missing just above, so the fallback is never used."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "elseif not _is_ready then",
+			"original": "not _is_ready",
+			"replacement": "true",
+			"reason": "Ready implies an ok table, so the branch above already took every ready answer that reaches this test."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if M.is_local_server(entry.provider) then",
+			"original": "M.is_local_server(entry.provider)",
+			"replacement": "true",
+			"reason": "report_failure ignores a provider that is not local, and report_success only clears a local failure mark."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "pending_response = nil",
+			"original": "pending_response = nil",
+			"replacement": "do end",
+			"reason": "The stored response is consumed once after dispatch commits and never read again."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_generation = _warmup_generation + 1",
+			"original": "_warmup_generation = _warmup_generation + 1",
+			"replacement": "do end",
+			"reason": "The warmup answer also checks the identity generation, which the same function bumps."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_active = false",
+			"original": "_warmup_active = false",
+			"replacement": "do end",
+			"reason": "The next line records an explicit stop, so no pause can record an intention from the active flag."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The next line records an explicit stop, so no pause can record an intention from the active flag."
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "or type(python_bin) ~= \"string\" or python_bin:sub(1, 1) ~= \"/\" or python_bin:find(\"\\0\", 1, true) then return nil, false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "find runs only after sub(1,1) is '/', so starting the NUL search at byte 2 finds the same matches"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "or type(python_bin) ~= \"string\" or python_bin:sub(1, 1) ~= \"/\" or python_bin:find(\"\\0\", 1, true) then return nil, false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is one NUL byte with no pattern magic, so plain and pattern searches are identical"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "if cleanup_removed then",
+			"original": "cleanup_removed",
+			"replacement": "false",
+			"reason": "the next block (if cleanup_removed) runs the same absence check and assignments on the same value"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "and decimal_identity(value.ino, true) == directory.inode",
+			"original": "true",
+			"replacement": "false",
+			"reason": "directory.inode comes from a parsed anchor that refuses '0', so an observed inode 0 mismatches either way"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "or decimal_identity(file.observed.ino, true) ~= ref.inode then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "ref.inode comes from a parsed anchor that refuses '0', and private_identity already requires a positive inode"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "or #raw > 16384 or not private_matches(file.path, file.observed)",
+			"original": "16384",
+			"replacement": "16385",
+			"reason": "reached only with #raw == observed.size, which line 352 bounds to 16384, so the comparison is always false"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "if not base or ready ~= true then return base, false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "with a base and ready false, base.input is nil, so decoding gives no table and base,false is returned"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "if bound ~= nil or attempted or type(handle.input) ~= \"string\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "first 'or': when bound or attempted, base.bind_input refuses without effects and the answer stays false (second 'or' is killed)"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "bound = task",
+			"original": "bound = task",
+			"replacement": "do end",
+			"reason": "bound only gates line 424; once a task is bound base.bind_input itself refuses every successor without effects"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "if attempted then return false end",
+			"original": "attempted",
+			"replacement": "false",
+			"reason": "a repeated call reaches base.mark_start_attempted, whose own attempted flag already answers false"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "inode = decimal_identity(anchor.observed.ino, true) }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "anchor.observed passed private_identity, which requires a positive inode, so the flag cannot matter"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "device = decimal_identity(context.anchor.observed.dev, false), inode = decimal_identity(context.anchor.observed.ino, true),",
+			"original": "true",
+			"replacement": "false",
+			"reason": "anchor.observed passed private_identity, which requires a positive inode, so the flag cannot matter"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if timeout_handle == handle then timeout_handle = nil end",
+			"original": "timeout_handle == handle",
+			"replacement": "true",
+			"reason": "timeout_handle is assigned once, after acquisition, so it is the cancelled handle or already nil"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if not ok or state ~= \"pending\" then",
+			"original": "not ok or state ~= \"pending\"",
+			"replacement": "true",
+			"reason": "ok with state 'pending' returned on line 103, and a raised terminate leaves state nil, so the test is always true"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if not ok or state ~= \"pending\" then",
+			"original": "not",
+			"replacement": "",
+			"reason": "ok with state 'pending' returned on line 103, and a raised terminate leaves state nil, so the test is always true"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "observe_timeout_settlement is local and both callers discard its result"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if type(TimerScheduler.onSettled) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "observe_timeout_settlement is local and both callers discard its result"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "observe_timeout_settlement is local and both callers discard its result"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if timeout_settlement_observer_handle == handle then",
+			"original": "timeout_settlement_observer_handle == handle",
+			"replacement": "true",
+			"reason": "one operation has one timer handle, so the observer slot holds that handle or is already nil"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if not completed and pending_terminal ~= nil then",
+			"original": "not completed and pending_terminal ~= nil",
+			"replacement": "true",
+			"reason": "observer registration and settlement only run with pending_terminal set or completed true, so an extra complete() call returns at once on completed"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if not completed and pending_terminal ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "observer registration and settlement only run with pending_terminal set or completed true, so both forms only differ by calls that return at once on completed"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "complete(false, nil, nil, nil, \"timeout_settled\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "observer registration and settlement only run with pending_terminal set or completed true, so complete() never reads these arguments here"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "complete(false, nil, nil, nil, \"timeout_settled\")",
+			"original": "\"timeout_settled\"",
+			"replacement": "\"\"",
+			"reason": "observer registration and settlement only run with pending_terminal set or completed true, so complete() never reads these arguments here"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if timeout_acquisition_in_progress == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "during acquisition the operation is not yet returned, and the deadline and exit callers discard complete()'s result"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if cancel_timeout() == true then return true, \"settled\" end",
+			"original": "cancel_timeout() == true",
+			"replacement": "true",
+			"reason": "completed is set only after cancel_timeout succeeded and no handle is assigned later, so it always returns true"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "observe_timeout_settlement(timeout_handle)",
+			"original": "observe_timeout_settlement(timeout_handle)",
+			"replacement": "do end",
+			"reason": "unreachable: once completed, timeout_handle is nil and cancel_timeout always returns true"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "return false, \"pending\"",
+			"original": "false, \"pending\"",
+			"replacement": "nil",
+			"reason": "unreachable: once completed, timeout_handle is nil and cancel_timeout always returns true"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "return false, \"pending\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "unreachable: once completed, timeout_handle is nil and cancel_timeout always returns true"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "return false, \"pending\"",
+			"original": "\"pending\"",
+			"replacement": "\"\"",
+			"reason": "unreachable: once completed, timeout_handle is nil and cancel_timeout always returns true"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "deadline_triggered = true",
+			"original": "deadline_triggered = true",
+			"replacement": "do end",
+			"reason": "a deadline firing during acquisition always calls complete(), which sets pending_terminal, also read on line 288"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "deadline_triggered = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a deadline firing during acquisition always calls complete(), which sets pending_terminal, also read on line 288"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if deadline_triggered or completed or pending_terminal ~= nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "first 'or': a deadline during acquisition already set pending_terminal and completed cannot be true here (second 'or' is killed)"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "complete(false, nil, nil, nil, cancellation_reason or \"timeout\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "pending_terminal is already set or completed is true here, so complete() ignores these arguments"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "complete(false, nil, nil, nil, cancellation_reason or \"timeout\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "pending_terminal is already set or completed is true here, so complete() ignores these arguments"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "complete(false, nil, nil, nil, cancellation_reason or \"timeout\")",
+			"original": "\"timeout\"",
+			"replacement": "\"\"",
+			"reason": "pending_terminal is already set or completed is true here, so complete() ignores these arguments"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/token_crypto.lua",
+			"source": "if not completed then task_started = true end",
+			"original": "not completed",
+			"replacement": "true",
+			"reason": "task_started is only read behind completed checks (cancel and deadline), so setting it once completed has no effect"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_bootstrap.lua",
+			"source": "if copied == nil then return false end",
+			"original": "copied == nil",
+			"replacement": "false",
+			"reason": "a nil copy then raises on indexing inside checked()'s pcall, giving the same false and poisoned context"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_bootstrap.lua",
+			"source": "if type(metatable) ~= \"table\" then return nil end",
+			"original": "type(metatable) ~= \"table\"",
+			"replacement": "false",
+			"reason": "rawget raises on a non-table inside the same pcall, which refuses with the same nil,false"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_bootstrap.lua",
+			"source": "if not proof_ok or type(proof) ~= \"table\" or proof.what ~= \"C\" then return nil, false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "first 'or': a failed getinfo yields a string error, never a table, so both forms refuse (second 'or' is killed)"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_bootstrap.lua",
+			"source": "if type(timeout_ms) ~= \"number\" or timeout_ms <= 0 or timeout_ms >= math.huge",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "math.huge is also refused by timeout_ms > 2147483647 in the same condition"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_bootstrap.lua",
+			"source": "if consumed ~= true or type(guard) ~= \"function\" then",
+			"original": "consumed ~= true or type(guard) ~= \"function\"",
+			"replacement": "false",
+			"reason": "a refused consume returns no guard, so the continuation's first check raises in pcall and returns nil,false"
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_bootstrap.lua",
+			"source": "if consumed ~= true or type(guard) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "consume returns false with no guard or true with a function, so both operands always agree"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _listing_owner == owner then _listing_owner = nil end",
+			"original": "_listing_owner == owner",
+			"replacement": "false",
+			"reason": "A finished owner left in the slot is ignored by every later finish, which returns at its done flag."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _listing_owner == owner then _listing_owner = nil end",
+			"original": "_listing_owner = nil",
+			"replacement": "do end",
+			"reason": "A finished owner left in the slot is ignored by every later finish, which returns at its done flag."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "callback({ ok = true, status = 200, assistant_id = id })",
+			"original": "200",
+			"replacement": "201",
+			"reason": "The backboard verdict reads the assistant id and ok, never the status of this success."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(r) == \"table\" and r.ok == true then",
+			"original": "type(r) == \"table\" and r.ok == true",
+			"replacement": "false",
+			"reason": "An ok reply without an assistant id is judged the same whether rebuilt or passed through."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(r) == \"table\" and r.ok == true then",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "An ok reply without an assistant id is judged the same whether rebuilt or passed through."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "and settle_token_resolutions(\"warmup_predecessor\", false) ~= true then",
+			"original": "\"warmup_predecessor\"",
+			"replacement": "\"\"",
+			"reason": "This settle only runs over the debt of a failed cleanup, which already detached every waiter."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "and settle_token_resolutions(\"warmup_predecessor\", false) ~= true then",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This settle only runs over the debt of a failed cleanup, which already detached every waiter."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_active = false",
+			"original": "_warmup_active = false",
+			"replacement": "do end",
+			"reason": "The same call sets the flag again or returns after clearing it on each of its own paths."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "return dispatch_probe(client, base, \"openai\", token, function(response)",
+			"original": "\"openai\"",
+			"replacement": "\"\"",
+			"reason": "Only the backboard format is special here; an empty format takes the same default branch as openai."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "elseif target then",
+			"original": "target",
+			"replacement": "true",
+			"reason": "Every id of the view order resolves to a target, so the test is always true here."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if target and descriptor then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every id of the view order has both a target and a descriptor."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if on_done then _port_scan_waiters[#_port_scan_waiters + 1] = on_done end",
+			"original": "on_done",
+			"replacement": "true",
+			"reason": "Appending nil to a list leaves it unchanged."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local _ollama_start_pause_in_progress = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "initial pause_in_progress is read only by post-settlement recovery, which needs a resume intent and a superseded owner; only pause_warmup supersedes while keeping intent, and it resets the flag"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local RETRY_FAILED_PREDICTION_ENABLED        = (_RETRY_MAX_MULT or 0) > 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the flag only guards max_attempts=max(n,n*max(1,floor(mult))), which is n for mult nil or 1; nil>1 and nil>0 via the or-default are both false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local RETRY_FAILED_PREDICTION_ENABLED        = (_RETRY_MAX_MULT or 0) > 1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the flag only guards max_attempts=max(n,n*max(1,floor(mult))), which is n for mult nil or 1; nil>1 and nil>0 via the or-default are both false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local _warmup_explicitly_stopped = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the flag is read only by pause_warmup; with no prior warmup the private warmup client is idle and no intent exists, and warmup() clears the flag before posting"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not epoch_ok or type(value) ~= \"number\" then return true, -1, false end",
+			"original": "true, -1, false",
+			"replacement": "nil",
+			"reason": "every caller of read_script_pause_state uses paused and epoch only when state_ok == true, and nil state_ok compares like false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not epoch_ok or type(value) ~= \"number\" then return true, -1, false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "every caller of read_script_pause_state uses paused and epoch only when state_ok == true, and nil state_ok compares like false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not epoch_ok or type(value) ~= \"number\" then return true, -1, false end",
+			"original": "-",
+			"replacement": "",
+			"reason": "every caller of read_script_pause_state uses paused and epoch only when state_ok == true, and nil state_ok compares like false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not epoch_ok or type(value) ~= \"number\" then return true, -1, false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every caller of read_script_pause_state uses paused and epoch only when state_ok == true, and nil state_ok compares like false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not paused_ok or type(paused) ~= \"boolean\" then return true, epoch, false end",
+			"original": "true, epoch, false",
+			"replacement": "nil",
+			"reason": "every caller of read_script_pause_state uses paused and epoch only when state_ok == true, and nil state_ok compares like false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not paused_ok or type(paused) ~= \"boolean\" then return true, epoch, false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "every caller of read_script_pause_state uses paused and epoch only when state_ok == true, and nil state_ok compares like false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(transaction) ~= \"table\" or transaction.generation ~= generation then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every call of settle_ollama_start_transaction is a bare statement, its return value is never read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "every call of settle_ollama_start_transaction is a bare statement, its return value is never read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(handle) ~= \"table\" or _warmup_resume_observers[handle] == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "observe_warmup_resume_settlement is only called as a bare statement, its return value is never read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(TimerScheduler.onSettled) ~= \"function\" then return false end",
+			"original": "type(TimerScheduler.onSettled) ~= \"function\"",
+			"replacement": "false",
+			"reason": "return value is never read; without the guard the call of a nil onSettled raises inside xpcall and the same cleanup clears the observer"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(TimerScheduler.onSettled) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "return value is never read; without the guard the call of a nil onSettled raises inside xpcall and the same cleanup clears the observer"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "observe_warmup_resume_settlement is only called as a bare statement, its return value is never read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "observe_warmup_resume_settlement is only called as a bare statement, its return value is never read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_warmup_resume_timer = handle",
+			"original": "_warmup_resume_timer = handle",
+			"replacement": "do end",
+			"reason": "the same handle was already assigned above under handle.timer~=nil, which the success path guarantees, with no call in between"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if has_pending_ollama_start_owner() then return end",
+			"original": "has_pending_ollama_start_owner()",
+			"replacement": "false",
+			"reason": "callers reach this only after every startup owner was released or joined: one owner exists at a time and no start can begin while one is claimed"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(_warmup_client.onSettled) ~= \"function\" then",
+			"original": "type(_warmup_client.onSettled) ~= \"function\"",
+			"replacement": "false",
+			"reason": "without the guard the nil call raises inside xpcall, the token is cleared and recover_warmup_resume(epoch, allow_direct) is returned as before"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if terminal then return end",
+			"original": "terminal",
+			"replacement": "false",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local accepted = call_ok == true and accepted_or_err or false",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local accepted = call_ok == true and accepted_or_err or false",
+			"original": "true",
+			"replacement": "false",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local accepted = call_ok == true and accepted_or_err or false",
+			"original": "and",
+			"replacement": "or",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local accepted = call_ok == true and accepted_or_err or false",
+			"original": "or",
+			"replacement": "and",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "terminal = true",
+			"original": "terminal = true",
+			"replacement": "do end",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "terminal = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if terminal == true then return outcome == true end",
+			"original": "terminal == true",
+			"replacement": "true",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return accepted == true",
+			"original": "accepted == true",
+			"replacement": "nil",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return accepted == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return accepted == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "warmup() is the only producer of the callback: it calls it exactly once before returning, or raises; so accepted and terminal mutants cannot change the outcome"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_ready_origin = nil",
+			"original": "_ready_origin = nil",
+			"replacement": "do end",
+			"reason": "_ready_origin is read only when _is_ready is true, and _is_ready becomes true only together with a new _ready_origin"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "delegate_daemon_exit_recovery is only called as a bare statement, its return value is never read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "delegate_daemon_exit_recovery is only called as a bare statement, its return value is never read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a false settle leaves the task in its slot, so has_pending_ollama_start_owner is true and the joint settled result stays false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "function() if _ollama_serve_task == serve_task then _ollama_serve_task = nil end end)",
+			"original": "_ollama_serve_task == serve_task",
+			"replacement": "true",
+			"reason": "release() runs only right after owns() returned true, so the guard inside it always holds"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "function() if _ollama_ambiguous_task == ambiguous_task then _ollama_ambiguous_task = nil end end)",
+			"original": "_ollama_ambiguous_task == ambiguous_task",
+			"replacement": "true",
+			"reason": "release() runs only right after owns() returned true, so the guard inside it always holds"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _ollama_start_acquisition_depth > 0 then return false end",
+			"original": "_ollama_start_acquisition_depth > 0",
+			"replacement": "false",
+			"reason": "settle_ollama_start_cleanup itself returns false while the acquisition depth is above zero"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _ollama_start_acquisition_depth > 0 then return false end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "settle_ollama_start_cleanup itself returns false while the acquisition depth is above zero"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_warmup_resume_pending = false",
+			"original": "_warmup_resume_pending = false",
+			"replacement": "do end",
+			"reason": "explicitly_stopped is set only by stop_warmup, which also clears the pending flag, and only warmup() (which clears it) precedes a new intent"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _ollama_ambiguous_task ~= nil then _ollama_start_cleanup_pending = true end",
+			"original": "_ollama_ambiguous_task ~= nil",
+			"replacement": "false",
+			"reason": "every supersession sets cleanup_pending and it is cleared only once no startup owner remains, so a retained owner always has it set"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _ollama_ambiguous_task ~= nil then _ollama_start_cleanup_pending = true end",
+			"original": "_ollama_start_cleanup_pending = true",
+			"replacement": "do end",
+			"reason": "every supersession sets cleanup_pending and it is cleared only once no startup owner remains, so a retained owner always has it set"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if options ~= nil then",
+			"original": "options ~= nil",
+			"replacement": "true",
+			"reason": "a published daemon never holds an unsettled transaction, so settling after register(nil) is a no-op"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if ambiguous_task ~= nil",
+			"original": "ambiguous_task ~= nil\n\t\t\t\tand _ollama_serve_task == ambiguous_task",
+			"replacement": "false",
+			"reason": "a retained superseded handle implies cleanup_pending is already true, so skipping the assignment changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_ollama_start_cleanup_pending = true",
+			"original": "_ollama_start_cleanup_pending = true",
+			"replacement": "do end",
+			"reason": "every supersession sets cleanup_pending and it is cleared only once no startup owner remains, so a retained owner always has it set"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _ollama_serve_task == ambiguous_task then _ollama_serve_task = nil end",
+			"original": "_ollama_serve_task == ambiguous_task",
+			"replacement": "true",
+			"reason": "with an unchanged generation no newer start exists, so the serve slot is either that task or already nil"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return fail_start(\"runtime authority superseded\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "fail_start ignores the result argument for the superseded-boundary stage, which only logs a fixed debug line"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _ollama_serve_task == handle then _ollama_serve_task = nil end",
+			"original": "_ollama_serve_task == handle",
+			"replacement": "true",
+			"reason": "claims_exact holds and one startup owner exists at a time, so the other slot is nil"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _ollama_ambiguous_task == handle then _ollama_ambiguous_task = nil end",
+			"original": "_ollama_ambiguous_task == handle",
+			"replacement": "true",
+			"reason": "claims_exact holds and one startup owner exists at a time, so the other slot is nil"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_ollama_starting = false",
+			"original": "_ollama_starting = false",
+			"replacement": "do end",
+			"reason": "this path is reached only when started is true and starting is already false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "fail_start(\"runtime authority superseded\", false, handle)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "fail_start ignores the result argument for the superseded-boundary stage, which only logs a fixed debug line"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if my_generation ~= _ollama_start_generation or not _ollama_starting",
+			"original": "or",
+			"replacement": "and",
+			"reason": "inside the authority read a supersession implies not starting, and any not-starting or fenced state also implies a released slot (early return) or a settled transaction"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "or _ollama_start_pause_fenced == true or _ollama_start_transaction ~= transaction",
+			"original": "or",
+			"replacement": "and",
+			"reason": "inside the authority read a supersession implies not starting, and any not-starting or fenced state also implies a released slot (early return) or a settled transaction"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(getter) ~= \"function\" then return false end",
+			"original": "type(getter) ~= \"function\"",
+			"replacement": "false",
+			"reason": "a non-function getter makes pcall return false, which already returns false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if acquisition_reported then return end",
+			"original": "acquisition_reported",
+			"replacement": "false",
+			"reason": "every report_acquisition call is the last one on its path, so the duplicate guard is never reached"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "acquisition_reported = true",
+			"original": "acquisition_reported = true",
+			"replacement": "do end",
+			"reason": "every report_acquisition call is the last one on its path, so the duplicate guard is never reached"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "acquisition_reported = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "every report_acquisition call is the last one on its path, so the duplicate guard is never reached"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not entry_current() then report_acquisition(false); return false, false end",
+			"original": "not entry_current()",
+			"replacement": "false",
+			"reason": "only skips an early exit before a read of the configured endpoint; the same monotonic ownership check is repeated after that read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not entry_current() then return false end",
+			"original": "not entry_current()",
+			"replacement": "false",
+			"reason": "only skips an early exit before a read of the configured endpoint; the same monotonic ownership check is repeated after that read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not entry_current() then report_acquisition(false); return false, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "report_acquisition(false) versus true: these paths are reached only when on_acquired is nil, so the argument is unused"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not request_owner_current() then return false end",
+			"original": "not request_owner_current()",
+			"replacement": "false",
+			"reason": "only skips an early exit before a read of the configured endpoint; the same monotonic ownership check is repeated after that read"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _warmup_request ~= request then return false end",
+			"original": "_warmup_request ~= request",
+			"replacement": "false",
+			"reason": "no nested warmup is admitted during an acquisition, so the request is always the current one, and retire_request's result is ignored"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if _warmup_request ~= request then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "no nested warmup is admitted during an acquisition, so the request is always the current one, and retire_request's result is ignored"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "retire_request is run through xpcall and only the raised-or-not flag and error are used"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "retire_request is run through xpcall and only the raised-or-not flag and error are used"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_warmup_resume_pending = false",
+			"original": "_warmup_resume_pending = false",
+			"replacement": "do end",
+			"reason": "no resume intent means the warmup pending flag is already false"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_listed_models = nil",
+			"original": "_listed_models = nil",
+			"replacement": "do end",
+			"reason": "forget_local_models bumps the epoch, so every reader of _listed_models rejects the old receipt through listing_current"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(on_fail) == \"function\" then ApiCommon.protected_call(on_fail, \"on_fail\") end",
+			"original": "type(on_fail) == \"function\"",
+			"replacement": "false",
+			"reason": "a stream with a group only comes from fetch_parallel, whose on_failure returns without effect once the group generation moved"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(on_fail) == \"function\" then ApiCommon.protected_call(on_fail, \"on_fail\") end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "a stream with a group only comes from fetch_parallel, whose on_failure returns without effect once the group generation moved"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(on_fail) == \"function\" then ApiCommon.protected_call(on_fail, \"on_fail\") end",
+			"original": "\"function\"",
+			"replacement": "\"\"",
+			"reason": "a stream with a group only comes from fetch_parallel, whose on_failure returns without effect once the group generation moved"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(on_fail) == \"function\" then ApiCommon.protected_call(on_fail, \"on_fail\") end",
+			"original": "\"on_fail\"",
+			"replacement": "\"\"",
+			"reason": "a stream with a group only comes from fetch_parallel, whose on_failure returns without effect once the group generation moved"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(on_fail) == \"function\" then ApiCommon.protected_call(on_fail, \"on_fail\") end",
+			"original": "ApiCommon.protected_call(on_fail, \"on_fail\")",
+			"replacement": "do end",
+			"reason": "a stream with a group only comes from fetch_parallel, whose on_failure returns without effect once the group generation moved"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local nl = line_buf:find(\"\\n\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a newline at position 1 only leaves a leading blank that the JSON decoder and the blank-line filter both ignore"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "local nl = line_buf:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a newline at position 1 only leaves a leading blank that the JSON decoder and the blank-line filter both ignore"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if line ~= \"\" then process_line(line) end",
+			"original": "line ~= \"\"",
+			"replacement": "true",
+			"reason": "process_line already ignores an empty line"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if chunk == \"\" then return true end",
+			"original": "chunk == \"\"",
+			"replacement": "false",
+			"reason": "appending an empty chunk and flushing again changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if stream_failed then return true end",
+			"original": "stream_failed",
+			"replacement": "false",
+			"reason": "after a stream failure process_line returns at once and completion fails the request, so later chunks have no effect"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if line_buf ~= \"\" then",
+			"original": "line_buf ~= \"\"",
+			"replacement": "true",
+			"reason": "process_line already ignores an empty line"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "line_buf = \"\"",
+			"original": "line_buf = \"\"",
+			"replacement": "do end",
+			"reason": "line_buf is not read again: ShellRunner runs a task's completion at most once"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "line_buf = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "line_buf is not read again: ShellRunner runs a task's completion at most once"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if group ~= nil then",
+			"original": "group ~= nil",
+			"replacement": "true",
+			"reason": "a non-grouped stream shares its generation with nothing live: revoking it alone or advancing the generation silences the same callbacks"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return type(request_id_provider) ~= \"function\"",
+			"original": "type(request_id_provider) ~= \"function\"",
+			"replacement": "nil",
+			"reason": "without a function provider initial_request_id is nil, so the next operand of the or is true"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_prebuilt_request_epoch = _prebuilt_request_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the epoch is only compared for equality and stays unique per request under any non-zero step"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "_prebuilt_request_epoch = _prebuilt_request_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the epoch is only compared for equality and stays unique per request under any non-zero step"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not request_current() then",
+			"original": "not request_current()",
+			"replacement": "false",
+			"reason": "only skips an early exit before pure parsing of the answer; the same check follows immediately after it"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "launch(slot, attempt + 1, retry_tokens, retry_temp)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "attempt is only compared with 1 and with less than 2, so 2 and 3 behave alike"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a false return only calls settle() again, which the launched chain already ran or which returns while requests are in flight"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "settle()",
+			"original": "settle()",
+			"replacement": "do end",
+			"reason": "every launched chain already ends in settle(); with nothing launched the group is stale and settle has no visible effect"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if #results == 0 then if type(on_fail) == \"function\" then ApiCommon.protected_call(on_fail, \"on_fail\") end return end",
+			"original": "type(on_fail) == \"function\"",
+			"replacement": "true",
+			"reason": "protected_call ignores a non-function callback, so the guard is redundant"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(preds) == \"table\" and type(preds[1]) == \"table\" then",
+			"original": "type(preds) == \"table\" and type(preds[1]) == \"table\"",
+			"replacement": "true",
+			"reason": "on_success of the request functions is only called with a non-empty results table"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if type(preds) == \"table\" and type(preds[1]) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "on_success of the request functions is only called with a non-empty results table"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "request_variant(attempt + 1, retry_tokens, retry_temp)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "attempt is only compared with 1 and with less than 2, so 2 and 3 behave alike"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/network_env.lua",
+			"source": "if not decoded then return nil, \"the relay contract is unreadable\" end",
+			"original": "not decoded",
+			"replacement": "false",
+			"reason": "This decoder answers nil instead of raising, and the relay contract check then refuses a nil with its own reason."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/network_env.lua",
+			"source": "if not decoded then return nil, \"the relay contract is unreadable\" end",
+			"original": "nil, \"the relay contract is unreadable\"",
+			"replacement": "nil",
+			"reason": "This decoder answers nil instead of raising, and the relay contract check then refuses a nil with its own reason."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/network_env.lua",
+			"source": "if not decoded then return nil, \"the relay contract is unreadable\" end",
+			"original": "\"the relay contract is unreadable\"",
+			"replacement": "\"\"",
+			"reason": "This decoder answers nil instead of raising, and the relay contract check then refuses a nil with its own reason."
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "if owner.directory_removed then return true end",
+			"original": "owner.directory_removed",
+			"replacement": "false",
+			"reason": "directory_removed is set only after rmdir succeeded, and every caller of the census that can see it set (a re-entrant close) then requires directory_matches on the removed directory, which refuses: both answers end in the same refusal."
+		},
+		{
+			"file": "{ai.package}/src/macos/adapters/managed_ollama_pull.lua",
+			"source": "if owner.directory_removed then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "directory_removed is set only after rmdir succeeded, and every caller of the census that can see it set (a re-entrant close) then requires directory_matches on the removed directory, which refuses: both answers end in the same refusal."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if slot_name == \"timeout\" and _warmup_timeout == handle then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Slot comparison differs only if the same slot is reassigned during TimerScheduler.cancel: handles of different slots are distinct tables, and only M.warmup writes a new timeout/retry timer, which no settlement observer can reach (they run while _warmup_stopped is true)."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "elseif slot_name == \"retry\" and _warmup_retry_timer == handle then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Slot comparison differs only if the same slot is reassigned during TimerScheduler.cancel: handles of different slots are distinct tables, and only M.warmup writes a new timeout/retry timer, which no settlement observer can reach (they run while _warmup_stopped is true)."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "recovery.http_observed = false",
+			"original": "recovery.http_observed = false",
+			"replacement": "do end",
+			"reason": "Read only by observe_warmup_http_settlement, which returns on recovery.http_settled == true (set on the next line, never reset) before it ever reads recovery.http_observed."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "recovery.http_observed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only by observe_warmup_http_settlement, which returns on recovery.http_settled == true (set on the next line, never reset) before it ever reads recovery.http_observed."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "recovery.discovery_observed = false",
+			"original": "recovery.discovery_observed = false",
+			"replacement": "do end",
+			"reason": "Read only by observe_warmup_discovery_settlement, which returns on recovery.discovery_settled == true (set on the next line, never reset) before it reads discovery_observed."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "recovery.discovery_observed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only by observe_warmup_discovery_settlement, which returns on recovery.discovery_settled == true (set on the next line, never reset) before it reads discovery_observed."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if observe_warmup_settlement(recovery, _warmup_retry_timer) then observed = true end",
+			"original": "observe_warmup_settlement(recovery, _warmup_retry_timer)",
+			"replacement": "false",
+			"reason": "_warmup_retry_timer is never a live handle while observe_warmup_settlements runs: every activation follows a successful settle_local_warmup_owners, and warmup() cannot arm a retry while _warmup_stopped is true, so this call always returns false with no side effect."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if observe_warmup_settlement(recovery, _warmup_retry_timer) then observed = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_warmup_retry_timer is never a live handle while observe_warmup_settlements runs: every activation follows a successful settle_local_warmup_owners, and warmup() cannot arm a retry while _warmup_stopped is true, so this call always returns false with no side effect."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if observe_warmup_settlement(recovery, _warmup_retry_timer) then observed = true end",
+			"original": "observed = true",
+			"replacement": "do end",
+			"reason": "_warmup_retry_timer is never a live handle while observe_warmup_settlements runs: every activation follows a successful settle_local_warmup_owners, and warmup() cannot arm a retry while _warmup_stopped is true, so this call always returns false with no side effect."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if _warmup_settlement_recovery",
+			"original": "_warmup_settlement_recovery\n\t\tand _warmup_settlement_recovery.snapshot == snapshot",
+			"replacement": "true",
+			"reason": "Differs only when a recovery holds a snapshot other than the current one; snapshot tables are never restored, so that recovery can only discard itself (retry_warmup_after_settlement), with no log or side effect."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if _warmup_pause_snapshot == snapshot then _warmup_pause_snapshot = nil end",
+			"original": "_warmup_pause_snapshot == snapshot",
+			"replacement": "true",
+			"reason": "_warmup_pause_snapshot is here either the same snapshot or nil: only pause_warmup creates a new one, and nothing inside M.warmup or quiesce_warmup calls it, so assigning nil unconditionally changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if _warmup_pause_snapshot == snapshot then _warmup_pause_snapshot = nil end",
+			"original": "_warmup_pause_snapshot == snapshot",
+			"replacement": "true",
+			"reason": "Reached with _warmup_pause_snapshot equal to the activated snapshot or already nil (consumed by M.warmup); no synchronous path in between calls pause_warmup, the only creator of a new snapshot."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if type(_warmup_resume_timer) == \"table\"",
+			"original": "type(_warmup_resume_timer) == \"table\"\n\t\tand _warmup_resume_timer.committed == true",
+			"replacement": "false",
+			"reason": "stage_warmup_resume is only entered with _warmup_resume_timer == nil (each caller has just settled or cleared the slot, clean refusals store nothing, and observers discard behind a paused or joining fence), so the committed-timer guard is false either way."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "if type(_warmup_resume_timer) == \"table\"",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "stage_warmup_resume is only entered with _warmup_resume_timer == nil (each caller has just settled or cleared the slot, clean refusals store nothing, and observers discard behind a paused or joining fence), so the committed-timer guard is false either way."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "and _warmup_resume_timer.committed == true then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "stage_warmup_resume is only entered with _warmup_resume_timer == nil (each caller has just settled or cleared the slot, clean refusals store nothing, and observers discard behind a paused or joining fence), so the committed-timer guard is false either way."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/mlx.lua",
+			"source": "and _warmup_resume_timer.committed == true then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "stage_warmup_resume is only entered with _warmup_resume_timer == nil (each caller has just settled or cleared the slot, clean refusals store nothing, and observers discard behind a paused or joining fence), so the committed-timer guard is false either way."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(owner) ~= \"table\" or owner.done == true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "finish_availability_owner's return value is read by no caller: every call (cancel_availability_owner and the check_availability closure) is a bare statement."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _availability_owner == owner then _availability_owner = nil end",
+			"original": "_availability_owner == owner",
+			"replacement": "false",
+			"reason": "Leaving a finished owner in _availability_owner is invisible: its only reader is cancel_availability_owner, and finishing a done owner returns at once."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if _availability_owner == owner then _availability_owner = nil end",
+			"original": "_availability_owner = nil",
+			"replacement": "do end",
+			"reason": "Leaving a finished owner in _availability_owner is invisible: its only reader is cancel_availability_owner, and finishing a done owner returns at once."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if candidate == waiter then",
+			"original": "candidate == waiter",
+			"replacement": "false",
+			"reason": "Every removed waiter is already active=false (sibling branch) or its record is finished and dropped; all readers of record.waiters skip inactive waiters, so only memory differs."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(M.TEST_REQUEST) ~= \"table\" then return nil end",
+			"original": "type(M.TEST_REQUEST) ~= \"table\"",
+			"replacement": "false",
+			"reason": "M.TEST_REQUEST is written only by load_api_providers, which yields parse_test_request's table or nil, so returning it unconditionally returns the same value."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(model) ~= \"string\" then return nil, \"model name must be a string\" end",
+			"original": "type(model) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Both callers of build_url (post_and_parse_resolved and request_prebuilt) refuse a non-string model before calling it, so this branch never runs."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(model) ~= \"string\" then return nil, \"model name must be a string\" end",
+			"original": "nil, \"model name must be a string\"",
+			"replacement": "nil",
+			"reason": "Both callers of build_url (post_and_parse_resolved and request_prebuilt) refuse a non-string model before calling it, so this branch never runs."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if type(model) ~= \"string\" then return nil, \"model name must be a string\" end",
+			"original": "\"model name must be a string\"",
+			"replacement": "\"\"",
+			"reason": "Both callers of build_url (post_and_parse_resolved and request_prebuilt) refuse a non-string model before calling it, so this branch never runs."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if not decode_ok or decode_error ~= nil or type(decoded) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "For the first 'or': decode_lossless returns one value so decode_error is nil unless pcall failed, and then decoded is the error string, caught by the type check. The second 'or' mutant is killed."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if not listing or type(base) ~= \"string\" or base == \"\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "For the second 'or': type(base) is always string and base never empty here, so both forms reduce to 'not listing'. The first 'or' mutant is killed."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if not listing or type(base) ~= \"string\" or base == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "base is always the non-empty URL normalize_base_url returned (or the call is never reached), so it equals neither the empty string nor 'mutated'."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "if not request_authorized(\"Backboard\", current, on_fail) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The boolean goes up only through post_backboard_message, whose two callers ignore it; dispatch_probe passes no authority, so request_authorized cannot refuse there."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "local resolver_settled = settle_token_resolutions(\"warmup_quiesced\", false) == true",
+			"original": "\"warmup_quiesced\"",
+			"replacement": "\"\"",
+			"reason": "settle_token_resolutions uses reason only to notify waiters, and this call passes notify_waiters=false, so the string is never read."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_resume_pending = false",
+			"original": "_warmup_resume_pending = false",
+			"replacement": "do end",
+			"reason": "Every writer of _warmup_explicitly_stopped=true also sets _warmup_resume_pending=false, and only the not-stopped branch sets it true: it is already false here."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "local resolver_settled = settle_token_resolutions(\"warmup_resume\", false) == true",
+			"original": "\"warmup_resume\"",
+			"replacement": "\"\"",
+			"reason": "settle_token_resolutions uses reason only to notify waiters, and this call passes notify_waiters=false, so the string is never read."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "_warmup_resume_pending = false",
+			"original": "_warmup_resume_pending = false",
+			"replacement": "do end",
+			"reason": "Reached when pending is not true, or stopped is true which implies pending false (every stop clears it): the assignment cannot change what later '== true' tests read."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "accepted = false",
+			"original": "accepted = false",
+			"replacement": "do end",
+			"reason": "accepted is only read by the return of check_availability. A live owner with a stale generation can only be seen after that call returned: every bump first finishes the current owner."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "accepted = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "accepted is only read by the return of check_availability. A live owner with a stale generation can only be seen after that call returned: every bump first finishes the current owner."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "accepted = false",
+			"original": "accepted = false",
+			"replacement": "do end",
+			"reason": "The lease-missing branch returns the literal false on the next lines; accepted is never read after this assignment."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "accepted = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The lease-missing branch returns the literal false on the next lines; accepted is never read after this assignment."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "base_url = pending.base_url or \"\", token = pending.token or \"\", model = \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The model of the synthetic local entry is only compared with a rebuilt copy of itself (entry_current); requests use the model argument, so any constant behaves alike."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "and AuthPolicy.entry_matches(entry.provider, entry.base_url or \"\", provider_id, LocalServers.SERVERS)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "entry_matches returns true for the exact server id whatever the URL, and otherwise requires a loopback URL: neither '' nor 'mutated' is one."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "local text = type(raw) == \"string\" and text_utils.trim(raw) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "raw is Parser.strip_thinking's result, which is always a string, so the fallback is never used."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "settle_token_resolutions(\"resolver_preflight\", false)",
+			"original": "\"resolver_preflight\"",
+			"replacement": "\"\"",
+			"reason": "The reason and flag only reach waiters when notification is on; this caller passes false, and the string is never read then."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/remote.lua",
+			"source": "settle_token_resolutions(\"resolver_preflight\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The reason and flag only reach waiters when notification is on; this caller passes false, and the string is never read then."
 		}
 	]
 }

@@ -34,13 +34,9 @@ childProcess.execFileSync = (command, args, options) => {
 
 const TOOLS = abs('tools');
 const diagnostics = (name) => abs('tools', 'diagnostics', name);
-const QUALIFICATION = abs('tools.ci', 'dev-release-qualification.cjs');
 
-/** Replaces one resolved module in the require cache with a fake. */
-function stubModule(file, exports) {
-	const resolved = require.resolve(file);
-	require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };
-}
+/** The commit the receipts of a test are bound to. */
+const SOURCE = 'a'.repeat(40);
 
 /** Loads diagnostics modules anew, so patched child_process members are captured. */
 function fresh(name) {
@@ -195,15 +191,14 @@ function cli(name, args, { preload = [], env = {}, cwd } = {}) {
 }
 
 module.exports = {
+	SOURCE,
 	MODULE,
 	BUNDLE,
 	LAUNCHER,
 	SWIFT_TESTS,
 	SWIFT_SOURCES,
 	TOOLS,
-	QUALIFICATION,
 	diagnostics,
-	stubModule,
 	fresh,
 	tmp,
 	write,

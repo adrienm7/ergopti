@@ -211,3 +211,11 @@ test('without options the global fetch is used', async (t) => {
 	assert.equal(await submitIndexNow(C, URLS), 200);
 	assert.equal(fake.mock.callCount(), 1);
 });
+
+test('a share card is written at the strongest PNG compression', async () => {
+	const { default: sharp } = await import('sharp');
+	const card = { title: 't', description: 'd', label: 'l' };
+	const svg = Buffer.from(shareCardSvg(C, card));
+	const smallest = await sharp(svg).png({ compressionLevel: 9 }).toBuffer();
+	assert.ok((await renderShareCard(C, card)).equals(smallest));
+});

@@ -108,3 +108,11 @@ _TOIR_CommitCarriesTheAnswer() {
 }
 Test("onboarding import: the commit carries the answer to the reloaded driver (onboarding-import)",
 	_TOIR_CommitCarriesTheAnswer)
+
+_TOIR_OnlyARefusalIsLogged() {
+	Kept := _TOIR_Store(), Broken := _TOIR_Store(true)
+	Failure := "The import answer could not be stored"
+	AssertEqual(0, _OBLOG_Count(_OBLOG_Capture(() => Kept.Record(1)), Failure), "a stored answer reports nothing")
+	AssertEqual(1, _OBLOG_Count(_OBLOG_Capture(() => Broken.Record(1)), Failure), "a lost answer is logged")
+}
+Test("onboarding import: only a refused store is logged (onboarding-import)", _TOIR_OnlyARefusalIsLogged)
