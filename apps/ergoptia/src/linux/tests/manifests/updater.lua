@@ -23,6 +23,7 @@ return {
 	"tests.unit.updater.engine.install.test_release_install_steps",
 	"tests.unit.updater.engine.install.test_release_install_owners",
 	"tests.unit.updater.engine.install.test_release_install_actions",
+	"tests.unit.updater.engine.install.test_config_backup_ports",
 	"tests.unit.updater.engine.install.test_signature_refusals",
 	"tests.unit.updater.engine.vectors.test_release_decisions",
 }
