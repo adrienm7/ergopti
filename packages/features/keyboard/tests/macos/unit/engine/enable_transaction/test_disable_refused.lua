@@ -63,6 +63,7 @@ helpers.describe("turning Karabiner off", function()
 			disable()
 			world.calls.finish_stop(true)
 			helpers.assert_eq(answers, { { false, "rules-not-removed: synthetic karabiner.json refusal" } })
+			helpers.assert_eq(world.logged("error", "Karabiner integration disable: "), 1)
 			helpers.assert_eq(world.remap.get_enabled(), false)
 			helpers.assert_eq(world.calls.saved_enabled, { false })
 		end)
@@ -205,30 +206,30 @@ helpers.describe("a refused disable", function()
 	end)
 end)
 
+--- Counts the recovery timers armed; the first timer is the first-run wizard's.
+local function recovery_timers(world) return #world.calls.first_run_timers - 1 end
+
+--- Fails one disable with its rollback, the lease then in the given phase.
+--- @param status function Answer of the lease controller at that moment.
+--- @param body function Receives the world and the number of timers it armed.
+local function with_lost_rules(status, body)
+	with_disable({}, function(world, _, disable)
+		world.remap.regenerate = function(on_done)
+			world.lease.status = status
+			on_done(false, "deploy-failed")
+			return true
+		end
+		disable()
+		world.calls.stop_callback(false, "stop-cli-failed")
+		body(world, recovery_timers(world))
+	end)
+end
+
+local function in_phase(phase, token)
+	return function() return phase, { phase = phase, token = token, activation_blocked = false } end
+end
+
 helpers.describe("a disable whose rules did not come back", function()
-	--- Counts the recovery timers armed; the first timer is the first-run wizard's.
-	local function recovery_timers(world) return #world.calls.first_run_timers - 1 end
-
-	--- Fails one disable with its rollback, the lease then in the given phase.
-	--- @param status function Answer of the lease controller at that moment.
-	--- @param body function Receives the world and the number of timers it armed.
-	local function with_lost_rules(status, body)
-		with_disable({}, function(world, _, disable)
-			world.remap.regenerate = function(on_done)
-				world.lease.status = status
-				on_done(false, "deploy-failed")
-				return true
-			end
-			disable()
-			world.calls.stop_callback(false, "stop-cli-failed")
-			body(world, recovery_timers(world))
-		end)
-	end
-
-	local function in_phase(phase, token)
-		return function() return phase, { phase = phase, token = token, activation_blocked = false } end
-	end
-
 	helpers.it("are tried again at once when the lease has settled, once it has when it has not", function()
 		for _, phase in ipairs({ "failed", "idle", "prepared", "paused" }) do
 			with_lost_rules(in_phase(phase, TOKEN), function(_, armed) helpers.assert_eq(armed, 1, phase) end)
@@ -255,7 +256,9 @@ helpers.describe("a disable whose rules did not come back", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("the generation whose lost rules are tried again", function()
 	helpers.it("are looked for in the generation the lease holds now", function()
 		local successor = "00112233445566778899aabbccddeeff"
 		with_lost_rules(in_phase("stopping", successor), function(world)
