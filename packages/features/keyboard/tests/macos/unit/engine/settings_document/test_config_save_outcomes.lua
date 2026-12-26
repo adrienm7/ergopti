@@ -23,6 +23,13 @@ local function state_of(world, changes)
 	return state
 end
 
+--- The fields of a receipt its reader restores from; it may carry others.
+local function read_back(receipt)
+	if receipt == nil then return nil end
+	return { path = receipt.path, source = receipt.source, candidate = receipt.candidate,
+		verify_absence = receipt.verify_absence, publication_cleanup = receipt.publication_cleanup }
+end
+
 --- The bytes of both files after a save of these changes that must pass.
 local function saved(tap_hold, config, changes, ...)
 	local files
@@ -166,9 +173,12 @@ local function receipt_cases()
 		World.with(META, nil, function(world)
 			local ok, detail, receipt = World.save(world, state_of(world, { tap_holds_enabled = true, tap_hold_timeout_ms = 300 }))
 			helpers.assert_eq({ ok, detail }, { true, nil })
-			helpers.assert_eq(receipt, { path = TAP_HOLD, source = { status = "ok", content = META },
-				candidate = world.files[TAP_HOLD], verify_absence = true,
-				companion = { path = CONFIG, source = { status = "absent" }, candidate = world.files[CONFIG], verify_absence = true } })
+			helpers.assert_eq(read_back(receipt), { path = TAP_HOLD, source = { status = "ok", content = META },
+				candidate = world.files[TAP_HOLD], verify_absence = true })
+			helpers.assert_eq(read_back(receipt.companion), { path = CONFIG, source = { status = "absent" },
+				candidate = world.files[CONFIG], verify_absence = true })
+			helpers.assert_nil(receipt.publication_cleanup)
+			helpers.assert_nil(receipt.companion.publication_cleanup)
 			helpers.assert_eq({ world.writes[1].path, world.writes[2].path }, { CONFIG, TAP_HOLD })
 			helpers.assert_eq(World.said(world), { SAVED })
 		end)
@@ -247,7 +257,7 @@ local function companion_cases()
 		}) do
 			through_writer(prepare, case[1], function(outcome, receipt, world)
 				helpers.assert_eq(outcome, { false, case[2] })
-				helpers.assert_eq(receipt, case[3] and { path = CONFIG, candidate = "candidate", verify_absence = true,
+				helpers.assert_eq(read_back(receipt), case[3] and { path = CONFIG, candidate = "candidate", verify_absence = true,
 					source = { status = "ok", content = "[mod_combos]\n" }, publication_cleanup = cleanup } or nil)
 				helpers.assert_eq(world.writes, {})
 				helpers.assert_eq(World.said(world),
