@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local Fixture = require("tests.unit.keyboard.key_combinations_owner_fixture")
 local PAIR, TEXT = Fixture.PAIR, Fixture.TEXT
-local MANAGER = "tap_hold.engine.manager"
+local MANAGER, with_issued = Fixture.MANAGER, Fixture.with_issued
 
 helpers.describe("the options given to the combination engine", function()
 	helpers.it("carry the settings, the shared tap minimum and the owner's checks", function()
@@ -76,41 +76,6 @@ helpers.describe("the options given to the combination engine", function()
 		end)
 	end)
 end)
-
---- Runs a body with an owner over the production ports and a manager that
---- answers from the manager's own source file.
---- @param body function Receives the state; state.answer is the manager's.
---- @param case table|nil { path, text, overrides } of an unauthentic setup.
-local function with_issued(body, case)
-	case = case or {}
-	Fixture.with({ build = false, text = case.text, prepare = function(state)
-		local ports = state
-		package.loaded["settings.engine.paths"] = { config = function() return ports.route end }
-		package.loaded["core.fs.adapters.file_system"] = { read_with_status = function()
-			ports.calls.read = ports.calls.read + 1
-			if ports.on then ports.on("read", ports.calls.read) end
-			return ports.bytes, ports.status
-		end }
-	end }, function(state)
-		local path = case.path or package.searchpath(MANAGER, package.path)
-		-- Compiled under the manager's file name: the owner trusts that source only.
-		local observe = assert(loadstring("local state = ... return function(...) return state.observe(...) end", "@" .. path))(state)
-		function state.observe(owner, configured)
-			state.asked = { owner, configured }
-			return state.answer
-		end
-		state.answer, state.manager = true, { managed_pair_options_current = observe }
-		if case.manager ~= nil then state.manager = case.manager end
-		package.loaded[MANAGER] = state.manager
-		local options = state.options()
-		options.files, options.route = nil, nil
-		for name, value in pairs(case.overrides or {}) do options[name] = value end
-		state.owner = state.module.new(options)
-		state.issued = state.owner.engine_options({ tab = 300 })
-		function state.current() return state.module.buffered_settings_current(state.issued) end
-		body(state)
-	end)
-end
 
 helpers.describe("the options a first key may wait for a chord on", function()
 	helpers.it("are the very object the owner issued", function()

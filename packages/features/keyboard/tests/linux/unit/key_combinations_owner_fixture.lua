@@ -13,6 +13,7 @@ local helpers = require("tests.helpers")
 local M = {}
 
 M.OWNER = "shortcuts.engine.key_combinations"
+M.MANAGER = "tap_hold.engine.manager"
 M.PATH = "/controlled/config.toml"
 M.PAIR = "caps_lock_then_tab"
 M.REVERSE = "tab_then_caps_lock"
@@ -95,6 +96,41 @@ function M.with(options, body)
 	for name in pairs(package.loaded) do if saved[name] == nil then package.loaded[name] = nil end end
 	for name, value in pairs(saved) do package.loaded[name] = value end
 	if not ok then error(reason, 0) end
+end
+
+--- Runs a body with an owner over the production ports and a manager that
+--- answers from the manager's own source file.
+--- @param body function Receives the state; state.answer is the manager's.
+--- @param case table|nil { path, text, overrides } of an unauthentic setup.
+function M.with_issued(body, case)
+	case = case or {}
+	M.with({ build = false, text = case.text, prepare = function(state)
+		local ports = state
+		package.loaded["settings.engine.paths"] = { config = function() return ports.route end }
+		package.loaded["core.fs.adapters.file_system"] = { read_with_status = function()
+			ports.calls.read = ports.calls.read + 1
+			if ports.on then ports.on("read", ports.calls.read) end
+			return ports.bytes, ports.status
+		end }
+	end }, function(state)
+		local path = case.path or package.searchpath(M.MANAGER, package.path)
+		-- Compiled under the manager's file name: the owner trusts that source only.
+		local observe = assert(loadstring("local state = ... return function(...) return state.observe(...) end", "@" .. path))(state)
+		function state.observe(owner, configured)
+			state.asked = { owner, configured }
+			return state.answer
+		end
+		state.answer, state.manager = true, { managed_pair_options_current = observe }
+		if case.manager ~= nil then state.manager = case.manager end
+		package.loaded[M.MANAGER] = state.manager
+		local options = state.options()
+		options.files, options.route = nil, nil
+		for name, value in pairs(case.overrides or {}) do options[name] = value end
+		state.owner = state.module.new(options)
+		state.issued = state.owner.engine_options({ tab = 300 })
+		function state.current() return state.module.buffered_settings_current(state.issued) end
+		body(state)
+	end)
 end
 
 --- Runs an act during the nth question of one port, and nothing afterwards.
