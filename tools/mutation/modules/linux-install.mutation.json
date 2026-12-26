@@ -657,6 +657,13 @@
 			"original": "while ",
 			"replacement": "while ! ",
 			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "made=\"$(\"$tool_mktemp\" \"${2%/*}/.name-copy.XXXXXX\")\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "errexit ends the script on the failed temporary file without the guard."
 		}
 	]
 }

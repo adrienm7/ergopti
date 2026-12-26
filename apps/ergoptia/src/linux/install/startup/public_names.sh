@@ -114,7 +114,7 @@ renamed_unit() {
 	while line=; IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in ExecStart=*) line="$new_exec" ;; esac
 		printf '%s\n' "$line"
-	done < "$FORMER_UNIT"
+	done < "$former_unit_copy"
 }
 add_unit=false
 if present "$FORMER_UNIT"; then
@@ -158,21 +158,39 @@ publish() {
 	fi
 }
 
+# The bytes a rewrite reads. A loop cannot tell a failed read from the end of a
+# file, so it reads a copy: a source that cannot be read to its end stops here,
+# before anything is published.
+# @param $1 Variable receiving the copy's path. $2 Source file.
+copies=()
+discard_copies() { [ "${#copies[@]}" -eq 0 ] || "$tool_rm" -f -- "${copies[@]}"; }
+trap discard_copies EXIT
+snapshot() {
+	local made
+	made="$("$tool_mktemp" "${2%/*}/.name-copy.XXXXXX")" || return 1
+	copies+=("$made")
+	"$tool_cat" -- "$2" > "$made" || { record unreadable "$2"; return 1; }
+	printf -v "$1" '%s' "$made"
+}
+
 # Whether the receipt holds the present bytes of a file under a record name: a
 # file the user edited keeps no record, as after an install.
 owned_as() { "$tool_grep" -Fqx "$(digest_of "$2")"$'\t'"$1" "$MANIFEST"; }
 
 # Replaces one record of the receipt; an empty former name only adds.
 renew_record() {
-	local former="$1" name="$2" file="$3" row
+	local former="$1" name="$2" file="$3" row manifest_copy
 	row="$(digest_of "$file")"$'\t'"$name"
+	snapshot manifest_copy "$MANIFEST"
 	{
 		while line=; IFS= read -r line || [ -n "$line" ]; do
 			case "${line#*$'\t'}" in "$former"|"$name") ;; *) printf '%s\n' "$line" ;; esac
-		done < "$MANIFEST"
+		done < "$manifest_copy"
 		printf '%s\n' "$row"
 	} | publish "$MANIFEST" "$MANIFEST"
 }
+
+if regular "$FORMER_UNIT"; then snapshot former_unit_copy "$FORMER_UNIT"; fi
 
 changed=false
 if ! present "$COMMAND"; then
@@ -206,6 +224,7 @@ if "$move_entry"; then
 	if ! present "$ENTRY"; then
 		entry_exec="$(ergopti_desktop_exec "$COMMAND")"
 		main=false
+		snapshot former_entry_copy "$FORMER_ENTRY"
 		while line=; IFS= read -r line || [ -n "$line" ]; do
 			case "$line" in
 				'[Desktop Entry]'*) main=true ;;
@@ -213,7 +232,7 @@ if "$move_entry"; then
 				Exec=*|Exec\ *) if "$main"; then line="$entry_exec"; fi ;;
 			esac
 			printf '%s\n' "$line"
-		done < "$FORMER_ENTRY" | publish "$ENTRY" "$FORMER_ENTRY"
+		done < "$former_entry_copy" | publish "$ENTRY" "$FORMER_ENTRY"
 	fi
 	if "$entry_owned"; then renew_record @autostart @login "$ENTRY"; fi
 	"$tool_rm" -f -- "$FORMER_ENTRY"

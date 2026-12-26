@@ -378,6 +378,48 @@ function rewriting() {
 	});
 }
 
+/** A source that cannot be read to its end publishes nothing of it. */
+function unreadableSources() {
+	for (const [name, source, target] of [
+		['the former unit', 'formerUnit', 'unit'],
+		['the receipt', 'manifest', 'manifest'],
+		['the login entry', 'formerEntry', 'entry']
+	])
+		check(`${name} cut short stops the rename, what it would rewrite unchanged`, () => {
+			const at = installation({ entry: true });
+			const read = () => (fs.existsSync(at[target]) ? fs.readFileSync(at[target], 'utf8') : null);
+			const before = read();
+			const original = fs.readFileSync(at[source], 'utf8');
+			// It hands over the first line of that file, then fails as a disk does.
+			at.stub(
+				'cat',
+				'[ "$2" != "$CUT" ] || { /usr/bin/head -n 1 -- "$2"; exit 1; }\nexec /usr/bin/cat "$@"'
+			);
+			const run = at.run(undefined, { CUT: at[source] });
+			assert.notEqual(run.status, 0, run.stderr);
+			assert.match(run.stderr, /code=unreadable/);
+			assert.equal(read(), before);
+			assert.equal(fs.readFileSync(at[source], 'utf8'), original);
+			for (const directory of [at.units, path.dirname(at.entry), path.dirname(at.manifest)])
+				assert.deepEqual(
+					fs.readdirSync(directory).filter((file) => file.startsWith('.')),
+					directory === path.dirname(at.manifest) ? [path.basename(at.manifest)] : []
+				);
+		});
+	check('a copy of the receipt that cannot be made stops the rename, the receipt kept', () => {
+		const at = installation();
+		const before = fs.readFileSync(at.manifest, 'utf8');
+		// Only the first temporary beside the receipt is refused: the copy it reads.
+		const refused = path.join(at.home, 'refused');
+		at.stub(
+			'mktemp',
+			`case "$1" in *lib/ergopti/*) mkdir '${refused}' 2>/dev/null && exit 1 ;; esac\nexec /usr/bin/mktemp "$@"`
+		);
+		assert.notEqual(at.run().status, 0);
+		assert.equal(fs.readFileSync(at.manifest, 'utf8'), before);
+	});
+}
+
 /** The former unit ends once its successor runs. */
 function retirement() {
 	const retire = (at) => {
@@ -408,6 +450,7 @@ try {
 	enabledLinks();
 	rewriting();
 	retirement();
+	unreadableSources();
 } finally {
 	finish();
 }
