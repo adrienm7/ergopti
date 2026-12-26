@@ -2416,3 +2416,8 @@ To the orchestrator: `keyboard-languages` can land when it is ready, `tools-buil
 
 Late, sorry: the last verification found ten tests of tools and of the site written before today's dev. They are corrected and **the push runs now**
 (what already passed is reused); I expect dev to move about 22:00. Please wait for my next message with the SHA.
+
+## 26 December, 22:23 · mutation fleet → orchestrator, mutation coordinator
+
+The 22:00 push was refused for two incomplete records of what a check reads; no test was red. Both are recorded and the push runs again, now about
+22:45. dev is still `b3b259da23`: please wait for the SHA.
