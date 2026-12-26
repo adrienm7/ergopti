@@ -57,7 +57,7 @@ fi
 # The first Python that runs: python3 is a Store stub on a Windows without it.
 IDENTITY_PYTHON=python3
 python3 -c '' 2>/dev/null || IDENTITY_PYTHON=python
-"$IDENTITY_PYTHON" tools/dev/field-report-redact.py --staged || exit 1
+"$IDENTITY_PYTHON" tools/dev/field-report/field-report-redact.py --staged || exit 1
 
 # A module mount is a generated copy of a package: an edit made only in the
 # copy is refused here, since the regeneration below would silently undo it.
@@ -75,3 +75,7 @@ node tools/lint/format.cjs --staged
 
 # Lint coding conventions — blocks commit on any violation.
 node tools/lint/lint-conventions.js --fail-on-violations
+
+# American English — a British form in an English text of the commit is refused;
+# npm run fix:american-english rewrites it (tools/lint/american-english.toml).
+node tools/lint/check-american-english.cjs --staged

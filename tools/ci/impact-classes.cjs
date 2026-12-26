@@ -44,7 +44,7 @@ const LOCALE = new RegExp(
 const WINDOW_ASSET = new RegExp('^' + rel('lab.ui') + '/.+\\.(?:html?|css|m?js|cjs|json|svg|png)$');
 const LANE_TEST = new RegExp('^' + TREES_REL + '/(windows|macos|linux)/tests/(?:unit|meta)/');
 const BASELINE = new RegExp(
-	'^' + rel('tools') + '/lint/[a-z0-9-]+-(?:baseline|exceptions)\\.json$'
+	'^' + rel('tools') + '/lint/baselines/[a-z0-9-]+-(?:baseline|exceptions)\\.json$'
 );
 // The composite actions a lane's own jobs run.
 const LANE_ACTIONS = Object.freeze({

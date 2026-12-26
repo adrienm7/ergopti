@@ -1,0 +1,105 @@
+package keyboard;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import java.util.Locale;
+import java.util.Set;
+
+/** Reads a text aloud with an engine of the phone. Voices that need the network are refused unless the user allows them. */
+final class Lecture implements TextToSpeech.OnInitListener {
+
+	interface Host {
+		void said(String message);
+	}
+
+	private final Context c;
+	private final Host host;
+	private TextToSpeech t;
+	private String engine, waiting;
+	private boolean ready;
+
+	Lecture(Context c, Host host) {
+		this.c = c;
+		this.host = host;
+	}
+
+	/** Reads, or stops when it is already reading. */
+	void toggle(String text) {
+		if (ready && t.isSpeaking()) {
+			t.stop();
+			return;
+		}
+		if (text.trim().isEmpty()) {
+			host.said("Rien à lire : sélectionne ou écris un texte");
+			return;
+		}
+		String e = Store.prefs(c).getString("voiceEngine", "");
+		waiting = text;
+		if (t == null || !e.equals(engine)) {
+			stop();
+			waiting = text;
+			engine = e;
+			t = new TextToSpeech(c, this, e.isEmpty() ? null : e);
+		} else if (ready) speak();
+	}
+
+	void stop() {
+		if (t != null) {
+			t.shutdown();
+			t = null;
+		}
+		ready = false;
+		waiting = null;
+	}
+
+	@Override
+	public void onInit(int status) {
+		if (status != TextToSpeech.SUCCESS || t == null) {
+			stop();
+			host.said("Ce moteur de lecture ne répond pas");
+			return;
+		}
+		ready = true;
+		if (waiting != null) speak();
+	}
+
+	private void speak() {
+		SharedPreferences s = Store.prefs(c);
+		String text = waiting;
+		waiting = null;
+		Locale l = Locale.forLanguageTag(s.getString("dictationLanguage", "fr-FR"));
+		if (t.setLanguage(l) < TextToSpeech.LANG_AVAILABLE) {
+			host.said("Voix absente pour cette langue : installe-la dans les réglages d’Android");
+			return;
+		}
+		if (!s.getBoolean("voiceNetwork", false)) {
+			Voice now = t.getVoice(),
+				best = null;
+			Set<Voice> all = t.getVoices();
+			if (now != null && now.isNetworkConnectionRequired() && all != null) {
+				for (Voice v : all)
+					if (
+						!v.isNetworkConnectionRequired() &&
+						!v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) &&
+						v.getLocale().getLanguage().equals(l.getLanguage()) &&
+						(best == null || v.getQuality() > best.getQuality())
+					) best = v;
+				if (best == null) {
+					host.said("Ce moteur n’a pas de voix sans réseau");
+					return;
+				}
+				t.setVoice(best);
+			}
+		}
+		t.setSpeechRate(s.getInt("voiceRate", 100) / 100f);
+		int max = TextToSpeech.getMaxSpeechInputLength() - 1;
+		for (int i = 0; i < text.length(); i += max) t.speak(
+			text.substring(i, Math.min(text.length(), i + max)),
+			i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
+			null,
+			"t" + i
+		);
+	}
+}

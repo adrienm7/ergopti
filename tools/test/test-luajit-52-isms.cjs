@@ -35,6 +35,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
@@ -117,22 +118,13 @@ let scanned = 0;
  * file, and a suite that cannot run on the interpreter it gates is a suite that
  * gates nothing.
  * @param {string} dir Directory to walk.
- * @param {string[]} out Accumulator.
  * @returns {string[]}
  */
-function luaFiles(dir, out) {
-	out = out || [];
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			// vendor/ is third-party and not ours to rewrite.
-			if (entry.name === 'vendor' || entry.name === 'node_modules') continue;
-			luaFiles(full, out);
-		} else if (entry.name.endsWith('.lua')) {
-			out.push(full);
-		}
-	}
-	return out;
+function luaFiles(dir) {
+	// vendor/ is third-party and not ours to rewrite.
+	return filesUnder(dir, (name) => name === 'vendor' || name === 'node_modules').filter((file) =>
+		file.endsWith('.lua')
+	);
 }
 
 for (const root of ROOTS) {

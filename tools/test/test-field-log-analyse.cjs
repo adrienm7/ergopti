@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Field Log Analyser Tests
  * DESCRIPTION:
- * Runs the real tools/dev/field-log-analyse.py, the one analyser every field
+ * Runs the real tools/dev/field-report/field-log-analyse.py, the one analyser every field
  * report collector (macOS, Linux, Windows) runs on its scrubbed day logs:
  * 1. every vector of tools/test/fixtures/field-log-analyse/vectors.json still
  *    names a template its driver source writes, and the analyser reads the
@@ -31,7 +31,7 @@ const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const ANALYSER = path.join(ROOT, 'tools/dev/field-log-analyse.py');
+const ANALYSER = path.join(ROOT, 'tools/dev/field-report/field-log-analyse.py');
 const VECTORS = path.join(ROOT, 'tools/test/fixtures/field-log-analyse/vectors.json');
 const DRIVERS = ['macos', 'linux', 'windows'];
 
@@ -398,12 +398,12 @@ check('the analyser is Python 3.8 syntax with the standard library only', () => 
 	assert.doesNotMatch(source, /removeprefix|removesuffix|tomllib|\bmatch \w+:\n/);
 });
 
-// The machine facts (tools/dev/field-report-facts.py): the 2026-11-15 macOS
+// The machine facts (tools/dev/field-report/field-report-facts.py): the 2026-11-15 macOS
 // report could not tell whether a release and a developer app ran at once,
 // nor which process spent the 785 ms of idle CPU no timer explained. A report
 // folder with the collectors' fact lines, step timings and field run results
 // must give env.json, the timeline and the analysis findings that say so.
-const FACTS = path.join(ROOT, 'tools/dev/field-report-facts.py');
+const FACTS = path.join(ROOT, 'tools/dev/field-report/field-report-facts.py');
 
 /** Writes a report folder holding fact lines, step timings and results. */
 function factsFolder() {

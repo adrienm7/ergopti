@@ -34,7 +34,7 @@ const plant = (file, text) => {
 };
 const json = (value) => JSON.stringify(value);
 const lintFile = (name) => repoPaths.abs('tools.lint', name);
-const BASELINE = lintFile('audit-translations-unused-baseline.json');
+const BASELINE = lintFile('baselines/audit-translations-unused-baseline.json');
 const app = (tree, file) => path.join(appPath(tree), file);
 const tool = (file) => path.join(repoPaths.abs('tools'), file);
 
@@ -186,7 +186,7 @@ try {
 	const dead = ['dead.a', 'dead.b', 'dead.c', 'dead.d', 'dead.e', 'dead.f'];
 	const extra = Object.fromEntries(dead.map((key) => [key, 'text']));
 	plantCheckout(extra, ['dead.a']);
-	plant(lintFile('locale-identical-to-english-allowlist.json'), '["dead.b"]');
+	plant(lintFile('baselines/locale-identical-to-english-allowlist.json'), '["dead.b"]');
 	plant(repoPaths.abs('tools.ci', 'windows-exe-av-sites.json'), '["dead.c"]');
 	plant(tool('big.json'), `"dead.d"${' '.repeat(3e6)}`);
 	plant(tool('tests/a.py'), '"dead.e"');

@@ -8,7 +8,7 @@ reports of a real PC are clean. All steps are built. The setting is
 
 ## What a reload costs today
 
-`tools/dev/bench-ahk-reload.cjs` lets a real driver reload while another process
+`tools/dev/ahk/bench-ahk-reload.cjs` lets a real driver reload while another process
 presses one key. Six hosted Windows machines, 2026-12-23, 30 reloads, one press
 every 120 ms:
 
