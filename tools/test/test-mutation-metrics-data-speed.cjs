@@ -74,7 +74,7 @@ function tips(page) {
 	);
 }
 
-const t = (page, key) => page.context._t(`ui_typing.${key}`);
+const t = (page, key) => page.context._t(['ui_typing', key].join('.'));
 
 test('speed counts transitions over the time without pauses', () => {
 	const page = shown(day(timed(100, 30000, 99)));

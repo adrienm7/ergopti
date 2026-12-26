@@ -30,7 +30,7 @@ function test(name, callback) {
 
 const WATCHDOG = 120000;
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const t = (page, key) => page.context._t(`ui_typing.${key}`);
+const t = (page, key) => page.context._t(['ui_typing', key].join('.'));
 const history = (letter, count) => ({ historical: { c: { [letter]: item(count) } }, today: {} });
 
 /** A page whose first figures are on screen, with its host messages kept. */

@@ -146,7 +146,10 @@ sfb({ 14: 1 }, { 14: [pair('2', 1)] });
 const table = keyOf('hm_sfb', 14).tip_html;
 assert.match(table, /<table style="[^"]+"><tr style="color:[^"]+">.*<\/tr><\/table>$/);
 for (const key of ['sfb_share_key_tooltip', 'tooltip_sfb_rate', 'sfb_share_total_tooltip'])
-	assert.ok(table.includes(`title="${run(`escapeHtml(_t('ui_typing.${key}'))`)}"`), key);
+	assert.ok(
+		table.includes(`title="${run(`escapeHtml(_t('${['ui_typing', key].join('.')}'))`)}"`),
+		key
+	);
 
 page.elements.delete('sfb_heatmap_container');
 run('render_sfb_heatmap({}, {}, {})');
