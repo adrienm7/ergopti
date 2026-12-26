@@ -1,0 +1,75 @@
+// apps/ergoptia/src/android/tools/phone.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Running Android
+ * DESCRIPTION:
+ * What every test on a running Android needs: adb, waiting, pressing a place, and
+ * the keyboard installed and chosen.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const repoPaths = require('#paths');
+const { manifest } = require('#products');
+
+const OUT = repoPaths.abs('ergoptia.android', 'out');
+const APP = `${manifest.reverse_dns.current}.clavier`;
+const SERVICE = `${APP}/keyboard.Clavier`;
+const WAIT_MS = 1000;
+const TRIES = 20;
+
+/** Runs adb; its output, or an error that says what it said. */
+function adb(args, options = {}) {
+	const result = spawnSync('adb', args, { maxBuffer: 64 << 20, ...options });
+	if (result.error) throw result.error;
+	if (result.status !== 0)
+		throw new Error(`adb ${args.join(' ')} failed: ${result.stderr}${result.stdout}`);
+	return result.stdout;
+}
+const shell = (...args) => adb(['shell', ...args]).toString();
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const tap = ({ x, y }) => shell('input', 'tap', String(x), String(y));
+
+/** Asks again until there is an answer. */
+function until(what, ask) {
+	for (let i = 0; i < TRIES; i++) {
+		const answer = ask();
+		if (answer) return answer;
+		sleep(WAIT_MS);
+	}
+	throw new Error(`${what} never came`);
+}
+
+/** The keyboards Android knows. */
+const keyboards = () => shell('ime', 'list', '-a', '-s').split(/\s+/).filter(Boolean);
+
+/** Installs a file of out/. */
+const install = (file) => adb(['install', '-r', path.join(OUT, file)]);
+
+/** Turns the installed keyboard on and chooses it. */
+function choose() {
+	// Android lists a new keyboard a moment after it has installed it
+	until(`The keyboard ${SERVICE}`, () => keyboards().includes(SERVICE));
+	shell('ime', 'enable', SERVICE);
+	shell('ime', 'set', SERVICE);
+}
+
+/** The crashes and the freezes of the keyboard in the log of the system. */
+const crashes = (log) => {
+	const lines = log.split('\n');
+	return lines.filter(
+		(line, i) =>
+			(line.includes('FATAL EXCEPTION') && lines[i + 1]?.includes(`Process: ${APP},`)) ||
+			(line.includes('ANR in ') && line.includes(APP)) ||
+			(/>>> \S+ <<</.test(line) && line.includes(`>>> ${APP} <<<`))
+	);
+};
+
+module.exports = Object.freeze({
+	...{ APP, OUT, SERVICE, WAIT_MS },
+	...{ adb, choose, crashes, install, keyboards, shell, sleep, tap, until }
+});

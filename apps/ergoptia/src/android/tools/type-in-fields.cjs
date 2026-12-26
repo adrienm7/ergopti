@@ -23,19 +23,23 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
-const repoPaths = require('#paths');
-const { manifest } = require('#products');
+const {
+	APP,
+	OUT,
+	WAIT_MS,
+	adb,
+	choose,
+	install,
+	shell,
+	sleep,
+	tap,
+	until
+} = require('./phone.cjs');
 
-const OUT = repoPaths.abs('ergoptia.android', 'out');
 const SHOTS = path.join(OUT, 'e2e');
-const APP = `${manifest.reverse_dns.current}.clavier`;
-const SERVICE = `${APP}/keyboard.Clavier`;
 /** What is pressed: a hotstring that ★ ends, one that a space ends. The field must then hold WANTED. */
 const PRESSED = ['b', 'j', 'r', '★', ' ', 'e', 't', 'a', 'i', 't', ' '];
 const WANTED = 'bonjour était';
-const WAIT_MS = 1000;
-const TRIES = 20;
 
 const FIELDS = [
 	{ name: 'settings-of-the-keyboard', start: ['-n', `${APP}/keyboard.Reglages`] },
@@ -46,27 +50,6 @@ const FIELDS = [
 	{ name: 'message', start: ['-a', 'android.intent.action.SENDTO', '-d', 'sms:5550100'] },
 	{ name: 'search-of-the-settings', start: ['-a', 'android.settings.APP_SEARCH_SETTINGS'] }
 ];
-
-/** Runs adb; its output, or an error that says what it said. */
-function adb(args, options = {}) {
-	const result = spawnSync('adb', args, { maxBuffer: 64 << 20, ...options });
-	if (result.error) throw result.error;
-	if (result.status !== 0)
-		throw new Error(`adb ${args.join(' ')} failed: ${result.stderr}${result.stdout}`);
-	return result.stdout;
-}
-const shell = (...args) => adb(['shell', ...args]).toString();
-const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-
-/** Asks again until there is an answer. */
-function until(what, ask) {
-	for (let i = 0; i < TRIES; i++) {
-		const answer = ask();
-		if (answer) return answer;
-		sleep(WAIT_MS);
-	}
-	throw new Error(`${what} never came`);
-}
 
 /** Every view on the screen, those of the keyboard included. */
 function views() {
@@ -91,7 +74,6 @@ function views() {
 	return { xml, list };
 }
 
-const tap = ({ x, y }) => shell('input', 'tap', String(x), String(y));
 const fieldOf = ({ list }) =>
 	list.find((view) => view.class === 'android.widget.EditText' && view.package !== APP) ||
 	list.find((view) => view.class === 'android.widget.EditText');
@@ -156,13 +138,8 @@ function main() {
 	fs.rmSync(SHOTS, { recursive: true, force: true });
 	fs.mkdirSync(SHOTS, { recursive: true });
 	adb(['logcat', '-c']);
-	adb(['install', '-r', path.join(OUT, 'test.apk')]);
-	// Android lists a new keyboard a moment after it has installed it
-	until(`The keyboard ${SERVICE}`, () =>
-		shell('ime', 'list', '-a', '-s').split(/\s+/).includes(SERVICE)
-	);
-	shell('ime', 'enable', SERVICE);
-	shell('ime', 'set', SERVICE);
+	install('test.apk');
+	choose();
 	const results = FIELDS.map(tryField);
 	const log = adb(['logcat', '-d']).toString();
 	fs.writeFileSync(path.join(SHOTS, 'logcat.txt'), log);

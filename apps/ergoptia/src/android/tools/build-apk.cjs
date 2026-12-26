@@ -223,4 +223,7 @@ function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME, run });
+module.exports = Object.freeze({
+	...{ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
+	...{ run, testKey }
+});

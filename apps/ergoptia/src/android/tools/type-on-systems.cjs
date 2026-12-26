@@ -1,0 +1,273 @@
+// apps/ergoptia/src/android/tools/type-on-systems.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android Keyboard Under The System's Bar
+ * DESCRIPTION:
+ * On a running Android, with gestures then with three buttons, upright then on its
+ * side: types a sentence with the keyboard, and measures the bar the system puts
+ * in the keyboard's own window. Red when a key lies under that bar, when the text
+ * is wrong or when the keyboard crashed.
+ *
+ * FEATURES & RATIONALE:
+ * 1. The probe (tests/device) answers from inside the keyboard's process, so the
+ *    insets and the views are those the keyboard gets, not a guess from outside.
+ * 2. Each way of taking the arrow and the globe of Android away is tried on the
+ *    real system, once at once and once after the keyboard was closed and opened.
+ * 3. Another keyboard stays on, or Android would draw no globe.
+ *
+ * USAGE:  node {ergoptia.android}/tools/type-on-systems.cjs   (after build-probe.cjs)
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const Phone = require('./phone.cjs');
+const { APP, OUT, SERVICE, adb, shell, sleep, tap, until } = Phone;
+
+const SYSTEMS = path.join(OUT, 'systems');
+/** The sentence: a hotstring that ★ ends, words that a space ends, and a comma on the last rows. */
+const PRESSED = [...'bjr★ etait la '];
+const WANTED = 'bonjour était la';
+const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };
+/** Android has gestures since its version 10. */
+const GESTURES_SINCE = 29;
+/** Android tells each bar apart since its version 11. */
+const BARS_SINCE = 30;
+const BAR = 'com.android.internal.systemui.navbar';
+const MODES = [
+	{ name: 'gestures', overlay: `${BAR}.gestural`, setting: '2' },
+	{ name: 'buttons', overlay: `${BAR}.threebutton`, setting: '0' }
+];
+const TURNS = [
+	{ name: 'upright', rotation: '0', turned: ([w, h]) => h > w },
+	{ name: 'side', rotation: '1', turned: ([w, h]) => w > h }
+];
+/** The time a change of the bar takes to settle; the animations are off. */
+const SETTLE_MS = 1500;
+
+/** Asks the probe or the field; the text they answer. */
+function ask(action, what) {
+	const said = shell('am', 'broadcast', '-a', `probe.${action}`, '--es', 'what', what);
+	const found = /Broadcast completed: result=(-?\d+)(?:, data="([\s\S]*)")?/.exec(said);
+	if (!found) throw new Error(`am broadcast said: ${said}`);
+	const [, result, data] = found;
+	if (result === '0') return null;
+	if (result !== '1') throw new Error(`${action} ${what}: ${data}`);
+	return data ?? '';
+}
+
+/** What the keyboard's window holds, or null while it is not on the screen. */
+function look() {
+	const text = ask('KEYBOARD', 'state');
+	const state = text && JSON.parse(text);
+	return state?.shown && state.keys.length > 0 ? state : null;
+}
+
+/**
+ * What the system keeps for its bars on each side of the keyboard's window, in pixels.
+ * @param {object} state An answer of the probe.
+ * @returns {{left: number, top: number, right: number, bottom: number}}
+ */
+function barsOf({ api, insets, screen, usable, window }) {
+	const free = { left: 0, top: 0, right: 0, bottom: 0 };
+	if (api < BARS_SINCE) {
+		// These systems keep their bar out of what an application may use, below or beside it
+		const [right, bottom] = [0, 1].map((i) => Math.max(0, window[i + 2] - usable[i]));
+		return screen[0] === usable[0] ? { ...free, bottom } : { ...free, right };
+	}
+	return Object.fromEntries(
+		Object.keys(free).map((side) => [
+			side,
+			Math.max(...['navigationBars', 'captionBar'].map((bar) => insets[bar][side]))
+		])
+	);
+}
+
+/** Every view of a tree that a test keeps. */
+function viewsOf(tree, kept) {
+	return [
+		...(kept(tree) ? [tree] : []),
+		...(tree.inside ?? []).flatMap((view) => viewsOf(view, kept))
+	];
+}
+
+/** The buttons Android draws in the keyboard's window and that are on the screen. */
+const buttonsOf = ({ tree }) =>
+	viewsOf(tree, ({ class: name, shown }) => shown && /navigationbar\.KeyButtonView$/.test(name));
+
+const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
+/**
+ * The keys that the system covers.
+ * @param {object} state An answer of the probe.
+ * @returns {string[]} Their names, those outside the free part of the window first.
+ */
+function covered(state) {
+	const { window, keys } = state;
+	const bars = barsOf(state);
+	const free = [window[0] + bars.left, window[1], window[2] - bars.right, window[3] - bars.bottom];
+	const buttons = buttonsOf(state);
+	return keys
+		.filter(
+			({ place }) =>
+				place[0] < free[0] ||
+				place[2] > free[2] ||
+				place[3] > free[3] ||
+				buttons.some((button) => overlaps(button.place, place))
+		)
+		.map(({ says }) => says);
+}
+
+const middle = ([left, top, right, bottom]) => ({
+	x: Math.round((left + right) / 2),
+	y: Math.round((top + bottom) / 2)
+});
+
+/** Types the sentence where the keys are now; the text of the field. */
+function type(state) {
+	ask('FIELD', 'clear');
+	const places = new Map();
+	for (const sign of new Set(PRESSED)) {
+		const names = NAMES[sign] ?? [sign, `${sign.toUpperCase()} majuscule`];
+		const key = state.keys.find(({ says }) => names.includes(says));
+		if (!key) throw new Error(`no key « ${sign} » among ${state.keys.map((k) => k.says)}`);
+		places.set(sign, middle(key.place));
+	}
+	for (const sign of PRESSED) tap(places.get(sign));
+	sleep(Phone.WAIT_MS);
+	return ask('FIELD', 'text') ?? '';
+}
+
+/** Keeps the picture of the screen and what the probe says; the answer of the probe. */
+function keep(name) {
+	fs.writeFileSync(path.join(SYSTEMS, `${name}.png`), adb(['exec-out', 'screencap', '-p']));
+	const state = look();
+	fs.writeFileSync(path.join(SYSTEMS, `${name}.json`), JSON.stringify(state, null, '\t'));
+	return state;
+}
+
+const openField = () => shell('am', 'start', '-W', '-n', `${APP}.probe/probe.Field`);
+
+/** Closes the keyboard and opens it again. */
+function reopen() {
+	shell('input', 'keyevent', 'KEYCODE_HOME');
+	until('The closed keyboard', () => !look());
+	openField();
+	until('The keyboard opened again', look);
+	sleep(SETTLE_MS);
+}
+
+/** The figures of one state that the table shows. */
+function figures(state) {
+	const px = ({ left, right, bottom }) => `${bottom}${left || right ? ` (${left}/${right})` : ''}`;
+	return {
+		density: state.density,
+		...(state.api < BARS_SINCE
+			? { bars: JSON.stringify(barsOf(state)) }
+			: {
+					navigationBars: px(state.insets.navigationBars),
+					captionBar: px(state.insets.captionBar),
+					captionVisible: state.insets.captionBar.visible
+				}),
+		barFrame: state.barFrame,
+		buttons: buttonsOf(state).map(({ says }) => says ?? '?'),
+		covered: covered(state).length
+	};
+}
+
+/** Tries one way to take the buttons of Android away, then puts them back. */
+function tryHiding(name, way) {
+	const said = ask('KEYBOARD', `hide-${way}`);
+	sleep(SETTLE_MS);
+	const at = figures(keep(`${name}-hide-${way}`));
+	reopen();
+	const again = figures(keep(`${name}-hide-${way}-reopened`));
+	ask('KEYBOARD', `show-${way}`);
+	sleep(SETTLE_MS);
+	return { way, said, at, again };
+}
+
+/** Types and measures in one mode, one way up. */
+function measure(api, mode, turn) {
+	const name = `${api}-${mode.name}-${turn.name}`;
+	const problems = [];
+	const row = { name, problems, tries: [] };
+	try {
+		shell('settings', 'put', 'system', 'user_rotation', turn.rotation);
+		openField();
+		until(`The screen ${turn.name}`, () => {
+			const state = look();
+			return state && turn.turned(state.screen);
+		});
+		sleep(SETTLE_MS);
+		row.text = type(look());
+		if (!row.text.toLowerCase().includes(WANTED)) problems.push(`the field holds « ${row.text} »`);
+		const state = keep(name);
+		row.figures = figures(state);
+		const under = covered(state);
+		if (under.length > 0) problems.push(`under the bar of Android: ${under.join(', ')}`);
+		if (api >= BARS_SINCE)
+			for (const way of state.barFrame === 'absent' ? ['caption'] : ['caption', 'bar'])
+				row.tries.push(tryHiding(name, way));
+	} catch (error) {
+		problems.push(error.message);
+		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
+	}
+	fs.writeFileSync(path.join(SYSTEMS, `${name}-windows.txt`), shell('dumpsys', 'window'));
+	return row;
+}
+
+/** Puts the bar of Android in one mode. */
+function useMode({ name, overlay, setting }) {
+	shell('cmd', 'overlay', 'enable-exclusive', '--category', overlay);
+	until(
+		`The bar with ${name}`,
+		() => shell('settings', 'get', 'secure', 'navigation_mode').trim() === setting
+	);
+	sleep(SETTLE_MS);
+}
+
+/** Starts the probe in the keyboard's process, then the keyboard, with another one beside it. */
+function start() {
+	for (const file of ['test.apk', 'probe.apk']) Phone.install(file);
+	shell('am', 'instrument', `${APP}.probe/probe.Probe`);
+	for (const other of Phone.keyboards().filter((id) => id !== SERVICE))
+		shell('ime', 'enable', other);
+	Phone.choose();
+	shell('settings', 'put', 'system', 'accelerometer_rotation', '0');
+	openField();
+	until('The keyboard', look);
+}
+
+function main() {
+	fs.rmSync(SYSTEMS, { recursive: true, force: true });
+	fs.mkdirSync(SYSTEMS, { recursive: true });
+	adb(['logcat', '-c']);
+	const api = Number(shell('getprop', 'ro.build.version.sdk'));
+	start();
+	console.log(`Android ${api}, keyboards: ${shell('ime', 'list', '-s').trim().split(/\s+/)}`);
+	const rows = [];
+	for (const mode of api < GESTURES_SINCE ? MODES.slice(1) : MODES) {
+		if (api >= GESTURES_SINCE) useMode(mode);
+		for (const turn of TURNS) {
+			const row = measure(api, mode, turn);
+			rows.push(row);
+			console.log(JSON.stringify(row, null, '\t'));
+		}
+	}
+	const log = adb(['logcat', '-d']).toString();
+	fs.writeFileSync(path.join(SYSTEMS, 'logcat.txt'), log);
+	fs.writeFileSync(path.join(SYSTEMS, 'results.json'), JSON.stringify(rows, null, '\t'));
+	const crashes = Phone.crashes(log);
+	for (const { name, problems } of rows)
+		console.log(`${problems.length === 0 ? 'ok ' : 'RED'}  ${name}  ${problems.join('; ')}`);
+	if (crashes.length > 0) console.log(`RED  ${crashes.length} crash(es): ${crashes.join('\n')}`);
+	if (crashes.length > 0 || rows.some(({ problems }) => problems.length > 0)) process.exitCode = 1;
+}
+
+if (require.main === module) main();
+
+module.exports = Object.freeze({ barsOf, buttonsOf, covered });

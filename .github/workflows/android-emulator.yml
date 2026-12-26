@@ -1,31 +1,37 @@
 # .github/workflows/android-emulator.yml
 
-# Types with the Android keyboard in the fields of real applications, on an
-# emulated phone. Only a person starts it. It holds no secret: the app is signed
-# with a key made for the run alone.
+# Types with the Android keyboard on emulated phones, from the oldest Android the
+# app accepts to the newest: with gestures and with three buttons, upright and on
+# the side, then in the fields of real applications. One push that changes how it
+# is tested is one run; nothing else starts it. It holds no secret: the app is
+# signed with a key made for the run alone.
 
 name: Android emulator
 
 on:
+  push:
+    branches: [android-real-systems]
+    paths:
+      - .github/workflows/android-emulator.yml
+      - apps/*/src/android/tests/device/**
+      - apps/*/src/android/tools/phone.cjs
+      - apps/*/src/android/tools/type-*.cjs
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-emulator
+  group: android-emulator-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  type:
-    name: Type in real fields
+  build:
+    name: Build the app and the probe
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
-      # avdmanager and emulator do not agree on where a phone is kept by default
-      ANDROID_AVD_HOME: ${{ github.workspace }}/.android-phones
-      IMAGE: system-images;android-34;google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,12 +49,54 @@ jobs:
           sudo python3 tools/ci/runner/ubuntu_apt.py -y --no-install-recommends "${packages[@]}"
           npm ci --ignore-scripts
 
-      - name: Build the app with a key of its own
-        run: node apps/*/src/android/tools/build-apk.cjs --test-key
+      - name: Build both with one key of their own
+        run: |
+          set -euo pipefail
+          node apps/*/src/android/tools/build-apk.cjs --test-key
+          node apps/*/src/android/tools/build-probe.cjs
+
+      - name: Keep them for the phones
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-emulator-apps
+          path: |
+            apps/*/src/android/out/test.apk
+            apps/*/src/android/out/probe.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  type:
+    name: Type on Android ${{ matrix.api }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      # Each system answers for itself
+      fail-fast: false
+      matrix:
+        api: [26, 34, 35, 36]
+    env:
+      # avdmanager and emulator do not agree on where a phone is kept by default
+      ANDROID_AVD_HOME: ${{ github.workspace }}/.android-phones
+      IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Take the app and the probe
+        uses: actions/download-artifact@v4
+        with:
+          name: android-emulator-apps
+          path: ${{ runner.temp }}/apps
 
       - name: Install the emulated phone
         run: |
           set -euo pipefail
+          out="$(echo apps/*/src/android)/out"
+          mkdir -p "$out"
+          find "$RUNNER_TEMP/apps" -name '*.apk' -exec cp {} "$out/" \;
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -58,24 +106,31 @@ jobs:
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
 
-      - name: Start it and type
+      - name: Start it
         run: |
           set -euo pipefail
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           mkdir -p "$RUNNER_TEMP/emulator"
-          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator/log.txt" 2>&1 &
+          nohup emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator/log.txt" 2>&1 &
           phone=$!
-          for ((i = 0; i < 150; i++)); do
+          for ((i = 0; i < 240; i++)); do
             kill -0 "$phone" || { cat "$RUNNER_TEMP/emulator/log.txt"; exit 1; }
             booted="$(timeout 10 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r' || true)"
             [ "$booted" = 1 ] && break
             sleep 2
           done
-          [ "$booted" = 1 ] || { echo 'The phone did not start in five minutes'; exit 1; }
+          [ "$booted" = 1 ] || { echo 'The phone did not start in eight minutes'; exit 1; }
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             adb shell settings put global "$scale" 0
           done
-          node apps/*/src/android/tools/type-in-fields.cjs
+
+      - name: Type with each bar, upright and on the side
+        run: node apps/*/src/android/tools/type-on-systems.cjs
+
+      - name: Type in the fields of real applications
+        if: always() && matrix.api == 34
+        run: node apps/*/src/android/tools/type-in-fields.cjs
 
       - name: Read what Android said
         if: always()
@@ -85,8 +140,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-emulator
+          name: android-emulator-${{ matrix.api }}
           path: |
+            apps/*/src/android/out/systems/
             apps/*/src/android/out/e2e/
             ${{ runner.temp }}/emulator/
           if-no-files-found: warn
