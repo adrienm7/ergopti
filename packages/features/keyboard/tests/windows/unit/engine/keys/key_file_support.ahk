@@ -95,17 +95,6 @@ _KFS_World(Source) {
 	return World
 }
 
-; The one keyboard file of that name. The framework finds a file by its name in
-; the whole driver, which takes longer than all the cases of a test.
-_KFS_FileNamed(Name) {
-	Found := []
-	Loop Files, _DriverDir . "\keyboard\*.ahk", "FR"
-		if (A_LoopFileName = Name)
-			Found.Push(A_LoopFileFullPath)
-	AssertEqual(1, Found.Length, "one keyboard file must be named " . Name)
-	return Found[1]
-}
-
 ; Presses the keys of each case in a child script holding one key file.
 ; @param Symbol {String} A function only that key file defines, or the name of a
 ;   file that defines none (« nav_layer.ahk »).
@@ -126,8 +115,8 @@ _KFS_Complete(State, Code, Output, ErrorText) {
 
 ; @returns {Array} The trace of each case, in order.
 KeyFileRun(Symbol, Cases, Extra := "") {
-	Source := _KFS_Generated(FileRead(InStr(Symbol, ".ahk") ? _KFS_FileNamed(Symbol)
-		: _DriverProductionFileForSymbol(Symbol), "UTF-8"))
+	Source := _KFS_Generated(InStr(Symbol, ".ahk") ? _DriverFileSource(Symbol)
+		: FileRead(_DriverProductionFileForSymbol(Symbol), "UTF-8"))
 	Directory := A_Temp . "\key_file_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
 	Lines := ""
 	for Row in Cases
