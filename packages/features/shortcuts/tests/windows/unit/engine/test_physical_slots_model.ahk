@@ -117,7 +117,8 @@ _PSM_Sets() {
 	AssertTrue(Held.Has("ctrl") && Held.Has("shift"))
 	for Bad in ["ctrl", 3, ["ctrl", "ctrl"], ["Ctrl"], ["hyper"], [5], Map("hyper", 1), Map("ctrl", 2),
 		Map("ctrl", "1"), Map("ctrl", -1), Map(5, 1)]
-		AssertEqual(0, PhysicalSlots.ModifierSet(Bad) is Map ? 1 : 0, "a malformed set is refused")
+		AssertEqual(0, PhysicalSlots.ModifierSet(Bad), "a malformed set answers 0")
+	AssertTrue(Held["ctrl"] && Held["shift"], "a held modifier is recorded as held")
 }
 Test("physical slots: a modifier set is closed and exact", _PSM_Sets)
 
@@ -143,9 +144,11 @@ _PSM_Parse() {
 	AssertEqual(0, Model.Parse("physical_none_KeyQ")["mods"].Count)
 	for Bad in ["meta_KeyQ", 7, "physical_KeyQ", "physical_none_Nope", "physical_hyper_KeyQ",
 		"physical_ctrl_ctrl_KeyQ", "physical_shift_ctrl_KeyQ", "physical__KeyQ", "physical_Ctrl_KeyQ"] {
-		AssertEqual(0, Model.Parse(Bad) is Map ? 1 : 0, "only the canonical spelling parses")
+		AssertEqual(0, Model.Parse(Bad), "only the canonical spelling parses")
 		AssertFalse(Model.Owns(Bad))
 	}
+	AssertEqual(0, Model.Parse(Map()), "a stored value of another type answers 0")
+	AssertFalse(Model.Owns([]))
 	AssertTrue(Model.Owns("physical_super_KeyA"))
 }
 Test("physical slots: only the canonical spelling of a slot is owned", _PSM_Parse)
@@ -160,3 +163,18 @@ _PSM_Load() {
 	finally FileDelete(Path)
 }
 Test("physical slots: the registry is the shared one unless another is named", _PSM_Load)
+
+_PSM_Named() {
+	for Registry in [_PSM_Registry(Map("Key-Q", _PSM_Key("SC010"))), _PSM_Registry(Map("KeyQ", _PSM_Key("")))] {
+		Caught := 0
+		try PhysicalSlots(Registry)
+		catch ValueError as Err
+			Caught := Err
+		AssertContains(Caught.What, "__New", "the refusal points at the constructor")
+		AssertContains(Caught.Extra, "Key", "the refusal names the bad key")
+	}
+	; One key without identity must not answer an empty capture.
+	Model := PhysicalSlots(_PSM_Registry(Map("KeyQ", _PSM_Key(JSON_NULL), "KeyA", _PSM_Key("SC01E"))))
+	AssertEqual("", Model.CodeFor(""))
+}
+Test("physical slots: a refusal names the key, an empty capture none", _PSM_Named)

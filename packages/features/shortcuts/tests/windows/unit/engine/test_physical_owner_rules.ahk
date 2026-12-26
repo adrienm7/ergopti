@@ -84,6 +84,8 @@ _POR_Others(*) {
 	AssertEqual(true, _POR_Call([_POR_Delete("physical_ctrl_Nope"), _POR_Row("physical_ctrl_KeyQ")],
 		Stored(Map("physical_ctrl_Nope", "copy"))), "a deleted slot no longer counts")
 	AssertEqual(true, _POR_Call([_POR_Row("physical_ctrl_KeyQ")], Stored(Map("physical_ctrl_KeyA", "copy"))))
+	AssertEqual("source_changed", _POR_Call([_POR_Delete("physical_ctrl_KeyQ"), _POR_Row("physical_ctrl_KeyA")],
+		Stored(Map("physical_ctrl_keyq", "copy"))), "a deletion removes only the exact spelling")
 }
 Test("physical owner: the stored physical slots are claims of the check", () => _POR_Run(_POR_Others))
 
@@ -139,7 +141,7 @@ _POR_Model(Scan) {
 
 ; Without ports the owner reads the live assignments, tap keys and native hotkeys.
 _POR_Live(*) {
-	global KeyboardShortcutAssignments, TapKeyAssignments, TAP_KEY_ORDER
+	global KeyboardShortcutAssignments, TapKeyAssignments, TAP_KEY_ORDER, TAP_KEY_SCANCODES
 	SavedKeyboard := IsSet(KeyboardShortcutAssignments) ? KeyboardShortcutAssignments : unset
 	SavedTaps := TapKeyAssignments
 	Scan := _POR_SpareScan()
@@ -174,3 +176,44 @@ _POR_Live(*) {
 	}
 }
 Test("physical owner: the live driver is read when no port is given", () => _POR_Run(_POR_Live))
+
+; Two registry keys may name one scan code: binding both is a collision.
+_POR_Twins(Lines) {
+	Model := PhysicalSlots(Map("schema_version", 1, "forms", [], "keys",
+		Map("KeyQ", Map("kind", "key", "ahk", "SC010"), "KeyZ", Map("kind", "key", "ahk", "SC010"))))
+	AssertEqual("collision", _POR_Call([_POR_Row("physical_ctrl_KeyQ")], Map("model", Model,
+		"assignments", () => Map("physical_ctrl_KeyZ", "paste"))))
+	AssertTrue(_POR_Logged(Lines, "collides with 'keyboard__physical_ctrl_KeyZ'."))
+}
+Test("physical owner: another slot on the same scan code collides", () => _POR_Run(_POR_Twins))
+
+_POR_Resolver(*) {
+	Ports := Map("registrar", () => [Map("spec", "^named_q", "owner", "custom")],
+		"scan_of", (Key) => Key == "named_q" ? 16 : 0)
+	AssertEqual("collision", _POR_Call([_POR_Row("physical_ctrl_KeyQ")], Ports),
+		"the given resolver names the key of a registrar binding")
+}
+Test("physical owner: the injected key resolver is used", () => _POR_Run(_POR_Resolver))
+
+; The tap key tables are filled at boot: a save before that sees no tap key.
+_POR_TapTables(*) {
+	global TapKeyAssignments, TAP_KEY_ORDER, TAP_KEY_SCANCODES
+	SavedTaps := TapKeyAssignments, SavedOrder := TAP_KEY_ORDER
+	Code := PhysicalSlots.Load().CodeFor(Format("SC{:03X}", TAP_KEY_SCANCODES[SavedOrder[1]]))
+	Owner := PhysicalShortcutCollisions(Map("assignments", () => Map(), "registrar", () => [],
+		"probe", (*) => false))
+	Rows := [_POR_Row("physical_none_" . Code)]
+	try {
+		TapKeyAssignments := Map()
+		AssertEqual(true, Owner.Call(Rows), "a tap key with no stored action is free")
+		TapKeyAssignments := unset
+		AssertEqual(true, Owner.Call(Rows), "no assignment table yet")
+		TapKeyAssignments := Map(SavedOrder[1], "copy")
+		TAP_KEY_ORDER := unset
+		AssertEqual(true, Owner.Call(Rows), "no key order yet")
+	} finally {
+		TapKeyAssignments := SavedTaps
+		TAP_KEY_ORDER := SavedOrder
+	}
+}
+Test("physical owner: tap keys count only once their tables are loaded", () => _POR_Run(_POR_TapTables))

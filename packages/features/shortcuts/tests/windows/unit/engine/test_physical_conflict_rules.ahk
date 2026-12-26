@@ -62,6 +62,8 @@ _PCR_Malformed() {
 	_PCR_Expect("", "", [_PCR_Chord(Map("binding", 4))], "a numeric binding")
 	_PCR_Expect("", "", [_PCR_Without(_PCR_Chord(), "kind")], "a claim without kind")
 	_PCR_Expect("", "", [_PCR_Chord(Map("kind", "other"))], "an unknown kind")
+	_PCR_Expect("", "", [Map("kind", "other", "binding", "other", "codes", [16])],
+		"an unknown kind is not read as a prefix")
 	_PCR_Expect("", "", [_PCR_Without(_PCR_Chord(), "code")], "a chord without code")
 	_PCR_Expect("", "", [_PCR_Chord(Map("code", "16"))], "a chord with a text code")
 	_PCR_Expect("", "", [_PCR_Without(_PCR_Chord(), "mods")], "a chord without modifiers")
@@ -194,16 +196,15 @@ Test("physical policy: a hotkey name reads back as its key and modifiers", _PCR_
 _PCR_Unreadable() {
 	global _LOGGER_TEST_SINK
 	for Bad in [5, ""]
-		AssertEqual(0, _PCR_Read(Bad) is Map ? 1 : 0)
+		AssertEqual(0, _PCR_Read(Bad), "no hotkey name reads as 0")
 	for Scan in [0, -1, "30", 1.5]
-		AssertEqual(0, _PCR_Read("b", ((Value, *) => Value).Bind(Scan)) is Map ? 1 : 0,
-			"no scan code, no claim")
+		AssertEqual(0, _PCR_Read("b", ((Value, *) => Value).Bind(Scan)), "no scan code, no claim")
 	AssertEqual(1, _PCR_Read("b", (*) => 1)["code"], "the lowest scan code counts")
 	Saved := _LOGGER_TEST_SINK
 	Lines := []
 	try {
 		LoggerSetTestSink((Line) => Lines.Push(Line))
-		AssertEqual(0, _PCR_Read("^Mystery", (Key) => _PCR_Throw()) is Map ? 1 : 0)
+		AssertEqual(0, _PCR_Read("^Mystery", (Key) => _PCR_Throw()))
 	} finally _LOGGER_TEST_SINK := Saved
 	AssertEqual(1, Lines.Length)
 	AssertContains(Lines[1], "The key of hotkey '^Mystery' could not be resolved: qualification lost.")

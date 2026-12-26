@@ -150,6 +150,14 @@ _SSPR_Inputs() {
 	_SSPR_Unresolved(Map("configuration_generation", -1), "TypeError", "claim provenance", "no generation")
 	_SSPR_Unresolved(Map("explicit_claims", []), "TypeError", "claim provenance", "no claims table")
 	_SSPR_Unresolved(Map("admission", "x"), "TypeError", "live gates", "no gates")
+	NoGeneration := _SSPR_Options()
+	NoGeneration.Delete("configuration_generation")
+	_SSPR_Throws(StarSlotResolve.Bind(NoGeneration), "TypeError", "claim provenance", "a missing generation")
+	for Gate in ["master", "paused", "inhibited"] {
+		Gates := Map("master", 1, "paused", 0, "inhibited", 0)
+		Gates.Delete(Gate)
+		_SSPR_Unresolved(Map("admission", Gates), "TypeError", "boolean gates", "a missing " . Gate)
+	}
 	for Gate in ["master", "paused", "inhibited"]
 		_SSPR_Unresolved(_SSPR_Admission(Gate, "yes"), "TypeError", "boolean gates", "a bad " . Gate)
 }
@@ -194,6 +202,17 @@ _SSPR_Delivery() {
 		Partial := Live.Clone()
 		Partial.Delete(Key)
 		AssertFalse(StarSlotCanDeliver(Decision, Partial), "a state without " . Key . " delivers nothing")
+	}
+	; A state that lost its generation never matches a decision of generation 1.
+	First := StarSlotResolve(_SSPR_Options(Map("source", _SSPR_Source([_SSPR_Candidate()], , 1),
+		"configuration_generation", 1)))
+	Current := Live.Clone()
+	Current["source_generation"] := 1, Current["configuration_generation"] := 1
+	AssertTrue(StarSlotCanDeliver(First, Current))
+	for Key in ["source_generation", "configuration_generation"] {
+		Partial := Current.Clone()
+		Partial.Delete(Key)
+		AssertFalse(StarSlotCanDeliver(First, Partial), "no " . Key)
 	}
 	AssertFalse(StarSlotCanDeliver("x", Live))
 	AssertFalse(StarSlotCanDeliver(Decision, "x"))

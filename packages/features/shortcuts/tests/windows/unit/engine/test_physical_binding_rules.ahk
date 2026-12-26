@@ -165,3 +165,35 @@ _PBR_Press(State) {
 	AssertEqual(1, State.Ran.Length)
 }
 Test("physical binding: a press runs only for the held key, running, without AltGr", () => _PBR_Run(_PBR_Press))
+
+; The callback handed to the registrar presses the slot and runs its action.
+_PBR_Callback(State) {
+	AssertEqual(1, PhysicalShortcutDelivery.BindAll(_PBR_Ports(State, Map("physical_ctrl_KeyQ", "copy"))))
+	State.Bound[1].Callback.Call(Map("suspended", false, "physical", true, "altgr", false))
+	AssertEqual(1, State.Ran.Length)
+	AssertEqual("physical_ctrl_KeyQ", State.Ran[1])
+}
+Test("physical binding: the bound callback runs its slot's action", () => _PBR_Run(_PBR_Callback))
+
+_PBR_FollowOnce(State) {
+	Model := PhysicalSlots(Map("schema_version", 1, "forms", [], "keys",
+		Map("KeyQ", Map("kind", "key", "ahk", "SC07B"))))
+	Asked := []
+	Ports := _PBR_Ports(State, Map(), Map("model", Model,
+		"available", () => (Asked.Push(true), Asked.Length == 1)))
+	AssertTrue(PhysicalShortcutDelivery.Follow("physical_ctrl_KeyQ", "copy", Ports))
+	AssertEqual(1, State.Bound.Length, "one qualification answer covers the whole follow")
+	AssertEqual("ctrl+sc07b", State.Bound[1].Chord, "the given model names the key")
+	AssertTrue(PhysicalShortcutDelivery.Handles.Has("^SC07B"))
+	AssertTrue(PhysicalShortcutDelivery.Follow("physical_ctrl_KeyQ", "none",
+		_PBR_Ports(State, Map(), Map("model", Model))))
+	AssertEqual(1, State.Released.Length, "released under the given model's key")
+}
+Test("physical binding: a follow uses the given model and asks once", () => _PBR_Run(_PBR_FollowOnce))
+
+_PBR_FollowEmptied(State) {
+	AssertTrue(PhysicalShortcutDelivery.Follow("physical_ctrl_KeyQ", "none", _PBR_Ports(State, Map())))
+	AssertFalse(_PBR_Logged(State, "Registering physical shortcut slots"), "nothing is registered")
+	AssertEqual(0, State.Checked.Length)
+}
+Test("physical binding: emptying a slot starts no registration", () => _PBR_Run(_PBR_FollowEmptied))
