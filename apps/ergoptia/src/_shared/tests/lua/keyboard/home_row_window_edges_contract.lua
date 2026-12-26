@@ -243,8 +243,9 @@ local function settings_cases(helpers, board)
 		helpers.assert_eq({ settings.hands.KeyA, settings.hands.KeyS, settings.hands.KeyJ, reported }, { "right", "left", "right", {} })
 		helpers.assert_eq({ settings.opposite_hand, settings.layer_one_shots }, { false, true })
 		helpers.assert_eq({ settings.keys, settings.preset }, { { KeyS = "ctrl" }, nil })
-		for _, hand in ipairs({ "left", "right" }) do
-			helpers.assert_eq(read(board, { one_shot_hand = hand }).one_shot_hand, hand)
+		for _, hand in ipairs({ "left", "right", "both" }) do
+			local read_back, refusals = read(board, { one_shot_hand = hand })
+			helpers.assert_eq({ read_back.one_shot_hand, refusals }, { hand, {} })
 		end
 		local shaped = read(board, { keys = 3, hands = 3 })
 		helpers.assert_eq({ shaped.preset, shaped.hands.KeyA, shaped.keys.KeyA ~= nil }, { "gacs", "left", true })

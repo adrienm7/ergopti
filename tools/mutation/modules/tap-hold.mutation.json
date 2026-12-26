@@ -511,6 +511,20 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Press numbers are only compared with one another, so where they start again changes nothing."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"source": "return type(value) == \"table\" and value[1] == nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A decoded file or message never mixes a list and a table of names, and a numbered entry names no setting, hand or key."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only that each check gets a number of its own matters, whatever the step."
 		}
 	]
 }
