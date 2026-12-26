@@ -115,18 +115,20 @@ helpers.describe("lease controller refused cancellation", function()
 
 	helpers.it("retries a refused cancellation at every later step of the lease", function()
 		for _, step in ipairs({
-			{ "stop", function(controller) controller.stop() end },
-			{ "stop_exact", function(controller) controller.stop_exact("no token") end },
-			{ "pause", function(controller) controller.pause() end },
-			{ "resume", function(controller) controller.pause(); controller.resume() end },
+			{ "refresh_liveness", function(controller) controller.refresh_liveness() end, 1 },
+			{ "pause", function(controller) controller.pause() end, 2 },
+			{ "stop", function(controller) controller.stop() end, 4 },
+			{ "stop_exact", function(controller) controller.stop_exact("no token") end, 1 },
+			{ "stop_exact of the live one", function(controller) controller.stop_exact(Rig.TOKENS.A) end, 5 },
+			{ "worker failure", function(_, rig) rig.tasks[1].out("HELLO\n") end, 2 },
 		}) do
 			Rig.run_ready(function(rig, controller)
 				controller.start()
 				local control = refuse_cancel(rig:timer(11.5), false)
 				rig.tasks[1].out("READY\n")
 				local calls = control.calls
-				step[2](controller)
-				helpers.assert_true(control.calls > calls, step[1] .. " retries the cleanup")
+				step[2](controller, rig)
+				helpers.assert_eq(control.calls - calls, step[3], step[1] .. " cancels before each timer it touches")
 			end)
 		end
 	end)

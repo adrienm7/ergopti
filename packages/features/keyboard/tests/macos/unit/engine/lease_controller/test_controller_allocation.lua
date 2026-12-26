@@ -50,7 +50,7 @@ helpers.describe("lease controller token allocation", function()
 
 	helpers.it("gives up after eight unusable identifiers and reports the last reason", function()
 		for _, case in ipairs({
-			{ "raise", "port raised" },
+			{ "raise", "attempts — port raised" },
 			{ "not a uuid", "got not a uuid" },
 			{ 42, "got 42" },
 			{ "nothing", "got nil" },
