@@ -519,10 +519,7 @@ _TextSenderRunAtomicOutput(SenderFn, Opts, Operation) {
 	return {
 		Ok: Emitted,
 		ErrorMessage: CallbackError,
-		Rejected: Rejected,
-		CommitOk: Emitted and CommitError == "",
-		JournalOk: Emitted and PrepareError == "" and JournalError == ""
-			and !JournalRejected
+		Rejected: Rejected
 	}
 }
 

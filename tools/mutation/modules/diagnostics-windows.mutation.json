@@ -101,6 +101,34 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "the value is only compared with 0: every negative means the entry is not listed"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
+			"source": "AtomicCommit := (Opts is Map) ? Opts.Get(\"atomic_commit\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a hook that is not callable is the same as none: every use asks HasMethod"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
+			"source": "if IsSet(CapsWordAutoOffObserveKeystroke)",
+			"original": "IsSet(CapsWordAutoOffObserveKeystroke)",
+			"replacement": "(true)",
+			"reason": "the guard is for a runner without the hotstring layer; every driver build defines it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
+			"source": "_TextSendClipboard(Text, Saved, Callback := 0, Opts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the only caller passes both arguments, so the defaults are never used"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
+			"source": "if !IsSet(OutputHostResolve) or !IsSet(InsertionPolicyPlanText)",
+			"original": "!IsSet(OutputHostResolve) or !IsSet(InsertionPolicyPlanText)",
+			"replacement": "(false)",
+			"reason": "the guard is for a runner without the insertion policy; every driver build defines both"
 		}
 	]
 }
