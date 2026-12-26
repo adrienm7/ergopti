@@ -1293,6 +1293,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only schedule() reads what arm() returns, and it arms after stop() succeeded, with no timer left; the other callers drop the value."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not session_id then return false end",
+			"original": "not session_id",
+			"replacement": "false",
+			"reason": "A retryable request was dispatched, so it holds a window session; without one there is none to retry or its session differs, and the next guard returns false."
 		}
 	]
 }
