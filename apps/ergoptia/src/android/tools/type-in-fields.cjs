@@ -127,7 +127,16 @@ function keep(name) {
 function tryField({ name, start }) {
 	const began = Date.now();
 	try {
-		shell('input', 'keyevent', 'KEYCODE_HOME');
+		// The Home key acts when it likes, which covered the first field once it was open: this waits.
+		shell(
+			'am',
+			'start',
+			'-W',
+			'-a',
+			'android.intent.action.MAIN',
+			'-c',
+			'android.intent.category.HOME'
+		);
 		shell('am', 'start', '-W', ...start);
 		tap(until('A field', () => fieldOf(views())));
 		const keys = until('The keys', () => keysOf(views()));
