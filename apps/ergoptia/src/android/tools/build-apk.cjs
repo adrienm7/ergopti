@@ -36,7 +36,6 @@ const libraries = require('./libraries.cjs');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
-/** The word engine of the dictionary module, that the application compiles with its own sources. */
 /** The word engine, and its part generated from the Lua the computers run. */
 const ENGINE = ['src', '_generated'].map((folder) =>
 	path.join(repoPaths.abs('dictionary.package'), folder, 'android', 'engine')
