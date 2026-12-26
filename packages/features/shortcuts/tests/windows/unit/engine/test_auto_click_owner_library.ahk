@@ -68,7 +68,7 @@ _TACO_Index(Folder) {
 
 _TACO_Logged(Lines, Needle) {
 	for Line in Lines {
-		if InStr(Line, Needle, true)
+		if InStr(Line, "[AutoClick] " . Needle, true)
 			return true
 	}
 	return false

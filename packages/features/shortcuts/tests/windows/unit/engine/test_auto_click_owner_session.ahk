@@ -83,7 +83,7 @@ _TACR_With(Body, FakePorts := true) {
 _TACR_Count(Lines, Needle) {
 	Found := 0
 	for Line in Lines
-		Found += InStr(Line, Needle, true) ? 1 : 0
+		Found += InStr(Line, "[AutoClick] " . Needle, true) ? 1 : 0
 	return Found
 }
 
@@ -203,7 +203,7 @@ _TACR_Ported(Scans, Lines) {
 		Lines.Length := 0
 		_AutoClickLog(Level, "port {1} {2}", Level, "line")
 		AssertEqual(1, _TACR_Count(Lines, "port " . Level . " line"), Level)
-		AssertEqual(1, _TACR_Count(Lines, Tag), "at its level " . Level)
+		AssertContains(Lines[Lines.Length], Tag, "at its level " . Level)
 	}
 	Before := _TrayRootRequestedGeneration
 	_AutoClickOnClick(1, "t")

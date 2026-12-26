@@ -131,3 +131,14 @@ State()
 	AssertEqual("state 0 0 0`nstate 1 0 1`nstate 0 0 1`nstate 0 1 0`n", Got)
 }
 Test("auto-click ports: lock, pause and secure field are read, an unreadable field counts as secure", _TACX_State)
+
+; Only a fresh process shows what the owner holds before anything ran.
+_TACX_Idle() {
+	Got := _TACX_Run('
+	(
+Note(AutoClickOwner.clicks " " AutoClickOwner.vision_started " <" AutoClickOwner.last_refusal ">")
+Note("running " AutoClickRunning())
+	)')
+	AssertEqual("0 0 <>`nrunning 0`n", Got)
+}
+Test("auto-click ports: before anything ran, no click is counted and nothing runs", _TACX_Idle)

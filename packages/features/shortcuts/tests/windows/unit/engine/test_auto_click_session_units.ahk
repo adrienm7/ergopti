@@ -306,6 +306,11 @@ _TACN_Failed() {
 		AssertEqual(Entry[2], Session.LastReason)
 		AssertEqual(0, Session.Busy, "the next tick may scan")
 	}
+	World := _TACN_World()
+	Session := World.Session()
+	Session.Tick()
+	World.Scans[1].Callback.Call(0)
+	AssertEqual("capture_unavailable", Session.LastReason, "no reason given")
 }
 Test("auto-click session: a failed scan names its reason and frees the next tick", _TACN_Failed)
 
