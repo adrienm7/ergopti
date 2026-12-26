@@ -47,7 +47,7 @@ helpers.describe("dialog details: one that did not open", function()
 			{ "the engine did not settle", { engine = framed }, function(w) w.on.ack_retirement = refuse end,
 				"release_failed", "combination key retirement refused" },
 			{ "a key stayed down", {}, function(w) w.type(LEFT, { 30, 1 }); w.refused.emit["30:0"] = true end,
-				"release_failed", "virtual key retirement refused", "raw ownership settlement failed (code=30 value=0): debt" },
+				"release_failed", "virtual key retirement refused", "raw ownership settlement failed (value=0): debt" },
 			{ "the layout raised as Shift was lifted", {}, function(w)
 				w.type(LEFT, { 42, 1 })
 				w.on.process = function() error("controlled layout failure", 0) end

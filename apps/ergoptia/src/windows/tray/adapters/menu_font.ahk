@@ -573,10 +573,11 @@ _TrayMenuFont_Paint(Dc, Rect, Row) {
 ; Paints a row's own bitmap (the manifest's row icon) in the check column.
 _TrayMenuFont_PaintBitmap(Dc, Bitmap, CheckRect, Disabled) {
 	; HBMMENU_* are small predefined values and -1 (HBMMENU_CALLBACK), not bitmaps.
-	; NumGet reads a 64-bit HBMMENU_CALLBACK as -1, a 32-bit one as 0xFFFFFFFF.
-	static HBMMENU_LAST := 11, HBMMENU_CALLBACK_32 := 0xFFFFFFFF
+	; NumGet reads a 64-bit HBMMENU_CALLBACK as -1, a 32-bit one as 0xFFFFFFFF. A real
+	; handle whose 32nd bit is set reads as a large negative number: it is a bitmap too.
+	static HBMMENU_CALLBACK := -1, HBMMENU_LAST := 11, HBMMENU_CALLBACK_32 := 0xFFFFFFFF
 	static AC_SRC_ALPHA := 0x01, OPAQUE_ALPHA := 0xFF, FADED_ALPHA := 0x60
-	if (Bitmap <= HBMMENU_LAST) || (Bitmap == HBMMENU_CALLBACK_32)
+	if (Bitmap >= HBMMENU_CALLBACK && Bitmap <= HBMMENU_LAST) || (Bitmap == HBMMENU_CALLBACK_32)
 		return
 	Info := Buffer(A_PtrSize == 8 ? 32 : 24, 0)
 	if !DllCall("gdi32\GetObjectW", "ptr", Bitmap, "int", Info.Size, "ptr", Info, "int")

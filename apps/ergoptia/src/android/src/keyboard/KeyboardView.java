@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import ergopti.dictionary.KeyNeighbours;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -34,6 +35,8 @@ final class KeyboardView extends View {
 
 	interface Host {
 		void value(String v);
+		/** A finger wrote this, where it fell, in key widths. */
+		void touched(String v, float x, float y);
 		void enter();
 		void back();
 		void move(int by);
@@ -385,27 +388,17 @@ final class KeyboardView extends View {
 	private Mode shown;
 	private boolean wide;
 
-	/** For each letter of the layout, those whose keys touch its own. */
-	Map<Character, String> neighbours() {
-		Map<Character, String> r = new HashMap<Character, String>();
+	/** The keys that write a letter or a space, in key widths, for what is measured from them. */
+	List<KeyNeighbours.Key> neighbours() {
+		List<KeyNeighbours.Key> r = new ArrayList<KeyNeighbours.Key>();
 		if (board == null) return r;
-		for (Board.Key a : board.keys) {
-			String x = a.kind == Board.CHAR ? layout.at(a.code, 0) : null;
-			if (x == null || x.length() != 1) continue;
-			StringBuilder s = new StringBuilder();
-			for (Board.Key b : board.keys) {
-				String y = b.kind == Board.CHAR && b != a ? layout.at(b.code, 0) : null;
-				if (y == null || y.length() != 1) continue;
-				double far = Math.hypot(b.x + b.w / 2 - a.x - a.w / 2, b.y - a.y);
-				if (far < TOUCHING * Math.min(a.w, b.w)) s.append(y);
-			}
-			r.put(x.charAt(0), s.toString());
+		float h = rowH / unit;
+		for (Board.Key k : board.keys) {
+			String v = k.kind == Board.CHAR ? layout.at(k.code, 0) : k.kind == Board.SPACE ? " " : null;
+			if (v != null && v.length() == 1) r.add(new KeyNeighbours.Key(v, k.x, k.y * h, k.w, k.h * h));
 		}
 		return r;
 	}
-
-	/** Two keys touch when their centers are at most this many keys apart; those across a corner of a grid are not. */
-	private static final float TOUCHING = 1.3f;
 
 	private void build(int w) {
 		SharedPreferences s = prefs();
@@ -931,20 +924,18 @@ final class KeyboardView extends View {
 		Board.Key near = nearest(x, y);
 		int reach = prefs().getInt("reach", REACH);
 		if (near == null || still || reach == 0 || near.kind != Board.CHAR || likely.isEmpty()) return near;
-		RectF r = new RectF();
 		Board.Key best = near;
 		float most = Float.NEGATIVE_INFINITY,
-			free = reach / 100f;
+			spread = reach / 100f;
 		for (Board.Key k : board.keys) {
 			if (k.kind != Board.CHAR) continue;
-			box(k, r);
-			float dx = Math.abs(x - r.centerX()) / unit,
-				dy = Math.abs(y - r.centerY()) / rowH;
-			if (k == near && dx < HEART * k.w && dy < HEART) return near;
-			if (dx > k.w / 2 + free || dy > .5f + free) continue;
+			float dx = (x - side) / unit - k.x - k.w / 2,
+				dy = (y - bar - (k.y + k.h / 2) * rowH) / unit,
+				far = dx * dx + dy * dy;
+			if (k == near && far < HEART * HEART) return near;
 			String v = value(k, level());
-			float p = v == null || v.length() != 1 || !Layout.letter(v) ? 0 : chance(v);
-			float score = -(dx * dx + dy * dy) + free * free * (float) Math.log(p + RARE);
+			float p = v == null || v.length() != 1 || !Layout.letter(v) ? SIGN : RARE + chance(v);
+			float score = -far / (2 * spread * spread) + (float) Math.log(p);
 			if (score > most) {
 				most = score;
 				best = k;
@@ -953,13 +944,16 @@ final class KeyboardView extends View {
 		return best;
 	}
 
-	/** The middle of a key that no prediction can take, from its center, and the chance given to a letter no word expects. */
-	private static final float HEART = .3f,
-		RARE = .02f;
+	/**
+	 * The middle of a key that no prediction can take, in key widths from its center; the chance given to a letter no word
+	 * expects; and that of a sign, which no word tells anything about. Measured on sentences typed with inexact touches.
+	 */
+	private static final float HEART = .25f,
+		RARE = .001f,
+		SIGN = .03f;
 
 	private float chance(String letter) {
-		String f = Words.fold(letter);
-		Float p = likely.get(f.charAt(0));
+		Float p = likely.get(Hotstrings.lower(letter).charAt(0));
 		return p == null ? 0 : p;
 	}
 
@@ -1352,7 +1346,7 @@ final class KeyboardView extends View {
 			case Board.CHAR: {
 				String v = value(f.key, f.swipe > 0 ? f.swipe : level());
 				if (v == null) v = value(f.key, level());
-				if (v != null) host.value(v);
+				if (v != null) host.touched(v, (f.sx - side) / unit, (f.sy - bar) / unit);
 				break;
 			}
 			case Board.SPACE:

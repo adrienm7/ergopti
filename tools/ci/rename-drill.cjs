@@ -465,7 +465,7 @@ function productDrill(opts) {
 	]);
 	if (opts.platform) runPlatformGates(scratch, opts.platform, PRODUCT_PLATFORM_GATES);
 	if (opts.emit) {
-		run(scratch, 'git', ['add', '-A', '--', '.', ':(exclude)node_modules']);
+		run(scratch, 'git', ['add', '-A']);
 		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill renamed']);
 		run(scratch, 'git', ['archive', '--format=tar', '-o', opts.emit, 'HEAD']);
 	}

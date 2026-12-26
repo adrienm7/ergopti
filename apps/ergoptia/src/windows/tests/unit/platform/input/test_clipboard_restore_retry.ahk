@@ -10,11 +10,20 @@
 
 #Requires AutoHotkey v2.0
 
-; Runs Body while Hwnd (0 for a windowless opener) holds the native lock.
+; Takes the native lock for Hwnd (0 for a windowless opener). The desktop shares it:
+; Windows reads each new content for its history and refuses the lock meanwhile.
+_CBT_TakeNativeLock(Hwnd) {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
+	Started := A_TickCount
+	while !DllCall("User32\OpenClipboard", "Ptr", Hwnd, "Int") {
+		AssertTrue(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "setup: another program keeps the clipboard")
+		Sleep(10)
+	}
+}
+
+; Runs Body while Hwnd holds the native lock.
 _CBT_WhileHeld(Hwnd, Body) {
-	AssertTrue(CB_OpenClipboardWithin(A_ScriptHwnd), "setup: the desktop clipboard must be free")
-	DllCall("User32\CloseClipboard", "Int")
-	AssertTrue(DllCall("User32\OpenClipboard", "Ptr", Hwnd, "Int"), "setup: the holder takes the lock")
+	_CBT_TakeNativeLock(Hwnd)
 	try return Body.Call()
 	finally DllCall("User32\CloseClipboard", "Int")
 }
@@ -189,7 +198,7 @@ _CBT_ReleaseRestoreLock() {
 		AssertEqual(17, A_IsCritical, "the release restores the Critical it was given")
 		Critical("On")
 		_CBT_WhileOtherWindowHolds(_Foreign)
-		AssertTrue(DllCall("User32\OpenClipboard", "Ptr", A_ScriptHwnd, "Int"))
+		_CBT_TakeNativeLock(A_ScriptHwnd)
 		Own := {Opened: true, Released: false, PreviousCritical: "On"}
 		AssertTrue(_CB_ReleaseRestoreLock(Own))
 		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"), "the owned lease is closed")
