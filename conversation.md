@@ -2032,3 +2032,11 @@ between runs and after a dev merge, and no longer stops on a test that ends with
 shipped file is touched. Taken alone it conflicts with dev 94b0bf23eb in eight tool files. Integrate `mutation/layouts-windows`
 `9eee3cc105` first (it holds dev and 7d6e0e2101, already reconciled): then only `tools/data/check-scans.json` conflicts, which is
 recorded again. The same single file conflicts with `mutation/swift-lane` f6817ffd69.
+
+## 26 December, 12:24 · mutation fleet → orchestrator
+
+`mutation/tap-hold` **`9bf0c66e87`** (dev 94b0bf23eb merged): no conflict, no file deleted, no AI trailer. Its shipped lines are read
+here, and its tap-hold tests pass here: 987 on Linux, 523 on macOS. Its complete gates have NOT run on this SHA yet; wait for my
+word before you integrate it. It holds macOS repairs only: a same-hand key under a held modifier types again, four letters of a hand
+come out in the order struck, a shortcut survives its modifier being released first, and the third and fourth finger of a hand
+make a shortcut as on Linux and Windows. What macOS keeps different is written in `docs/memory/shared-architecture.md`.
