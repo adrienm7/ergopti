@@ -1,0 +1,461 @@
+file	line	state	operator	original	replacement
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	64	equivalent-recorded	-	>	>=
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	64	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	110	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	110	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	112	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	112	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	133	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	189	equivalent-recorded	-	5	6
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	195	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	198	equivalent-recorded	-	>=	>
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	198	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	261	equivalent-recorded	-	"rsa_pkcs1_mont_mul"	""
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	276	equivalent-recorded	-	/	*
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	276	equivalent-recorded	-	-	+
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	282	equivalent-recorded	-	>=	>
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	282	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	296	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	324	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	368	equivalent-recorded	-	"d"	""
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	456	equivalent-recorded	-	>=	>
+{ergoptia.shared}/core/crypto/engine/rsa_pkcs1.lua	456	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/crypto/engine/sha256.lua	35	equivalent-recorded	-	"sha256_bit_ops"	""
+{ergoptia.shared}/core/crypto/engine/sha256.lua	81	equivalent-recorded	-	4	5
+{ergoptia.shared}/core/crypto/engine/sha256.lua	81	equivalent-recorded	-	3	4
+{ergoptia.shared}/core/crypto/engine/sha256.lua	84	equivalent-recorded	-	63	64
+{ergoptia.shared}/core/crypto/engine/sha256.lua	118	equivalent-recorded	-	8	9
+{ergoptia.shared}/core/fs/engine/file_selection.lua	41	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/fs/engine/file_selection.lua	41	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/fs/engine/ports.lua	126	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/fs/engine/sqlite/literal.lua	30	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/fs/engine/storage_owned.lua	59	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/fs/engine/storage_owned.lua	148	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/fs/engine/storage_owned.lua	164	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/fs/engine/storage_owned.lua	244	equivalent-recorded	-	"unowned alias"	""
+{ergoptia.shared}/core/fs/engine/storage_owned.lua	245	equivalent-recorded	-	"invalid cell"	""
+{ergoptia.shared}/core/fs/engine/storage_owned.lua	246	equivalent-recorded	-	"invalid cell field"	""
+{ergoptia.shared}/core/fs/engine/storage_owned.lua	247	equivalent-recorded	-	"invalid presence"	""
+{ergoptia.shared}/core/fs/engine/storage_owned.lua	273	equivalent-recorded	-	module[method]	true
+{ergoptia.shared}/core/fs/engine/zip_writer.lua	35	equivalent-recorded	-	"zip_writer_bit_ops"	""
+{ergoptia.shared}/core/fs/engine/zip_writer.lua	51	equivalent-recorded	-	255	256
+{ergoptia.shared}/core/fs/engine/zip_writer.lua	112	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/fs/engine/zip_writer.lua	113	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/i18n/engine/core.lua	160	equivalent-recorded	-	_state.load_failure_reported[code] = nil	do end
+{ergoptia.shared}/core/i18n/engine/core.lua	244	equivalent-recorded	-	_state.display_text	true
+{ergoptia.shared}/core/i18n/engine/label_value.lua	29	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/i18n/engine/product_names.lua	28	equivalent-recorded	-	not text:find("{@", 1, true)	false
+{ergoptia.shared}/core/i18n/engine/product_names.lua	28	equivalent-recorded	-	"{@"	""
+{ergoptia.shared}/core/i18n/engine/product_names.lua	28	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	19	equivalent-recorded	-	63	64
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	20	equivalent-recorded	-	63	64
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	34	equivalent-recorded	-	2	3
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	41	equivalent-recorded	-	2	3
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	42	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	58	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	63	equivalent-recorded	-	offset + 3 ~= #value or index < 2	false
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	63	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	65	equivalent-recorded	-	not digit or padding > 0	false
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	65	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	65	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	68	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/lifecycle/engine/compat/base64.lua	70	equivalent-recorded	-	256	257
+{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua	44	equivalent-recorded	-	not b1	false
+{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua	108	equivalent-recorded	-	>	>=
+{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua	125	equivalent-recorded	-	<=	<
+{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua	142	killed-by-later-test	number	2	3
+{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua	183	equivalent-recorded	-	type(s) ~= "string"	false
+{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua	187	killed-by-later-test	number	1	2
+{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua	197	killed-by-later-test	condition	cp_idx >= j	false
+{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua	197	killed-by-later-test	comparison	>=	>
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	33	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	33	killed-by-later-test	number	1	2
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	34	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	42	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	42	killed-by-later-test	string	'"%s*:'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	49	equivalent-recorded	-	not allowed[field]	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	76	killed-by-later-test	number	1	2
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	77	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	81	killed-by-later-test	string	'"'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	81	killed-by-later-test	string	'"%s*:'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	101	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	106	equivalent-recorded	-	not allowed[field]	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	125	killed-by-later-test	number	1	2
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	129	killed-by-later-test	string	'"'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	129	killed-by-later-test	string	'"%s*:'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	133	killed-by-later-test	string	'"'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua	133	killed-by-later-test	string	'"%s*:'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua	39	equivalent-recorded	-	observers = {}	do end
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua	44	killed-by-later-test	return	joined	nil
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua	52	killed-by-later-test	return	joined	nil
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua	58	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua	106	equivalent-recorded	-	type(callbacks.on_released) == "function"	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	12	killed-by-later-test	string	"k"	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	24	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	37	equivalent-recorded	-	>=	>
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	68	equivalent-recorded	-	3	4
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	87	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	99	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	114	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	114	equivalent-recorded	-	255	256
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	117	equivalent-recorded	-	nonce_owners[nonce] == receiver	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	128	equivalent-recorded	-	invalid or joined or received ~= 0 or type(was_start_attempted) ~= "function"	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	128	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	132	killed-by-later-test	condition	not before_ok or before ~= false	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua	132	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	18	killed-by-later-test	comparison	<=	<
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	18	killed-by-later-test	number	255	256
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	22	killed-by-later-test	logic	and	or
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	22	killed-by-later-test	logic	and	or
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	22	killed-by-later-test	string	"^[0-9a-f]+$"	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	32	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	32	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	32	killed-by-later-test	number	1	2
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	33	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	33	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	33	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	34	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	34	killed-by-later-test	string	"^[%w%-]+$"	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	34	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	38	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	38	killed-by-later-test	string	'"'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	38	killed-by-later-test	string	'"%s*:'	""
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	39	killed-by-later-test	condition	count ~= 1	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	42	killed-by-later-test	condition	not ok or type(proof) ~= "table"	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	42	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	42	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	45	equivalent-recorded	-	not allowed[field]	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	45	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	48	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	49	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	50	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	51	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	51	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	52	killed-by-later-test	condition	proof.source_admitted	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	53	killed-by-later-test	condition	not proof.listener_bound or not hexadecimal(proof.source_commit, 40)\n\t\t\tor not hexadecimal(proof.binary_sha256, 64) or not hexadecimal(proof.asset_sha256, 64)\n\t\t\tor (proof.operation ~= "" and not hexadecimal(proof.operation, 32))	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	53	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	54	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	54	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	55	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	55	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	57	killed-by-later-test	condition	proof.listener_bound or proof.operation ~= "" or proof.source_commit ~= ""\n\t\t\tor proof.binary_sha256 ~= "" or proof.asset_sha256 ~= ""	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	57	killed-by-later-test	condition	proof.listener_bound or proof.operation ~= "" or proof.source_commit ~= ""\n\t\t\tor proof.binary_sha256 ~= "" or proof.asset_sha256 ~= ""	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	57	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	57	killed-by-later-test	comparison	~=	==
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	57	killed-by-later-test	string	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	57	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	57	killed-by-later-test	comparison	~=	==
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	57	killed-by-later-test	string	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	58	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	58	killed-by-later-test	comparison	~=	==
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	58	killed-by-later-test	string	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	58	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	58	killed-by-later-test	comparison	~=	==
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	58	killed-by-later-test	string	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	58	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	60	killed-by-later-test	condition	callback_status == 0 and (not proof.source_admitted or not hexadecimal(proof.operation, 32))	false
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	60	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua	60	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	17	killed-by-later-test	number	4096	4097
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	20	killed-by-later-test	logic	and	or
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	20	killed-by-later-test	logic	and	or
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	20	killed-by-later-test	comparison	<=	<
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	20	killed-by-later-test	number	255	256
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	20	killed-by-later-test	logic	and	or
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	20	killed-by-later-test	number	1	2
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	30	killed-by-later-test	condition	type(raw) ~= "string" or #raw > M.maximum_bytes or type(decode) ~= "function"\n\t\tor type(nonce) ~= "string" or nonce == "" or not nonce:match("^[%w%-]+$")\n\t\tor not status(callback_status) or raw:find("\\\\", 1, true)	false
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	30	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	30	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	31	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	31	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	31	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	31	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	31	killed-by-later-test	string	"^[%w%-]+$"	""
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	32	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	32	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	32	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	32	killed-by-later-test	number	1	2
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	37	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	37	killed-by-later-test	string	'"'	""
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	37	killed-by-later-test	string	'"%s*:'	""
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	46	equivalent-recorded	-	allowed[field] ~= true	false
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	49	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua	51	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/lifecycle/engine/dev_source_root.lua	35	killed-by-later-test	string	" is not a plain absolute clone path"	""
+{ergoptia.shared}/core/lifecycle/engine/dev_source_root.lua	35	killed-by-later-test	number	0	1
+{ergoptia.shared}/core/lifecycle/engine/dev_source_root.lua	39	killed-by-later-test	number	0	1
+{ergoptia.shared}/core/lifecycle/engine/entry_guard.lua	23	equivalent-recorded	-	"ergopti_boot_guard"	""
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	21	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	22	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	31	equivalent-recorded	-	current ~= entry	false
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	36	equivalent-recorded	-	generation = generation + 1	do end
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	36	equivalent-recorded	-	+	-
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	36	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	125	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	126	equivalent-recorded	-	entry.acquiring = false	do end
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	126	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	131	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	140	equivalent-recorded	-	type(ports.observed) == "function"	true
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	150	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	158	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	159	equivalent-recorded	-	"native worker timer acquisition revoked"	""
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	173	equivalent-recorded	-	"native worker timer refused"	""
+{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua	180	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua	107	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua	138	equivalent-recorded	-	not parent or parent == ""	false
+{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua	138	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua	138	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/reload/gate.lua	149	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/lifecycle/engine/shutdown/quit_admission.lua	141	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/lifecycle/engine/shutdown/quit_admission.lua	142	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/lifecycle/engine/shutdown/quit_admission.lua	149	killed-by-later-test	assignment	waiting = false	do end
+{ergoptia.shared}/core/lifecycle/engine/shutdown/quit_admission.lua	149	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/logger/engine/init.lua	103	equivalent-recorded	-	"body"	""
+{ergoptia.shared}/core/logger/engine/init.lua	104	equivalent-recorded	-	"body"	""
+{ergoptia.shared}/core/logger/engine/init.lua	114	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/logger/engine/init.lua	348	equivalent-recorded	-	"info"	""
+{ergoptia.shared}/core/logger/engine/init.lua	354	equivalent-recorded	-	_dedup.variant = nil	do end
+{ergoptia.shared}/core/logger/engine/init.lua	386	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/logger/engine/init.lua	388	equivalent-recorded	-	_repeat.oldest = oldest	do end
+{ergoptia.shared}/core/logger/engine/init.lua	405	equivalent-recorded	-	#closing == 0	false
+{ergoptia.shared}/core/logger/engine/init.lua	411	equivalent-recorded	-	recompute_oldest_streak()	do end
+{ergoptia.shared}/core/logger/engine/init.lua	424	equivalent-recorded	-	_repeat.size == 0	false
+{ergoptia.shared}/core/logger/engine/init.lua	442	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/logger/engine/init.lua	446	equivalent-recorded	-	victim.start == _repeat.oldest	false
+{ergoptia.shared}/core/logger/engine/init.lua	446	equivalent-recorded	-	victim.start == _repeat.oldest	true
+{ergoptia.shared}/core/logger/engine/init.lua	446	equivalent-recorded	-	==	~=
+{ergoptia.shared}/core/logger/engine/init.lua	446	equivalent-recorded	-	recompute_oldest_streak()	do end
+{ergoptia.shared}/core/logger/engine/init.lua	507	equivalent-recorded	-	not level	false
+{ergoptia.shared}/core/logger/engine/init.lua	664	equivalent-recorded	-	_ring_size == 0	false
+{ergoptia.shared}/core/logger/engine/init.lua	685	equivalent-recorded	-	_ring      = {}	do end
+{ergoptia.shared}/core/logger/engine/init.lua	696	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/logger/engine/init.lua	733	equivalent-recorded	-	_repeat.streaks = {}	do end
+{ergoptia.shared}/core/logger/engine/init.lua	734	equivalent-recorded	-	_repeat.size    = 0	do end
+{ergoptia.shared}/core/logger/engine/init.lua	734	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/logger/engine/init.lua	735	equivalent-recorded	-	_repeat.date    = nil	do end
+{ergoptia.shared}/core/logger/engine/init.lua	736	equivalent-recorded	-	_repeat.oldest  = nil	do end
+{ergoptia.shared}/core/logger/engine/init.lua	767	equivalent-recorded	-	_repeat.enabled	true
+{ergoptia.shared}/core/logger/engine/init.lua	770	equivalent-recorded	-	_repeat.enabled and _repeat.size > 0	true
+{ergoptia.shared}/core/logger/engine/init.lua	770	equivalent-recorded	-	and	or
+{ergoptia.shared}/core/logger/engine/init.lua	770	equivalent-recorded	-	>	>=
+{ergoptia.shared}/core/logger/engine/log_export.lua	54	equivalent-recorded	-	12	13
+{ergoptia.shared}/core/logger/engine/log_export.lua	94	equivalent-recorded	-	>	>=
+{ergoptia.shared}/core/logger/engine/log_export.lua	130	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/logger/engine/log_export.lua	142	equivalent-recorded	-	rule.cut ~= ""	true
+{ergoptia.shared}/core/logger/engine/log_export.lua	142	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/logger/engine/log_export.lua	144	equivalent-recorded	-	+	-
+{ergoptia.shared}/core/logger/engine/log_export.lua	146	equivalent-recorded	-	>=	>
+{ergoptia.shared}/core/network/engine/field_check_network.lua	107	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/http_headers.lua	50	equivalent-recorded	-	rawget(headers, name) ~= value	false
+{ergoptia.shared}/core/network/engine/http_redirect.lua	27	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/network/engine/http_redirect.lua	35	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/network/engine/http_redirect.lua	36	equivalent-recorded	-	2	3
+{ergoptia.shared}/core/network/engine/http_redirect.lua	36	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/network/engine/http_redirect.lua	41	equivalent-recorded	-	part ~= ""	true
+{ergoptia.shared}/core/network/engine/http_redirect.lua	41	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/http_redirect.lua	55	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/http_redirect.lua	58	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/http_redirect.lua	58	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/network/engine/http_redirect.lua	58	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/network/engine/http_redirect.lua	58	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/network/engine/http_redirect.lua	77	equivalent-recorded	-	port == ""	false
+{ergoptia.shared}/core/network/engine/http_redirect.lua	77	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/http_redirect.lua	77	equivalent-recorded	-	port = "0"	do end
+{ergoptia.shared}/core/network/engine/http_redirect.lua	77	equivalent-recorded	-	"0"	""
+{ergoptia.shared}/core/network/engine/http_redirect.lua	78	equivalent-recorded	-	#port > 5	false
+{ergoptia.shared}/core/network/engine/http_redirect.lua	78	equivalent-recorded	-	5	6
+{ergoptia.shared}/core/network/engine/http_redirect.lua	157	equivalent-recorded	-	{ action = "refuse", error = "HTTP redirect protocol refused" }	nil
+{ergoptia.shared}/core/network/engine/http_redirect.lua	157	equivalent-recorded	-	"refuse"	""
+{ergoptia.shared}/core/network/engine/http_redirect.lua	157	equivalent-recorded	-	"HTTP redirect protocol refused"	""
+{ergoptia.shared}/core/network/engine/http_redirect.lua	163	equivalent-recorded	-	not protocols[target.scheme] or not protocols[current.scheme]	false
+{ergoptia.shared}/core/network/engine/http_redirect.lua	163	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/network/engine/pac_check.lua	38	equivalent-recorded	-	0xF4	245
+{ergoptia.shared}/core/network/engine/pac_check.lua	43	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/network/engine/pac_check.lua	43	equivalent-recorded	-	6	7
+{ergoptia.shared}/core/network/engine/pac_check.lua	64	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/network/engine/pac_check.lua	68	equivalent-recorded	-	<=	<
+{ergoptia.shared}/core/network/engine/pac_check.lua	114	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/pac_check.lua	130	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/network/engine/pac_check.lua	131	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/network/engine/proxy_auth_relay_core.lua	58	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	44	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	54	equivalent-recorded	-	":"	""
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	54	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	54	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	56	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	56	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	59	equivalent-recorded	-	part == ""	false
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	59	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	71	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	71	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	71	equivalent-recorded	-	":"	""
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	89	equivalent-recorded	-	3	4
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	94	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	143	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/network/engine/proxy_policy_core.lua	274	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/network/engine/route_plan.lua	127	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	62	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	77	equivalent-recorded	-	owner.settled == true	false
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	79	equivalent-recorded	-	slots[slot] == owner	true
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	81	equivalent-recorded	-	owner.settlement_callbacks = {}	do end
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	94	equivalent-recorded	-	owner.delivery_requested == true	false
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	94	equivalent-recorded	-	owner.delivery_requested == true	true
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	94	equivalent-recorded	-	==	~=
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	94	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	98	equivalent-recorded	-	owner.cancel_requested == true or owner.acquisition_valid ~= true	true
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	98	equivalent-recorded	-	==	~=
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	98	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	98	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	98	equivalent-recorded	-	~=	==
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	108	equivalent-recorded	-	owner.observer_attached = false	do end
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	108	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	111	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	158	equivalent-recorded	-	owner.acquisition_valid = false	do end
+{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua	164	equivalent-recorded	-	cancel_ok and settled == true	false
+{ergoptia.shared}/core/ui/engine/color_hex.lua	22	equivalent-recorded	-	2	3
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	15	equivalent-recorded	-	type(value) ~= "string"	false
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	29	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	34	equivalent-recorded	-	"invalid snapshot"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	34	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	41	equivalent-recorded	-	"invalid fields"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	41	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	50	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	51	equivalent-recorded	-	"invalid native root"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	51	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	56	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	56	equivalent-recorded	-	"invalid pointer"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	56	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	58	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	59	equivalent-recorded	-	not count or count < 1 or count > #lines	false
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	59	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	59	equivalent-recorded	-	>	>=
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	59	equivalent-recorded	-	error("invalid monitors", 0)	do end
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	59	equivalent-recorded	-	"invalid monitors"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	59	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	62	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	64	equivalent-recorded	-	"invalid monitor outputs"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	64	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	67	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	68	equivalent-recorded	-	"invalid monitor"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	68	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	71	equivalent-recorded	-	monitors[id] = monitor	do end
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	73	equivalent-recorded	-	"ambiguous pointer display"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	73	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	77	equivalent-recorded	-	"pointer outside displays"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	77	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	86	equivalent-recorded	-	"invalid native focus ancestry"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	86	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	90	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	90	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	90	equivalent-recorded	-	"unowned native focus root"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	94	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	94	equivalent-recorded	-	"invalid desktop"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	94	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	97	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	98	equivalent-recorded	-	"invalid stacking separators"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	98	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	101	equivalent-recorded	-	"invalid stacking"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	101	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	105	equivalent-recorded	-	"incomplete stacking"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	105	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	108	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	108	equivalent-recorded	-	"invalid window"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	108	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	113	equivalent-recorded	-	values.UNAVAILABLE ~= "1"	false
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	113	equivalent-recorded	-	error("invalid unavailable window", 0)	do end
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	113	equivalent-recorded	-	"invalid unavailable window"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	113	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	115	equivalent-recorded	-	"mixed unavailable window"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	115	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	122	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	125	equivalent-recorded	-	"invalid geometry"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	125	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	132	equivalent-recorded	-	"unexpected tail"	""
+{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	132	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/editor_session.lua	26	killed-by-later-test	assignment	self.busy = true	do end
+{ergoptia.shared}/core/ui/engine/editor_session.lua	26	killed-by-later-test	boolean	true	false
+{ergoptia.shared}/core/ui/engine/editor_session.lua	30	killed-by-later-test	condition	not ok	false
+{ergoptia.shared}/core/ui/engine/editor_session.lua	30	killed-by-later-test	statement	error(result, 0)	do end
+{ergoptia.shared}/core/ui/engine/editor_session.lua	30	killed-by-later-test	number	0	1
+{ergoptia.shared}/core/ui/engine/editor_session.lua	39	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/ui/engine/editor_session.lua	44	killed-by-later-test	condition	type(payload) ~= "table"	false
+{ergoptia.shared}/core/ui/engine/editor_session.lua	44	killed-by-later-test	return	nil, false	nil
+{ergoptia.shared}/core/ui/engine/editor_session.lua	44	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/ui/engine/editor_session.lua	46	killed-by-later-test	comparison	==	~=
+{ergoptia.shared}/core/ui/engine/editor_session.lua	46	killed-by-later-test	string	""	"mutated"
+{ergoptia.shared}/core/ui/engine/editor_session.lua	51	killed-by-later-test	return	nil, false	nil
+{ergoptia.shared}/core/ui/engine/editor_session.lua	51	killed-by-later-test	boolean	false	true
+{ergoptia.shared}/core/ui/engine/editor_session.lua	62	killed-by-later-test	condition	type(opts) ~= "table" or type(opts[text]) ~= "string"	false
+{ergoptia.shared}/core/ui/engine/editor_session.lua	62	killed-by-later-test	logic	or	and
+{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	statement	error("The " .. what .. " needs its " .. text .. " and its ports.", 3)	do end
+{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	string	"The "	""
+{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	string	" needs its "	""
+{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	string	" and its ports."	""
+{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	number	3	4
+{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	statement	error("The " .. what .. " needs its " .. name .. " port.", 3)	do end
+{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	string	"The "	""
+{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	string	" needs its "	""
+{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	string	" port."	""
+{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	number	3	4
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	29	equivalent-recorded	-	<=	<
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	57	equivalent-recorded	-	and	or
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	57	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	82	equivalent-recorded	-	entry.retiring = false	do end
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	82	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	87	equivalent-recorded	-	entry.retiring = false	do end
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	87	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	92	equivalent-recorded	-	not owned(entry)	false
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	92	equivalent-recorded	-	entry.retiring = false	do end
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	92	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	101	equivalent-recorded	-	entry.finished = true	do end
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	101	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	106	equivalent-recorded	-	complete	true
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	110	equivalent-recorded	-	not owned(entry)	false
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	155	equivalent-recorded	-	entry.received = false	do end
+{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	186	equivalent-recorded	-	"refused"	""
+{ergoptia.shared}/core/ui/engine/tooltip/llm_line.lua	59	equivalent-recorded	-	>	>=
+{ergoptia.shared}/core/ui/engine/tooltip/llm_line.lua	62	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/ui/engine/tooltip/llm_line.lua	62	equivalent-recorded	-	0	1
+{ergoptia.shared}/core/ui/engine/tooltip/llm_line.lua	115	equivalent-recorded	-	""	"mutated"
+{ergoptia.shared}/core/ui/engine/tooltip/tint.lua	98	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/ui/engine/tooltip/tint.lua	99	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/ui/engine/tooltip/tint.lua	100	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/ui/engine/tooltip/tint.lua	101	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/ui/engine/tooltip/tint.lua	102	equivalent-recorded	-	<	<=
+{ergoptia.shared}/core/ui/engine/webview/document_csp.lua	75	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/ui/engine/webview/document_csp.lua	86	equivalent-recorded	-	copied == 1	false
+{ergoptia.shared}/core/ui/engine/webview/document_csp.lua	86	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	73	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	77	killed-by-later-test	assignment	debts[work] = record	do end
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	87	killed-by-later-test	condition	record.retired	false
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	89	equivalent-recorded	-	active == record	true
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	99	equivalent-recorded	-	private_current(record)	true
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	110	equivalent-recorded	-	private_current(record)	true
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	121	equivalent-recorded	-	"allocating"	""
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	137	equivalent-recorded	-	private_current(record)	true
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	163	equivalent-recorded	-	private_current(record)	true
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	165	equivalent-recorded	-	private_current(record)	true
+{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	227	equivalent-recorded	-	active = nil	do end
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	62	equivalent-recorded	-	key ~= "title_key" and key ~= "label_key" and key ~= "platforms"	false
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	65	equivalent-recorded	-	fields ~= 3	false
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	68	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	68	equivalent-recorded	-	3	4
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	83	equivalent-recorded	-	key ~= "title_key" and key ~= "label_key" and key ~= "platforms"	false
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	86	equivalent-recorded	-	count ~= 3	false
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	86	equivalent-recorded	-	false	true
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	114	equivalent-recorded	-	not live()	false
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	164	equivalent-recorded	-	key ~= "title_key" and key ~= "kind" and key ~= "platforms"	false
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	185	equivalent-recorded	-	key ~= "title_key" and key ~= "kind" and key ~= "platforms"	false
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	245	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/ui/engine/webview/presentation.lua	246	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	equivalent-recorded	-	"url(\\'\\')"	""
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	equivalent-recorded	-	"url(\\'\\')"	nil
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	killed-by-later-test	return	"url('')"	nil
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	killed-by-later-test	string	"url('')"	""
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	183	equivalent-recorded	-	1	2
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	183	equivalent-recorded	-	true	false
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	213	equivalent-recorded	-	nil, nil	nil
+{ergoptia.shared}/core/ui/engine/window_titles.lua	124	equivalent-recorded	-	type(app_id) ~= "string" or type(presentation_id) ~= "string" or type(platform) ~= "string"	false
+{ergoptia.shared}/core/ui/engine/window_titles.lua	124	equivalent-recorded	-	or	and
+{ergoptia.shared}/core/ui/engine/window_titles.lua	153	equivalent-recorded	-	type(presentation_id) ~= "string" or type(kind) ~= "string" or type(platform) ~= "string"	false
+{ergoptia.shared}/core/ui/engine/window_titles.lua	153	equivalent-recorded	-	or	and

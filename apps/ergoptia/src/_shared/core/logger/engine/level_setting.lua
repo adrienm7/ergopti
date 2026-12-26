@@ -57,7 +57,6 @@ local VARIANT_BY_LEVEL = {
 
 --- Checks the manifest declaration before any value is resolved against it.
 --- @param entry table The `script.log_level` declaration.
---- @return table entry The same declaration, validated.
 local function checked(entry)
 	if type(entry) ~= "table" or type(entry.default) ~= "string" or type(entry.enum_values) ~= "table" then
 		error("level_setting: invalid script.log_level declaration", 3)
@@ -67,7 +66,6 @@ local function checked(entry)
 			error("level_setting: declared level '" .. tostring(name) .. "' has no logger variant", 3)
 		end
 	end
-	return entry
 end
 
 --- Returns the declared name a value spells, case-insensitively, or nil.
