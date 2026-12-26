@@ -29,7 +29,7 @@ the page itself would come before the menu, in another order on every page.
 		{#each languages as { language, href, current } (language)}
 			<li>
 				{#if current}
-					<span aria-current="true">{@render named(language)}</span>
+					<strong aria-current="true">{@render named(language)}</strong>
 				{:else}
 					<a {href} hreflang={language}>{@render named(language)}</a>
 				{/if}
