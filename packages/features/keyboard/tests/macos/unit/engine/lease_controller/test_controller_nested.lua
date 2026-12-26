@@ -86,6 +86,36 @@ helpers.describe("lease controller stop from inside another step", function()
 			helpers.assert_eq(controller.status(), "stopping")
 		end)
 	end)
+end)
+
+
+
+
+
+helpers.describe("lease controller nested stop and revocation", function()
+	helpers.it("pings no worker after a stop made while the start was announced", function()
+		Rig.run(function(rig, controller)
+			controller.init(rig:client("phase", function(phase)
+				if phase == "starting" then controller.stop("disabled") end
+			end))
+			controller.start()
+			rig:forget()
+			local passes = 0
+			repeat
+				passes = passes + 1
+				rig.clock = rig.clock + 11.5
+				for index = 1, #rig.timers do
+					local timer = rig.timers[index]
+					if not timer.canceled and not timer.fired then timer.fire() end
+				end
+			until passes == 3
+			for _, event in ipairs(rig.trace) do
+				helpers.assert_true((event.text or ""):find("PING", 1, true) == nil,
+					"a stopped generation is never kept alive: " .. tostring(event.text))
+			end
+			helpers.assert_eq(controller.status(), "idle")
+		end)
+	end)
 
 	helpers.it("arms one retry for a revoker that exits inside a start reported as refused", function()
 		Rig.run_ready(function(rig)
