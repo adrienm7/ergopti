@@ -27,6 +27,7 @@ public class Clavier
 		KeyboardView.Host,
 		Emojis.Host,
 		ClipPage.Host,
+		Clips.Place,
 		Captures.Host,
 		Dictee.Host,
 		Lecture.Host,
@@ -38,8 +39,8 @@ public class Clavier
 	private Fond fond;
 	private Frame frame;
 	private View list;
-	/** The search of emojis, when the keys write there instead of in the application. */
-	private EmojiSearch search;
+	/** The text of the page, when the keys write there instead of in the application. */
+	private PageInput typing;
 	private Layout layout;
 	private Hotstrings hot;
 	private boolean secret,
@@ -59,7 +60,7 @@ public class Clavier
 		setTheme(R.style.App);
 		super.onCreate();
 		captures = new Captures(this, this);
-		clips = new Clips(this);
+		clips = new Clips(this, this);
 		learned = new Learned(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
@@ -149,6 +150,7 @@ public class Clavier
 	@Override
 	public void onStartInput(EditorInfo a, boolean restarting) {
 		super.onStartInput(a, restarting);
+		app = a.packageName == null ? "" : a.packageName;
 		remember();
 		last = null;
 		mails = Store.prefs(this).getBoolean(Mails.ON, true);
@@ -235,10 +237,10 @@ public class Clavier
 
 	// ----- Text -----
 
-	/** Where the keys write: the application, or the search of emojis. */
+	/** Where the keys write: the application, or the page over them. */
 	@Override
 	public InputConnection getCurrentInputConnection() {
-		return search == null ? field() : search;
+		return typing == null ? field() : typing;
 	}
 
 	/** The field of the application. */
@@ -280,7 +282,7 @@ public class Clavier
 
 	/** Types one character through the hotstrings. True when it has been written. */
 	private boolean type(String ch) {
-		if (search != null) {
+		if (typing != null) {
 			put(0, ch);
 			return true;
 		}
@@ -381,8 +383,8 @@ public class Clavier
 
 	@Override
 	public void enter() {
-		if (search != null) {
-			((Emojis) list).first();
+		if (typing != null) {
+			((Page) list).entered();
 			return;
 		}
 		EditorInfo a = getCurrentInputEditorInfo();
@@ -662,7 +664,7 @@ public class Clavier
 			);
 		}
 		view.likely.clear();
-		if (secret || search != null) return;
+		if (secret || typing != null) return;
 		final String w = current();
 		token = w;
 		view.likely.putAll(words.next(before()));
@@ -898,48 +900,95 @@ public class Clavier
 
 	private void capture(boolean direct) {
 		try {
-			android.net.Uri u = captures.copy();
-			android.content.ClipDescription d = new android.content.ClipDescription("Capture d’écran", new String[] {
-				captures.mime,
-			});
-			InputConnection c = getCurrentInputConnection();
-			if (
-				direct &&
-				c != null &&
-				c.commitContent(
-					new android.view.inputmethod.InputContentInfo(u, d),
-					InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
-					null
-				)
-			) {
-				captures.done();
-				done();
-				return;
-			}
-			((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(
-				new android.content.ClipData(d, new android.content.ClipData.Item(u))
-			);
+			java.io.File f = captures.copy();
+			String mime = captures.mime;
 			captures.done();
-			said("Capture copiée : colle-la dans le champ");
+			clips.add(f, mime);
+			give(f, mime, direct);
 		} catch (java.io.IOException e) {
 			captures.done();
 			said("Capture illisible");
 		}
 	}
 
+	/** Puts a screenshot in the field when the application takes it there, else in the clipboard. */
+	private void give(java.io.File f, String mime, boolean direct) {
+		android.net.Uri u = Partage.uri(this, f);
+		android.content.ClipDescription d = new android.content.ClipDescription("Capture d’écran", new String[] { mime });
+		InputConnection c = getCurrentInputConnection();
+		if (
+			direct &&
+			c != null &&
+			c.commitContent(
+				new android.view.inputmethod.InputContentInfo(u, d),
+				InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+				null
+			)
+		) {
+			done();
+			return;
+		}
+		((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(
+			new android.content.ClipData(d, new android.content.ClipData.Item(u))
+		);
+		said("Capture copiée : colle-la dans le champ");
+	}
+
+	@Override
+	public void picture(Clips.Clip k) {
+		closeList();
+		last = null;
+		give(clips.picture(k), k.mime, image(k.mime));
+	}
+
+	@Override
+	public void share(Clips.Clip k) {
+		Intent i = new Intent(Intent.ACTION_SEND);
+		if (k.picture.isEmpty()) i.setType("text/plain").putExtra(Intent.EXTRA_TEXT, k.text);
+		else {
+			android.net.Uri u = Partage.uri(this, clips.picture(k));
+			i.setType(k.mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+			// The right to read goes with the clip data through the page that chooses the application.
+			i.setClipData(android.content.ClipData.newRawUri("", u));
+		}
+		requestHideSelf(0);
+		startActivity(Intent.createChooser(i, "Partager").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+	}
+
+	/** The package of the application whose field is in use. */
+	private String app = "";
+
+	@Override
+	public String app() {
+		return app;
+	}
+
+	@Override
+	public boolean secret() {
+		return secret;
+	}
+
+	@Override
+	public void onFinishInput() {
+		super.onFinishInput();
+		// What is copied from now on comes from no field.
+		app = "";
+		secret = false;
+	}
+
 	@Override
 	public void clips() {
 		view.stop();
 		closeList();
-		list = new ClipPage(this, clips, this, view.colors);
-		over();
+		list = new ClipPage(this, clips, this, view.colors, view.getWidth());
+		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
 	}
 
 	@Override
 	public void paste(String t) {
 		last = null;
-		put(0, t);
 		closeList();
+		put(0, t);
 		done();
 	}
 
@@ -1059,7 +1108,7 @@ public class Clavier
 			c != null &&
 			a != null &&
 			!secret &&
-			search == null &&
+			typing == null &&
 			!mailField &&
 			!siteField &&
 			a.inputType != 0 &&
@@ -1151,9 +1200,9 @@ public class Clavier
 	}
 
 	@Override
-	public void search(EmojiSearch s) {
-		search = s;
-		int above = s == null ? 0 : ((Emojis) list).height();
+	public void typing(PageInput s) {
+		typing = s;
+		int above = s == null ? 0 : ((Page) list).height();
 		frame.above = Math.max(0, above - (int) view.bar);
 		list.getLayoutParams().height = s == null ? view.getHeight() : above;
 		frame.requestLayout();
@@ -1168,10 +1217,10 @@ public class Clavier
 
 	@Override
 	public void erase() {
-		EmojiSearch s = search;
-		search = null; // The button of the page erases in the application, the key in the search.
+		PageInput s = typing;
+		typing = null; // The button of the page erases in the application, the key in the search.
 		back();
-		search = s;
+		typing = s;
 		auto();
 	}
 
@@ -1197,7 +1246,7 @@ public class Clavier
 		if (list != null) {
 			frame.removeView(list);
 			list = null;
-			search = null;
+			typing = null;
 			frame.above = 0;
 		}
 	}
