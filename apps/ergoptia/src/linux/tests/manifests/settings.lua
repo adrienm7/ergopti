@@ -47,6 +47,7 @@ return {
 	"tests.unit.dictionary.test_dictionary_start_mutation",
 	"tests.unit.onboarding.test_answers_mutation",
 	"tests.unit.onboarding.test_bridge_defaults_mutation",
+	"tests.unit.onboarding.test_bridge_callable_capabilities_mutation",
 	"tests.unit.onboarding.test_bridge_finish_imports_mutation",
 	"tests.unit.onboarding.test_bridge_finish_mutation",
 	"tests.unit.onboarding.test_bridge_finish_rollback_mutation",
