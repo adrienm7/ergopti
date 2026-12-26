@@ -240,7 +240,7 @@ TAPW_With(Fixture, Body) {
 
 ; Lets the one-shot timers the page messages arm run.
 TAPW_Drain() {
-	Sleep(60)
+	Sleep(60) ; host-bound: the armed one-shot timer needs a message turn to run
 }
 
 ; The object init() receives, parsed back from the script the host evaluates.

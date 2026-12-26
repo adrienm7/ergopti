@@ -101,7 +101,7 @@ _SQEP_Run() {
 		Script := Root . "\subject.ahk", Facts := Root . "\facts.txt"
 		FileAppend(Code, Script, "UTF-8")
 		Run('"' . A_AhkPath . '" /ErrorStdOut "' . Script . '" "' . Facts . '"', Root, "Hide", &Pid)
-		if ProcessWaitClose(Pid, 30) {
+		if ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) {
 			ProcessClose(Pid)
 			throw Error("the picker child did not finish")
 		}
