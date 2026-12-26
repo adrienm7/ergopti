@@ -206,7 +206,7 @@ class BatchJudge {
 		this.order = new KillOrder();
 		// The mutants every usable test entering their code let live.
 		this.met = new Set();
-		this.fitness = new Fitness(this.cache, this.hashes);
+		this.fitness = new Fitness(this.cache, { get: (file) => this.killStates(file) });
 		// The place of each woven mutant in its source.
 		this.places = new Map();
 		// Of each source, where its mutants are and which places every script notes.

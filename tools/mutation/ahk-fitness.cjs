@@ -18,7 +18,7 @@
  *    neither try it again nor give it a mutant of another place. One that then
  *    fails without its mutant is tried again in every process of this run.
  * 4. What is learned is kept beside the verdicts, for one state of the source, of
- *    the test with all it runs beside, and of this tool.
+ *    the test with all it names (ahk-kill-state.cjs), and of this tool.
  * ==============================================================================
  */
 

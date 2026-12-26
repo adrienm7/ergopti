@@ -321,6 +321,8 @@ function laneOptions(name, { config, files, mutants, options, sandboxes, cache, 
 		quick: options.quick,
 		budget: (options['mutant-budget'] || 0) * 1000,
 		mutated: [...new Set(chosen.map(({ file }) => file))],
+		// What one run measures of the tests serves the runs of the other files.
+		covered: files.filter((file) => own.some((target) => target.mutate(file))),
 		ceiling: options['check-ceiling'],
 		// What a check executes is the same whichever configuration asks.
 		coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined

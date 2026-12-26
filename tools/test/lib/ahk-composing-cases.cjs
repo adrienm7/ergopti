@@ -58,7 +58,7 @@ function judgeOver(tests, reached, kept, state = 'state') {
 	const batches = new BatchJudge({
 		...parts(tests),
 		cache: keeper(kept).cache,
-		hashes: { get: (file) => `${state} of ${file}` }
+		killStates: (file) => `${state} of ${file}`
 	});
 	const ran = [];
 	batches.launch = async (_worker, _mutant, _text, listed, plan, learn) => {

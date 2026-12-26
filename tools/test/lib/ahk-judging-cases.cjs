@@ -22,6 +22,7 @@ const {
 } = require('../../mutation/ahk-batch.cjs');
 const { judging } = require('../../mutation/ahk-judge.cjs');
 const { checkComposing } = require('./ahk-composing-cases.cjs');
+const { checkKeptCoverage } = require('./ahk-kept-coverage-cases.cjs');
 const { checkKillStates } = require('./ahk-kill-state-cases.cjs');
 const { checkFitness, ended, keeper, parts } = require('./ahk-fitness-cases.cjs');
 const { AhkLane, capStages, stagesOf } = require('../../mutation/ahk-lane.cjs');
@@ -267,6 +268,20 @@ async function checkAlone() {
 	assert.deepEqual(runs.slice(2), ['near', 'beside'], 'a group that fails whole is split');
 }
 
+/** A test whose process ended before it gave any result is named too, not a crash. */
+function checkSilentTest() {
+	const said = [];
+	const { log } = console;
+	console.log = (line) => said.push(line);
+	try {
+		new AhkLane({ quick: false, suite: '' }).tell([{ file: 'a.ahk', test: 'silent' }], new Map());
+	} finally {
+		console.log = log;
+	}
+	assert.equal(said.length, 1);
+	assert.match(said[0], /« silent » fails without any mutant and judges nothing: .*no result/);
+}
+
 /** Runs every case. */
 async function checkVerdicts() {
 	checkBatches();
@@ -275,7 +290,9 @@ async function checkVerdicts() {
 	await checkFitness();
 	await checkComposing();
 	await checkKillStates();
+	await checkKeptCoverage();
 	await checkAlone();
+	checkSilentTest();
 }
 
 module.exports = { checkVerdicts };

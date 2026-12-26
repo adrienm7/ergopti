@@ -25,7 +25,8 @@ const named = (test, ms = 1) => ({ file: `s/${test}.ahk`, test, ms });
 function keeper(kept = new Map()) {
 	return {
 		cache: { get: (key) => kept.get(key), set: (key, value) => kept.set(key, value) },
-		hashes: { get: (file) => `state of ${file}` }
+		hashes: { get: (file) => `state of ${file}` },
+		killStates: (file) => `state of ${file}`
 	};
 }
 
