@@ -19,4 +19,12 @@ public class WritingOptionsTest extends Options {
 		open(1170);
 		pages(Reglages.HOTSTRINGS, Reglages.PAGES.length);
 	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void oneApplication() throws Exception {
+		open(1170);
+		inner = "org.mail";
+		pages(Reglages.APPS, Reglages.APPS + 1);
+	}
 }

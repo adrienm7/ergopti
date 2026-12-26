@@ -23,7 +23,10 @@ public class KnownTest extends Bench {
 		@RealObject
 		SharedPreferences real;
 
-		private static void note(String name, Object usual) {
+		/** The touches of the fingers have a file of their own, which holds no setting. */
+		private void note(String name, Object usual) {
+			java.io.File file = org.robolectric.util.ReflectionHelpers.getField(real, "mFile");
+			if (!file.getName().equals("clavier.xml")) return;
 			synchronized (READ) {
 				if (usual != null) READ.put(name, usual);
 			}
