@@ -1,7 +1,7 @@
 # tools/build/remap_runtime_build_preparation_mutation_test.py
 """The unsigned preparation inside one compile owner, and the fixed signing facts.
 
-Covers: Preparation, Facts.
+Covers: Preparation, SigningAdmission, Facts.
 """
 
 import contextlib
@@ -11,6 +11,7 @@ import io
 import shutil
 import time
 import unittest
+from unittest.mock import patch
 
 from remap_runtime_build_signing_mutation_support import (
     BUILD,
@@ -122,6 +123,33 @@ class Preparation(SigningCase):
             "unsafe_path",
             lambda: (self.owner / ".unsigned-runtime-preparation").mkdir(),
         )
+
+
+class SigningAdmission(SigningCase):
+    def test_the_sink_is_checked_once_more_before_it_is_handed_out(self):
+        load = BUILD._load
+
+        def loading(*arguments):
+            self.owner.chmod(0o755)
+            return load(*arguments)
+
+        with patch.object(BUILD, "_load", loading):
+            with self.assertRaises(BUILD.BASE.NativeBuildError) as caught:
+                self.make_sink(time.monotonic() + 120)
+        self.assertEqual(caught.exception.code, "identity_changed")
+
+    def test_a_credential_may_sit_at_most_64_folders_deep(self):
+        for folders, status in ((64, "prepared_signed_snapshot"), (65, "refused")):
+            with self.subTest(folders=folders):
+                self.setUp()
+                folder = self.base / "deep"
+                while len((folder / "k").parents) < folders:
+                    folder /= "d"
+                keychain = folder / "k"
+                put(keychain, b"keychain bytes", 0o600)
+                self.keychain = keychain
+                self.assertEqual(len(keychain.parents), folders)
+                self.assertEqual(self.sign().signing.status, status, self.log)
 
 
 class Facts(unittest.TestCase):
