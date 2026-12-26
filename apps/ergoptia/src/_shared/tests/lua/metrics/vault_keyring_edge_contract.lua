@@ -233,6 +233,20 @@ local function passing_failure_cases(helpers)
 			table.sort(ids)
 			helpers.assert_eq(d.ring.known_ids(), ids[1] .. "," .. ids[2])
 		end)
+		helpers.it("stays locked, without an error, when its copy cannot open either", function()
+			local shared = {}
+			local first = created("a", shared)
+			local d = device(shared, "b")
+			d.store["ergopti-metrics-vault-device"] = string.rep("q", 32)
+			local bare = { d.ring.load() }
+			d.copy = first.copy
+			helpers.assert_eq({ d.ring.load() }, bare, "the copy holds no line for this key")
+			helpers.assert_eq(bare[1], "locked")
+			helpers.assert_true(type(bare[2]) == "string")
+			local same = created("c")
+			same.override.aes_decrypt = function() return nil end
+			helpers.assert_eq({ same.ring.load() }, { "locked", "decrypt-failed" }, "the cipher program fails")
+		end)
 	end)
 end
 
