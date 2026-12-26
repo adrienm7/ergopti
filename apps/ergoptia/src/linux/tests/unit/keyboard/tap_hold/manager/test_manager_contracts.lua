@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_manager_contracts.lua
+--- tests/unit/keyboard/tap_hold/manager/test_manager_contracts.lua
 
 --- ==============================================================================
 --- MODULE: What The Tap-Hold Manager Refuses And Says (Linux)

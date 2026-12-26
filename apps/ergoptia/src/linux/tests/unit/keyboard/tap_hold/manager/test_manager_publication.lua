@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_manager_publication.lua
+--- tests/unit/keyboard/tap_hold/manager/test_manager_publication.lua
 
 --- ==============================================================================
 --- MODULE: What The Tap-Hold Manager Still Vouches For (Linux)

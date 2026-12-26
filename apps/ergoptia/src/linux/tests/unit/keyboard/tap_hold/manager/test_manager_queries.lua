@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_manager_queries.lua
+--- tests/unit/keyboard/tap_hold/manager/test_manager_queries.lua
 
 --- ==============================================================================
 --- MODULE: What The Menu Reads From The Tap-Hold Manager (Linux)

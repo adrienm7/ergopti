@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_manager_captures.lua
+--- tests/unit/keyboard/tap_hold/manager/test_manager_captures.lua
 
 --- ==============================================================================
 --- MODULE: What An Editor Or A Native Action Captured Stays True Of (Linux)

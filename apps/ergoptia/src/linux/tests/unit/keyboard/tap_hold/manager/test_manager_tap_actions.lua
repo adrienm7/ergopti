@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_manager_tap_actions.lua
+--- tests/unit/keyboard/tap_hold/manager/test_manager_tap_actions.lua
 
 --- ==============================================================================
 --- MODULE: What A Tap Runs (Linux)

@@ -1,4 +1,4 @@
---- tests/unit/keyboard/tap_hold/test_manager_dry_run.lua
+--- tests/unit/keyboard/tap_hold/manager/test_manager_dry_run.lua
 
 --- ==============================================================================
 --- MODULE: A Dry Run Of The Tap-Holds (Linux)
