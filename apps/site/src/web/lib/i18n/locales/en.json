@@ -2148,6 +2148,290 @@
 			}
 		}
 	},
+	"phone": {
+		"name": "Phone",
+		"link": "The keyboard for Android",
+		"title": "{@app}, a touch keyboard for Android",
+		"description": "A free touch keyboard for Android: more than {count} layouts, abbreviations, a split keyboard for wide screens, corrections and no Internet permission.",
+		"heading": "Your layout, on your phone.",
+		"lead": "{@app} for Android is a touch keyboard. It types with the layout you know, opens your abbreviations and corrects your slips, without access to the Internet.",
+		"pictures": {
+			"star": {
+				"alt": "The {@layout} keyboard on a phone. Its bar shows a star and the word “bonjour”.",
+				"caption": "“bjr” is typed: the ★ key writes “bonjour”."
+			},
+			"azerty": {
+				"alt": "The keyboard with the French AZERTY layout.",
+				"caption": "AZERTY"
+			},
+			"bepo": {
+				"alt": "The keyboard with the bépo layout.",
+				"caption": "Bépo"
+			},
+			"altgr": {
+				"alt": "The keyboard with its AltGr layer open: brackets, braces, quotation marks and other signs.",
+				"caption": "The AltGr layer of {@layout}"
+			},
+			"hands": {
+				"alt": "The keyboard on a wide screen: half of the letters on each side, and arrows and editing keys in the middle.",
+				"caption": "On an unfolded phone"
+			},
+			"accents": {
+				"alt": "The keyboard while “regle” is typed. Its bar shows the space sign and “règle”.",
+				"caption": "“regle” is typed: Space writes “règle”."
+			},
+			"glued": {
+				"alt": "The keyboard while “jesuis” is typed. Its bar shows the space sign and “je suis”.",
+				"caption": "“jesuis” is typed: Space writes “je suis”."
+			},
+			"themes": {
+				"alt": "The page of themes in the app, above the keyboard: twelve themes, each with a sample of its keys.",
+				"caption": "The themes"
+			},
+			"list": {
+				"alt": "The list of layouts over the keyboard: a search field, filters by language and ways to sort.",
+				"caption": "The list of layouts"
+			},
+			"start": {
+				"alt": "The first page of the app: the button that turns the keyboard on, a field to try it and the list of settings.",
+				"caption": "The first page of the app"
+			}
+		},
+		"layouts": {
+			"kicker": "Layouts",
+			"title": "More than {count} layouts.",
+			"lead": "Each one keeps its own layers: what Shift, AltGr and the dead keys write on a computer, they write here too.",
+			"own": "You can import a layout from a .keylayout file, and change what any key writes.",
+			"link": "The best-known layouts"
+		},
+		"hotstrings": {
+			"kicker": "Hotstrings",
+			"title": "A few letters, the whole word.",
+			"lead": "The ★ key ends an abbreviation, and the bar shows what it will write before you press it.",
+			"items": {
+				"ready": {
+					"title": "Ready lists",
+					"text": "French accents, abbreviations, brand names and symbols are on from the start. Other lists wait in the settings."
+				},
+				"own": {
+					"title": "Your own",
+					"text": "Add an abbreviation and its text. It opens after Space, or at once if it ends with ★."
+				},
+				"undo": {
+					"title": "One key to undo",
+					"text": "Backspace, right after, gives back what you typed."
+				}
+			},
+			"link": "All about hotstrings"
+		},
+		"hands": {
+			"kicker": "Two hands",
+			"title": "On a wide screen, a half for each hand.",
+			"lead": "On an unfolded phone or a tablet, the keyboard splits so that your thumbs reach every letter.",
+			"items": {
+				"center": {
+					"title": "Keys in the middle",
+					"text": "The free space holds arrows, undo and delete. You choose what goes there."
+				},
+				"joined": {
+					"title": "In one piece",
+					"text": "One button of the bar joins the two halves, and splits them again."
+				},
+				"apart": {
+					"title": "Separate settings",
+					"text": "The narrow screen and the wide one each keep their own shape, size and keys."
+				}
+			}
+		},
+		"words": {
+			"kicker": "Corrections",
+			"title": "Accents and glued words, put right.",
+			"lead": "Space ends the word and corrects it, in French and in English. The bar shows the correction before it is made.",
+			"items": {
+				"accents": {
+					"title": "Missing accents",
+					"text": "“Ma regle” becomes “Ma règle”: the words before help to decide."
+				},
+				"glued": {
+					"title": "Glued words",
+					"text": "Two common words typed without their space are separated, as in “tout lemonde”."
+				},
+				"back": {
+					"title": "You decide",
+					"text": "Backspace gives back the word you typed, and it is then left alone in that text."
+				},
+				"left": {
+					"title": "Only if you want",
+					"text": "The corrections can be made, only suggested, or turned off."
+				}
+			}
+		},
+		"adjust": {
+			"kicker": "Settings",
+			"title": "Everything can be adjusted.",
+			"lead": "The settings page shows your keyboard, so you see each change at once.",
+			"items": {
+				"shapes": {
+					"title": "Eight shapes",
+					"text": "From the keyboard of a computer to columns, such as the Corne or the Moonlander."
+				},
+				"keys": {
+					"title": "The bottom row",
+					"text": "Move its keys, change their width, add some, or write a text of your own on one."
+				},
+				"touch": {
+					"title": "Touch",
+					"text": "The time of a long press, the size of the keys and the help for touches that miss."
+				},
+				"gestures": {
+					"title": "Gestures",
+					"text": "Two or three fingers can copy, paste, undo, or do what you choose."
+				},
+				"colors": {
+					"title": "Colors",
+					"text": "Ready themes, your own colors, or a picture behind the keys."
+				},
+				"bluetooth": {
+					"title": "A real keyboard too",
+					"text": "A Bluetooth or USB keyboard types with the same layout."
+				}
+			}
+		},
+		"privacy": {
+			"kicker": "Privacy",
+			"title": "What you type stays on your phone.",
+			"lead": "The app does not ask Android for access to the Internet, so it cannot send anything itself. It has no account, no ads and no telemetry.",
+			"kept": {
+				"title": "What it keeps, on the phone only",
+				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
+				"addresses": "The last email addresses you typed, to suggest them again. You can turn this off.",
+				"emojis": "How often you use each emoji, to show the most used first.",
+				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. What Android marks as a password is not kept."
+			},
+			"outside": {
+				"title": "What goes through another app",
+				"voice": "Dictation and reading aloud use the speech engine you choose. The one of Android, or of another app, may use the Internet.",
+				"shared": "What you share, or the settings you export, goes where you send it."
+			}
+		},
+		"install": {
+			"kicker": "Install it",
+			"title": "Three steps.",
+			"lead": "For Android 8 and later. The file comes from our releases, not from Google Play.",
+			"link": "If something goes wrong"
+		},
+		"guide": {
+			"kicker": "First settings",
+			"title": "Six settings to start with.",
+			"lead": "All of them can wait: the keyboard works as it is. The texts of the app are only in French for now.",
+			"menu": "In the app:",
+			"items": {
+				"layout": {
+					"title": "Choose your layout",
+					"text": "Search it by name, or press the name at the left of the bar to open the same list.",
+					"menu": "Disposition"
+				},
+				"shape": {
+					"title": "Choose a shape",
+					"text": "The keyboard starts with letters in columns. “ISO” looks like the keyboard of a computer.",
+					"menu": "Format et rangées"
+				},
+				"languages": {
+					"title": "Say what you write",
+					"text": "Turn on French, English or both: corrections and suggestions follow the language of the sentence.",
+					"menu": "Suggestions"
+				},
+				"hotstrings": {
+					"title": "Add an abbreviation",
+					"text": "Your address or your signature are good first ones.",
+					"menu": "Hotstrings"
+				},
+				"theme": {
+					"title": "Choose a theme",
+					"text": "“Système” is light or dark, as your phone is.",
+					"menu": "Thème et fond"
+				},
+				"backup": {
+					"title": "Save your settings",
+					"text": "Export them to a file, to find them again on another phone.",
+					"menu": "Sauvegarde"
+				}
+			}
+		},
+		"help": {
+			"name": "Questions about the Android keyboard",
+			"title": "Questions about {@app} for Android",
+			"description": "Short answers about the {@app} keyboard for Android: privacy, passwords, layouts, corrections, installation, updates and price.",
+			"heading": "The Android keyboard, in questions.",
+			"lead": "Short answers, checked in the source code of the app.",
+			"items": {
+				"internet": {
+					"question": "Does what I type leave my phone?",
+					"answer": "No. The app does not have the Internet permission, and Android refuses the network to an app without it. Only a speech engine you choose, or what you share yourself, goes through another app."
+				},
+				"warning": {
+					"question": "Why does Android warn that it may collect what I type?",
+					"answer": "Android says so for every keyboard you add, because a keyboard sees what is typed. The source code of this one is public."
+				},
+				"passwords": {
+					"question": "What does it do in a password field?",
+					"answer": "It turns off hotstrings and suggestions, learns nothing and keeps nothing."
+				},
+				"learned": {
+					"question": "Can it forget the words it learned?",
+					"answer": "Yes. The settings list them: press a word to forget it, or erase them all. You can also turn learning off."
+				},
+				"voice": {
+					"question": "Does dictation use the Internet?",
+					"answer": "It depends on the engine. The keyboard uses the one that works on the phone if there is one, else the one of Android, which may use the Internet. You can choose another in the settings."
+				},
+				"layout": {
+					"question": "Is my layout in the list?",
+					"answer": "Probably: there are more than {count}, among them AZERTY, QWERTY, bépo, Colemak, Dvorak and {@layout}."
+				},
+				"import": {
+					"question": "Can I use a layout of my own?",
+					"answer": "Yes, from a .keylayout file. You can also start from a layout of the list and change its keys."
+				},
+				"wrong": {
+					"question": "It corrected a word I wanted. What can I do?",
+					"answer": "Press Backspace right after: your word comes back. To stop all corrections, choose to suggest them only, or turn them off."
+				},
+				"bluetooth": {
+					"question": "Does it work with a physical keyboard?",
+					"answer": "Yes. A Bluetooth or USB keyboard types with the layout chosen in the app. You can turn this off."
+				},
+				"wide": {
+					"question": "Does it suit a foldable phone or a tablet?",
+					"answer": "Yes. On a wide screen it splits in two, and it keeps separate settings for the narrow screen."
+				},
+				"language": {
+					"question": "Is the app in English?",
+					"answer": "Not yet: its own texts are only in French. The keyboard itself types any language its layouts write, and it corrects French and English."
+				},
+				"store": {
+					"question": "Is it on Google Play?",
+					"answer": "No. You download the file from this site, and Android asks you to allow it."
+				},
+				"update": {
+					"question": "How do I update it?",
+					"answer": "Without the Internet, it cannot tell you about a new version. Download the new file and install it over the old one: your settings stay."
+				},
+				"return": {
+					"question": "How do I go back to my former keyboard?",
+					"answer": "Choose it in the keyboard list of Android. It stays installed next to this one."
+				},
+				"iphone": {
+					"question": "Is there a version for iPhone?",
+					"answer": "No, neither for iPhone nor for iPad."
+				},
+				"price": {
+					"question": "What does it cost?",
+					"answer": "Nothing. It has no paid version, no account and no ads."
+				}
+			}
+		}
+	},
 	"settings": {
 		"name": "Settings",
 		"title": "Settings, languages and updates in {@app}",

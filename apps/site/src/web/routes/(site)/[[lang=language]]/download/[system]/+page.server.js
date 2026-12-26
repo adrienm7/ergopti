@@ -12,7 +12,7 @@ import {
 	linuxMethods,
 	stageWord
 } from '#lib/server/downloads.server.js';
-import { analyzer } from '#lib/server/analyzer.server.js';
+import { libraryHundreds } from '#lib/server/android.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
 import { LANGUAGES, TRANSLATIONS } from '#lib/i18n/languages.js';
@@ -40,9 +40,6 @@ const ANDROID_FEATURES = [
 	'dictation',
 	'private'
 ];
-/** « More than 800 layouts »: the library grows, so the page only says its hundreds. */
-const ROUND = 100;
-const hundreds = (count) => Math.floor(count / ROUND) * ROUND;
 
 /** One page per system and language. */
 export function entries() {
@@ -80,7 +77,7 @@ export function load({ params }) {
 			system === 'android'
 				? {
 						ids: ANDROID_FEATURES,
-						values: { count: hundreds(analyzer.engine.libraryLayouts().length) }
+						values: { count: libraryHundreds() }
 					}
 				: null,
 		commands: COMMANDS,

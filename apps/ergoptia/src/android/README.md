@@ -51,6 +51,10 @@ change one thing, then compare with `-- --against=<file>`. The times are those o
 versions; the bytes and the questions asked to the application are the same on a phone, where each question
 waits for another process.
 
+`npm run pictures:android` draws the pictures of the website again, light and dark, from
+the keyboard of this source (`tests/pictures/Pictures.java`). Run it when the look changes;
+it fails when the keyboard no longer does what a caption of the site says.
+
 A release carries `Ergoptia-android.apk` when the repository secrets
 `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` are set; without them it goes on
 without the APK and says so. The version is the one of `data/release.json`, whose `code`

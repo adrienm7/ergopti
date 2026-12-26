@@ -59,6 +59,7 @@ const APP_PAGES = Object.freeze([
 	'/actions',
 	'/ai',
 	'/statistics',
+	'/phone',
 	'/settings',
 	'/help'
 ]);

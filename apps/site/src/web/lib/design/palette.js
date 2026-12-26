@@ -152,6 +152,8 @@ export function palette(tokens, theme, hues = tokens.hues) {
 	return colours;
 }
 
+const THEMES = Object.freeze(['light', 'dark']);
+
 /**
  * The stylesheet declaring both themes: light, dark by system preference, and
  * the visitor's own choice: kept (data-theme, js/site.js), or without a script
@@ -160,11 +162,18 @@ export function palette(tokens, theme, hues = tokens.hues) {
  * @returns {string} CSS.
  */
 export function tokensCss(tokens) {
+	// What is made for one theme, such as a screenshot, takes its display from these two.
+	const shown = (theme) =>
+		THEMES.map((made) => `--only-${made}: ${made === theme ? 'block' : 'none'};`);
 	const block = (selector, theme, indent = '\t') => {
 		const lines = Object.entries(palette(tokens, theme)).map(
 			([name, hex]) => `${indent}\t--${name}: ${hex};`
 		);
-		return `${indent}${selector} {\n${indent}\tcolor-scheme: ${theme};\n${indent}\t--halo: ${tokens.halo[theme]};\n${lines.join('\n')}\n${indent}}`;
+		return `${indent}${selector} {\n${indent}\tcolor-scheme: ${theme};\n${indent}\t--halo: ${tokens.halo[theme]};\n${shown(
+			theme
+		)
+			.map((line) => `${indent}\t${line}`)
+			.join('\n')}\n${lines.join('\n')}\n${indent}}`;
 	};
 	const chosen = (theme) =>
 		`:root:is([data-theme='${theme}'], :not([data-theme]):has([name='theme'][value='${theme}']:checked))`;

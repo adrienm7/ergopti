@@ -193,6 +193,9 @@ test('the stylesheet declares light, dark by preference and the chosen themes', 
 			`${indent}${selector} {`,
 			`${indent}\tcolor-scheme: ${theme};`,
 			`${indent}\t--halo: ${TOKENS.halo[theme]};`,
+			// A picture made for one theme shows in that theme alone.
+			`${indent}\t--only-light: ${theme === 'light' ? 'block' : 'none'};`,
+			`${indent}\t--only-dark: ${theme === 'dark' ? 'block' : 'none'};`,
 			...Object.entries(palette(TOKENS, theme)).map(
 				([name, hex]) => `${indent}\t--${name}: ${hex};`
 			),
