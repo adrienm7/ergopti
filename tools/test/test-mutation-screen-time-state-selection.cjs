@@ -335,6 +335,11 @@ const long = figures({
 	'2026-12-21': { A: { session_longest_ms: 5400000 }, B: { session_longest_ms: 5400001 }, C: {} }
 });
 assert.equal(long.rich.long_sessions, 2);
+assert.deepEqual(
+	long.rich.sessions.rows.map((row) => row.chars),
+	[0, 0],
+	'a session with no character count shows none'
+);
 console.log('ok a record of one counts');
 
 const sparse = figures(
