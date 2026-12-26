@@ -203,6 +203,25 @@ helpers.describe("a mounted lease that cannot be resumed", function()
 		end)
 	end
 
+	helpers.it("names a worker that has no way to resume it", function()
+		Probe.with_started_lease("public", function(calls)
+			package.loaded[LEASE].resume, package.loaded[LEASE].resume_prepared = nil, nil
+			calls.deliver_ready()
+			helpers.assert_true(count_logs(calls, "error", "resume api is unavailable") >= 1)
+		end)
+	end)
+
+	helpers.it("answers its caller when a step breaks outright", function()
+		Probe.with_started_lease("public", function(calls, probe, answers)
+			package.loaded["shortcuts.engine"] = true
+			calls.deliver_ready()
+			probe.expect(ENDED)
+			helpers.assert_eq(#answers, 1)
+			helpers.assert_eq(answers[1].ok, false)
+			helpers.assert_true(answers[1].reason:find("attempt to index", 1, true) ~= nil, answers[1].reason)
+		end)
+	end)
+
 	helpers.it("reports a classifier without its refresh function", function()
 		Probe.with_started_lease("public", function(calls)
 			package.loaded[CLASSIFIER].refresh_managed_set = nil
@@ -342,7 +361,8 @@ helpers.describe("the answer to a lease's resume request", function()
 			helpers.assert_eq(#probe.fences, 0, "the stop that answered already fences it")
 			assert_answer(answers, false, "lease-stopping")
 			helpers.assert_eq(count_logs(calls, "error", ""), 0)
-			helpers.assert_eq(count_logs(calls, "info", TOKENS[2] .. " superseded by its exact stop"), 1)
+			helpers.assert_eq(count_logs(calls, "info", TOKENS[2] .. " superseded by its exact stop: "
+				.. "prepared lease resume answered lease-stopping"), 1)
 		end)
 	end)
 
