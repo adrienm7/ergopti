@@ -1507,7 +1507,9 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/desktop/test_backlight_policy.ahk"] := true
 		Names["unit/shortcuts/engine/desktop/test_pointer_bounds.ahk"] := true
 		Names["unit/shortcuts/engine/desktop/test_workflow_run_state.ahk"] := true
+		Names["unit/shortcuts/engine/desktop/test_workflow_runner_cancel.ahk"] := true
 		Names["unit/shortcuts/engine/desktop/test_workflow_screen_replies.ahk"] := true
+		Names["unit/shortcuts/engine/desktop/test_workflow_store_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_release_chord.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_corpus.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_listing.ahk"] := true
@@ -3207,7 +3209,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_backlight_policy.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_pointer_bounds.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_run_state.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_runner_cancel.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_screen_replies.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/desktop/test_workflow_store_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_release_chord.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_corpus.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_listing.ahk
