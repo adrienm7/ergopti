@@ -2177,6 +2177,62 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "A non-string identity or platform matches no declaration, so the later lookups answer nil anyway."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/ports.lua",
+			"source": "offered[name] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the set are returned, whatever value they hold."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/storage_owned.lua",
+			"source": "local epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared for equality with the one a record captured."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/storage_owned.lua",
+			"source": "assert(type(key) == \"string\" and rawequal(aliases[key], owner), \"unowned alias\")",
+			"original": "\"unowned alias\"",
+			"replacement": "\"\"",
+			"reason": "The surrounding pcall discards the assert message and only answers nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/storage_owned.lua",
+			"source": "assert(type(cell) == \"table\" and getmetatable(cell) == nil and type(cell.present) == \"boolean\", \"invalid cell\")",
+			"original": "\"invalid cell\"",
+			"replacement": "\"\"",
+			"reason": "The surrounding pcall discards the assert message and only answers nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/storage_owned.lua",
+			"source": "for field in pairs(cell) do assert(field == \"present\" or field == \"value\", \"invalid cell field\") end",
+			"original": "\"invalid cell field\"",
+			"replacement": "\"\"",
+			"reason": "The surrounding pcall discards the assert message and only answers nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/storage_owned.lua",
+			"source": "assert((cell.present and cell.value ~= nil) or (not cell.present and cell.value == nil), \"invalid presence\")",
+			"original": "\"invalid presence\"",
+			"replacement": "\"\"",
+			"reason": "The surrounding pcall discards the assert message and only answers nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/storage_owned.lua",
+			"source": "if module[method] then methods[method] = module[method] end",
+			"original": "module[method]",
+			"replacement": "true",
+			"reason": "Assigning an absent method stores nil, which is the same as storing nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/fs/engine/zip_writer.lua",
+			"source": "]], \"zip_writer_bit_ops\", \"t\"))",
+			"original": "\"zip_writer_bit_ops\"",
+			"replacement": "\"\"",
+			"reason": "The chunk name only labels tracebacks of bit operations that cannot raise here."
 		}
 	]
 }
