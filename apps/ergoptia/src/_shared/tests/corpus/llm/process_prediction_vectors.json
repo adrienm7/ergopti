@@ -337,7 +337,14 @@
 			"block": "TAIL_CORRECTED: c'est bien\nNEXT_WORDS: d'accord",
 			"min_words": 1,
 			"max_words": 15,
-			"expected": { "is_nil": false, "deletes": 0, "to_type": " d’accord", "nw": " d’accord", "has_corrections": false, "disable_bold": false }
+			"expected": {
+				"is_nil": false,
+				"deletes": 0,
+				"to_type": " d’accord",
+				"nw": " d’accord",
+				"has_corrections": false,
+				"disable_bold": false
+			}
 		},
 		{
 			"id": "advanced_typed_apostrophe_correction",
@@ -347,7 +354,14 @@
 			"block": "TAIL_CORRECTED: j'ai vu l'eau\nNEXT_WORDS: couler",
 			"min_words": 1,
 			"max_words": 15,
-			"expected": { "is_nil": false, "deletes": 2, "to_type": "au couler", "nw": " couler", "has_corrections": true, "disable_bold": true }
+			"expected": {
+				"is_nil": false,
+				"deletes": 2,
+				"to_type": "au couler",
+				"nw": " couler",
+				"has_corrections": true,
+				"disable_bold": true
+			}
 		},
 		{
 			"id": "advanced_word_limit_spares_typed_words",
@@ -357,7 +371,14 @@
 			"block": "TAIL_CORRECTED: je vois le chat noir\nNEXT_WORDS: qui dort ici",
 			"min_words": 1,
 			"max_words": 2,
-			"expected": { "is_nil": false, "deletes": 0, "to_type": " qui dort", "nw": " qui dort", "has_corrections": false, "disable_bold": false }
+			"expected": {
+				"is_nil": false,
+				"deletes": 0,
+				"to_type": " qui dort",
+				"nw": " qui dort",
+				"has_corrections": false,
+				"disable_bold": false
+			}
 		},
 		{
 			"id": "advanced_guillemets_spacing",
@@ -367,7 +388,14 @@
 			"block": "TAIL_CORRECTED: il dit\nNEXT_WORDS: « oui » demain",
 			"min_words": 1,
 			"max_words": 15,
-			"expected": { "is_nil": false, "deletes": 0, "to_type": " « oui » demain", "nw": " « oui » demain", "has_corrections": false, "disable_bold": false }
+			"expected": {
+				"is_nil": false,
+				"deletes": 0,
+				"to_type": " « oui » demain",
+				"nw": " « oui » demain",
+				"has_corrections": false,
+				"disable_bold": false
+			}
 		},
 		{
 			"id": "raw_trailing_no_break_space",
@@ -377,7 +405,14 @@
 			"block": "la chat ",
 			"min_words": 1,
 			"max_words": 15,
-			"expected": { "is_nil": false, "deletes": 0, "to_type": " chat", "nw": " chat", "has_corrections": false, "disable_bold": false }
+			"expected": {
+				"is_nil": false,
+				"deletes": 0,
+				"to_type": " chat",
+				"nw": " chat",
+				"has_corrections": false,
+				"disable_bold": false
+			}
 		},
 		{
 			"id": "raw_leading_no_break_space",
@@ -387,7 +422,14 @@
 			"block": " le chat",
 			"min_words": 1,
 			"max_words": 15,
-			"expected": { "is_nil": false, "deletes": 0, "to_type": " le chat", "nw": " le chat", "has_corrections": false, "disable_bold": false }
+			"expected": {
+				"is_nil": false,
+				"deletes": 0,
+				"to_type": " le chat",
+				"nw": " le chat",
+				"has_corrections": false,
+				"disable_bold": false
+			}
 		},
 		{
 			"id": "raw_repeated_word_after_guillemet",
@@ -397,7 +439,14 @@
 			"block": "bon courage",
 			"min_words": 1,
 			"max_words": 15,
-			"expected": { "is_nil": false, "deletes": 0, "to_type": " courage", "nw": " courage", "has_corrections": false, "disable_bold": false }
+			"expected": {
+				"is_nil": false,
+				"deletes": 0,
+				"to_type": " courage",
+				"nw": " courage",
+				"has_corrections": false,
+				"disable_bold": false
+			}
 		},
 		{
 			"id": "rewrite_no_break_edges",
@@ -407,7 +456,14 @@
 			"block": "REWRITE:  Je vais là ",
 			"min_words": 1,
 			"max_words": 15,
-			"expected": { "is_nil": false, "deletes": 1, "to_type": "à", "nw": "", "has_corrections": true, "disable_bold": false }
+			"expected": {
+				"is_nil": false,
+				"deletes": 1,
+				"to_type": "à",
+				"nw": "",
+				"has_corrections": true,
+				"disable_bold": false
+			}
 		},
 		{
 			"id": "rewrite_blank_kept_first",
@@ -417,7 +473,14 @@
 			"block": "REWRITE:  noir",
 			"min_words": 1,
 			"max_words": 15,
-			"expected": { "is_nil": false, "deletes": 12, "to_type": "noir", "nw": "", "has_corrections": true, "disable_bold": false }
+			"expected": {
+				"is_nil": false,
+				"deletes": 12,
+				"to_type": "noir",
+				"nw": "",
+				"has_corrections": true,
+				"disable_bold": false
+			}
 		},
 		{
 			"id": "advanced_multi_word_change",
