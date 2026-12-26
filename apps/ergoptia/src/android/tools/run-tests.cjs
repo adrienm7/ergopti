@@ -13,8 +13,9 @@
  * 1. Coverage only rises: tests/coverage.json holds the least share of lines and
  *    branches, and --raise raises it to what was measured.
  * 2. No network once the libraries are kept: Robolectric runs offline.
- * 3. A download the network refused has its own exit code (libraries.cjs).
- * 4. The build is watched: a shared file it reads and android-app.cjs does not name
+ * 3. The keyboard keeps the budgets of tests/budgets.json (bench.cjs), lowered by --raise.
+ * 4. A download the network refused has its own exit code (libraries.cjs).
+ * 5. The build is watched: a shared file it reads and android-app.cjs does not name
  *    fails the run, since a change to that file would test nothing.
  *
  * USAGE:  npm run test:android [-- --raise]
@@ -185,6 +186,7 @@ function main() {
 	);
 	if (report.status !== 0) throw new Error(`JaCoCo failed: ${report.stderr}`);
 	judge(measured(fs.readFileSync(table, 'utf8')), option !== undefined);
+	run('node', [path.join(__dirname, 'bench.cjs'), '--no-build', option ? '--tighten' : '--check']);
 }
 
 if (require.main === module) libraries.runTool(main);
