@@ -70,14 +70,7 @@ Paths are relative to `apps/ergoptia/src/android/src/keyboard`. The guarantees G
 - **Where:** `../../AndroidManifest.xml:3`, target 34.
 - **Documentation:** since 31 August 2026 a new application must target Android 16, API 36, and the extension ended on
   1 November ([target API level](https://support.google.com/googleplay/android-developer/answer/11926878)).
-- **Fix:** target 36, together with these, which the change brings:
-  - Edge to edge can no longer be refused
-    ([Android 16](https://developer.android.com/about/versions/16/behavior-changes-16)). `Clavier` reads no inset:
-    check on a phone that the last row stays above the navigation bar.
-  - `onBackPressed` is no longer called (same page), so Back would leave the settings from any of their pages
-    (`Reglages.java:248`). Use `OnBackInvokedCallback`.
-  - The build links against `android-23/android.jar`, which does not know the newer attributes: `aapt` refuses
-    `dataExtractionRules` and `enableOnBackInvokedCallback`. It needs a newer platform first.
+- **Fix:** target 36, with the changes listed under « What API 36 changes for us ».
 
 ### AND-05 The privacy page says that nothing typed is recorded
 
@@ -200,6 +193,38 @@ before touching the floor.
 | AND-31 | A screenshot used in a password field stays in the history (`Clips.java:266`)                                                                               | `screenshotInAPasswordFieldIsNotKept`         | The check of the texts                      |
 | AND-32 | Words learned with a physical keyboard alone are never saved, since only `onFinishInputView` saves them (`Clavier.java:219`)                                | Trace                                         | Save in `onFinishInput` too                 |
 | AND-33 | With 3,000 learned words, one refresh of the bar takes about 14 ms on a desktop computer: every word is folded again at each letter (`Learned.java:221`)    | Measured once, accented words, the worst case | Keep the folded form                        |
+
+## What API 36 changes for us
+
+From the pages of [Android 15](https://developer.android.com/about/versions/15/behavior-changes-15) and
+[Android 16](https://developer.android.com/about/versions/16/behavior-changes-16) for the applications that target
+them. Neither page speaks of keyboards, so what concerns the keyboard's own window has to be seen on a phone.
+
+To do before the target changes:
+
+1. **Build platform.** `aapt` with `android-23/android.jar` refuses `dataExtractionRules` and
+   `enableOnBackInvokedCallback`. The build needs the resources of a newer platform; this also opens AND-12.
+2. **Back in the settings.** `onBackPressed` is no longer called (`Reglages.java:248`), so Back would leave the
+   settings from any page instead of returning to the menu. Register an `OnBackInvokedCallback` from Android 13, and
+   keep `onBackPressed` for older versions.
+3. **Edge to edge.** It cannot be refused any more. The settings already keep clear of the bars with
+   `setFitsSystemWindows(true)` (`Reglages.java:190`): check that a dialog and the last line stay in sight.
+   `Clavier` and `KeyboardView` read no inset: check the last row above the navigation bar, with gestures and with three
+   buttons, upright and on its side. If the bar covers it, add the bottom inset to `below` (`KeyboardView.java:511`).
+
+To check, and probably nothing to do:
+
+- `navigationBarColor` of `res/values/styles.xml` no longer acts with gesture navigation; the page color shows instead.
+- The size in `Configuration` now includes the system bars. The code reads `DisplayMetrics`, which the page does not
+  mention: check that the wide layout still starts at the same width (`Reglages.java:139`), and that the keyboard keeps
+  its height (`KeyboardView.java:522`).
+- Texts take more room in some scripts, such as Arabic and Thai, and `TextView` may be wider: look at the list of
+  layouts and at the cards of copied texts.
+- In the photo picker, the user sees the application's own pictures already chosen. This matters only if AND-21 is
+  solved with the picker.
+
+Without effect here: no screen fixes its orientation, and the code uses no foreground service, `PendingIntent`, audio
+focus request, alarm, Bluetooth or health data.
 
 ## Stores
 
