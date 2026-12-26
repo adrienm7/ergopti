@@ -354,7 +354,8 @@ final class Gifs extends Page {
 			item.full,
 			new Taken() {
 				public void got(byte[] b, Drawable d) {
-					host.picture(b);
+					// The page was left meanwhile: the field in use now is not the one the picture was chosen for.
+					if (getParent() != null) host.picture(b);
 				}
 			}
 		);

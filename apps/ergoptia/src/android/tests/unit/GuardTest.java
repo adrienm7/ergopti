@@ -148,4 +148,37 @@ public class GuardTest {
 		}
 		Assert.assertEquals(0, sent("discrets"));
 	}
+
+	private void take(Gifs g) throws Exception {
+		java.lang.reflect.Method m = Gifs.class.getDeclaredMethod("take", Web.Item.class);
+		m.setAccessible(true);
+		m.invoke(g, new Web.Item("one", "https://i.imgflip.com/one.png", "https://i.imgflip.com/full.png"));
+	}
+
+	/** A picture that arrives once its page is closed goes nowhere: another field may be in use by then. */
+	@Test
+	public void gifKeepsToItsField() throws Exception {
+		final java.util.concurrent.CountDownLatch slow = new java.util.concurrent.CountDownLatch(1);
+		web((a, n) -> {
+			for (boolean open = !a.contains("full"); !open; ) try {
+				slow.await();
+				open = true;
+			} catch (InterruptedException e) {
+				// The page stops its threads; a slow site answers all the same.
+			}
+			return png();
+		});
+		field(TEXT, 0);
+		take(gifs());
+		Thread.sleep(100);
+		t.k.i.contentMimeTypes = new String[] { "image/*" };
+		field(TEXT, 0);
+		KeyboardTest.sent = null;
+		slow.countDown();
+		settle();
+		Assert.assertNull(KeyboardTest.sent);
+		take(gifs());
+		settle();
+		Assert.assertNotNull("in its own field it is written", KeyboardTest.sent);
+	}
 }
