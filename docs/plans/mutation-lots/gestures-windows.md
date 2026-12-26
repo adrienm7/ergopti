@@ -95,3 +95,13 @@ Paths are below `packages/features/gestures/src/windows/`, or below `apps/ergopt
 - Each slot row shows its action; its picker stores the choice and rebuilds the menu.
 - The master toggle flips every binding and keeps the assignments.
 - A conflicting Windows gesture is shown, and the watch of the menu ends when it closes.
+
+## Progress
+
+Work is on `mutation/gestures-windows-tests`. New tests for all six tasks are under way in
+`packages/features/gestures/tests/windows/unit/{adapters,engine}/`; none of the files has a
+final score yet, and the survivors list above is still the one of the first measure.
+
+To resume: check out the branch, run `npm ci`, then measure each source file with
+`node tools/mutation/run.cjs tools/mutation/modules/gestures-windows.mutation.json --file=<source> --quick --mutant-budget=60 --report=<file outside the checkout>`,
+write tests for what survives, and follow the last step of [README.md](README.md).
