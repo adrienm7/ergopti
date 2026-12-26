@@ -764,6 +764,76 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The default is only tested with IsObject, false for 0 and 1 alike, so the real drive query runs."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "BundledApps_Launch(App, Env := 0, StartFn := 0, ShortcutFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of Env is only tested with IsObject, which is false for 1 as for 0, so the real one is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "BundledApps_MenuIcon(App, LoadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only tested with IsObject, false for 1 as for 0, so the real loader is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "Size := SysGet(49) ; SM_CXSMICON: the menu's icon size at the display scale.",
+			"original": "49",
+			"replacement": "50",
+			"reason": "SM_CXSMICON and SM_CYSMICON are the sides of the same square small icon, equal at every display scale."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "return MenuRenderer_Build(\"apps_menu\", \"Applications\", \"\", \"\", Map(\"apps_installed\", (*) => BundledApps_Rows()))",
+			"original": "\"Applications\"",
+			"replacement": "\"\"",
+			"reason": "The category name is read only by feature, group and action rows, and apps_menu declares a single list row."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "return MenuRenderer_Build(\"apps_menu\", \"Applications\", \"\", \"\", Map(\"apps_installed\", (*) => BundledApps_Rows()))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Dynamic handlers are consulted only behind 'is Map' or for action rows; apps_menu has only a list row."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/bundled_apps_native.ahk",
+			"source": "Pid := 0",
+			"original": "Pid := 0",
+			"replacement": "",
+			"reason": "Run writes its output variable on every success (blank when there is no process); a failure throws before Pid is read."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/bundled_apps_native.ahk",
+			"source": "Pid := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Run writes its output variable on every success (blank when there is no process); a failure throws before Pid is read."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "Pid := 0",
+			"original": "Pid := 0",
+			"replacement": "",
+			"reason": "In AL_Launch, Run writes the output variable on success and a failure never reads it."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "CommandLine := \"\"",
+			"original": "CommandLine := \"\"",
+			"replacement": "",
+			"reason": "An unset variable concatenates as an empty one on the first .= (the launch tests pass without it)."
+		},
+		{
+			"file": "{apps.package}/src/windows/strings.ahk",
+			"source": "if RegExMatch(Locale, \"^[a-z][a-z]$\") && Locale != \"en\" && FileExist(Path)",
+			"original": "\"en\"",
+			"replacement": "\"\"",
+			"reason": "With 'en' let through, en.json is only parsed a second time into the active table: the same strings."
 		}
 	]
 }

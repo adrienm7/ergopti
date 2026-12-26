@@ -2349,6 +2349,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/apps/test_bundled_apps_launch.ahk
 #Include unit/apps/test_bundled_apps_ports.ahk
 #Include unit/apps/test_app_picker_rows.ahk
+#Include unit/apps/test_apps_menu_gaps.ahk
+#Include unit/apps/test_apps_reports_gaps.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.
