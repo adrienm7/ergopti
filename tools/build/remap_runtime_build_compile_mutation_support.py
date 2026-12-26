@@ -92,7 +92,7 @@ class CompileCase(OwnedCase):
             "child_process_executed": False,
         }
 
-    def pristine(self, owner, tools, deadline, phases):
+    def pristine(self, owner, tools, deadline, phases, **options):
         self.events.append("pristine")
         return owner / "pristine"
 
