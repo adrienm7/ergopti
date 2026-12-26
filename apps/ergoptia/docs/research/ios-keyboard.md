@@ -79,7 +79,73 @@ Same: works as on Android. Different: the need is met in another way. Impossible
 - Everything that matters works with full access off: layouts, hotstrings, suggestions, themes. Full access is asked for
   the clipboard alone, and each feature that needs it says so.
 - The app writes the settings and the keyboard reads them. What the keyboard learns stays in its private folder.
-- Memory decides the design: the word data are mapped from the file, not copied.
+- Memory decides the design: the word data are mapped from the file, not copied (section 4).
+
+## 4. One engine or two
+
+The word engine is 1,700 lines of Java, the hotstring engine 220. Three ways to have them on iOS, tried on 26 December
+2026 with the French and English data, on a 4-core Linux machine: an iPhone will give other times, in the same order.
+
+|                                                | Swift port                                      | Java translated by J2ObjC                                                       | One core in Rust                                                 |
+| ---------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| What was tried                                 | the whole word engine                           | nothing ran: see below                                                          | opening the data and ranking the endings of a prefix             |
+| Same answers as Java                           | 154 recorded ones and 5,169 more, no difference | expected, since it is the same source                                           | not tried                                                        |
+| Opening two languages                          | 0.9 ms                                          | at best Java's: 222 ms here                                                     | 8 ms (reads the file instead of mapping it)                      |
+| Memory it owns                                 | 0.5 MB                                          | at best Java's: 13 MB                                                           | 9.3 MB, 0.5 MB if mapped                                         |
+| One key: suggestions, next letters, correction | 0.12 ms median, 1.3 ms at the 99th percentile   | not measured                                                                    | not measured                                                     |
+| Size added to the app                          | 0.3 MB of code; Swift itself is part of iOS     | the Java library linked in: several MB, to measure                              | 0.3 MB for each processor                                        |
+| Kept working by                                | the recorded cases, replayed by both engines    | Google; version 3.1 has no ready-made archive, it is built from source on a Mac | us, plus a Rust toolchain in the Android, iOS and desktop builds |
+
+The Swift figures come from the form of the data more than from the language. The app is built with an image of each
+vocabulary, already numbered and sorted (3.6 MB in English, 5.8 MB in French), that the keyboard maps. Such pages belong
+to the file: the system does not count them as the keyboard's own memory and takes them back when it needs them. A
+translated Java engine reads, sorts and copies everything each time the keyboard's process starts.
+
+**Recommendation: the Swift port**, held to the recorded cases of `context.cases.json` by the same check as the Java
+engine, and the web engine's answers for hotstrings. J2ObjC would bring Java's memory where memory is what we lack. One
+core would be right if the desktop engines moved to it too; they are AutoHotkey and Lua, and moving them is a project of
+its own. The image is a useful step towards it: Android could map the same file, and save its 222 ms.
+
+Not proven here: any figure on an iPhone, and the size of a J2ObjC build.
+
+## 5. Settings described once
+
+The computers already have this description: a feature, its type and its default live in
+[`manifest.toml`](../../src/_shared/settings/data/features/manifest.toml), and its row in
+[`menu.toml`](../../src/_shared/menu/data/menu.toml), which `npm run build:menu` compiles into the JSON the three
+drivers draw. The phones should read the same grammar rather than a second one. What it lacks for them:
+
+| Addition                                                       | Why                                                     | Example                                           |
+| -------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- |
+| `android` and `ios` in `platforms`                             | each row says where it exists, and `reason_key` why not | dictation: `["android"]`, the reason shown on iOS |
+| `type = "int"` drawn as a slider: `min`, `max`, `step`, `unit` | heights, margins, durations                             | `hold_ms`: 150 to 800 by 25                       |
+| `needs = ["full_access"]`                                      | iOS grays the row and leads to the switch               | clipboard history                                 |
+| `scope = "screen"`                                             | one value for a narrow screen, two for a wide one       | height, split, bottom row                         |
+| `family = "touch"`                                             | the desktop menus skip these features                   |                                                   |
+
+A feature and its row would read:
+
+```toml
+[[features.touch]]
+id = "hold_ms"
+type = "int"
+default = 300
+min = 150
+max = 800
+step = 25
+unit = "ms"
+description_key = "touch.hold"
+platforms = ["android", "ios"]
+
+[[menu.touch_press]]
+type = "slider"
+path = "touch.hold_ms"
+```
+
+What a row opens that is no plain value (the layout list, the theme editor, the bottom row editor) stays a `list` or a
+`command` whose screen each platform draws. The iOS app follows this from the start with its own file; Android moves to
+it when its owner decides. The names already stored on phones are kept through a `stored_as` key, so that nobody loses
+a setting.
 
 [create]: https://developer.apple.com/documentation/uikit/creating-a-custom-keyboard
 [open]: https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard
