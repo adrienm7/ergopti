@@ -7,4 +7,4 @@
 --- ledger may replace the statistics.
 --- ==============================================================================
 
-require("tests.lua.metrics.ledger_check_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.transfer.ledger_check_contract").register(require("tests.helpers"))

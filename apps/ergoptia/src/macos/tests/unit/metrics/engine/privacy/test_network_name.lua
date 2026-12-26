@@ -7,6 +7,6 @@
 --- the stored statistics.
 --- ==============================================================================
 
-require("tests.lua.metrics.network_name_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.transfer.network_name_contract").register(require("tests.helpers"))
 
-require("tests.lua.metrics.text_envelope_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.transfer.text_envelope_contract").register(require("tests.helpers"))

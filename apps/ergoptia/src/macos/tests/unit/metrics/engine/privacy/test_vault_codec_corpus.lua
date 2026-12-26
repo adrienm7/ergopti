@@ -16,5 +16,5 @@ handle:close()
 require("tests.lua.metrics.vault_codec_contract").register(helpers,
 	{ vectors = vectors, aes = require("core.crypto.aes_cbc"),
 		decode_base64 = require("core.crypto.aes_cbc").decode_base64 })
-require("tests.lua.metrics.vault_codec_edge_contract").register(helpers)
-require("tests.lua.metrics.vault_wrap_edge_contract").register(helpers)
+require("tests.lua.metrics.transfer.vault_codec_edge_contract").register(helpers)
+require("tests.lua.metrics.transfer.vault_wrap_edge_contract").register(helpers)

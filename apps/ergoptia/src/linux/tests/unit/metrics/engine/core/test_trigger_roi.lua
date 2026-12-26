@@ -256,4 +256,4 @@ Home.it("Linux trigger ROI: actual daemon callbacks exclude synthetic output and
 		helpers.assert_eq(words, { physical = 5, remapped = 5, ment = 5, prefixtail = 5, tail = 5 })
 	end)
 end)
-require("tests.lua.metrics.trigger_roi_edge_contract").register(helpers)
+require("tests.lua.metrics.typing.trigger_roi_edge_contract").register(helpers)

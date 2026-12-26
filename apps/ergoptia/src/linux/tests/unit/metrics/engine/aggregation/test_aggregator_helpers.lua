@@ -476,4 +476,4 @@ helpers.describe("aggregator_helpers", function()
 
 end)
 
-require("tests.lua.metrics.aggregator_helpers_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.typing.aggregator_helpers_contract").register(require("tests.helpers"))

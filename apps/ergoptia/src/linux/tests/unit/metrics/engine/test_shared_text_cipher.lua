@@ -115,4 +115,4 @@ end)
 
 require("tests.lua.metrics.never_clear_contract")
 
-require("tests.lua.metrics.text_cipher_policy_contract").register(helpers)
+require("tests.lua.metrics.transfer.text_cipher_policy_contract").register(helpers)

@@ -7,4 +7,4 @@
 --- press needs.
 --- ==============================================================================
 
-require("tests.lua.metrics.physical_release_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.typing.physical_release_contract").register(require("tests.helpers"))
