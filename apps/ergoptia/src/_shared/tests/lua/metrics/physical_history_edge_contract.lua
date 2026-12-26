@@ -134,6 +134,18 @@ local function receipt_cases(helpers)
 			helpers.assert_eq(wide.send("pause", GRANT, 9007199254740992)[1], integer_type,
 				"a double stops being exact past 2^53 - 1")
 		end)
+
+		helpers.it("refuses a negative date and takes the largest exact integer", function()
+			helpers.assert_eq(world().send("pause", GRANT, -1)[1], false)
+			helpers.assert_eq(world().send("pause", GRANT, 9007199254740991)[1], true)
+		end)
+
+		helpers.it("can still be retired after losing its authority on a receipt", function()
+			local w = world()
+			w.on_current = w.stop
+			helpers.assert_eq(w.send("pause", GRANT)[1], false)
+			helpers.assert_eq(w.history.retired(w.ports.capture), true)
+		end)
 	end)
 end
 

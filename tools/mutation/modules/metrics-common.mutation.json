@@ -707,6 +707,104 @@
 			"original": "\"string\"",
 			"replacement": "\"\"",
 			"reason": "converting a text to text gives the same text, so only the other types change either way"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if name and Plan.SEALED_TABLES[name] then return Plan.SEALED_TABLES[name] end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a named table that is not sealed reaches nil either way: the words before its \"(\" are INSERT OR IGNORE INTO and that name"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "local retirement_reentered = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "retired() assigns the flag before it reads it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "if active then active = false; pcall(on_refused, reason) end",
+			"original": "active",
+			"replacement": "true",
+			"reason": "every caller of refuse() has just checked that the history is active"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "assert(current_authority(), \"Physical capture authority was revoked before publication\")",
+			"original": "\"Physical capture authority was revoked before publication\"",
+			"replacement": "\"\"",
+			"reason": "the authority check refuses or finds the history stopped first, so this assert message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "assert(current_authority(), \"Physical capture authority was revoked after publication\")",
+			"original": "\"Physical capture authority was revoked after publication\"",
+			"replacement": "\"\"",
+			"reason": "the authority check refuses or finds the history stopped first, so this assert message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "local resume_requested = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "suspend() clears the flag before the only state that reads it can be reached"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "if not rawequal(candidate_owner, owner) or not rawequal(candidate_token, token) then return false end",
+			"original": "not rawequal(candidate_owner, owner) or not rawequal(candidate_token, token)",
+			"replacement": "false",
+			"reason": "the subscription checks both identities before it calls the detach operation"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "if not rawequal(candidate_owner, owner) or not rawequal(candidate_token, token) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the subscription checks both identities before it calls the detach operation"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "if not rawequal(candidate_owner, owner) or not rawequal(candidate_token, token) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the subscription checks both identities before it calls the detach operation, so this answer is never given"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "return actual_current(owner, token) and state ~= \"terminal\" and state ~= \"stopped\"",
+			"original": "\"terminal\"",
+			"replacement": "\"\"",
+			"reason": "the three lifecycle flags agree: a live subscription means the state is neither terminal nor stopped"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "return actual_current(owner, token) and state ~= \"terminal\" and state ~= \"stopped\"",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"reason": "the three lifecycle flags agree: a live subscription means the state is neither terminal nor stopped"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "resume_requested = false",
+			"original": "resume_requested = false",
+			"replacement": "do end",
+			"reason": "suspend() clears the flag before the only state that reads it can be reached"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "resume_requested = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "suspend() clears the flag before the only state that reads it can be reached"
 		}
 	]
 }

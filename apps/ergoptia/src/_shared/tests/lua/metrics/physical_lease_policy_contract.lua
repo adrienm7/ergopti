@@ -357,6 +357,76 @@ local function ending_cases(helpers)
 	end)
 end
 
+--- What a withdrawn or ended policy no longer does.
+local function after_the_end_cases(helpers)
+	local function subscribed(w)
+		local subscription = w.policy.subscription()
+		return subscription.current(w.owner, subscription.identity(w.owner))
+	end
+
+	helpers.describe("metrics.engine.capture.physical_lease_policy: after its end", function()
+		helpers.it("withdraws its subscription when the source withdraws", function()
+			local w = world()
+			w.current = false
+			helpers.assert_eq(w.own("begin"), SOURCE)
+			helpers.assert_eq(subscribed(w), false)
+		end)
+
+		helpers.it("stays stopped, and stays denied, when asked to suspend or resume", function()
+			for _, name in ipairs({ "suspend", "resume" }) do
+				local w = world()
+				w.policy.stop(w.owner)
+				helpers.assert_eq(w.own(name), SOURCE, name)
+				helpers.assert_eq(w.state(), "stopped", name)
+				w = world()
+				w.admit()
+				verdict(w, "failed", "x", false)
+				w.call("continue")
+				helpers.assert_eq(w.own(name), SOURCE, name)
+				helpers.assert_eq(w.state(), "terminal", name)
+			end
+		end)
+
+		helpers.it("asks its source nothing more once a port stopped it", function()
+			local w = world()
+			local asked = 0
+			w.ports.current = function() asked = asked + 1 return true end
+			w.ports.retired = function()
+				w.policy.stop(w.owner)
+				asked = 0
+				return true
+			end
+			w.policy = Policy.new(w.owner, w.ports)
+			w.admit()
+			w.call("rotate")
+			helpers.assert_eq(w.call("continue"), SOURCE)
+			helpers.assert_eq(asked, 0)
+		end)
+
+		helpers.it("takes no lease that is not an object, nor a second one", function()
+			local w = world()
+			w.lease = "lease"
+			w.begin()
+			helpers.assert_eq(w.policy.captured(w.owner, w.request, "lease"), false)
+			w = world()
+			w.admit()
+			w.lease = {}
+			helpers.assert_eq(w.policy.captured(w.owner, w.request, w.lease), false, "the source now names another")
+		end)
+
+		helpers.it("ends when the source withdraws before the lease is read", function()
+			local w = world()
+			local calls = 0
+			w.ports.current = function() calls = calls + 1 return calls ~= 2 end
+			w.policy = Policy.new(w.owner, w.ports)
+			w.begin()
+			calls = 0
+			helpers.assert_eq(w.policy.captured(w.owner, w.request, w.lease), false)
+			helpers.assert_eq(w.state(), "terminal")
+		end)
+	end)
+end
+
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
@@ -365,6 +435,7 @@ function M.register(helpers)
 	suspension_cases(helpers)
 	withdrawal_cases(helpers)
 	ending_cases(helpers)
+	after_the_end_cases(helpers)
 end
 
 return M
