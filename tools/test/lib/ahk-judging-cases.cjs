@@ -22,7 +22,7 @@ const {
 } = require('../../mutation/ahk-batch.cjs');
 const { judging } = require('../../mutation/ahk-judge.cjs');
 const { checkComposing } = require('./ahk-composing-cases.cjs');
-const { checkFitness, keeper } = require('./ahk-fitness-cases.cjs');
+const { checkFitness, ended, keeper, parts } = require('./ahk-fitness-cases.cjs');
 const { AhkLane, capStages, stagesOf } = require('../../mutation/ahk-lane.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
 
@@ -132,31 +132,17 @@ async function checkBlockedTest() {
 		.slice(0, 3)
 		.map((mutant) => ({ ...mutant, source, file: 'f.ahk' }));
 	const tests = ['good', 'blocked'].map((test) => ({ file: `s/${test}.ahk`, test, ms: 1 }));
-	const batches = new BatchJudge({
-		roots: ['copy'],
-		suite: 's',
-		...keeper(),
-		reaching: () => [tests, []],
-		each: async (list, work) => {
-			for (const item of list) await work(item, 0);
-		}
-	});
+	const batches = new BatchJudge(parts(tests));
 	const ran = [];
 	batches.launch = async (_worker, _mutant, _text, listed, plan, learn) => {
 		ran.push(`${plan.length}: ${listed.map(({ test, tries }) => `${test} ${tries}`)}`);
 		const trying = listed.length > 1 ? 1 : null;
 		if (trying === null) learn(0, '1-9');
-		return {
+		return ended({
 			states: new Map(trying === null ? plan.map(({ number }) => [number, 'survived']) : []),
-			stopped: null,
 			ready: trying === null,
-			trying,
-			suspect: null,
-			unusable: new Map(),
-			refusedLine: null,
-			output: '',
-			capped: new Map()
-		};
+			trying
+		});
 	};
 	const told = [];
 	const said = [];
@@ -194,30 +180,16 @@ async function checkRounds() {
 		{ file: 'quick.ahk', test: 'quick', ms: 10 },
 		{ file: 'slow.ahk', test: 'slow', ms: 90000 }
 	];
-	const batches = new BatchJudge({
-		roots: ['copy'],
-		suite: '',
-		...keeper(),
-		reaching: () => [tests, []],
-		each: async (list, work) => {
-			for (const item of list) await work(item, 0);
-		}
-	});
+	const batches = new BatchJudge(parts(tests, ''));
 	const ran = [];
 	batches.run = async (_worker, jobs, chosen) => {
 		const names = chosen.get(jobs[0]).map(({ test }) => test);
 		ran.push(`${jobs.length}: ${names}`);
 		const verdict = (job) =>
 			job.mutant === mutants[0] && names.includes('slow') ? 'killed' : 'survived';
-		return {
-			states: new Map(jobs.map((job, index) => [index + 1, verdict(job)])),
-			stopped: null,
-			trying: null,
-			suspect: null,
-			refusedLine: null,
-			output: '',
-			capped: new Map()
-		};
+		return ended({
+			states: new Map(jobs.map((job, index) => [index + 1, verdict(job)]))
+		});
 	};
 	const told = [];
 	await batches.settle(

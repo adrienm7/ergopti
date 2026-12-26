@@ -17,7 +17,7 @@ const { BatchJudge, openMutants, readSteps } = require('../../mutation/ahk-batch
 const { BATCH, composeBatches, PAID_MS } = require('../../mutation/ahk-compose.cjs');
 const { placeFinder, weave } = require('../../mutation/ahk-weave.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
-const { keeper } = require('./ahk-fitness-cases.cjs');
+const { ended, keeper, parts } = require('./ahk-fitness-cases.cjs');
 
 const SOURCE = 'F(A) {\n\tif A\n\t\treturn 1\n\treturn 2\n}\n';
 const named = (test, ms = 1) => ({ file: `s/${test}.ahk`, test, ms });
@@ -56,14 +56,9 @@ function checkNotes() {
 /** A batch judge whose processes reach the places given for each test. */
 function judgeOver(tests, reached, kept, state = 'state') {
 	const batches = new BatchJudge({
-		suite: 's',
-		roots: ['copy'],
+		...parts(tests),
 		cache: keeper(kept).cache,
-		hashes: { get: (file) => `${state} of ${file}` },
-		reaching: () => [tests, []],
-		each: async (list, work) => {
-			for (const item of list) await work(item, 0);
-		}
+		hashes: { get: (file) => `${state} of ${file}` }
 	});
 	const ran = [];
 	batches.launch = async (_worker, _mutant, _text, listed, plan, learn) => {
@@ -71,16 +66,9 @@ function judgeOver(tests, reached, kept, state = 'state') {
 			`${plan.length}: ${listed.map(({ test, tries }) => `${test} ${tries}`).join(',') || 'none'}`
 		);
 		listed.forEach(({ test }, index) => learn(index, reached[test] ?? 'any'));
-		return {
-			states: new Map(plan.map(({ number }) => [number, 'survived'])),
-			capped: new Map(),
-			stopped: null,
-			trying: null,
-			suspect: null,
-			unusable: new Map(),
-			refusedLine: null,
-			output: ''
-		};
+		return ended({
+			states: new Map(plan.map(({ number }) => [number, 'survived']))
+		});
 	};
 	return { batches, ran };
 }
