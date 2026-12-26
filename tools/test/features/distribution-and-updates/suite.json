@@ -826,6 +826,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-scratch-copies.cjs"],
 			"repro": "npm run test:scratch-copies"
+		},
+		{
+			"id": "js-prior-release-retry",
+			"ordinal": 1133,
+			"name": "the upgrade check starts the prior release again for its own log refusal only, from a new profile",
+			"cmd": "node",
+			"args": ["tools/test/test-prior-release-retry.cjs"],
+			"repro": "npm run test:prior-release-retry",
+			"requires": ["pwsh"]
 		}
 	]
 }

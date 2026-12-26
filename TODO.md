@@ -54,9 +54,13 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
 - [ ] **Take the newer commits of the mutation fleet**, except its `updater-windows` and `hotstrings-windows` branches.
-- [ ] **Regression test for the retry on the prior release's log** in `run-compiled-save-upgrade.ps1`.
 - [ ] **`MenuRenderer_AppendFrameData` has no caller:** use it or remove it.
-- [ ] **Find why the Windows reload loses a key** in the stress job « prepared off ». It does not block a release.
+- [ ] **Find why the Windows reload held a key for 3 to 4 s** in the stress job « prepared off » (2026-12-26, one hosted
+      machine out of 13 runs; the key came out late). On its next red, read whether the stall names `GameKeys.Send`. It
+      does not block a release.
+- [ ] **Register the static `#HotIf` hotkeys from the script** (750): a key struck before the first statement makes
+      AutoHotkey read a null pointer and leaves a driver without hotkeys (`windows-ahk.md`,
+      `project-ahk-key-before-the-first-statement`). The test of the prepared reload can fail until then.
 
 Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
 xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, delete the branch `perf-windows-before`, decide
