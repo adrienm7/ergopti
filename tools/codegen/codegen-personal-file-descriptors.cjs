@@ -134,12 +134,12 @@ end
 function M.components(id)
 	if type(id) ~= "string" or id:sub(1, #NAMESPACE) ~= NAMESPACE then return nil end
 	local body, decoded = id:sub(#NAMESPACE + 1), {}
-	if body == "" or body:sub(1, 1) == SEPARATOR or body:sub(-1) == SEPARATOR
-		or body:find(SEPARATOR .. SEPARATOR, 1, true) then return nil end
 	for part in body:gmatch("[^:]+") do
 		if #part % 2 ~= 0 or part:find("[^0-9a-f]") then return nil end
 		decoded[#decoded + 1] = part:gsub("..", function(hex) return string.char(tonumber(hex, 16)) end)
 	end
+	-- Only the canonical spelling is an identity: an empty part, a leading or a
+	-- trailing separator spell another one and are refused by this comparison.
 	local ok, descriptor = pcall(M.describe, decoded)
 	if not ok or descriptor.id ~= id then return nil end
 	return descriptor.components
@@ -150,12 +150,10 @@ end
 --- @return boolean
 function M.is_descriptor(descriptor)
 	if type(descriptor) ~= "table" then return false end
-	local count = 0
 	for key in pairs(descriptor) do
 		if key ~= "id" and key ~= "components" and key ~= "label" then return false end
-		count = count + 1
 	end
-	if count ~= 3 then return false end
+	-- A missing field fails the comparisons below, so only extra ones are refused here.
 	local ok, expected = pcall(M.describe, descriptor.components)
 	return ok and expected.id == descriptor.id and expected.label == descriptor.label
 end

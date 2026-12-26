@@ -51,6 +51,7 @@ local Json = require("core.text.engine.json")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local EditorRequests = require("hotstrings.engine.catalogue.editor_requests")
 local RequestPorts = require("hotstrings.ui.hotstring_editor.request_ports")
+local ReadableSource = require("hotstrings.engine.catalogue.readable_source")
 
 local LOG = "bridge.hsEditor"
 local APP_NAME = "hotstring_editor"
@@ -246,11 +247,11 @@ local function capture_opening(state, context)
 		local codec_ok, codec = pcall(require, "core.text.engine.toml_codec")
 		if not codec_ok or type(codec.decode) ~= "function" then return nil end
 		local valid, document = pcall(codec.decode, content)
-		if not valid or type(document) ~= "table" then return nil end
 		local parse_ok, projection, committed = pcall(reader.parse_text, content)
-		if not parse_ok or committed ~= true or type(projection) ~= "table"
-			or type(projection.meta) ~= "table" or type(projection.sections_order) ~= "table"
-			or type(projection.sections) ~= "table" then return nil end
+		projection = ReadableSource.opening(content, valid and type(document) == "table",
+			parse_ok and committed == true and projection)
+		if type(projection) ~= "table" or type(projection.meta) ~= "table"
+			or type(projection.sections_order) ~= "table" or type(projection.sections) ~= "table" then return nil end
 		parsed = projection
 	end
 	if not opening_current(candidate, state, context) then return nil end
@@ -813,7 +814,7 @@ function M.on_message(payload, state, context)
 			-- with a confirmation on screen saying otherwise. macOS raises a native
 			-- notification here; this driver's channel into the page is the alert
 			-- the shared script already defines.
-			M.show_alert(i18n_label("editor.hotstrings.save_error"), context)
+			M.show_alert(i18n_label("editor.hotstrings.save_error") .. "\n" .. i18n_label("editor.hotstrings.err_write"), context)
 		end
 		return { saved = saved }
 	end

@@ -965,8 +965,8 @@
 			"id": "hotstrings-web-catalogue",
 			"ordinal": 868,
 			"name": "the shipped hotstring catalogue in the browser: its projection matches the generator and the manifest defaults, and it replays the output-token, catalogue-regression and family-sample corpora through @ergopti/hotstrings-web",
-			"cmd": "$NODE_EXECUTABLE",
-			"args": ["--test", "packages/features/hotstrings/tests/web/unit/*.test.js"],
+			"cmd": "node",
+			"args": ["tools/test/test-hotstrings-web-catalogue.cjs"],
 			"repro": "npm run test:hotstrings-web-catalogue"
 		},
 		{

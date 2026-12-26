@@ -152,7 +152,10 @@ local function base64_decode(value)
 	local compact = value:gsub("[ \t\r\n\f\v]+", ""):gsub("-", "+"):gsub("_", "/")
 	local body, padding = compact:match("^([^=]*)(=*)$")
 	if not body or (padding ~= "" and #compact % 4 ~= 0) then return nil, "bad_base64" end
-	local text = Base64.decode(body .. string.rep("=", -#body % 4))
+	local padded = body .. string.rep("=", -#body % 4)
+	-- Padding that is written must be the one the body asks for, as in the other ports.
+	if padding ~= "" and padded ~= compact then return nil, "bad_base64" end
+	local text = Base64.decode(padded)
 	if not text or text:find("%z") or not Utf8.len(text) then return nil, "bad_base64" end
 	return text
 end

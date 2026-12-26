@@ -2123,6 +2123,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 				LlmContext.reset(CoreState)
 			end
 			Reminder.backspaced(before)
+			TypographyLayer.erased(ok and offset and before:sub(offset) or nil)
 			if not window_mode then
 				LlmContext.backspace(CoreState)
 				update_preview_with_action_recovery(CoreState.buffer)
@@ -2138,6 +2139,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 			-- triggers refuse to fire until a real terminator is observed.
 			CoreState.start_is_word_boundary = false
 			CoreState.start_is_line_start = false
+			-- The character erased may be one the typography layer keeps.
+			TypographyLayer.erased(nil)
 			TypedWordOwner.backspace(CoreState)
 			if not window_mode then LlmContext.backspace(CoreState) end
 			cancel_action_preview_recovery()

@@ -403,7 +403,8 @@ helpers.describe("personal editor opening-source admission", function()
 					helpers.assert_eq(opened, true); helpers.assert_eq(result.saved, true)
 					helpers.assert_true(f.read():find('admitted absence', 1, true) ~= nil)
 				else
-					helpers.assert_eq(opened, false); helpers.assert_eq(result.saved, false)
+					-- A broken file opens to list what can be read, and is never written.
+					helpers.assert_eq(opened, source == "malformed"); helpers.assert_eq(result.saved, false)
 					helpers.assert_eq(f.seen.writes, 0)
 				end
 			end)

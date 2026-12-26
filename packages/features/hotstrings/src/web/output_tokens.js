@@ -156,7 +156,7 @@ export function parseOutput(output, vocabulary) {
 		else tokens.push(token);
 	};
 	let index = 0;
-	while (index < output.length) {
+	for (;;) {
 		SPECIAL.lastIndex = index;
 		const found = SPECIAL.exec(output);
 		const at = found ? found.index : output.length;
@@ -168,7 +168,8 @@ export function parseOutput(output, vocabulary) {
 	}
 	return {
 		tokens,
-		text: tokens.map((token) => ('text' in token ? token.text : '')).join(''),
+		// A key token has no text, and join writes nothing for it.
+		text: tokens.map((token) => token.text).join(''),
 		hasKeys: tokens.some((token) => 'key' in token)
 	};
 }

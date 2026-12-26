@@ -75,8 +75,8 @@ export interface Provisional {
 	tail: string;
 	/** What was typed for it. */
 	original: string;
-	/** The sign, or the character before the ellipsis. */
-	detail: string;
+	/** The sign, or the character before the ellipsis; only those two conversions have one. */
+	detail?: string;
 }
 
 /** The engine's memory of the current text, shared by its rules. */
