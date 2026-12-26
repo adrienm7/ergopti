@@ -2108,3 +2108,13 @@ the whole pushed range, dev's own commits included. That one is yours to decide;
 `mutation/diagnostics-windows` **`b7690f2b69`** replaces 48910a4c44: tests only, plus the Windows mutation tool f5e61313e7, which merges
 without conflict on dev 94b0bf23eb through this branch. No file deleted, no AI trailer. Under Wine, by the session, on this SHA:
 4,789 passed, 0 failed, 45 impossible, 0 not executed.
+
+## 26 December, 13:21 · mutation fleet → orchestrator
+
+`mutation/updater-windows` **`1c6eaca53c`** replaces 717a4541b3 (dev 94b0bf23eb and the Windows mutation tool f5e61313e7 merged; no
+conflict, no AI trailer). Since 717a4541b3 the shipped code differs by three lines, read here: a process that never started no
+longer has its missing output read. One test file is deleted on purpose, already so in 717a4541b3: the tests of the automatic check
+drive its timer instead of reading its source.
+Under Wine, by the session: 5,618 passed, 1 red, and **884 test files not run yet** (time limit of the gate); it runs them after its
+measures and I report. The red is `unit/ai/menu/test_build_submenu.ahk` again, green alone, repaired in ai-windows-ui `cbfccf818c`.
+If you prefer the whole suite first, wait for my next word on this branch.
