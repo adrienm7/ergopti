@@ -487,7 +487,10 @@ class OllamaManagedBootstrap {
 	}
 
 	_Run(Action, Request, Result) {
-		this.LastReceipt := 0
+		; A helper still busy has a receipt its callback has not read yet: a timer can
+		; ask for the next step in between.
+		if !this.Files.HasOwner()
+			this.LastReceipt := 0
 		this.CleanupRunning := Action == "cleanup_partial" || Action == "retire_runtime"
 		Authority := Map("authorize", ObjBindMethod(this, "_Authorize"),
 			"is_current", ObjBindMethod(this, "_Authorize"))

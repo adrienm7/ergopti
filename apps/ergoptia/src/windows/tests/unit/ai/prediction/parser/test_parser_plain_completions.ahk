@@ -59,18 +59,18 @@ _LPPC_Spacing() {
 Test("LLM parser plain: one space joins the answer to a finished word", _LPPC_Spacing)
 
 _LPPC_Repeated() {
-	Twenty := "a b c d e f g h i j k l m n o p q r s t"
+	Limit := "a b c d e f g h i j k l m n o p q r s t u"
 	for Row in [
 		["je vais bien", "bien merci", " merci"], ["je vais bien", "vais bien merci à toi", " merci à toi"],
 		["je vais bien", "je vais bien merci", " merci"], ["je vais bien", "Vais BIEN, merci", " merci"],
 		["je vais bien,", "bien merci", " merci"], ["je vais bien", "vais mal", " vais mal"], ["je vais bien", "je pars", " je pars"],
 		["je vais bien", "bien", "none"], ["bien", "bien bien", " bien"], ["je suis là, là", "là là haut", " haut"],
-		["mot !", "! oui", "! oui"], [Twenty, Twenty . " fin", " fin"], ["z " . Twenty, Twenty . " fin", " fin"],
-		["z " . Twenty, "z " . Twenty . " fin", " z " . Twenty . " fin"]
+		["mot !", "! oui", "! oui"], [Limit, Limit . " fin", " fin"], ["z " . Limit, Limit . " fin", " fin"],
+		["z " . Limit, "z " . Limit . " fin", " z " . Limit . " fin"]
 	]
 		AssertEqual(Row[3], _LPPC_Typed(Row[1], Row[1], Row[2], 1, 0), "<" . Row[1] . "> then <" . Row[2] . ">")
 }
-Test("LLM parser plain: the last typed words, twenty at most, are not repeated", _LPPC_Repeated)
+Test("LLM parser plain: the last typed words, twenty-one at most, are not repeated", _LPPC_Repeated)
 
 _LPPC_Limits() {
 	for Row in [["un deux trois", 1, 2, "un deux"], ["un deux trois", 1, 3, "un deux trois"], ["un deux", 2, 0, "un deux"],

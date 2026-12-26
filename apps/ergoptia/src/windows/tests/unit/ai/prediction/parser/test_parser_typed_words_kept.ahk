@@ -109,9 +109,6 @@ _LPWK_Edges() {
 Test("LLM parser: no-break spaces at the ends of an answer are blanks (llm-parser-no-break-edges)", _LPWK_Edges)
 
 _LPWK_BareWords() {
-	for Row in [["Bon", "bon"], ["ÉTÉ,", "été"], ["«" . Chr(0x00A0) . "Bon" . Chr(0x202F) . "!", "bon"], ["bon" . Chr(0x00A0) . "»", "bon"],
-			["l’eau", "l’eau"], ["?!", ""], ["", ""], ["a-b", "ab"]]
-		AssertEqual(Row[2], _LLM_Parser_BareWord(Row[1]), "<" . Row[1] . ">")
 	Typed := "il dit «" . Chr(0x00A0) . "bon"
 	for Row in [["bon courage", "-[] +[ courage]"], ["«" . Chr(0x00A0) . "bon courage", "-[] +[ courage]"], ["bonne nuit", "-[] +[ bonne nuit]"]]
 		AssertEqual(Row[2], _LPWK_Outcome(Typed, Row[1]), Row[1])

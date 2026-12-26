@@ -1368,12 +1368,14 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/engine/registry/test_supersession.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
 ; which let a crash in its Levenshtein helper survive — include it + its tests.
+#Include ../ai/engine/api/parser_overlap.ahk
 #Include ../ai/engine/api/parser.ahk
 #Include unit/ai/prediction/test_parser.ahk
 #Include unit/ai/prediction/parser/test_parser_text_and_tokens.ahk
 #Include unit/ai/prediction/parser/test_parser_ties_and_sizes.ahk
 #Include unit/ai/prediction/parser/test_parser_alignment.ahk
 #Include unit/ai/prediction/parser/test_parser_typed_words_kept.ahk
+#Include unit/ai/prediction/parser/test_parser_repeated_words.ahk
 #Include unit/ai/prediction/test_parser_correction_start.ahk
 #Include unit/ai/prediction/parser/test_parser_correction_records.ahk
 #Include unit/ai/prediction/parser/test_parser_plain_completions.ahk
@@ -3317,6 +3319,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/ai/servers/managed/test_managed_pull_edges.ahk
 #Include unit/ai/servers/managed/test_managed_end_edges.ahk
 #Include unit/ai/servers/managed/test_managed_owner_edges.ahk
+#Include unit/ai/servers/managed/test_managed_race_edges.ahk
 #Include unit/ai/servers/managed/test_runtime_owner_edges.ahk
 #Include unit/ai/servers/test_ollama_model_offer_ports.ahk
 #Include unit/shortcuts/engine/test_run_program_actions.ahk
