@@ -21,10 +21,13 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const repoPaths = require('#paths');
 
 const COLOR = /^#[0-9a-f]{6}$/;
 /** A color someone cut or wrote another way: it would pass for a text. */
 const NEARLY = /^#[0-9a-f]{3,}$/i;
+
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
 /** A field name as a Java constant: spareRows gives SPARE_ROWS. */
 const constant = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
@@ -83,18 +86,75 @@ function fields(name, value, where) {
 /**
  * The class that holds some data files.
  * @param {string[]} files The JSON files; a field that starts with « _ » or « $ » is a comment.
+ * @param {Record<string, object>} more Other data, by the name of its class.
  * @returns {string} The Java source.
  */
-function javaClass(files) {
-	const classes = files.map((file) => {
-		const name = className(path.basename(file, '.json'));
-		const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+function javaClass(files, more = {}) {
+	const all = [
+		...files.map((file) => [className(path.basename(file, '.json')), readJson(file)]),
+		...Object.entries(more)
+	];
+	const classes = all.map(([name, data]) => {
 		const lines = Object.entries(data)
 			.filter(([key]) => !/^[_$]/.test(key))
-			.flatMap(([key, value]) => fields(constant(key), value, path.basename(file)));
+			.flatMap(([key, value]) => fields(constant(key), value, name));
 		return `\tstatic final class ${name} {\n${lines.join('\n')}\n\t}`;
 	});
 	return `package keyboard;\n\n/** Written by make-data.cjs from the shared packages: edit the JSON files. */\nfinal class Shared {\n${classes.join('\n')}\n}\n`;
 }
 
-module.exports = Object.freeze({ javaClass });
+/** The JSON files of the packages. */
+const touch = (...file) =>
+	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...file);
+const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
+
+/** The pages of settings, each choice with its list in place of the name of the list. */
+function settingsPages() {
+	const lists = {
+		choices: readJson(touch('settings', 'choices.json')),
+		look: readJson(touch('look.json')),
+		clipboard: readJson(CLIPBOARD)
+	};
+	const { pages } = readJson(touch('settings', 'pages.json'));
+	for (const row of rowsOf(pages)) {
+		if (!row.choices) continue;
+		const [file, name] = row.choices.split('.');
+		if (!lists[file]?.[name]) throw new Error(`settings: no list ${row.choices}`);
+		// The days of the history are counts, stored as they are.
+		row.choices = lists[file][name].map((item) => ({ id: item.id ?? item.count, name: item.name }));
+	}
+	return pages;
+}
+const rowsOf = (pages) =>
+	Object.values(pages).flatMap((sections) => sections.flatMap(({ rows }) => rows));
+
+/**
+ * What each setting may hold, for the judge of the stored values. A name that ends with « * » is one setting for each
+ * mode of the keyboard.
+ */
+function settingsTable(pages) {
+	const rows = rowsOf(pages).map((row) => ({ ...row, id: row.perMode ? `${row.id}*` : row.id }));
+	const of = (type) => rows.filter((row) => row.type === type);
+	const listed = (kind) =>
+		of('choice')
+			.filter((row) => typeof row.default === kind)
+			.map(({ id, choices }) => ({ id, values: choices.map((choice) => choice.id) }));
+	return {
+		switches: of('switch').map(({ id }) => id),
+		sliders: of('slider').map(({ id, min, max }) => ({ id, least: min, most: max })),
+		choices: listed('string'),
+		counts: listed('number')
+	};
+}
+
+/** The class the application compiles: every shared file, and the table of its settings. */
+function sharedClass() {
+	const files = ['shapes', 'arrangements', 'look', 'hotstrings'].map((name) =>
+		touch(`${name}.json`)
+	);
+	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
+		Settings: settingsTable(settingsPages())
+	});
+}
+
+module.exports = Object.freeze({ settingsPages, sharedClass });
