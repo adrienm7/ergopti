@@ -74,6 +74,17 @@ test('a disabled key is drawn crossed out and said disabled', async () => {
 	assert.equal(classes(page, 'Tab').includes('le-mapped'), true);
 });
 
+test('a dead key typing nothing alone is drawn with its name', async () => {
+	const page = await boot();
+	await page.openTool('dead_keys');
+	page.type('#le-dead-id', 'silent');
+	page.click('#le-dead-add');
+	await page.selectKey('Tab');
+	applyMapping(page, 'dead_key', { '#le-dead': 'silent' });
+	assert.equal(tooltip(page, 'Tab'), 'Tab: silent');
+	assert.equal(spoken(page, 'Tab').endsWith('base dead key silent'), true);
+});
+
 // ====================================
 // ======= 2/ Held and selected =======
 // ====================================
