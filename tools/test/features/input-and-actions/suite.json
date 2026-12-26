@@ -1174,6 +1174,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-linux-desktop-focus-scripts.cjs"],
 			"repro": "npm run test:linux-desktop-focus-scripts"
+		},
+		{
+			"id": "word-context",
+			"ordinal": 1128,
+			"name": "words predicted, completed and corrected in context: pinned data, recorded cases on the Java engine, and a quality that only rises",
+			"cmd": "node",
+			"args": ["tools/test/test-word-context.cjs"],
+			"repro": "npm run test:word-context",
+			"requires": ["javac"]
 		}
 	]
 }

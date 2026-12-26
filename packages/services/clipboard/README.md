@@ -39,7 +39,7 @@ Run the module's test from the repository root:
 npm run test:port-compliance
 ```
 
-It holds the three drivers to the same port. The behaviour is tested on each
+It holds the three drivers to the same port. The behavior is tested on each
 system, in the driver's own `tests/` folder.
 
 ## How to add…

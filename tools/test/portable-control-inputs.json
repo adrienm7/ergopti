@@ -1,7 +1,7 @@
 {
 	"helper": {
 		"path": "../ci/run-windows-key-combination-cohorts.cjs",
-		"sha256": "7cd387ef056f6460fd2562fe4e820ba10785bf3802b03224e455d70dda2df498"
+		"sha256": "c0f88415f1d11cd68dd6fd01eb7b8ff975dc6e4a948127bb09fb6145369263a9"
 	},
 	"validator": {
 		"path": "validate-ahk-suite-manifest.cjs",

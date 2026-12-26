@@ -1,0 +1,85 @@
+// packages/features/dictionary/src/android/engine/Context.java
+package ergopti.dictionary;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * What stands before the cursor: the word being typed and the two before it.
+ * Reads a text the way build-word-context.cjs read the sentences.
+ */
+public final class Context {
+	/** The start of a sentence. */
+	public static final String START = "^";
+	/** A number, a quote or a bracket: nothing to rank from. */
+	public static final String BREAK = "#";
+
+	/** The word before the previous one, in lower case; empty when unknown. */
+	public final String first;
+	/** The previous word, in lower case, START or BREAK. */
+	public final String second;
+	/** The letters of the word being typed, as typed; empty after a space. */
+	public final String typed;
+
+	public Context(String first, String second, String typed) {
+		this.first = first;
+		this.second = second;
+		this.typed = typed;
+	}
+
+	/**
+	 * @param before The text before the cursor; its last hundred characters are enough.
+	 * @param elisions What stands before an apostrophe as a word of its own.
+	 */
+	public static Context of(String before, String[] elisions, Letters letters) {
+		List<String> cut = Arrays.asList(elisions);
+		String older = "";
+		String previous = START;
+		int i = 0;
+		while (i < before.length()) {
+			char c = before.charAt(i);
+			if (Character.isLetter(c)) {
+				int end = i;
+				while (end < before.length() && isInWord(before.charAt(end))) end++;
+				String word = before.substring(i, end).replace('\'', Letters.APOSTROPHE);
+				i = end;
+				for (int mark = word.indexOf(Letters.APOSTROPHE); mark > 0; mark = word.indexOf(Letters.APOSTROPHE)) {
+					String head = letters.toLower(word.substring(0, mark));
+					if (head == null || !cut.contains(head)) break;
+					older = previous;
+					previous = head + Letters.APOSTROPHE;
+					word = word.substring(mark + 1);
+				}
+				if (end == before.length()) return new Context(known(older, previous), previous, word);
+				if (word.isEmpty()) continue;
+				String lower = letters.toLower(word);
+				older = previous;
+				previous = lower == null ? BREAK : lower;
+				continue;
+			}
+			if (".!?…:;\n".indexOf(c) >= 0) {
+				older = "";
+				previous = START;
+			} else if (Character.isDigit(c) || ",()«»\"“”–—".indexOf(c) >= 0) {
+				older = "";
+				previous = BREAK;
+			}
+			i++;
+		}
+		return new Context(known(older, previous), previous, "");
+	}
+
+	private static boolean isInWord(char c) {
+		return Character.isLetter(c) || c == '\'' || c == Letters.APOSTROPHE;
+	}
+
+	/** The older word counts only beside a real previous word. */
+	private static String known(String older, String previous) {
+		return previous.equals(START) || previous.equals(BREAK) ? "" : older;
+	}
+
+	/** Whether the next word starts a sentence. */
+	public boolean startsSentence() {
+		return second.equals(START);
+	}
+}

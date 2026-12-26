@@ -36,7 +36,7 @@ function watch(files, { fail } = {}) {
 	const cleared = [];
 	const console_ = fakeConsole();
 	const code = exitCode(() =>
-		load(tool('dev', 'watch-ahk.js'), {
+		load(tool('dev', 'ahk/watch-ahk.js'), {
 			console: console_,
 			process: fakeProcess({ execPath: '/n' }),
 			globals: {
@@ -96,8 +96,8 @@ test('a save runs the sync then the removal, once, after 300 ms', () => {
 	run.timers[1].run();
 	const options_ = { cwd: REPO, stdio: 'inherit' };
 	assert.deepEqual(run.runs, [
-		['/n', [repoPaths.abs('tools', 'dev', 'sync-private-ahk.js')], options_],
-		['/n', [repoPaths.abs('tools', 'dev', 'remove_ahk_personal_configuration.js')], options_]
+		['/n', [repoPaths.abs('tools', 'dev', 'ahk/sync-private-ahk.js')], options_],
+		['/n', [repoPaths.abs('tools', 'dev', 'ahk/remove_ahk_personal_configuration.js')], options_]
 	]);
 	assert.deepEqual(run.lines.slice(2), [
 		['log', '\n🔄 Change detected — running update pipeline…'],
@@ -122,7 +122,7 @@ function install({ platform = 'linux', files, fails = () => false } = {}) {
 	let code = -1;
 	try {
 		code = exitCode(() =>
-			load(tool('dev', 'install-ahk-watcher.js'), {
+			load(tool('dev', 'ahk/install-ahk-watcher.js'), {
 				console: console_,
 				fakes: {
 					fs,
@@ -147,7 +147,7 @@ const PM2 = ROOTED('node_modules', '.bin', 'pm2');
 const LOG = ROOTED('logs', 'ahk-watcher.log');
 const START = [
 	'start',
-	repoPaths.abs('tools', 'dev', 'watch-ahk.js'),
+	repoPaths.abs('tools', 'dev', 'ahk/watch-ahk.js'),
 	'--name',
 	'ergopti-ahk-watcher',
 	'--interpreter',

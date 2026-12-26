@@ -57,7 +57,7 @@ document (`packages/analysis/analyzer/docs/layout-analysis.md`) and the trainer 
 
 ### 2. Published reference tables, reproduced — P1, S
 
-- **What.** Extend the maintainer tool `tools/dev/verify-analyser-scores.cjs`
+- **What.** Extend the maintainer tool `tools/dev/measure/verify-analyser-scores.cjs`
   with the published tables the survey found reproducible: genkey on
   MonkeyRacer (AKL doc), the Ergo-L English table, Malt's 1977 home-row shares
   [S][15].

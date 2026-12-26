@@ -50,6 +50,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
@@ -68,14 +69,8 @@ const MIN_READERS = 3;
 const errors = [];
 
 /** Recursively collects every *.json corpus file. */
-function corpora(dir, acc = []) {
-	if (!fs.existsSync(dir)) return acc;
-	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-		const p = path.join(dir, e.name);
-		if (e.isDirectory()) corpora(p, acc);
-		else if (e.name.endsWith('.json')) acc.push(p);
-	}
-	return acc;
+function corpora(dir) {
+	return fs.existsSync(dir) ? filesUnder(dir).filter((file) => file.endsWith('.json')) : [];
 }
 
 // Every consumer a corpus can have. Driver suites replay most vectors, but some
@@ -98,29 +93,25 @@ const importReaderRoots = IMPORT_CORPORA.map((name) => appPath('_shared', 'ui', 
 for (const base of [...readerRoots, ...importReaderRoots]) {
 	if (!fs.existsSync(base)) continue;
 	const files = importReaderRoots.includes(base) ? importReaderFiles : readerFiles;
-	(function walk(dir) {
-		for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-			const p = path.join(dir, e.name);
-			if (e.isDirectory()) walk(p);
-			// EVERY test file, not only those named "*corpus*". A first version
-			// scoped to the filename and reported 11 fields as unread — but
-			// test_process_prediction_vectors.lua and test_tooltip_dequeue_contract.lua
-			// are consumers whose names say nothing about a corpus.
-			else if (/\.(lua|ahk|cjs|js)$/.test(e.name)) {
-				if (path.resolve(p) === path.resolve(__filename)) continue;
-				const text = fs.readFileSync(p, 'utf8');
-				files.push({
-					rel: path.relative(SP, p).split(path.sep).join('/'),
-					text,
-					// This invocation owns an immutable source snapshot; classify its lines once.
-					lines: text.split(/\r?\n/).filter((line) => {
-						const t = line.trimStart();
-						return !t.startsWith('--') && !t.startsWith(';') && !t.startsWith('//');
-					})
-				});
-			}
+	for (const p of filesUnder(base)) {
+		// EVERY test file, not only those named "*corpus*". A first version
+		// scoped to the filename and reported 11 fields as unread — but
+		// test_process_prediction_vectors.lua and test_tooltip_dequeue_contract.lua
+		// are consumers whose names say nothing about a corpus.
+		if (/\.(lua|ahk|cjs|js)$/.test(p)) {
+			if (path.resolve(p) === path.resolve(__filename)) continue;
+			const text = fs.readFileSync(p, 'utf8');
+			files.push({
+				rel: path.relative(SP, p).split(path.sep).join('/'),
+				text,
+				// This invocation owns an immutable source snapshot; classify its lines once.
+				lines: text.split(/\r?\n/).filter((line) => {
+					const t = line.trimStart();
+					return !t.startsWith('--') && !t.startsWith(';') && !t.startsWith('//');
+				})
+			});
 		}
-	})(base);
+	}
 }
 
 if (readerFiles.length < MIN_READERS) {

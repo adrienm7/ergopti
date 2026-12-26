@@ -2,7 +2,7 @@
 type: post
 slug: how-we-measure-sfb
 locale: fr
-translates: 'd59162986d6c'
+translates: 'e2a7a291b635'
 title: Comment l’analyseur d’Ergopti compte les SFB et les SFS
 summary: L’analyseur d’Ergopti compte les lettres, paires et triplets d’un texte une fois, puis les reporte sur les touches de chaque disposition. Deux touches différentes de suite sous un doigt forment un SFB. Les touches mortes comptent, pas les modificateurs maintenus. D’autres règles donnent d’autres chiffres.
 description: Comment notre analyseur compte les bigrammes et skipgrammes de même doigt, touches mortes comprises, et pourquoi d’autres outils trouvent autre chose.

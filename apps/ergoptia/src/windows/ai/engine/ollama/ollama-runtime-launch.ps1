@@ -296,7 +296,7 @@ function New-OllamaRuntimeStart([string]$Executable, [int]$Port, [string]$Models
 function Initialize-OllamaRuntimeObservation([string]$Directory) {
 	if ('Ergopti.Ollama.RuntimeObservation' -as [type]) { return }
 	if (-not $Directory) { throw 'The runtime observation assembly needs the launcher directory.' }
-	# Built at build time from windows/shortcuts/native/script_assemblies (never compiled here).
+	# Built at build time from windows/platform/script_native/script_assemblies (never compiled here).
 	[void][Reflection.Assembly]::LoadFrom((Join-Path $Directory 'ergopti_ollama_runtime_observation.dll'))
 }
 

@@ -30,7 +30,7 @@ sont des clés de traduction.
 
 ## API publique
 
-<!-- translates: c4838f1c26dd -->
+<!-- translates: 5e3a2f0f9f2e -->
 
 Le point d’entrée public est `src/web/index.js` ; rien d’autre ne doit être importé depuis
 l’extérieur du paquet.
@@ -103,7 +103,7 @@ repeatKey('po★', '★', { delimiterChars: defaultDelimiterChars('★') });
 
 ## Données
 
-<!-- translates: 084ce68142fa -->
+<!-- translates: 30d4b67b057f -->
 
 Aucune n’est écrite à la main. Le dossier `_generated/web/` contient les projections que lit le
 navigateur à la place des fichiers TOML et Lua et des scripts classiques que lisent les pilotes :
@@ -136,7 +136,7 @@ généré correspond à son générateur et à ses sources.
 
 ## Ce que le navigateur ne peut pas faire
 
-<!-- translates: a86565e27379 -->
+<!-- translates: 565ecad75f08 -->
 
 | Fonctionnalité                                                                                                                                                                                | Raison                                                                                                                      | Ce que montre une simulation fidèle                                                                                                                     |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |

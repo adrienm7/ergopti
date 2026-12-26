@@ -830,10 +830,18 @@ _OllamaStream_HttpStatus(Status, ExpectedSuccess, BodyKind) {
 		PeerPid := 0
 		_LLM_CurlArtifactRun(Command, Directory, "Hide", &PeerPid, &PeerOwner)
 		Started := A_TickCount
-		while !FileExist(PortPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
-			Sleep(10)
-		AssertTrue(FileExist(PortPath), "the actual peer must publish its bound loopback port")
-		ReadyBytes := FileRead(PortPath, "RAW")
+		; The name appears before the peer's rename has let go of the file: until then a
+		; read is refused (sharing violation).
+		ReadyBytes := 0
+		while !IsObject(ReadyBytes) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
+			try ReadyBytes := FileRead(PortPath, "RAW")
+			catch OSError {
+				if _LLM_CurlProcessExited(PeerOwner)
+					break
+				Sleep(10)
+			}
+		}
+		AssertTrue(IsObject(ReadyBytes), "the actual peer must publish its bound loopback port")
 		ReadyHex := ""
 		loop ReadyBytes.Size
 			ReadyHex .= Format("{:02X}", NumGet(ReadyBytes, A_Index - 1, "UChar"))

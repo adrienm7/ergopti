@@ -15,7 +15,7 @@
 ---    archive is the daily logs and errors mirrors of the last N days plus the
 ---    files the logger cannot write itself (log_export.toml); nothing else in
 ---    the folder, a user file or a retired topical file, is ever selected.
---- 2. The scrub is the runtime port of tools/dev/field-log-scrub.py, with plain
+--- 2. The scrub is the runtime port of tools/dev/field-report/field-log-scrub.py, with plain
 ---    markers instead of regular expressions so the three drivers apply the
 ---    same rules (Lua has no regular expressions). It withholds more, never
 ---    less: a bundled trigger is withheld too.

@@ -21,18 +21,23 @@ _WCR_Category() {
 
 ; A resolver failing as in early init: a record whose colour cannot be read makes
 ; the resolver throw, and the reader's own try falls back to the file. The throw is
-; asserted: a resolver that answered would pass for the fallback.
+; asserted: a record the resolver merely skips let it answer the default color as
+; soon as an earlier test had loaded one.
 _WCR_BreakResolver(Category) {
 	global _HotstringsOverrides
-	Record := _HotstringsNewOverrideEntry()
-	Record.DefineProp("Color", { Get: _WCR_RefuseColor })
-	_HotstringsOverrides[Category] := Record
+	Unreadable := {}
+	Unreadable.DefineProp("Color", { Get: _WCR_RefuseColor })
+	_HotstringsOverrides[Category] := Unreadable
 	HotstringsResolveBumpGen()
-	AssertThrows(() => HotstringsResolve(Category, ""), "the resolver fails, as in early init")
+	Refusal := ""
+	try HotstringsResolve(Category, "")
+	catch as Err
+		Refusal := Err.Message
+	AssertEqual("unreadable override record", Refusal, "the resolver must fail for the fallback to answer")
 }
 
 _WCR_RefuseColor(*) {
-	throw Error("the colour of this record cannot be read")
+	throw Error("unreadable override record")
 }
 
 _WCR_SetColor(Category, Color) {

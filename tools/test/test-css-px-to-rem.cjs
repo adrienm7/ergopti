@@ -22,7 +22,7 @@ const path = require('node:path');
 const { shared } = require('../lib/paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { convertSheet, convert, ROOT_PX } = require('../dev/css-px-to-rem.cjs');
+const { convertSheet, convert, ROOT_PX } = require('../dev/site/css-px-to-rem.cjs');
 
 assert.equal(ROOT_PX, 16);
 assert.equal(convert('16', 'rem'), '1rem');

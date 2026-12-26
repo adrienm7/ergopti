@@ -119,7 +119,6 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   fast-forward `main` to `dev` (`ci-release.yml` publishes only when every lane is green). `main` is still at
   v1.2.0 (e3a25fe23f, 2026-12-16).
 - **Follow-ups found on 2026-12-21:**
-  - The Lab's home library lists only bundled layouts, not saved ones. Only « Ouvrir… » reaches a saved file.
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
@@ -157,11 +156,8 @@ fifteen geometries as an accessible SVG with a table view, and every keyboard of
 is drawn with it (`test-keyboards-use-keyviz.cjs`); the hand-kept `static/layouts/visualisation` JSON, its display patch
 and its codegen are retired, and the plus variant reads its hotstring layers and tap-hold keys from their data. Left:
 
-- [ ] **Fold `@ergopti/hotstrings-web` into the hotstrings module** (decided 2026-12-19, restructure plan section 9.2):
-      once the package publish CI and changesets exist, `packages/features/hotstrings-web` becomes the `src/web/` part
-      of `packages/features/hotstrings`, which since 2026-12-20 holds the shared engine, its vectors and the
-      catalogue (`@ergopti/hotstrings-catalog`). Its vectors keep their `*_vectors.json` names until the drivers read
-      them as `tests/common/unit/*.cases.json` instead of through the mount.
+- [ ] **Hotstrings vectors as unit cases.** They keep their `*_vectors.json` names until the drivers read them as
+      `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Every top-level module importable by other projects (maintainer wish, 2026-12-17).** Each part becomes an
       `@ergopti/<part>` scoped package of the npm workspace (`npm install @ergopti/keyviz` installs only that
       part), with its own `package.json` (`exports`, `files`, version), README, LICENSE and tests, and no import of
@@ -305,10 +301,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
-- [ ] **Instant application rename.** One `manifest/products.json` value renames the application: code derives it,
-      `literal_holders` are rewritten by `rename-product.cjs`, and the product rename drill proves it on the three OS.
-      Left: the other literal spellings of the product-name ratchet (asset names, texts) still need deriving or a
-      place in `literal_holders` before every surface follows a rename.
 - [ ] **Ship the Encryptor with its current code.** Its compiled `main.scpt` is older than `main.applescript`: the change
       of 2026-12-07 (7038d09b44) never reached the packaged application. Compile it on a Mac (`osacompile`), in the
       build itself, so that a source edited elsewhere can never ship uncompiled again.
@@ -349,6 +341,134 @@ row and the hotstring watcher, next to the game mode gate). The Linux magic key 
 `await` for the multi-dialog ones). The application dashboard's category edit and the AI agent's command dialog follow
 since 2026-12-24: no text prompt blocks the daemon any more, so the emulation and the hotstrings type in all of them. The macOS check of a
 Karabiner-driven layout in the trigger field is `recording_field_karabiner` in TODO-tests-macos.md.
+
+## Android and iOS keyboard (after 2.0; maintainer, 2026-12-25)
+
+An app for the on-screen keyboard and for a Bluetooth physical keyboard. What matters: type with any layout, above all
+those of our catalog (about 800), and the hotstrings. Everything else comes later. Each aid has its own switch and
+strength, is on by default, and also serves the computer when it can. Nothing is read, stored or learned in a password
+field, and nothing typed leaves the device. The platform limits are to verify on real devices.
+
+The ideas come from the open source keyboards, the closed ones and the research, all surveyed that day:
+[phone keyboards](apps/ergoptia/docs/research/touch-keyboards.md) gives sources, licenses and usable data. GPL, AGPL and
+source-available projects give ideas only, never code or data. Each line ends with (who does it; where it belongs;
+effort S, M or L).
+
+### 1. The base
+
+- [ ] **High.** Android on-screen keyboard: choose any layout of the catalog or import one, and see it drawn from the
+      same data as everywhere else. The grid must take layouts of every shape, their layers and their dead keys. Our own
+      code; HeliBoard is GPL v3, which would bind our version. (nobody has such a catalog; Android; L)
+- [ ] **High.** Android physical keyboard: the same choice of layout. Decide between layouts supplied to the system
+      settings and keys translated by the input method, which also serves imported layouts. (Android; L)
+- [ ] **High.** Hotstrings, in both keyboards: the shipped lists and the user's own, the magic key, the autocorrection,
+      undo with Backspace; the engine replays the shared case tables of the three desktop drivers. (Android; L)
+- [ ] **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
+      keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. Find what
+      a physical keyboard can get (layout in the keyboard's firmware). (Hamster and azooKey run a full engine there; iOS; M)
+- [ ] **Low.** AI prediction: suggestions above the keyboard, a local model or a server the user chooses. Measure speed,
+      memory and battery use first. (FUTO, a small model on the phone; Android; L)
+- [ ] **Low.** The rest of Ergoptia: typing statistics, tap-hold, actions. (Android; L)
+
+### 2. Touch: the key the finger meant
+
+- [ ] **High.** The area around the likely next letters grows without the drawing moving, and the center of each key
+      always types that key; strength setting. (Gboard, iOS; Android, iOS; M, in progress)
+- [ ] **High.** Learn where this user touches each key and shift the areas to match, from about 200 touches; seen and
+      reset in the settings. (Gboard, published studies; Android, iOS; M)
+- [ ] **Medium.** Give the correction the position of each touch, so that a touch between two keys costs less than one in
+      the middle of a key. (AOSP, Gboard; Android, iOS; M)
+- [ ] **Medium.** A second set of areas for one thumb, chosen with the one-handed mode. (ContextType: 20.6 % fewer errors;
+      Android, iOS; M)
+- [ ] **Low.** Ignore a palm or a second touch at the edge, and correct for the movements of a walk. (WalkType; Android; L)
+
+### 3. Prediction
+
+The engine of sections 3 to 5 is written in Java and measured
+([figures](packages/features/dictionary/docs/word-context.md)). A line stays open until the Android app uses it and a
+phone has tried it. The engine has: the next word, completion in context, several languages, strengths, a learned word and
+its removal, and every correction below except accents between two real words, the word before, and what is shown.
+
+- [ ] **High.** The next word from the words before it, in French and English, with a switch and a strength. (Gboard,
+      SwiftKey, HeliBoard; all; L)
+- [ ] **High.** Complete the word being typed from its context, not from its frequency alone. (Gboard; all; M)
+- [ ] **High.** Measure on text kept aside: first and third choice, keys saved, wrong corrections, against today's
+      completion; the figures become a gate that only improves. (CleverKeys measures five keyboards; all; M)
+- [ ] **High.** Several languages at once, each word judged in all of them. (SwiftKey, HeliBoard; all; M; the computer
+      already does it for corrections)
+- [ ] **Medium.** A quiet bar: only words that save enough keys, the typed word always there, three choices that do not
+      move. Picking suggestions slows most people down. (measured on 37,000 people; Android, iOS; S)
+- [ ] **Medium.** Other languages as files to download from our releases or to import, each with its source and license.
+      The app has no Internet permission, so the browser downloads. (HeliBoard, Unexpected Keyboard; all; M)
+- [ ] **Medium.** Names of contacts and of installed apps as known words, each asked for, off by default. (HeliBoard;
+      Android; S)
+- [ ] **Low.** The completion written in gray after the cursor, accepted by a key. (iOS; all; M)
+- [ ] **Low.** Suggest an emoji for the word typed, and search one after a colon. (HeliBoard, FlorisBoard, FUTO; Android;
+      S)
+
+### 4. Correction
+
+- [ ] **High.** Correct a mistyped word with the neighbors of the current layout and shape, not those of QWERTY: letter
+      beside, missing, doubled or swapped. (AOSP for its own grid; all; M)
+- [ ] **High.** One Backspace undoes a correction, and the word undone is not corrected again. (Gboard, SwiftKey, FUTO;
+      all; S; the computer already undoes)
+- [ ] **High.** Restore accents in context (« a » or « à », « ou » or « où »), only when the words around decide it. (French needs
+      it most; all; M)
+- [ ] **Medium.** A missing space: « bonjourtoi » gives « bonjour toi »; a letter beside the space bar counts as a space.
+      (AOSP, VelociTap; all; M)
+- [ ] **Medium.** Four strengths of automatic correction, from off to strong, and « suggest only ». (AOSP, AnySoftKeyboard;
+      all; S)
+- [ ] **Medium.** Underline a corrected word for a moment; a touch gives back what was typed. (iOS 17; Android, iOS; M)
+- [ ] **Medium.** Touch a word already written to see its corrections. (AOSP, Hacker's Keyboard; Android; M)
+- [ ] **Low.** Correct the word before once the next one is known, soon and only when sure. (Gboard: word errors from
+      5.78 % to 5.07 %; all; L)
+- [ ] **Low.** Android's spell checker, so that other apps underline mistakes with our dictionaries. (HeliBoard; Android; M)
+
+### 5. Learning and privacy
+
+- [ ] **High.** Learn words and pairs of words on the device only, with a switch and a list to read, search and delete.
+      (HeliBoard, LeanType; all; M)
+- [ ] **High.** A word is learned after being typed several times, the number being a setting, so that a slip is never
+      learned. (LeanType; all; S)
+- [ ] **High.** Never learn in a password field, a private browser tab, or a field that asks not to; never a long number.
+      A private mode in one touch. (HeliBoard, SwiftKey, FlorisBoard; all; S)
+- [ ] **Medium.** A long press on a suggestion forgets it or blocks it for good. (Gboard, SwiftKey, HeliBoard; Android,
+      iOS; S)
+- [ ] **Medium.** Learned words fade when they are no longer used. (AOSP; all; S)
+- [ ] **Medium.** Save and restore the settings, the learned words and the hotstrings in one file, and carry them to the
+      computer. (HeliBoard, FUTO; all; M)
+
+### 6. Gestures and editing
+
+- [ ] **High.** Slide on the space bar to move the cursor, and from Backspace to select words to delete; sensitivity
+      setting. (Gboard, SwiftKey, HeliBoard; Android, iOS; S)
+- [ ] **Medium.** Swipe a key to a corner for more characters, taken from the AltGr and Shift layers of the layout.
+      (Unexpected Keyboard; Android, iOS; M)
+- [ ] **Medium.** Swipe typing on any layout, measured with the public traces of FUTO (MIT license). (CleverKeys, FUTO;
+      Android, then iOS; L)
+- [ ] **Medium.** An optional row with Ctrl, Alt, Esc, Tab and the arrows. (Hacker's Keyboard; Android; S)
+- [ ] **Medium.** An action of ours on each swipe direction. (AnySoftKeyboard, CleverKeys; Android; M)
+- [ ] **Low.** Shift changes the case of the word at the cursor. (SwiftKey, LeanType; all; S)
+- [ ] **Low.** Clipboard history with pinned items, erased after a delay, that skips passwords and one-time codes. (Gboard,
+      HeliBoard, LeanType; Android; M)
+- [ ] **Low.** The result of a sum when « = » is typed. (LeanType; all; S)
+
+### 7. Comfort and accessibility
+
+- [ ] **High.** Every key read by TalkBack and VoiceOver, with its layer and dead keys. (HeliBoard, AOSP; Android, iOS; M)
+- [ ] **High.** Height, margins, gaps and text size, set apart for portrait and landscape. (HeliBoard, Unexpected Keyboard;
+      Android, iOS; S)
+- [ ] **Medium.** One-handed, split and floating modes. (Samsung, SwiftKey, HeliBoard; Android; M)
+- [ ] **Medium.** Vibration, sound, long press and repeat delays, each with a strength. (all of them; Android; S)
+- [ ] **Medium.** A layout and a set of aids remembered per app. (AnySoftKeyboard, LeanType; Android; M)
+- [ ] **Low.** A mode that turns off effects and prediction when the battery is low. (AnySoftKeyboard; Android; S)
+
+### 8. Physical keyboard on the phone
+
+- [ ] **High.** Suggestions and correction with a Bluetooth keyboard too, chosen without leaving the keys. (LeanType;
+      Android; M)
+- [ ] **Medium.** The on-screen keyboard hides when a physical one is used, and its bar can stay. (HeliBoard, FUTO;
+      Android; S)
 
 ## CI acceptance
 
@@ -471,22 +591,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       Done 2026-12-24: the cases-replay gate (`test-corpus-replayed.cjs`): each of the 405 shared tables is read by a
       check and replayed on every OS, or `corpus-replay-ledger.json` says why not. Left: emptying both ledgers (in the
       second, 3 tables to replay and 12 to decide), and requiring a `module.json` in every `packages/<group>/` child.
-- [ ] **After 2.0: a keyboard app for Android, then possibly iOS** (maintainer, 2026-12-25). For the on-screen keyboard and
-      for a Bluetooth physical keyboard. What matters: type with any layout, above all those of our catalog (about 800),
-      and the hotstrings. Everything else comes later. The platform limits below are to verify on real devices.
-  - [ ] 1. **High.** Android on-screen keyboard: choose any layout of the catalog or import one, and see it drawn from
-       the same data as everywhere else. The grid must take layouts of every shape, their layers and their dead keys.
-       Decide between our own code and HeliBoard (GPL v3, which would bind our version).
-  - [ ] 2. **High.** Android physical keyboard: the same choice of layout. Decide between layouts supplied to the system
-       settings and keys translated by the input method, which also serves imported layouts.
-  - [ ] 3. **High.** Hotstrings, in both keyboards: the shipped lists and the user's own, the magic key, the
-       autocorrection, undo with Backspace; the engine replays the shared case tables of the three desktop drivers.
-       Nothing is read or stored in a password field.
-  - [ ] 4. **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
-       keyboard only. Find what a physical keyboard can get (layout in the keyboard's firmware).
-  - [ ] 5. **Low.** AI prediction: suggestions above the keyboard, a local model or a server the user chooses. Measure
-       speed, memory and battery use first.
-  - [ ] 6. **Low.** The rest of Ergoptia: typing statistics, tap-hold, actions.
 - [ ] **After 2.0: mutation testing per module at 100 %** (postponed by the maintainer on 2026-12-24; 2026-12-18; restructure plan section 9.9). A mutation
       config at each module root lists its code to mutate; the required score is 100 %. Extend beyond JavaScript
       (Stryker) with an in-house mutator for Lua (macOS, Linux) and AutoHotkey (Windows) that reruns that OS's unit
@@ -562,8 +666,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
         scopes are allowed, comma-separated (`feat(ci,docs,hotstrings): …`), each from the list, at most 3 and in
         alphabetical order (gate); atomic commits stay the rule. Generate from the same source a commitlint
         configuration and the VS Code and Zed conventional-commit scope lists, so editors offer a dropdown.
-  - [ ] 4. Versioned formats: the Ergopti source format and the catalogs are registered in `manifest/formats.json`, with
-       written rules ([Change a data format](docs/howto/change-a-format.md)) and a gate. Left: the metrics journal.
   - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
        grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the
        release's files and the first Scorecard run fills the badge.

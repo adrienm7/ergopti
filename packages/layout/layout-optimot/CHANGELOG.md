@@ -4,4 +4,4 @@
 
 ## 0.1.0
 
-- First version: Optimot 1.8.1, its author's file unmodified, with its licence and notice.
+- First version: Optimot 1.8.1, its author's file unmodified, with its license and notice.

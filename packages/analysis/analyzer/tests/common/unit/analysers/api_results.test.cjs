@@ -82,7 +82,7 @@ check('each analyser is described as published, in display order', () => {
 		assert.deepStrictEqual(analyser.headline, entry.headline || []);
 	}
 	const cyanophage = listed.find((a) => a.id === 'cyanophage');
-	assert.equal(cyanophage.name, 'Cyanophage optimiser');
+	assert.equal(cyanophage.name, 'Cyanophage optimizer');
 	assert.deepStrictEqual(cyanophage.headline, []);
 	// The analyser without a score names the parts to show.
 	assert.ok(listed.some((a) => a.headline.length > 0));

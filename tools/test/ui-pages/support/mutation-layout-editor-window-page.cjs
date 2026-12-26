@@ -148,6 +148,7 @@ function buildHost(record, call, document) {
 			}
 		},
 		LayoutSourceIO: {
+			base64: (bytes) => Buffer.from(bytes).toString('base64'),
 			sha256Hex: (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
 		},
 		key_tokens: { tokens: true },

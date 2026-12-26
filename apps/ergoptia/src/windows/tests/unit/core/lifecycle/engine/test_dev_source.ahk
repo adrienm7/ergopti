@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Developer Source Mode Tests (Windows)
 ; DESCRIPTION:
-; A developer run (tools/dev/run-windows-dev.ps1) names the clone root, a
+; A developer run (tools/dev/run-app/run-windows-dev.ps1) names the clone root, a
 ; double-clicked Ergoptia.ahk in a clone derives it, and either reloads the
 ; driver once a saved .ahk settles. These tests pin the exact-root resolution,
 ; the derived root of a Git checkout only, that the variable wins, that a

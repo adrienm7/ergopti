@@ -175,7 +175,7 @@ async function checkSharedScale(page, results) {
 	assert.equal(scale.className, 'la-muted');
 	assert.equal(
 		scale.textContent,
-		'Key presses: the colour of each key on this scale, from least to most.'
+		'Key presses: the color of each key on this scale, from least to most.'
 	);
 	cards().forEach((card, at) => checkCard(page, card, results[at], at, imageSpecs[at]));
 }

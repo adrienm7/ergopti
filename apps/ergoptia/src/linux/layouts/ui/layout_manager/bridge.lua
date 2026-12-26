@@ -151,7 +151,7 @@ local function new_handler(spec)
 		-- The end of these reaches the shared rules even once the page is gone: a saved
 		-- composition reloads the emulation that types it, while push() answers no one.
 		for _, method in ipairs({ "composer_open", "composer_save", "composer_emulate", "source_open",
-			"source_save", "source_export", "studio_list", "studio_save", "studio_remove", "studio_corpus",
+			"source_save", "source_saved", "source_export", "studio_list", "studio_save", "studio_remove", "studio_corpus",
 			"studio_profile_load", "studio_profile_save", "studio_workspace_load", "studio_workspace_save",
 			"source_export_step", "studio_setup_stub" }) do
 			if type(registry[method]) == "function" then owned_registry[method] = live(registry[method]) end

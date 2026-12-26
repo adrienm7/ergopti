@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Field TODO Summary Tests
  * DESCRIPTION:
- * Pins tools/dev/field-todo-summary.py, which gives every point of TODO.md
+ * Pins tools/dev/field-report/field-todo-summary.py, which gives every point of TODO.md
  * « To confirm on the Mac » its verdict from one macOS field report:
  * 1. a point takes the worst verdict of its checks, a report step it names
  *    decides a passing step, a missing report step fails, a max bounds a count
@@ -32,7 +32,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
-const TOOL = path.join(ROOT, 'tools/dev/field-todo-summary.py');
+const TOOL = path.join(ROOT, 'tools/dev/field-report/field-todo-summary.py');
 const coverage = JSON.parse(
 	fs.readFileSync(
 		path.join(ROOT, 'apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json'),

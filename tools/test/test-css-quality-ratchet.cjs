@@ -10,7 +10,7 @@
  * skill quality-bar: no hard-coded colour, no px, no !important, no ID
  * selector, flat specificity and every rule inside an explicit @layer.
  * {tools.lib}/quality/css.cjs defines each kind; the per-file counts sit in
- * {tools.lint}/css-quality-baseline.json and may only go down, and a new file
+ * {tools.lint}/baselines/css-quality-baseline.json and may only go down, and a new file
  * starts at zero.
  *
  * The app windows are not asked for layers: the oldest WebViews they run on
@@ -36,7 +36,7 @@ const { compare, runCli } = require('../lib/literal-ratchet.cjs');
 const css = require('../lib/quality/css.cjs');
 const { isAppWindowFile } = require('../lib/quality/app-window-files.cjs');
 
-const BASELINE_REL = repoPaths.rel('tools.lint', 'css-quality-baseline.json');
+const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/css-quality-baseline.json');
 
 /** Counts a file; an app window's sheet owes no layer. */
 function count(rel, text) {

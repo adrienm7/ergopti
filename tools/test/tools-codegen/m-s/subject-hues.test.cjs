@@ -204,7 +204,7 @@ function planted(t, change, options) {
 test('a ground no colour of the hue can stand on stops the derivation', (t) => {
 	assert.throws(
 		() => planted(t, () => {}, { greys: { card: [0.6, 0.29] } }),
-		/no colour of hue 262 reaches 7\.15:1 on #[0-9a-f]{6}, #[0-9a-f]{6}, #[0-9a-f]{6}, #[0-9a-f]{6}$/
+		/no color of hue 262 reaches 7\.15:1 on #[0-9a-f]{6}, #[0-9a-f]{6}, #[0-9a-f]{6}, #[0-9a-f]{6}$/
 	);
 });
 
