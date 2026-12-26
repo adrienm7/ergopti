@@ -10,7 +10,7 @@
 local helpers = require("tests.helpers")
 local it = helpers.it
 
-local World = require("tests.support.metrics.engine.privacy.guard_world")
+local World = require("tests.support.metrics.engine.guard_world")
 local Timings = require("core.timing.engine.timings")
 
 local TARGET = "atspi::1.7:/a"

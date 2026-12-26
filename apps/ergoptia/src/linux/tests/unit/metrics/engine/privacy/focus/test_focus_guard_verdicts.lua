@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local it = helpers.it
 
-local World = require("tests.support.metrics.engine.privacy.guard_world")
+local World = require("tests.support.metrics.engine.guard_world")
 
 local function joined(options)
 	local guard, state = World.new(options)

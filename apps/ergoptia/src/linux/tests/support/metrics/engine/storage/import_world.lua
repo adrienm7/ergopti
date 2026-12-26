@@ -137,6 +137,16 @@ local function folder()
 	return disk
 end
 
+--- One importer step, its version read told apart from the others.
+local function step(importer)
+	local saved = LedgerVersion.HEAD_BYTES
+	LedgerVersion.HEAD_BYTES = VERSION_HEAD
+	local ok, status, rebuilt = pcall(importer.step, importer)
+	LedgerVersion.HEAD_BYTES = saved
+	if not ok then error(status, 0) end
+	return status, rebuilt
+end
+
 --- A store, a folder and an importer over them.
 --- @param options table|nil { rebuild, readable_keys, digest_stream, database = false }
 --- @return table world
@@ -184,14 +194,7 @@ function M.new(options)
 	})
 
 	--- Steps once: the status and the devices rebuilt.
-	function world.step()
-		local saved = LedgerVersion.HEAD_BYTES
-		LedgerVersion.HEAD_BYTES = VERSION_HEAD
-		local ok, status, rebuilt = pcall(world.importer.step, world.importer)
-		LedgerVersion.HEAD_BYTES = saved
-		if not ok then error(status, 0) end
-		return status, rebuilt
-	end
+	function world.step() return step(world.importer) end
 
 	--- Steps until every device is caught up.
 	function world.drain()

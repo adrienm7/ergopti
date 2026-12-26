@@ -1,4 +1,4 @@
---- tests/support/metrics/engine/privacy/guard_world.lua
+--- tests/support/metrics/engine/guard_world.lua
 
 --- ==============================================================================
 --- MODULE: Focus Guard World
