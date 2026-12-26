@@ -127,6 +127,7 @@ local function child()
  local shared_dir = driver .. '/../_shared'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared_dir .. '/?.lua;' .. shared_dir
   .. '/?/init.lua;' .. package.path
+ require('tests.lua.core_lifecycle.driver_tests').install(driver)
  local json = require('core.text.engine.json')
  local sqlite = require('tests.support.metrics.python_fixture').sqlite_over_stdio()
  local with_manager = require('tests.unit.metrics.engine.journal.manager_fixture')

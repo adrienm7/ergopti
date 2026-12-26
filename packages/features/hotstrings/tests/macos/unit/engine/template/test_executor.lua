@@ -284,7 +284,7 @@ helpers.describe("macOS template executor: cancellation and counters (template-e
 		helpers.assert_eq(outcome.finished.reason, "new_input")
 		helpers.assert_eq(#fixture.batches, 1, "the text after the wait was never typed")
 		helpers.assert_eq(fixture.counters.next_value("invoice"), 8, "the counter stays at 7")
-		helpers.assert_true(logged(fixture, "warn"):find("cancelled after", 1, true) ~= nil)
+		helpers.assert_true(logged(fixture, "warn"):find("canceled after", 1, true) ~= nil)
 	end)
 
 	helpers.it("a pause or a reload stops every running sequence at once (template-executor)", function()

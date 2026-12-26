@@ -219,7 +219,7 @@ helpers.describe("macOS template expansion: slow providers keep the trigger on s
 		w.press("x")
 		w.fixture.timer.run_all()
 		helpers.assert_eq(#w.fixture.batches, 1, "only the first part was typed")
-		helpers.assert_true(logged(w.fixture, "warn"):find("cancelled after", 1, true) ~= nil)
+		helpers.assert_true(logged(w.fixture, "warn"):find("canceled after", 1, true) ~= nil)
 	end)
 
 	helpers.it("the terminator path erases the typed-back end character and replays it after text (template-expansion)", function()
