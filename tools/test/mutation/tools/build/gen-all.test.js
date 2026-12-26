@@ -228,3 +228,20 @@ test('a failure with no stream at all still ends the run with every generator tr
 	assert.equal(ran.length, 2);
 	assert.equal(lines.at(-1), `error: \n${RED}2 generator step(s) failed.${RESET}`);
 });
+
+test('the missing stream of a failure adds no text of its own', () => {
+	for (const [stdout, stderr] of [
+		[null, Buffer.from('boom')],
+		[Buffer.from('boom'), null]
+	]) {
+		const { lines } = runAll({
+			generate() {
+				throw Object.assign(new Error('exit 1'), { stdout, stderr });
+			}
+		});
+		assert.deepEqual(
+			lines.filter((line) => line.includes('boom')),
+			['error:       boom', 'error:       boom']
+		);
+	}
+});

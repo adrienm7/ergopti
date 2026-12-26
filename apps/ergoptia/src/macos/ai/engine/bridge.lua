@@ -1471,9 +1471,7 @@ end
 --- budget on the NEXT keystroke, causing the triggering key to leak through to the
 --- app (e.g. "hs★" → "hsammerspoon" because ★ reached the screen before our deletes).
 local function escape_trap_enabled(trap)
-	local trap_type = type(trap)
-	if (trap_type ~= "table" and trap_type ~= "userdata")
-		or type(trap.isEnabled) ~= "function" then
+	if type(trap.isEnabled) ~= "function" then
 		return nil, "eventtap isEnabled() is unavailable"
 	end
 	local ok, enabled_or_err = xpcall(function()
@@ -1488,13 +1486,11 @@ end
 
 
 --- Starts a candidate trap and verifies the native capability, not merely the Lua call.
---- @param trap table|userdata Candidate eventtap.
+--- @param trap table Candidate gated eventtap.
 --- @return boolean committed True only when Quartz reports the tap enabled.
 --- @return string|nil err Failure detail.
 local function start_escape_trap(trap)
-	local trap_type = type(trap)
-	if (trap_type ~= "table" and trap_type ~= "userdata")
-		or type(trap.start) ~= "function" then
+	if type(trap.start) ~= "function" then
 		return false, "eventtap start() is unavailable"
 	end
 	local ok, start_err = xpcall(function()
@@ -1508,7 +1504,7 @@ end
 
 
 --- Best-effort cleanup for a candidate that never committed ownership.
---- @param trap table|userdata Candidate eventtap.
+--- @param trap table Candidate gated eventtap.
 --- @return boolean stopped True only when the tap is verified disabled.
 local function stop_escape_trap_candidate(trap)
 	local stop_ok = xpcall(function()
@@ -1586,8 +1582,8 @@ local function arm_escape_trap()
 		return consume_or_err == true, returned_events
 		end)
 	end, debug.traceback)
-	local candidate_type = type(candidate_or_err)
-	if not create_ok or (candidate_type ~= "table" and candidate_type ~= "userdata") then
+	-- The gate wraps every native tap in a table and hands back anything else as is.
+	if not create_ok or type(candidate_or_err) ~= "table" then
 		Logger.error(LOG, "Escape trap creation did not commit: %s", tostring(candidate_or_err))
 		return false
 	end
@@ -2332,8 +2328,7 @@ end
 function M.stop()
 	if not _escape_trap then return true end
 	local trap = _escape_trap
-	local trap_type = type(trap)
-	if (trap_type ~= "table" and trap_type ~= "userdata") or type(trap.stop) ~= "function" then
+	if type(trap.stop) ~= "function" then
 		Logger.error(LOG, "Escape trap stop() is unavailable; handle retained for retry.")
 		return false
 	end

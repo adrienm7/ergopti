@@ -230,3 +230,15 @@ test('a record ends with its newline and nothing else', () => {
 	const unterminated = Buffer.from(PREFIX + JSON.stringify(RECEIPT()) + ' ');
 	assert.throws(() => record(unterminated, 42), REFUSED);
 });
+
+test('a record holding bytes that are not UTF-8 is refused', () => {
+	const bytes = frame(JSON.stringify(RECEIPT()));
+	bytes[bytes.indexOf('testLayout')] = 0xff;
+	assert.throws(() => record(bytes, 42), REFUSED);
+});
+
+test('a value of another type never stands for an object or a digest', () => {
+	for (const test of [null, 'present', 5, [], { state: 5 }]) refused({ ...RECEIPT(), test });
+	for (const receipt of [null, 5, 'x', []])
+		assert.throws(() => record(frame(JSON.stringify(receipt)), 42), REFUSED);
+});

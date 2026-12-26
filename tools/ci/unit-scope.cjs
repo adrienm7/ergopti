@@ -280,6 +280,16 @@ function composed(lane, whole, scoped, files) {
 	return { mode: SCOPED, rows: inOrder([...whole, ...scoped]), whole: inOrder(whole), files };
 }
 
+/** A listed test file reaches a runner's command line, so only a plain relative path may. */
+function refuseForeignFile(file) {
+	if (
+		typeof file !== 'string' ||
+		!/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(file) ||
+		file.includes('..')
+	)
+		throw new Error('The Unit scope input lists an invalid file: ' + file);
+}
+
 /**
  * Reads the Unit scope a lane received as its workflow input.
  * @param {string} lane
@@ -293,7 +303,9 @@ function readInput(lane, text) {
 		throw new Error('The Unit scope input is not an object.');
 	if (JSON.stringify(Object.keys(value).sort()) !== '["files","mode","rows","whole"]')
 		throw new Error('The Unit scope input has unknown or missing keys.');
-	parseSummary(value.mode === FULL ? FULL : SCOPED + ':' + value.rows.join(','), known);
+	if (value.mode !== FULL && value.mode !== SCOPED)
+		throw new Error('The Unit scope input has an unknown mode: ' + value.mode);
+	parseSummary(SCOPED + ':' + value.rows.join(','), known);
 	if (
 		value.mode === FULL &&
 		(value.files.length || value.whole.length || value.rows.join() !== known.join())
@@ -301,13 +313,7 @@ function readInput(lane, text) {
 		throw new Error('A full Unit scope lists every row and no file.');
 	if (value.whole.some((row) => !value.rows.includes(row)))
 		throw new Error('The Unit scope runs a row whole that it leaves out.');
-	for (const file of value.files)
-		if (
-			typeof file !== 'string' ||
-			!/^[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(file) ||
-			file.includes('..')
-		)
-			throw new Error('The Unit scope input lists an invalid file: ' + file);
+	value.files.forEach(refuseForeignFile);
 	return value;
 }
 
@@ -333,7 +339,7 @@ function rowDecision(lane, row, text, listFile) {
 		};
 	if (scope.whole.includes(row))
 		return { run: true, files: '', reason: 'the complete ' + row + ' group runs' };
-	fs.writeFileSync(listFile, scope.files.join('\n') + '\n', 'utf8');
+	fs.writeFileSync(listFile, scope.files.join('\n') + '\n');
 	return {
 		run: true,
 		files: listFile,

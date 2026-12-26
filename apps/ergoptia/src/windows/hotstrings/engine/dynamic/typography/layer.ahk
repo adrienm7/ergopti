@@ -108,14 +108,6 @@ _TypographyLayer_Load(Layer) {
 	Layer.Data := Data
 }
 
-/**
- * Releases the layer and forgets it (driver shutdown, test isolation).
- */
-TypographyLayer_Shutdown() {
-	global _TypographyLayer
-	_TypographyLayer := 0
-}
-
 ; A leaf of the section as the user set it; a value of another shape is outdated
 ; configuration, read as its default.
 _TypographyLayer_Setting(Path) {
@@ -218,6 +210,16 @@ TypographyLayer_Hold(Buffer) {
 	global _TypographyLayer
 	if IsObject(_TypographyLayer) && IsObject(_TypographyLayer.Engine)
 		Typography_Hold(_TypographyLayer.Engine, Buffer)
+}
+
+/**
+ * Follows a Backspace the buffer was too short for, or the return of a held one.
+ * @param {Integer} Count How many characters of the kept text are gone from it.
+ */
+TypographyLayer_Erased(Count) {
+	global _TypographyLayer
+	if IsObject(_TypographyLayer) && IsObject(_TypographyLayer.Engine)
+		Typography_Erased(_TypographyLayer.Engine, Count)
 }
 
 /**

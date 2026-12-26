@@ -95,7 +95,7 @@ function M.settings(layout_defaults)
 		or named[composer.keylayout_file] then
 		return nil, "the composer keylayout file is not a plain .keylayout file name distinct from the other three"
 	end
-	named[composer.keylayout_file] = true
+	-- A .json name never equals the .keylayout one.
 	if type(composer.target_file) ~= "string" or not composer.target_file:match("^[A-Za-z0-9._-]+%.json$")
 		or named[composer.target_file] then
 		return nil, "the composer target file is not a plain .json file name distinct from the other four"

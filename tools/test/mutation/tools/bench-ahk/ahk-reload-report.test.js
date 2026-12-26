@@ -367,3 +367,17 @@ test('a reload nobody asked for is shown with what was logged around it', () => 
 	);
 	assert.deepEqual(Report.unexpectedReloads(log), log.split('\n').slice(1, 4));
 });
+
+test('a line near any of the foreign requests is kept, up to the stall window', () => {
+	const log = lines(
+		at('00:000', '] Reload requested by menu'),
+		at('01:000', 'one second after the first'),
+		at('01:001', 'too late'),
+		at('09:000', '] Reload requested by tray')
+	);
+	assert.deepEqual(Report.unexpectedReloads(log), [
+		at('00:000', '] Reload requested by menu'),
+		at('01:000', 'one second after the first'),
+		at('09:000', '] Reload requested by tray')
+	]);
+});

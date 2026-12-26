@@ -283,3 +283,8 @@ test('a file with characters on keys the board has no code for is left out', () 
 	assert.deepEqual(run({ what: 'level', detail: '16 (x)' }), []);
 	assert.deepEqual(run(), []);
 });
+
+test('every digit of the number row takes part in a signature', () => {
+	const { signature } = setup({}).load().exports;
+	assert.equal(signature({ Digit3: ['3'] }, []), '|··3·······');
+});

@@ -1,10 +1,10 @@
 ﻿; hotstrings/engine/matcher/match.ahk
 
 ; ==============================================================================
-; MODULE: Hotstring Engine — Match Logic & Suffix Matching
+; MODULE: Hotstring Engine — Match Logic
 ; DESCRIPTION:
 ; Trigger-matching logic for the custom hotstring engine: collision precedence,
-; the star (immediate) and end-char match paths, and the suffix-equality helper.
+; the star (immediate) and end-char match paths, and what blocks an entry here.
 ;
 ; FEATURES & RATIONALE:
 ; 1. A key that completes nothing costs one lookup of the last two characters,
@@ -12,7 +12,6 @@
 ;    characters before it.
 ; 2. Otherwise both paths look up only the suffix lengths that a trigger with
 ;    these last three characters has, in by-trigger maps, never a whole bucket.
-; 3. HSE_SuffixMatches: case-folded suffix equality used by the end-char path.
 ;
 ; Included by hotstrings/engine/matcher/engine_main.ahk.
 ; ==============================================================================
@@ -592,29 +591,11 @@ _HSE_WordBoundarySet() {
 
 
 
-; =====================================================
-; =====================================================
-; ======= 2/ Suffix matching =========================
-; =====================================================
-; =====================================================
-
-; Return true when Trigger is the suffix of Buffer (case-folded if
-; CaseSensitive is false). Empty triggers never match.
-HSE_SuffixMatches(Buffer, Trigger, CaseSensitive) {
-		if (Trigger == "") {
-				return false
-		}
-		BufLen := StrLen(Buffer)
-		TrgLen := StrLen(Trigger)
-		if (TrgLen > BufLen) {
-				return false
-		}
-		BufSuffix := SubStr(Buffer, BufLen - TrgLen + 1)
-		if CaseSensitive {
-				return BufSuffix == Trigger
-		}
-		return StrLower(BufSuffix) == StrLower(Trigger)
-}
+; =======================================
+; =======================================
+; ======= 2/ Entries blocked here =======
+; =======================================
+; =======================================
 
 ; Whether a candidate is out in the window in front: its languages are typed
 ; there, or it is not the user's own where only those run.
