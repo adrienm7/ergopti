@@ -80,10 +80,9 @@ _UpdaterTest_ExplicitChannelTransitionUsesReleasePolicy() {
 			UPDATER_REQUEST_ORIGIN_MANUAL, false, "dev")
 		Release := { Tag: DevCandidate, RawJson: "{}" }
 		State := { Rebuilds: 0, Offers: 0, Tag: "" }
-		AssertEqual(true, Publish.Call(
-			Release, Request, false,
-			_UpdaterTest_RecordCrossChannelRebuild.Bind(State),
-			0, _UpdaterTest_RecordConsentOffer.Bind(State)),
+		AssertEqual(true, UpdaterDoubles_With([
+			[_Updater_ScheduleMenuRebuildForRequest, (*) => _UpdaterTest_RecordCrossChannelRebuild(State)],
+			[UpdateCheck_ShowAvailable, _UpdaterTest_RecordConsentOffer.Bind(State)]], () => Publish.Call(Release, Request)),
 			"the selected dev candidate must cross publication into the consent prompt")
 		AssertEqual(1, State.Rebuilds,
 			"candidate publication must refresh the visible updater state once")
@@ -251,8 +250,8 @@ _UpdaterTest_CheckStopsAtTheConsentPrompt() {
 			State.Request := OfferRequest
 			return true
 		}
-		AssertEqual(true, _Updater_PublishOneClickRelease(
-			Release, Request, false, (*) => true, 0, Offer),
+		AssertEqual(true, UpdaterDoubles_With([[_Updater_ScheduleMenuRebuildForRequest, (*) => true],
+			[UpdateCheck_ShowAvailable, Offer]], () => _Updater_PublishOneClickRelease(Release, Request)),
 			"a newer release found by a check must be offered")
 		AssertEqual(1, State.Offers, "the check must open the consent prompt exactly once")
 		AssertEqual("v9.9.9", State.Tag, "the prompt must offer the release the check found")
@@ -294,7 +293,7 @@ _UNT64_RecordReload(Seen, Args*) {
 	return false
 }
 
-_UNT64_RecordCancel(Seen, Message, RebuildMenu, SurfacePausedRequest) {
+_UNT64_RecordCancel(Seen, Message, RebuildMenu, SurfacePausedRequest, ExpectedEpoch) {
 	global _UpdaterDownloadInProgress, _UpdaterDownloadStartedTick
 	Seen.Cancels += 1
 	Seen.Message := Message
@@ -355,8 +354,8 @@ _UNT64_DeadlineObservation(Kind, Elapsed, ExpectedExpired, NativeNow := false) {
 				_UpdaterAsyncRequests := Map()
 				_UpdaterActiveSendLeaseCount := 0
 				_UpdaterActiveAsyncTerminalDeliveryCount := 1
-				State := { Active: true, Scheduled: true, ArmEpoch: 1,
-					StartTick: Origin, TimeoutMs: 10000, Continuation: 0,
+				State := { Scheduled: true, ArmEpoch: 1,
+					StartTick: Origin, TimeoutMs: 10000,
 					ReloadFn: _UNT64_RecordReload.Bind(Seen) }
 				_UpdaterChannelReloadTransition := State
 				AssertEqual(false, _Updater_RunDeferredChannelReload(State, 1,
@@ -365,7 +364,7 @@ _UNT64_DeadlineObservation(Kind, Elapsed, ExpectedExpired, NativeNow := false) {
 				AssertEqual(ExpectedExpired, Seen.Failures)
 				AssertEqual(!ExpectedExpired, Seen.Arms)
 				AssertEqual(0, Seen.Reloads)
-				AssertEqual(!ExpectedExpired, State.Active)
+				AssertEqual(!ExpectedExpired, _Updater_ChannelReloadTransitionActive())
 				if ExpectedExpired {
 					AssertEqual("channel reload quiescence timed out", Seen.Message)
 					AssertEqual(false, _Updater_RunDeferredChannelReload(State, 1,
@@ -505,8 +504,8 @@ _UNT64_QuiescentReloadPrecedesTimeout() {
 		_UpdaterAsyncRequests := Map()
 		_UpdaterActiveSendLeaseCount := 0
 		_UpdaterActiveAsyncTerminalDeliveryCount := 0
-		State := { Active: true, Scheduled: true, ArmEpoch: 1, StartTick: A_TickCount,
-			TimeoutMs: 10000, Continuation: 0, ConfigBundle: 0,
+		State := { Scheduled: true, ArmEpoch: 1, StartTick: A_TickCount,
+			TimeoutMs: 10000, ConfigBundle: 0,
 			ReloadFn: _UNT64_RecordReload.Bind(Seen) }
 		_UpdaterChannelReloadTransition := State
 		AssertEqual(false, _Updater_RunDeferredChannelReload(State, 1,
@@ -515,7 +514,7 @@ _UNT64_QuiescentReloadPrecedesTimeout() {
 		AssertEqual(1, Seen.Reloads, "quiescence authorizes the real reload branch")
 		AssertEqual("Reload returned false", Seen.Message)
 		AssertEqual(0, Seen.Arms)
-		AssertEqual(false, State.Active)
+		AssertEqual(false, _Updater_ChannelReloadTransitionActive())
 	} finally {
 		_UpdaterChannelReloadTransition := Saved.Transition
 		_UpdaterAsyncRequests := Saved.Requests

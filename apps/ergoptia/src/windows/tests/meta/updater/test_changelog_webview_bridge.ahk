@@ -44,7 +44,8 @@ _CLWB_CheckSubscriptionPersisted() {
 		LineStart--
 	}
 	Line := Trim(SubStr(Body, LineStart, CallPos - LineStart + 40))
-	Assert(InStr(Line, "_CLW_MsgSub :=") > 0,
+	; Held in a local first: a window that replaced this one meanwhile keeps its own.
+	Assert(InStr(Line, "Subscription :=") > 0 && InStr(Body, "_CLW_MsgSub := Subscription", , CallPos) > 0,
 		"_CLW_BuildWindow must capture the return value of WebMessageReceived(...) into _CLW_MsgSub -- a bare, uncaptured call lets AHK free the subscription almost immediately")
 }
 Test("changelog: WebMessageReceived subscription handle is captured into _CLW_MsgSub, not discarded (webview-bridge-discarded-subscription)",

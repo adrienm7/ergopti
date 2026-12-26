@@ -44,4 +44,25 @@ function pending(name, lane, mutants, cache) {
 	return todo;
 }
 
-module.exports = { DEAD, holds, pending };
+/**
+ * Lists the files whose mutants met the time budget of a run: each needs a near,
+ * quick test that kills them.
+ * @param {{file: string, capped: boolean, left: number}[]} mutants Those not judged.
+ * @returns {string[]} The lines, none without such a mutant.
+ */
+function cappedByFile(mutants) {
+	const files = new Map();
+	for (const { file, left } of mutants.filter(({ capped }) => capped))
+		files.set(file, [...(files.get(file) || []), left]);
+	const rows = [...files].sort(([, left], [, right]) => right.length - left.length);
+	if (rows.length === 0) return [];
+	return [
+		'Not judged within the time budget of a mutant, by file:',
+		...rows.map(
+			([file, left]) =>
+				`  ${left.length} mutant(s), up to ${Math.max(...left)} tests not run: ${file}`
+		)
+	];
+}
+
+module.exports = { cappedByFile, DEAD, holds, pending };
