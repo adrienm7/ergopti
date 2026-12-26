@@ -2,8 +2,8 @@
 
 # Change a data format
 
-A format is the set of fields a file may hold: the Ergopti layout source, and
-every catalog a package ships. Each one has a version in
+A format is the set of fields that a file of a layout or of a catalog may hold. The
+Ergopti layout source has one, and so has every catalog a package ships. Each one has a version in
 `manifest/formats.json`, and `manifest/format-shapes.json` records the fields of
 that version with the types they hold. A reader and its files do not always
 travel together: a published package, an app of last month or a file somebody

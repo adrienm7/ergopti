@@ -13649,7 +13649,7 @@
 			"group": null,
 			"parent": null,
 			"dir": "apps/lab",
-			"description": "The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page.",
+			"description": "The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into its pages.",
 			"version": "0.0.0",
 			"published": false,
 			"install": {
@@ -13999,7 +13999,7 @@
 			"name": "change-a-format",
 			"source": "docs/howto/change-a-format.md",
 			"title": "Change a data format",
-			"summary": "A format is the set of fields a file may hold: the Ergopti layout source, and\nevery catalog a package ships. Each one has a version in\n`manifest/formats.json`, and `manifest/format-shapes.json` records the fields of\nthat version with the types they hold. A reader and its files do not always\ntravel together: a published package, an app of last month or a file somebody\nkept can meet the other half later. So a format changes by these rules.",
+			"summary": "A format is the set of fields that a file of a layout or of a catalog may hold. The\nErgopti layout source has one, and so has every catalog a package ships. Each one has a version in\n`manifest/formats.json`, and `manifest/format-shapes.json` records the fields of\nthat version with the types they hold. A reader and its files do not always\ntravel together: a published package, an app of last month or a file somebody\nkept can meet the other half later. So a format changes by these rules.",
 			"sections": [
 				{
 					"heading": "Which change needs what",

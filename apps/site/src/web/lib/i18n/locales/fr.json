@@ -1761,7 +1761,7 @@
 	"keys": {
 		"name": "Touches et gestes",
 		"title": "Tap-holds, couche de navigation et gestes dans {@app}",
-		"description": "Les réglages que propose {@app} : ce que fait chaque touche, brève ou maintenue, sur Windows, Mac et Linux, la couche de navigation touche par touche, et les gestes.",
+		"description": "Les réglages que propose {@app} : ce que fait chaque touche, brève ou maintenue, sur Windows, Mac et Linux, la couche de navigation et les gestes.",
 		"heading": "Des touches prêtes à l’emploi.",
 		"lead": "Voici ce que propose {@app} pour les touches autour des lettres et pour le pavé tactile. Elle demande avant de les activer, et chacune peut se changer.",
 		"roles": {
@@ -1918,7 +1918,7 @@
 		"sticky": "Modificateur rémanent : Maj, Ctrl, Alt ou plusieurs, pour la touche suivante"
 	},
 	"plus": {
-		"title": "{@layout_plus} : roulements, touche virgule et symboles de code sur {@layout}",
+		"title": "{@layout_plus} : roulements, touche virgule et symboles de code",
 		"description": "Ce qu’{@app} ajoute à la disposition {@layout} : des roulements pour sk, ck et wh, une virgule qui écrit J, le U après Q, des suffixes courts et des flèches de code.",
 		"heading": "{@layout_plus} : un geste facile, le bon mot.",
 		"lead": "{@app} sait où sont les lettres d’{@layout}. Elle change des gestes faciles en lettres voulues. Chaque groupe peut se couper dans le menu.",
@@ -1983,8 +1983,8 @@
 	},
 	"statistics": {
 		"name": "Statistiques",
-		"title": "Statistiques de frappe : vitesse, erreurs, doigts et temps par application | {@app}",
-		"description": "Les tableaux de bord d’{@app} à essayer sur des données d’exemple : mots par minute, erreurs, charge des doigts, temps par application. Tout reste sur l’ordinateur.",
+		"title": "Statistiques de frappe : vitesse, erreurs et temps | {@app}",
+		"description": "Les tableaux de bord d’{@app} à essayer avec des exemples : mots par minute, erreurs, charge des doigts, temps par application. Tout reste sur l’ordinateur.",
 		"heading": "Voir sa frappe telle qu’elle est.",
 		"lead": "{@app} peut mesurer la frappe, sur l’ordinateur même. La mesure reste éteinte tant que personne ne l’active.",
 		"live": {
@@ -2265,7 +2265,7 @@
 		"pages": {
 			"lab": {
 				"heading": "{@lab} : éditer une disposition",
-				"title": "{@lab} : un éditeur de dispositions de clavier gratuit, en ligne",
+				"title": "{@lab} : éditeur gratuit de dispositions de clavier en ligne",
 				"description": "Créer une disposition de clavier ou en modifier une, voir sa note au fur et à mesure, et l’exporter pour Windows, macOS et Linux. Rien ne quitte le navigateur."
 			},
 			"labCompare": {
@@ -2280,7 +2280,7 @@
 			},
 			"labTry": {
 				"heading": "{@lab} : essayer une disposition",
-				"title": "Essayer une disposition de clavier en ligne, sans l’installer | {@lab}",
+				"title": "Essayer une disposition de clavier en ligne | {@lab}",
 				"description": "Taper en {@layout}, bépo, Colemak, Dvorak ou toute autre disposition de la bibliothèque, dans la page, avec son propre clavier."
 			},
 			"trainer": {
