@@ -1,0 +1,30 @@
+{
+	"lot": "web-hotstring-editor",
+	"files": [
+		"{lab.ui}/hotstring_editor/script.js",
+		"{lab.ui}/hotstring_editor/editor_store.js",
+		"{lab.ui}/hotstring_editor/entry_form.js",
+		"{lab.ui}/hotstring_editor/library_history.js",
+		"{lab.ui}/hotstring_editor/library_export.js",
+		"{lab.ui}/hotstring_editor/backup.js",
+		"{lab.ui}/hotstring_editor/results_form.js",
+		"{lab.ui}/hotstring_trigger_conflicts.js",
+		"{lab.ui}/hotstring_template.js",
+		"{lab.ui}/hotstring_template_text.js",
+		"{lab.ui}/hotstring_template_numbers.js",
+		"{lab.ui}/hotstrings_config_window/script.js",
+		"{lab.ui}/hotstring_template_picker.js",
+		"{lab.ui}/hotstring_template_dates.js",
+		"{lab.ui}/hotstring_editor/places.js",
+		"{lab.ui}/hotstring_editor/trigger_insight.js",
+		"{lab.ui}/hotstring_editor/template_tools.js",
+		"{lab.ui}/hotstring_template_results.js",
+		"{lab.ui}/hotstring_template_transform.js",
+		"{lab.ui}/hotstring_editor/list_keys.js",
+		"{lab.ui}/hotstring_editor/test_zone.js",
+		"{lab.ui}/hotstring_editor/clipboard_prefill.js",
+		"{lab.ui}/hotstring_editor/selected_text.js",
+		"{lab.ui}/hotstring_editor/entry_row.js",
+		"{lab.ui}/hotstring_editor/space_marks.js"
+	]
+}

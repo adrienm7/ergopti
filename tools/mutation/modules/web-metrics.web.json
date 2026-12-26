@@ -1,0 +1,29 @@
+{
+	"lot": "web-metrics",
+	"files": [
+		"{lab.ui}/metrics_typing/data.js",
+		"{lab.ui}/metrics_typing/filters.js",
+		"{lab.ui}/metrics_typing/maintenance.js",
+		"{lab.ui}/metrics_typing/state.js",
+		"{lab.ui}/metrics_apps/state.js",
+		"{lab.ui}/metrics_typing/table.js",
+		"{lab.ui}/metrics_apps/cards.js",
+		"{lab.ui}/metrics_typing/heatmap_win.js",
+		"{lab.ui}/metrics_apps/main.js",
+		"{lab.ui}/metrics_typing/format.js",
+		"{lab.ui}/metrics_apps/modal.js",
+		"{lab.ui}/metrics_typing/hotstring_habit.js",
+		"{lab.ui}/metrics_typing/find_bar.js",
+		"{lab.ui}/metrics_typing/main.js",
+		"{lab.ui}/metrics_apps/helpers.js",
+		"{lab.ui}/metrics_typing/modal.js",
+		"{lab.ui}/metrics_typing/time_axis.js",
+		"{lab.ui}/metrics_typing/hotstring_usage.js",
+		"{lab.ui}/metrics_answer_parts.js",
+		"{lab.ui}/metrics_numbers.js",
+		"{lab.ui}/metrics_typing/table_rows.js",
+		"{lab.ui}/metrics_typing/key_tokens.js",
+		"{lab.ui}/metrics_typing/answers/answer_parts.js",
+		"{lab.ui}/metrics_typing/answers/finger_names.js"
+	]
+}

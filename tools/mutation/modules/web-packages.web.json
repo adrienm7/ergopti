@@ -1,0 +1,32 @@
+{
+	"lot": "web-packages",
+	"files": [
+		"{packages}/features/keyboard-web/src/web/caps_word.js",
+		"{packages}/features/keyboard-web/src/web/nav_layer.js",
+		"{packages}/features/keyboard-web/src/web/caps_word_session.js",
+		"{packages}/features/keyboard-web/src/web/repeat_key.js",
+		"{packages}/features/keyboard-web/src/web/freeze.js",
+		"{packages}/features/tap-hold/src/web/events.js",
+		"{packages}/features/tap-hold/src/web/bindings.js",
+		"{packages}/features/tap-hold/src/web/one_shot.js",
+		"{packages}/features/tap-hold/src/web/taps.js",
+		"{packages}/features/tap-hold/src/web/output.js",
+		"{packages}/features/tap-hold/src/web/strokes.js",
+		"{generator.kbd_dll}/reader.cjs",
+		"{generator.kbd_dll}/pe-writer.cjs",
+		"{generator.kbd_dll}/source.cjs",
+		"{generator.kbd_dll}/emit-c.cjs",
+		"{generator.kbd_dll}/installer.cjs",
+		"{generator.kbd_dll}/constants.cjs",
+		"{generator.kbd_dll}/build.cjs",
+		"{generator.kbd_dll}/layout-ini.cjs",
+		"{generator.kbd_dll}/shortcut-keys.cjs",
+		"{ergoptia.shared}/core/network/data/pac_helpers.js",
+		"{ergoptia.shared}/core/ui/data/tooltip/caret.js",
+		"{ergoptia.shared}/core/ui/data/tooltip/tint.js",
+		"{ergoptia.android}/tools/build-apk.cjs",
+		"{ergoptia.android}/tools/make-assets.mjs",
+		"{ergoptia.shared}/core/text/data/domain/ProfileSelector.js",
+		"{ergoptia.shared}/core/text/data/domain/PromptBuilder.js"
+	]
+}

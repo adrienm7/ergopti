@@ -1,0 +1,15 @@
+{
+	"lot": "web-layout-editor",
+	"files": [
+		"{lab.ui}/layout_editor/editor_page.js",
+		"{lab.ui}/home_row/script.js",
+		"{lab.ui}/keyboard_map/script.js",
+		"{lab.ui}/layout_try/try_page.js",
+		"{lab.ui}/keyboard_map/marks.js",
+		"{lab.ui}/keyboard_map/words.js",
+		"{lab.ui}/layout_editor/board_keys.js",
+		"{lab.ui}/keyboard_map/list.js",
+		"{lab.ui}/keyboard_map/routes.js",
+		"{lab.ui}/layout_editor/standalone.js"
+	]
+}

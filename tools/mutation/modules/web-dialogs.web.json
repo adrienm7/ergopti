@@ -1,0 +1,25 @@
+{
+	"lot": "web-dialogs",
+	"files": [
+		"{lab.ui}/shortcut_sequences_editor/script.js",
+		"{lab.ui}/shortcut_sequences.js",
+		"{lab.ui}/shortcut_sequences_engine.js",
+		"{lab.ui}/shortcut_sequences_recorder.js",
+		"{lab.ui}/shortcut_sequences_editor/words.js",
+		"{lab.ui}/shortcut_sequences_editor/step_controls.js",
+		"{lab.ui}/action_picker/script.js",
+		"{lab.ui}/onboarding/script.js",
+		"{lab.ui}/onboarding/import_step_view.js",
+		"{lab.ui}/onboarding/practice_step_view.js",
+		"{lab.ui}/changelog/script.js",
+		"{lab.ui}/healthcheck/script.js",
+		"{lab.ui}/keep_awake_library/script.js",
+		"{lab.ui}/update_check/script.js",
+		"{lab.ui}/emulation_picker/script.js",
+		"{lab.ui}/field_report/script.js",
+		"{lab.ui}/numeric_prompt/script.js",
+		"{lab.ui}/token_prompt/script.js",
+		"{lab.ui}/release_notes/script.js",
+		"{lab.ui}/release_notes/pane.js"
+	]
+}
