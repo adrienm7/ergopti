@@ -532,7 +532,7 @@ local OPEN_LOG = {
 --- candidates come first: a cascade ordered the other way would "succeed" and
 --- capture nothing on exactly the desktops this driver targets.
 ---
---- `%s` is replaced with the destination path for the SAVE variants; the
+--- DESTINATION is replaced with the destination path for the SAVE variants; the
 --- clipboard variants take no path.
 -- A pipeline reports the clipboard writer's status even if the capture tool
 -- failed. Stage the PNG privately so a failed or empty capture cannot erase the
@@ -544,10 +544,14 @@ local function screenshot_to_clipboard(capture, writer)
 		.. writer .. ' < "$f" )'
 end
 
+-- Where a save cascade writes. Not a printf format: the portal candidate is a
+-- whole script whose own `%s` must survive the substitution.
+local DESTINATION = "__DESTINATION__"
+
 -- Each candidate gets an empty reserved destination: a later command's
 -- successful exit cannot turn an earlier command's partial output into a PNG.
 local function screenshot_to_file(capture)
-	return "{ : > %s && " .. capture .. " %s && [ -s %s ]; }"
+	return "{ : > " .. DESTINATION .. " && " .. capture .. " " .. DESTINATION .. " && [ -s " .. DESTINATION .. " ]; }"
 end
 
 local SCREENSHOT_COMMANDS = {
@@ -600,7 +604,7 @@ end
 --- @param path string The destination file, shell-quoted by the caller.
 --- @return string
 function M.region_screenshot_command(path)
-	return (SystemCommands.fill(SCREENSHOT_COMMANDS["screenshot_region_save"]):gsub("%%s", function() return path end))
+	return (SystemCommands.fill(SCREENSHOT_COMMANDS["screenshot_region_save"]):gsub(DESTINATION, function() return path end))
 end
 
 --- The tag each save action stamps into its filename.
@@ -914,7 +918,7 @@ local function _execute_action(action_name, go_next, binding)
 			-- mktemp -d provides a fresh name without GNU's --suffix option. The
 			-- noclobber reservation also refuses an existing PNG from an older run.
 			local template = shell_quote(screenshot_path(kind) .. ".XXXXXXXX")
-			shot = shot:gsub("%%s", '"$f"')
+			shot = shot:gsub(DESTINATION, '"$f"')
 			local mktemp, rmdir = SystemCommands.path("mktemp"), SystemCommands.path("rmdir")
 			shot = '( d=$(' .. mktemp .. ' -d ' .. template .. ') || exit 1; f="$d.png"; '
 				.. '( set -C; : > "$f" ) || { ' .. rmdir .. ' "$d"; exit 1; }; ' .. rmdir .. ' "$d"; '
