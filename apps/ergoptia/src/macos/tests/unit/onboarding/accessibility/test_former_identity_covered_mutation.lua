@@ -1,4 +1,4 @@
---- tests/unit/onboarding/test_former_identity_covered_mutation.lua
+--- tests/unit/onboarding/accessibility/test_former_identity_covered_mutation.lua
 
 --- ==============================================================================
 --- MODULE: Former Identity Notice, Component Coverage Port

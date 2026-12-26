@@ -1,4 +1,4 @@
---- tests/unit/onboarding/test_accessibility_monitor_contract_mutation.lua
+--- tests/unit/onboarding/accessibility/test_accessibility_monitor_contract_mutation.lua
 
 --- ==============================================================================
 --- MODULE: Accessibility Monitor, Exact Contract

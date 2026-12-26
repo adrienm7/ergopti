@@ -1,4 +1,4 @@
---- tests/unit/onboarding/test_login_items_guide_dead_poll_mutation.lua
+--- tests/unit/onboarding/permission_windows/test_login_items_guide_dead_poll_mutation.lua
 
 --- ==============================================================================
 --- MODULE: Login Items Guide, Polls That Outlive Their Guide
