@@ -541,6 +541,7 @@ InstallSendNoOps()
 #Include unit/diagnostics/adapters/test_diagnostics_control_behaviour.ahk
 #Include unit/layouts/test_keyboard_layout_switch.ahk
 #Include unit/layouts/test_keyboard_layout_switch_reports_behaviour.ahk
+#Include unit/layouts/test_layout_registry_default_transport_behaviour.ahk
 #Include unit/apps/test_launcher_native_targets.ahk
 #Include unit/core/ui/windows/test_spotlight_ownership.ahk
 #Include unit/shortcuts/engine/take_note/test_async_job.ahk
@@ -1310,6 +1311,7 @@ _LLM_Deps_State := "ready"
 #Include unit/layouts/layout_manager/test_kbd_register_core_behaviour.ahk
 #Include unit/layouts/layout_manager/test_kbd_register_entry_behaviour.ahk
 #Include unit/layouts/layout_manager/test_composer_check_window_behaviour.ahk
+#Include unit/layouts/layout_manager/test_composer_check_command_behaviour.ahk
 #Include unit/layouts/layout_manager/test_layout_manager_behaviour.ahk
 #Include unit/layouts/layout_manager/test_layout_manager_pages_behaviour.ahk
 #Include unit/layouts/test_layout_manager_opening_behaviour.ahk

@@ -308,6 +308,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the fallback is compared with a four-digit hex layout id, which neither value can equal"
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register.ahk",
+			"source": "LoggerError(Args*) => \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The elevated process's LoggerError stub only exists so crypto's error paths resolve; every caller discards its return value."
 		}
 	]
 }
