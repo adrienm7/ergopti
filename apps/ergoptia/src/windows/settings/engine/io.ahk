@@ -663,13 +663,28 @@ _ConfigCommitOwned(OwnerToken, Path, Updates, Context, WriterFn, NotifyFn,
 		coordinator: _ConfigFullSaveCoordinator, coordinator_data: _ConfigFullSaveCoordinatorDataAdmitted,
 		generation_ack: _ConfigFullSaveAcknowledge, generation_capture: _ConfigFullSaveCapture,
 		path_match: _ConfigFullSavePathMatches, request_owner: _ConfigFullSaveRequest }
+	ReconcileOwnersLive() {
+		return ReconcileOwners.collect == _ConfigCollectFullSaveUpdates
+			&& ReconcileOwners.build == TOML_BuildConfigUpdatedContent
+			&& ReconcileOwners.prepare == _ConfigPrepareTypedUpdates
+			&& ReconcileOwners.obsolete == ConfigFullSnapshotCaptureObsoleteSource
+			&& ReconcileOwners.preserve == ConfigFullSnapshotPreserveObsoleteSource
+			&& ReconcileOwners.capture == ConfigMigrateBoot
+			&& ReconcileOwners.acknowledge == ConfigSchemaAcknowledgeNoop
+			&& ReconcileOwners.coordinator == _ConfigFullSaveCoordinator
+			&& ReconcileOwners.coordinator_data == _ConfigFullSaveCoordinatorDataAdmitted
+			&& ReconcileOwners.generation_ack == _ConfigFullSaveAcknowledge
+			&& ReconcileOwners.generation_capture == _ConfigFullSaveCapture
+			&& ReconcileOwners.path_match == _ConfigFullSavePathMatches
+			&& ReconcileOwners.request_owner == _ConfigFullSaveRequest
+	}
 	if Request == "reconcile_full_save" {
 		global ConfigurationFile, _DriverReady, _ConfigBootReadFailed, _ConfigBootRejectedOverrides
 		if !IsSet(ConfigurationFile) || !_ConfigSchemaEntrySelected(Path)
 				|| !IsSet(_DriverReady) || !_DriverReady
 				|| (IsSet(_ConfigBootReadFailed) && _ConfigBootReadFailed)
 				|| (IsSet(_ConfigBootRejectedOverrides) && _ConfigBootRejectedOverrides)
-				|| !_ConfigWriteLeaseOwns(OwnerToken, Path)
+				|| !ReconcileOwnersLive() || !_ConfigWriteLeaseOwns(OwnerToken, Path)
 			return false
 		CoordinatorState := ReconcileOwners.coordinator.Call()
 		if !ReconcileOwners.coordinator_data.Call(CoordinatorState)
@@ -707,7 +722,8 @@ _ConfigCommitOwned(OwnerToken, Path, Updates, Context, WriterFn, NotifyFn,
 					|| StrCompare(Candidate["source_content"], SourceImage["source_content"], true) != 0
 				return false
 			FinalReconcileSource(Source, Present) {
-				if ReconcileOwners.coordinator.Call() != CoordinatorState
+				if !ReconcileOwnersLive()
+						|| ReconcileOwners.coordinator.Call() != CoordinatorState
 						|| !ReconcileOwners.coordinator_data.Call(CoordinatorState)
 						|| !ReconcileOwners.request_owner.Call(true, , CoordinatorState, 2)
 						|| !_ConfigWriteLeaseOwns(OwnerToken, Path)
