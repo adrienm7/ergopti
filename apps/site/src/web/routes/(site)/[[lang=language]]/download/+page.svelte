@@ -24,10 +24,7 @@
 	lead={t('download.lead')}
 />
 <p class="actions wrap">
-	<MainDownload
-		windows={data.systems.find(({ id }) => id === 'windows').app}
-		address={data.address}
-	/>
+	<MainDownload {...data.main} address={data.address} />
 	<small class="phone" data-for="phone">{t('download.phone')}</small>
 </p>
 
@@ -42,7 +39,7 @@
 	lead={t('download.layout.lead')}
 >
 	<ul class="platforms">
-		{#each data.systems as { id, layout, command } (id)}
+		{#each data.systems.filter(({ layout }) => layout) as { id, layout, command } (id)}
 			<li class="card" {id}>
 				<h3>{t(`platforms.${id}`)}</h3>
 				<ol>

@@ -212,6 +212,6 @@ test('an unknown operation or argument count is refused', (t) => {
 		const result = run(t, args);
 		assert.notEqual(result.status, 0, args.join(' '));
 		assert.equal(result.stdout, '');
-		assert.match(result.stderr, /Expected archive, sign, appcast or names\./);
+		assert.match(result.stderr, /^Error: Expected archive, sign, appcast or names\./m);
 	}
 });

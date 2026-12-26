@@ -110,9 +110,8 @@ function manifestDefaults() {
 	for (const row of manifest.features.hotstrings)
 		for (const [group, list] of Object.entries(row)) {
 			if (!Array.isArray(list)) continue;
-			for (const entry of list)
-				if (entry && typeof entry === 'object' && typeof entry.id === 'string')
-					rows.set(`${group}.${entry.id}`, entry);
+			// Only real section ids are looked up, so a stray element matches nothing.
+			for (const entry of list) rows.set(`${group}.${entry.id}`, entry);
 		}
 	const dynamic = (manifest.scopes.hotstrings.dynamic_defaults || []).find(
 		(definition) => definition.prefix === FAMILY_DEFAULT_PREFIX

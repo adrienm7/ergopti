@@ -23,7 +23,7 @@
 			"path": "packages/layout/format/docs/magic-and-repeat-keys.md"
 		},
 		"study": {
-			"title": "Ergopti — study of the layout analysers",
+			"title": "Ergopti — study of the layout analyzers",
 			"path": "packages/analysis/analyzer/docs/layout-analysers/report.md"
 		},
 		"study_weights": {
@@ -47,7 +47,7 @@
 			"checked": "2026-11-14"
 		},
 		"ergol_stats": {
-			"title": "Ergo-L analyser (ergol.org/stats)",
+			"title": "Ergo-L analyzer (ergol.org/stats)",
 			"url": "https://ergol.org/stats/",
 			"checked": "2026-11-14"
 		},
@@ -192,12 +192,12 @@
 			"anchor": "cmini"
 		},
 		"analyser_doc_ergol": {
-			"title": "Ergopti — how the Ergo-L analyser and Kalamine statistics score is reproduced",
+			"title": "Ergopti — how the Ergo-L analyzer and Kalamine statistics score is reproduced",
 			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "ergo-l-analyser-and-kalamine-statistics"
 		},
 		"analyser_doc_cyanophage": {
-			"title": "Ergopti — how the Cyanophage optimiser score is reproduced",
+			"title": "Ergopti — how the Cyanophage optimizer score is reproduced",
 			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
 			"anchor": "cyanophage-optimiser"
 		},
@@ -227,7 +227,7 @@
 			"checked": "2026-11-14"
 		},
 		"cyanophage": {
-			"title": "Cyanophage optimiser (cyanophage.github.io)",
+			"title": "Cyanophage optimizer (cyanophage.github.io)",
 			"url": "https://github.com/cyanophage/cyanophage.github.io",
 			"checked": "2026-11-19"
 		}

@@ -15,7 +15,7 @@ local MODULE = "diagnostics.adapters.field_probe_ports"
 
 -- The application and brand names as production declares them, so no test types them.
 M.app = require("core.text.engine.identifiers").app
-M.brand = M.app.name:sub(1, -2)
+M.brand = require("core.text.engine.repo_paths").products["layout.display"]
 
 --- Loads the ports over module doubles and a scripted hs table, then runs the body.
 --- @param world table { modules = { name = double }, hs = table, env = table,

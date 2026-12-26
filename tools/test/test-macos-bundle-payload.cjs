@@ -57,6 +57,7 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
 const payload = require('../build/macos-bundle-payload.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_REL = 'tools/build/build_macos_app.sh';
@@ -68,7 +69,7 @@ const SHARED_ROOT = 'ergoptia/src/_shared';
 
 // Static-root entries the packaged app may contain: the staged trees plus the
 // directories the keyboard-layout and registry functions own
-const ALLOWED_TOP_LEVEL = new Set(['ergoptia', 'ergopti']);
+const ALLOWED_TOP_LEVEL = new Set([path.basename(repoPaths.rel(repoPaths.APP_ID)), 'ergopti']);
 
 // Reads that no path literal of the reader shows. `reader` is a staged target
 // or, for the launcher, a repository path; every `needle` must still be in it.
@@ -1113,7 +1114,11 @@ try {
 	const outside = path.join(scratch, 'outside');
 	fs.mkdirSync(hijacked);
 	fs.mkdirSync(outside);
-	fs.symlinkSync(outside, path.join(hijacked, 'ergoptia'), linkType);
+	fs.symlinkSync(
+		outside,
+		path.join(hijacked, path.basename(repoPaths.rel(repoPaths.APP_ID))),
+		linkType
+	);
 	let refusal = '';
 	try {
 		payload.stage(ROOT, hijacked);

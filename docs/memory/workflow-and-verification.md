@@ -190,13 +190,13 @@ and runtime checks).
 
 ### project-field-report-collectors-share-one-git-contract
 
-The three `tools/dev/collect-*-field-report` collectors take their branch prefix,
+The three `tools/dev/field-report/collect-*-field-report` collectors take their branch prefix,
 report folder and base config key from `identifiers.json` `field_report`; the two
-shell ones share `tools/dev/field-report-git.sh`, which the PowerShell one
+shell ones share `tools/dev/field-report/field-report-git.sh`, which the PowerShell one
 mirrors by hand, so change a git step in both. The same holds for the step
-runner (`tools/dev/field-report-steps.sh`: "step k/N", heartbeat, bound,
+runner (`tools/dev/field-report/field-report-steps.sh`: "step k/N", heartbeat, bound,
 `step_times.tsv`) and the machine facts: a step output line
-`fact<TAB><type><TAB>key=value...` is what `tools/dev/field-report-facts.py`
+`fact<TAB><type><TAB>key=value...` is what `tools/dev/field-report/field-report-facts.py`
 reads into `env.json` and the analysis ranks (two drivers at once first). A new
 fact needs no parser change, only its type in `FACT_TYPES`. On Windows a WMI
 query costs about 2.4 s on the maintainer's PC: find processes with

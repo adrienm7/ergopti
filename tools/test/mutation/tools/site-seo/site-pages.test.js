@@ -230,3 +230,23 @@ test('a missing folder or a file is refused', (t) => {
 			message: `site-seo: output folder ${bad} does not exist`
 		});
 });
+
+test('a record reads its links and metadata from their own elements only', (t) => {
+	const html = [
+		'<html lang="en"><head><title>t</title>',
+		'<div name="description" content="not a meta"></div>',
+		'<meta name="description" content="d"></head><body>',
+		'<a rel="alternate" hreflang="de" href="/de">de</a>',
+		'<area href="/map">',
+		'<div type="application/ld+json">{}</div>',
+		'</body></html>'
+	].join('');
+	const [page] = readSite(C, folder(t, { 'index.html': html })).pages;
+	assert.equal(page.description, 'd');
+	assert.deepEqual(page.alternates, []);
+	assert.deepEqual(
+		page.links.map((link) => link.href),
+		['/de']
+	);
+	assert.deepEqual(page.jsonld, []);
+});

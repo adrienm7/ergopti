@@ -220,3 +220,13 @@ test('headTags renders one escaped line per tag', () => {
 	);
 	assert.equal(lines.length, 18);
 });
+
+test('the default page names the other locale as its alternate', () => {
+	const tags = headTagList(rawConfig(), { ...PAGE, translations: ['en', 'fr'] });
+	assert.deepEqual(
+		tags
+			.filter((tag) => tag.attrs?.property === 'og:locale:alternate')
+			.map((tag) => tag.attrs.content),
+		['fr_FR']
+	);
+});

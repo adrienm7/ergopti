@@ -10,7 +10,7 @@ portage, qui choisit lui-même les noms de produits.
 
 ## Rôle
 
-<!-- translates: 6a41548db9df -->
+<!-- translates: 9d78e15800e6 -->
 
 Un seul catalogue de langues et une seule cascade servent aux pilotes Windows, macOS et Linux ainsi qu’à
 toutes les pages WebView de l’application et du site. La cascade cherche un texte dans la langue active, puis
@@ -78,7 +78,7 @@ aux deux l’emporte. Pages lues le 2026-12-23 :
 
 ## Tests
 
-<!-- translates: b0d652c62f5c -->
+<!-- translates: 48b0097fb082 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 

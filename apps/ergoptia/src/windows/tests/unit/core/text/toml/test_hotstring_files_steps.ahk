@@ -19,7 +19,8 @@ class HotstringFileStepPiece {
 	static Skipped := ": an entry is skipped, its action fields are refused ("
 	static Template := ": a template entry is skipped (brace at 4, -); it is never typed with its braces.>"
 	static Ended := " unreadable 0 owners 0 |"
-	static Locked := "': (32) Sharing violation.. Treated as empty for this call; not cached so a later read retries, and flagged unreadable so writers refuse to rebuild from it.>"
+	; Each Windows words its own refusal, in its language: "Sharing violation." is Wine's.
+	static Locked := "': " . OSError(32).Message . ". Treated as empty for this call; not cached so a later read retries, and flagged unreadable so writers refuse to rebuild from it.>"
 	static Blank := "{Color='',Delay='',Priority='',Sections={"
 	static Half := ",TimeActivationSeconds=0.5})"
 	static None := ",TimeActivationSeconds=0})"
@@ -225,7 +226,7 @@ _HotstringFileStep_Metadata() {
 		"group of nothing", "'" . P.Blank . "},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
 		"group of refused values", "'" . P.Blank . "s={Color='',Delay='',Description='',Priority='',ShowTooltip=''}},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
 		"group of spaces", "'{Color='c',Delay=2,Priority=3,Sections={s={Color='',Delay=6,Description='',Priority=4,ShowTooltip=''}},ShowTooltip=0}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
-		"group of the whole file", "'{Color='#a\b',Delay=1.5,Glyph='★',GlyphNameKey='g.k',Priority=42,Sections={a-_9={Color='last',Delay=3,Description='say " . '"' . "hi" . '"' . "',Priority=42,ShowTooltip=1},long={Color='',Delay='',Description='',Priority='',ShowTooltip=''},new={Color='',Delay=4.25,Description='',Priority='',ShowTooltip=0}},ShowTooltip=1}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
+		"group of the whole file", "'{Color='#a\b',Delay=1.5,Glyph='★',GlyphNameKey='g.k',Priority=9,Sections={a-_9={Color='last',Delay=3,Description='say " . '"' . "hi" . '"' . "',Priority=42,ShowTooltip=1},long={Color='',Delay='',Description='',Priority='',ShowTooltip=''},new={Color='',Delay=4.25,Description='',Priority='',ShowTooltip=0}},ShowTooltip=1}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
 		"group of values not to be cut", "'" . P.Blank . "},ShowTooltip=''}1' raw 1 counts {}" . P.Ended . " +toml.group_config_parse +toml.file_read read(C:\meta.toml,UTF-8)",
 		"order of an empty list", "[] raw 1 counts {}" . P.Ended . " +toml.file_read read(C:\meta.toml,UTF-8)",
 		"order of another block", "[] raw 1 counts {}" . P.Ended . " +toml.file_read read(C:\meta.toml,UTF-8)",

@@ -14,6 +14,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS = path.join(ROOT, 'apps/ergoptia/src/windows/tests');
@@ -79,15 +80,8 @@ for (const { file, names, waits } of RETIRED_LIMITS) {
 // A retired name is a global its owner no longer assigns, so a sibling test
 // that still reads it fails at run time ("not been assigned a value", CI run
 // 45373528275 in test_native_teardown.ahk): no Windows test may name one.
-function ahkFiles(directory) {
-	return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const full = path.join(directory, entry.name);
-		if (entry.isDirectory()) return ahkFiles(full);
-		return entry.name.endsWith('.ahk') ? [full] : [];
-	});
-}
 const retiredNames = RETIRED_LIMITS.flatMap(({ names }) => names);
-for (const file of ahkFiles(TESTS)) {
+for (const file of filesUnder(TESTS).filter((name) => name.endsWith('.ahk'))) {
 	const source = fs.readFileSync(file, 'utf8');
 	for (const name of retiredNames)
 		assert.equal(

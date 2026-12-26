@@ -17,7 +17,7 @@ import path from 'node:path';
 import test from 'node:test';
 import loader from '../lib/load.cjs';
 
-const api = loader.load('dev/ahk-reload-trace.cjs').exports;
+const api = loader.load('dev/ahk/ahk-reload-trace.cjs').exports;
 
 /** A report from « p10 c20 » words. */
 const report = (words) =>
@@ -145,4 +145,15 @@ test('a statement missing or present twice is refused', (t) => {
 		});
 		assert.equal(read(root, SERVER), text);
 	}
+});
+
+test('the traces of every driver of one ledger are read together, and no other file', (t) => {
+	const root = copy(t, {
+		ledger: 'x',
+		'ledger.keys7': 'a\n',
+		'ledger.keys9': 'b\n',
+		'ledger.end': 'done',
+		'other.keys7': 'no\n'
+	});
+	assert.equal(api.readTrace(path.join(root, 'ledger')), 'a\nb\n');
 });

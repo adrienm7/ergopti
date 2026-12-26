@@ -79,7 +79,7 @@ try {
     $profileRoot = Join-Path $sandbox 'profile'
     $configDir = Join-Path $profileRoot 'config/autohotkey'
     $localAppData = Join-Path $sandbox 'local-app-data'
-    $null = New-Item -ItemType Directory -Path $priorDir, $configDir, $localAppData
+    $null = New-Item -ItemType Directory -Path $priorDir
     $priorExe = Join-Path $priorDir 'ErgoptiPlus.exe'
     $state.failure = 'prior_download'
     Save-FailureEvidence
@@ -89,7 +89,6 @@ try {
         throw 'The published prior release failed its pinned checksum or size.'
     }
     $configFile = Join-Path $configDir 'config.toml'
-    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'fixtures/windows-upgrade-profile.toml') -Destination $configFile
     foreach ($name in @('LOCALAPPDATA', 'ERGOPTI_STARTUP_SMOKE_DIR', 'ERGOPTI_STARTUP_SMOKE_NONCE',
         'ERGOPTI_STARTUP_SMOKE_FULL_SAVE', 'ERGOPTI_STARTUP_SMOKE_ACK', 'ERGOPTI_STARTUP_SMOKE_EXPECT_SUSPENDED')) {
         $savedEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
@@ -102,7 +101,27 @@ try {
     $env:ERGOPTI_STARTUP_SMOKE_EXPECT_SUSPENDED = $null
     $state.failure = 'prior_native_install'
     Save-FailureEvidence
-    $priorNative = Invoke-OwnedBoot $priorExe 'prior'
+    # The published release writes its logs, then refuses to end when a line came in
+    # between: a slow disk is enough, and that program can no longer change. That refusal
+    # alone starts it again, from a new profile. Every other failure stays one.
+    $priorLoggerRefusal = 'startup-smoke-logger-refusal: phase=pending_debt '
+    $priorAttempts = 3
+    for ($attempt = 1; $attempt -le $priorAttempts; $attempt++) {
+        foreach ($folder in @($profileRoot, $localAppData)) {
+            if (Test-Path -LiteralPath $folder) { Remove-Item -LiteralPath $folder -Recurse -Force }
+        }
+        $null = New-Item -ItemType Directory -Path $configDir, $localAppData
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'fixtures/windows-upgrade-profile.toml') -Destination $configFile
+        try {
+            $priorNative = Invoke-OwnedBoot $priorExe 'prior'
+            break
+        } catch {
+            $told = Join-Path $sandbox 'prior.stdout.txt'
+            $said = if (Test-Path -LiteralPath $told) { [IO.File]::ReadAllText($told) } else { '' }
+            if ($attempt -eq $priorAttempts -or !$state.cleanup_acknowledged -or !$said.Contains($priorLoggerRefusal)) { throw }
+            Write-Host "The prior release refused its own log race (start $attempt of $priorAttempts); started again."
+        }
+    }
     $priorLogs = @(Read-StartupLogs)
     if (@($priorLogs | Select-String -SimpleMatch 'Driver fully initialised').Count -eq 0) {
         throw 'The actual prior release did not complete its native boot.'

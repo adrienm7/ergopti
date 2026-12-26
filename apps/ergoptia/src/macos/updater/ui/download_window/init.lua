@@ -449,10 +449,9 @@ local function ensure_webview(title)
 		owner.active = true
 		if owner.loaded then flush() end
 
-		-- Safety: even if didFinishNavigation never fires, flush queued JS after 1s
-		DeferredWork.after(require("core.timing.engine.timings").sec("ui", "download_window_flush_safety_ms"), function()
-				if not _ready then flush() end
-		end, "download_window.ready_fallback")
+		-- Safety: didFinishNavigation may never fire, or fire long after a busy boot.
+		JavaScript.when_loaded(owner.view, "setKind", _javascript_context,
+				function() return current() and owner.active and not _ready end, flush)
 		return true
 end
 

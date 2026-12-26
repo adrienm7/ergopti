@@ -21,6 +21,9 @@
 	.reading {
 		display: grid;
 		gap: 2.5rem var(--gap-large);
+		/* One column of text, in the middle of a screen wider than it. */
+		grid-template-columns: minmax(0, var(--measure));
+		justify-content: center;
 		padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) var(--band);
 	}
 
@@ -169,7 +172,6 @@
 	}
 
 	.prose {
-		line-height: 1.75;
 		max-inline-size: var(--measure, 35.5rem);
 	}
 

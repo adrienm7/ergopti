@@ -91,14 +91,9 @@ const LANGUAGES = {
 	'european.germandvorak2': 'de',
 	'european.qwerty-danish': 'da',
 	'european.qwerty-estonian': 'et',
-	'european.qwerty-spanish': 'es',
-	'standard.adnw': 'de',
 	'standard.azerty': 'fr',
 	'standard.bvofrak1': 'fr',
-	'standard.neo2': 'de',
-	'standard.neo2_new': 'de',
 	'standard.qwerty-danish': 'da',
-	'standard.spanish-dvorak': 'es',
 	'ergodox.buteck': 'de',
 	'ergodox.kinesis-asr': 'sv',
 	'ergodox.neo2_inprogress': 'de',
@@ -115,7 +110,6 @@ const NAMES = {
 	'standard.siwei': 'Siwei',
 	// The caps-lock key KLA turns into Backspace is not measured.
 	'standard.dvorakmod': 'Dvorak IU Swap',
-	'standard.spanish-dvorak': 'Spanish Dvorak (Jorge Sanz)',
 	'ergodox.buteck': 'BuTeck',
 	'ergodox.colemakcub': 'Colemak Cub',
 	'ergodox.gelatin': 'Gelatin',
@@ -127,10 +121,6 @@ const NAMES = {
 	'ergodox.qgmlwbcub': 'QGMLWB Cub',
 	'ergodox.qgmlwycub': 'QGMLWY Cub',
 	'ergodox.workman': 'Workman Cub'
-};
-// Authors where the file names KLA's own author, who added the layout.
-const AUTHORS = {
-	'standard.spanish-dvorak': ['Jorge Sanz']
 };
 // Ids where the file name alone would collide (KLA names a second Tarmak 3
 // and 4 « tarmak3_ » and « tarmak4_ »).
@@ -336,7 +326,7 @@ function classify(klaDir) {
 			duplicates.add(file);
 			leave(stated.reason || 'the same letters and digits as a library layout', sameAs);
 			// A registry or reference layout is credited from this repository.
-			const author = (AUTHORS[file] || [json.author])[0];
+			const { author } = json;
 			if (
 				author &&
 				!COLLECTION_AUTHOR.test(author) &&
@@ -375,7 +365,7 @@ function classify(klaDir) {
 		});
 		// A later file of the same arrangement is its duplicate.
 		known.set(sig, id);
-		const authors = AUTHORS[file] || (json.author ? [json.author.trim()] : []);
+		const authors = json.author ? [json.author.trim()] : [];
 		if (authors.length > 0 && !authors.some((author) => COLLECTION_AUTHOR.test(author)))
 			credits[id] = { authors, url: linkOf(json) };
 	}

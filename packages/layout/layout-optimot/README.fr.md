@@ -34,7 +34,7 @@ Aucune ici. Le fichier, sa `LICENSE` et sa `NOTICE` appartiennent au registre de
 
 ## Tests
 
-<!-- translates: 626df22ceae8 -->
+<!-- translates: 6375418a9261 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 

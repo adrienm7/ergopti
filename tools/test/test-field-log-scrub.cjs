@@ -5,7 +5,7 @@
  * ==============================================================================
  * MODULE: Field Log Scrubber Tests
  * DESCRIPTION:
- * A field report is pushed to a public repository, so tools/dev/field-log-scrub.py
+ * A field report is pushed to a public repository, so tools/dev/field-report/field-log-scrub.py
  * must remove the user's typed text from every driver's log. The lines below are
  * built from the log templates of the driver sources, read here: a template that
  * changes fails this gate, because the scrubber matches its spelling. No line comes
@@ -26,7 +26,7 @@ const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRUB = path.join(ROOT, 'tools/dev/field-log-scrub.py');
+const SCRUB = path.join(ROOT, 'tools/dev/field-report/field-log-scrub.py');
 const BUNDLED = path.join(ROOT, 'apps/ergoptia/src/_shared/hotstrings/data/catalogue');
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');
 const LINUX = path.join(ROOT, 'apps/ergoptia/src/linux');
@@ -42,20 +42,6 @@ const STAMP = '2026-10-30 10:00:00:000';
  * @param {string} [expected] A fragment the scrubbed line must still hold.
  */
 const CASES = [
-	[
-		WINDOWS,
-		'hotstrings/engine/matcher/inputhook.ahk',
-		"OnChar error for char '{1}': {2}.",
-		[CANARY, 'boom'],
-		': boom.'
-	],
-	[
-		WINDOWS,
-		'hotstrings/engine/matcher/inputhook.ahk',
-		"UIA wrap error for char '{1}': {2}.",
-		[CANARY, 'boom'],
-		': boom.'
-	],
 	[
 		WINDOWS,
 		'hotstrings/engine/matcher/inputhook.ahk',
@@ -146,13 +132,6 @@ const CASES = [
 		"inject(): bc=%d text='%s'…",
 		['3', `${CANARY}'…\n${CANARY} second line`],
 		'inject(): bc=3 '
-	],
-	[
-		LINUX,
-		'shortcuts/engine/wrap_on_type.lua',
-		"PRIMARY unchanged since the selection window opened — typing '%s'.",
-		[CANARY],
-		'selection window opened'
 	]
 ];
 
@@ -200,6 +179,13 @@ function check(name, body) {
 	checks++;
 	console.log(`PASS ${name}`);
 }
+
+// The driver no longer writes the character, but a machine's older logs still hold it.
+for (const head of ['OnChar error', 'UIA wrap error'])
+	check(`no typed text survives in an older log: ${head}`, () => {
+		const copy = runScrub(`${STAMP} [ERROR] [PrefixWatcher] ${head} for char '${CANARY}': boom.\n`);
+		assert(!copy.includes(CANARY) && copy.includes(': boom.'), copy);
+	});
 
 for (const [driver, file, template, values, kept] of CASES) {
 	check(`no typed text survives: ${template}`, () => {
@@ -304,7 +290,7 @@ check('a log with CRLF and a BOM is scrubbed and stored as LF', () => {
 
 check('the collectors copy logs through the scrubber only', () => {
 	const windows = fs.readFileSync(
-		path.join(ROOT, 'tools/dev/collect-windows-field-report.ps1'),
+		path.join(ROOT, 'tools/dev/field-report/collect-windows-field-report.ps1'),
 		'utf8'
 	);
 	assert.doesNotMatch(windows, /Copy-Item -LiteralPath \$Source/, 'a raw copy of a log');
@@ -316,7 +302,10 @@ check('the collectors copy logs through the scrubber only', () => {
 		/\$Rerun \+= @\('-ConfigDir', \$ConfigDir\)/,
 		'the updated collector keeps the folder'
 	);
-	const linux = fs.readFileSync(path.join(ROOT, 'tools/dev/collect-linux-field-report.sh'), 'utf8');
+	const linux = fs.readFileSync(
+		path.join(ROOT, 'tools/dev/field-report/collect-linux-field-report.sh'),
+		'utf8'
+	);
 	assert.doesNotMatch(linux, /\bcp "\$\{f\}"/, 'a raw copy of a log');
 	assert.match(linux, /scrub_log "\$\{f\}"/);
 	assert.match(linux, /day_logs\+=\("\$\{out\}\//, 'the digests read the scrubbed copy');
