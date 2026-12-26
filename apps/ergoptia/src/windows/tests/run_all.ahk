@@ -694,6 +694,7 @@ InstallSendNoOps()
 #Include unit/settings/engine/io/test_io_commit_reports.ahk
 #Include unit/settings/engine/io/test_io_selection.ahk
 #Include unit/settings/engine/io/test_io_slot_follow.ahk
+#Include unit/settings/engine/io/test_io_recovery_answers.ahk
 #Include unit/settings/engine/persistence/test_neutral_config_manifest.ahk
 #Include unit/test_config_scope_manifest.ahk
 #Include unit/settings/engine/scope/test_menus.ahk
@@ -980,6 +981,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_start_at_login_gaps.ahk
 #Include unit/onboarding/test_finish_logs.ahk
 #Include unit/onboarding/test_gesture_worker_start.ahk
+#Include unit/onboarding/test_run_entry.ahk
 #Include unit/settings/engine/persistence/test_keyboard_binding_identity.ahk
 #Include unit/settings/engine/persistence/test_transactions.ahk
 #Include unit/settings/engine/persistence/test_suspend_marker_handoff.ahk
@@ -1027,6 +1029,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/migration/test_journal_boot.ahk
 #Include unit/settings/engine/migration/test_journal_ai_admission.ahk
 #Include unit/settings/engine/migration/test_journal_settlement.ahk
+#Include unit/settings/engine/migration/test_journal_settlement_ownership.ahk
 #Include unit/settings/engine/migration/test_journal_nul_suffix.ahk
 #Include unit/settings/engine/migration/journal_edges/test_records_cleanup_edges.ahk
 #Include unit/settings/engine/migration/journal_edges/test_transition_journal_edges.ahk

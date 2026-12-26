@@ -525,7 +525,9 @@ IsModuleTest(Name) {
 		Names["unit/ai/vision/test_request_bodies.ahk"] := true
 		Names["unit/apps/test_app_picker_gaps.ahk"] := true
 		Names["unit/apps/test_app_picker_rows.ahk"] := true
+		Names["unit/apps/test_apps_menu_gaps.ahk"] := true
 		Names["unit/apps/test_apps_native_gaps.ahk"] := true
+		Names["unit/apps/test_apps_reports_gaps.ahk"] := true
 		Names["unit/apps/test_bundled_apps.ahk"] := true
 		Names["unit/apps/test_bundled_apps_launch.ahk"] := true
 		Names["unit/apps/test_bundled_apps_ports.ahk"] := true
@@ -543,6 +545,7 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_sync.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
+		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_sticky_kana_native.ahk"] := true
@@ -2058,7 +2061,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/vision/test_request_bodies.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_rows.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_menu_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_native_gaps.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_reports_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_launch.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_ports.ahk
@@ -2076,6 +2081,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_sync.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_sticky_kana_native.ahk

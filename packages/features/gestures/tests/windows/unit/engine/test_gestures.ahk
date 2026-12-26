@@ -434,7 +434,8 @@ Test("Gestures: parameterized action values are isolated and validated", TestGes
 TestGestures_ParameterizedActionValuesPersistToUserToml() {
     global ConfigurationFile, GestureActionParameters, _IniCache
 
-    TempConfig := A_Temp . "\ergopti_gesture_action_parameters_test.toml"
+    static Booted := 0
+    TempConfig := A_Temp . "\ergopti_gesture_action_parameters_test_" . ++Booted . ".toml"
     try FileDelete(TempConfig)
     try FileDelete(TempConfig . ".tmp")
     OriginalConfig := ConfigurationFile
