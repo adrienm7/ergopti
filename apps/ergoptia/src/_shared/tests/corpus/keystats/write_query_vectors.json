@@ -1263,6 +1263,38 @@
 			"sql": "INSERT OR IGNORE INTO events_roi (device_id, id, ts, date, kind, app, meta_json, utc_offset_min) VALUES ('device-a', 71, '2026-11-07 10:00:00.000', '2026-11-07', 'new_trigger_candidate', 'Editor''s app', '{\"word\":\"d''apostrophe\\r\\n\\u0000é\",\"occurrences\":5}', 60);"
 		},
 		{
+			"name": "words.days",
+			"dialect": "native",
+			"values": {
+				"since": "2026-01-01"
+			},
+			"sql": "SELECT DISTINCT date FROM ngram_words WHERE date >= '2026-01-01' ORDER BY date DESC;"
+		},
+		{
+			"name": "words.days",
+			"dialect": "cli_json",
+			"values": {
+				"since": "2026-01-01"
+			},
+			"sql": "SELECT DISTINCT date FROM ngram_words WHERE date >= '2026-01-01' ORDER BY date DESC;"
+		},
+		{
+			"name": "words.of_day",
+			"dialect": "native",
+			"values": {
+				"date": "2026-01-02"
+			},
+			"sql": "SELECT token, TOTAL(c) AS c FROM ngram_words WHERE date = '2026-01-02' AND length(token) > 3 AND typeof(c) IN ('integer','real') GROUP BY token;"
+		},
+		{
+			"name": "words.of_day",
+			"dialect": "cli_json",
+			"values": {
+				"date": "2026-01-02"
+			},
+			"sql": "SELECT json_quote(token) AS token_json, TOTAL(c) AS c FROM ngram_words WHERE date = '2026-01-02' AND length(token) > 3 AND typeof(c) IN ('integer','real') GROUP BY token;"
+		},
+		{
 			"name": "hotstring.fired",
 			"dialect": "native",
 			"values": {
