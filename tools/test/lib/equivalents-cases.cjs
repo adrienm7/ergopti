@@ -92,6 +92,11 @@ function checkEquivalents() {
 		['killed', 'survived', 'equivalent']
 	);
 	mutants = listed();
+	given(mutants, [alone], true);
+	Object.assign(mutants[0], { state: 'not judged', capped: true });
+	assert.deepEqual(acceptEquivalents(mutants, [alone], LEFT), []);
+	assert.equal(mutants[0].state, 'not judged', 'one out of time proves nothing of its entry');
+	mutants = listed();
 	const lost = entry('return f(0, 0)', '0', '1', { occurrence: 3 });
 	given(mutants, [lost], false);
 	assert.deepEqual(acceptEquivalents(mutants, [lost], LEFT), [lost], 'an entry for no mutant');
