@@ -274,4 +274,26 @@ helpers.describe("owned runtime artifact fetch: the callers that wait", function
 			helpers.assert_eq(#answers, 1)
 		end)
 	end)
+
+	helpers.it("keeps nothing of a finished download's command", function()
+		Harness.with_module(MODULE, function(Fetch)
+			local seen = setmetatable({}, { __mode = "k" })
+			local fetcher = Fetch.new({
+				network_command = function(args) return "/bin/sh", args, function() return "described" end end,
+				exec = function(executable, args, _, callback)
+					if executable == "/bin/sh" then seen[args] = true end
+					callback(executable == "/bin/sh" and 7 or 0, "", "")
+				end,
+				exists = function() return false end, read = function() return nil end,
+				write = function() return true end, expand = function(path) return path end,
+			})
+			local answer, answers = recorder()
+			fetcher.ensure(pin(), answer)
+			helpers.assert_eq(answers[1][2], "artifact_download_failed")
+			collectgarbage()
+			collectgarbage()
+			helpers.assert_nil(next(seen), "a long-lived fetcher must not collect old commands")
+			helpers.assert_nil(fetcher.payload_for(pin()))
+		end)
+	end)
 end)
