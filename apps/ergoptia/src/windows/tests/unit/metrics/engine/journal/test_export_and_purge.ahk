@@ -69,6 +69,33 @@ _KEP_Purge(Home) {
 Test("Export and purge: a purge removes what was typed before it (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Purge)))
 
+; Words typed since the last write, and a word begun, reach the journal after the purge
+; itself: they are older than it all the same.
+_KEP_PurgeUnwritten(Home) {
+	global _Stub_AppendLogHook
+	Typed(Timestamp) => Map("type", "typing", "_event_id", Keystats.next_event_id++, "timestamp", Timestamp, "text", "secret",
+		"app", "fixture.exe", "events", [["s", 90, Map()], ["e", 90, Map()]])
+	Before := KL_NowTimestamp(), Push := _Stub_AppendLogHook, At := ""
+	_Stub_AppendLogHook := (Entry) => (Push.Call(Entry), At := Entry["timestamp"], Keystats._pending_entries.Push(Typed(Before), Typed(At)))
+	Kept() {
+		Db := KLR_BuildDatabase(Home.Root)
+		return SQLite_Query(Db, "SELECT COUNT(*) AS n FROM events_typing;")[1]["n"] . " "
+			. SQLite_Query(Db, "SELECT COUNT(*) AS n FROM ngram_bigrams;")[1]["n"]
+	}
+	AssertTrue(KL_RunMetricsMaintenance("purge", Home.Root)["ok"])
+	AssertEqual("0 0", Kept(), "neither the row nor what is counted from it")
+	Keystats._pending_entries := [Typed(Before)]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	KLR_ResetCache()
+	AssertEqual("0 0", Kept(), "nor when it is written later still")
+	Keystats._pending_entries := [Typed("2099-01-01 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	KLR_ResetCache()
+	AssertEqual("1 1", Kept(), "what is typed after it counts")
+}
+Test("Export and purge: words not written yet do not come back (purge-unwritten)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_PurgeUnwritten)))
+
 ; The temporary folder holds typed words too: what the dashboards saved, and what a
 ; driver that was killed left.
 _KEP_PurgeLeavesNoCopy(Home) {
