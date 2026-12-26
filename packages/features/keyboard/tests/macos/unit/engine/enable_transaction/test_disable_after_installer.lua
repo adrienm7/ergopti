@@ -81,7 +81,9 @@ helpers.describe("turning Karabiner off waits for the installer", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("a disable behind an installer that is settled or cut short", function()
 	helpers.it("answers the waiting callers once when a quit comes first", function()
 		with_installer({}, function(world, onboarding)
 			local on_done, answers = World.recorder()

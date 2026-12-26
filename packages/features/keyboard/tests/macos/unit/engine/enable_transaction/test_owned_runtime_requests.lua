@@ -21,7 +21,7 @@ local PORT_MODULES = { PORTS, "keyboard.adapters.runtime.activation" }
 local function with_runtime(owned, body)
 	helpers.with_stub_scope(PORT_MODULES, function()
 		local started = {}
-		local runtime = { marker = true, reconciled = 0, reconcile_result = true }
+		local runtime = { marker = true, reconciled = 0, accepts = true }
 		local function native(name)
 			return function(on_done) started[#started + 1] = { name = name, on_done = on_done } end
 		end
@@ -41,7 +41,7 @@ local function with_runtime(owned, body)
 			end
 			slot.reconcile = function()
 				runtime.reconciled = runtime.reconciled + 1
-				return runtime.reconcile_result
+				return runtime.accepts
 			end
 			body(world, started, runtime)
 		end)
@@ -153,7 +153,7 @@ helpers.describe("Ergopti's own runtime follows what the user changed", function
 	helpers.it("is admitted again in place after its install", function()
 		with_runtime(true, function(world, _, runtime)
 			helpers.assert_eq(world.remap.readmit_owned_runtime(), true)
-			runtime.reconcile_result = false
+			runtime.accepts = false
 			helpers.assert_eq(world.remap.readmit_owned_runtime(), false)
 			helpers.assert_eq(runtime.reconciled, 2)
 		end)
@@ -169,7 +169,7 @@ helpers.describe("Ergopti's own runtime follows what the user changed", function
 			helpers.assert_eq(world.remap.set_close_other_instances(true), true)
 			helpers.assert_eq(runtime.reconciled, 1)
 			helpers.assert_eq(world.logged("error", "could not follow the close option"), 0)
-			runtime.reconcile_result = false
+			runtime.accepts = false
 			helpers.assert_eq(world.remap.set_close_other_instances(false), true, "the choice stays saved")
 			helpers.assert_eq(world.logged("error", "could not follow the close option"), 1)
 			world.calls.set_save_succeeds(false)

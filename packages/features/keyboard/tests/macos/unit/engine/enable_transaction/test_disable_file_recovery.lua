@@ -50,6 +50,12 @@ local function assert_refused(world, answers, label)
 	helpers.assert_eq(world.remap.has_pending_settings_save(), false, label)
 end
 
+--- Asks for a quit and returns its answer and its callback's.
+local function quit(world)
+	local on_done, answers = World.recorder()
+	return world.remap.revoke("quit", on_done), answers
+end
+
 helpers.describe("a failed disable that touched the settings file", function()
 	helpers.it("restores the file before it brings the rules back", function()
 		with_owed_disable(function(world, answers, file)
@@ -176,12 +182,6 @@ helpers.describe("a rollback that fails while the file was owed", function()
 end)
 
 helpers.describe("a quit while a failed disable owes the settings file", function()
-	--- Asks for a quit and returns its answer and its callback's.
-	local function quit(world)
-		local on_done, answers = World.recorder()
-		return world.remap.revoke("quit", on_done), answers
-	end
-
 	helpers.it("waits for its own stop and the file, then starts no rules", function()
 		with_owed_disable(function(world, answers)
 			local accepted, quit_answers = quit(world)
@@ -233,7 +233,9 @@ helpers.describe("a quit while a failed disable owes the settings file", functio
 			assert_refused(world, answers)
 		end)
 	end)
+end)
 
+helpers.describe("a quit that finds a failed disable half way", function()
 	helpers.it("goes through at once when the stop settles at once", function()
 		with_owed_disable(function(world, answers)
 			world.inverse.restores = true
