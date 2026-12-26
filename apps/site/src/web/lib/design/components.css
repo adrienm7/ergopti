@@ -531,7 +531,7 @@
 		position: relative;
 	}
 
-	.language :is(summary, a) {
+	.language :is(summary, a, [aria-current]) {
 		align-items: center;
 		border-radius: var(--round);
 		color: var(--ink);
@@ -541,6 +541,10 @@
 		min-block-size: var(--target);
 		padding-inline: 0.75rem;
 		text-decoration: none;
+	}
+
+	.language li > [aria-current] {
+		cursor: default;
 	}
 
 	.language > summary::-webkit-details-marker {

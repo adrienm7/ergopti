@@ -3177,7 +3177,7 @@ var KEYVIZ = (function(exports) {
 		bandInset: .05,
 		bandRadius: .06,
 		cornerRoom: .2,
-		padding: .07
+		padding: .085
 	});
 	const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
 	const WORD_WIDTHS = Object.freeze([

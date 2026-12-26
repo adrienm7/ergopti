@@ -3,7 +3,8 @@
 <!--
 The language of the page: a list that opens under its button, each language by
 its flag and its own name. It opens without a script; js/site.js closes it on a
-click elsewhere and with Escape.
+click elsewhere and with Escape. The language shown is no link: the address of
+the page itself would come before the menu, in another order on every page.
 -->
 
 <script>
@@ -27,9 +28,11 @@ click elsewhere and with Escape.
 	<ul>
 		{#each languages as { language, href, current } (language)}
 			<li>
-				<a {href} hreflang={language} aria-current={current ? 'true' : undefined}
-					>{@render named(language)}</a
-				>
+				{#if current}
+					<span aria-current="true">{@render named(language)}</span>
+				{:else}
+					<a {href} hreflang={language}>{@render named(language)}</a>
+				{/if}
 			</li>
 		{/each}
 	</ul>
