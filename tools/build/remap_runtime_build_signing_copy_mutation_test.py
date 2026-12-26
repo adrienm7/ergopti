@@ -1,7 +1,7 @@
 # tools/build/remap_runtime_build_signing_copy_mutation_test.py
 """The private copy that gets signed is written under its own watch.
 
-Covers: Folders, Files, Refusals.
+Covers: Folders, Descriptors, Files.
 """
 
 import os
@@ -81,6 +81,15 @@ class Folders(Copying):
             return changing
 
         self.copy_refused("fchmod", stand_in)
+
+
+class Descriptors(Copying):
+    def test_the_copy_leaves_no_descriptor_open(self):
+        counts = []
+        self.hooks["signing_identity"] = lambda: counts.append(len(os.listdir("/proc/self/fd")))
+        before = len(os.listdir("/proc/self/fd"))
+        self.assertEqual(self.sign().signing.status, "prepared_signed_snapshot", self.log)
+        self.assertEqual(counts, [before])
 
 
 class Files(Copying):
