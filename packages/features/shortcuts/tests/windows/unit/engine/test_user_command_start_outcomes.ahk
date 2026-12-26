@@ -109,6 +109,7 @@ _A4CmdStarts(World) {
 	AssertTrue(World.Timers[1][1] == Entry["poll"])
 	AssertContains(_A4LogText(World.Records), "start UserActions Running the command")
 	AssertTrue(UserActions_RunCommand("a4") == false, "a running command is not started twice")
+	AssertTrue(_UserCommandEntries["a4"] == Entry, "and keeps its entry")
 	AssertEqual(1, World.Spawns.Length)
 	AssertContains(_A4LogText(World.Records), "warn UserActions The command of binding 'a4' is still running")
 }
@@ -156,6 +157,10 @@ _A4CmdTerminal(World) {
 	AssertTrue(UserActions_RunCommand("a4") == false)
 	AssertContains(_A4LogText(World.Records), "error UserActions The console window of a run_command binding could not open.")
 	AssertEqual(t("user_actions.terminal_unavailable"), World.Notices[1])
+	World.TerminalResult := true
+	_A4CmdBind("", "c", "terminal")
+	AssertTrue(UserActions_RunCommand() == true, "a run without a binding reads its own value")
+	World.Terminals.Pop()
 	AssertTrue(UserActions_RunCommand("unbound") == false)
 	AssertContains(_A4LogText(World.Records), "warn UserActions run_command ignored for binding 'unbound'")
 	AssertEqual(2, World.Terminals.Length)
@@ -226,8 +231,10 @@ _A4CmdStartFails(World) {
 	AssertEqual(3, World.Terminations)
 	AssertContains(_A4LogText(World.Records), "error UserActions The command of a run_command binding did not start.")
 	AssertEqual(0, World.Notices.Length)
+	Logged := World.Records.Length
 	AssertTrue(_UserCommandStart("a4", "line", "none", _UserCommandGeneration - 1) == false)
 	AssertEqual(3, World.Spawns.Length, "a stale request launches nothing")
+	AssertEqual(Logged, World.Records.Length, "and says nothing")
 	_A4Stub(ShellRunner_SpawnTreeOwnedCommand, (*) => _A4Raise("secret command text"))
 	AssertTrue(_UserCommandStart("a4", "line", "none", _UserCommandGeneration) == false)
 	AssertContains(_A4LogText(World.Records),
@@ -251,7 +258,9 @@ _A4CmdWithdrawnAt(Point, World) {
 		World.DuringSpawn := Stop
 	else
 		World.DuringStart := Stop
-	Held := 0
+	Built := []
+	if Point == "log"
+		_A4Stub(_UserCommandEnvironment, (*) => (Built.Push(1), "block"))
 	AssertTrue(_UserCommandStart("a4", "line", "none", _UserCommandGeneration) == false, Point)
 	AssertEqual(0, _UserCommandEntries.Count, Point . " leaves nothing behind")
 	AssertEqual((Point == "spawn" || Point == "start") ? 1 : 0, World.Spawns.Length, Point . " spawns")
@@ -260,6 +269,7 @@ _A4CmdWithdrawnAt(Point, World) {
 	AssertEqual(Point == "start" ? 2 : 0, World.Deleted.Length, Point . " deletes its own captures")
 	AssertEqual(0, World.Timers.Length, Point)
 	AssertFalse(InStr(_A4LogText(World.Records), "did not start"), Point)
+	AssertEqual(0, Built.Length, "a withdrawn command builds nothing")
 }
 for _A4Point in ["log", "environment", "spawn", "start"]
 	Test("user command: withdrawn during its " . _A4Point . " (user-command-start)",
@@ -297,3 +307,65 @@ _A4CmdCompletesDuringStart(World) {
 }
 Test("user command: a command may end before its start returns (user-command-start)",
 	_A4CmdCase.Bind(_A4CmdCompletesDuringStart))
+
+; Acts on the command at its fourth ownership check, which follows the start.
+_A4CmdEndsAtLastCheck(Act, World, Result) {
+	global _UserCommandEntries, _UserCommandGeneration
+	_UserCommandEntries := Map()
+	World.StartResult := Result
+	State := {Checks: 0}
+	_A4Stub(_UserCommandCurrent, _A4CmdOwnership.Bind(State, Act))
+	Answer := _UserCommandStart("a4", "line", "none", _UserCommandGeneration)
+	_UserCommandCurrent.DeleteProp("Call")
+	_A4S.Stubs.Pop()
+	return Answer
+}
+
+_A4CmdOwnership(State, Act, Entry) {
+	State.Checks += 1
+	if State.Checks == 4
+		Act.Call(Entry)
+	Stub := _UserCommandCurrent.GetOwnPropDesc("Call")
+	_UserCommandCurrent.DeleteProp("Call")
+	try return _UserCommandCurrent(Entry)
+	finally _UserCommandCurrent.DefineProp("Call", Stub)
+}
+
+_A4CmdDone(Entry) {
+	_UserCommandDone(Entry, 0)
+}
+
+_A4CmdReplaced(Entry) {
+	global _UserCommandEntries
+	_UserCommandEntries["a4"] := Map()
+}
+
+_A4CmdLastCheck(World) {
+	for Result, Answer in Map(1, true, 0, false, 2, false, "1x", false)
+		AssertTrue(_A4CmdEndsAtLastCheck(_A4CmdDone, World, Result) == Answer,
+			"ended right after a start that answered " . Result)
+	AssertTrue(_A4CmdEndsAtLastCheck(_A4CmdReplaced, World, 1) == false,
+		"a command that lost its binding did not start")
+}
+Test("user command: an end seen right after the start still counts (user-command-start)",
+	_A4CmdCase.Bind(_A4CmdLastCheck))
+
+_A4CmdRefusedStart(World) {
+	global _UserCommandEntries, _UserCommandGeneration
+	World.StartResult := 0, World.Receipt := 0
+	_UserCommandStart("a4", "line", "copy", _UserCommandGeneration)
+	Entry := _UserCommandEntries["a4"]
+	AssertEqual("start_failure", Entry["stop_cause"])
+	_UserCommandDone(Entry, 0)
+	AssertFalse(InStr(_A4LogText(World.Records), "exited with code"), "a late end of it is not reported")
+}
+Test("user command: a refused start stays refused when its process ends (user-command-start)",
+	_A4CmdCase.Bind(_A4CmdRefusedStart))
+
+_A4CmdStoppedWhileArming(World) {
+	global _UserCommandGeneration, _UserCommandEntries
+	_A4Stub(TimerSetCallback, (*) => (_UserCommandEntries["a4"]["stop_cause"] := "timeout", true))
+	AssertTrue(_UserCommandStart("a4", "line", "none", _UserCommandGeneration) == false)
+}
+Test("user command: a command stopped as its poll is armed did not start (user-command-start)",
+	_A4CmdCase.Bind(_A4CmdStoppedWhileArming))

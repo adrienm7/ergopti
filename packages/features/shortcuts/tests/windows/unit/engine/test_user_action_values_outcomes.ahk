@@ -10,7 +10,7 @@
 
 #Requires AutoHotkey v2.0
 
-_A4Command(Command, Mode := "hidden", Output := "none", Version := "1") {
+_A4Command(Command, Mode := '"hidden"', Output := '"none"', Version := "1") {
 	return '{"version":' . Version . ',"command":' . Command . ',"mode":' . Mode . ',"output":' . Output . '}'
 }
 
@@ -23,6 +23,11 @@ _A4Repeat(Text, Count) {
 	loop Count
 		Result .= Text
 	return Result
+}
+
+; The parsers answer false itself, which a caller can test.
+_A4Refused(Answer, Label) {
+	AssertTrue(!IsObject(Answer) && Answer == 0, Label . " is refused")
 }
 
 _A4ValuesCommandShape() {
@@ -54,7 +59,7 @@ _A4ValuesCommandShape() {
 		"an unknown output", _A4Command('"a"', '"hidden"', '"beep"'),
 		"a terminal that types", _A4Command('"a"', '"terminal"', '"type"'),
 		"a blank command", _A4Command('"  "'))
-		AssertFalse(UserActionParseCommand(Value) is Map, Label . " is refused")
+		_A4Refused(UserActionParseCommand(Value), Label)
 	AssertTrue(_A4Quoted("a", "terminal") is Map, "a terminal command shows its own output")
 	AssertTrue(_A4Quoted("a", "hidden", "copy") is Map)
 }
@@ -62,11 +67,11 @@ Test("user action values: a command value is a closed shape (user-action-values)
 
 _A4ValuesControls() {
 	for Code in [1, 8, 11, 13, 31, 127]
-		AssertFalse(_A4Quoted("a" . (Code == 13 ? "`r" : Chr(Code)) . "b") is Map, "control " . Code)
+		_A4Refused(_A4Quoted("a" . (Code == 13 ? "`r" : Chr(Code)) . "b"), "control " . Code)
 	for Code in [9, 10, 32, 128]
 		AssertTrue(_A4Quoted("a" . Chr(Code) . "b") is Map, "character " . Code)
 	AssertTrue(_A4Quoted(_A4Repeat("a", 4096)) is Map, "4096 bytes fit")
-	AssertFalse(_A4Quoted(_A4Repeat("a", 4097)) is Map, "one more does not")
+	_A4Refused(_A4Quoted(_A4Repeat("a", 4097)), "one byte more")
 	AssertTrue(_A4Quoted(_A4Repeat("é", 2048)) is Map, "the bound counts UTF-8 bytes")
 	AssertFalse(_A4Quoted(_A4Repeat("é", 2048) . "a") is Map)
 }
@@ -82,10 +87,10 @@ _A4ValuesPaths() {
 	for Path in ["", "C:", "C:a", "a\b", "\a", "\\server", "\\server\", "C:\?a", "C:\a:b", "C:\a/b", "C:\a*b",
 		'C:\a"b', "C:\a<b", "C:\a>b", "C:\a|b", "\\?x\share", "\\.\share", "\\server\..", "C:\.", "C:\a\..\b",
 		"C:\a`nb", "C:\a" . Chr(127)]
-		AssertFalse(UserActionParsePath(Path) is Map, "refused: " . Path)
-	AssertFalse(UserActionParsePath(5) is Map)
+		_A4Refused(UserActionParsePath(Path), Path)
+	_A4Refused(UserActionParsePath(5), "a number")
 	AssertTrue(UserActionParsePath("C:\" . _A4Repeat("a", 4093)) is Map, "4096 bytes fit")
-	AssertFalse(UserActionParsePath("C:\" . _A4Repeat("a", 4094)) is Map, "one more does not")
+	_A4Refused(UserActionParsePath("C:\" . _A4Repeat("a", 4094)), "one byte more")
 }
 Test("user action values: a path value is an absolute Windows path (user-action-values)", _A4ValuesPaths)
 
@@ -216,6 +221,9 @@ _A4ValuesOpenPath(Records) {
 		AssertTrue(UserActions_OpenPath("a4") == false)
 		AssertContains(_A4LogText(Records), "error UserActions The shell refused")
 		AssertEqual(StrReplace(t("user_actions.path_open_failed"), "{1}", A_Temp), Notices[2])
+		Answer[1] := true
+		GestureActionParameters := Map(GestureActionParameterKey("", "open_path"), A_Temp)
+		AssertTrue(UserActions_OpenPath() == true, "a run without a binding reads its own value")
 	} finally GestureActionParameters := Saved
 }
 Test("user action values: open_path says why nothing opened (user-action-values)",

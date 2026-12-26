@@ -40,6 +40,9 @@ _A4PollCauses(World) {
 	_UserCommandPoll(Entry)
 	AssertEqual(Before, World.Terminations, "a released command is not polled")
 	AssertEqual(1, World.Timers.Length)
+	Released := _A4Entry("none", Map("finished", true, "started", 0))
+	_UserCommandPoll(Released)
+	AssertEqual("", Released["stop_cause"], "nor marked")
 }
 Test("user command: the poll stops a late, noisy or withdrawn command (user-command-stop)",
 	_A4CaptureCase.Bind(_A4PollCauses))
@@ -205,3 +208,43 @@ _A4StopAll(World) {
 }
 Test("user command: a pause cancels every running command (user-command-stop)",
 	_A4CaptureCase.Bind(_A4StopAll))
+
+; A registry that notes whether it is read without being interrupted.
+class _A4Registry extends Map {
+	Seen := []
+	Get(Args*) {
+		this.Seen.Push(A_IsCritical)
+		return super.Get(Args*)
+	}
+	Clone() {
+		this.Seen.Push(A_IsCritical)
+		return super.Clone()
+	}
+}
+
+; Each shared change is made without interruption, so no timer can interleave.
+_A4Uninterrupted(World) {
+	global _UserCommandEntries, _UserCommandGeneration
+	Registry := _A4Registry()
+	_UserCommandEntries := Registry
+	Alone := []
+	_A4Stub(TimerSetCallback, (*) => (Alone.Push(A_IsCritical), true))
+	Entry := _A4Entry()
+	Registry.Seen := []
+	_UserCommandArmPoll(Entry)
+	AssertTrue(Alone[1] != 0, "the poll is armed uninterrupted")
+	Registry.Seen := []
+	_UserCommandFinish(Entry)
+	AssertTrue(Registry.Seen[1] != 0, "a release is uninterrupted")
+	_A4Entry()
+	Registry.Seen := []
+	UserActions_StopCommands()
+	AssertTrue(Registry.Seen[1] != 0, "a stop reads every command uninterrupted")
+	_A4Stub(_UserCommandEpochCurrent, (Generation) => (Alone.Push(A_IsCritical), false))
+	Alone := []
+	_A4Stub(TimerSetCallback, (*) => true)
+	_UserCommandStart("a4", "line", "none", _UserCommandGeneration)
+	AssertTrue(Alone[1] != 0, "a start reserves its binding uninterrupted")
+}
+Test("user command: its shared state changes uninterrupted (user-command-stop)",
+	_A4CaptureCase.Bind(_A4Uninterrupted))

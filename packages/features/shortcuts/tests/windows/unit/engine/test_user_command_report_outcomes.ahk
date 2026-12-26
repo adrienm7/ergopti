@@ -197,11 +197,12 @@ _A4DeliverRefused(World) {
 		_UserActionPorts["type"] := _A4Answer.Bind(Answer)
 		AssertTrue(_UserCommandDeliver("a", "copy") == Delivered)
 		AssertTrue(_UserCommandDeliver("a", "type") == Delivered)
+		AssertEqual(2, World.Records.Length, "the two refusals are logged and no success, answer " . Answer)
 	}
 	Text := _A4LogText(World.Records)
 	AssertContains(Text, "error UserActions The output of a run_command binding could not be copied.")
 	AssertContains(Text, "error UserActions The output of a run_command binding could not be typed.")
-	AssertEqual(2, World.Records.Length, "a delivery that works logs nothing")
+	AssertEqual(2, World.Records.Length)
 }
 
 _A4Answer(Answer, *) {

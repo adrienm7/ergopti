@@ -10,6 +10,15 @@
 
 #Requires AutoHotkey v2.0
 
+; The capture's owner as the driver loads it, before any test binds ports.
+global _A4OcrAtLoad := [OcrCaptureOwner.running, OcrCaptureOwner.ports]
+
+_A4OcrStartsIdle() {
+	AssertTrue(_A4OcrAtLoad[1] == false, "the first press is not refused")
+	AssertTrue(_A4OcrAtLoad[2] == 0, "and uses the Windows ports")
+}
+Test("ocr capture: no run is open when the driver loads (ocr-outcomes)", _A4OcrStartsIdle)
+
 _A4OcrTextRules() {
 	Words := [Map("text", " `t`r`nun`n", "line", 1), Map("line", 1), Map("text", 7, "line", 1),
 		Map("text", " ", "line", 2), Map("text", "deux", "line", 1), Map("text", "trois", "line", 3)]
@@ -92,12 +101,18 @@ _A4OcrRecognitionOutcomes() {
 	AssertEqual("shot.png", Seen.Recognized[1])
 	AssertEqual("shot.png", Seen.Removed[1], "the capture is removed")
 	AssertEqual(0, Seen.Clipboard.Length)
+	Seen := {Recognized: [], Clipboard: [], Notices: [], Removed: [], Logs: [], Done: []}
+	Ports := _A4OcrPorts(Seen, ["shot.png"])
+	Ports["recognize"] := (Path, Callback) => Callback.Call(0)
+	OcrCaptureRun(Ports, (Outcome, Why) => Seen.Done.Push([Outcome, Why]))
+	_A4OcrExpect(Seen, "failed", "ocr_failed", "a recognizer that gives no reason")
 	Seen := _A4OcrRun(["shot.png"], 0, "no_language")
 	_A4OcrExpect(Seen, "failed", "no_language", "a named recognizer failure")
 	Seen := _A4OcrRun(["shot.png"], [Map("text", " ")])
 	_A4OcrExpect(Seen, "nothing_recognised", "", "blank words")
 	AssertEqual(0, Seen.Clipboard.Length, "the clipboard is unchanged")
 	_A4OcrNotice(Seen, 1, "ocr_capture.nothing_recognised", "warning", "")
+	AssertContains(_A4LogText(Seen.Logs), "info ocr OCR capture ")
 	AssertContains(_A4LogText(Seen.Logs), "nothing; the clipboard is unchanged.`n")
 	Seen := _A4OcrRun(["shot.png"], [Map("text", "abc", "line", 1)], "", false)
 	_A4OcrExpect(Seen, "failed", "clipboard_write_failed", "a refused clipboard")
