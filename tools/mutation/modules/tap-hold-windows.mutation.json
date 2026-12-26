@@ -30,5 +30,816 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "if !(Settings.Get(Name, \"\") is Map)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both defaults are a String and not a Map, so a missing table is refused with the same message."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "if !IsInteger(Settings.Get(Name, \"\")) || Settings[Name] < 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "IsInteger is false for both defaults, so a missing time is refused with the same message."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "if (Entry[\"role\"] == \"hold\" && (Hand == \"\" || this.Set[\"hands\"].Get(Entry[\"key\"], \"\") == Hand)) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Read only when Hand is a hand's name (an empty Hand answers before it), and no hand is named \"mutated\", so an entry without a hand is kept either way."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "Hand := Set[\"hands\"].Get(Key, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A key without a hand then asks to retire the hand \"mutated\", which no held key has: _RetireHand keeps every hold and sends nothing, as when it is not called."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "if (Set[\"opposite_hand\"] && Hand != \"\" && this.Holds.Length > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no hold _RetireHand loops over nothing and replaces one empty array by another; nothing is sent."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "SameHand := this.Set[\"opposite_hand\"] && Hands.Has(Key) && Hands[Key] == Hands.Get(Head[\"key\"], \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Compared with the hand of a key that Hands holds, left or right: neither default equals it."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "Struck[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Struck is read by Has alone; its values are never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "this.Holds.Push(Map(\"key\", Event[\"key\"], \"modifier\", Modifier, \"role\", \"one_shot\", \"at\", Event[\"at\"],",
+			"original": "\"at\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The time of an entry is read only for the role hold; this entry's role is one_shot."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "\"used\", false, \"cancels\", Cancels, \"ref\", Event[\"ref\"]))",
+			"original": "\"ref\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The reference of an entry is read only for the role hold; this entry's role is one_shot."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "if this.Set[\"keys\"].Has(Key)",
+			"original": "this.Set[\"keys\"].Has(Key)",
+			"replacement": "(true)",
+			"reason": "LastTap is read only for a key of Set[\"keys\"] (_LetterAtOnce); the time kept for any other key is never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "\"used\", false, \"cancels\", false, \"ref\", Head[\"ref\"]))",
+			"original": "\"cancels\"",
+			"replacement": "\"\"",
+			"reason": "Cancels is read only for the role one_shot; this entry's role is hold."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "\"used\", false, \"cancels\", false, \"ref\", Head[\"ref\"]))",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Cancels is read only for the role one_shot; this entry's role is hold."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "this.Down[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Down is read by Has and by its keys alone; its values are never read."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "if (this.Queue.Length > 0)",
+			"original": "(this.Queue.Length > 0)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "_Settle starts with « while the queue is not empty »: called with an empty queue it does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "if (this.Queue.Length > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "_Settle starts with « while the queue is not empty »: called with an empty queue it does nothing."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row.ahk",
+			"source": "this.Role[Entry[\"key\"]] := \"swallowed\"",
+			"original": "this.Role[Entry[\"key\"]] := \"swallowed\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The role left is hold or one_shot: the release then goes to _EndHold, which finds no entry since Holds is emptied here, and sends nothing, as swallowed does."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_settings.ahk",
+			"source": "if (Settings[\"one_shot_hand\"] == \"both\" || Settings[\"hands\"].Get(Code, \"\") == Settings[\"one_shot_hand\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The chosen hand is left, right or both, checked when read, so neither default equals it; every home row key has a hand on the shared board besides."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "if !Known.Has(HotkeyName) {",
+			"original": "!Known.Has(HotkeyName)",
+			"replacement": "(true)",
+			"reason": "The map only keeps a scan code already read from the name: reading the same name again gives the same integer, and nothing outside the function sees the map."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "Struck := IsUp ? 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The modifier bits of a release are never read: _HomeRowSendKey uses them for a press alone, and the machine keeps the ref of a press only."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "HomeRowOnOtherKey(KeyId, Vk := 0, Sc := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Vk is only compared with 0xE7 (VK_PACKET): 0 and 1 are both another key.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "HomeRowOnOtherKey(KeyId, Vk := 0, Sc := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Sc is only looked up in the flow map, which holds the scan codes of the board's hands and Space: neither 0 nor 1 (Escape) is one, so both start no typing.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "_HomeRowPost(Op, Sc := 0, Struck := 0, Taken := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the events pointer, tick, waiting and watch leave Sc out, and none of their branches reads it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "_HomeRowPost(Op, Sc := 0, Struck := 0, Taken := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the events pointer, tick, waiting and watch leave Struck out, and none of their branches reads it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "_HomeRowPost(Op, Sc := 0, Struck := 0, Taken := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The due events are named \"<scan code>\" or \"<scan code> up\": neither \"\" nor \"mutated\" is ever one, so nothing is deleted either way."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty Critical setting as On: the test of the watched queue still finds the thread critical when the event is pushed.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty Critical setting as On: the test of the watched queue still finds the thread critical at each look at the queue.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "if State[\"timer\"]",
+			"original": "State[\"timer\"]",
+			"replacement": "(true)",
+			"reason": "TimerCancel answers true and does nothing for a handle that is no Map, and 0 is what stands for no timer."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "if State[Name]",
+			"original": "State[Name]",
+			"replacement": "(true)",
+			"reason": "TimerCancel answers true and does nothing for a handle that is no Map, and 0 is what stands for no timer."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/home_row_input.ahk",
+			"source": "Blind := Changed[1] == \"\" ? \"{Blind}\" : \"{Blind\" . Changed[1] . \"}\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With nothing to lift the other branch builds \"{Blind\" . \"\" . \"}\", the same text, and Changed[1] holds Send symbols, never \"mutated\"."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/home_row_window.ahk",
+			"source": "if !(Old is Map) || (Section != \"home_row\" && !Sections.Has(Section))",
+			"original": "\"home_row\"",
+			"replacement": "\"\"",
+			"reason": "Without the test on the name, \"home_row\" is looked up in Sections, which always holds it: line 71 reads Sections[\"home_row\"] first, so the pass goes on either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/home_row_window.ahk",
+			"source": "Settings(Sections, Report := (*) => 0) => HomeRowReadSettings(Sections, this.Ports[\"board\"].Call(), \"windows\", Report)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default report stands for a caller that wants no report: HomeRowReadSettings ignores what Report returns."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/home_row_window.ahk",
+			"source": "Table := Message.Get(\"home_row\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A message without home_row gets a text, and the next line refuses whatever is no Map in the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/home_row_window.ahk",
+			"source": "Action := Message.Get(\"action\", \"\"), Token := Message.Get(\"session\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A message without an action is ignored because neither \"\" nor \"mutated\" is cancel, set, test or restart.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/home_row_window.ahk",
+			"source": "State[\"trace\"] := (Key, Rest*) => (Waiting.Push([Names[Key], Rest*]), TimerArmOneShotMs(Flush, 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The page is told by a one-shot timer after the key: 1 and 2 ms both fall on the next tick of the timers (10 to 16 ms), in the same order."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/home_row_window.ahk",
+			"source": "HomeRowWindow_Open(OpenFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands for no function: HasMethod(0, \"Call\") and HasMethod(1, \"Call\") are both false, so the driver's own window opens."
+		},
+		{
+			"file": "{ergoptia.windows}/tap_hold/ui/home_row_window.ahk",
+			"source": "Window := { Host: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Window.Host is only read when the driver tells a decision, which a page asks for by a message, and each message sets Window.Host first."
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "static State := Map(\"key\", \"\", \"sc\", 0, \"name\", \"\", \"down_at\", 0, \"threshold_ms\", 0,",
+			"original": "\"sc\"",
+			"replacement": "\"\"",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "static State := Map(\"key\", \"\", \"sc\", 0, \"name\", \"\", \"down_at\", 0, \"threshold_ms\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "static State := Map(\"key\", \"\", \"sc\", 0, \"name\", \"\", \"down_at\", 0, \"threshold_ms\", 0,",
+			"original": "\"name\"",
+			"replacement": "\"\"",
+			"reason": "the field \"name\" is written by every press and read by nothing"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "static State := Map(\"key\", \"\", \"sc\", 0, \"name\", \"\", \"down_at\", 0, \"threshold_ms\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the field \"name\" is written by every press and read by nothing"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "static State := Map(\"key\", \"\", \"sc\", 0, \"name\", \"\", \"down_at\", 0, \"threshold_ms\", 0,",
+			"original": "\"down_at\"",
+			"replacement": "\"\"",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "static State := Map(\"key\", \"\", \"sc\", 0, \"name\", \"\", \"down_at\", 0, \"threshold_ms\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "static State := Map(\"key\", \"\", \"sc\", 0, \"name\", \"\", \"down_at\", 0, \"threshold_ms\", 0,",
+			"original": "\"threshold_ms\"",
+			"replacement": "\"\"",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "static State := Map(\"key\", \"\", \"sc\", 0, \"name\", \"\", \"down_at\", 0, \"threshold_ms\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tap_fn\", 0, \"press_fn\", 0, \"queue\", [], \"waiting\", false, \"generation\", 0,",
+			"original": "\"tap_fn\"",
+			"replacement": "\"\"",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tap_fn\", 0, \"press_fn\", 0, \"queue\", [], \"waiting\", false, \"generation\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tap_fn\", 0, \"press_fn\", 0, \"queue\", [], \"waiting\", false, \"generation\", 0,",
+			"original": "\"press_fn\"",
+			"replacement": "\"\"",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tap_fn\", 0, \"press_fn\", 0, \"queue\", [], \"waiting\", false, \"generation\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tap_fn\", 0, \"press_fn\", 0, \"queue\", [], \"waiting\", false, \"generation\", 0,",
+			"original": "\"queue\"",
+			"replacement": "\"\"",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tap_fn\", 0, \"press_fn\", 0, \"queue\", [], \"waiting\", false, \"generation\", 0,",
+			"original": "\"waiting\"",
+			"replacement": "\"\"",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tap_fn\", 0, \"press_fn\", 0, \"queue\", [], \"waiting\", false, \"generation\", 0,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tap_fn\", 0, \"press_fn\", 0, \"queue\", [], \"waiting\", false, \"generation\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tapping\", \"\", \"tap_down_at\", 0, \"late\", [], \"outcomes\", Map(), \"owner\", 0)",
+			"original": "\"owner\"",
+			"replacement": "\"\"",
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "\"tapping\", \"\", \"tap_down_at\", 0, \"late\", [], \"outcomes\", Map(), \"owner\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "every press writes this field before anything reads it: each reader first requires an undecided key, which the same press set"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "0, 0, 0, 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "0, 0, 0, 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "0, 0, 0, 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "0, 0, 0, 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "0, 0, 0, 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "0, 0, 0, 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "0, 0, 0, 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "_TapHoldRollOwnModifier.Bind(KeyId, KeyName, ModKey, TapThresholdSec, Owner), 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "passed as Ports, which is only read when it is a Map: 0 and 1 both leave every default"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0, 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0, 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0, 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0, 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0, 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0, 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "() => ActivateLayer(Owner), _TapHoldRollOwnLayer.Bind(KeyId, KeyName, TapThresholdSec, Owner), 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "passed as Ports, which is only read when it is a Map: 0 and 1 both leave every default"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateModifier(KeyId, KeyName, ModKey, TapThresholdSec, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateModifier(KeyId, KeyName, ModKey, TapThresholdSec, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateModifier(KeyId, KeyName, ModKey, TapThresholdSec, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "Pressed ? (*) => true : 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "Pressed ? (*) => true : 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "Pressed ? (*) => true : 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "Pressed ? (*) => true : 0, 0, 0, false, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "return TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "Pressed ? (*) => true : 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "Pressed ? (*) => true : 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "Pressed ? (*) => true : 0, 0, 0, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the shared owner replaces any port that is not an object by its default, so 1 and 0 take the same path"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "TapHoldOwnRoll(KeyId, KeyName, TapThresholdSec, TapFn, PressHoldFn, OwnHoldFn, Ports := 0, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the parameter is only used when it is a Map, an object or callable: 0 and 1 are both none of these"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "TapHoldOwnRoll(KeyId, KeyName, TapThresholdSec, TapFn, PressHoldFn, OwnHoldFn, Ports := 0, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the parameter is only used when it is a Map, an object or callable: 0 and 1 are both none of these"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "if (State[\"key\"] != \"\")",
+			"original": "(State[\"key\"] != \"\")",
+			"replacement": "(true)",
+			"reason": "with no undecided key the decision returns at once and changes nothing, so asking for it always is the same"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "if (State[\"key\"] != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "with no undecided key the decision returns at once and changes nothing, so asking for it always is the same"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "State[\"generation\"] += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "the number is only compared for being another press's: any step gives each press its own"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "State[\"generation\"] += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number is only compared for being another press's: any step gives each press its own"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "State[\"name\"] := KeyName",
+			"original": "State[\"name\"] := KeyName",
+			"replacement": "",
+			"reason": "the field \"name\" is written by every press and read by nothing"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "State[\"name\"] := KeyName",
+			"original": "\"name\"",
+			"replacement": "\"\"",
+			"reason": "the field \"name\" is written by every press and read by nothing"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "? State[\"outcomes\"][KeyId] : Map(\"decision\", \"\", \"pressed\", false)",
+			"original": "\"pressed\"",
+			"replacement": "\"\"",
+			"reason": "the stand-in has no decision, and \"pressed\" is only read when the decision is a hold"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "? State[\"outcomes\"][KeyId] : Map(\"decision\", \"\", \"pressed\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the stand-in has no decision, and \"pressed\" is only read when the decision is a hold"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "if State[\"owner\"] == Owner {",
+			"original": "State[\"owner\"] == Owner",
+			"replacement": "(true)",
+			"reason": "when another press owns the state its key is already \"\" (presses nest and the inner one ends first), and an owner without a key is never read"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "_TapHoldRollResolve(Decision, OnlyKeyId := \"\", Ports := 0, ExpectedOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the parameter is only used when it is a Map, an object or callable: 0 and 1 are both none of these"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "_TapHoldRollResolve(Decision, OnlyKeyId := \"\", Ports := 0, ExpectedOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the parameter is only used when it is a Map, an object or callable: 0 and 1 are both none of these"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "TapHoldRollHeldModifiers(IsDownFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the parameter is only used when it is a Map, an object or callable: 0 and 1 are both none of these"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "_TapHoldRollReplay(ScanCodes, SendFn := SendEvent, Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the parameter is only used when it is a Map, an object or callable: 0 and 1 are both none of these"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "TapHoldRollOtherKey(HotkeyName := unset, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the parameter is only used when it is a Map, an object or callable: 0 and 1 are both none of these"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "if A_IsSuspended || !TapHoldOwnerCurrent(Observer) || !TapHoldOwnerCurrent(Owner) {",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "the letter's owner and the press's were both current in one critical section, so they have one epoch and expire together"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "_TapHoldRollResolve(\"tap\", , Ports, Owner)",
+			"original": "\"tap\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "this branch means paused or expired, and the decision then becomes \"\" whatever was asked"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "if (State[\"key\"] == \"\" || State[\"generation\"] != Generation || State[\"owner\"] != Owner)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "a press writes its number and its owner in one critical section, so one never differs without the other"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "List := Sections.Has(\"tap_hold.rollover\") ? Sections[\"tap_hold.rollover\"].Get(\"keys\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the text only says that no list was found: any text is no Array, so the same refusal is raised and logged"
+		},
+		{
+			"file": "{tap_hold.package}/src/windows/engine/roll.ahk",
+			"source": "List := Sections.Has(\"tap_hold.rollover\") ? Sections[\"tap_hold.rollover\"].Get(\"keys\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the text only says that no list was found: any text is no Array, so the same refusal is raised and logged"
+		}
+	]
 }
