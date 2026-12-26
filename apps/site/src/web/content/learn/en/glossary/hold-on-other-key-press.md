@@ -47,8 +47,8 @@ for a ctrl/escape key" but might not suit
 press the next letter before releasing the previous one, and this rule turns
 that overlap into a modifier.
 
-It suits keys you rarely roll over, such as Caps Lock as Ctrl or Escape.
-Ergoptia takes a modifier hold at key-down, so a shortcut works at once, and
-gives the tap only when the key comes up alone within its threshold.
+It suits keys you rarely roll over, such as Caps Lock as Ctrl or Escape. On a key such
+as Caps Lock, Ergoptia takes a modifier hold at key-down, so a shortcut works at once,
+and gives the tap only when the key comes up alone within its threshold.
 
 ::demo{name="tap-hold-timeline"}

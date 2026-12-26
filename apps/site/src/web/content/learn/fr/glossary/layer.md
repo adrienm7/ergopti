@@ -2,7 +2,7 @@
 type: term
 slug: layer
 locale: fr
-translates: '2002a5dbb7c2'
+translates: 'e28e6b5e7493'
 title: Couche
 term: Couche
 aliases: [couche de clavier, couches, layer, keyboard layer]
@@ -31,11 +31,12 @@ au-dessus de la [couche de base](term:base-layer). Une touche laissée
 « transparente » sur une couche prend le rôle qu’elle a sur la couche d’en
 dessous.
 
-Un [niveau](term:shift-level) est une couche que le système gère lui-même : Maj
-et AltGr en changent sans aucun logiciel supplémentaire. Les autres couches
-demandent un micrologiciel ([QMK](term:qmk), [ZMK](term:zmk)) ou un programme de
-remappage comme [kanata](term:kanata). [Ergoptia](page:ergoptia) ajoute par
-logiciel une [couche de navigation](term:navigation-layer) sur Windows, macOS et
-Linux, active par défaut tant qu’Alt gauche est maintenue.
+Un [niveau](term:shift-level) est une couche que le système gère lui-même : Maj et AltGr
+en changent sans aucun logiciel supplémentaire. Les autres couches demandent un
+micrologiciel ([QMK](term:qmk), [ZMK](term:zmk)) ou un programme de remappage comme
+[kanata](term:kanata). [Ergoptia](page:ergoptia) ajoute par logiciel une [couche de
+navigation](term:navigation-layer) sur Windows, macOS et Linux
+{{data:platforms.ergoptia.linux.badge}}, active par défaut tant qu’Alt gauche (Commande
+gauche sur un Mac) est maintenue.
 
 ::demo{name="layer-switcher"}

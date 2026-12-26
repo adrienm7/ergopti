@@ -2,7 +2,7 @@
 type: term
 slug: permissive-hold
 locale: fr
-translates: '84709c8d00d5'
+translates: '80fa76f7ea62'
 title: Permissive Hold
 term: Permissive Hold
 aliases: [PERMISSIVE_HOLD, balanced, tap-hold-release]
@@ -37,12 +37,11 @@ Chaque outil lui donne un nom :
 | ZMK    | `flavor = "balanced"`     |
 | kanata | `tap-hold-release`        |
 
-D’après la documentation de ZMK, sa variante « balanced » est semblable au
-Permissive Hold de QMK. Une règle voisine, plus stricte, est
-[Hold On Other Key Press](term:hold-on-other-key-press), à laquelle il suffit
-qu’une autre touche soit pressée. Le moteur d’Ergoptia pour Linux applique la même
-idée à Espace, Entrée et aux autres touches de frappe auxquelles il peut donner un
-appui long. Si la touche tapée pendant ce temps est relâchée la première, c’est un
-appui long.
+D’après la documentation de ZMK, sa variante « balanced » est semblable au Permissive
+Hold de QMK. Une règle voisine, plus rapide à trancher, est [Hold On Other Key
+Press](term:hold-on-other-key-press), à laquelle il suffit qu’une autre touche soit
+pressée. Sur Windows et Linux, Ergoptia applique la même idée à Espace, Entrée et aux
+autres touches de frappe auxquelles elle peut donner un appui long. Si la touche tapée
+pendant ce temps est relâchée la première, c’est un appui long.
 
 ::demo{name="tap-hold-timeline"}

@@ -2,7 +2,7 @@
 type: term
 slug: tap-hold
 locale: fr
-translates: '1e1cdb93f4fa'
+translates: 'd4882224014b'
 title: Tap-hold
 term: Tap-hold
 aliases: [touche tap-hold, touche à double fonction, dual-role key, dual-function key, hold-tap]
@@ -35,11 +35,11 @@ comportement « hold-tap » et laisse choisir une variante pour la décision.
 
 [Ergoptia](page:ergoptia-features) le fait aussi par logiciel, avec AutoHotkey sur
 Windows et avec son propre moteur evdev sur Linux. Sur macOS, un moteur Karabiner livré
-avec l’application tourne en arrière-plan. Par défaut, sur Windows et Linux,
-Verr. Maj tape Entrée sur un appui bref et maintient Ctrl sur un appui long, et Alt
-gauche tape Retour arrière ou maintient la
-[couche de navigation](term:navigation-layer). Les tap-holds concernent les
-modificateurs et les touches du bord (Verr. Maj, Maj, Ctrl, Alt, Espace, Entrée, Retour
-arrière…), pas les lettres.
+avec l’application tourne en arrière-plan. Par défaut, sur Windows et Linux, Verr. Maj
+tape Entrée sur un appui bref et maintient Ctrl sur un appui long, et Alt gauche tape
+Retour arrière ou maintient la [couche de navigation](term:navigation-layer). Les
+tap-holds concernent les modificateurs et les touches du bord (Verr. Maj, Maj, Ctrl,
+Alt, Espace, Entrée, Retour arrière…). Pour les lettres, Ergoptia propose les [modificateurs
+sur la rangée de repos](term:home-row-mods), désactivés par défaut.
 
 ::demo{name="tap-hold-timeline"}

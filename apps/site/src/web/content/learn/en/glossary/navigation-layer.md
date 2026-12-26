@@ -41,10 +41,10 @@ Firmware such as [QMK](term:qmk) and [ZMK](term:zmk) builds it as an ordinary
 [layer](term:layer), often on a [layer-tap](term:layer-tap) thumb key. In the
 Colemak community, it is commonly known as the "Extend" layer.
 
-[Ergoptia](page:ergoptia-features) adds one in software on Windows, macOS and
-Linux. By default on Windows and Linux, holding the left Alt key turns the
-letter keys into navigation actions (arrows, word and line moves, window
-management, volume), and tapping it types Backspace. The keys of the layer are
+[Ergoptia](page:ergoptia-features) adds one in software on Windows, macOS and Linux
+{{data:platforms.ergoptia.linux.badge}}. By default on Windows and Linux, holding the
+left Alt key turns the letter keys into navigation actions (arrows, word and line moves,
+window management, volume), and tapping it types Backspace. The keys of the layer are
 data you can change, not fixed code.
 
 ::demo{name="layer-switcher"}

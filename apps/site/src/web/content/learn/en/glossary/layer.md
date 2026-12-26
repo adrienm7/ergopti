@@ -44,11 +44,11 @@ Layers stack. QMK and ZMK both allow several at once, on top of the
 [base layer](term:base-layer). A key left "transparent" on an upper layer falls
 through to the layer below it.
 
-A [shift level](term:shift-level) is a layer the operating system manages
-itself: Shift and AltGr switch levels without any extra software. Other layers
-need firmware ([QMK](term:qmk), [ZMK](term:zmk)) or a remapping program such as
-[kanata](term:kanata). [Ergoptia](page:ergoptia) adds a
-[navigation layer](term:navigation-layer) in software on Windows, macOS and
-Linux, held by default with the left Alt key.
+A [shift level](term:shift-level) is a layer the operating system manages itself: Shift
+and AltGr switch levels without any extra software. Other layers need firmware
+([QMK](term:qmk), [ZMK](term:zmk)) or a remapping program such as [kanata](term:kanata).
+[Ergoptia](page:ergoptia) adds a [navigation layer](term:navigation-layer) in software
+on Windows, macOS and Linux {{data:platforms.ergoptia.linux.badge}}, held by default
+with the left Alt key (the left Command key on a Mac).
 
 ::demo{name="layer-switcher"}

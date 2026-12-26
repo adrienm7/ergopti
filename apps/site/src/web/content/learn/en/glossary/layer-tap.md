@@ -43,10 +43,10 @@ or a [symbol layer](term:symbol-layer). The catch: a layer-tap on Space can
 eat a space when you type fast, which is why tools add rules for keys struck in
 the flow of text.
 
-[Ergoptia](page:ergoptia-features) offers the same idea in software: by default
-on Windows and Linux the left Alt types Backspace when tapped and holds the
-navigation layer. For Space, Enter, Tab, Backspace, Delete and Escape with a
-hold, its Linux engine waits for the next keys: a second key struck before
-either comes up means you are typing, so it is a tap.
+[Ergoptia](page:ergoptia-features) offers the same idea in software: by default on
+Windows and Linux the left Alt types Backspace when tapped and holds the navigation
+layer. For Space, Enter, Tab, Backspace, Delete and Escape with a hold, it waits for the
+next keys on Windows and Linux: if two more keys are struck before any key comes up, you
+are typing, so it is a tap.
 
 ::demo{name="layer-switcher"}

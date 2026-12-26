@@ -36,12 +36,11 @@ There are three common designs:
 - **A dedicated key.** A character you would never type in normal text ends the
   abbreviation. It is unambiguous and is not typed itself.
 
-[Ergoptia](page:ergoptia-hotstrings) uses the third design for its abbreviations:
-the ★ key, a configurable character that defaults to ★ on the Ergopti layout,
-« ù » on AZERTY and « ; » on QWERTY. `pls★` gives "please". The site describes
-it as firing "without any ambiguity", with no risk of clashing with normal
-typing. Its autocorrections, by contrast, wait for an ordinary ending
-character.
+[Ergoptia](page:ergoptia-hotstrings) uses the third design for its abbreviations: the ★
+key, a configurable character that defaults to ★ on the Ergopti layout, `ù` on AZERTY
+and `;` on QWERTY. `pls★` gives "please". Because the abbreviation ends with this key,
+it does not clash with normal typing. Its autocorrections, by contrast, wait for an
+ordinary ending character.
 
 Some hotstrings need no trigger at all and fire as soon as the last character
 arrives (AutoHotkey's `*` option).

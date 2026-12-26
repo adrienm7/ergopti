@@ -47,11 +47,10 @@ cable such as a TRRS cable. In [ZMK](term:zmk), one half is the "central"
 that runs the [keymap](term:keymap) and talks to the computer, and the other
 halves send it key positions, often over Bluetooth.
 
-Splits often come with a [columnar stagger](term:columnar-stagger) and a
-[thumb cluster](term:thumb-cluster), but they do not have to. They change
-only the hardware: your [keyboard layout](term:keyboard-layout) stays the
-same. OSHA notes that research does not conclusively show alternative
-keyboards prevent discomfort or injury, so talk to a health professional if
-typing hurts. The article
-[What are ortholinear and split keyboards?](article:what-are-ortholinear-and-split-keyboards)
-and [Typing ergonomics and RSI](article:typing-ergonomics-and-rsi) go further.
+Splits often come with a [columnar stagger](term:columnar-stagger) and a [thumb
+cluster](term:thumb-cluster), but they do not have to. They change only the hardware:
+your [keyboard layout](term:keyboard-layout) stays the same. OSHA notes that research
+does not conclusively show alternative keyboards prevent discomfort or injury, so talk
+to a health professional if typing hurts. The articles [What are ortholinear and split
+keyboards?](article:what-are-ortholinear-and-split-keyboards) and [Typing ergonomics and
+RSI](article:typing-ergonomics-and-rsi) go further.

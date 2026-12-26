@@ -2,7 +2,7 @@
 type: term
 slug: trigger-character
 locale: fr
-translates: 'cf530898c796'
+translates: '485d4516912f'
 title: Caractère déclencheur
 term: Caractère déclencheur
 aliases:
@@ -25,12 +25,11 @@ Il existe trois solutions courantes :
 - **Une touche dédiée.** L’abréviation se termine par un caractère qui n’apparaît jamais
   dans un texte normal. Il ne prête pas à confusion et n’est pas écrit lui-même.
 
-[Ergoptia](page:ergoptia-hotstrings) a choisi la troisième solution pour ses abréviations,
-avec la touche ★. Son caractère se règle : par défaut, c’est ★ avec Ergopti, « ù » en
-AZERTY et « ; » en QWERTY. `pex★` donne ainsi « par exemple ». D’après le site, elle se
-déclenche « sans aucune ambiguïté »{fr: without any ambiguity}, sans risque de conflit avec
-la frappe normale. Ses autocorrections, en revanche, attendent un caractère de fin
-ordinaire.
+[Ergoptia](page:ergoptia-hotstrings) a choisi la troisième solution pour ses
+abréviations, avec la touche ★. Son caractère se règle : par défaut, c’est ★ avec
+Ergopti, « ù » en AZERTY et « ; » en QWERTY. `pex★` donne ainsi « par exemple ». Comme
+l’abréviation se termine par cette touche, elle ne se confond pas avec la frappe
+normale. Ses autocorrections, en revanche, attendent un caractère de fin ordinaire.
 
 Certains hotstrings n’ont besoin d’aucun déclencheur et partent dès que le dernier
 caractère est tapé (c’est l’option `*` d’AutoHotkey).

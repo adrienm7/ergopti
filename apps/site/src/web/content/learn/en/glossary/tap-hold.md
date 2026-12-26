@@ -47,12 +47,12 @@ QMK calls these "dual-role keys" and offers [mod-tap](term:mod-tap) and
 a "flavor" for the decision. [Kanata](term:kanata) does the same in software
 with `tap-hold`, `tap-hold-press` and `tap-hold-release`.
 
-[Ergoptia](page:ergoptia-features) does it in software too: AutoHotkey on
-Windows, its own evdev engine on Linux, and a background Karabiner runtime it
-ships on macOS. By default on Windows and Linux, Caps Lock types Enter when
-tapped and holds Ctrl, and the left Alt types Backspace and holds the
-[navigation layer](term:navigation-layer). It offers tap-holds on modifier and
-edge keys (Caps Lock, Shift, Ctrl, Alt, Space, Enter, Backspace…), not on letter
-keys.
+[Ergoptia](page:ergoptia-features) does it in software too: AutoHotkey on Windows, its
+own evdev engine on Linux, and a background Karabiner runtime it ships on macOS. By
+default on Windows and Linux, Caps Lock types Enter when tapped and holds Ctrl, and the
+left Alt types Backspace and holds the [navigation layer](term:navigation-layer). It
+offers tap-holds on modifier and edge keys (Caps Lock, Shift, Ctrl, Alt, Space, Enter,
+Backspace…). On letters, it offers [home-row mods](term:home-row-mods), off until you
+turn them on.
 
 ::demo{name="tap-hold-timeline"}

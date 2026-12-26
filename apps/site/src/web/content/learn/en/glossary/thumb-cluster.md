@@ -38,13 +38,13 @@ places for [layer-tap](term:layer-tap) and [mod-tap](term:mod-tap) keys,
 which is how small [compact keyboards](term:compact-keyboard) reach numbers
 and symbols.
 
-The Ergopti site gives two practical consequences. First, its Ergodox version
-can put Shift, Caps Lock and Tab under the thumbs, which the ISO version cannot
-do; Ergoptia's [tap-hold](term:tap-hold) keys offer a workaround on ISO
-boards. Second, a layout scored with thumb keys will look better in
-distance and [same-finger bigrams](term:same-finger-bigram), because Shift and
-Enter leave the pinkies. So compare an Ergodox layout only with other Ergodox
-layouts. See [Ergopti benchmarks](page:ergopti-benchmarks).
+The Ergopti site gives two practical consequences. First, its version for the ErgoDox, a
+split keyboard with thumb keys, can put Shift, Caps Lock and Tab under the thumbs, which
+the ISO version cannot do; Ergoptia's [tap-hold](term:tap-hold) keys offer a workaround
+on ISO boards. Second, a layout scored with thumb keys will look better in distance and
+[same-finger bigrams](term:same-finger-bigram), because Shift and Enter leave the
+pinkies. So compare an ErgoDox layout only with other ErgoDox layouts. See [Ergopti
+benchmarks](page:ergopti-benchmarks).
 
 Some layouts go further and give a thumb a letter: [Thumbs that type
 letters](post:thumbs-that-type-letters) tells what it brings and what it costs.

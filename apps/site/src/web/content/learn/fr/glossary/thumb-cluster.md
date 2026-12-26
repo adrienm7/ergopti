@@ -2,7 +2,7 @@
 type: term
 slug: thumb-cluster
 locale: fr
-translates: 'b172f478baf5'
+translates: '63995e1f9ee2'
 title: Touches de pouce
 term: Touches de pouce
 aliases: [bloc de pouce, module de pouce, thumb cluster, thumb keys]
@@ -25,14 +25,15 @@ une touche normale sur un appui bref et donnent une couche ou un modificateur su
 long. C’est ainsi que les petits [claviers compacts](term:compact-keyboard) donnent accès
 aux chiffres et aux symboles.
 
-Le site d’Ergopti en tire deux conséquences pratiques. D’abord, sa version Ergodox peut
-mettre Maj, Verr. Maj et Tab sous les pouces, ce que la version ISO ne peut pas faire.
-Sur un clavier ISO, les touches [tap-hold](term:tap-hold) d’Ergoptia, où un appui bref et
-un appui long font deux choses, offrent une solution de rechange. Ensuite, une disposition
-évaluée avec des touches de pouce paraît meilleure en distance et en
-[bigrammes de même doigt](term:same-finger-bigram), puisque Maj et Entrée quittent les
-auriculaires. Une disposition pour Ergodox ne se compare donc qu’à d’autres dispositions
-pour Ergodox. Les [comparaisons d’Ergopti](page:ergopti-benchmarks) en donnent le détail.
+Le site d’Ergopti en tire deux conséquences pratiques. D’abord, sa version pour
+l’ErgoDox, un clavier en deux parties avec des touches de pouce, peut mettre Maj, Verr.
+Maj et Tab sous les pouces, ce que la version ISO ne peut pas faire. Sur un clavier ISO,
+les touches [tap-hold](term:tap-hold) d’Ergoptia, où un appui bref et un appui long font
+deux choses, offrent une solution de rechange. Ensuite, une disposition évaluée avec des
+touches de pouce paraît meilleure en distance et en [bigrammes de même
+doigt](term:same-finger-bigram), puisque Maj et Entrée quittent les auriculaires. Une
+disposition pour ErgoDox ne se compare donc qu’à d’autres dispositions pour ErgoDox. Les
+[comparaisons d’Ergopti](page:ergopti-benchmarks) en donnent le détail.
 
 Certaines dispositions vont plus loin et confient une lettre au pouce. Le billet [Des
 lettres sous le pouce](post:thumbs-that-type-letters) dit ce que cela apporte, et ce que

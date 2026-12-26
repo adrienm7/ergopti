@@ -7,7 +7,7 @@ term: Ortholinear keyboard
 aliases: [ortholinear, ortho, grid keyboard, matrix layout]
 category: hardware
 demo: keyboard-geometry-switcher
-summary: An ortholinear keyboard places its keys in a straight grid, with every column directly above the next instead of shifted sideways row by row.
+summary: An ortholinear keyboard places its keys in a straight grid, with each key directly above the one below it instead of rows shifted sideways.
 description: What an ortholinear keyboard is, how it differs from row-staggered and column-staggered boards, and its trade-offs.
 related_terms: [row-stagger, columnar-stagger, split-keyboard, compact-keyboard, layer]
 sources:

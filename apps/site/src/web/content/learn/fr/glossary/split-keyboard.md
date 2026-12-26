@@ -2,7 +2,7 @@
 type: term
 slug: split-keyboard
 locale: fr
-translates: 'b9dd343eea12'
+translates: '2310d2803d62'
 title: Clavier en deux parties
 term: Clavier en deux parties
 aliases: [clavier split, clavier séparé, clavier scindé, split keyboard, split ergonomic keyboard]

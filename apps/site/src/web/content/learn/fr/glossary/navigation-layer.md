@@ -2,7 +2,7 @@
 type: term
 slug: navigation-layer
 locale: fr
-translates: '3315e345f5d4'
+translates: '00e2bcc1694e'
 title: Couche de navigation
 term: Couche de navigation
 aliases: [couche des flèches, navigation layer, nav layer, couche Extend]
@@ -29,11 +29,11 @@ Dans un micrologiciel comme [QMK](term:qmk) ou [ZMK](term:zmk), c’est une
 et tape une touche normale sur un appui bref. Dans la communauté Colemak, elle est
 couramment appelée la couche « Extend ».
 
-[Ergoptia](page:ergoptia-features) en ajoute une par logiciel sur Windows, macOS
-et Linux. Par défaut, sur Windows et Linux, maintenir la touche Alt gauche
-transforme les lettres en actions de navigation (flèches, déplacements par mot et
-par ligne, gestion des fenêtres, volume). Un appui bref sur cette même touche donne
-Retour arrière. Les touches de la couche sont des données modifiables, pas du code
-figé.
+[Ergoptia](page:ergoptia-features) en ajoute une par logiciel sur Windows, macOS et
+Linux {{data:platforms.ergoptia.linux.badge}}. Par défaut, sur Windows et Linux,
+maintenir la touche Alt gauche transforme les lettres en actions de navigation (flèches,
+déplacements par mot et par ligne, gestion des fenêtres, volume). Un appui bref sur
+cette même touche donne Retour arrière. Les touches de la couche sont des données
+modifiables, pas du code figé.
 
 ::demo{name="layer-switcher"}

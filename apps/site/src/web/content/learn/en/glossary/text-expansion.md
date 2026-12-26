@@ -37,13 +37,13 @@ the expansion.
 
 The same idea appears under many names:
 
-| Tool                          | Name              | Systems                                                       |
-| ----------------------------- | ----------------- | ------------------------------------------------------------- |
-| macOS and iOS settings        | Text Replacements | Apple devices                                                 |
-| [AutoHotkey](term:autohotkey) | hotstrings        | Windows                                                       |
-| Espanso                       | matches           | Windows, macOS, Linux                                         |
-| QMK firmware                  | autocorrect       | inside the keyboard                                           |
-| Ergoptia                      | hotstrings        | Windows, macOS, Linux {{data:platforms.ergoptia.linux.badge}} |
+| Tool                          | Name              | Systems                                                                                                          |
+| ----------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| macOS and iOS settings        | Text Replacements | Apple devices                                                                                                    |
+| [AutoHotkey](term:autohotkey) | hotstrings        | Windows                                                                                                          |
+| Espanso                       | matches           | Windows, macOS, Linux                                                                                            |
+| QMK firmware                  | autocorrect       | inside the keyboard                                                                                              |
+| Ergoptia                      | hotstrings        | Windows, macOS, Linux {{data:platforms.ergoptia.linux.badge}}, Android {{data:platforms.ergoptia.android.badge}} |
 
 Expansions can be static (fixed text) or dynamic. Espanso's variables and
 AutoHotkey's actions can insert the current date or run a command. Ergoptia's
