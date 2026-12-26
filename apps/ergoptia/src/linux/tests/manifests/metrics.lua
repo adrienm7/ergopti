@@ -76,6 +76,7 @@ return {
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_raw_rows",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_refused_writes",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_upgrades",
+	"tests.unit.metrics.engine.storage.test_app_category_file_refusals",
 	"tests.unit.metrics.engine.storage.test_keystats_export_and_purge",
 	"tests.unit.metrics.engine.storage.test_keystats_failure_paths",
 	"tests.unit.metrics.engine.storage.test_keystats_flush_retention",
