@@ -929,6 +929,7 @@ local MODULES = {
 	"tests.unit.gestures.engine.engine.test_combo_fallback",
 	"tests.unit.gestures.engine.engine.test_combo_emitter",
 	"tests.unit.gestures.engine.engine.test_combo_press_order",
+	"tests.unit.gestures.engine.engine.test_combo_keymap_emitting",
 	"tests.unit.shortcuts.keyboard.test_script_actions",
 	"tests.unit.shortcuts.text_actions.test_text_case_vectors",
 	"tests.unit.shortcuts.text_actions.test_wrap_pair_parameter_vectors",
