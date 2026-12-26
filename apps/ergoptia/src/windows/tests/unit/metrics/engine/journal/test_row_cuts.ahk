@@ -53,6 +53,8 @@ _KRC_Silence(Home) {
 	AssertFalse(KL_LedgerRowCutsBefore(1, "", Day, "2026-12-21 23:59:59.999"), "an unknown delay cuts nothing")
 	AssertTrue(KL_LedgerRowCutsBefore(1, 0, Day, "2026-12-22 10:00:00.000"))
 	AssertTrue(KL_LedgerRowCutsBefore(1, 0, Day, "2027-12-21 10:00:00.000"), "the same day of another year is another day")
+	AssertFalse(KL_LedgerRowCutsBefore(1, 0), "keys without a date are cut by their delay alone")
+	AssertTrue(KL_LedgerRowCutsBefore(1, LEDGER_ROW_IDLE_CUT_MS))
 	AssertFalse(KL_LedgerRowIsIdle(LEDGER_ROW_IDLE_CUT_MS - 1))
 	AssertTrue(KL_LedgerRowIsIdle(LEDGER_ROW_IDLE_CUT_MS))
 	AssertFalse(KL_LedgerRowIsIdle(""), "an unknown idle time closes nothing")

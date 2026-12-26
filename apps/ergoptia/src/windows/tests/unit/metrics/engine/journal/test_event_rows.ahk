@@ -161,6 +161,8 @@ _KER_KindTables(Home) {
 	}
 	_KER_Holds(_KER_Stored("events_ergo", Map("type", "ergo_event", "kind", "break", "app", "a", "size", 3)),
 		Map("kind", "'break'", "app", "'a'", "meta_json", Meta))
+	_KER_Holds(_KER_Stored("events_ergo", Map("type", "ergo_event", "app", "a", "size", 3)),
+		Map("kind", "''", "app", "'a'", "meta_json", Meta))
 }
 Test("Event rows: the other events store their kind, app and details (event-rows)",
 	JournalHome_Run.Bind(_KER_KindTables))
