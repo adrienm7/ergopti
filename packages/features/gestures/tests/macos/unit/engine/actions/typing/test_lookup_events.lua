@@ -121,6 +121,13 @@ helpers.describe("a lookup that cannot finish", function()
 		end)
 	end
 
+	it("does not click with the token of a refused timer", function(w)
+		w.aux.prepare_after = function() return false, { id = 1 } end
+		helpers.assert_eq(w.actions.trigger_lookup(), false)
+		w.expect_log("error", "timer acquisition failed: false")
+		helpers.assert_eq(#w.calls.mouse_post_attempts, 0)
+	end)
+
 	it("does not click when macOS names no mouse event types", function(w)
 		w.hs.eventtap.event.types = nil
 		helpers.assert_eq(w.actions.trigger_lookup(), false)
@@ -253,6 +260,24 @@ helpers.describe("a lookup paused between two steps", function()
 		helpers.assert_eq(w.actions.trigger_lookup(), false)
 		helpers.assert_eq(w.calls.mouse_posts, { DOWN, UP })
 		helpers.assert_eq(w.calls.commit, 0)
+		helpers.assert_eq(#w.log, 0)
+		expect_settled(w)
+	end)
+end)
+
+helpers.describe("a lookup whose feature closes before its cleanup", function()
+	it("only releases the press it sent", { aux_pause_on_query = 4, up_post_mode = "false" }, function(w)
+		helpers.assert_eq(w.actions.trigger_lookup(), false)
+		helpers.assert_eq(#w.calls.mouse_post_attempts, 2, "one press, and one release")
+		helpers.assert_eq(#w.log, 0)
+		w.controls.up_post_mode = nil
+		expect_settled(w)
+	end)
+
+	it("cancels its timer at once after the release", { aux_pause_on_query = 5 }, function(w)
+		helpers.assert_eq(w.actions.trigger_lookup(), false)
+		helpers.assert_eq(w.calls.mouse_posts, { DOWN, UP })
+		helpers.assert_eq({ w.calls.rollback, w.calls.commit }, { 1, 0 })
 		helpers.assert_eq(#w.log, 0)
 		expect_settled(w)
 	end)
