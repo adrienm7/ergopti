@@ -7,7 +7,10 @@
 				"{hotstrings}/src/common/**/*.lua",
 				"{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua"
 			],
-			"tests": ["{ergoptia.linux}/tests/unit/hotstrings/**"]
+			"tests": [
+				"{ergoptia.linux}/tests/unit/hotstrings/**",
+				"{ergoptia.linux}/tests/unit/core/lifecycle/test_shared_module_contracts.lua"
+			]
 		},
 		{
 			"lane": "macos",
@@ -15,7 +18,10 @@
 				"{hotstrings}/src/common/**/*.lua",
 				"{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua"
 			],
-			"tests": ["{ergoptia.macos}/tests/unit/hotstrings/**"]
+			"tests": [
+				"{ergoptia.macos}/tests/unit/hotstrings/**",
+				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/shared_modules/test_contracts.lua"
+			]
 		},
 		{
 			"lane": "node",
