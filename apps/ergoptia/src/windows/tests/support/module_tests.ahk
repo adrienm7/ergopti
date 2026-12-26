@@ -674,6 +674,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_system_actions_query_pause.ahk"] := true
 		Names["unit/gestures/engine/test_system_actions_receiving.ahk"] := true
 		Names["unit/gestures/engine/test_take_note_native64_deadline.ahk"] := true
+		Names["unit/gestures/engine/test_touchpad_restart_launch.ahk"] := true
 		Names["unit/gestures/engine/test_unblock_selected_file_reparse.ahk"] := true
 		Names["unit/gestures/engine/test_unblock_selected_root_reparse.ahk"] := true
 		Names["unit/gestures/engine/test_unhook_ownership.ahk"] := true
@@ -2355,6 +2356,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_system_actions_query_pause.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_system_actions_receiving.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_take_note_native64_deadline.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_touchpad_restart_launch.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_unblock_selected_file_reparse.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_unblock_selected_root_reparse.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_unhook_ownership.ahk
