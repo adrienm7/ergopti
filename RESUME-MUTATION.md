@@ -23,6 +23,8 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Node lane repair committed in the container of `tools-maintainer-mutation` (`a5be2ad5`), its check records being redone (00:23 on 27 December). After it lands, every Node lot deletes its older `.mutation-cache`.
 - Commands without an absolute path: Linux `keep_awake.lua:130` (`shortcuts-lua`), Windows `user_actions.ahk:247` `chcp` (`actions-workflows-windows`). `test-absolute-command-paths.cjs` sees neither: it reads neither the text after `cmd /c` nor a script given to `sh -c` in an argument list. To extend with the tools lots.
 - Containers whose commits were not yet on GitHub at 00:23: `metrics-*`, `hotstrings-windows`, `actions-workflows-windows` (33 commits), `actions-macos-engine`, `keyboard-*`, `tools-build-python-b`.
+- **Windows: every pause is refused on dev `ff096b65e4`** (a lost `return true` in `_Updater_CancelAsyncChecks`). `ci-green-3` lands the fix, with corrections of test files that are red on hosted Windows.
+- The other session (« mutation fleet ») takes the lots to finish from the end of the README table: `metrics-linux` (`metrics-linux-end`), then `core-shared`, `hotstrings-linux`, `updater-windows`, going up. Never give those here.
 
 ## Branches
 
