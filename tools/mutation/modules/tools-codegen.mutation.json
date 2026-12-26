@@ -3095,6 +3095,20 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "JSON.parse (through readFileSync's Buffer) converts the Buffer to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-home-row-hotkeys.cjs",
+			"source": "fs.readFileSync(shared('layouts', 'data', 'keycodes', 'physical_keys.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/codegen-home-row-hotkeys.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
 		}
 	]
 }
