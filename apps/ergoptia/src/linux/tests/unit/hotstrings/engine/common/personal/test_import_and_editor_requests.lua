@@ -133,7 +133,9 @@ helpers.describe("common editor requests", function()
 		helpers.assert_eq(read(nil, "error"), { ok = false, reason = "unreadable" })
 		local written = {}
 		local ports = { write_store = function(text) written[#written + 1] = text; return false end }
-		for _, data in ipairs({ { content = "x" }, { content = "" }, {} }) do
+		-- A failed write is answered; a request without its text is only refused.
+		helpers.assert_eq(ask("store_write", { content = "x" }, ports), { ok = false, reason = "save_failed" })
+		for _, data in ipairs({ { content = "" }, {} }) do
 			helpers.assert_nil((ask("store_write", data, ports)))
 		end
 		helpers.assert_eq(written, { "x" })

@@ -117,6 +117,8 @@ local function store_write(ports, data)
 	end
 	if ports.write_store(data.content) ~= true then
 		Logger.error(LOG, "The editor's drafts and versions could not be written.")
+		-- The page already lists the draft: without a word it would be gone later.
+		return ports.push("editorStoreRefused", { ok = false, reason = "save_failed" })
 	end
 end
 

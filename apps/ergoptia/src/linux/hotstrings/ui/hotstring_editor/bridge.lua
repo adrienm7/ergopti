@@ -337,6 +337,8 @@ local function build_payload(state, open_mode, parsed, opening)
 		-- or has no section gave D.sections = {}, with no forEach or findIndex.
 		sections         = Json.array(sections),
 		row_identity     = true,
+		-- Every save is answered: the page keeps a draft until its save is written.
+		answers_saves    = true,
 		-- The key in effect, which is the user's if they chose one. `star` stays
 		-- the shipped character: the UI uses it for the literal it inserts from its
 		-- symbol palette, and that must not drift when someone rebinds the trigger.
@@ -789,9 +791,8 @@ function M.on_message(payload, state, context)
 		-- the payload left the editor on "Chargement…" for ever — every entry, every
 		-- section and the Add button all behind a div nothing ever unhid.
 		--
-		-- The mode is the host's to decide, not the page's: script.js sends
-		-- `ready` with an empty data object, so `data.open_mode` was always nil and
-		-- "shortcut" could never be reached. Whoever opens the window sets it.
+		-- The mode is the host's to decide: script.js sends `ready` with empty data,
+		-- so only whoever opens the window can ask for "shortcut".
 		M.push_init(state, context)
 		return nil
 	end
@@ -806,13 +807,12 @@ function M.on_message(payload, state, context)
 		if opening then opening.saving = false end
 		if not ok then error(saved, 0) end
 		_save_refused = saved ~= true
+		call_page(context, "hotstringsSaved", { ok = saved == true },
+			"The answer to the save could not reach the hotstring editor.")
 		if not saved then
-			-- The page flashes its "saved" toast whatever this returns — it does not
-			-- read bridge responses — so a failed write was visible only as a log
-			-- line the user never sees, and their edits vanished at the next restart
-			-- with a confirmation on screen saying otherwise. macOS raises a native
-			-- notification here; this driver's channel into the page is the alert
-			-- the shared script already defines.
+			-- The page flashes its "saved" toast whatever this returns: without the
+			-- alert the edits vanished at the next restart, unannounced. macOS raises
+			-- a native notification; here the shared script's alert is the channel.
 			M.show_alert(i18n_label("editor.hotstrings.save_error"), context)
 		end
 		return { saved = saved }
