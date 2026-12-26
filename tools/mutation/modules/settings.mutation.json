@@ -1965,6 +1965,454 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "The position given to utf8.offset is always a character boundary after the first byte, so the call never raises nor returns nil."
+		},
+		{
+			"file": "{apps.package}/src/common/engine/program_provider_picker.lua",
+			"source": "retirement_debt[owner] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "retirement_debt is a set read only through next and the keys of pairs, and emptied with nil: the stored boolean is never read. Tried: old and mutated module side by side over 100000 scripted sessions with refused and raising retirements; identical native calls and outcomes."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener.lua",
+			"source": "if type(target) ~= \"string\" or target == \"\" or target:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener.lua",
+			"source": "records[record] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The records table is only walked with pairs and next on its keys and cleared with nil, so storing false instead of true changes nothing."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener.lua",
+			"source": "for _, path in ipairs({ executable or false, worker or false }) do",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A missing path becomes false or true, both non-strings that fail the same assert with the same fixed message."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener.lua",
+			"source": "assert(type(path) == \"string\" and path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The surviving occurrence is the NUL search start index, and position 1 is already known to be a slash, so starting at 2 finds the same NUL bytes."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener.lua",
+			"source": "assert(type(path) == \"string\" and path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true),",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener.lua",
+			"source": "record.active = false",
+			"original": "record.active = false",
+			"replacement": "do end",
+			"reason": "shutdown sets stopping before this line and current() then answers false without reading record.active, which cancel() also clears just after."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener.lua",
+			"source": "record.active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "shutdown sets stopping before this line and current() then answers false without reading record.active, which cancel() also clears just after."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener_worker.lua",
+			"source": "or argv[1]:find(\"\\0\", 1, true) or type(argv[2]) ~= \"string\" or not argv[2]:match(\"^[1-9]%d*$\") then return 64 end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener_worker.lua",
+			"source": "if not timeout or timeout == math.huge or timeout % 1 ~= 0 then return 64 end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "argv[2] already matches a positive integer pattern so tonumber is never nil, and the only refused value, infinity, makes both remaining clauses true (inf % 1 is NaN)."
+		},
+		{
+			"file": "{apps.package}/src/linux/adapters/desktop_opener_worker.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index > 2 then return 64 end",
+			"original": "2",
+			"replacement": "3",
+			"reason": "#argv == 2 has already been required, which is impossible when argv[3] is non-nil, so index 3 can never reach this loop."
+		},
+		{
+			"file": "{apps.package}/src/linux/cloner.lua",
+			"source": "local folder = require(\"core.fs.engine.native_path\").dirname(real) or \"/\"",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "dirname only returns nil for a resolved program of / or a bare name, where the fallback changes test -e from //marker to /marker, the same file on Linux."
+		},
+		{
+			"file": "{apps.package}/src/linux/cloner.lua",
+			"source": "if item == \"\" then return nil, nil, item end",
+			"original": "nil, nil, item",
+			"replacement": "nil",
+			"reason": "An empty item becomes nil instead of the empty string, and both the summary line and cloner_core.plan treat nil and empty identically."
+		},
+		{
+			"file": "{apps.package}/src/linux/cloner.lua",
+			"source": "if item:find(\"://\", 1, true) or item:match(\"^msteams:/l/\") or item:match(\"^msteams:/calendar\") then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The :// needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
+		},
+		{
+			"file": "{apps.package}/src/linux/cloner_core.lua",
+			"source": "line = line:gsub(\"\\r$\", \"\")",
+			"original": "line = line:gsub(\"\\r$\", \"\")",
+			"replacement": "do end",
+			"reason": "Every header and key pattern ends with %s*$, which already discards a trailing carriage return, and the comment test only looks at the start of the line."
+		},
+		{
+			"file": "{apps.package}/src/linux/cloner_core.lua",
+			"source": "line = line:gsub(\"\\r$\", \"\")",
+			"original": "\"\\r$\"",
+			"replacement": "\"\"",
+			"reason": "Every header and key pattern ends with %s*$, which already discards a trailing carriage return, and the comment test only looks at the start of the line."
+		},
+		{
+			"file": "{apps.package}/src/linux/cloner_core.lua",
+			"source": "for _, word in ipairs({ program, words[1] or \"\" }) do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The placeholder for a missing first argument only gets compared with the application's own names, and neither the empty string nor mutated matches any."
+		},
+		{
+			"file": "{apps.package}/src/linux/cloner_core.lua",
+			"source": "local name = (NativePath.basename(word) or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback name for a word without a basename only gets compared with the application's own names, and neither the empty string nor mutated matches any."
+		},
+		{
+			"file": "{apps.package}/src/linux/dialogs.lua",
+			"source": "local output = pipe:read(\"*a\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty string nor mutated contains the status receipt, so a failed pipe read yields the same nil status and the same dialog error."
+		},
+		{
+			"file": "{apps.package}/src/linux/dialogs.lua",
+			"source": "return body or \"\", tonumber(status)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The body is only missing when the status is also nil, and the caller then raises on the status without ever reading the output."
+		},
+		{
+			"file": "{apps.package}/src/linux/strings.lua",
+			"source": "if value == nil then return \"{\" .. index .. \"}\" end",
+			"original": "\"{\" .. index .. \"}\"",
+			"replacement": "nil",
+			"reason": "A gsub callback returning nil keeps the matched text, which is exactly the brace placeholder the original returns."
+		},
+		{
+			"file": "{dictionary.package}/src/linux/engine/dictionary_layer.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "load is local and its only caller discards what it returns."
+		},
+		{
+			"file": "{dictionary.package}/src/linux/engine/dictionary_layer.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "load is local and its only caller discards what it returns."
+		},
+		{
+			"file": "{dictionary.package}/src/linux/engine/dictionary_settings.lua",
+			"source": "if type(value) ~= \"table\" then return false end",
+			"original": "type(value) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Both callers test the value's type first, so is_string_list only ever receives a table."
+		},
+		{
+			"file": "{dictionary.package}/src/linux/engine/dictionary_settings.lua",
+			"source": "if type(value) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both callers test the value's type first, so is_string_list only ever receives a table."
+		},
+		{
+			"file": "{dictionary.package}/src/linux/engine/dictionary_settings.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A line without an assignment decodes to the same empty table as an empty file, with no message."
+		},
+		{
+			"file": "{apps.package}/src/macos/adapters/launcher.lua",
+			"source": "return (name ~= nil and name ~= \"\") and name or \"unknown\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "NativePath.basename returns nil or a non-empty string, so whether the first test uses 'and' or 'or', nil still yields \"unknown\" and a name is returned unchanged."
+		},
+		{
+			"file": "{apps.package}/src/macos/adapters/launcher.lua",
+			"source": "local count = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "count is logged only after the pcall succeeded, and every successful path assigns count = #argv - 3 first, so its initial value is never read."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "local _apps_cache_at = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_apps_cache_at is read only when _apps_cache is non-nil, and the only place that sets the cache assigns _apps_cache_at in the same uninterrupted block."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "return _active_request == request and request.settled ~= true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every request that is no longer active has settled=true and every active one has settled=false at all observable points, because both fields change together with no call in between, so 'owner matches or not settled' gives the same answer as 'owner matches and not settled'."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if _active_request == request then _active_request = nil end",
+			"original": "_active_request == request",
+			"replacement": "true",
+			"reason": "retire_request is only ever called with the currently active request, so clearing _active_request unconditionally changes nothing."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "request.settled = true",
+			"original": "request.settled = true",
+			"replacement": "do end",
+			"reason": "retire_request also clears _active_request and a retired request is never made active again, so request_is_active is already false without the settled flag."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "request.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "retire_request also clears _active_request and a retired request is never made active again, so writing settled=false leaves request_is_active false."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if pending and request_is_active(pending.request) then retire_request(pending.request) end",
+			"original": "pending and request_is_active(pending.request)",
+			"replacement": "true",
+			"reason": "A held handoff token always has a pending presentation, and a pending request that is no longer active is already settled and not current, so retiring it again has no effect."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if pending and request_is_active(pending.request) then retire_request(pending.request) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "refuse_handoff only passes the token check while _pending_presentation is non-nil, so 'or' short-circuits to true, and retiring an already inactive request changes nothing."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if phase == \"deleted\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Presentations never nest (re-entrant ones are queued), so delete_chooser is never asked about an already deleted active owner or debt entry, and no caller that can reach the 'deleted' branch reads its result."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if phase == \"deleting\" then return false end",
+			"original": "phase == \"deleting\"",
+			"replacement": "false",
+			"reason": "delete_chooser can never be re-entered for a chooser being deleted: its callback is ignored once _active_chooser is cleared, debt retries run only inside presentations that never nest, and the debt loop skips that phase."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if phase == \"deleting\" then return false end",
+			"original": "\"deleting\"",
+			"replacement": "\"\"",
+			"reason": "The 'deleting' phase comparison in delete_chooser is never true in any reachable call, so comparing with an empty string instead changes nothing."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if phase == \"deleting\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The early return for the 'deleting' phase is unreachable because nothing calls delete_chooser on a chooser whose deletion is still on the stack."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "_chooser_lifecycle[chooser] = \"deleting\"",
+			"original": "_chooser_lifecycle[chooser] = \"deleting\"",
+			"replacement": "do end",
+			"reason": "Nothing ever observes the 'deleting' phase: a chooser being deleted is either not in the cleanup debt or is being retried inside a presentation that cannot nest, and its own callback is already ignored."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "_chooser_lifecycle[chooser] = \"deleting\"",
+			"original": "\"deleting\"",
+			"replacement": "\"\"",
+			"reason": "Storing an empty string instead of 'deleting' is only visible to two guards that no reachable call ever meets while a deletion is on the stack."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "_chooser_lifecycle[chooser] = \"deleted\"",
+			"original": "_chooser_lifecycle[chooser] = \"deleted\"",
+			"replacement": "do end",
+			"reason": "After a successful delete the chooser is neither active nor in the debt table, so no later call reads whether its phase says 'deleted'; the only repeat call ignores the result."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "_chooser_cleanup_debt[chooser] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The cleanup debt table is only iterated by key, and a key holding false is still iterated by pairs, so the retained chooser is retried exactly the same way."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "_chooser_lifecycle[chooser] = \"pending\"",
+			"original": "\"pending\"",
+			"replacement": "\"\"",
+			"reason": "The phase is only compared with 'deleted' and 'deleting', so an empty string behaves exactly like 'pending'."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if _chooser_lifecycle[candidate] ~= \"deleting\"",
+			"original": "\"deleting\"",
+			"replacement": "\"\"",
+			"reason": "A debt entry is never in the middle of its own deletion when the debt loop visits it, because the loop runs only inside presentations that never nest, so the skip test always passes either way."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "elseif start_state == \"started\" then",
+			"original": "start_state == \"started\"",
+			"replacement": "true",
+			"reason": "The only other state reaching this branch is 'refused', where settled is already true and complete() returns immediately."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "start_state, settled = \"refused\", true",
+			"original": "start_state, settled = \"refused\", true",
+			"replacement": "do end",
+			"reason": "Without the assignment a late callback stays in 'starting' and only fills the local 'pending', which is never consumed after a refused start."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "start_state, settled = \"refused\", true",
+			"original": "\"refused\"",
+			"replacement": "\"\"",
+			"reason": "After a refusal, the callback ignores both 'refused' and an empty string, so a late completion does nothing either way."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "start_state, settled = \"refused\", true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "In the refused state the callback never calls complete(), which is the only reader of settled, so its value does not matter."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "superseded.settled = true",
+			"original": "superseded.settled = true",
+			"replacement": "do end",
+			"reason": "The superseded request is no longer _active_request and can never become it again, so request_is_active is false for it without the settled flag."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "superseded.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The superseded request is no longer _active_request and can never become it again, so settled=false leaves it inactive."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if not request_is_active(request) then",
+			"original": "not request_is_active(request)",
+			"replacement": "false",
+			"reason": "present_result runs only through run_presentation, called right after request_is_active was checked with no call in between, so the stale branch is never taken."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "Logger.debug(LOG, \"Ignoring stale application picker result for request %d.\", request.id)",
+			"original": "Logger.debug(LOG, \"Ignoring stale application picker result for request %d.\", request.id)",
+			"replacement": "do end",
+			"reason": "The stale-result debug line sits in a branch that no execution can enter, because every caller of present_result has just verified the request is active."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if _active_chooser == chooser then _active_chooser = nil end",
+			"original": "_active_chooser == chooser",
+			"replacement": "true",
+			"reason": "The guard directly above returns unless _active_chooser equals chooser, so the condition is always true at this point."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "if #menu == 0 then",
+			"original": "#menu == 0",
+			"replacement": "false",
+			"reason": "The 'add another app' row is inserted unconditionally above, so #menu is never 0 and the branch is dead."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+			"original": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+			"replacement": "do end",
+			"reason": "#menu is at least 1 because of the unconditional 'add another app' row, so the placeholder row is never inserted."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+			"original": "\"app_picker.no_app_excluded\"",
+			"replacement": "\"\"",
+			"reason": "The label key belongs to a row in a branch that never runs, since the menu always holds the 'add another app' row."
+		},
+		{
+			"file": "{apps.package}/src/macos/engine/picker.lua",
+			"source": "table.insert(menu, { label = i18n.get(\"app_picker.no_app_excluded\"), disabled = true })",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The disabled flag belongs to a row in a branch that never runs, since the menu always holds the 'add another app' row."
+		},
+		{
+			"file": "{dictionary.package}/src/macos/engine/dictionary_layer.lua",
+			"source": "_engine, _available, _excluded = nil, nil, nil",
+			"original": "_engine, _available, _excluded = nil, nil, nil",
+			"replacement": "do end",
+			"reason": "The three values are assigned only after every step that can raise, so they are already nil when a load fails."
+		},
+		{
+			"file": "{dictionary.package}/src/macos/engine/dictionary_layer.lua",
+			"source": "if wanted() then schedule_load() elseif _deps ~= nil then release() end",
+			"original": "_deps ~= nil",
+			"replacement": "true",
+			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
+		},
+		{
+			"file": "{dictionary.package}/src/macos/engine/dictionary_layer.lua",
+			"source": "if _deps ~= nil then release() end",
+			"original": "_deps ~= nil",
+			"replacement": "true",
+			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
+		},
+		{
+			"file": "{dictionary.package}/src/macos/engine/dictionary_layer.lua",
+			"source": "if not ok or offset == nil then return nil end",
+			"original": "not ok or offset == nil",
+			"replacement": "false",
+			"reason": "The position given to utf8.offset is always a character boundary after the first byte, so the call never raises nor returns nil."
+		},
+		{
+			"file": "{dictionary.package}/src/macos/engine/dictionary_layer.lua",
+			"source": "if not ok or offset == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The position given to utf8.offset is always a character boundary after the first byte, so the call never raises nor returns nil."
+		},
+		{
+			"file": "{i18n.package}/src/macos/i18n.lua",
+			"source": "_reload_deferred = nil",
+			"original": "_reload_deferred = nil",
+			"replacement": "do end",
+			"reason": "A kept record can never pass the guard again: resuming it replaces the reload timer with a new handle or nil, and the scheduler reports a refusal instead of raising."
 		}
 	]
 }
