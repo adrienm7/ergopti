@@ -455,5 +455,46 @@ public class AccessTest extends Options {
 		}
 	}
 
+	/** The border that contrasts stands out at 3:1 from the background, around every part and on every theme. */
+	@Test
+	public void strongEdges() throws Exception {
+		open(1170);
+		Random r = new Random(11);
+		for (int n = 0; n < Palette.THEMES.length + 500; n++) {
+			boolean own = n >= Palette.THEMES.length;
+			String theme = own ? "custom" : Palette.THEMES[n];
+			SharedPreferences.Editor e = p.edit().putString("theme", theme).putString(Palette.EDGE, "strong");
+			if (own) for (String key : new String[] { "cBack", "cKey", "cHot", "cFn", "cEnter" }) e.putInt(key, BLACK | r.nextInt(1 << 24));
+			e.commit();
+			Palette q = Palette.of(k);
+			for (int fill : new int[] { q.key, q.special, q.enter, q.accent, q.pale, q.vivid, Palette.clear(q.key, 90) }) {
+				int line = q.edge(fill);
+				if (Palette.contrast(line, q.back) < 3) faults.add(theme + " " + Integer.toHexString(fill) + String.format(Locale.ROOT, " %.2f", Palette.contrast(line, q.back)));
+				if (line >>> 24 != 255) faults.add(theme + " is seen through");
+			}
+			Assert.assertTrue("a line is there", q.edge > 0);
+		}
+		told();
+	}
+
+	/** Android's texts of high contrast bring that border, unless the user picked another one. */
+	@Test
+	public void strongEdgesByThemselves() throws Exception {
+		open(1170);
+		p.edit().putString("theme", "dark").commit();
+		int usual = Palette.of(k).edge(v.colors.key);
+		android.provider.Settings.Secure.putInt(k.getContentResolver(), "high_text_contrast_enabled", 1);
+		int strong = Palette.of(k).edge(v.colors.key);
+		Assert.assertTrue(Palette.contrast(usual, v.colors.back) < 3);
+		Assert.assertTrue(Palette.contrast(strong, v.colors.back) >= 3);
+		k.onFinishInputView(false);
+		k.onStartInputView(k.i, false);
+		Assert.assertEquals("the keyboard follows when it opens again", strong, v.colors.edge(v.colors.key));
+		p.edit().putString(Palette.EDGE, "none").commit();
+		Assert.assertEquals(0, Palette.of(k).edge);
+		p.edit().putString(Palette.EDGE, "darker").commit();
+		Assert.assertTrue(Palette.contrast(Palette.of(k).edge(v.colors.key), v.colors.key) < 3);
+	}
+
 	private static final int BLACK = 0xff000000;
 }

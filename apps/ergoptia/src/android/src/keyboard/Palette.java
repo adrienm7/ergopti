@@ -97,11 +97,16 @@ final class Palette {
 	/** The thin line around keys, suggestions and cards: a shade of what it surrounds. */
 	static final String EDGE = "edge",
 		EDGE_WIDTH = "edgeWidth";
-	static final String[] EDGES = { "auto", "lighter", "darker", "none" },
-		EDGE_NAMES = { "Automatique : claire en sombre, foncée en clair", "Plus claire", "Plus foncée", "Aucune" };
+	static final String[] EDGES = { "auto", "lighter", "darker", "strong", "none" },
+		EDGE_NAMES = { "Automatique : claire en sombre, foncée en clair", "Plus claire", "Plus foncée", "Contrastée", "Aucune" };
 	static final int EDGE_USUAL = 1;
 	private static final float EDGE_LIGHTER = .12f,
 		EDGE_DARKER = .18f;
+	/** What the line that contrasts reaches against the background (WCAG 2.2, 1.4.11). */
+	private static final double EDGE_STRONG = 3;
+	/** Android's own setting for texts of high contrast, which has no public name. */
+	private static final String HIGH_CONTRAST = "high_text_contrast_enabled";
+	boolean strongEdge;
 	/** The width of the line in dp, 0 for none, and whether it is lighter than what it surrounds. */
 	int edge;
 	private boolean lighter;
@@ -251,7 +256,8 @@ final class Palette {
 		p.dim = readable(mix(p.ink, p.key, .4f), p.key, SIGN);
 		p.mark = readable(accent, p.key, SIGN);
 		String edge = s.getString(EDGE, EDGES[0]);
-		p.edge = edge.equals(EDGES[3]) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
+		p.edge = edge.equals(EDGES[4]) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
+		p.strongEdge = strongEdge(c);
 		p.lighter = edge.equals(EDGES[1]) || (edge.equals(EDGES[0]) && luminance(p.back) <= .18);
 		p.pressed = mix(p.key, p.ink, .3f);
 		p.shadow = mix(p.back, BLACK, luminance(p.back) > .18 ? .28f : .55f);
@@ -269,9 +275,19 @@ final class Palette {
 		strongInk = ink(strong);
 	}
 
-	/** The line around this fill, as see-through as it is. */
+	/** Whether the line must stand out: the user picked it, or picked none and has Android contrast its texts. */
+	static boolean strongEdge(Context c) {
+		String edge = Store.prefs(c).getString(EDGE, EDGES[0]);
+		return (
+			edge.equals(EDGES[3]) ||
+			(edge.equals(EDGES[0]) && android.provider.Settings.Secure.getInt(c.getContentResolver(), HIGH_CONTRAST, 0) == 1)
+		);
+	}
+
+	/** The line around this fill, as see-through as it is, unless it must stand out. */
 	int edge(int fill) {
-		return clear(mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER), fill >>> 24);
+		int line = mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER);
+		return strongEdge ? readable(line, back, EDGE_STRONG) : clear(line, fill >>> 24);
 	}
 
 	/** A rounded shape with its line. */

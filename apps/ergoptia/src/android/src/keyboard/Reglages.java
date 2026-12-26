@@ -1271,7 +1271,7 @@ public final class Reglages
 		ui.slider("Arrondi", "", "round", KeyboardView.ROUND, 0, 30, 1);
 		ui.choice(
 			"Bordure",
-			"Des touches, des suggestions et des textes copiés",
+			"Des touches, des suggestions et des textes copiés. Contrastée d’elle-même avec le texte à contraste élevé d’Android",
 			Palette.EDGE,
 			Palette.EDGES,
 			Palette.EDGE_NAMES,
