@@ -29,7 +29,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
 /**
- * What the keyboard costs (tools/bench.cjs runs it and reads what it prints). Each line is « name, unit, median, 95th
+ * What the keyboard costs (« npm run bench:android » runs it and reads what it prints). Each line is « name, unit, median, 95th
  * percentile, most ». The times are those of a computer: only their change says something of a phone. What is
  * counted (bytes allocated, questions to the application, bytes kept) is the same on both, whatever the load.
  */
