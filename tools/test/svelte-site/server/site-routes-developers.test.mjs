@@ -134,6 +134,9 @@ test('a description has the length a search result shows', async () => {
 	assert.equal(await described(most), `@x/a. ${most}`);
 	const long = `${'x'.repeat(100)} ${'y'.repeat(57)} z`;
 	assert.equal(await described(long), `@x/a. ${'x'.repeat(100)} ${'y'.repeat(57)}…`);
+	// A word that would end past the length is left out whole.
+	const over = `${'x'.repeat(100)} ${'y'.repeat(58)} z`;
+	assert.equal(await described(over), `@x/a. ${'x'.repeat(100)}…`);
 	const cut = `${'x'.repeat(100)} ${'y'.repeat(56)} zzzz`;
 	assert.equal(await described(cut), `@x/a. ${'x'.repeat(100)} ${'y'.repeat(56)}…`);
 });

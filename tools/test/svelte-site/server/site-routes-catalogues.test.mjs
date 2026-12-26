@@ -147,7 +147,10 @@ test('the AI page names its makers, providers and profiles in the page’s langu
 				apiProviders: [{ label: 'P', id: 'p' }],
 				aiProfiles: [
 					{ label: '●○ Court ✎', labelEn: '✎ Short' },
-					{ label: '1 demande avec {n}', labelEn: '1 request with {n}' }
+					{ label: '1 demande avec {n}', labelEn: '1 request with {n}' },
+					// Only a mark before the first letter goes, and any slot of letters is a count.
+					{ label: 'Ré-écrire ✎', labelEn: 'Re-write ✎' },
+					{ label: 'Mots {nn}', labelEn: 'Words {nn}' }
 				],
 				llmDefaults: 'defaults'
 			})
@@ -159,8 +162,8 @@ test('the AI page names its makers, providers and profiles in the page’s langu
 		models: 2,
 		range: 'range',
 		providers: ['P'],
-		profiles: ['Court ✎'],
+		profiles: ['Court ✎', 'Ré-écrire ✎'],
 		defaults: 'defaults'
 	});
-	assert.deepEqual(load({ params: {} }).profiles, ['Short']);
+	assert.deepEqual(load({ params: {} }).profiles, ['Short', 'Re-write ✎']);
 });

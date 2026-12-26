@@ -282,3 +282,26 @@ test('a legal page exists only once the publisher approved them', async () => {
 	});
 	assert.deepEqual(draft.entries(), []);
 });
+
+test('each Learn list asks its own folder of the content', async () => {
+	const asked = [];
+	const doubles = {
+		'#lib/server/learn.server.js': {
+			card: (language, folder, slug) => (asked.push(folder), { ...CARDS[slug], slug }),
+			posts: () => [],
+			slugs: (language, folder) => (asked.push(`list ${folder}`), ['a']),
+			glossarySet: () => ({ name: 'n', description: 'd' })
+		},
+		'#lib/server/reading.server.js': { glossaryJsonld: () => [] }
+	};
+	for (const [route, expected] of [
+		['learn', ['list articles', 'articles', 'list layouts', 'list glossary']],
+		['learn/glossary', ['list glossary', 'glossary']],
+		['learn/layouts', ['list layouts', 'layouts']]
+	]) {
+		const { load } = await loadRoute(`${PAGES}/${route}/+page.server.js`, doubles);
+		asked.length = 0;
+		load({ params: {} });
+		assert.deepEqual(asked, expected, route);
+	}
+});
