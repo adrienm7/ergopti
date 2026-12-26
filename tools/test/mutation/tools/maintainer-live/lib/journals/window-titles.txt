@@ -1,0 +1,4 @@
+# Sent to the driver by window-titles
+titles: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+titles: start
+titles: run window_titles

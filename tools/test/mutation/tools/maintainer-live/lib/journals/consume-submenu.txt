@@ -1,0 +1,8 @@
+# Sent to the driver by consume-submenu
+consume: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+consume: start
+consume: run rows ["^, : Comma","Consumed by"]
+consume: run click ["re:Hotstrings \\(","re:Hotstring settings","re:^Expanders","re:^Consumed by","re:^, : Comma"] {"followReload":true}
+consume: quiesce 100
+consume: run rows ["^, : Comma","Consumed by"]
+consume: run rows ["^, : Comma","> Expanders > $"]
