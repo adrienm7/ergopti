@@ -52557,10 +52557,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1133,
-			"windows_ahk_files": 3093,
-			"macos_lua_files": 4149,
-			"linux_lua_files": 2239,
+			"js_checks": 1201,
+			"windows_ahk_files": 3255,
+			"macos_lua_files": 4385,
+			"linux_lua_files": 2798,
 			"shared_lua_files": 4
 		}
 	},

@@ -313,7 +313,7 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 	const wanted = files.filter(
 		(file) => runnerPath(file).startsWith(`${suite}/unit/`) && tests(file)
 	);
-	const below = (file) => path.posix.relative(suite, runnerPath(file));
+	const below = (file) => path.posix.relative(suite, file);
 	const named = wanted.filter((file) => TEST_NAME.test(path.posix.basename(file)));
 	const runner = openRunner(path.join(REPO_ROOT, suite), named.map(below));
 	// A test file is one that registers tests: some have another name.

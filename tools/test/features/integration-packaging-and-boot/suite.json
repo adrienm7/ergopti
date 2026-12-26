@@ -430,7 +430,7 @@
 		},
 		{
 			"id": "linux-native-module-admission",
-			"ordinal": 1141,
+			"ordinal": 1142,
 			"name": "Linux native modules are admitted or refused before the daemon starts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-native-module-admission.cjs"],
@@ -438,7 +438,7 @@
 		},
 		{
 			"id": "linux-install-helpers",
-			"ordinal": 1143,
+			"ordinal": 1144,
 			"name": "Linux install helpers resolve the config base, copy the registry, probe sources and stop sessions",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-install-helpers.cjs"],
@@ -446,7 +446,7 @@
 		},
 		{
 			"id": "linux-native-luv-build",
-			"ordinal": 1145,
+			"ordinal": 1146,
 			"name": "Linux native luv is published only after its pinned source is verified and probed",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-native-luv-build.cjs"],
@@ -454,7 +454,7 @@
 		},
 		{
 			"id": "linux-xkb-helpers",
-			"ordinal": 1147,
+			"ordinal": 1148,
 			"name": "Linux XKB helpers are staged whole and any failed step is reported",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-xkb-helpers.cjs"],
@@ -462,7 +462,7 @@
 		},
 		{
 			"id": "linux-canonical-pack-refusals",
-			"ordinal": 1149,
+			"ordinal": 1150,
 			"name": "Linux canonical pack migration refuses on doubt and records only what it finished",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-canonical-pack-refusals.cjs"],
@@ -470,7 +470,7 @@
 		},
 		{
 			"id": "linux-ownership-refusals",
-			"ordinal": 1151,
+			"ordinal": 1152,
 			"name": "Linux ownership receipt refuses a doubtful payload and leaves nothing behind",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-ownership-refusals.cjs"],
@@ -478,7 +478,7 @@
 		},
 		{
 			"id": "linux-start-at-login-refusals",
-			"ordinal": 1153,
+			"ordinal": 1154,
 			"name": "Linux login startup leaves what it did not write",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-start-at-login-refusals.cjs"],
@@ -486,7 +486,7 @@
 		},
 		{
 			"id": "linux-start-at-login-recovery",
-			"ordinal": 1155,
+			"ordinal": 1156,
 			"name": "Linux login startup restores a failed change and migrates the former entry",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-start-at-login-recovery.cjs"],
@@ -494,7 +494,7 @@
 		},
 		{
 			"id": "linux-public-names-refusals",
-			"ordinal": 1157,
+			"ordinal": 1158,
 			"name": "Linux public names migration changes nothing it cannot prove its own",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-public-names-refusals.cjs"],
@@ -502,7 +502,7 @@
 		},
 		{
 			"id": "linux-desktop-entry",
-			"ordinal": 1159,
+			"ordinal": 1160,
 			"name": "Linux desktop entries decode back to their path and are owned only without doubt",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-desktop-entry.cjs"],
@@ -510,7 +510,7 @@
 		},
 		{
 			"id": "linux-setup-permissions",
-			"ordinal": 1161,
+			"ordinal": 1162,
 			"name": "Linux permission setup enrolls desktop sessions only and keeps the administrator's files",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-setup-permissions.cjs"],
@@ -518,7 +518,7 @@
 		},
 		{
 			"id": "linux-launcher-start",
-			"ordinal": 1163,
+			"ordinal": 1164,
 			"name": "Linux launcher hands the bare tray request to the unit and takes the lock from no other application",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-launcher-start.cjs"],
@@ -526,7 +526,7 @@
 		},
 		{
 			"id": "linux-launcher-permissions",
-			"ordinal": 1165,
+			"ordinal": 1166,
 			"name": "Linux launcher asks for input groups once and tells the daemon what is missing",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-launcher-permissions.cjs"],
@@ -534,7 +534,7 @@
 		},
 		{
 			"id": "linux-read-failures",
-			"ordinal": 1167,
+			"ordinal": 1168,
 			"name": "Linux shell read loops end when a read fails on an error",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-read-failures.cjs"],
