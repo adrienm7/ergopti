@@ -1089,7 +1089,7 @@ public class Clavier
 		int most = PerApp.off(Store.prefs(this), app, PerApp.TIPS) ? 0 : Store.prefs(this).getInt("tips", 3);
 		if (most == 0) return;
 		if (touched(l, most)) return;
-		if (mails) for (final String s : Mails.suggest(Store.prefs(this), w, mailField, most))
+		if (mails) for (final String s : Mails.suggest(Store.prefs(this), Store.letters(this), w, mailField, most))
 			l.add(
 				new Tip("", s, null) {
 					public void run() {

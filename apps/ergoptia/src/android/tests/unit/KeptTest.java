@@ -50,6 +50,32 @@ public class KeptTest extends Bench {
 		}
 	}
 
+	/** Every alphabet loses the capital of a sentence and is found without its accents; a word keeps its own capitals. */
+	@Test
+	public void alphabets() throws Exception {
+		start(1170);
+		Learned l = new Learned(k);
+		for (int i = 0; i < 2; i++) for (String s : new String[] { "Привет", "Έλληνας", "un iPhone", "vers l’arbre" }) l.typed(s);
+		Assert.assertEquals("[привет]", l.suggest("при", 3).toString());
+		Assert.assertEquals("[ПРИВЕТ]", l.suggest("ПРИ", 3).toString());
+		Assert.assertEquals("[έλληνας]", l.suggest("ελ", 3).toString());
+		Assert.assertEquals("[iPhone]", l.suggest("Ip", 3).toString());
+		Assert.assertEquals("[l’arbre]", l.suggest("l'ar", 3).toString());
+	}
+
+	/** A code is written nowhere, not even as what came before a word. */
+	@Test
+	public void codesBeforeWords() throws Exception {
+		start(1170);
+		Learned l = new Learned(k);
+		for (int i = 0; i < 2; i++) l.typed("le a1b2 vert");
+		l.save();
+		written();
+		String kept = Store.text(Learned.file(k));
+		Assert.assertTrue(kept, kept.contains("vert"));
+		Assert.assertFalse(kept, kept.contains("a1b2"));
+	}
+
 	/** Thousands of words: the ones typed most, then last, stay. */
 	@Test
 	public void full() throws Exception {

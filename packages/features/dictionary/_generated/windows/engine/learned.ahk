@@ -329,6 +329,17 @@ _Learned_AllPairs(Memory) {
 }
 
 /**
+ * Every pair of words, the most typed first.
+ * @param {Object} Memory
+ * @returns {Array}
+ */
+Learned_BestPairs(Memory) {
+	All := _Learned_AllPairs(Memory)
+	_LearnedHost_Sort(All)
+	return All
+}
+
+/**
  * Forgets a word and every pair it is in, however it was written there.
  * @param {Object} Memory
  * @param {Object} Letters
@@ -371,8 +382,7 @@ Learned_Trim(Memory, Limits) {
 		}
 	}
 	if Memory.PairCount > Limits.MostPairs {
-		All := _Learned_AllPairs(Memory)
-		_LearnedHost_Sort(All)
+		All := Learned_BestPairs(Memory)
 		At := _Learned_Kept(Limits.MostPairs) + 1 - 1
 		loop All.Length - At {
 			At += 1
@@ -404,8 +414,7 @@ Learned_Save(Memory) {
 	for Entry in Words {
 		_LearnedHost_Add(Lines, "word " . _Learned_Line(Entry))
 	}
-	All := _Learned_AllPairs(Memory)
-	_LearnedHost_Sort(All)
+	All := Learned_BestPairs(Memory)
 	for Entry in All {
 		_LearnedHost_Add(Lines, "pair " . _Learned_Line(Entry) . " " . Entry.Before)
 	}
@@ -413,6 +422,27 @@ Learned_Save(Memory) {
 		_LearnedHost_Add(Lines, "address " . Address)
 	}
 	return _LearnedHost_Join(Lines, "`n")
+}
+
+/**
+ * Puts back a word, or a word after another, as it was remembered.
+ * @param {Object} Memory
+ * @param {Object} Letters
+ * @param {String} Before The word before it, in small letters, or an empty text.
+ * @param {String} Word
+ * @param {Integer} Times
+ * @param {Integer} Day
+ */
+Learned_Restore(Memory, Letters, Before, Word, Times, Day) {
+	if Before == "" {
+		Entry := _Learned_WordEntry(Memory, Letters, Word)
+		Entry.Times := Times
+		Entry.Day := Day
+		return
+	}
+	Entry := _Learned_PairEntry(Memory, Letters, Before, Word)
+	Entry.Times := Times
+	Entry.Day := Day
 }
 
 /**
@@ -438,15 +468,11 @@ _Learned_LoadLine(Memory, Letters, Line) {
 		return false
 	}
 	if Kind == "word" && Parts.Length == 4 {
-		Entry := _Learned_WordEntry(Memory, Letters, _LearnedHost_Item(Parts, 4))
-		Entry.Times := Times
-		Entry.Day := Day
+		Learned_Restore(Memory, Letters, "", _LearnedHost_Item(Parts, 4), Times, Day)
 		return true
 	}
 	if Kind == "pair" && Parts.Length == 5 {
-		Entry := _Learned_PairEntry(Memory, Letters, _LearnedHost_Item(Parts, 5), _LearnedHost_Item(Parts, 4))
-		Entry.Times := Times
-		Entry.Day := Day
+		Learned_Restore(Memory, Letters, _LearnedHost_Item(Parts, 5), _LearnedHost_Item(Parts, 4), Times, Day)
 		return true
 	}
 	return false

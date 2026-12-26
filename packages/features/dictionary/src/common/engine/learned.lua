@@ -337,6 +337,15 @@ local function all_pairs(memory)
 	return all
 end
 
+--- Every pair of words, the most typed first.
+--- @param memory Memory
+--- @return list<Entry>
+function M.best_pairs(memory)
+	local all = all_pairs(memory)
+	Host.sort(all)
+	return all
+end
+
 --- Forgets a word and every pair it is in, however it was written there.
 --- @param memory Memory
 --- @param letters Letters
@@ -370,8 +379,7 @@ function M.trim(memory, limits)
 		for at = kept(limits.most_words) + 1, #words do drop_word(memory, Host.item(words, at).word) end
 	end
 	if memory.pair_count > limits.most_pairs then
-		local all = all_pairs(memory)
-		Host.sort(all)
+		local all = M.best_pairs(memory)
 		for at = kept(limits.most_pairs) + 1, #all do
 			local entry = Host.item(all, at)
 			drop_pair(memory, entry.before, entry.word)
@@ -405,11 +413,29 @@ function M.save(memory)
 	local words = Host.values(memory.words)
 	Host.sort(words)
 	for _, entry in ipairs(words) do Host.add(lines, "word " .. line(entry)) end
-	local all = all_pairs(memory)
-	Host.sort(all)
+	local all = M.best_pairs(memory)
 	for _, entry in ipairs(all) do Host.add(lines, "pair " .. line(entry) .. " " .. entry.before) end
 	for _, address in ipairs(memory.addresses) do Host.add(lines, "address " .. address) end
 	return Host.join(lines, "\n")
+end
+
+--- Puts back a word, or a word after another, as it was remembered.
+--- @param memory Memory
+--- @param letters Letters
+--- @param before string The word before it, in small letters, or an empty text.
+--- @param word string
+--- @param times integer
+--- @param day integer
+function M.restore(memory, letters, before, word, times, day)
+	if before == "" then
+		local entry = word_entry(memory, letters, word)
+		entry.times = times
+		entry.day = day
+		return
+	end
+	local entry = pair_entry(memory, letters, before, word)
+	entry.times = times
+	entry.day = day
 end
 
 --- Reads one line of save(). A damaged one changes nothing.
@@ -429,15 +455,11 @@ local function load_line(memory, letters, line)
 	local day = Host.to_number(Host.item(parts, 3))
 	if times < 1 or day < 0 then return false end
 	if kind == "word" and #parts == 4 then
-		local entry = word_entry(memory, letters, Host.item(parts, 4))
-		entry.times = times
-		entry.day = day
+		M.restore(memory, letters, "", Host.item(parts, 4), times, day)
 		return true
 	end
 	if kind == "pair" and #parts == 5 then
-		local entry = pair_entry(memory, letters, Host.item(parts, 5), Host.item(parts, 4))
-		entry.times = times
-		entry.day = day
+		M.restore(memory, letters, Host.item(parts, 5), Host.item(parts, 4), times, day)
 		return true
 	end
 	return false

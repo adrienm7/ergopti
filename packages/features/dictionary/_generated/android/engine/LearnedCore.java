@@ -321,6 +321,15 @@ public final class LearnedCore {
 	}
 
 	/**
+	 * Every pair of words, the most typed first.
+	 */
+	public static List<Entry> bestPairs(Memory memory) {
+		List<Entry> all = allPairs(memory);
+		LearnedHost.sort(all);
+		return all;
+	}
+
+	/**
 	 * Forgets a word and every pair it is in, however it was written there.
 	 */
 	public static void forget(Memory memory, Letters letters, String word) {
@@ -355,8 +364,7 @@ public final class LearnedCore {
 			}
 		}
 		if (memory.pairCount > limits.mostPairs) {
-			List<Entry> all = allPairs(memory);
-			LearnedHost.sort(all);
+			List<Entry> all = bestPairs(memory);
 			int atLast = all.size();
 			for (int at = kept(limits.mostPairs) + 1; at <= atLast; at++) {
 				Entry entry = LearnedHost.item(all, at);
@@ -383,8 +391,7 @@ public final class LearnedCore {
 		for (Entry entry : words) {
 			LearnedHost.add(lines, "word " + line(entry));
 		}
-		List<Entry> all = allPairs(memory);
-		LearnedHost.sort(all);
+		List<Entry> all = bestPairs(memory);
 		for (Entry entry : all) {
 			LearnedHost.add(lines, "pair " + line(entry) + " " + entry.before);
 		}
@@ -392,6 +399,22 @@ public final class LearnedCore {
 			LearnedHost.add(lines, "address " + address);
 		}
 		return LearnedHost.join(lines, "\n");
+	}
+
+	/**
+	 * Puts back a word, or a word after another, as it was remembered.
+	 * @param before The word before it, in small letters, or an empty text.
+	 */
+	public static void restore(Memory memory, Letters letters, String before, String word, int times, int day) {
+		if (before.equals("")) {
+			Entry entry = wordEntry(memory, letters, word);
+			entry.times = times;
+			entry.day = day;
+			return;
+		}
+		Entry entry = pairEntry(memory, letters, before, word);
+		entry.times = times;
+		entry.day = day;
 	}
 
 	/**
@@ -414,15 +437,11 @@ public final class LearnedCore {
 			return false;
 		}
 		if (kind.equals("word") && parts.size() == 4) {
-			Entry entry = wordEntry(memory, letters, LearnedHost.item(parts, 4));
-			entry.times = times;
-			entry.day = day;
+			restore(memory, letters, "", LearnedHost.item(parts, 4), times, day);
 			return true;
 		}
 		if (kind.equals("pair") && parts.size() == 5) {
-			Entry entry = pairEntry(memory, letters, LearnedHost.item(parts, 5), LearnedHost.item(parts, 4));
-			entry.times = times;
-			entry.day = day;
+			restore(memory, letters, LearnedHost.item(parts, 5), LearnedHost.item(parts, 4), times, day);
 			return true;
 		}
 		return false;

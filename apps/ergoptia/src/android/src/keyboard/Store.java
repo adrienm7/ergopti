@@ -2,6 +2,7 @@ package keyboard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import ergopti.dictionary.Letters;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -115,6 +116,21 @@ final class Store {
 
 	static String asset(Context c, String path) throws IOException {
 		return new String(bytes(c, path), "UTF-8");
+	}
+
+	private static volatile Letters letters;
+
+	/** The letters every driver knows, read once: a key may ask for them. */
+	static Letters letters(Context c) {
+		Letters l = letters;
+		if (l != null) return l;
+		try {
+			l = new Letters(asset(c, "words/charset.txt"));
+		} catch (IOException e) {
+			throw new IllegalStateException("letters", e);
+		}
+		letters = l;
+		return l;
 	}
 
 	static byte[] bytes(Context c, String path) throws IOException {

@@ -38,6 +38,9 @@ const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./build-apk.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
+/** The word engine's own folder: its data, and the stories every driver answers. */
+const DICTIONARY = repoPaths.abs('dictionary.package');
+const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedCases.java');
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -297,7 +300,7 @@ async function runSuites(agent, engine, screens) {
 			beside(`Worker ${i + 1}`, [
 				...[watch(`suites-${i + 1}`), ...QUICK, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...['keyboard.Suites', queue, ...names]
+				...[`-Dergopti.dictionary=${DICTIONARY}`, 'keyboard.Suites', queue, ...names]
 			])
 	);
 	const engineRun = beside('EngineCheck', [
@@ -326,7 +329,8 @@ async function main() {
 	run('javac', [
 		...['-nowarn', '-encoding', 'UTF-8', '-d', TESTS],
 		...['-classpath', classpath(needed, api, CLASSES)],
-		...suites.map((file) => path.join('tests', 'unit', file))
+		...suites.map((file) => path.join('tests', 'unit', file)),
+		REPLAY
 	]);
 	const records = await runSuites(
 		agent,
