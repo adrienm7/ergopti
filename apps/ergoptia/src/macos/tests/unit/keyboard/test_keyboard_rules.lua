@@ -1,4 +1,4 @@
---- tests/unit/keyboard/common/test_keyboard_rules.lua
+--- tests/unit/keyboard/test_keyboard_rules.lua
 
 --- ==============================================================================
 --- MODULE: Shared Keyboard Rules (macOS)

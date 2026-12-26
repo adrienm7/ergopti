@@ -4,7 +4,7 @@
 --- MODULE: Navigation Layer Save Answers (Linux)
 --- DESCRIPTION:
 --- What keyboard/engine/layers/nav_layer_save says when the apply cannot run,
---- which keys it marks as entering the layer, and what Ergopti Studio shows.
+--- which keys it marks as entering the layer, and what the studio window shows.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -180,7 +180,7 @@ local function register_studio()
 			tap_hold_engine = Engine }, ctx, SHARED_ROOT), {})
 	end)
 
-	helpers.it("shows Ergopti Studio the user's layer and the first key entering it", function()
+	helpers.it("shows the studio window the user's layer and the first key entering it", function()
 		with_dir(function(dir)
 			local layer = require("layouts.engine.layers.preset").read(SHARED_ROOT,
 				require("core.text.engine.toml_codec").decode).layer_id

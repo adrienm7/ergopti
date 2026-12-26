@@ -53,7 +53,7 @@ local function refusal(call, text)
 	helpers.assert_true(tostring(err):find(text, 1, true) ~= nil, "says " .. text .. ", not " .. tostring(err))
 end
 
-helpers.describe("Linux wrap symbol store", function()
+local function register_refusals()
 	helpers.it("needs a path and a mutation", function()
 		refusal(function() Settings.read("") end, "wrap symbol settings need the configuration path")
 		refusal(function() Settings.read(nil) end, "wrap symbol settings need the configuration path")
@@ -97,7 +97,9 @@ helpers.describe("Linux wrap symbol store", function()
 				"only true keeps a mutation")
 		end)
 	end)
+end
 
+local function register_choices()
 	helpers.it("keeps the choices a mutation leaves alone", function()
 		with_config('[shortcuts.wrap_symbols.states]\n"(" = false\n', function(path)
 			helpers.assert_true(Settings.commit(path, function(candidate)
@@ -145,4 +147,9 @@ helpers.describe("Linux wrap symbol store", function()
 			helpers.assert_eq(Settings.read(path).custom[1].left, "«")
 		end)
 	end)
+end
+
+helpers.describe("Linux wrap symbol store", function()
+	register_refusals()
+	register_choices()
 end)
