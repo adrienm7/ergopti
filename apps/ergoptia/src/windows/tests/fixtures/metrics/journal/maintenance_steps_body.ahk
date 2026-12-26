@@ -42,6 +42,7 @@ KL_IngestOnce(Force) => (Called("read"), Map("ok", Child.answers.Get("read", 1),
 KLR_BuildDatabase(Folder) => (KLRCache.db := Called("build", Folder))
 KLR_ResetCache() => (Called("close"), KLRCache.db := 0)
 KLPF_ForgetPurged(Folder) => Called("copies", Folder)
+KLWV_HistoryDeleted(Folder) => Called("pages", Folder)
 KeystatsQuery(Name, Values) => Name . " " . Values["path"]
 SQLite_Exec(Db, Sql) => Called("copy", Sql)
 SQLite_Query(Db, Sql) => [Map("n", Called("rows"))]
@@ -125,7 +126,7 @@ Case_StoredLater() {
 	Same(0, KL_FinishStoredPurge([Later[1], Later[2]]))
 	Same("", Steps())
 	Same(1, KL_FinishStoredPurge(Later))
-	Same("copies C:\store", Steps(), "the copies saved meanwhile go then")
+	Same("copies C:\store, pages C:\store", Steps(), "the copies saved meanwhile go then, and what the open pages show")
 	Same(Generation + 1, KL_MetricsPurgeGeneration(), "and a read begun before is refused")
 	Same("info Keystats A metrics purge that waited in the journal is applied.", Child.logs[1])
 	Child.calls := [], KLMaintenance.active := true

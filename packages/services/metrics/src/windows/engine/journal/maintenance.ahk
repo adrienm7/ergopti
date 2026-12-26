@@ -126,6 +126,14 @@ _KL_ForgetPurgedCopies(MetricsDir) {
 	return false
 }
 
+; Drops what this computer saved, shows or is reading of a history that was deleted by no
+; page of its own: the open dashboards are told, since they keep what they showed.
+KL_DropPurgedCopies(MetricsDir) {
+	KLMaintenance.purge_generation += 1
+	_KL_ForgetPurgedCopies(MetricsDir)
+	KLWV_HistoryDeleted(MetricsDir)
+}
+
 ; Finishes a purge whose row was stored later than its request, by a later pass or by the
 ; next start: the copies saved in between hold what it deleted.
 ; @param Entries {Array} The journal entries that were just stored.
@@ -137,8 +145,7 @@ KL_FinishStoredPurge(Entries) {
 	for Entry in Entries {
 		if Entry.Get("type", "") != "system_event" || Entry.Get("action", "") != KLMaintenance.TOMBSTONE_ACTION
 			continue
-		KLMaintenance.purge_generation += 1
-		_KL_ForgetPurgedCopies(Keystats.metrics_dir)
+		KL_DropPurgedCopies(Keystats.metrics_dir)
 		LoggerInfo("Keystats", "A metrics purge that waited in the journal is applied.")
 		return true
 	}

@@ -987,6 +987,26 @@ KLWV_RunMaintenance(which, Epoch, Kind, MaintenanceId, MetricsDir) {
 		return true
 }
 
+; Tells the open dashboards that their history was deleted by no request of theirs: a
+; page keeps what it showed until then. Each is read again in full.
+; @param MetricsDir {String} The store that was purged.
+KLWV_HistoryDeleted(MetricsDir) {
+		for which, entry in KLWV.windows.Clone() {
+				if !(entry is Map) || !KLWV_WarmSameStore(entry.Get("metrics_dir", ""), MetricsDir)
+						continue
+				Epoch := entry.Get("epoch", 0)
+				entry["full_build_done"] := false
+				KLWV_MarkIngestDirty(which, Epoch)
+				KLWV_ScheduleIngestDrain(which, Epoch)
+				; The other page holds no history of its own: the next push replaces it whole
+				if which != "typing"
+						continue
+				try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, '{"type":"history_deleted"}'))
+				catch as err
+						LoggerError("Keystats", "KLWV_HistoryDeleted: '{1}' could not be told: {2}", which, err.Message)
+		}
+}
+
 ; Hands the hotstrings used in a range to the page that asked. The stage is small,
 ; one row per distinct hotstring, so the driver reads it itself: the page could not
 ; open the triggers a vault seals.
