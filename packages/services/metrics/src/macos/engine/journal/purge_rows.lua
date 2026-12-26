@@ -11,6 +11,20 @@
 local M = {}
 
 local Maintenance = require("metrics.engine.maintenance")
+local TriggerRoi = require("metrics.engine.privacy.trigger_roi")
+
+--- Forgets what memory still holds of the typing a purge deleted: the open words,
+--- the words counted toward a new trigger, the triggers last used and the rows
+--- not yet written.
+--- @param aggregator table
+--- @param roi table|nil The trigger accounting state, when capture ever started.
+function M.forget_memory(aggregator, roi)
+	aggregator.reset_ngram_ctx()
+	if not roi then return end
+	TriggerRoi.discard(roi)
+	roi.words, roi.word_count, roi.last_use, roi.pending = {}, 0, {}, {}
+	roi.saved, roi.fired = 0, 0
+end
 
 --- @param entries table Items read from today.log, each with its entry.
 --- @param aggregator table The aggregator, whose pending word context is dropped.

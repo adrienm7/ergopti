@@ -227,6 +227,41 @@ helpers.describe("the saved typing context after a purge made elsewhere", functi
 	end)
 end)
 
+helpers.describe("the new-trigger accounting after a purge", function()
+	local Roi = require("metrics.engine.privacy.trigger_roi")
+	local CONTEXT = { app = "Editor", window = 1, title = "t", timestamp = "2026-03-04 10:00:00.000" }
+	local function unknown() return false end
+	local DAY_MS = 24 * 60 * 60 * 1000
+
+	--- Types a word `times` times, then purges on another computer.
+	local function purged(times, body)
+		World.with(nil, function(manager, world, state)
+			watch_copies(true)
+			state.trigger_roi = Roi.new(0, true)
+			for _ = 1, times do Roi.text(state.trigger_roi, "qzjwkv ", CONTEXT, unknown) end
+			Roi.hotstring(state.trigger_roi, "wkv", "replacement", false, 0, "Editor", CONTEXT.timestamp)
+			world.rows["COUNT(*)"] = ONE
+			manager.ingest_once()
+			body(state.trigger_roi)
+		end)
+	end
+
+	helpers.it("counts no word typed before it toward a suggestion", function()
+		purged(2, function(roi)
+			Roi.text(roi, "qzjwkv ", CONTEXT, unknown)
+			helpers.assert_eq(roi.pending, {})
+			helpers.assert_eq({ roi.saved, roi.fired }, { 0, 0 })
+		end)
+	end)
+
+	helpers.it("never names a trigger used only before it", function()
+		purged(3, function(roi)
+			Roi.tick(roi, 31 * DAY_MS, "Editor", CONTEXT.timestamp)
+			helpers.assert_eq(roi.pending, {})
+		end)
+	end)
+end)
+
 helpers.describe("a dashboard Purge", function()
 	for _, case in ipairs({
 		{ "succeeds once its tombstone is stored", true, true, "success Metrics purge done." },

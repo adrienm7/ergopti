@@ -2414,8 +2414,8 @@ local function _forget_new_purge(db)
 	if type(mark) ~= "string" then return nil end
 	for row in db:nrows("SELECT value FROM meta WHERE key=" .. _sq(PURGE_FORGOTTEN_KEY)) do seen = row.value end
 	if seen == mark then return nil end
-	-- A purge another computer made: a word it deleted must not be completed here
-	Aggregator.reset_ngram_ctx()
+	-- Nothing held in memory may complete or name what the purge deleted
+	PurgeRows.forget_memory(Aggregator, _state and _state.trigger_roi)
 	local removed = require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
 	-- The saved context holds the words being typed: a restart would bring the
 	-- purged ones back. Unrecorded until it is empty, so a refusal is tried again
