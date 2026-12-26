@@ -232,8 +232,8 @@ _HCK_Matches() {
 	Later := _HCK_Start() . " gate:ct|un cta|e|1 cancel: span:hotstring.expand send:ct|e|1 done:hotstring.expand|9|verdict map outcome:pending|a notepad:<Map>|a"
 	AssertExact(Later . " append:a", _HCK_Type({ Match: { Trigger: "ct" }, Fired: Map("Pending", 1) }).Calls, "one sent later is counted later")
 	AssertExact(Later, _HCK_Type({ Match: { Trigger: "ct" }, Fired: Map("Pending", 1), Notepad: true }).Calls)
-	AssertExact(_HCK_Start() . " gate:ct|un cta|e|1 outcome:expired_winner|a combo:★ code:un cta repeat:★ reminder:a dictionary:a typography:a outcome:no_match|a append:a",
-		_HCK_Type({ Match: { Trigger: "ct" }, Expired: true }).Calls, "typed too slowly, it is no match")
+	AssertExact(_HCK_Start() . " gate:ct|un cta|e|1 outcome:expired_winner|a combo:★ code:un cta repeat:★ typography:a outcome:no_match|a append:a",
+		_HCK_Type({ Match: { Trigger: "ct" }, Expired: true }).Calls, "typed too slowly, only the magic key and the typography answer")
 }
 Test("watcher character: a hotstring is sent once and counted only when sent (watcher-character)", _HCK_Matches)
 

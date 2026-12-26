@@ -1592,12 +1592,15 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; A registered winner whose time gate has expired is no match: the
 			; magic-key fallbacks below answer instead, as on macOS and Linux
 			; (decision of 2026-11-06). Dispatching it only to be refused on time
-			; masked the repeat behind a hotstring the user was too slow for.
+			; masked the repeat behind a hotstring the user was too slow for. Its place
+			; stays taken for the reminder and the dictionary: an expired winner fires
+			; nothing (decision HCD-1), so neither edits the word it ends.
+			WinnerExpired := false
 			FallbacksStarted := HotPath_Now()
 			if (HSEMatch != "" and HSE_TimeGateExpired(HSEMatch, IsObject(HSE_LongerWin) ? HSE_LongerWin.Record.Raw : HSE_Buffer,
 					HSE_LastEndChar, HSE_TypoNbspStripped)) {
 				_PrefixRecordMagicOutcome(Char, "expired_winner")
-				HSEMatch := ""
+				HSEMatch := "", WinnerExpired := true
 			}
 			; When no registered hotstring matched, try the engine-level repeat
 			; fallback: <x><MagicKey> repeats <x> when x is at least the 2nd
@@ -1626,11 +1629,11 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 			; Above it, hotstrings.reminder_mode: a text typed by hand although a
 			; hotstring produces it is reminded, or erased with this character.
-			if (HSEMatch == "" and HotstringReminder_OnChar(Char)) {
+			if (HSEMatch == "" and !WinnerExpired and HotstringReminder_OnChar(Char)) {
 				_PrefixRecordMagicOutcome(Char, "typed_text_erased")
 				return
 			}
-			if (HSEMatch == "") {
+			if (HSEMatch == "" and !WinnerExpired) {
 				DictionaryStarted := HotPath_Now()
 				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
 				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
@@ -1639,6 +1642,7 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			}
 			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
 			; dashes (design page typography.md), an immediate Spec with no end character.
+			; It writes the character typed, not the word: an expired winner leaves it on.
 			if (HSEMatch == "") {
 				HSEMatch := TypographyLayer_Spec(Char)
 				if (HSEMatch != "")

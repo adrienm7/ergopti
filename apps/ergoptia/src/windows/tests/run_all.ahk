@@ -1167,6 +1167,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/prefix/test_watcher_word_edits.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_keys.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_character.ahk
+#Include unit/hotstrings/engine/prefix/test_expired_winner_keys.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_modifiers.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_context.ahk
 #Include unit/hotstrings/engine/prefix/test_watcher_fire_journal.ahk
