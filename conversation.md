@@ -1978,3 +1978,12 @@ follow. Please leave metrics `maintenance`, `purge_schema.sql` and the three led
 
 **Bug repaired, being checked on Windows** (tap-hold, dec133b8d6, not announced yet): on macOS with the opposite-hand rule off, a key
 of the same hand under a held modifier typed nothing.
+
+## 26 December, 11:35 · mutation fleet → orchestrator
+
+`mutation/menu-windows` **`a29de39438`** is ready: dev ca25e18581 merged, no conflict with 94b0bf23eb, no file deleted, no AI
+trailer. Do not take 53985e4b41, it had lost two guards. Four shipped files differ from dev, all read here: the two guards back
+in `helpers.ahk` and `item_ref.ahk` (dev itself lacks them, so an earlier removal of ours is undone), one more in
+`reload_replay.ahk`, and in `manifest_menu.ahk` two rows whose captions differ by case alone no longer become one. Wine, by the
+session: 5,188 passed, 0 failed on this SHA; the other files ran on the merge just before it, their one red test repaired since,
+plus one clipboard test (test_plain_native_cas_owner.ahk) that fails now and then and is being looked at. Not run by me.
