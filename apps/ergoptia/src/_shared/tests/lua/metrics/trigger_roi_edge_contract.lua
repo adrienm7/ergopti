@@ -221,6 +221,38 @@ local function halflife_cases(helpers)
 	end)
 end
 
+--- A history purge.
+local function purge_cases(helpers)
+	helpers.describe("metrics.engine.privacy.trigger_roi: a history purge", function()
+		helpers.it("forgets every word, trigger, total and queued row", function()
+			local state = Roi.new(0, true)
+			type_text(state, string.rep("abcd ", 4))
+			for _ = 1, 10 do Roi.hotstring(state, "brb", "be right back", false, 0, "App", WHEN) end
+			type_text(state, string.rep("wxyz ", 5) .. "half")
+			helpers.assert_eq(#state.pending, 2, "a snapshot and a candidate wait")
+			Roi.forget(state)
+			helpers.assert_eq(events(state), {})
+			type_text(state, " abcd ")
+			helpers.assert_eq(state.words, { abcd = 1 }, "nothing typed before counts")
+			helpers.assert_eq(state.word_count, 1)
+			Roi.tick(state, 40 * DAY, "App", WHEN)
+			Roi.finish(state, "App", WHEN)
+			helpers.assert_eq(events(state), {}, "no old trigger, no old total")
+		end)
+
+		helpers.it("keeps counting afterwards, under the same capture policy", function()
+			local state = Roi.new(0, true)
+			Roi.forget(state)
+			helpers.assert_eq(type_text(state, "abcd "), true)
+			Roi.hotstring(state, "x", "yyy", false, 0, "App", WHEN)
+			helpers.assert_eq({ state.saved, state.fired }, { 2, 1 })
+			local closed = Roi.new(0, false)
+			Roi.forget(closed)
+			helpers.assert_eq(type_text(closed, "abcd "), false)
+		end)
+	end)
+end
+
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
@@ -228,6 +260,7 @@ function M.register(helpers)
 	word_cases(helpers)
 	prune_cases(helpers)
 	halflife_cases(helpers)
+	purge_cases(helpers)
 end
 
 return M
