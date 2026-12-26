@@ -69,8 +69,9 @@ const QUOTED_OUTPUT = 300;
  *   numbers, their places, and the indexes of their tests in the order to run them.
  * @param {(index: number, reached: string) => void} learn Told at once each test that can
  *   judge, with the places it evaluates (ahk-fitness.cjs): it outlives a run that is stopped.
- * @returns {Promise<{states: Map<number, string>, capped: Map<number, number>, stopped: number|null, trying: number|null, running: number|null, suspect: number|null, tried: Map<number, string>, unusable: Map<number, {kind: string, why: string, early: boolean}>, places: number[]|null, refusedLine: number|null, output: string}>}
- *   states holds the settled mutants, capped how many tests the time of one left out; stopped is the one the process ended on;
+ * @returns {Promise<{states: Map<number, string>, capped: Map<number, {left: number, tried: number}>, stopped: number|null, trying: number|null, running: number|null, suspect: number|null, tried: Map<number, string>, unusable: Map<number, {kind: string, why: string, early: boolean}>, places: number[]|null, refusedLine: number|null, output: string}>}
+ *   states holds the settled mutants, capped how many tests the time of one
+ *   left out and the milliseconds it spent on tries; stopped is the one the process ended on;
  *   trying is the index of the test it ended on without any mutant, running that of
  *   the slow one it ended on with one, suspect that of a test this process had not tried
  *   and that failed without its mutant; tried are those that can judge; unusable gives,
@@ -178,7 +179,8 @@ function readSteps(steps) {
 		else if (state === 'started') stopped = Number(number);
 		else if (state === 'running') running = Number(kind) - 1;
 		else if (['killed', 'survived', 'capped'].includes(state)) {
-			if (state === 'capped') capped.set(Number(number), Number(kind));
+			if (state === 'capped')
+				capped.set(Number(number), { left: Number(kind), tried: Number(why) });
 			states.set(Number(number), state);
 			stopped = null;
 		}
@@ -244,7 +246,13 @@ class BatchJudge {
 		const first = (job, state) =>
 			state !== 'killed' && !this.met.has(job.mutant) ? alive.push(job) : record(job, state);
 		await this.round(jobs, likeliest, first, deadline);
-		await this.round(alive, every, record, deadline);
+		// A mutant that spent its time trying tests is judged again after the others: they are tried now.
+		const again = [];
+		const second = (job, state, capped) =>
+			capped?.tried > 0 ? again.push(job) : record(job, state, capped?.left);
+		await this.round(alive, every, second, deadline);
+		const last = (job, state, capped) => record(job, state, capped?.left);
+		await this.round(again, every, last, deadline);
 		await this.probeAll([...this.met]);
 	}
 

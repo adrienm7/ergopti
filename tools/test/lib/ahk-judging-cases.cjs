@@ -50,8 +50,8 @@ function checkBatches() {
 		}
 	);
 	assert.deepEqual(
-		readSteps('ready\n4\tstarted\n4\tcapped\t31\n').capped,
-		new Map([[4, 31]]),
+		readSteps('ready\n4\tstarted\n4\tcapped\t31\t250\n').capped,
+		new Map([[4, { left: 31, tried: 250 }]]),
 		'one out of time is settled, with the tests it did not meet'
 	);
 	assert.equal(readSteps('7\tstarted\n7\tdamaged\n').stopped, 7, 'damaged memory settles nothing');

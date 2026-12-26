@@ -17,6 +17,8 @@
  * 3. The tests of a mutant run by pace: the quick ones, then those of a few seconds,
  *    then the long ones, the cheapest first. All the quick ones cost less than one of
  *    the others, and a long test never runs early because it killed once.
+ * 4. The time a mutant may take covers the tries it asks for: thousands of tests may
+ *    enter a file, and the first mutant would otherwise pay for them all.
  * ==============================================================================
  */
 
@@ -181,13 +183,15 @@ MutationJudge() {
 			continue
 		Fields := StrSplit(Line, "\`t"), Number := Integer(Fields[1]), Slot := Integer(Fields[2]), State := "survived"
 		MutationTell(Number . "\`tstarted")
-		Order := MutationOrder(Tests, StrSplit(Fields[3], ","), Killers), Spent := 0
+		Order := MutationOrder(Tests, StrSplit(Fields[3], ","), Killers), Spent := 0, Tried := 0
 		for Place, Ordinal in Order {
 			if Budget && Spent > Budget {
-				State := "capped\`t" . MutationLeft(Tests, Order, Place, Slot)
+				State := "capped\`t" . MutationLeft(Tests, Order, Place, Slot) . "\`t" . Tried
 				break
 			}
-			if !MutationAsks(Tests, Integer(Ordinal), Slot)
+			Began := A_TickCount, Asks := MutationAsks(Tests, Integer(Ordinal), Slot)
+			Tried += A_TickCount - Began, Spent += A_TickCount - Began
+			if !Asks
 				continue
 			Test := Tests[Integer(Ordinal)], Entry := Test.entry
 			if Test.pace > 1

@@ -172,11 +172,15 @@ async function checkBudget() {
 		}
 	});
 	lane.reaching = () => [[quick, slow], [beside]];
+	let runs = 0;
 	lane.batches.launch = async (_worker, _mutant, _text, listed, plan) => {
 		const state = listed.length > 1 ? 'capped' : 'survived';
+		runs += 1;
+		// Its time goes on trying the tests, until they are known.
+		const cap = { left: 1, tried: runs === 2 ? 5000 : 0 };
 		return {
 			states: new Map(plan.map(({ number }) => [number, state])),
-			capped: new Map(state === 'capped' ? plan.map(({ number }) => [number, 1]) : []),
+			capped: new Map(state === 'capped' ? plan.map(({ number }) => [number, cap]) : []),
 			stopped: null,
 			trying: null,
 			suspect: null,
@@ -192,6 +196,7 @@ async function checkBudget() {
 		(_job, state, left) => told.push(`${state} ${left}`),
 		null
 	);
+	assert.equal(runs, 3, 'judged again, once, after it spent its time on tries');
 	assert.deepEqual(told, ['not judged 2'], 'the slow test, and the one that only loads beside');
 }
 
