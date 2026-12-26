@@ -166,6 +166,21 @@ helpers.describe("layout watcher: between two watchers", function()
 	end)
 end)
 
+helpers.describe("layout watcher: what a stopped timer answers", function()
+	helpers.it("anything but false is a stop, once the timer no longer runs", function()
+		for _, answer in ipairs({ "true", "nothing" }) do
+			Layout.run(function(w)
+				w.on_poll_new = function(poll)
+					function poll:stop() self.live = false if answer == "true" then return true end end
+					return poll
+				end
+				w.start()
+				helpers.assert_eq(w.watchers.stop_input_source_watcher(), true, answer)
+			end)
+		end
+	end)
+end)
+
 helpers.describe("layout watcher: during a read", function()
 	helpers.it("a second start is refused and the read goes on", function()
 		Layout.run(function(w)

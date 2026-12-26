@@ -280,7 +280,7 @@ helpers.describe("CapsWord ends: a clear that settles out of order", function()
 		end)
 		CapsWord.run(function(w)
 			w.running()
-			w.on_supersede = function(callback) callback(false, "denied", 7) return "odd" end
+			w.on_supersede = function(callback) callback(false, "denied", 7) return "odd", w.revision end
 			w.event("leftMouseDown")
 			w.expect({ "warn: CapsWord clear did not settle successfully: denied." },
 				"a settled clear has said everything")

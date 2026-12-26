@@ -133,13 +133,16 @@ end
 -- ===========================
 -- ===========================
 
---- Keeps each observer the settings and the output relay were given.
+--- Keeps each observer the settings and the output relay were given, and in
+--- w.listening the one each has now.
 local function record_observers(w)
 	w.output = require("keyboard.engine.capsword_output")
+	w.listening = {}
 	for owner, kept in pairs({ [w.settings] = w.policy_observers, [w.output] = w.output_observers }) do
 		local set = owner.set_observer
 		owner.set_observer = function(observer)
 			if observer then kept[#kept + 1] = observer end
+			w.listening[owner] = observer
 			return set(observer)
 		end
 	end

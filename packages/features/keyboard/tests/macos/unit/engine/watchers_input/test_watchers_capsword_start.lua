@@ -170,6 +170,24 @@ helpers.describe("CapsWord watcher: a start macOS refuses", function()
 		end
 	end)
 
+	helpers.it("nor do they once a later start succeeds", function()
+		for _, case in ipairs(FAILURES) do
+			CapsWord.run(function(w)
+				case.arrange(w)
+				w.start()
+				repair(w)
+				helpers.assert_eq(w.start(), w.taps[2], case.name)
+				w.active = true
+				w.event("leftMouseDown", nil, 1)
+				helpers.assert_eq(w.clears, 0, case.name)
+				w.event("leftMouseDown")
+				helpers.assert_eq(w.clears, 1, "the running tap ends it")
+			end)
+		end
+	end)
+end)
+
+helpers.describe("CapsWord watcher: what a refused start could not give back", function()
 	helpers.it("a tap that will not stop is named, and the next stop retries it", function()
 		for _, case in ipairs(FAILURES) do
 			if case.label then
