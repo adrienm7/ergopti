@@ -749,6 +749,55 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The usage names are the keys of one table, so two of them are never equal."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "return setmetatable({ ports = ports, verify_ms = verify_ms, pending = nil, generation = 0 }, Checker)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A generation is only compared for equality with later ones, so its starting number cannot matter."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "if self.pending ~= pending then return false end",
+			"original": "self.pending ~= pending",
+			"replacement": "false",
+			"reason": "Every caller has just checked that the check is still pending, and none reads what finish returns, so neither the guard nor its value is observable."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "if self.pending ~= pending then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller has just checked that the check is still pending, and none reads what finish returns, so neither the guard nor its value is observable."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "pending.baseline = counter",
+			"original": "pending.baseline = counter",
+			"replacement": "do end",
+			"reason": "The retry is reached only when the counter equals the baseline, so assigning it again changes nothing."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
+			"original": "self.pending ~= pending or pending.generation ~= generation",
+			"replacement": "false",
+			"reason": "A stale check that goes on only reaches finish, which drops a check that is no longer pending: nothing is reported either way."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A stale check that goes on only reaches finish, which drops a check that is no longer pending: nothing is reported either way."
+		},
+		{
+			"file": "{packages}/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Generations are only compared for equality, so the step between two of them cannot matter."
 		}
 	]
 }
