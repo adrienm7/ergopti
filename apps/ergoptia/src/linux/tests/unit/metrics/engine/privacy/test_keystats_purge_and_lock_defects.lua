@@ -1,0 +1,60 @@
+--- tests/unit/metrics/engine/privacy/test_keystats_purge_and_lock_defects.lua
+
+--- ==============================================================================
+--- MODULE: Keystats Purge and Lock Defects (Linux)
+--- DESCRIPTION:
+--- Behaviors the collector does not give yet. A purge must forget what was
+--- typed before it, the repeated-word and unused-trigger memories included. A
+--- window in front at the unlock must keep its title, even when the lock screen
+--- was reported as a window of its own meanwhile. A row closed by Enter must
+--- stay closed when the write holding its start is handed back.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local World = require("tests.support.metrics.keystats_world")
+local Json = require("core.text.engine.json")
+
+local CONTEXT = { app_id = "editor", native_identity = 7, title = "notes" }
+local DAY_MS = 24 * 3600 * 1000
+
+--- Types one whole word as the daemon reports it to the word counter.
+local function word(w, text)
+	w.kl.record_roi_text(text .. " ", CONTEXT, function() return false end)
+end
+
+--- Purges as the dashboard does and checks the purge was answered.
+local function purge(w)
+	local answered = nil
+	assert(w.kl.request_metrics_maintenance("purge", function(success) answered = success end))
+	helpers.assert_eq(answered, true, "the purge is done")
+end
+
+--- Every committed suggestion row of one kind, encoded.
+local function roi_rows(w, kind)
+	local found = {}
+	for _, operation_payload in ipairs(w.committed) do
+		for _, row in ipairs(operation_payload.raw.roi or {}) do
+			if row.kind == kind then found[#found + 1] = Json.encode(row.meta) end
+		end
+	end
+	return found
+end
+
+helpers.describe("keystats forgets at a purge what it remembered of the typed text", function()
+	World.it("writes no word counted from typings that were purged (purge-forgets-word-counts)", function(w)
+		for _ = 1, 4 do word(w, "zorglub") end
+		purge(w)
+		word(w, "zorglub")
+		w.kl.flush()
+		helpers.assert_eq(roi_rows(w, "new_trigger_candidate"), {},
+			"one typing since the purge is no repeated word: the four purged ones were still counted")
+	end)
+
+	World.it("never names later a trigger used only before the purge (purge-forgets-triggers)", function(w)
+		w.kl.record_hotstring("editor", "zzsecret", "expanded", w.advance(100), "personal")
+		purge(w)
+		w.advance(31 * DAY_MS)
+		w.kl.flush()
+		helpers.assert_eq(roi_rows(w, "trigger_halflife"), {}, "the purged trigger is written again a month later")
+	end)
+end)

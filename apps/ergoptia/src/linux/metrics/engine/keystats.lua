@@ -3587,13 +3587,12 @@ function _maintenance.sweep(ledger)
 	return require("metrics.engine.left_files").sweep({ store = _sqlite_path, ledger = ledger })
 end
 
---- After another computer's purge: drops what is kept from before it (the open
---- word and sessions, a return estimate). A flush under way would restore them.
+--- Drops what is kept from before a remote purge. A flush under way would restore it.
 function _maintenance.purged_elsewhere()
 	if _flush_state or not SqliteWriter.upsert_open_walk(_device_id, "[]") then return false end
 	_maintenance.purges, _persisted_open_walk = _maintenance.purges + 1, "[]"
 	_walker_contexts, _recovered_walks = {}, nil
-	Roi.owner.discard(Roi.state)
+	Roi.state, Roi.pending = Roi.owner.new(Monotonic.now_ms(), Roi.state.text_enabled), {}
 	return M.clear_cache() and _maintenance.sweep()
 end
 
@@ -3661,8 +3660,8 @@ function _maintenance.advance()
 				end
 			end
 			if _last_flush_committed ~= true then return _maintenance.finish(request, false) end
-			-- A pending hotstring return estimate quotes the text typed before.
-			Roi.owner.discard(Roi.state)
+			-- Repeated words, last uses and a return estimate all quote what was typed before.
+			Roi.state = Roi.owner.new(Monotonic.now_ms(), Roi.state.text_enabled)
 			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
 			if not require("metrics.engine.studio_snapshot").retire(_sqlite_path) then
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")

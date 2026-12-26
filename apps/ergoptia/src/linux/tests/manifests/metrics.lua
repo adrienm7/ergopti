@@ -22,6 +22,7 @@ return {
 	"tests.unit.metrics.engine.privacy.test_keystats_exclusion_edges",
 	"tests.unit.metrics.engine.privacy.test_keystats_generated_output",
 	"tests.unit.metrics.engine.privacy.test_keystats_pointer_gate",
+	"tests.unit.metrics.engine.privacy.test_keystats_purge_and_lock_defects",
 	"tests.unit.metrics.engine.privacy.test_keystats_user_settings",
 	"tests.unit.metrics.engine.privacy.test_keystats_vault_and_verdicts",
 	"tests.unit.metrics.engine.privacy.test_left_files",

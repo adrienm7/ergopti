@@ -115,6 +115,8 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 			assert(collector.init(Home.options({ sqlite_path = database, metrics_dir = metrics_dir })))
 			require("tests.support.metrics.consent_fixture").enable(collector)
 			type_now(collector, { "s", "e", "c", "r" })
+			local Monotonic = require("core.logger.engine.monotonic")
+			collector.record_hotstring("editor", "zzsecret", "expanded", Monotonic.now_ms(), "personal")
 			Native.flush(collector)
 			require("core.events.input_activity")._reset()
 			local generation = collector.purge_generation()
@@ -131,6 +133,15 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 			local words = Store.sql(database, "SELECT token FROM ngram_words ORDER BY token;")
 			helpers.assert_nil(words:find("secr", 1, true), "the purged letters are counted again: " .. words)
 			helpers.assert_true(words:find("et", 1, true) ~= nil, "what is typed after the purge is counted: " .. words)
+
+			-- A month later the unused-trigger warning names no purged trigger
+			local real = Monotonic.now_ms
+			Monotonic.now_ms = function() return real() + 31 * 24 * 3600 * 1000 end
+			local ok, failure = pcall(Native.flush, collector)
+			Monotonic.now_ms = real
+			assert(ok, failure)
+			helpers.assert_eq(Store.value(database, "SELECT count(*) FROM events_roi WHERE kind='trigger_halflife';"), "0",
+				"a trigger used only before the purge is named again")
 		end)
 	end)
 
