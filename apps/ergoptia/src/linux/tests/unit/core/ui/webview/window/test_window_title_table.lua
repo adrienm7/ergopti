@@ -22,6 +22,8 @@ local function manifest()
 end
 
 local PLATFORMS = { "ahk", "hs", "linux" }
+-- Enough calls for LuaJIT to compile the composer.
+local CALLS_THAT_COMPILE = 300
 
 local function listed(list, value)
 	for _, item in ipairs(list) do if item == value then return true end end
@@ -58,6 +60,14 @@ helpers.describe("generated window titles", function()
 	end)
 
 	helpers.it("shows the bare label when the policy has no prefix", function()
+		-- Compiled first, as the files run before may have left it: the replaced
+		-- prefix must still be read. The calls come from code left uncompiled, so
+		-- that the composer gets a trace of its own.
+		local function call_often()
+			for _ = 1, CALLS_THAT_COMPILE do Titles.compose("Page") end
+		end
+		if jit then jit.off(call_often) end
+		call_often()
 		with_upvalue(Titles.compose, "PREFIX", "", function()
 			helpers.assert_eq(Titles.compose("Page"), "Page")
 			helpers.assert_eq(Titles.compose(nil), "")

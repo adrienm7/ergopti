@@ -30,16 +30,36 @@ _EXP_Answer(Action) {
 
 ; Runs Body with some functions answered by ports, then gives them back.
 _EXP_WithPorts(Ports, Body) {
+	Installed := []
 	try {
-		for Owner, Port in Ports
+		for Owner, Port in Ports {
+			TestTimersHold(Owner, true)
+			Installed.Push(Owner)
 			Owner.DefineProp("Call", { Call: Port })
+		}
 		return Body.Call()
 	} finally {
-		for Owner in Ports
+		for Owner in Installed {
 			if Owner.HasOwnProp("Call")
 				Owner.DeleteProp("Call")
+			TestTimersHold(Owner, false)
+		}
 	}
 }
+
+; A scenario that stands for SetTimer hears its own body alone.
+_EXP_OtherTimersWait() {
+	Heard := [], Other := {Turns: 0}
+	Tick := (*) => (Other.Turns += 1, SetTimer(Tick, -1))
+	SetTimer(Tick, -1)
+	try {
+		_EXP_WithPorts(Map(SetTimer, (_This, Fn, Period) => Heard.Push(Period)), () => Sleep(10))
+		AssertEqual(0, Heard.Length, "another timer spoke to the scenario")
+		TestTimerTurn()
+		AssertTrue(Other.Turns > 0, "it runs again once the scenario is over")
+	} finally SetTimer(Tick, 0)
+}
+Test("extension packs: a scenario of its own timers holds back the others", _EXP_OtherTimersWait)
 
 ; Runs Body in a new folder holding Files: relative path → text.
 _EXP_WithFiles(Files, Body) {
