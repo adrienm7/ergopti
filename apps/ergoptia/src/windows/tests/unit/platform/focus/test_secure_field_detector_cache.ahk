@@ -318,3 +318,38 @@ _SFDM_RealHookLifecycle() {
 }
 Test("secure field: the focus hook installs, forgets and uninstalls (secure-field-tracking)",
 	_SFDM_WithState.Bind(_SFDM_RealHookLifecycle))
+
+_SFDM_StopWithNothingInstalled() {
+	global SFD_FIELD_CACHE
+	Before := SFD_FocusSnapshot().Generation
+	AssertTrue(SFD_Stop(), "there is nothing to remove")
+	AssertEqual(Before, SFD_FocusSnapshot().Generation, "and no verdict is retired for it")
+}
+Test("secure field: stopping a detector that never started changes nothing (secure-field-tracking)",
+	_SFDM_WithState.Bind(_SFDM_StopWithNothingInstalled))
+
+_SFDM_UnhookThatRaises() {
+	global SFD_FIELD_CACHE
+	; A hook value the unhook call cannot take, so the call itself raises.
+	SFD_FIELD_CACHE["focus_tracking_active"] := true
+	SFD_FIELD_CACHE["focus_hook"] := "unusable"
+	AssertFalse(SFD_Stop(), "a hook that could not be removed is not reported stopped")
+	AssertEqual("unusable", SFD_FIELD_CACHE["focus_hook"], "it stays owned for another attempt")
+	AssertFalse(SFD_FIELD_CACHE["focus_tracking_active"], "but its verdicts are no longer trusted")
+}
+Test("secure field: a focus hook that cannot be removed stays owned (secure-field-tracking)",
+	_SFDM_WithState.Bind(_SFDM_UnhookThatRaises))
+
+_SFDM_FailedReadIsRemembered() {
+	global SFD_SECURE_APPS, _SharedDir
+	SavedDir := _SharedDir
+	try {
+		SFD_SECURE_APPS := 0
+		_SharedDir := A_Temp . "\no-such-shared-folder"
+		AssertEqual(0, SFD_SecureApps(), "an unreadable list is answered false")
+		_SharedDir := SavedDir
+		AssertEqual(0, SFD_SecureApps(), "and the failed read is not retried on every focus change")
+	} finally _SharedDir := SavedDir
+}
+Test("secure field: a list that could not be read is not read again (secure-field-apps)",
+	_SFDM_WithState.Bind(_SFDM_FailedReadIsRemembered))
