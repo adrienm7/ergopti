@@ -29,13 +29,12 @@ _THTD_Live(Keys, Body, Seconds := 0.2) {
 	global TapHold, LayerEnabled, TAP_MIN_DURATION_MS, TAP_HOLD_LONE_TAP_MAX_MS, _AHK_SendBatch
 	global _TapHoldModifierIsHeld, _TapHoldKeyIsDown, _TapHoldPriorKeyRead, _TapDanceTickNow, _TapDanceKeyIsUp
 	global _TH_TapHoldTrackState, _TH_AltGrPresses, _TH_LastTapHoldCancelReason, _TIMER_ADAPTER_REGISTRY
-	Timers := _TIMER_ADAPTER_REGISTRY.Count
+	Timers := _TIMER_ADAPTER_REGISTRY.Clone()
 	Saved := [TapHold, LayerEnabled, TAP_MIN_DURATION_MS, TAP_HOLD_LONE_TAP_MAX_MS, _AHK_SendBatch,
 		_TapHoldModifierIsHeld, _TapHoldKeyIsDown, _TapHoldPriorKeyRead, _TapDanceTickNow, _TapDanceKeyIsUp,
 		_TH_TapHoldTrackState, _TH_AltGrPresses, _TH_LastTapHoldCancelReason, HookDispatcher._last_wheel_tick]
 	World := Map("now", 0, "log", "", "held", Map(), "prior", "")
 	try {
-		TapHoldReleaseSyntheticKeys()
 		TapHold := Map("keys", Keys, "time_activation_seconds", Seconds)
 		LayerEnabled := false, TAP_MIN_DURATION_MS := 0, TAP_HOLD_LONE_TAP_MAX_MS := 0
 		_TH_TapHoldTrackState := Map(), _TH_AltGrPresses := Map(), HookDispatcher._last_wheel_tick := 0
@@ -48,16 +47,24 @@ _THTD_Live(Keys, Body, Seconds := 0.2) {
 		Body.Call(World)
 	} finally {
 		TapHoldReleaseSyntheticKeys()
-		; An activity seen is judged a moment later: that moment is this test's.
-		GiveUpAt := A_TickCount + 500
-		while (_TIMER_ADAPTER_REGISTRY.Count > Timers && A_TickCount < GiveUpAt)
-			Sleep(5)
+		for Handle in _THTD_TimersSince(Timers)
+			TimerCancel(Handle)
 		TapHold := Saved[1], LayerEnabled := Saved[2], TAP_MIN_DURATION_MS := Saved[3]
 		TAP_HOLD_LONE_TAP_MAX_MS := Saved[4], _AHK_SendBatch := Saved[5], _TapHoldModifierIsHeld := Saved[6]
 		_TapHoldKeyIsDown := Saved[7], _TapHoldPriorKeyRead := Saved[8], _TapDanceTickNow := Saved[9]
 		_TapDanceKeyIsUp := Saved[10], _TH_TapHoldTrackState := Saved[11], _TH_AltGrPresses := Saved[12]
 		_TH_LastTapHoldCancelReason := Saved[13], HookDispatcher._last_wheel_tick := Saved[14]
 	}
+}
+
+; The timers armed since Before, a copy of the timer registry.
+_THTD_TimersSince(Before) {
+	global _TIMER_ADAPTER_REGISTRY
+	Added := []
+	for Id, Handle in _TIMER_ADAPTER_REGISTRY
+		if !Before.Has(Id)
+			Added.Push(Handle)
+	return Added
 }
 
 ; Plays [op, at, key] events and returns the keystrokes they sent. "tick" runs
@@ -303,3 +310,39 @@ _THTD_WhichPressesPass() {
 	AssertFalse(Passes("space", Map()), "a key that holds nothing")
 }
 Test("tap dance: only a Shift or a Ctrl that is always itself reaches Windows (tap-dance-native)", _THTD_WhichPressesPass)
+
+; A slot set to nothing leaves CapsWord on, and a native key is judged by the key
+; it sends, not as an action.
+_THTD_SilentTapsAndCapsWord() {
+	Ends(Slot, ActionId) {
+		_CWAO_ArmWith(["space", "enter"], Map(), 0, Map())
+		try {
+			_TapDanceSendTap(Map("key", "caps_lock", "passthrough", false), Slot, ActionId)
+			return !CapsWordEnabled
+		} finally _CWAO_Reset()
+	}
+	Body(World) {
+		AssertFalse(Ends(2, "none"), "two taps set to nothing")
+		AssertFalse(Ends(2, ""), "two taps that type the key itself")
+		AssertTrue(Ends(2, "escape"), "two taps that run an action")
+	}
+	_THTD_Live(Map("caps_lock", _THTD_Caps()), Body)
+}
+Test("tap dance: a tap that does nothing leaves CapsWord on (tap-dance-taps)", _THTD_SilentTapsAndCapsWord)
+
+; A hold that names no known modifier is asked for as the action it is written as.
+_THTD_HoldsThatAreActions() {
+	Asked := ""
+	Body(World) {
+		for Index, Value in ["ctrl+hyper", "+", "escape"] {
+			TapHold["keys"]["space"][_THTD_HoldField(2)] := Value
+			At := Index * 1000
+			_THTD_WithTap((Dance, Slot, ActionId) => Asked .= Slot . ":" . ActionId . " ",
+				() => _THTD_Press(World, ["down", At, "space"], ["up", At + 40, "space"], ["down", At + 80, "space"],
+					["tick", At + 281], ["up", At + 300, "space"]))
+		}
+	}
+	_THTD_Live(Map("space", Map()), Body)
+	AssertEqual("2:ctrl+hyper 2:+ 2:escape ", Asked)
+}
+Test("tap dance: a hold that is no modifier runs as an action (tap-dance-hold)", _THTD_HoldsThatAreActions)

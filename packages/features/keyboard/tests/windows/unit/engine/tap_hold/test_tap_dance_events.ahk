@@ -67,7 +67,7 @@ Test("tap dance: a press made while a tap is sent is judged after it (tap-dance-
 _THTD_FailingAction() {
 	Body(World) {
 		Failing(*) {
-			TapDanceKeyDown("caps_lock")
+			TapDanceKeyDown("caps_lock"), TapDanceKeyUp("caps_lock")
 			throw OSError(5)
 		}
 		_THTD_Press(World, ["down", 0, "caps_lock"], ["up", 60, "caps_lock"])
@@ -188,7 +188,10 @@ _THTD_Paused() {
 		Suspend(true)
 		try {
 			AssertFalse(TapDanceKeyEligible("caps_lock"), "no hotkey takes the key")
-			AssertEqual("", _THTD_Press(World, ["tick", 261], ["down", 300, "caps_lock"], ["other", 320], ["up", 360, "caps_lock"]))
+			Taps := 0
+			_THTD_WithTap((*) => Taps += 1, () => _THTD_Press(World, ["tick", 261], ["down", 300, "caps_lock"],
+				["other", 320], ["up", 360, "caps_lock"]))
+			AssertEqual(0, Taps, "nor is an action asked for")
 		} finally Suspend(WasSuspended)
 		AssertTrue(TapDanceKeyEligible("caps_lock"), "resumed, it is taken again")
 	}

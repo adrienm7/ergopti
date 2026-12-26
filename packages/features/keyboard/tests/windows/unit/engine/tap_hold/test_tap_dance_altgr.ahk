@@ -96,6 +96,9 @@ _THTD_LayerAfterAltGr() {
 		}
 		_THTD_AltGr(World, 0)
 		AssertTrue(Layer(1000), "after AltGr")
+		AssertEqual("{LShift Down} {LShift Up}", _THTD_Press(World, ["down", 1500, "left_ctrl"], ["up", 1560, "left_ctrl"],
+			["down", 1620, "left_ctrl"], ["other", 1640], ["up", 1700, "left_ctrl"]), "a tap then Shift+key")
+		AssertTrue(Layer(1800), "after that Shift")
 		_THTD_Press(World, ["down", 2000, "left_ctrl"], ["up", 2060, "left_ctrl"], ["down", 2120, "left_ctrl"])
 		Suspend(true)
 		try TapDanceLendLCtrlToAltGr(true)
@@ -109,6 +112,19 @@ _THTD_LayerAfterAltGr() {
 	_THTD_Live(Map("left_ctrl", Map("hold_layer", "nav", _THTD_HoldField(2), "shift")), Body)
 }
 Test("tap dance: Left Ctrl opens its layer again after AltGr or a pause (tap-dance-altgr)", _THTD_LayerAfterAltGr)
+
+; The hold after a tap is an action here: nothing is down to let go of.
+_THTD_ActionHoldAfterAPause() {
+	Body(World) {
+		_THTD_Press(World, ["down", 0, "space"], ["tick", 201])
+		TapDanceReleaseAll()
+		World["log"] := ""
+		AssertEqual("{Escape}", _THTD_Press(World, ["down", 1000, "space"], ["up", 1060, "space"], ["down", 1120, "space"],
+			["tick", 1321], ["up", 1400, "space"], ["tick", 1700]))
+	}
+	_THTD_Live(Map("space", Map("hold_modifier", "shift", _THTD_HoldField(2), "escape")), Body)
+}
+Test("tap dance: a hold that runs an action still does after a pause (tap-dance-pause)", _THTD_ActionHoldAfterAPause)
 
 ; Left Ctrl ends a roll of letters, as a typed key does. AltGr's own does not.
 _THTD_CtrlInTheTypedStream() {
@@ -196,25 +212,34 @@ Test("tap dance: the wheel or a key a hotkey took makes a press no tap (tap-danc
 ; moment later, outside the hook that saw it.
 _THTD_SeenWhileUnderWay() {
 	Body(World) {
-		Judge() {
-			GiveUpAt := A_TickCount + 500
-			while (_TapDanceState()["active"] is Map && _TapDanceState()["active"]["touched"] && A_TickCount < GiveUpAt)
-				Sleep(5)
+		global _TIMER_ADAPTER_REGISTRY
+		; Something is used; the hook that sees it returns the timer it armed.
+		See(KeyId := "") {
+			Before := _TIMER_ADAPTER_REGISTRY.Clone()
+			TapDanceOnActivity(KeyId)
+			return _THTD_TimersSince(Before)
+		}
+		Judge(Armed) {
+			AssertEqual(1, Armed.Length, "one judgment is due")
+			AssertEqual(-1, Armed[1]["Interval"], "at once")
+			Callback := Armed[1]["UserCallback"]
+			TimerCancel(Armed[1])
+			Callback.Call()
 			return _THTD_Press(World)
 		}
 		_THTD_Press(World, ["down", 0, "caps_lock"], ["up", 60, "caps_lock"])
-		TapDanceOnActivity("caps_lock")
-		AssertEqual("", Judge(), "the key itself is no other key")
+		AssertEqual(0, See("caps_lock").Length, "the key itself is no other key")
 		AssertTrue(TapDanceHoldsKeysBack(), "its tap still waits")
-		TapDanceOnActivity()
+		Armed := See()
 		AssertEqual("", _THTD_Press(World), "nothing is sent from the hook itself")
-		AssertEqual("{Enter}", Judge(), "a letter after a tap: the tap goes out at once")
+		AssertEqual("{Enter}", Judge(Armed), "a letter after a tap: the tap goes out at once")
 		_THTD_Press(World, ["down", 1000, "caps_lock"])
-		TapDanceOnActivity("tab")
+		Armed := See("tab")
 		AssertEqual("{LCtrl Up}", _THTD_Press(World, ["up", 1060, "caps_lock"], ["tick", 1900]), "a key let go before it was judged is no tap either")
-		AssertEqual("{LCtrl Down} {LCtrl Up} {Enter}", _THTD_Press(World, ["down", 2000, "caps_lock"], ["up", 2060, "caps_lock"],
-			["tick", 2261]), "and the next press taps")
-		TapDanceOnActivity()
+		_THTD_Press(World, ["down", 2000, "caps_lock"], ["up", 2060, "caps_lock"])
+		AssertEqual("", Judge(Armed), "its late judgment says nothing of the next press")
+		AssertEqual("{Enter}", _THTD_Press(World, ["tick", 2261]), "which taps")
+		AssertEqual(0, See().Length, "nothing under way, nothing to judge")
 		AssertEqual("{LCtrl Down} {LCtrl Up} {Escape}", _THTD_Press(World, ["down", 3000, "caps_lock"], ["up", 3060, "caps_lock"],
 			["down", 3120, "caps_lock"], ["up", 3180, "caps_lock"]), "a key struck with nothing under way does not count")
 	}

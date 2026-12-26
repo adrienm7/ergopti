@@ -123,6 +123,13 @@ _THTD_OnlyItsOwnKeyEndsAPress() {
 	_THTD_Replay("held after a typed tap", _THTD_Machine(Map(1, "a", 2, "b"), Map(1, "h"), "tap"),
 		["down", 0, ""], ["other_down", 20, "tap:1", ""], ["down", 500, "", ""], ["other_down", 510, ""],
 		["tick", 900, ""], ["up", 950, "", ""], ["up", 960, ""], ["down", 1000, "", 1201])
+	_THTD_Replay("held after the last tap", _THTD_Machine(Map(1, "a", 2, "b")),
+		["down", 0, ""], ["up", 50, ""], ["down", 100, "tap:2", ""], ["down", 600, ""], ["down", 630, ""], ["up", 650, "", ""],
+		["down", 700, ""], ["up", 750, "", 951])
+	_THTD_Replay("let go in the same millisecond", _THTD_Machine(Map(1, "a", 2, "b"), Map(1, "h")),
+		["down", 0, ""], ["up", 0, "", 201], ["tick", 201, "tap:1"])
+	_THTD_Replay("held one ms", TapDanceMachine(Map(1, "a", 2, "b"), Map(1, "h"), 0, "hold", 5),
+		["down", 0, "", 1], ["tick", 1, "hold:1"], ["up", 1, "release:1", ""])
 	_THTD_Replay("held past the delay", _THTD_Machine(Map(1, "a", 2, "b"), Map(1, "h")),
 		["down", 0, ""], ["tick", 201, "hold:1", ""], ["down", 300, ""], ["down", 330, ""], ["tick", 900, ""],
 		["up", 950, "release:1", ""], ["up", 960, ""])
@@ -210,6 +217,8 @@ _THTD_EmptySlots() {
 	Machine := _THTD_Machine(Map(1, "a", 2, ""), Map(1, "h", 3, ""))
 	AssertFalse(Machine.IsDance(), "slots left empty make no dance")
 	_THTD_Replay("slots left empty", Machine, ["down", 0, "", 201], ["up", 60, "tap:1", ""])
+	_THTD_Replay("only three taps do something", _THTD_Machine(Map(1, "", 3, "c")),
+		["down", 0, ""], ["up", 40, "", 241], ["down", 80, ""], ["up", 120, "", 321], ["down", 160, "tap:3"])
 	AssertTrue(_THTD_Machine(Map(1, "a"), Map(2, "h")).IsDance(), "a hold after a tap makes one")
 }
 Test("tap dance machine: an empty slot is no slot (tap-dance-empty-slot)", _THTD_EmptySlots)

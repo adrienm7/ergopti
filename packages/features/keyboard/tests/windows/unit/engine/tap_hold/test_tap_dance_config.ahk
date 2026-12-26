@@ -67,9 +67,9 @@ _THTD_EveryEditIsSeen() {
 		AssertEqual(Expected2, Answers[2], What . ": at the next press")
 	}
 	Ctrl := "{LCtrl Down} {LCtrl Up}", Second := _THTD_TapField(2), Third := _THTD_TapField(3)
-	Check(201, 251, [Entry("time_activation_seconds", 0.2), 5300, 0], [Entry("time_activation_seconds", 0.25), 300, 0],
+	Check(501, 564, [Entry("time_activation_seconds", 0.5), 625600, 0], [Entry("time_activation_seconds", 0.5625), 600, 0],
 		Waits, "the delay")
-	Check(Ctrl, Ctrl . " {Blind}{CapsLock}", [Entry(), 500, 500], [Entry(), 5005, 0],
+	Check(Ctrl, Ctrl . " {Blind}{CapsLock}", [Entry(), 500, 500], [Entry(), 50050, 0],
 		(World, At) => Sends(World, At), "the shortest tap")
 	Check("", 201, [Map("tap_action", "paste_plain", Second, "escape"), 500, 0],
 		[Map("tap_action", "paste", "hold_modifier", "_plain", Second, "escape"), 500, 0], Waits, "a hold given to the key")
