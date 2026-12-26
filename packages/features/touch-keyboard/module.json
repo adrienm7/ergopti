@@ -32,6 +32,10 @@
 		{
 			"task": "Offer a family of hotstrings on the phones",
 			"path": "catalog/common/hotstrings.json"
+		},
+		{
+			"task": "Add a setting to the phone keyboards or change its default",
+			"path": "catalog/common/settings/pages.json"
 		}
 	]
 }

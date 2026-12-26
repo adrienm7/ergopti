@@ -26,7 +26,7 @@ n’est téléchargé ni modifié sur le téléphone.
 
 ## Données
 
-<!-- translates: 542ef343507c -->
+<!-- translates: 39b972399d39 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -41,6 +41,8 @@ n’est téléchargé ni modifié sur le téléphone.
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
+- `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
+  de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`.
 
 ## Tests
 
@@ -56,9 +58,11 @@ Il tient les fichiers entre eux et avec les catalogues qu’ils nomment.
 
 ## Comment ajouter…
 
-<!-- translates: c8ba229a492a -->
+<!-- translates: ef2e10003f70 -->
 
 - Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de
   l’application Android, puis le lancer. Il écrit les deux fichiers.
+- Un réglage : ajouter sa ligne dans `settings/pages.json`, avec sa valeur de départ. Le test refuse une application qui
+  le lit avec une autre.
 - Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la
   construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite.

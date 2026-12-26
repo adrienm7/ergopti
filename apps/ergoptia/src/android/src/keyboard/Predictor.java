@@ -32,8 +32,8 @@ final class Predictor {
 
 	/** How much the engine dares, from the most careful. */
 	static final String BOLD = "wordsBold";
-	static final String[] BOLDS = { "quiet", "normal", "eager" },
-		BOLD_NAMES = { "Prudent : seulement les évidences", "Normal", "Audacieux : corrige et propose plus" };
+	static final String[] BOLDS = Shared.Choices.WORDS_BOLD_ID,
+		BOLD_NAMES = Shared.Choices.WORDS_BOLD_NAME;
 	/** The languages with a dictionary: code, folder, name. */
 	static final String[][] LANGUAGES = {
 		{ "fr", "french", "Français" },

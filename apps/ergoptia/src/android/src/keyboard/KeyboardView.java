@@ -30,16 +30,10 @@ final class KeyboardView extends View {
 		TIP_ROUND = "tipRound";
 	/** How a suggestion shows the key that writes it: a small key, a part of the suggestion, or its color alone. */
 	static final String TIP_KEY = "tipKey";
-	static final String[] TIP_KEYS = { "key", "part", "light_part", "light_key", "light" },
-		TIP_KEY_NAMES = {
-			"Petite touche devant le mot",
-			"Coupée en deux, touche en couleur",
-			"Coupée en deux, toute en couleur",
-			"Petite touche, toute en couleur",
-			"Signe seul, toute en couleur",
-		};
-	static final String[] TIP_PLACES = { "center", "left" },
-		TIP_PLACE_NAMES = { "Au milieu", "À gauche" };
+	static final String[] TIP_KEYS = Shared.Choices.TIP_KEY_ID,
+		TIP_KEY_NAMES = Shared.Choices.TIP_KEY_NAME;
+	static final String[] TIP_PLACES = Shared.Choices.TIP_PLACE_ID,
+		TIP_PLACE_NAMES = Shared.Choices.TIP_PLACE_NAME;
 
 	/** What is drawn on the AltGr key: an icon by its name, else the text itself. */
 	static final String[] THIRDS = {
@@ -236,10 +230,10 @@ final class KeyboardView extends View {
 	Palette colors;
 	private Runnable repeat;
 	/** How the keys are drawn. */
-	static final String[] LOOKS = { "relief", "flat", "outline", "bare" },
-		LOOK_NAMES = { "En relief", "Plates", "Contour seul", "Lettres sans touche" };
-	static final String[] FONTS = { "sans-serif", "sans-serif-condensed", "serif", "monospace", "casual" },
-		FONT_NAMES = { "Simple", "Étroite", "Avec empattements", "Machine à écrire", "Manuscrite" };
+	static final String[] LOOKS = Shared.Choices.LOOK_ID,
+		LOOK_NAMES = Shared.Choices.LOOK_NAME;
+	static final String[] FONTS = Shared.Choices.FONT_ID,
+		FONT_NAMES = Shared.Choices.FONT_NAME;
 	private String look,
 		style = Dress.STYLES[0],
 		wordSign = WORD_SIGNS[0];

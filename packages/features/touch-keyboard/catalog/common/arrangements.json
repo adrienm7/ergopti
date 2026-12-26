@@ -1,5 +1,5 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What the user can put around the letters. A row is « key:width » separated by commas; « / » parts the rows of a center and « * » gives a height; « | » is where an open foldable cuts the row.",
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What the user can put around the letters. A row is « key:width » separated by commas; « / » parts the rows of a center and « * » gives a height; « | » is where an open foldable cuts the row. androidOnly names the actions iOS does not let a keyboard do.",
 	"actions": [
 		{
 			"id": "space",
@@ -281,5 +281,6 @@
 			"keys": "emoji,voice",
 			"name": "Emojis"
 		}
-	]
+	],
+	"androidOnly": ["voice", "selectword", "all", "redo"]
 }

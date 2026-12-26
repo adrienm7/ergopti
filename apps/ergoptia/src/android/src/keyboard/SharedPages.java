@@ -1,0 +1,118 @@
+package keyboard;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.io.IOException;
+import java.util.Iterator;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * The pages of settings as the shared data describes them: their sections, and in each the switches, the sliders and the
+ * choices. What only code can draw has a slot there, which the caller fills.
+ */
+final class SharedPages {
+
+	interface Slots {
+		void fill(String slot);
+	}
+
+	private static JSONObject pages;
+	private final Ui ui;
+	private final SharedPreferences prefs;
+	/** Draws the page again, for what a setting shows or hides. */
+	private final Act again;
+	private final Slots slots;
+
+	SharedPages(Context c, Ui ui, Act again, Slots slots) {
+		this.ui = ui;
+		this.again = again;
+		this.slots = slots;
+		prefs = Store.prefs(c);
+		if (pages == null) try {
+			pages = new JSONObject(Store.asset(c, "settings.json"));
+		} catch (IOException e) {
+			throw new IllegalStateException("settings", e);
+		} catch (JSONException e) {
+			throw new IllegalStateException("settings", e);
+		}
+	}
+
+	void draw(String page) {
+		try {
+			JSONArray sections = pages.getJSONArray(page);
+			for (int i = 0; i < sections.length(); i++) {
+				JSONObject s = sections.getJSONObject(i);
+				if (!shown(s)) continue;
+				ui.card(s.getString("title"), s.optString("help"));
+				JSONArray rows = s.getJSONArray("rows");
+				for (int k = 0; k < rows.length(); k++) if (shown(rows.getJSONObject(k))) row(rows.getJSONObject(k));
+			}
+		} catch (JSONException e) {
+			throw new IllegalStateException("settings " + page, e);
+		}
+	}
+
+	private void row(JSONObject r) throws JSONException {
+		String type = r.getString("type"),
+			name = r.optString("label"),
+			help = r.optString("help"),
+			key = r.optString("id");
+		Act then = r.optBoolean("redraws") ? again : null;
+		if (type.equals("slot")) slots.fill(r.getString("slot"));
+		else if (type.equals("switch")) ui.toggle(name, help, key, r.getBoolean("default"), then);
+		else if (type.equals("slider")) ui.slider(
+			name,
+			r.optString("unit"),
+			key,
+			r.getInt("default"),
+			r.getInt("min"),
+			r.getInt("max"),
+			r.getInt("step")
+		);
+		else if (type.equals("choice")) choice(r, name, help, key, then);
+		else throw new JSONException("type " + type);
+	}
+
+	private void choice(JSONObject r, String name, String help, String key, Act then) throws JSONException {
+		JSONArray l = r.getJSONArray("choices");
+		String[] names = new String[l.length()];
+		for (int i = 0; i < names.length; i++) names[i] = l.getJSONObject(i).getString("name");
+		if (r.get("default") instanceof Integer) {
+			int[] ids = new int[names.length];
+			for (int i = 0; i < ids.length; i++) ids[i] = l.getJSONObject(i).getInt("id");
+			ui.numbers(name, help, key, ids, names, r.getInt("default"));
+			return;
+		}
+		String[] ids = new String[names.length];
+		for (int i = 0; i < ids.length; i++) ids[i] = l.getJSONObject(i).getString("id");
+		ui.choice(name, help, key, ids, names, r.getString("default"), then);
+	}
+
+	/** Whether what this asks of another setting is so. */
+	private boolean shown(JSONObject it) throws JSONException {
+		JSONObject when = it.optJSONObject("when");
+		if (when == null) return true;
+		String key = when.getString("id");
+		Object usual = usual(key),
+			now = prefs.getAll().get(key);
+		JSONArray in = when.getJSONArray("in");
+		for (int i = 0; i < in.length(); i++) if (in.get(i).equals(now == null ? usual : now)) return true;
+		return false;
+	}
+
+	/** What a setting is until the user chooses. */
+	private static Object usual(String key) throws JSONException {
+		for (Iterator<String> p = pages.keys(); p.hasNext(); ) {
+			JSONArray sections = pages.getJSONArray(p.next());
+			for (int i = 0; i < sections.length(); i++) {
+				JSONArray rows = sections.getJSONObject(i).getJSONArray("rows");
+				for (int k = 0; k < rows.length(); k++) if (key.equals(rows.getJSONObject(k).optString("id"))) return rows
+					.getJSONObject(k)
+					.get("default");
+			}
+		}
+		throw new JSONException("no setting " + key);
+	}
+}

@@ -32,6 +32,8 @@ downloaded or changed on the phone.
   derived from an accent and a neutral, and moved until they reach the contrast given here.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
+- `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
+  each, and the lists one chooses from. What only code can draw has a `slot` there.
 
 ## Tests
 
@@ -47,5 +49,7 @@ It holds the files to each other and to the catalogs they name.
 
 - The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android
   application, then run it. It writes both files.
+- A setting: add its row in `settings/pages.json`, with its default. The check refuses an application that reads it
+  with another one.
 - A choice in a list: add its `id` and its `name` in the JSON file; Android finds both at the next build. An id is
   stored on the phones, so it never changes afterwards.
