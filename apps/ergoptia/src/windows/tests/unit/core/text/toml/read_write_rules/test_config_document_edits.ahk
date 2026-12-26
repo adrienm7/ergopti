@@ -222,3 +222,12 @@ _TCWR_PathNames() {
 		["i:0", ["A"], ["a"]], ["i:0", ["b", "a"], ["a"]], ["i:0", ["a", "c"], ["a", "b"]]])
 }
 Test("toml config edit: paths render, resolve and nest by exact segments", _TCWR_PathNames)
+
+_TCWR_NoOps() {
+	Tree := Map("a", Map("k", 2), "A", Map("k", 3))
+	NoOp := (Section, Key, Value, Record) => _TOML_DocumentUpdatesAreNoOp(Tree, Tree, [Record], 0, 0, [{ Section: Section, Key: Key, Value: Value }], [])
+	Row := (Section, Key, Value) => { NativeSection: Section, NativeKey: Key, Value: Value }
+	_TLSB_Rows(NoOp, [["i:1", "a", "k", 2, Row("a", "k", 2)], ["i:0", "a", "k", 2, Row("a", "k", 3)], ["i:1", "a", "k", 2, Row("A", "k", 3)],
+		["i:1", "a", "k", 2, Row("a", "K", 3)], ["i:0", "a", "k", 9, Row("A", "k", 9)]])
+}
+Test("toml config edit: an update that is there already is told by the exact case of its table and key", _TCWR_NoOps)
