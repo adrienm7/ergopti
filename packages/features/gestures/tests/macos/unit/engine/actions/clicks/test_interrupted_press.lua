@@ -1,0 +1,167 @@
+--- tests/unit/gestures/engine/actions/clicks/test_interrupted_press.lua
+
+--- ==============================================================================
+--- MODULE: What An Interruption Leaves To Others
+--- DESCRIPTION:
+--- Pauses one feature inside its press, or while a tap refuses to stop a single
+--- time. The other feature's click keeps working, what is stopped is stopped once,
+--- a pause that met a refusal says so, and a released click has no binding left.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local Desk = require("tests.support.gestures.click_desk")
+
+local TYPES = Desk.TYPES
+local OWNER = "shortcut_bindings"
+local SIBLING = "gestures"
+local OTHER = { left = "right", right = "left" }
+
+--- Refuses to stop one tap a single time.
+local function refuse_once(desk, index)
+	local stop = "stop:" .. index
+	desk.on[stop] = function()
+		desk.on[stop] = nil
+		return { false }
+	end
+end
+
+helpers.describe("a pause inside the press of one button", function()
+	for _, side in ipairs({ "left", "right" }) do
+		local other = OTHER[side]
+		for _, way in ipairs({ "a key", "the finger" }) do
+			helpers.it("leaves the other feature's " .. other .. " click to " .. way, function()
+				Desk.run(function(Click, desk)
+					helpers.assert_eq(Click["toggle_" .. other .. "_click"](SIBLING), true)
+					desk.on["post:down"] = function() Click.force_cleanup(OWNER) end
+					helpers.assert_eq(Click["toggle_" .. side .. "_click"](OWNER), false)
+					helpers.assert_eq(desk.held(), { [side] = false, [other] = true })
+					helpers.assert_eq(desk.running(), { 1, 2 })
+					if way == "a key" then
+						desk.press_key()
+					else
+						desk.now = desk.now + 10
+						desk.mouse_event(desk.taps[2], TYPES[other .. "MouseUp"])
+						desk.down[other] = false
+					end
+					Desk.assert_released(desk, way)
+				end)
+			end)
+		end
+
+		helpers.it("leaves a stuck drag tap to its own feature: " .. side, function()
+			Desk.run(function(Click, desk)
+				desk.on["post:down"] = function() Click.force_cleanup(OWNER) end
+				desk.on["stop:2"] = Desk.refusal("false")
+				Click["toggle_" .. side .. "_click"](OWNER)
+				helpers.assert_eq(desk.running(), { 2 })
+				helpers.assert_eq(Click.force_cleanup(SIBLING), true)
+				helpers.assert_eq(Click.force_cleanup(OWNER), false)
+			end)
+		end)
+
+		helpers.it("the compensating release keeps the ordinary event source: " .. side, function()
+			Desk.run(function(Click, desk)
+				desk.on["post:down"] = Desk.refusal("false")
+				Click["toggle_" .. side .. "_click"](OWNER)
+				local release = desk.events[#desk.events]
+				helpers.assert_eq({ release.type, release.owner, release.phase }, { TYPES[side .. "MouseUp"], OWNER, "up" })
+				helpers.assert_nil(release.source)
+			end)
+		end)
+	end
+end)
+
+helpers.describe("what a pause gives back while a click is taken", function()
+	helpers.it("is given back before the pause ends, and once", function()
+		Desk.run(function(Click, desk)
+			local state
+			desk.on["start:1"] = function()
+				Click.force_cleanup(OWNER)
+				state = desk.events[1].state
+			end
+			helpers.assert_eq(Click.toggle_left_click(OWNER), false)
+			helpers.assert_eq(state, "discarded", "the prepared press is dropped by the pause itself")
+			helpers.assert_eq(desk.discards, 1)
+			helpers.assert_eq({ desk.taps[1].stops, desk.taps[2].stops }, { 1, 1 })
+		end)
+	end)
+
+	helpers.it("a tap that refused once makes the pause say so, though it stopped since", function()
+		for index = 1, 2 do
+			Desk.run(function(Click, desk)
+				local settled
+				refuse_once(desk, index)
+				desk.on["enabled:2"] = function()
+					desk.on["enabled:2"] = nil
+					settled = Click.force_cleanup(OWNER)
+				end
+				helpers.assert_eq(Click.toggle_left_click(OWNER), false)
+				helpers.assert_eq(settled, false)
+				helpers.assert_eq(Click.force_cleanup(OWNER), true)
+				Desk.assert_released(desk, "the next pause")
+			end)
+		end
+	end)
+end)
+
+helpers.describe("a pause that meets one refusal", function()
+	for _, side in ipairs({ "left", "right" }) do
+		helpers.it("says so for a held " .. side .. " click, and the next one is settled", function()
+			Desk.run(function(Click, desk)
+				Click["toggle_" .. side .. "_click"](OWNER)
+				refuse_once(desk, 2)
+				helpers.assert_eq(Click.force_cleanup(OWNER), false)
+				helpers.assert_eq(Click.force_cleanup(OWNER), true)
+				Desk.assert_released(desk, "the next pause")
+			end)
+		end)
+
+		helpers.it("says so for a tap already stuck: " .. side, function()
+			Desk.run(function(Click, desk)
+				Click["toggle_" .. side .. "_click"](OWNER)
+				desk.on["stop:2"] = Desk.refusal("false")
+				Click.force_cleanup(OWNER)
+				refuse_once(desk, 2)
+				helpers.assert_eq(Click.force_cleanup(OWNER), false)
+				helpers.assert_eq(Click.force_cleanup(OWNER), true)
+			end)
+		end)
+	end
+end)
+
+helpers.describe("a released click has no binding left", function()
+	local ways = {
+		["a key"] = function(_, desk) desk.press_key() end,
+		["its toggle"] = function(Click, _, side) Click["toggle_" .. side .. "_click"](OWNER) end,
+		["another action"] = function(Click) Click.release_held_for_tap("copy", OWNER) end,
+		["a pause"] = function(Click) Click.force_cleanup(OWNER) end,
+	}
+	for name, release in pairs(ways) do
+		helpers.it("after " .. name, function()
+			for _, side in ipairs({ "left", "right" }) do
+				Desk.run(function(Click, desk)
+					Click["toggle_" .. side .. "_click"](OWNER, "tap_3")
+					release(Click, desk, side)
+					Desk.assert_released(desk, name)
+					helpers.assert_nil(Click.capture_binding(OWNER, "tap_3", side .. "_click_toggle"))
+				end)
+			end
+		end)
+	end
+end)
+
+helpers.describe("work put off until the callback has returned", function()
+	helpers.it("is named for its button and its reason", function()
+		for _, side in ipairs({ "left", "right" }) do
+			Desk.run(function(Click, desk)
+				Click["toggle_" .. side .. "_click"](OWNER)
+				desk.on["post:drag"] = Desk.refusal("false")
+				desk.mouse_event(desk.taps[2], TYPES.mouseMoved)
+				desk.now = desk.now + 10
+				desk.mouse_event(desk.taps[2], TYPES[side .. "MouseUp"])
+				helpers.assert_contains(desk.deferred[1].label, side .. " click-hold drag")
+				helpers.assert_contains(desk.deferred[2].label, side .. " click-hold physical release")
+			end)
+		end
+	end)
+end)
