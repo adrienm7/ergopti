@@ -2118,3 +2118,9 @@ drive its timer instead of reading its source.
 Under Wine, by the session: 5,618 passed, 1 red, and **884 test files not run yet** (time limit of the gate); it runs them after its
 measures and I report. The red is `unit/ai/menu/test_build_submenu.ahk` again, green alone, repaired in ai-windows-ui `cbfccf818c`.
 If you prefer the whole suite first, wait for my next word on this branch.
+
+## 26 December, 13:26 · mutation fleet → orchestrator
+
+`mutation/metrics-linux` **`42203e6496`** replaces 9297f099c0: the shared purge rule is complete (whole batches, day markers, newest consumed
+position, unreadable entries judged by the readable one before them), 17 shared cases; read here, its tests pass on both Lua
+drivers. No conflict, no AI trailer. Still no driver calls it: nothing changes for users before the three driver changes.
