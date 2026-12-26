@@ -105,6 +105,7 @@ local MODULES = {
 	"tests.unit.shortcuts.test_timed_pause",
 	"tests.unit.shortcuts.test_timed_pause_owner",
 	"tests.unit.shortcuts.test_workflows_linux",
+	"tests.unit.shortcuts.test_workflow_running",
 	"tests.unit.shortcuts.test_parameter_prompt",
 	"tests.unit.hotstrings.engine.test_actions",
 	"tests.unit.hotstrings.engine.template.test_choices",
