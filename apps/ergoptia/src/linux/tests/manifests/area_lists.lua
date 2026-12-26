@@ -24,6 +24,7 @@ for _, area in ipairs({
 	require("tests.manifests.settings"),
 	require("tests.manifests.updater"),
 	require("tests.manifests.tap_hold"),
+	require("tests.manifests.shortcuts_contracts"),
 }) do
 	for _, module_name in ipairs(area) do MODULES[#MODULES + 1] = module_name end
 end
