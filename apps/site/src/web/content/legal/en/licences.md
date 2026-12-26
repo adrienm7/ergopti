@@ -35,7 +35,7 @@ The main components they include. The full notices travel with each package and 
 - [smol-toml](https://github.com/squirrelchat/smol-toml): BSD-3-Clause
 - [Lexique](https://www.lexique.org), French words, adapted: CC BY-SA 4.0
 - [12dicts](http://wordlist.aspell.net/12dicts/), English words: public domain
-- [AGID](http://wordlist.aspell.net), forms of the English words: its author's own licence, shipped with the dictionary
+- [AGID](http://wordlist.aspell.net), forms of the English words: its author's own license, shipped with the dictionary
 - [FrequencyWords](https://github.com/hermitdave/FrequencyWords), word frequencies, adapted: CC BY-SA 4.0
 
 ## Names of others

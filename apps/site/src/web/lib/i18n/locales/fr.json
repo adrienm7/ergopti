@@ -344,13 +344,14 @@
 		},
 		"privacy": {
 			"title": "Ce qu’elle ne fait pas.",
-			"lead": "Ce projet n’a pas de serveur. Ni les frappes ni aucune donnée personnelle ne sont envoyées à qui que ce soit.",
+			"lead": "Ce projet n’a pas de serveur : ni les frappes ni aucune donnée personnelle ne nous sont envoyées.",
 			"none": ["Aucun compte", "Aucune télémétrie", "Aucune publicité", "Aucun abonnement"],
 			"online_title": "Quand elle utilise Internet",
 			"online": [
 				"Pour chercher une mise à jour, une fois par jour. Cette recherche peut être coupée.",
 				"Pour télécharger les dispositions choisies.",
 				"Pour télécharger le moteur ou le modèle d’IA choisi, seulement une fois l’IA activée.",
+				"Pour envoyer le texte à un fournisseur d’IA en ligne, seulement s’il a été configuré.",
 				"Pour ouvrir dans le navigateur un rapport de bogue déjà rempli, seulement à la demande. Il peut être relu avant d’être envoyé."
 			],
 			"kicker": "Confidentialité",
@@ -358,7 +359,7 @@
 		},
 		"download": {
 			"title": "Windows, macOS, Linux, Android.",
-			"lead": "Aucun droit d’administrateur nécessaire.",
+			"lead": "Sur Windows et macOS, aucun droit d’administrateur n’est nécessaire.",
 			"windows": {
 				"detail": "Un seul programme, sans installateur.",
 				"action": "Télécharger pour Windows",
@@ -813,7 +814,7 @@
 			"expanders": "Ils remplacent une abréviation par un texte entier.",
 			"remappers": "Ils changent ce que fait une touche.",
 			"apps": "Elles remplacent du texte, changent des touches ou automatisent.",
-			"trainers": "Ils apprennent une disposition et entraînent les doigts."
+			"trainers": "Ils enseignent une disposition et entraînent les doigts."
 		},
 		"layouts": {
 			"title": "Dispositions de clavier comparées : bépo, Ergo-L, AZERTY",
@@ -1057,7 +1058,7 @@
 					"characters": "Caractères",
 					"year": "Première version",
 					"license": "Licence",
-					"open_source": "Open source",
+					"open_source": "Libre",
 					"commercial": "Vente de la disposition",
 					"digits": "Chiffres sans Maj",
 					"columns": "Version pour les claviers en colonnes",
@@ -1203,11 +1204,11 @@
 				"ansi_laptop": "ANSI (portable)",
 				"apple_iso_keypad": "Apple ISO (avec pavé numérique)",
 				"apple_ansi_keypad": "Apple ANSI (avec pavé numérique)",
-				"ortho_4x12": "Ortholinéaire 4×12 (Planck)",
-				"ortho_5x12": "Ortholinéaire 5×12 (Preonic)",
-				"split_3x6_3": "Scindé 3×6+3 (Corne)",
-				"split_4x6_5": "Scindé 4×6+5 (Lily58, Sofle)",
-				"ergo": "Ergo (ortholinéaire, Ergo-L)"
+				"ortho_4x12": "Orthogonal 4×12 (Planck)",
+				"ortho_5x12": "Orthogonal 5×12 (Preonic)",
+				"split_3x6_3": "En deux parties 3×6+3 (Corne)",
+				"split_4x6_5": "En deux parties 4×6+5 (Lily58, Sofle)",
+				"ergo": "Ergo (orthogonal, Ergo-L)"
 			}
 		},
 		"code_title": "Dessiner n’importe quelle disposition en SVG accessible",
@@ -1630,7 +1631,7 @@
 	},
 	"search": {
 		"title": "Rechercher sur le site {@layout}",
-		"description": "Chercher dans toutes les pages en français du site {@layout} : la disposition, l’application, les abréviations et les téléchargements.",
+		"description": "Chercher dans toutes les pages en français du site {@layout} : articles, glossaire, comparaisons, téléchargements et référence de chaque paquet.",
 		"heading": "Rechercher",
 		"label": "Mots à chercher",
 		"submit": "Rechercher",
@@ -2244,7 +2245,7 @@
 			},
 			"rights": {
 				"question": "Faut-il des droits d’administrateur ?",
-				"answer": "Non. Windows peut tout de même demander de confirmer le premier démarrage, car le programme n’est pas encore signé."
+				"answer": "Pas sur Windows ni sur macOS. Windows peut tout de même demander de confirmer le premier démarrage, car le programme n’est pas encore signé. Sur Linux, installer un paquet demande le mot de passe d’administrateur."
 			},
 			"remove": {
 				"question": "Comment la retirer ?",

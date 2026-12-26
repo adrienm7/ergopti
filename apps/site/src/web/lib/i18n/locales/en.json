@@ -344,13 +344,14 @@
 		},
 		"privacy": {
 			"title": "What it does not do.",
-			"lead": "This project has no server. Nothing about you or what you type is sent to anyone.",
+			"lead": "This project has no server: nothing about you or what you type is sent to us.",
 			"none": ["No account", "No telemetry", "No ads", "No subscription"],
 			"online_title": "When it does go online",
 			"online": [
 				"To check for updates, once a day. You can turn this off.",
 				"To download the layout files you select.",
 				"To download an AI engine or model you choose, only once you enable AI.",
+				"To send your text to an online AI provider, only if you set one up yourself.",
 				"To open a prefilled bug report in your browser, only when you ask. You read it before you post it."
 			],
 			"kicker": "Privacy",
@@ -358,7 +359,7 @@
 		},
 		"download": {
 			"title": "Windows, macOS, Linux, Android.",
-			"lead": "No administrator rights needed.",
+			"lead": "On Windows and macOS, no administrator rights are needed.",
 			"windows": {
 				"detail": "One program, no installer.",
 				"action": "Download for Windows",
@@ -1734,7 +1735,7 @@
 		},
 		"family": {
 			"title": "{name}: the full list in {@app}",
-			"description": "The {count} entries of the « {name} » family in {@app}: what you type, and the text you get.",
+			"description": "The {count} entries of the “{name}” family in {@app}: what you type, and the text you get.",
 			"lead": "{text} Here are the {count} entries, read from the files the app loads.",
 			"typed": "You type",
 			"written": "You get"
@@ -2244,7 +2245,7 @@
 			},
 			"rights": {
 				"question": "Do I need administrator rights?",
-				"answer": "No. Windows may still ask you to confirm the first start, because the program is not signed yet."
+				"answer": "Not on Windows or macOS, though Windows may ask you to confirm the first start, because the program is not signed yet. On Linux, installing a package asks for the administrator password."
 			},
 			"remove": {
 				"question": "How do I remove it?",
