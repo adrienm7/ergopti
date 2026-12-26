@@ -15,8 +15,9 @@
 ; for their rows, the registered hotstrings, an expansion the next Backspace would
 ; undo, the time of the last key, the application in front, the one the metrics
 ; time and the counts they have not written, the log's level and the lines it holds
-; back, the pollers of finished child processes, a warm-up to ask again, the open latency frames, the
-; hotstring categories a menu build added and the owners of the keyboard output.
+; back, the prediction on screen, the pollers of finished child processes, a warm-up
+; to ask again, the open latency frames, the hotstring categories a menu build added
+; and the owners of the keyboard output.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -74,6 +75,7 @@ ProcessStatePutBack() {
 	global _MenuDeferredChildren
 	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT, _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_Ollama_WarmupRetryFn
+	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
 	static MinLevel := LOGGER_MIN_LEVEL
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
@@ -101,6 +103,9 @@ ProcessStatePutBack() {
 		_LoggerRefreshFastFlags()
 	}
 	_Stub_ResetOutputHost()
+	; A prediction still on screen keeps Tab, which then completed no hotstring.
+	_Stub_LlmTooltipVisible := false, _Stub_LlmTooltipLoading := false
+	_Stub_LlmTooltipText := "", _Stub_LlmPresentedRecord := 0
 	KLHook.prev_app := "", KLHook.prev_title := ""
 	KLHook.app_entered_at := 0, KLHook.title_entered_at := 0
 	; Counts no ledger has taken yet: the next reader wrote them into its own database.
