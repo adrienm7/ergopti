@@ -1585,6 +1585,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-circut.cjs"],
 			"repro": "npm run test:mutation-import-adapters-a-circut"
+		},
+		{
+			"id": "mutation-remap-karabiner",
+			"ordinal": 1240,
+			"name": "A Karabiner-Elements file is read into taps and holds, or says why one cannot be reproduced.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-remap-karabiner.cjs"],
+			"repro": "npm run test:mutation-remap-karabiner"
 		}
 	]
 }
