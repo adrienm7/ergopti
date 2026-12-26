@@ -11,4 +11,5 @@ return {
 	"tests.unit.keyboard.test_pair_editor_failing_owners",
 	"tests.unit.keyboard.test_pair_editor_rows",
 	"tests.unit.keyboard.test_pair_editor_sessions",
+	"tests.unit.keyboard.test_simultaneous_pair_action",
 }
