@@ -150,6 +150,11 @@ test('each title sorts its column, a second press reverses it', () => {
 	assert.equal(rows(page)[0][3], 'D');
 });
 
+test('the table body holds its rows and nothing between them', () => {
+	const body = /<tbody>([\s\S]*)<\/tbody>/.exec(shown().html('sfb_pairs_container'))[1];
+	assert.equal(body.replace(/<tr>[\s\S]*?<\/tr>/g, '').trim(), '');
+});
+
 test('only the two hundred first pairs are listed', () => {
 	const page = shown({ de: item(1) });
 	const data = [];

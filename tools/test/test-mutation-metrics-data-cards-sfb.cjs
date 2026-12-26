@@ -159,6 +159,11 @@ test('a single pair is already a share, spared or typed', () => {
 	assert.match(alone.text('sfb_avoided'), /\(100,0 %\)$/);
 });
 
+test('spared pairs with nothing typed by hand have no share to give', () => {
+	const page = shown({ history: { de: item(2, { hs: 2 }) } });
+	assert.match(page.text('sfb_avoided'), /^2 .*\(0,0 %\)$/);
+});
+
 test('the heatmap waits until the keyboard view is on screen', () => {
 	const page = shown();
 	let drawn = 0;
