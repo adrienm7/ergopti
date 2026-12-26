@@ -35,6 +35,13 @@ const SHORTCUT_GENERATORS = [
 			'{ergoptia.linux}/_generated/terminal_chords.lua',
 			'{ergoptia.windows}/_generated/terminal_chords.ahk'
 		]
+	},
+	{
+		script: 'codegen/actions/codegen-game-keys.cjs',
+		outputs: [
+			'{layouts}/_generated/common/engine/emulation/game_keys_data.lua',
+			'{ergoptia.windows}/_generated/game_keys_names.ahk'
+		]
 	}
 ];
 
