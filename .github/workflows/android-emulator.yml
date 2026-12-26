@@ -1,0 +1,83 @@
+# .github/workflows/android-emulator.yml
+
+# Types with the Android keyboard in the fields of real applications, on an
+# emulated phone. One push of this file is one run; nothing else starts it. It
+# holds no secret: the app is signed with a key made for the run alone.
+
+name: Android emulator
+
+on:
+  push:
+    branches: [android-tests]
+    paths:
+      - .github/workflows/android-emulator.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-emulator
+  cancel-in-progress: false
+
+jobs:
+  type:
+    name: Type in real fields
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+      IMAGE: system-images;android-34;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install the build tools and the packages
+        run: |
+          set -euo pipefail
+          read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
+          sudo python3 tools/ci/runner/ubuntu_apt.py -y --no-install-recommends "${packages[@]}"
+          npm ci --ignore-scripts
+
+      - name: Build the app with a key of its own
+        run: node apps/*/src/android/tools/build-apk.cjs --test-key
+
+      - name: Install the emulated phone
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$tools/sdkmanager" --licenses > /dev/null || true
+          "$tools/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
+          echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
+
+      - name: Start it and type
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          mkdir -p "$RUNNER_TEMP/emulator"
+          emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator/log.txt" 2>&1 &
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+            adb shell settings put global "$scale" 0
+          done
+          node apps/*/src/android/tools/type-in-fields.cjs
+
+      - name: Keep the pictures and the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-emulator
+          path: |
+            apps/*/src/android/out/e2e/
+            ${{ runner.temp }}/emulator/
+          if-no-files-found: warn
+          retention-days: 7
