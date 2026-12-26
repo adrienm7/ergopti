@@ -357,6 +357,7 @@ local MODULES = {
 	"tests.unit.settings.scope.test_shortcuts_scope_shortcut_retained_native",
 	"tests.unit.settings.scope.test_shortcuts_scope_keyboard_group",
 	"tests.unit.settings.scope.test_tap_hold_scope",
+	"tests.unit.settings.scope.test_tap_hold_scope_owner",
 	"tests.unit.settings.scope.test_tap_hold_scope_obsolete",
 	"tests.unit.settings.test_paths_shared_root_layouts",
 	"tests.unit.settings.test_paths_default_config_dir",
