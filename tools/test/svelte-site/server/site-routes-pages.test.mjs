@@ -52,12 +52,14 @@ test('the changelog lists each stable release by its day and tag', async () => {
 	});
 });
 
+const SYSTEMS = ['windows', 'macos', 'linux', 'android'];
 const DOWNLOADS = Object.fromEntries(
-	['windows', 'macos', 'linux'].map((id) => [
+	SYSTEMS.map((id) => [
 		id,
 		{ app: `${id}-app`, appFiles: [`${id}.bin`, 'other'], layout: `${id}-layout` }
 	])
 );
+Object.assign(DOWNLOADS.android, { optional: true, layout: null });
 const downloads = {
 	DOWNLOADS,
 	INSTALL_COMMAND: 'install',
@@ -66,7 +68,9 @@ const downloads = {
 	OS_COMMAND: 'which',
 	PRINTABLES: { full: 'f.pdf' },
 	latestRelease: () => ({ version: '2', day: 'd' }),
-	appDownloads: (language) => ['windows', 'linux'].map((id) => ({ id, language })),
+	appDownloads: (language) => ['windows', 'linux', 'android'].map((id) => ({ id, language })),
+	mainDownload: (language) => ['main', language],
+	stageWord: (id, language) => (id === 'windows' ? null : `${id} stage ${language}`),
 	linuxMethods: () => ['method'],
 	distributionStyle: (methods) => `style of ${methods}`
 };
@@ -84,21 +88,27 @@ test('the download page lists each system, the command for Linux alone', async (
 			address,
 			version: '2',
 			day: 'd',
+			main: ['main', lang],
 			printables: [['full', 'f.pdf']],
 			systems: [
 				{ id: 'windows', language: lang, layout: 'windows-layout', command: null },
-				{ id: 'linux', language: lang, layout: 'linux-layout', command: 'install' }
+				{ id: 'linux', language: lang, layout: 'linux-layout', command: 'install' },
+				{ id: 'android', language: lang, layout: null, command: null }
 			]
 		});
 });
 
 test('a system’s page has its file, its commands and on Linux its ways', async () => {
+	let layouts = 899;
 	const { load, entries } = await loadRoute(`${PAGES}/download/[system]/+page.server.js`, {
-		'#lib/server/downloads.server.js': downloads
+		'#lib/server/downloads.server.js': downloads,
+		'#lib/server/analyzer.server.js': {
+			analyzer: { engine: { libraryLayouts: () => Array(layouts) } }
+		}
 	});
 	assert.deepEqual(
 		entries(),
-		['windows', 'macos', 'linux'].flatMap((system) => [
+		SYSTEMS.flatMap((system) => [
 			{ system, lang: undefined },
 			{ system, lang: 'fr' }
 		])
@@ -117,7 +127,17 @@ test('a system’s page has its file, its commands and on Linux its ways', async
 		version: '2',
 		day: 'd',
 		system: 'linux',
-		file: { href: 'linux-app', names: ['linux.bin', 'other'] },
+		status: 'linux stage fr',
+		kicker: null,
+		file: {
+			id: 'linux',
+			href: 'linux-app',
+			files: ['linux.bin', 'other'],
+			optional: undefined,
+			stage: 'linux stage fr'
+		},
+		hasLayout: true,
+		features: null,
 		commands,
 		methods: ['method'],
 		style: 'style of method',
@@ -126,6 +146,26 @@ test('a system’s page has its file, its commands and on Linux its ways', async
 	const windows = load({ params: { system: 'windows' } });
 	assert.equal(windows.methods, null);
 	assert.equal(windows.style, null);
+	assert.equal(windows.status, null);
+	const android = load({ params: { system: 'android', lang: 'fr' } });
+	assert.equal(android.kicker, 'fr:app.download.kicker');
+	assert.equal(android.file.optional, true);
+	assert.equal(android.file.stage, 'android stage fr');
+	assert.equal(android.hasLayout, false);
+	assert.equal(android.methods, null);
+	const ids = [
+		'layouts',
+		'hotstrings',
+		'split',
+		'shapes',
+		'themes',
+		'copied',
+		'dictation',
+		'private'
+	];
+	assert.deepEqual(android.features, { ids, values: { count: 800 } });
+	layouts = 900;
+	assert.equal(load({ params: { system: 'android' } }).features.values.count, 900);
 	for (const system of ['beos', 'toString'])
 		assert.throws(() => load({ params: { system } }), { status: 404 });
 });

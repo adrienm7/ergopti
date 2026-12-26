@@ -37,7 +37,7 @@ const STUBS = [
 
 const DATA = {
 	head: '<meta data-home content="x">',
-	windows: '/w.exe',
+	main: { windows: '/w.exe', stage: ' (beta)' },
 	svg: '<svg data-home-board></svg>',
 	version: '9.1',
 	homeRow: ['a', 'b'],
@@ -69,7 +69,7 @@ async function hero() {
 	assert.equal(elements(head, 'meta')[0].attributes['data-home'], '');
 	assert.equal(only(out, 'h1').text, t('home.hero.title'));
 	assert.ok(texts(out, 'p').includes(t('home.hero.lead')));
-	assert.deepEqual(given(out, 'MainDownload'), [{ windows: '/w.exe' }]);
+	assert.deepEqual(given(out, 'MainDownload'), [DATA.main]);
 	const [layout] = elements(out, 'a');
 	assert.deepEqual([layout.attributes.href, layout.text], ['/fr/ergopti', t('home.hero.layout')]);
 	const promises = byAttribute(out, 'ul', 'class', 'promises');

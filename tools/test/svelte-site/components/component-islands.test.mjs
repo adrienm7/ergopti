@@ -247,7 +247,8 @@ async function dashboards() {
 const SYSTEMS = [
 	{ id: 'windows', app: '/w.exe', files: ['w.exe', 'w.zip'], status: null, gaps: [] },
 	{ id: 'macos', app: '/m.zip', files: ['m.zip'], status: 'Beta', gaps: ['No x', 'No x', 'No y'] },
-	{ id: 'linux', app: '/l.deb', files: ['l.deb'], status: null, gaps: [] }
+	{ id: 'linux', app: '/l.deb', files: ['l.deb'], status: null, gaps: [] },
+	{ id: 'android', app: '/all', files: ['a.apk'], optional: true, status: 'alpha', gaps: [] }
 ];
 
 /** A file per system, except Linux whose page asks which distribution. */
@@ -255,14 +256,20 @@ async function downloads() {
 	const page = await rendered('en', 'Downloads', { systems: SYSTEMS });
 	const { html, head, t, navigation } = page;
 	assert.deepEqual(scripts(head), ['/js/downloads.js']);
-	const list = byAttribute(html, 'ul', 'class', 'platforms');
+	const list = byAttribute(html, 'ul', 'class', 'platforms pairs');
 	assert.equal(list.attributes['data-release'], navigation.RELEASE_API);
 	assert.equal(list.attributes['data-locale'], page.locale);
-	const [windows, macos, linux] = elements(html, 'li').filter((li) => classes(li).includes('card'));
+	const [windows, macos, linux, android] = elements(html, 'li').filter((li) =>
+		classes(li).includes('card')
+	);
 	const file = byAttribute(windows.inner, 'a', 'class', 'button');
 	assert.equal(file.attributes.href, '/w.exe');
 	assert.equal(file.attributes['data-files'], 'w.exe w.zip');
-	assert.equal(file.text, t('app.download.windows.action'));
+	assert.equal(file.text, t('app.download.windows.action', { stage: '' }));
+	for (const name of ['data-releases', 'data-found', 'data-missing'])
+		assert.equal(file.attributes[name], undefined, name);
+	optionalFile(byAttribute(android.inner, 'a', 'class', 'button'), page, '/all', 'a.apk');
+	assert.deepEqual(hrefs(android.inner), ['/all', '/download/android']);
 	assert.deepEqual(hrefs(windows.inner), ['/w.exe', '/download/windows']);
 	assert.equal(elements(windows.inner, 'span').length, 0);
 	assert.equal(elements(windows.inner, 'details').length, 0);
@@ -279,6 +286,23 @@ async function downloads() {
 	assert.equal(ask.text, t('app.download.linux.action'));
 }
 
+/**
+ * A file not every release has: the button says where to look until the script has found it,
+ * and carries what it then says, with the release stage.
+ */
+function optionalFile(link, { t, navigation }, href, names) {
+	const stage = ' (alpha)';
+	const found = t('app.download.android.action', { stage });
+	assert.ok(found.endsWith(stage));
+	assert.deepEqual(
+		['href', 'data-files', 'data-releases', 'data-found', 'data-missing'].map(
+			(name) => link.attributes[name]
+		),
+		[href, names, navigation.NEWEST_RELEASES_API, found, t('app.download.android.missing')]
+	);
+	assert.equal(link.text, t('app.download.android.unknown'));
+}
+
 /** The last link lists every file of the release. */
 async function downloadsAll() {
 	const page = await rendered('en', 'Downloads', { systems: [SYSTEMS[0]] });
@@ -290,8 +314,7 @@ async function downloadsAll() {
 /** One system's file, then the steps in order. */
 async function fileSteps() {
 	const page = await rendered('fr', 'FileSteps', {
-		file: { href: '/f.zip', names: ['a.zip', 'b.zip'] },
-		action: 'Take it',
+		file: { id: 'windows', href: '/f.zip', files: ['a.zip', 'b.zip'] },
 		steps: ['Open it', 'Run it']
 	});
 	assert.deepEqual(scripts(page.head), ['/js/downloads.js']);
@@ -301,8 +324,14 @@ async function fileSteps() {
 	const link = only(page.html, 'a');
 	assert.equal(link.attributes.href, '/f.zip');
 	assert.equal(link.attributes['data-files'], 'a.zip b.zip');
-	assert.equal(link.text, 'Take it');
+	assert.equal(link.text, page.t('app.download.windows.action', { stage: '' }));
+	assert.equal(link.attributes['data-releases'], undefined);
 	assert.deepEqual(texts(page.html, 'li'), ['Open it', 'Run it']);
+	const optional = await rendered('en', 'FileSteps', {
+		file: { id: 'android', href: '/r', files: ['a.apk'], optional: true, stage: 'alpha' },
+		steps: []
+	});
+	optionalFile(only(optional.html, 'a'), optional, '/r', 'a.apk');
 }
 
 /** The package's drawing stands until its live board is there, in the page's words. */

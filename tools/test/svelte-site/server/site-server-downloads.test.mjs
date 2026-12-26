@@ -14,7 +14,8 @@ import { test } from 'node:test';
 import { loadServerModule } from '../support/mutation-site-server-loader.mjs';
 import { up } from '../support/site-specifiers.mjs';
 
-const RELEASE = 'https://git.test/releases/latest';
+const RELEASES = 'https://git.test/releases';
+const RELEASE = `${RELEASES}/latest`;
 const METHODS = [
 	{ id: 'deb', files: ['{app}.deb'], distributions: [{ id: 'debian', name: 'Debian' }] },
 	{ id: 'rpm', files: ['{app}.rpm'], distributions: [{ id: 'fedora', name: 'Fedora' }] },
@@ -31,6 +32,11 @@ const METHODS = [
 	}
 ];
 
+const STATUSES = {
+	en: { alpha: 'alpha', beta: 'beta' },
+	fr: { alpha: 'alpha', beta: 'bêta' }
+};
+
 const load = (copy = false, platforms = {}) =>
 	loadServerModule('downloads.server.js', {
 		[`${up(2)}content/data/_history/site_history.json`]: {
@@ -42,7 +48,13 @@ const load = (copy = false, platforms = {}) =>
 			}
 		},
 		[`${up(2)}content/downloads/linux.json`]: { default: { methods: METHODS } },
-		'../navigation.js': { LATEST_RELEASE: RELEASE, REPOSITORY: 'https://git.test' },
+		[`${up(2)}content/learn/statuses.json`]: { default: STATUSES },
+		'../i18n/languages.js': { DEFAULT_LANGUAGE: 'en' },
+		'../navigation.js': {
+			LATEST_RELEASE: RELEASE,
+			RELEASES,
+			REPOSITORY: 'https://git.test'
+		},
 		'./build.server.js': { IS_COPY: copy },
 		'./data.server.js': {
 			content: {
@@ -93,7 +105,8 @@ test('the files of each system', async () => {
 				app: file('App-x86_64.AppImage'),
 				appFiles: ['App-x86_64.AppImage'],
 				layout: file('Lay_xkb.zip')
-			}
+			},
+			android: { app: RELEASES, appFiles: ['App-android.apk'], optional: true, layout: null }
 		}
 	);
 	assert.equal(BREW_COMMAND, 'brew tap adrienm7/ergopti && brew install --cask app');
@@ -103,20 +116,37 @@ test('a system’s gaps are listed only when it has a status', async () => {
 	const platforms = {
 		windows: { status: null, gaps: [{ reason: 'ignored' }] },
 		macos: { status: 'beta', gaps: [{ reason: 'a' }, { reason: 'b' }] },
-		linux: { status: null }
+		linux: { status: null },
+		android: { status: 'alpha', gaps: [] }
 	};
 	const { appDownloads } = await load(false, platforms);
-	const [windows, macos, linux] = appDownloads('fr');
+	const [windows, macos, linux, android] = appDownloads('fr');
 	assert.deepEqual(windows, {
 		id: 'windows',
 		app: file('App.exe'),
 		files: ['App.exe'],
+		optional: false,
 		status: null,
 		gaps: []
 	});
 	assert.deepEqual(macos.gaps, ['fr:a', 'fr:b']);
-	assert.equal(macos.status, 'beta');
+	assert.equal(macos.status, 'bêta');
 	assert.deepEqual(linux.gaps, []);
+	assert.equal(android.optional, true);
+	assert.equal(android.status, 'alpha');
+});
+
+test('a release stage is said in the page’s language, and nothing once stable', async () => {
+	const { stageWord, mainDownload } = await load(false, {
+		macos: { status: 'beta' },
+		android: { status: 'beta' }
+	});
+	assert.equal(stageWord('macos', 'fr'), 'bêta');
+	assert.equal(stageWord('macos'), 'beta');
+	assert.deepEqual(mainDownload('fr'), { windows: file('App.exe'), stage: ' (bêta)' });
+	const stable = await load(false, { android: { status: null } });
+	assert.equal(stable.stageWord('android', 'fr'), null);
+	assert.deepEqual(stable.mainDownload(), { windows: file('App.exe'), stage: '' });
 });
 
 test('each way to install on Linux, with its file and command', async () => {

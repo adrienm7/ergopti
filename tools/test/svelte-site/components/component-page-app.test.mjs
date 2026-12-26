@@ -43,6 +43,7 @@ const STUBS = [
 
 const APP = {
 	head: '<meta data-app content="x">',
+	main: { windows: '/w.exe', stage: ' (beta)' },
 	systems: [
 		{ id: 'macos', app: '/m' },
 		{ id: 'windows', app: '/w.exe' }
@@ -82,7 +83,7 @@ async function appHero() {
 	assert.equal(only(out, 'h1').text, t('products.app'));
 	const paragraphs = texts(out, 'p');
 	assert.ok(paragraphs.includes(t('app.hero.tag')) && paragraphs.includes(t('app.hero.lead')));
-	assert.deepEqual(given(out, 'MainDownload'), [{ windows: '/w.exe' }]);
+	assert.deepEqual(given(out, 'MainDownload'), [APP.main]);
 	const [more] = elements(out, 'a');
 	assert.deepEqual([more.attributes.href, more.text], ['#expansion', t('app.hero.more')]);
 	for (const name of ['AppPages', 'Film', 'Community'])

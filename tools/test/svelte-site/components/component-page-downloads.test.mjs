@@ -31,11 +31,13 @@ const DOWNLOAD = {
 	version: '1.2.3',
 	day: '2026-05-04',
 	address: 'https://site.test/download',
+	main: { windows: '/w.exe', stage: ' (beta)' },
 	printables: [['letters', 'files/letters.pdf']],
 	systems: [
 		{ id: 'linux', app: '/l', files: ['l'], layout: '/d/layout.tar.gz', command: 'curl it | sh' },
 		{ id: 'windows', app: '/w.exe', files: ['w.exe'], layout: '/d/w/kbd.zip', command: null },
-		{ id: 'macos', app: '/m', files: ['m'], layout: '/m.bundle', command: null }
+		{ id: 'macos', app: '/m', files: ['m'], layout: '/m.bundle', command: null },
+		{ id: 'android', app: '/all', files: ['a.apk'], layout: null, command: null }
 	]
 };
 const PAGE_STUBS = ['Community', 'Downloads', 'MainDownload', 'PageTitle', 'Section', 'Ideas'];
@@ -53,7 +55,7 @@ async function downloadTop() {
 		}
 	]);
 	assert.deepEqual(given(out, 'MainDownload'), [
-		{ windows: '/w.exe', address: 'https://site.test/download' }
+		{ ...DOWNLOAD.main, address: 'https://site.test/download' }
 	]);
 	assert.equal(byAttribute(out, 'small', 'data-for', 'phone').text, t('download.phone'));
 	assert.deepEqual(given(out, 'Downloads'), [{ systems: DOWNLOAD.systems }]);
@@ -126,7 +128,10 @@ function downloadPrintables(out, t) {
 	const problems = elements(out, 'a').filter((link) => link.attributes.href.includes('#problems'));
 	assert.deepEqual(
 		problems.map((link) => [link.attributes.href, link.text]),
-		['windows', 'macos', 'linux'].map((id) => [`/fr/download/${id}#problems`, t(`platforms.${id}`)])
+		['windows', 'macos', 'linux', 'android'].map((id) => [
+			`/fr/download/${id}#problems`,
+			t(`platforms.${id}`)
+		])
 	);
 }
 
@@ -136,7 +141,11 @@ const system = (id, extra = {}) => ({
 	version: '2.0.0',
 	day: '2026-01-02',
 	system: id,
-	file: { href: '/f', names: ['f'] },
+	status: null,
+	kicker: null,
+	file: { id, href: '/f', files: ['f'] },
+	hasLayout: true,
+	features: null,
 	commands: { blocked: 'x' },
 	methods: null,
 	style: null,
@@ -155,7 +164,16 @@ const SYSTEM_STUBS = [
 const PROBLEMS = {
 	windows: ['blocked', 'missing_windows', 'excel'],
 	macos: ['unverified', 'permissions', 'missing_macos', 'variant', 'ansi', 'homebrew'],
-	linux: ['appimage', 'keyboard', 'missing_linux', 'command', 'diagnose', 'deadkeys', 'uninstall']
+	linux: ['appimage', 'keyboard', 'missing_linux', 'command', 'diagnose', 'deadkeys', 'uninstall'],
+	android: ['source_android', 'missing_android', 'warning_android']
+};
+
+/** What only the Android page is given: a file not every release has, no layout and a tour. */
+const ANDROID = {
+	status: 'alpha',
+	kicker: 'Download',
+	hasLayout: false,
+	features: { ids: ['layouts', 'private'], values: { count: 800 } }
 };
 
 /** Its release, its file and steps, what comes after and the problems it meets. */
@@ -164,38 +182,53 @@ async function systemPage(id) {
 	const data = system(id, {
 		head: '<meta data-system content="x">',
 		methods,
-		style: methods && 'S'
+		style: methods && 'S',
+		...(id === 'android' && ANDROID)
 	});
 	const page = await renderPage('download/[system]', { data, stubbed: SYSTEM_STUBS });
 	const { out, head, t, date, list } = page;
 	assert.equal(elements(head, 'meta')[0].attributes['data-system'], '');
 	assert.deepEqual(given(out, 'PageTitle'), [
 		{
-			kicker: t('download.release', { version: '2.0.0', date: date('2026-01-02') }),
+			kicker: data.kicker ?? t('download.release', { version: '2.0.0', date: date('2026-01-02') }),
 			title: t(`download.systems.${id}.heading`),
 			lead: t(`download.systems.${id}.lead`)
 		}
 	]);
 	assert.deepEqual(given(out, 'Problems'), [{ ids: PROBLEMS[id], commands: { blocked: 'x' } }]);
-	assert.deepEqual(given(out, 'Ideas'), [
-		{ path: `download.systems.${id}.after`, ids: ['first', 'update', 'remove'] }
-	]);
+	const after = { path: `download.systems.${id}.after`, ids: ['first', 'update', 'remove'] };
+	const features = data.features && {
+		path: 'download.systems.android.features.items',
+		...data.features,
+		pairs: true
+	};
+	assert.deepEqual(given(out, 'Ideas'), features ? [features, after] : [after]);
+	const stages = elements(out, 'p').filter((p) => classes(p).includes('status'));
+	assert.deepEqual(
+		stages.map((note) => note.text),
+		data.status ? [t('download.status', { status: data.status })] : []
+	);
 	installWay(out, data, { t, list });
 	assert.equal(given(out, 'Community').length, 1);
-	systemFrame(out, t);
+	systemFrame(out, t, data);
 }
 
 /** The links to the other files, and the titles of the two sections. */
-function systemFrame(out, t) {
+function systemFrame(out, t, data) {
 	const links = elements(out, 'a');
 	assert.deepEqual(
 		links.map((link) => [link.attributes.href, link.text]),
 		[
 			['/download', t('download.systems.others')],
-			['/download#layout', t('download.systems.layout')]
+			...(data.hasLayout ? [['/download#layout', t('download.systems.layout')]] : [])
 		]
 	);
+	const tour = {
+		kicker: t('download.systems.android.features.kicker'),
+		title: t('download.systems.android.features.title')
+	};
 	assert.deepEqual(given(out, 'Section'), [
+		...(data.features ? [tour] : []),
 		{
 			tone: 'alt',
 			kicker: t('download.systems.after.kicker'),
@@ -224,7 +257,6 @@ function installWay(out, data, { t, list }) {
 	assert.deepEqual(steps, [
 		{
 			file: data.file,
-			action: t(`app.download.${id}.action`),
 			steps: list(`download.systems.${id}.steps`)
 		}
 	]);

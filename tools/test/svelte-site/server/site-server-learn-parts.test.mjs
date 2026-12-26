@@ -26,7 +26,9 @@ const load = (files) =>
 			'$app/paths': { resolve: (path) => `[${path}]` },
 			[`${up(2)}content/data/_history/site_history.json`]: { default: { posts: {} } },
 			[`${up(2)}content/learn/pages.json`]: { default: {} },
-			[`${up(2)}content/learn/statuses.json`]: { default: {} },
+			[`${up(2)}content/learn/statuses.json`]: {
+				default: { en: { beta: 'beta' }, fr: { beta: 'bêta' } }
+			},
 			'../i18n/index.js': {
 				translator: (language) => ({
 					t: (key) => `${language}:${key}`,
@@ -52,7 +54,8 @@ const load = (files) =>
 			'./data.server.js': {
 				dataDigits: (key) => (key === 'two' ? 2 : undefined),
 				dataValue: () => 3,
-				isPercentage: () => false
+				isPercentage: () => false,
+				requiredValue: (key) => (key.includes('.stable.') ? '' : 'beta')
 			}
 		},
 		globOf({ [FILES]: Object.fromEntries(files) })
@@ -120,4 +123,31 @@ test('a page written for French needs no English one and keeps its own facts', a
 	assert.equal(english.measured, 'ergol');
 	assert.equal(english.href, '/learn/layouts/l');
 	assert.match(english.html, /<a href="\[\/learn\/layouts\/l\]">see<\/a>/);
+});
+
+test('a release stage follows its system in brackets, and leaves no blank once stable', async () => {
+	const body =
+		'On Linux \n\t{{data:platforms.a.badge}}, on Windows {{data:platforms.stable.badge}}.';
+	const { readPage } = await load([
+		file('en/articles/a.md', page('title: A', body)),
+		file('fr/articles/a.md', page('title: A', body))
+	]);
+	assert.equal(readPage('en', 'articles', 'a').html, '<p>On Linux (beta), on Windows.</p>\n');
+	assert.match(readPage('fr', 'articles', 'a').html, /On Linux \(bêta\), on Windows\./);
+});
+
+test('a reworded heading keeps the address it was published at', async () => {
+	const body = '## New words {#old-address}\n\n## Plain {#Not kept} end\n\n### Deeper {#deep-1}';
+	const { readPage } = await load([file('en/articles/a.md', page('title: A', body))]);
+	const { html, contents } = readPage('en', 'articles', 'a');
+	assert.match(html, /<h2 id="old-address">New words<\/h2>/);
+	assert.match(html, /<h3 id="deep-1">Deeper<\/h3>/);
+	assert.match(html, /\{#Not kept\} end<\/h2>/);
+	assert.deepEqual(
+		contents.map(({ id, text }) => [id, text]),
+		[
+			['old-address', 'New words'],
+			['plain-not-kept-end', 'Plain {#Not kept} end']
+		]
+	);
 });

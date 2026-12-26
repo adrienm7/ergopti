@@ -335,16 +335,19 @@ async function appPages() {
 
 /** One answer per system; on the download page none leads back to it. */
 async function mainDownload() {
-	const { out, t } = await on('en', 'MainDownload', { windows: '/w.exe' });
+	const stage = ' (stage)';
+	const { out, t } = await on('en', 'MainDownload', { windows: '/w.exe', stage });
 	const answers = (markup) =>
 		elements(markup, 'a').map((a) => [a.attributes['data-for'], a.attributes.href, a.text]);
 	const systems = [
 		['windows', '/w.exe'],
 		['macos', '/download/macos'],
 		['linux', '/download/linux'],
-		['arm', '/download/linux']
+		['arm', '/download/linux'],
+		['android', '/download/android']
 	];
-	const line = ([id, href]) => [id, href, t(`download.main.${id}`)];
+	const line = ([id, href]) => [id, href, t(`download.main.${id}`, { stage })];
+	assert.ok(t('download.main.android', { stage }).endsWith(stage));
 	assert.deepEqual(
 		answers(out),
 		[['any', '/download'], ...systems, ['phone', '/download']].map(line)
@@ -352,6 +355,7 @@ async function mainDownload() {
 	for (const a of elements(out, 'a')) assert.deepEqual(classes(a), ['button']);
 	const own = await on('en', 'MainDownload', {
 		windows: '/w.exe',
+		stage,
 		address: 'https://site.test/download?a=b c'
 	});
 	const mail = `mailto:?subject=${encodeURIComponent(t('products.app'))}&body=https%3A%2F%2Fsite.test%2Fdownload%3Fa%3Db%20c`;

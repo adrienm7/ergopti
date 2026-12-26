@@ -22,18 +22,19 @@ const families = { hotstringFamilies: () => [{ count: 4 }, { count: 6 }] };
 const figures = { figures: 'figures' };
 const downloads = {
 	DOWNLOADS: { windows: { app: 'exe' } },
-	appDownloads: (language) => ['systems', language]
+	appDownloads: (language) => ['systems', language],
+	mainDownload: (language) => ['main', language]
 };
 const jsonld = {
 	'#site-seo/lib/jsonld.js': { softwareApplication: (seo, node) => ({ software: node }) }
 };
-const software = (lang, path, name, description) => ({
+const software = (lang, path, name, description, systems = 'Windows, macOS, Linux') => ({
 	software: {
 		name: `${lang}:${name}`,
 		description: `${lang}:${description}`,
 		path,
 		category: 'UtilitiesApplication',
-		operatingSystem: 'Windows, macOS, Linux'
+		operatingSystem: systems
 	}
 });
 
@@ -68,7 +69,7 @@ test('the home page shows our layout, its ranking and three articles', async () 
 			},
 			svg: ['board', { single: 'base' }],
 			version: '9',
-			windows: 'exe',
+			main: ['main', lang],
 			homeRow: 'row',
 			expansion: ['hotstring', `${lang}:app.expansion.shown:1`],
 			french: ['ranking', FRENCH, RANKED, lang],
@@ -105,7 +106,15 @@ test('the app page counts what it does and names each system', async () => {
 	assert.deepEqual(load({ params: { lang: 'fr' } }), {
 		head: {
 			...headOf('fr', `/${APP_ROUTE}`, 'app'),
-			jsonld: [software('fr', `/${APP_ROUTE}`, 'products.app', 'app.description')]
+			jsonld: [
+				software(
+					'fr',
+					`/${APP_ROUTE}`,
+					'products.app',
+					'app.description',
+					'Windows, macOS, Linux, Android'
+				)
+			]
 		},
 		expansions: ['typed fr:app.expansion.shown:1', 'typed fr:app.expansion.shown:2'],
 		entries: 10,
@@ -113,6 +122,7 @@ test('the app page counts what it does and names each system', async () => {
 		threshold: 'value of tap_hold.tool.default_activation_ms',
 		counts: { hotstrings: 1, settings: 2, languages: 3 },
 		figures: 'figures',
+		main: ['main', 'fr'],
 		systems: ['systems', 'fr']
 	});
 });
