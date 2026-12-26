@@ -660,4 +660,12 @@ public class GuardTest {
 		t.k.act("deleteword");
 		Assert.assertEquals(b.toString(), t.k.f.e.toString());
 	}
+
+	/** Two layouts named in another script keep a file each; the others keep the name they had. */
+	@Test
+	public void layoutsOfAnyScriptKeepTheirFile() {
+		Assert.assertNotEquals(Store.id("Русская"), Store.id("Ελληνικά"));
+		Assert.assertEquals("own-bepo-ete-2", Store.id("Bépo été 2"));
+		for (String s : new String[] { "Русская", "日本 (かな)" }) Assert.assertTrue(Store.id(s), Store.id(s).matches("own-[a-z0-9-]*"));
+	}
 }
