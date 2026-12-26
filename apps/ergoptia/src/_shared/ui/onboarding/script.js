@@ -1211,6 +1211,8 @@ window.setConfigDir = function (path) {
 	_configDir = path;
 	var input = document.getElementById('config-input');
 	if (input) input.value = path;
+	// Answered after Next: go back, so Next reads this folder before any write.
+	if (_capabilities && _stepIndex > _steps.indexOf(STEP_CONFIG)) _go(_steps.indexOf(STEP_CONFIG));
 };
 
 /**

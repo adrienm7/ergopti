@@ -60,11 +60,10 @@ test('Back pressed before the host data does nothing', () => {
 // ==================================
 // ==================================
 
-test('a folder answered after its step was left is shown exactly on the way back', () => {
+test('a folder answered after its step was left is shown exactly on that step again', () => {
 	const page = open({ data: { config_dir: '/start' } });
 	toPage(page);
 	page.window.setConfigDir('/chosen folder ');
-	page.back();
 	assert.equal(page.hidden('step-config'), false);
 	assert.equal(page.el('config-input').value, '/chosen folder ');
 });
