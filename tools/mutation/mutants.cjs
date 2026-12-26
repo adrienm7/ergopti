@@ -120,6 +120,13 @@ function callEnd(tokens, start) {
 	return called ? index : -1;
 }
 
+/** The index after the name at an index and its members (a.b:c). */
+function chainEnd(tokens, start) {
+	let index = start + 1;
+	while (/^[.:]$/.test(tokens[index]?.text) && tokens[index + 1]?.type === 'name') index += 2;
+	return index;
+}
+
 /** Marks the string tokens no mutant changes: log wording and module names. */
 function protectedStrings(tokens) {
 	const kept = new Set();
@@ -127,7 +134,9 @@ function protectedStrings(tokens) {
 		if (token.type !== 'name') return;
 		const logs = LOGGER.test(token.text);
 		if (!logs && token.text !== 'require') return;
-		if (token.text === 'require' && tokens[index + 1]?.type === 'string') kept.add(index + 1);
+		// A call with one string may drop its brackets: `require "a"`, `Logger.info "a"`.
+		const bare = chainEnd(tokens, index);
+		if (tokens[bare]?.type === 'string') kept.add(bare);
 		// pcall(Logger.info, …) hands the same wording to the logger.
 		const guarded = PROTECTED_CALLS.has(tokens[index - 2]?.text) && tokens[index - 1].text === '(';
 		const end = guarded ? closing(tokens, index - 1) : callEnd(tokens, index);
