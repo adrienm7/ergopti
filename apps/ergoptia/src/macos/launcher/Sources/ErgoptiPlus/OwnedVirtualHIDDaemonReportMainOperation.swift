@@ -321,6 +321,9 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 				} else { result = normal && code == 77 && terminal?.result == 2 ? .unavailable : .cleanupPending }
 				return retire() ? result : .cleanupPending
 			}
+			// The shell waits for its helper: an end it cannot be asked any more (this launcher was replaced, or the
+			// meeting place removed) is never known later, and waiting for it would keep this process forever.
+			if scriptFinished { result = .cleanupPending; return result }
 		}
 		if scriptFinished && channel?.hasAcceptedPeer() != true {
 			result = cancelled ? .cancelled : adminEntered ? .cleanupPending : .unavailable
