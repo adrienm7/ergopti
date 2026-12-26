@@ -1457,7 +1457,18 @@
 		"test:mutation-template-engine-filters": "node ./tools/test/test-mutation-template-engine-filters.cjs",
 		"test:mutation-template-engine-preview": "node ./tools/test/test-mutation-template-engine-preview.cjs",
 		"test:mutation-template-engine-render": "node ./tools/test/test-mutation-template-engine-render.cjs",
-		"test:mutation-template-engine-values": "node ./tools/test/test-mutation-template-engine-values.cjs"
+		"test:mutation-template-engine-values": "node ./tools/test/test-mutation-template-engine-values.cjs",
+		"test:mutation-editor-page-dialogs": "node ./tools/test/test-mutation-editor-page-dialogs.cjs",
+		"test:mutation-editor-page-edges": "node ./tools/test/test-mutation-editor-page-edges.cjs",
+		"test:mutation-editor-page-entries": "node ./tools/test/test-mutation-editor-page-entries.cjs",
+		"test:mutation-editor-page-host": "node ./tools/test/test-mutation-editor-page-host.cjs",
+		"test:mutation-editor-page-list": "node ./tools/test/test-mutation-editor-page-list.cjs",
+		"test:mutation-editor-page-markup": "node ./tools/test/test-mutation-editor-page-markup.cjs",
+		"test:mutation-editor-page-sections": "node ./tools/test/test-mutation-editor-page-sections.cjs",
+		"test:mutation-editor-page-templates": "node ./tools/test/test-mutation-editor-page-templates.cjs",
+		"test:mutation-editor-tools-config-messages": "node ./tools/test/test-mutation-editor-tools-config-messages.cjs",
+		"test:mutation-editor-tools-config-render": "node ./tools/test/test-mutation-editor-tools-config-render.cjs",
+		"test:mutation-editor-tools-insight-names": "node ./tools/test/test-mutation-editor-tools-insight-names.cjs"
 	},
 	"type": "module",
 	"imports": {

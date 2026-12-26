@@ -1511,6 +1511,94 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-template-engine-values.cjs"],
 			"repro": "node tools/test/test-mutation-template-engine-values.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-dialogs",
+			"ordinal": 1243,
+			"name": "behavior of the editor page dialogs",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-dialogs.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-dialogs.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-edges",
+			"ordinal": 1244,
+			"name": "behavior of the editor page edges",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-edges.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-edges.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-entries",
+			"ordinal": 1245,
+			"name": "behavior of the editor page entries",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-entries.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-entries.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-host",
+			"ordinal": 1246,
+			"name": "behavior of the editor page host",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-host.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-host.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-list",
+			"ordinal": 1247,
+			"name": "behavior of the editor page list",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-list.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-list.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-markup",
+			"ordinal": 1248,
+			"name": "behavior of the editor page markup",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-markup.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-markup.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-sections",
+			"ordinal": 1249,
+			"name": "behavior of the editor page sections",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-sections.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-sections.cjs"
+		},
+		{
+			"id": "js-mutation-editor-page-templates",
+			"ordinal": 1250,
+			"name": "behavior of the editor page templates",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-page-templates.cjs"],
+			"repro": "node tools/test/test-mutation-editor-page-templates.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-config-messages",
+			"ordinal": 1251,
+			"name": "behavior of the editor tools config messages",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-config-messages.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-config-messages.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-config-render",
+			"ordinal": 1252,
+			"name": "behavior of the editor tools config render",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-config-render.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-config-render.cjs"
+		},
+		{
+			"id": "js-mutation-editor-tools-insight-names",
+			"ordinal": 1253,
+			"name": "behavior of the editor tools insight names",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-editor-tools-insight-names.cjs"],
+			"repro": "node tools/test/test-mutation-editor-tools-insight-names.cjs"
 		}
 	]
 }
