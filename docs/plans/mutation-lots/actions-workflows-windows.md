@@ -2,6 +2,33 @@
 
 Actions and workflows. Branch `mutation/actions-workflows-windows`. Tests: windows. Rules: [README.md](README.md).
 
+## Progress (26 December, 23:15 UTC, lot under way)
+
+Branch actually used: `mutation/actions-workflows-windows-tests`. Scores below are the
+last intermediate reports; tests were added after several of them, so measure again.
+
+| File                                                                                                                                         |      Mutants |                      Last score | Survived | Not judged |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | -----------: | ------------------------------: | -------: | ---------: |
+| `open_target.ahk`                                                                                                                            |          902 |                          98.1 % |       17 |          7 |
+| `take_note.ahk`                                                                                                                              |          611 |                          94.1 % |       36 |          2 |
+| `user_actions.ahk`                                                                                                                           |          862 |                          93.1 % |       59 |          8 |
+| `power_actions.ahk`                                                                                                                          |           57 |                          96.4 % |        2 |          0 |
+| `radio_actions.ahk`                                                                                                                          |           95 |                          88.2 % |       10 |          9 |
+| `window_placement.ahk`                                                                                                                       |          145 |                          95.8 % |        6 |          0 |
+| `ocr_capture.ahk`                                                                                                                            |          150 |                            98 % |        3 |          0 |
+| `ocr_capture_action.ahk`                                                                                                                     |           43 |                           100 % |        0 |          2 |
+| `speech_actions.ahk`                                                                                                                         |           56 |                          98.1 % |        1 |          3 |
+| `model.ahk`, `runner.ahk`, `interpreter.ahk`, `screen.ahk`, `step_value.ahk`, `mouse_control.ahk`, `brightness.ahk`, `screen_brightness.ahk` | 2,490 judged | 78.6 % (before their new tests) |      530 |         14 |
+
+Not measured yet: `actions.ahk`, `win.ahk`, `system_actions.ahk`, `effects.ahk`,
+`editor_host.ahk`, `program_actions.ahk`, `program_providers.ahk`. All have new tests.
+Equivalents: none listed yet. Bugs: none confirmed so far.
+
+Resume: copy the configuration to a private `zz-private.mutation.json`, keep the tests
+of the file measured (the new ones are the `test_*` files this branch adds under
+`packages/features/shortcuts/tests/windows/unit/engine/`), then, one file at a time:
+`node tools/mutation/run.cjs tools/mutation/modules/zz-private.mutation.json --file=<path> --quick --mutant-budget=60`.
+
 ## Work to do
 
 **No file of this lot is measured**: no mutant was judged, there is no score, and the TSV beside this page holds only its header. The coverage run was cut by the session's deadline: it recorded 159 of the 183 selected unit test files (those naming at least two functions defined in these files). The configuration is `actions-workflows-windows.mutation.json`.
