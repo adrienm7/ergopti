@@ -176,10 +176,13 @@ local function scheduler_port(world)
 		return list
 	end
 
-	--- Fires the oldest armed timer, advancing the clock to its deadline.
+	--- Fires the armed timer due first, advancing the clock to its deadline.
 	--- @return number delay The delay it was armed with.
 	function world.fire()
-		local timer = world.armed()[1]
+		local timer
+		for _, candidate in ipairs(world.armed()) do
+			if not timer or candidate.due < timer.due then timer = candidate end
+		end
 		assert(timer, "no armed timer")
 		world.now = math.max(world.now, timer.due + 0.001)
 		settle(timer.handle)
@@ -330,6 +333,25 @@ local function synthetic_port(world)
 		for _, item in ipairs(queue) do item.callback() end
 		return #queue
 	end
+	--- Drives one selection transform to its end: the application answers Cmd+C
+	--- with `selection` and every transaction completes.
+	function world.drive(selection)
+		local answered = false
+		for _ = 1, 16 do
+			local tx = world.transactions[#world.transactions]
+			if tx and not tx.done then
+				if not answered and selection and world.typed[#world.typed] == "cmd+c" then
+					world.count = world.count + 1
+					world.clipboard = { [PLAIN_UTI] = selection }
+				end
+				answered = answered or world.typed[#world.typed] == "cmd+c"
+				world.complete("complete")
+			end
+			if #world.armed() == 0 then return end
+			world.fire()
+		end
+		error("the selection transform did not end")
+	end
 	return input
 end
 
@@ -383,6 +405,11 @@ function M.run(options, callback)
 		world.destination = Destination.install()
 		world.text = helpers.load_with_stubs("shortcuts.engine.actions.text",
 			{ pasteboard = pasteboard_port(world) })
+		-- The stub loader installs its own path resolver: load again against ours
+		package.loaded["core.fs.engine.paths"] = { shared = function() return options.shared_path end }
+		package.loaded["shortcuts.engine.actions.text"] = nil
+		world.logs = {}
+		world.text = require("shortcuts.engine.actions.text")
 		world.borrowers = package.loaded["clipboard.borrowers"]
 		callback(world)
 	end)
