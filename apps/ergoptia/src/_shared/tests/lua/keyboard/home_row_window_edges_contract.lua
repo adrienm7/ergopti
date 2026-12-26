@@ -86,6 +86,14 @@ local function window_cases(helpers, board)
 		helpers.assert_eq(host.send("set", { home_row = {} }).notice, "write_refused")
 	end)
 
+	helpers.it("refuses a list or a word where a table of keys belongs", function()
+		local host = session_over({}, board)
+		for _, wrong in ipairs({ { "left" }, "left" }) do
+			helpers.assert_eq(host.send("set", { home_row = { hands = wrong } }).notice, "write_refused")
+		end
+		helpers.assert_eq(host.writes, {})
+	end)
+
 	helpers.it("opens in the driver's window", function()
 		local host = { document = {}, writes = {}, pushed = {} }
 		local opened

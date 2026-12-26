@@ -98,6 +98,42 @@ local function timer_cases(helpers)
 		helpers.assert_eq(v.cancelled, {}, "the fired timer is no longer the check's")
 	end)
 
+	helpers.it("never lets the timer of an abandoned check act on a later one", function()
+		local w = world()
+		w.checker:start(1, "a")
+		w.checker:stop()
+		w.checker:start(1, "b")
+		w.timers[1]()
+		helpers.assert_eq({ w.sends, #w.reports, w.checker:is_pending() }, { 0, 0, true })
+	end)
+
+	helpers.it("leaves nothing waiting when a newer copy cannot be checked", function()
+		local w = world()
+		w.checker:start(1, "a")
+		helpers.assert_eq(w.checker:start(nil, "b"), false)
+		helpers.assert_eq(w.checker:is_pending(), false)
+	end)
+
+	helpers.it("does not start a check its own report stopped", function()
+		local w
+		w = world({ report = function(outcome) if outcome == CopyCheck.SUPERSEDED then w.checker:stop() end end })
+		w.checker:start(1, "a")
+		helpers.assert_eq(w.checker:start(1, "b"), false)
+		helpers.assert_eq({ w.checker:is_pending(), #w.timers }, { false, 1 })
+	end)
+
+	helpers.it("asks to cancel no timer for a check whose timer is running", function()
+		local asked = 0
+		local w
+		w = world({ cancel = function() asked = asked + 1 end,
+			read_counter = function() w.checker:start(1, "b") return 1 end })
+		w.checker:start(1, "a")
+		w.timers[1]()
+		helpers.assert_eq(asked, 0)
+	end)
+end
+
+local function refused_timer_cases(helpers)
 	helpers.it("tells of a counter it cannot read at the start", function()
 		local w = world()
 		helpers.assert_eq(w.checker:start(nil, 7), false)
@@ -230,6 +266,7 @@ function M.register(helpers, driver)
 	helpers.describe("tap-hold copy check: ports and reports (" .. driver .. ") (tap-copy-report)", function()
 		port_cases(helpers)
 		timer_cases(helpers)
+		refused_timer_cases(helpers)
 		retry_cases(helpers)
 		report_cases(helpers)
 	end)

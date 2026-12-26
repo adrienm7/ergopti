@@ -364,6 +364,62 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Only the uniqueness of a window token matters, whatever the step of the count."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"source": "local _serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the uniqueness of a window token matters, whatever number the count starts from."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row_editor.lua",
+			"source": "_serial = _serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the uniqueness of a window token matters, whatever the step of the count."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "return setmetatable({ ports = ports, verify_ms = verify_ms, pending = nil, generation = 0 }, Checker)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only that each check gets a number of its own matters, whatever it starts from."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "if self.pending ~= pending then return false end",
+			"original": "self.pending ~= pending",
+			"replacement": "false",
+			"reason": "Every caller of finish has just checked that its check is still the pending one."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "if self.pending ~= pending then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller of finish has just checked that its check is still the pending one."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "pending.baseline = counter",
+			"original": "pending.baseline = counter",
+			"replacement": "do end",
+			"reason": "The retry is only reached with a counter equal to the baseline."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
+			"original": "self.pending ~= pending or pending.generation ~= generation",
+			"replacement": "false",
+			"reason": "A replaced check keeps its own generation, and the only thing left after this line is finish, which ignores a replaced check."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/copy_check.lua",
+			"source": "if self.pending ~= pending or pending.generation ~= generation then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A replaced check keeps its own generation, and the only thing left after this line is finish, which ignores a replaced check."
 		}
 	]
 }
