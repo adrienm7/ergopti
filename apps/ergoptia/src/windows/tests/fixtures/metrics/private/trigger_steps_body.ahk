@@ -25,6 +25,11 @@ class MetricsFocusCache {
 	static state := {valid: true, hwnd: 1, process_name: "editor.exe", title: "Letter"}
 }
 
+global Purges := 0
+KL_MetricsPurgeGeneration() => Purges
+Bump() {
+	global Purges += 1
+}
 KL_CaptureHeld() => false
 KL_AppendLog(Row, *) => Called("row", Row["type"], Row.Get("trigger", ""), Row.Get("days_since_use", ""))
 TickElapsed64(Since, Now) => Child.answers["elapsed"]
@@ -33,6 +38,7 @@ KL_TimerGroupStop(Owner, Properties, TimerFn, Label) => Called("stop", Propertie
 
 Reset() {
 	Keystats.initialized := true
+	KLRoi.word_counts := Map(), KLRoi.session_saved_chars := 0
 	KLRoi.trigger_last_use := Map(), KLRoi.current_word := "", KLRoi.session_fired_count := 0
 	KLRoiConst.HALFLIFE_WARN_DAYS := 30
 }
@@ -71,4 +77,26 @@ Case_Timer() {
 	Same("start halflife_fn trigger ROI, stop halflife_fn trigger ROI", Calls())
 }
 
-Child_RunCases(Reset, Case_Unused, Case_ThisInstant, Case_NotReady, Case_Timer)
+; Nothing typed or used before the history was deleted counts after it.
+Case_HistoryDeleted() {
+	Type_(Times) {
+		loop Times
+			KL_Roi_OnChar("window ")
+	}
+	Child.answers["elapsed"] := 31 * 24 * 60 * 60 * 1000
+	Type_(4), KL_Roi_OnHotstring("abc", 5), KL_Roi_OnChar("win")
+	KL_Roi_Forget()
+	KL_Roi_OnChar("dow "), Type_(4)
+	KL_Roi_HalflifeTick()
+	Same("", Calls(), "neither the four words, nor the one begun, nor the trigger")
+	Same("0 0", KLRoi.session_saved_chars . " " . KLRoi.session_fired_count, "nor what they saved")
+	Type_(1), KL_Roi_OnHotstring("xyz", 5), KL_Roi_HalflifeTick()
+	Same("row new_trigger_candidate  , row trigger_halflife xyz 31.0", Calls(), "what comes after it counts")
+	; It is deleted while the unused triggers are being written
+	KLRoi.trigger_last_use := Map("abc", 0, "def", 0)
+	Child.answers["row"] := (*) => (Bump(), KL_Roi_Forget(), 1)
+	KL_Roi_HalflifeTick()
+	Same("row trigger_halflife abc 31.0", Calls(), "the next one is not named")
+}
+
+Child_RunCases(Reset, Case_HistoryDeleted, Case_Unused, Case_ThisInstant, Case_NotReady, Case_Timer)

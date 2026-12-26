@@ -381,6 +381,7 @@ KL_Roi_HalflifeTick() {
 		; querying data.sql; that is deferred to the dashboard SQL layer.
 		; Here we only flag triggers that were used early in the session but
 		; not in the last HALFLIFE_WARN_DAYS worth of ticks.
+		Generation := KL_MetricsPurgeGeneration()
 		now := A_TickCount
 		threshold := KLRoiConst.HALFLIFE_WARN_DAYS * 86400000
 		
@@ -401,6 +402,9 @@ KL_Roi_HalflifeTick() {
 						continue
 				age := TickElapsed64(last_tick, now)
 				if (age >= threshold) {
+						; Writing a row lets other threads in: the history may be gone since.
+						if KL_MetricsPurgeGeneration() != Generation
+								return
 						KL_AppendLog(Map(
 								"type",    "trigger_halflife",
 								"app",     Keystats.session_app,
@@ -420,6 +424,21 @@ KL_Roi_HalflifeTick() {
 ; ======= 6/ Lifecycle =======
 ; ============================
 ; ============================
+
+; Forgets what was counted from a history the user deleted: the words typed so far, the
+; triggers and what they saved. It all lives in memory, where no purge row reaches it.
+KL_Roi_Forget() {
+		PreviousCritical := Critical("On")
+		try {
+				KL_Roi_DiscardWord()
+				KLRoi.word_counts := Map()
+				; A prune under way must not put its survivors back.
+				KLRoi.word_counts_generation += 1
+				KLRoi.trigger_last_use := Map()
+				KLRoi.session_saved_chars := 0
+				KLRoi.session_fired_count := 0
+		} finally Critical(PreviousCritical)
+}
 
 KL_Roi_Start(TimerFn := SetTimer) {
 		return KL_TimerGroupStart(KLRoi, [

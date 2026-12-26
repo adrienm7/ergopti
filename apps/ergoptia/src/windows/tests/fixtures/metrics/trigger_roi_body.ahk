@@ -56,6 +56,7 @@ KL_AppendLog(Row, *) {
 }
 
 KL_CaptureHeld() => RoiChild.held
+KL_MetricsPurgeGeneration() => 0
 LoggerError(Tag, Message, Values*) => RoiChild.errors.Push(Format(Message, Values*))
 HotPath_Now() => 77
 HotPath_LogIfSlow(Label, Started, Detail := "") => RoiChild.slow.Push(Label . " " . Started . " " . Detail)

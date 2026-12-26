@@ -131,6 +131,7 @@ _KL_ForgetPurgedCopies(MetricsDir, KeepImage := false) {
 ; page of its own: the open dashboards are told, since they keep what they showed.
 KL_DropPurgedCopies(MetricsDir, KeepImage := false) {
 	KLMaintenance.purge_generation += 1
+	KL_Roi_Forget()
 	_KL_ForgetPurgedCopies(MetricsDir, KeepImage)
 	KLWV_HistoryDeleted(MetricsDir)
 }
@@ -175,6 +176,7 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 			if !KL_AppendLog(Row)
 				throw Error("the journal refused the tombstone")
 			Tombstone := Row
+			KL_Roi_Forget()
 		}
 		if !KL_SettleMetricsWriter()
 			throw Error("the writer did not settle")

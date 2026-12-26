@@ -38,6 +38,7 @@ class KLRCache {
 KL_NowTimestamp() => "2030-01-02 03:04:05.678"
 KL_AppendLog(Entry) => Called("journal", Entry["action"])
 KL_FlushBuffer() => Called("typed")
+KL_Roi_Forget() => Called("counts")
 KL_IngestOnce(Force) => (Called("read"), Map("ok", Child.answers.Get("read", 1), "eof", true))
 KLR_BuildDatabase(Folder) => (KLRCache.db := Called("build", Folder))
 KLR_ResetCache() => (Called("close"), KLRCache.db := 0)
@@ -74,7 +75,7 @@ Steps() {
 
 Case_Purge() {
 	Same("1|", Asked("purge"))
-	Same("journal metrics_purge, typed, read, build C:\store, rows, copies C:\store, close", Steps(),
+	Same("journal metrics_purge, counts, typed, read, build C:\store, rows, copies C:\store, close", Steps(),
 		"the words typed a moment ago are written before they are removed")
 	Same("start Keystats Metrics purge requested; waiting for the writer to settle.|success Keystats Metrics purge done.", Child.logs[1] . "|" . Child.logs[2])
 	KLRCache.db := 9, Asked("purge")
@@ -126,7 +127,7 @@ Case_StoredLater() {
 	Same(0, KL_FinishStoredPurge([Later[1], Later[2]]))
 	Same("", Steps())
 	Same(1, KL_FinishStoredPurge(Later))
-	Same("copies C:\store, pages C:\store", Steps(), "the copies saved meanwhile go then, and what the open pages show")
+	Same("counts, copies C:\store, pages C:\store", Steps(), "the copies saved meanwhile go then, and what the open pages show")
 	Same(Generation + 1, KL_MetricsPurgeGeneration(), "and a read begun before is refused")
 	Same("info Keystats A metrics purge that waited in the journal is applied.", Child.logs[1])
 	Child.calls := [], KLMaintenance.active := true
