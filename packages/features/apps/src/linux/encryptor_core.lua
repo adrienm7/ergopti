@@ -160,6 +160,16 @@ local function read_line(command)
 	return line
 end
 
+--- Reads the path mktemp prints. A file or folder name may hold a line break,
+--- and the first line alone would name another of the user's files.
+local function read_path(command)
+	local pipe = io.popen(command, "r")
+	if not pipe then return nil end
+	local printed = pipe:read("*a") or ""
+	pipe:close()
+	return (printed:gsub("\n$", ""))
+end
+
 --- Reads a whole file, or count bytes from offset; nil when it cannot be opened.
 local function read_bytes(path, offset, count)
 	local file = io.open(path, "rb")
@@ -335,7 +345,7 @@ function M.convert(format, mode, input, output, password, openssl)
 	-- OpenSSL's -pass file: reads the first line only; a line break would make
 	-- the key differ from the Windows driver's, which reads the whole password.
 	if password:find("[\r\n]") then return false, "password_line_break" end
-	local private = read_line("umask 077; " .. SystemCommands.path("mktemp") .. " -d 2>/dev/null")
+	local private = read_path("umask 077; " .. SystemCommands.path("mktemp") .. " -d 2>/dev/null")
 	if not private or private:sub(1, 1) ~= "/" then return false, "private_folder_not_created" end
 	local context = { openssl = openssl, private = private, password_file = private .. "/password" }
 	local ok, reason = false, nil
@@ -356,10 +366,10 @@ function M.convert(format, mode, input, output, password, openssl)
 		local folder = output:match("^(.*)/[^/]*$") or "."
 		local base = output:match("([^/]*)$")
 		local template = quote((folder == "" and "/" or folder) .. "/." .. base .. ".XXXXXX")
-		stage = read_line(SystemCommands.path("mktemp") .. " " .. template .. " 2>/dev/null")
+		stage = read_path(SystemCommands.path("mktemp") .. " " .. template .. " 2>/dev/null")
 		if not stage or stage == "" then stage = nil reason = "open_failed" return end
 		if mode == "encrypt" then
-			envelope = read_line(SystemCommands.path("mktemp") .. " " .. template .. " 2>/dev/null")
+			envelope = read_path(SystemCommands.path("mktemp") .. " " .. template .. " 2>/dev/null")
 			if not envelope or envelope == "" then envelope = nil reason = "open_failed" return end
 			reason = seal(context, format, input, stage, envelope)
 		else
