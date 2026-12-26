@@ -10,59 +10,68 @@
 
 local helpers = require("tests.helpers")
 
+--- The modules replaced around the real Shortcuts submenu and its renderer.
+local FRESH = {
+	"shortcuts.ui.menu.shortcuts", "shortcuts.engine", "shortcuts.ui.menu.utils",
+	"shortcuts.engine.actions.text", "layouts.ui.menu.keyboard_slots", "menu.engine.manifest_menu",
+	"menu.engine.manifest_reader", "menu.ui.builder.utils", "core.i18n.engine.i18n",
+	"core.ui.engine.dialog_util", "core.fs.engine.dir", "core.timing.engine.deferred_work",
+}
+
+--- Echoes a translation key, except the one row whose caption the count policy
+--- refuses while it is still its key.
+--- @param key string
+--- @return string
+local function translate(key)
+	if key == "menu.shortcuts.wrap_symbols" then return "Wrapping symbols" end
+	return key
+end
+
+--- @param value any
+--- @return any value
+local function same(value) return value end
+
+--- Every double but the renderer, which needs the real one.
+--- @return table doubles Module name -> double.
+local function doubles()
+	return {
+		["core.i18n.engine.i18n"] = { get = translate, section = same, decorate_section = same },
+		["shortcuts.engine"] = { DEFAULT_STATE = { shortcuts = true, chatgpt_url = "u" } },
+		["shortcuts.engine.actions.text"] = { WRAP_GROUPS = {}, build_active_wrap_pairs = function() return {} end },
+		["shortcuts.ui.menu.utils"] = {},
+		["menu.ui.builder.utils"] = {},
+		["core.ui.engine.dialog_util"] = {},
+		["core.fs.engine.dir"] = { entries = function() return {} end },
+		["core.timing.engine.deferred_work"] = { after = function() return true end },
+		["layouts.ui.menu.keyboard_slots"] = { provide_rows = function() return {} end },
+		["menu.engine.manifest_reader"] = { default_for = function() return "star" end },
+	}
+end
+
 --- Builds the real Shortcuts submenu around a partial lifecycle owner.
 --- @param shortcuts table Lifecycle owner lacking its enabling method.
 --- @param master boolean Shortcuts master switch.
 --- @param body function Receives the wrap row, the switch command, state and counters.
 local function with_menu(shortcuts, master, body)
-	helpers.with_fresh_modules({
-		"shortcuts.ui.menu.shortcuts", "core.timing.engine.deferred_work", "core.fs.engine.dir",
-		"core.ui.engine.dialog_util", "shortcuts.engine", "menu.ui.builder.utils",
-		"menu.engine.manifest_menu", "shortcuts.ui.menu.utils", "layouts.ui.menu.keyboard_slots",
-		"menu.engine.manifest_reader", "core.i18n.engine.i18n", "shortcuts.engine.actions.text",
-	}, function()
-		package.loaded["shortcuts.engine.actions.text"] = {
-			WRAP_GROUPS = {},
-			build_active_wrap_pairs = function() return {} end,
-		}
-		package.loaded["core.timing.engine.deferred_work"] = { after = function() return true end }
-		package.loaded["core.fs.engine.dir"] = { entries = function() return {} end }
-		package.loaded["core.ui.engine.dialog_util"] = {}
-		package.loaded["shortcuts.engine"] = {
-			DEFAULT_STATE = { chatgpt_url = "https://example.test", shortcuts = true },
-		}
-		package.loaded["core.i18n.engine.i18n"] = {
-			get = function(key) return key == "menu.shortcuts.wrap_symbols" and "Wrapping symbols" or key end,
-			decorate_section = function(value) return value end,
-			section = function(value) return value end,
-		}
-		package.loaded["menu.ui.builder.utils"] = {}
+	helpers.with_fresh_modules(FRESH, function()
+		for name, double in pairs(doubles()) do package.loaded[name] = double end
 		local renderer = require("menu.engine.manifest_menu")
 		local commands, rows
-		package.loaded["menu.engine.manifest_menu"] = {
-			group_receiver = renderer.group_receiver,
-			template_rows = renderer.template_rows,
-			build = function(_, _, _, _, ctx, lists)
-				commands = ctx.commands
-				rows = { lists.wrap_symbols_menu()[1] }
-				return rows
-			end,
-		}
-		package.loaded["shortcuts.ui.menu.utils"] = {}
-		package.loaded["layouts.ui.menu.keyboard_slots"] = { provide_rows = function() return {} end }
-		package.loaded["menu.engine.manifest_reader"] = { default_for = function() return "star" end }
+		local recording = { group_receiver = renderer.group_receiver, template_rows = renderer.template_rows }
+		recording.build = function(_, _, _, _, ctx, lists)
+			commands = ctx.commands
+			rows = { lists.wrap_symbols_menu()[1] }
+			return rows
+		end
+		package.loaded["menu.engine.manifest_menu"] = recording
 
-		local state = { shortcuts = master, chatgpt_url = "https://example.test",
-			wrap_symbol_states = {}, custom_wrap_symbols = {} }
+		local state = { shortcuts = master, chatgpt_url = "u", wrap_symbol_states = {}, custom_wrap_symbols = {} }
 		local counters = { saves = 0, notifications = 0 }
-		require("shortcuts.ui.menu.shortcuts").build({
-			shortcuts = shortcuts, state = state, paused = false,
-			applyTriggerChar = function(value) return value end,
-			save_prefs = function() counters.saves = counters.saves + 1; return true end,
-			notify_feature = function() counters.notifications = counters.notifications + 1 end,
-			updateMenu = function() end,
-			commands = {}, state_getters = {},
-		})
+		local context = { shortcuts = shortcuts, state = state, paused = false, commands = {}, state_getters = {} }
+		context.applyTriggerChar, context.updateMenu = same, function() end
+		context.save_prefs = function() counters.saves = counters.saves + 1; return true end
+		context.notify_feature = function() counters.notifications = counters.notifications + 1 end
+		require("shortcuts.ui.menu.shortcuts").build(context)
 		body(rows[1], commands.shortcuts_toggle, state, counters)
 	end)
 end
