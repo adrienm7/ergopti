@@ -58,7 +58,12 @@ Git(Text) => (Clone(""), Put("clone\.git", Text), DevSource_GitDir(Home . "\clon
 Run("Git folder", () => DevSource_GitDir(Clone())), Run("no Git folder", () => DevSource_GitDir(Clone(""))), Run("Git file without folder", () => Git("nothing")), Run("Git file to nowhere", () => Git("gitdir: C:\nowhere\at\all"))
 Put("work\HEAD")
 Run("Git file", () => Git("gitdir: " . Home . "\work`n")), Run("Git file in slashes", () => Git("gitdir: " . StrReplace(Home, "\", "/") . "/work`r`n")), Run("Git file beside", () => Git("other: x`ngitdir:`t..\work  `nlast")), Run("Git file to a file", () => Git("gitdir: ..\work\HEAD"))
-Run("no operation", () => DevSource_GitOperation(Home . "\work")), Run("operation nowhere", () => DevSource_GitOperation(""))
+Run("no operation", () => DevSource_GitOperation(Home . "\work")), Run("operation nowhere", () => DevSource_GitOperation("")), Run("operation nowhere, with every file there", Everywhere)
+Everywhere() {
+	FileExist.DefineProp("Call", {call: (*) => "A"})
+	try return DevSource_GitOperation("")
+	finally FileExist.DeleteProp("Call")
+}
 for Marker in ["index.lock", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge\head-name", "rebase-apply\head-name"]
 	Run("operation " . Marker, Operated.Bind(Marker))
 Operated(Marker) {
