@@ -32,7 +32,7 @@ PLC_NamedMutexHeld(Name) => Story.Ask("held", 1, Name)
 PLC_ExitProcessNow(Code, Text) => Story.Say("exit(" . Code . "," . Text . ")")
 PLC_ArmProcessDeadline(Fn, Delay) => Story.Say("deadline(" . Fn.Name . "," . Delay . ")")
 ManifestFindEntryByPath(Path) => Story.Ask("declared", Map("default", 1), Path)
-ConfigTomlTryReadBootValue(Cache, Section, Key, &Raw) => Cache.Has("boot") ? (Raw := Cache["boot"], true) : false
+ConfigTomlTryReadBootValue(Cache, Section, Key, &Raw) => Section . "." . Key == ConfigKey.SCRIPT_CONFIRM_QUIT && Cache.Has("boot") ? (Raw := Cache["boot"], true) : false
 IniCacheGet(Cache, Section, Key) => Cache.Get(Section . "." . Key, "_")
 ConfigCommitUpdates(File, Updates, What, WriterFn, NotifyFn, Publish) {
 	Saved := Story.Ask("save", 1, File . "," . Updates.Length . "," . Updates[1].Section . "." . Updates[1].Key . "=" . Updates[1].Value . "," . What . "," . WriterFn . "," . NotifyFn)

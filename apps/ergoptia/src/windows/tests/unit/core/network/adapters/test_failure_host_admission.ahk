@@ -122,6 +122,15 @@ _FailHost_BeforeInit(Machine) {
 }
 Test("failure host: one initialization over complete ports", () => _FailHost_In(_FailHost_BeforeInit, false))
 
+_FailHost_HalfStarted(*) {
+	global _ManagedNetworkWindowsContract, _ManagedNetworkWindowsPorts
+	Contract := _ManagedNetworkWindowsContract, _ManagedNetworkWindowsContract := 0
+	AssertEqual("Error", _FailHost_Thrown(ManagedNetworkFailureWindows_Contract), "ports alone answer nothing")
+	_ManagedNetworkWindowsContract := Contract, _ManagedNetworkWindowsPorts := 0
+	AssertEqual("Error", _FailHost_Thrown(ManagedNetworkFailureWindows_Contract), "a contract alone answers nothing")
+}
+Test("failure host: the contract and its ports are owned together", () => _FailHost_In(_FailHost_HalfStarted))
+
 _FailHost_Production(*) {
 	Answer := ManagedNetworkFailureWindows_Init()
 	AssertTrue(Answer is Integer && Answer == 1, "production needs no parameter")

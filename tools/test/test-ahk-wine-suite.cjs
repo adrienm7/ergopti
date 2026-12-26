@@ -292,35 +292,63 @@ try {
 }
 
 // The budget cuts from the end: a probe that composes a changed function by its
-// quoted name must run before it (2026-12-25, five reds only Windows saw).
+// quoted name must run before it (2026-12-25, five reds only Windows saw), and so
+// must a test that still calls a removed method (2026-12-26, one red pushed).
 const Nearest = require('./lib/nearest-ahk-tests.cjs');
-const functions = Nearest.changedFunctions(
+const changeNames = Nearest.changedNames(
 	[
 		'--- a/x.ahk',
 		'+++ b/x.ahk',
 		'@@ -5,0 +6 @@ FeedReset(Args*) {',
 		'+	LongerForget()',
+		'+	if(Ready) {',
+		'+	Settle(Key, () => 1)',
 		'@@ -9 +10,2 @@ global State := 0',
 		'+LongerForget() {',
 		'-Former(Key) {',
-		'+	Called(Key)'
+		'-Moved(Key) {',
+		'@@ -20,3 +20,0 @@ class Memory extends Store {',
+		'-	Order(Key, Layers := Sort()) {',
+		'-	static Size() => 3',
+		'-	Get(Key) {',
+		'@@ -40 +41 @@',
+		'+Moved(Key, Other) {',
+		'+	Learned(Key) { ; the source'
 	].join('\n')
 );
-assert.deepEqual([...functions], ['FeedReset', 'LongerForget', 'Former']);
+assert.deepEqual(changeNames, {
+	changed: {
+		bare: new Set(['feedreset', 'memory', 'former', 'moved', 'longerforget']),
+		methods: new Set(['order', 'size', 'learned'])
+	},
+	removed: { bare: new Set(['former']), methods: new Set(['order', 'size']) }
+});
 const bodies = {
-	'a.ahk': 'Called()',
-	'b.ahk': 'for Name in ["Other", "FeedReset"]',
-	'c.ahk': 'FeedReset()',
-	'd.ahk': ''
+	'other.ahk': 'Called(), Kept.Get("k"), Order := 1, "Order of the day"',
+	'call.ahk': 'FeedReset()',
+	'text.ahk': 'for Name in ["Other", "FeedReset"]',
+	'value.ahk': 'Kept.Learned("k")',
+	'class.ahk': 'Kept := MEMORY()',
+	'member.ahk': 'Kept.FeedReset()',
+	'changed.ahk': '',
+	'removed.ahk': 'former("k")',
+	'meta/far.ahk': 'Called()',
+	'meta/removed.ahk': 'Join(Kept.Order("k"))',
+	'meta/text.ahk': 'HasMethod(Kept, "Order")'
 };
+const isMeta = (file) => file.startsWith('meta/');
+const testNames = Object.keys(bodies);
 assert.deepEqual(
-	Nearest.nearestFirst(Object.keys(bodies), {
-		changed: new Set(['d.ahk']),
-		functions,
-		read: (file) => bodies[file]
-	}),
-	['d.ahk', 'b.ahk', 'a.ahk', 'c.ahk'],
-	'the changed test, the probe that names the function, then the others in their order'
+	Nearest.nearestFirst(
+		testNames.filter((file) => !isMeta(file)),
+		testNames.filter(isMeta),
+		{ changed: new Set(['changed.ahk']), names: changeNames, read: (file) => bodies[file] }
+	),
+	[
+		...['removed.ahk', 'meta/removed.ahk', 'meta/text.ahk', 'changed.ahk'],
+		...['call.ahk', 'text.ahk', 'value.ahk', 'class.ahk', 'other.ahk', 'member.ahk']
+	],
+	'callers of a removed name, the changed test, those that name the change, then the others'
 );
 const { provenUnits } = require('./lib/gate-evidence.cjs');
 const ran = (notRun) => ({ status: 0, wine: { ...report([]), notRun } });

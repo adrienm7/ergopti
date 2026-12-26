@@ -2467,8 +2467,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/test_boot_block.ahk
 #Include unit/core/lifecycle/engine/test_bundle_boots.ahk
 #Include unit/core/lifecycle/engine/test_former_name_moves.ahk
+#Include unit/core/logger/test_boot_profiler_first_moments.ahk
+#Include unit/core/logger/test_clock_number_limits.ahk
 #Include unit/core/logger/test_clock_and_budget_rules.ahk
 #Include unit/core/logger/test_logger_files_steps.ahk
+#Include unit/core/logger/test_logger_late_moments.ahk
 #Include unit/core/logger/test_logger_lines_steps.ahk
 #Include unit/core/timing/test_registry_and_reload_boundaries.ahk
 #Include unit/core/timing/test_first_calls.ahk
@@ -2541,6 +2544,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/steps/test_spotlight_steps.ahk
 #Include unit/core/ui/windows/terminal_output/test_terminal_custody_steps.ahk
 #Include unit/core/ui/windows/terminal_output/test_terminal_sender_steps.ahk
+#Include unit/core/text/toml/steps/test_config_guards.ahk
+#Include unit/core/lifecycle/engine/reload/test_handoff_owners.ahk
 
 ; The tests the modules of packages/ keep in their own folder.
 #Include support/module_test_files.ahk

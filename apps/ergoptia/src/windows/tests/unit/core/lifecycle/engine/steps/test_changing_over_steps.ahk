@@ -12,7 +12,7 @@
 #Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
-class _CGSPiece {
+class __CGSPiece {
 	static Poll := "wait(ui.second_launch_poll_ms)"
 	static TakesOver := "log<The running copy released the single-owner mutex; this launch takes over.>"
 	static AskedToQuit := "log<Another copy runs (pid 7); asked it to quit so this launch restarts the application.>"
@@ -24,8 +24,8 @@ class _CGSPiece {
 }
 
 ; A pause kept across a reload.
-__CGS_Kept1() {
-	P := _CGSPiece
+___CGS_Kept1() {
+	P := __CGSPiece
 	return ["marker", "C:\d\suspend_restore.marker |",
 		"marker by its name", "C:\d\m |",
 		"marker of nothing", "- |",
@@ -99,8 +99,8 @@ __CGS_Kept1() {
 }
 
 ; A pause kept across a reload.
-__CGS_Kept2() {
-	P := _CGSPiece
+___CGS_Kept2() {
+	P := __CGSPiece
 	return ["discard without exists1 answering Integer 1", "1 | delete(P.pending.stage) exists(P.pending.stage) exists(P.pending) exists(P.pending)",
 		"discard without exists2 answering Integer 1", "0 | exists(P.pending) exists(P.pending) fail(discard-pending,P)",
 		"discard without exists3 answering Integer 1", "1 | delete(P.pending) exists(P.pending)",
@@ -174,7 +174,7 @@ __CGS_Kept2() {
 }
 
 ; A pause kept across a reload.
-__CGS_Kept3() {
+___CGS_Kept3() {
 	return ["prepare without its door 4", "raised TypeError Suspend hand-off preparation requires filesystem callbacks. |",
 		"reload without its door 1", "raised TypeError Suspend hand-off requires prepare and reload callbacks. |",
 		"reload without its door 2", "raised TypeError Suspend hand-off requires prepare and reload callbacks. |",
@@ -187,8 +187,8 @@ __CGS_Kept3() {
 }
 
 ; A pause found by the next driver.
-__CGS_Consumed() {
-	P := _CGSPiece
+___CGS_Consumed() {
+	P := __CGSPiece
 	return ["consume, paused", "1 | exists(P.claim) exists(P) move(P,P.claim,0) delete(P.claim)",
 		"consume, paused without exists1", "1 | exists(P) move(P,P.claim,0) delete(P.claim)",
 		"consume, paused without exists2", "1 |",
@@ -262,8 +262,8 @@ __CGS_Consumed() {
 }
 
 ; The place of a running copy.
-__CGS_Copies1() {
-	P := _CGSPiece
+___CGS_Copies1() {
+	P := __CGSPiece
 	return ["session", "12 |",
 		"session without its end", "12 |",
 		"session with more", "0 |",
@@ -337,7 +337,7 @@ __CGS_Copies1() {
 }
 
 ; The place of a running copy.
-__CGS_Copies2() {
+___CGS_Copies2() {
 	return ["mutex 5 wait none", "fatal |",
 		"mutex 5 wait 0", "acquired |",
 		"mutex 5 wait 128", "acquired |",
@@ -363,7 +363,7 @@ __CGS_Copies2() {
 }
 
 ; What a pause or a resume owes.
-__CGS_Owed() {
+___CGS_Owed() {
 	return ["no phase", "raised Error unknown lifecycle transition phase: nap |",
 		"no debt", "owesowes0 |",
 		"step", "1 1 11 0 owes owes owes | act",
@@ -404,8 +404,8 @@ __CGS_Owed() {
 }
 
 ; The question before it quits.
-__CGS_Quit() {
-	P := _CGSPiece
+___CGS_Quit() {
+	P := __CGSPiece
 	return ["quit setting", "1 | " . P.Declared,
 		"quit setting without declared1", "raised ValueError The features manifest declares no default for script.confirm_quit. |",
 		"quit setting without declared1 raising", "raised Error no declared1 |",
@@ -447,15 +447,15 @@ __CGS_Quit() {
 		"quit after a question that failed", "bye | " . P.Declared . " " . P.Question . " " . P.Declared . " " . P.Question . " quit"]
 }
 
-__CGS_All() {
-	Expected := __CGS_Kept1()
-	Expected.Push(__CGS_Kept2()*)
-	Expected.Push(__CGS_Kept3()*)
-	Expected.Push(__CGS_Consumed()*)
-	Expected.Push(__CGS_Copies1()*)
-	Expected.Push(__CGS_Copies2()*)
-	Expected.Push(__CGS_Owed()*)
-	Expected.Push(__CGS_Quit()*)
+___CGS_All() {
+	Expected := ___CGS_Kept1()
+	Expected.Push(___CGS_Kept2()*)
+	Expected.Push(___CGS_Kept3()*)
+	Expected.Push(___CGS_Consumed()*)
+	Expected.Push(___CGS_Copies1()*)
+	Expected.Push(___CGS_Copies2()*)
+	Expected.Push(___CGS_Owed()*)
+	Expected.Push(___CGS_Quit()*)
 	AssertChildReport(Expected, TestReportOfChild("fixtures\core\lifecycle\changing_over_body.ahk"))
 }
-Test("changing over: a pause, a running copy and a quit are each settled once, whatever is refused (changing-over)", __CGS_All)
+Test("changing over: a pause, a running copy and a quit are each settled once, whatever is refused (changing-over)", ___CGS_All)
