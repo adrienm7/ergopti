@@ -78,6 +78,7 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_requests",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_triage",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_waiting",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_api_selection_receipt",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_backend",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_configuration",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_dismissal",
