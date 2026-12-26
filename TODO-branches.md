@@ -205,10 +205,9 @@ git fetch origin --prune && grep -E '^- \[ \] delete ' TODO-branches.md | sed -E
 
 ## 3. Keep (17, and `main`, `dev`, `gh-pages`, `sparkle-appcasts`, `coordination`)
 
-- `android-037`, `android-audit`, `android-audit-fixes`, `android-comfort`, `android-performance`, `android-tests`, `deps-security`,
+- every branch that starts with `android` (`android-037`, `android-audit`, `android-audit-fixes`, `android-comfort`, `android-performance`, `android-tests`, the first version for testers), `deps-security`,
   `ios-keyboard`: the features session still works on them
 - `fix-site-reds`: on `dev`, but the features session ends it itself
-- `android-alpha`: work in progress of the features session
 - `dependabot/npm_and_yarn/npm_and_yarn-aaf5c04653`: open pull request of Dependabot: close the request, GitHub removes the branch
 - `dependabot/uv/static/ergopti_plus/macos/uv-9fea418d9d`: open pull request of Dependabot: close the request, GitHub removes the branch
 - `fix-ci-reds-b24`: three small corrections are not on dev: the clone restart on Linux (2ef1a05351), the icon of a menu row (bb4a502064), the pause of a prepared reload (dbf96ce8f3)

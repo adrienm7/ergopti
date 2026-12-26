@@ -91,8 +91,7 @@ local _pending_mode = "menu"
 -- What the hotstring palette asked the next opening to show, or nil.
 local _pending_intent = nil
 
--- Lazily-loaded codecs. Required at call time rather than at load so a driver
--- missing the codec still boots and reports the failure when the window opens.
+-- Codecs required on opening: a driver without them boots, and the window says it.
 local _writer, _reader = nil, nil
 local _opening = nil
 

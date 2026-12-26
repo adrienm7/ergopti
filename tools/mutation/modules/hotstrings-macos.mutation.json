@@ -6,7 +6,7 @@
 			"mutate": ["{hotstrings}/src/macos/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/hotstrings/**/*.lua",
-				"packages/layout/layouts/tests/macos/unit/engine/test_game_chat_mode.lua"
+				"{layouts}/tests/macos/unit/engine/test_game_chat_mode.lua"
 			]
 		},
 		{

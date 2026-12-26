@@ -8,7 +8,7 @@
 				"{ergoptia.windows}/tests/unit/core/process/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/core/lifecycle/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/platform/**/*.ahk",
-				"packages/features/shortcuts/tests/windows/unit/engine/test_program_providers.ahk"
+				"{shortcuts}/tests/windows/unit/engine/test_program_providers.ahk"
 			]
 		}
 	],

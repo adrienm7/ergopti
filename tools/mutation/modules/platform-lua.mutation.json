@@ -7,13 +7,13 @@
 			"tests": [
 				"{ergoptia.linux}/tests/unit/platform/**/*.lua",
 				"{ergoptia.linux}/tests/unit/platform/input/keyboard_hook/dispatch/*.lua",
-				"packages/features/keyboard/tests/linux/unit/tap_hold/*.lua",
-				"packages/features/shortcuts/tests/linux/unit/key_combinations/*.lua",
+				"{keyboard.package}/tests/linux/unit/tap_hold/*.lua",
+				"{shortcuts}/tests/linux/unit/key_combinations/*.lua",
 				"{ergoptia.linux}/tests/unit/core/lifecycle/test_input_access.lua",
 				"{ergoptia.linux}/tests/unit/core/ui/tooltip/test_preview_caret_anchor.lua",
-				"packages/features/hotstrings/tests/linux/unit/engine/engine/test_device_finder_apart.lua",
-				"packages/features/hotstrings/tests/linux/unit/engine/template/test_providers.lua",
-				"packages/layout/layouts/tests/linux/unit/adapters/test_keyboard_layout_xkb_keymap_parsing.lua"
+				"{hotstrings}/tests/linux/unit/engine/engine/test_device_finder_apart.lua",
+				"{hotstrings}/tests/linux/unit/engine/template/test_providers.lua",
+				"{layouts}/tests/linux/unit/adapters/test_keyboard_layout_xkb_keymap_parsing.lua"
 			]
 		},
 		{
@@ -21,7 +21,7 @@
 			"mutate": ["{ergoptia.macos}/platform/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/platform/**/*.lua",
-				"packages/services/ai/tests/macos/unit/ui/menu/shortcuts/test_ordinary_conditional_handoff.lua"
+				"{ai.package}/tests/macos/unit/ui/menu/shortcuts/test_ordinary_conditional_handoff.lua"
 			]
 		},
 		{

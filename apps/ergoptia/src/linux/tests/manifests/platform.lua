@@ -183,4 +183,13 @@ return {
 	"tests.unit.platform.focus.atspi.watch.test_owner_paste",
 	"tests.unit.platform.focus.atspi.watch.test_worker_paste",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_mask_key_callbacks",
+	"tests.unit.apps.test_bundled_apps_launcher",
+	"tests.unit.apps.test_cloner_core",
+	"tests.unit.apps.test_encryptor_core",
+	"tests.unit.dictionary.test_dictionary_contract",
+	"tests.unit.dictionary.test_dictionary_layer",
+	"tests.unit.dictionary.test_dictionary_settings",
+	"tests.unit.dictionary.test_dictionary_daemon",
+	"tests.unit.onboarding.test_startup",
+	"tests.unit.onboarding.test_import_request",
 }

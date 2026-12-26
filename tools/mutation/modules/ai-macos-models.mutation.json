@@ -7,10 +7,10 @@
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/ui/tooltip/*.lua",
 				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_check/*.lua",
-				"{ergoptia.macos}/tests/unit/hotstrings/ui/menu/groups/*.lua",
+				"{ergoptia.macos}/tests/unit/hotstrings/menu/groups/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/hotstrings/*.lua",
-				"packages/services/ai/tests/macos/unit/**/*.lua",
-				"packages/features/shortcuts/tests/macos/unit/engine/pause_owners/*.lua"
+				"{ai.package}/tests/macos/unit/**/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/pause_owners/*.lua"
 			]
 		}
 	],

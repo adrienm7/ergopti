@@ -8,11 +8,11 @@
 				"{ergoptia.linux}/tests/unit/hotstrings/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/preferences/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/scope/**/*.lua",
-				"packages/features/dictionary/tests/linux/unit/*.lua",
+				"{dictionary.package}/tests/linux/unit/*.lua",
 				"{ergoptia.linux}/tests/unit/platform/input/synthetic_input/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/ui/editors/test_hotstring_editor*.lua",
 				"{ergoptia.linux}/tests/unit/core/i18n/test_shared_hotstring_languages.lua",
-				"!packages/features/hotstrings/tests/linux/unit/engine/menu/*"
+				"!{hotstrings}/tests/linux/unit/engine/menu/*"
 			]
 		}
 	],

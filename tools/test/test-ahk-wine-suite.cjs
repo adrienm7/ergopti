@@ -291,9 +291,8 @@ try {
 	fs.rmSync(wineFolder, { recursive: true, force: true });
 }
 
-// The budget cuts from the end: a probe that composes a changed function by its
-// quoted name must run before it (2026-12-25, five reds only Windows saw), and so
-// must a test that still calls a removed method (2026-12-26, one red pushed).
+// The budget cuts from the end: a probe that quotes a changed function's name and a test
+// that still calls a removed method run before it (2026-12-25 and 26, reds pushed).
 const Nearest = require('./lib/nearest-ahk-tests.cjs');
 const changeNames = Nearest.changedNames(
 	[

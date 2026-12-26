@@ -12,25 +12,12 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Json = require("core.text.engine.json")
+local Drafts = require("tests.lua.hotstrings.editor.drafts_file")
 
 local MODULES = { "core.text.engine.toml_codec.writer", "core.ui.ui.webview_manager",
 	"core.fs.adapters.file_system", "hotstrings.ui.hotstring_editor.bridge" }
 
-local function draft(at, output)
-	return { at = at, section = "a", entry = { trigger = "", output = output } }
-end
-
-local function store(drafts)
-	return Json.encode({ version = 1, drafts = Json.array(drafts), versions = {} })
-end
-
-local function outputs(text)
-	local found = {}
-	for _, item in ipairs(Json.decode(text).drafts) do found[#found + 1] = item.entry.output end
-	table.sort(found)
-	return found
-end
+local draft, store, outputs = Drafts.draft, Drafts.store, Drafts.outputs
 
 --- Installs the writer, the page and the drafts file the bridge sees.
 --- @param world table Switches and receipts of the case.

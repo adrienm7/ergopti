@@ -13,9 +13,6 @@
 --- ==============================================================================
 
 local MODULES = {
-	"tests.unit.apps.test_bundled_apps_launcher",
-	"tests.unit.apps.test_cloner_core",
-	"tests.unit.apps.test_encryptor_core",
 	"tests.unit.metrics.engine.storage.test_ledger_check",
 	"tests.unit.metrics.engine.storage.test_journal_rows",
 	"tests.unit.metrics.engine.keystats.test_aggregation_corpus",
@@ -715,10 +712,6 @@ local MODULES = {
 	"tests.unit.hotstrings.engine.catalogue.test_override_parser",
 	"tests.unit.hotstrings.engine.catalogue.test_category_glyph",
 	"tests.unit.hotstrings.engine.catalogue.test_import_sources",
-	"tests.unit.dictionary.test_dictionary_contract",
-	"tests.unit.dictionary.test_dictionary_layer",
-	"tests.unit.dictionary.test_dictionary_settings",
-	"tests.unit.dictionary.test_dictionary_daemon",
 	"tests.unit.core.ui.tooltip.test_category_glyph_preview",
 	"tests.unit.core.ui.tooltip.test_preview_render_throttle",
 	"tests.unit.core.ui.tooltip.test_caret_corpus",
@@ -1065,8 +1058,6 @@ local MODULES = {
 	"tests.unit.menu.test_privacy_toggle_publication",
 	"tests.unit.menu.hotstrings.test_personal_hotstring_frames",
 	"tests.unit.menu.about.test_menu_uninstall",
-	"tests.unit.onboarding.test_startup",
-	"tests.unit.onboarding.test_import_request",
 	"tests.unit.menu.about.test_restore_recommended_no_confirm",
 	"tests.unit.menu.about.test_configuration_reset_failure",
 	"tests.unit.menu.about.test_start_at_login",

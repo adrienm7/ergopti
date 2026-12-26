@@ -792,6 +792,7 @@
 		"test:ci-av-surface-limits": "node ./tools/test/test-ci-av-surface-limits.cjs",
 		"test:ci-changesets-command": "node ./tools/test/test-ci-changesets-command.cjs",
 		"test:ci-rerun-limits": "node ./tools/test/test-ci-rerun-limits.cjs",
+		"test:finished-branches": "node ./tools/test/test-finished-branches.cjs",
 		"test:ci-advisories": "node ./tools/test/test-ci-advisories.cjs",
 		"test:ci-stable-signing-publication": "node ./tools/test/test-ci-stable-signing-publication.cjs",
 		"test:ci-feature-matrix-command": "node ./tools/test/test-ci-feature-matrix-command.cjs",

@@ -282,9 +282,8 @@ function M.init(opts)
 	local staged_tag_fields = {}
 	for letter, field in pairs(staged_letters) do
 		local alias_length = strict_codepoint_length(letter)
-		-- Alias keys are exact codepoints. Precomposed aliases such as NFC "é"
-		-- are accepted; decomposed multi-codepoint spellings are rejected rather
-		-- than normalized, which avoids silently merging two user-owned mappings.
+		-- Alias keys are exact codepoints: a decomposed spelling is rejected rather than
+		-- normalized, which would silently merge two user-owned mappings.
 		if alias_length == 1 and staged_info[field] then
 			-- One rule per typed case, the letter's case setting the value's
 			-- (HCD-5): « @n » types the field as stored, « @N » in capitals. A
@@ -771,16 +770,14 @@ function M.preview_candidates(buffer, start_is_boundary)
 	local rows = {}
 	if not M.is_enabled() then return rows end
 	-- A registered rule (a single-letter @-tag or a date) wins at fire time over
-	-- the combo and the programmable source, so it is the one row offered. The
-	-- static matcher never holds these rules: without this row "@p" and "td"
-	-- expanded on the magic key with no bubble at all.
+	-- the combo and the programmable source, so it is the one row offered: the static
+	-- matcher never holds these rules, and "@p" or "td" would expand with no bubble.
 	local match = require("hotstrings.engine.dynamic.core").match_buffer(buffer, DYNAMIC_GROUP, rule_runs,
 		start_is_boundary)
 	if match then
 		local suffix = match.rule.suffix
 		if match.rule.section == PERSONAL_SECTION then
-			-- `field` is what the preview masks the value against. A row without it
-			-- would be shown unmasked, so none is offered.
+			-- `field` masks the value in the preview: without it, no row is offered.
 			local field = _tag_fields[suffix]
 			if type(field) ~= "string" then
 				Logger.error(LOG, "Personal preview withheld: a registered @-tag names no field.")
