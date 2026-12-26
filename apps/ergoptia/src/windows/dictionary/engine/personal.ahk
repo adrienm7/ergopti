@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: The User's Own Words In Completions
 ; DESCRIPTION:
-; Weighs the words the user types often, gathered by Learned_Gather from the
+; Weighs the words the user types often, gathered from the
 ; statistics while they are on, against those of the dictionary. The Windows
-; port of the « personal » functions of _shared/dictionary/engine/init.lua, held
+; port of _shared/dictionary/engine/learned_ledger.lua and of what init.lua asks it, held
 ; to the same vectors.
 ; ==============================================================================
 
@@ -32,6 +32,55 @@ DictionaryPersonal_Limits(Engine) {
  */
 DictionaryPersonal_Expected(Engine, Z, Times) {
 	return Times + (Z == "" ? 0 : Engine.Constants["personal"]["prior_words"] * 10 ** (Z / 10 - 9))
+}
+
+/**
+ * Adds what a ledger counted of a word: it kept no sentence, so a capital that
+ * started one is still there, and DictionaryPersonal_Counted settles it.
+ * @param {Object} Memory Learned memory.
+ * @param {Object} Limits DictionaryPersonal_Limits's result.
+ * @param {Object} Letters The charset.
+ * @param {String} Word
+ * @param {Integer} Times
+ * @param {Integer} Day
+ */
+DictionaryPersonal_Gather(Memory, Limits, Letters, Word, Times, Day) {
+	if !Learned_IsWord(Limits, Word) || StrLen(Word) < Limits.Shortest
+		return
+	Known := Memory.Words.Has(Word) ? Memory.Words[Word] : { Times: 0, Day: Day }
+	Learned_Restore(Memory, Letters, "", Word, Known.Times + Times, Max(Known.Day, Day))
+}
+
+; Whether the same word is typed more often in small letters or with a capital:
+; « Bonjour » starts sentences, « Pierre » is a name.
+_DictionaryPersonal_IsOutdone(Memory, Letters, Entry) {
+	Lower := _LearnedHost_Lower(Letters, Entry.Word)
+	Twin := Lower == Entry.Word ? Learned_Title(Letters, Lower) : Lower
+	if !Memory.Words.Has(Twin)
+		return false
+	Times := Memory.Words[Twin].Times
+	return Times > Entry.Times || (Times == Entry.Times && Lower !== Entry.Word)
+}
+
+/**
+ * The gathered words that begin with what is typed, the most typed first, each
+ * in the one form that is typed most.
+ * @param {Object} Memory Learned memory.
+ * @param {Object} Limits DictionaryPersonal_Limits's result.
+ * @param {Object} Letters The charset.
+ * @param {String} Typed
+ * @param {Integer} Most
+ * @returns {Array} Entries.
+ */
+DictionaryPersonal_Counted(Memory, Limits, Letters, Typed, Most) {
+	Found := []
+	for Entry in Learned_Begun(Memory, Limits, Letters, Typed) {
+		if Found.Length >= Most
+			break
+		if !_DictionaryPersonal_IsOutdone(Memory, Letters, Entry)
+			Found.Push(Entry)
+	}
+	return Found
 }
 
 ; The times the user typed exactly this word.
@@ -73,7 +122,7 @@ DictionaryPersonal_Best(Engine, Typed, Key, Memory, Active, Best, BestZ, &Most) 
 		Most := DictionaryPersonal_Expected(Engine, BestZ, Times >= Limits.Times ? Times : 0)
 	}
 	MinLength := StrLen(Key) + Engine.Constants["completion"]["min_extra_letters"]
-	for Entry in Learned_Counted(Memory, Limits, Engine.Charset, Typed, C["candidates"]) {
+	for Entry in DictionaryPersonal_Counted(Memory, Limits, Engine.Charset, Typed, C["candidates"]) {
 		Lower := _LearnedHost_Lower(Engine.Charset, Entry.Word)
 		Score := DictionaryPersonal_Expected(Engine, _Dictionary_Frequency(Engine, Lower, Active.Candidates), Entry.Times)
 		if Score > Most && StrLen(Entry.Fold) >= MinLength && _DictionaryPersonal_IsOffered(Engine, Entry.Word, Active)

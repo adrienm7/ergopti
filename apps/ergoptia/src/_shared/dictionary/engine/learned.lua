@@ -78,7 +78,7 @@ local KEPT_TENTHS = 9
 --- @param limits Limits
 --- @param text string
 --- @return boolean
-local function is_word(limits, text)
+function M.is_word(limits, text)
 	local length = Host.length(text)
 	return length > 0 and length <= limits.longest and not Host.has_any(text, DIGITS) and not Host.has_any(text, NOT_IN_WORDS)
 end
@@ -145,7 +145,7 @@ end
 --- @param letters Letters
 --- @param word string
 --- @return string
-local function title(letters, word)
+function M.title(letters, word)
 	if Host.lower(letters, word) ~= word then return word end
 	return Host.upper(letters, Host.first(word, 1)) .. Host.rest(word, 1)
 end
@@ -160,7 +160,7 @@ function M.dress(letters, typed, word)
 	if Host.length(typed) > 1 and typed == Host.upper(letters, typed) and typed ~= lower then
 		return Host.upper(letters, word)
 	end
-	if Host.first(typed, 1) ~= Host.first(lower, 1) then return title(letters, word) end
+	if Host.first(typed, 1) ~= Host.first(lower, 1) then return M.title(letters, word) end
 	return word
 end
 
@@ -171,7 +171,7 @@ end
 --- @param letters Letters
 --- @param typed string
 --- @return list<Entry>
-local function begun(memory, limits, letters, typed)
+function M.begun(memory, limits, letters, typed)
 	local found = {} --- @type list<Entry>
 	local length = Host.length(typed)
 	if length < INDEXED then return found end
@@ -196,7 +196,7 @@ end
 --- @return list<string>
 function M.starting(memory, limits, letters, typed, most)
 	local offered = {} --- @type list<string>
-	for _, entry in ipairs(begun(memory, limits, letters, typed)) do
+	for _, entry in ipairs(M.begun(memory, limits, letters, typed)) do
 		if #offered >= most then break end
 		Host.add_new(offered, M.dress(letters, typed, entry.word))
 	end
@@ -271,65 +271,19 @@ end
 --- @param starts_sentence boolean
 --- @param day integer
 function M.learn(memory, limits, letters, before, word, starts_sentence, day)
-	if not is_word(limits, word) then return end
+	if not M.is_word(limits, word) then return end
 	local own = word
 	local lower = Host.lower(letters, word)
-	if starts_sentence and word == title(letters, lower) then own = lower end
+	if starts_sentence and word == M.title(letters, lower) then own = lower end
 	if Host.length(own) >= limits.shortest then
 		local entry = word_entry(memory, letters, own)
 		entry.times = entry.times + 1
 		entry.day = day
 	end
-	if starts_sentence or not is_word(limits, before) then return end
+	if starts_sentence or not M.is_word(limits, before) then return end
 	local pair = pair_entry(memory, letters, Host.lower(letters, before), own)
 	pair.times = pair.times + 1
 	pair.day = day
-end
-
---- Adds what a ledger counted of a word: it kept no sentence, so a capital that
---- started one is still there, and counted() settles it.
---- @param memory Memory
---- @param limits Limits
---- @param letters Letters
---- @param word string
---- @param times integer
---- @param day integer
-function M.gather(memory, limits, letters, word, times, day)
-	if not is_word(limits, word) or Host.length(word) < limits.shortest then return end
-	local entry = word_entry(memory, letters, word)
-	entry.times = entry.times + times
-	if day > entry.day then entry.day = day end
-end
-
---- Whether the same word is typed more often in small letters or with a capital:
---- « Bonjour » starts sentences, « Pierre » is a name.
---- @param memory Memory
---- @param letters Letters
---- @param entry Entry
---- @return boolean
-local function is_outdone(memory, letters, entry)
-	local lower = Host.lower(letters, entry.word)
-	local twin = memory.words[lower]
-	if lower == entry.word then twin = memory.words[title(letters, lower)] end
-	if twin == nil then return false end
-	return twin.times > entry.times or (twin.times == entry.times and lower ~= entry.word)
-end
-
---- The gathered words that begin with what is typed, the most typed first, each
---- in the one form that is typed most.
---- @param memory Memory
---- @param limits Limits
---- @param letters Letters
---- @param typed string
---- @param most integer
---- @return list<Entry>
-function M.counted(memory, limits, letters, typed, most)
-	local found = {} --- @type list<Entry>
-	for _, entry in ipairs(begun(memory, limits, letters, typed)) do
-		if #found >= most then break end
-		if not is_outdone(memory, letters, entry) then Host.add(found, entry) end
-	end
-	return found
 end
 
 --- The user took a correction back: what was typed is a word from now on.
@@ -339,7 +293,7 @@ end
 --- @param word string
 --- @param day integer
 function M.keep(memory, limits, letters, word, day)
-	if not is_word(limits, word) then return end
+	if not M.is_word(limits, word) then return end
 	local entry = word_entry(memory, letters, word)
 	if entry.times < limits.times then entry.times = limits.times end
 	entry.day = day

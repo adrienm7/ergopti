@@ -128,8 +128,7 @@ helpers.describe("dictionary layer and the user's own words", function()
 	local function recorder()
 		local asked = {}
 		return { asked = asked,
-			start = function() asked[#asked + 1] = "start" end,
-			stop = function() asked[#asked + 1] = "stop" end,
+			follow = function(_, engine) asked[#asked + 1] = engine and "start" or "stop" end,
 			touched = function() asked[#asked + 1] = "touched" end,
 			memory = function() return "zorblax" end }
 	end
@@ -137,21 +136,20 @@ helpers.describe("dictionary layer and the user's own words", function()
 	helpers.it("dictionary layer gathers the user's own words while completion is on", function()
 		local words = recorder()
 		local layer, state = ready_layer({ personal_words = words })
-		helpers.assert_eq(table.concat(words.asked, " "), "start")
+		local function last() return words.asked[#words.asked] end
+		helpers.assert_eq(last(), "start")
 		helpers.assert_true(layer.on_key(key_ctx("zorb")))
 		helpers.assert_eq(state.shown[1].to_type, "zorblax")
-		helpers.assert_eq(table.concat(words.asked, " "), "start touched")
-		layer.apply_settings("again")
-		helpers.assert_eq(#words.asked, 2, "the same dictionaries start nothing again")
+		helpers.assert_eq(last(), "touched")
 		state.settings.completion = false
 		layer.apply_settings("no completion")
-		helpers.assert_eq(words.asked[3], "stop")
+		helpers.assert_eq(last(), "stop")
 		state.settings.completion = true
 		layer.apply_settings("completion again")
-		helpers.assert_eq(words.asked[4], "start")
+		helpers.assert_eq(last(), "start")
 		state.settings.completion, state.settings.autocorrect = false, false
 		layer.apply_settings("off")
-		helpers.assert_eq(words.asked[5], "stop")
+		helpers.assert_eq(last(), "stop")
 	end)
 end)
 

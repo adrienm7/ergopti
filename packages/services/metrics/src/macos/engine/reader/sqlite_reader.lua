@@ -705,43 +705,6 @@ local function _merge_ngram_row(item, r)
 end
 
 
---- Runs one short read on a handle of its own.
---- @param sqlite_path string Absolute path to db.sqlite.
---- @param sql string
---- @param take function Called with each row.
---- @return boolean read
-local function _read_once(sqlite_path, sql, take)
-	local db = _open(sqlite_path)
-	if not db then return false end
-	local read = _safe_query("words", function()
-		for row in db:nrows(sql) do take(row) end
-	end)
-	db:close()
-	return read == true
-end
-
---- The days that hold words from one on, for the completions of the dictionary.
---- @param sqlite_path string Absolute path to db.sqlite.
---- @param since string Inclusive first day.
---- @return table|nil days The newest first, or nil when the read failed.
-function M.read_word_days(sqlite_path, since)
-	local days = {}
-	local read = _read_once(sqlite_path, Queries.render("words.days", "native", { since = since }),
-		function(row) days[#days + 1] = row.date end)
-	return read and days or nil
-end
-
---- How often each word was typed in one day.
---- @param sqlite_path string Absolute path to db.sqlite.
---- @param date string The day.
---- @return table|nil words { { token, count }, … }, or nil when the read failed.
-function M.read_day_words(sqlite_path, date)
-	local words = {}
-	local read = _read_once(sqlite_path, Queries.render("words.of_day", "native", { date = date }),
-		function(row) words[#words + 1] = { row.token, row.c } end)
-	return read and words or nil
-end
-
 --- Lists only present days in the requested range across all n-gram families.
 --- @param db userdata Open handle.
 --- @param start_date string|nil Inclusive lower bound.
@@ -1229,5 +1192,6 @@ function M.fingerprint(sqlite_path, through_date, pacer)
 	return table.concat(parts, "|")
 end
 
+M.open, M.safe_query = _open, _safe_query
 
 return M

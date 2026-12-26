@@ -23,7 +23,6 @@ _LearnedTest_Do(Memory, Step, Limits, Letters, KeepDay) {
 		case "learn":
 			loop Step["times"]
 				Learned_Learn(Memory, Limits, Letters, Step["before"], Step["word"], Step["starts_sentence"], Step["day"])
-		case "gather": Learned_Gather(Memory, Limits, Letters, Step["word"], Step["times"], Step["day"])
 		case "restore": Learned_Restore(Memory, Letters, Step["before"], Step["word"], Step["times"], Step["day"])
 		case "keep": Learned_Keep(Memory, Limits, Letters, Step["value"], KeepDay)
 		case "forget": Learned_Forget(Memory, Letters, Step["value"])
@@ -42,7 +41,6 @@ _LearnedTest_Ask(Memory, Step, Limits, Letters, Document) {
 		case "starting": return Learned_Starting(Memory, Limits, Letters, Value, Most)
 		case "following": return Learned_Following(Memory, Limits, Letters, Value, Most)
 		case "known": return _LearnedTest_Words(Learned_Known(Memory, Limits))
-		case "counted": return _LearnedTest_Words(Learned_Counted(Memory, Limits, Letters, Value, Most))
 		case "pairs": return _LearnedTest_Words(Learned_BestPairs(Memory))
 		case "owns": return [Learned_Owns(Memory, Limits, Letters, Value) ? "true" : "false"]
 		case "size": return [Memory.WordCount . " " . Memory.PairCount]

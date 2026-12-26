@@ -243,6 +243,17 @@
 			"reason": null
 		},
 		{
+			"name": "as often with a capital as without, the small letters win",
+			"setup": "fr",
+			"typed": "zorb",
+			"counted": [
+				["Zorblax", 5],
+				["zorblax", 5]
+			],
+			"output": "zorblax",
+			"reason": null
+		},
+		{
 			"name": "a name keeps its capital",
 			"setup": "fr",
 			"typed": "mart",

@@ -23,7 +23,7 @@ global LEARNED_KEPT_TENTHS := 9
  * @param {String} Text
  * @returns {Boolean}
  */
-_Learned_IsWord(Limits, Text) {
+Learned_IsWord(Limits, Text) {
 	Length := _LearnedHost_Length(Text)
 	return Length > 0 && Length <= Limits.Longest && !_LearnedHost_HasAny(Text, LEARNED_DIGITS) && !_LearnedHost_HasAny(Text, LEARNED_NOT_IN_WORDS)
 }
@@ -92,7 +92,7 @@ _Learned_PairEntry(Memory, Letters, Before, Word) {
  * @param {String} Word
  * @returns {String}
  */
-_Learned_Title(Letters, Word) {
+Learned_Title(Letters, Word) {
 	if _LearnedHost_Lower(Letters, Word) !== Word {
 		return Word
 	}
@@ -112,7 +112,7 @@ Learned_Dress(Letters, Typed, Word) {
 		return _LearnedHost_Upper(Letters, Word)
 	}
 	if _LearnedHost_First(Typed, 1) !== _LearnedHost_First(Lower, 1) {
-		return _Learned_Title(Letters, Word)
+		return Learned_Title(Letters, Word)
 	}
 	return Word
 }
@@ -126,7 +126,7 @@ Learned_Dress(Letters, Typed, Word) {
  * @param {String} Typed
  * @returns {Array}
  */
-_Learned_Begun(Memory, Limits, Letters, Typed) {
+Learned_Begun(Memory, Limits, Letters, Typed) {
 	Found := []
 	Length := _LearnedHost_Length(Typed)
 	if Length < LEARNED_INDEXED {
@@ -157,7 +157,7 @@ _Learned_Begun(Memory, Limits, Letters, Typed) {
  */
 Learned_Starting(Memory, Limits, Letters, Typed, Most) {
 	Offered := []
-	for Entry in _Learned_Begun(Memory, Limits, Letters, Typed) {
+	for Entry in Learned_Begun(Memory, Limits, Letters, Typed) {
 		if Offered.Length >= Most {
 			break
 		}
@@ -244,12 +244,12 @@ Learned_Owns(Memory, Limits, Letters, Word) {
  * @param {Integer} Day
  */
 Learned_Learn(Memory, Limits, Letters, Before, Word, StartsSentence, Day) {
-	if !_Learned_IsWord(Limits, Word) {
+	if !Learned_IsWord(Limits, Word) {
 		return
 	}
 	Own := Word
 	Lower := _LearnedHost_Lower(Letters, Word)
-	if StartsSentence && Word == _Learned_Title(Letters, Lower) {
+	if StartsSentence && Word == Learned_Title(Letters, Lower) {
 		Own := Lower
 	}
 	if _LearnedHost_Length(Own) >= Limits.Shortest {
@@ -257,76 +257,12 @@ Learned_Learn(Memory, Limits, Letters, Before, Word, StartsSentence, Day) {
 		Entry.Times := Entry.Times + 1
 		Entry.Day := Day
 	}
-	if StartsSentence || !_Learned_IsWord(Limits, Before) {
+	if StartsSentence || !Learned_IsWord(Limits, Before) {
 		return
 	}
 	Pair := _Learned_PairEntry(Memory, Letters, _LearnedHost_Lower(Letters, Before), Own)
 	Pair.Times := Pair.Times + 1
 	Pair.Day := Day
-}
-
-/**
- * Adds what a ledger counted of a word: it kept no sentence, so a capital that
- * started one is still there, and counted() settles it.
- * @param {Object} Memory
- * @param {Object} Limits
- * @param {Object} Letters
- * @param {String} Word
- * @param {Integer} Times
- * @param {Integer} Day
- */
-Learned_Gather(Memory, Limits, Letters, Word, Times, Day) {
-	if !_Learned_IsWord(Limits, Word) || _LearnedHost_Length(Word) < Limits.Shortest {
-		return
-	}
-	Entry := _Learned_WordEntry(Memory, Letters, Word)
-	Entry.Times := Entry.Times + Times
-	if Day > Entry.Day {
-		Entry.Day := Day
-	}
-}
-
-/**
- * Whether the same word is typed more often in small letters or with a capital:
- * « Bonjour » starts sentences, « Pierre » is a name.
- * @param {Object} Memory
- * @param {Object} Letters
- * @param {Object} Entry
- * @returns {Boolean}
- */
-_Learned_IsOutdone(Memory, Letters, Entry) {
-	Lower := _LearnedHost_Lower(Letters, Entry.Word)
-	Twin := Memory.Words.Get(Lower, 0)
-	if Lower == Entry.Word {
-		Twin := Memory.Words.Get(_Learned_Title(Letters, Lower), 0)
-	}
-	if !IsObject(Twin) {
-		return false
-	}
-	return Twin.Times > Entry.Times || (Twin.Times == Entry.Times && Lower !== Entry.Word)
-}
-
-/**
- * The gathered words that begin with what is typed, the most typed first, each
- * in the one form that is typed most.
- * @param {Object} Memory
- * @param {Object} Limits
- * @param {Object} Letters
- * @param {String} Typed
- * @param {Integer} Most
- * @returns {Array}
- */
-Learned_Counted(Memory, Limits, Letters, Typed, Most) {
-	Found := []
-	for Entry in _Learned_Begun(Memory, Limits, Letters, Typed) {
-		if Found.Length >= Most {
-			break
-		}
-		if !_Learned_IsOutdone(Memory, Letters, Entry) {
-			_LearnedHost_Add(Found, Entry)
-		}
-	}
-	return Found
 }
 
 /**
@@ -338,7 +274,7 @@ Learned_Counted(Memory, Limits, Letters, Typed, Most) {
  * @param {Integer} Day
  */
 Learned_Keep(Memory, Limits, Letters, Word, Day) {
-	if !_Learned_IsWord(Limits, Word) {
+	if !Learned_IsWord(Limits, Word) {
 		return
 	}
 	Entry := _Learned_WordEntry(Memory, Letters, Word)

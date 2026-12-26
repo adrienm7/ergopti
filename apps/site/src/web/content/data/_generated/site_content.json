@@ -4413,7 +4413,7 @@
 								"name": "memory",
 								"type": "table|nil",
 								"optional": false,
-								"description": "The user's own words (Learned.gather), when the statistics are on."
+								"description": "The user's own words (Ledger.gather), when the statistics are on."
 							}
 						],
 						"returns": {

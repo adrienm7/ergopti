@@ -60,6 +60,7 @@ helpers.describe("keystats sqlite_reader", function()
 
   helpers.it("reads how often each word was typed, one day at a time, from a real store", function()
     if not os.execute("command -v sqlite3 > /dev/null 2>&1") then error("the sqlite3 command is needed", 0) end
+    local words_reader = require("metrics.engine.reader.word_reader")
     local path = os.tmpname()
     os.remove(path)
     local script = assert(io.popen("sqlite3 '" .. path .. "'", "w"))
@@ -70,16 +71,16 @@ helpers.describe("keystats sqlite_reader", function()
         ('a','2026-01-03','x','demain',4),('a','2026-01-03','x','abîmé','4oops');
     ]])
     script:close()
-    local days = reader.read_word_days(path, "2026-01-02")
+    local days = words_reader.days(path, "2026-01-02")
     local words = {}
-    for _, row in ipairs(reader.read_day_words(path, "2026-01-02")) do words[row[1]] = row[2] end
-    local last = reader.read_day_words(path, "2026-01-03")
+    for _, row in ipairs(words_reader.of_day(path, "2026-01-02")) do words[row[1]] = row[2] end
+    local last = words_reader.of_day(path, "2026-01-03")
     os.remove(path)
     helpers.assert_eq(table.concat(days, " "), "2026-01-03 2026-01-02")
     helpers.assert_eq(words["bonjour"], 5, "every device and application")
     helpers.assert_eq(words["été"], nil, "too short to be completed")
     helpers.assert_eq(words["l'été !"], 1)
     helpers.assert_eq(#last, 1, "a count that is no number")
-    helpers.assert_eq(reader.read_word_days(path, "2026-01-02"), nil, "no store, no answer")
+    helpers.assert_eq(words_reader.days(path, "2026-01-02"), nil, "no store, no answer")
   end)
 end)

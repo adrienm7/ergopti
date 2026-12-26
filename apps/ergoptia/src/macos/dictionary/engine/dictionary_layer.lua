@@ -69,7 +69,6 @@ local _engine = nil        -- The loaded shared engine, nil until loaded or once
 local _available = nil     -- The languages loaded in _engine.
 local _excluded = nil      -- Matcher of the shipped exclusions.
 local _load_handle = nil   -- The pending load timer.
-local _gathering_for = nil -- The engine the user's own words are gathered for.
 local _watcher = nil       -- The application watcher, while loaded.
 local _front = { known = false, bundle_id = nil, name = nil }
 
@@ -190,19 +189,9 @@ end
 -- ============================================
 -- ============================================
 
---- Gathers the user's own words for the completions, and drops them without any.
-local function follow_personal_words()
-	local personal = _deps.personal_words
-	if personal == nil then return end
-	if _engine ~= nil and settings().completion then
-		if _gathering_for ~= _engine then
-			_gathering_for = _engine
-			personal:start(_engine)
-		end
-	elseif _gathering_for ~= nil then
-		_gathering_for = nil
-		personal:stop()
-	end
+--- Tells the user's own words which engine completes, if any.
+local function tell_personal_words()
+	if _deps.personal_words then _deps.personal_words:follow(settings().completion and _engine or nil) end
 end
 
 --- Drops the dictionaries and the application watcher.
@@ -213,7 +202,7 @@ local function release()
 	end
 	if _engine == nil then return end
 	_engine, _available, _excluded = nil, nil, nil
-	follow_personal_words()
+	tell_personal_words()
 	stop_front_tracking()
 	Logger.info(LOG, "Dictionaries released: autocorrection and completion are off.")
 end
@@ -240,7 +229,7 @@ local function load()
 		return
 	end
 	start_front_tracking()
-	follow_personal_words()
+	tell_personal_words()
 	Logger.success(LOG, "Dictionaries loaded in %.0f ms (%s).",
 		_deps.elapsed_ms(started), table.concat(_available, ", "))
 end
@@ -295,7 +284,7 @@ function M.configure(raw)
 		tostring(_settings.autocorrect), tostring(_settings.completion),
 		table.concat(_settings.languages, ","), #_settings.disabled_apps)
 	if wanted() then schedule_load() elseif _deps ~= nil then release() end
-	if _deps ~= nil then follow_personal_words() end
+	if _deps ~= nil then tell_personal_words() end
 	return true
 end
 
@@ -402,7 +391,7 @@ end
 --- @return table|nil, string|nil { word, output, erase, suffix, language }
 function M.completion_for(buffer, start_is_word_boundary)
 	if not M.completion_wanted() then return nil, "off" end
-	local personal = _gathering_for ~= nil and _deps.personal_words or nil
+	local personal = _deps.personal_words
 	if personal then personal:touched() end
 	local refusal = front_refusal()
 	if refusal then return nil, refusal end
@@ -429,12 +418,12 @@ local function personal_words(timers, elapsed_ms)
 	local origin = nil
 	local function read(name, value)
 		local path = require("metrics.engine.journal.log_manager").get_sqlite_path()
-		return path and require("metrics.engine.reader.sqlite_reader")[name](path, value)
+		return path and require("metrics.engine.reader.word_reader")[name](path, value)
 	end
 	return require("dictionary.engine.personal_words").new({
 		is_on = function() return require("metrics.engine").is_running() end,
-		days = function(count) return read("read_word_days", os.date("%Y-%m-%d", os.time() - count * 86400)) end,
-		words_of = function(day) return read("read_day_words", day) end,
+		days = function(count) return read("days", os.date("%Y-%m-%d", os.time() - count * 86400)) end,
+		words_of = function(day) return read("of_day", day) end,
 		after = timers.after,
 		cancel = timers.cancel,
 		now_ms = function()

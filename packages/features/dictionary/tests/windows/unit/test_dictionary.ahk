@@ -107,7 +107,7 @@ Test("dictionary: the completion vectors (dictionary-autocorrect)", TestDictiona
 _DT_Memory(Engine, Counted) {
 	Memory := Learned_Create()
 	for Pair in Counted
-		Learned_Gather(Memory, DictionaryPersonal_Limits(Engine), Engine.Charset, Pair[1], Pair[2], 1)
+		DictionaryPersonal_Gather(Memory, DictionaryPersonal_Limits(Engine), Engine.Charset, Pair[1], Pair[2], 1)
 	return Memory
 }
 

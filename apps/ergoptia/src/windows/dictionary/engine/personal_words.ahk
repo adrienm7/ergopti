@@ -144,7 +144,7 @@ _DictionaryWords_GatherRows(Words) {
 		if Row.Count < Before
 			return false
 		if Row.Count > Before
-			Learned_Gather(Words.Gathered, Words.Limits, Words.Engine.Charset, Row.Token, Row.Count - Before, Stamp)
+			DictionaryPersonal_Gather(Words.Gathered, Words.Limits, Words.Engine.Charset, Row.Token, Row.Count - Before, Stamp)
 		if Words.Day == Words.Latest
 			Words.Counting[Row.Token] := Row.Count
 		Words.At += 1

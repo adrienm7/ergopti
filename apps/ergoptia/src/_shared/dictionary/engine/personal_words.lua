@@ -19,6 +19,7 @@
 --- ==============================================================================
 
 local Learned = require("dictionary.engine.learned")
+local Ledger = require("dictionary.engine.learned_ledger")
 
 local M = {}
 local Words = {}
@@ -86,8 +87,16 @@ end
 --- Stops and drops everything.
 function Words:stop()
 	if self.timer ~= nil then self.ports.cancel(self.timer) end
-	self.timer = nil
+	self.timer, self.engine = nil, nil
 	self:_forget()
+end
+
+--- Gathers for the engine that completes, and drops everything without one. The
+--- same engine again changes nothing.
+--- @param engine table|nil Dictionary.new's result, or nil while nothing completes.
+function Words:follow(engine)
+	if engine == self.engine then return end
+	if engine ~= nil then self:start(engine) else self:stop() end
 end
 
 --- A key was typed: the gathering waits for a pause.
@@ -139,7 +148,7 @@ function Words:_gather_rows()
 		local before = again and self.counted[token] or 0
 		if count < before then return false end
 		if count > before then
-			Learned.gather(self.gathered, self.limits, self.engine.charset, token, count - before, stamp)
+			Ledger.gather(self.gathered, self.limits, self.engine.charset, token, count - before, stamp)
 		end
 		if self.day == self.latest then self.counting[token] = count end
 	end

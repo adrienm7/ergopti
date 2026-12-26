@@ -3,72 +3,73 @@
 --- The user's own words are gathered from the statistics in short turns, never
 --- under a key, and leave with them. windows/tests/unit/dictionary/
 --- test_personal_words.ahk plays the same scenes.
-return function(helpers)
-	local Words = require("dictionary.engine.personal_words")
+local Words = require("dictionary.engine.personal_words")
 
-	local SETTINGS = { days = 30, quiet_ms = 1000, rows_a_turn = 2, turn_s = 0.05, refresh_s = 600 }
-	local LIMITS = { times = 3, shortest = 3, longest = 40, most_words = 100, most_pairs = 0, most_addresses = 0 }
+local SETTINGS = { days = 30, quiet_ms = 1000, rows_a_turn = 2, turn_s = 0.05, refresh_s = 600 }
+local LIMITS = { times = 3, shortest = 3, longest = 40, most_words = 100, most_pairs = 0, most_addresses = 0 }
 
-	--- A driver whose clock and timers the scene moves.
-	local function driver(ledger)
-		local d = { ledger = ledger, on = true, now = 10000, timers = {}, asked = {}, erased = 0, reports = {} }
-		d.words = Words.new({
-			is_on = function() return d.on end,
-			days = function()
-				if d.silent then return nil end
-				local days = {}
-				for day in pairs(d.ledger) do days[#days + 1] = day end
-				table.sort(days, function(a, b) return a > b end)
-				return days
-			end,
-			words_of = function(day)
-				if d.broken then error("no such table") end
-				d.asked[#d.asked + 1] = day
-				local rows = {}
-				for word, count in pairs(d.ledger[day]) do rows[#rows + 1] = { word, count } end
-				return rows
-			end,
-			after = function(seconds, fn)
-				local timer = { at = seconds, fn = fn }
-				d.timers[#d.timers + 1] = timer
-				return timer
-			end,
-			cancel = function(timer) timer.cancelled = true end,
-			now_ms = function() return d.now end,
-			erasures = function() return d.erased end,
-			report = function(message) d.reports[#d.reports + 1] = message end,
-		})
-		--- Runs the next turn and gives how long the one after it waits.
-		function d.turn()
-			local timer = table.remove(d.timers, 1)
-			assert(timer, "nothing waits")
-			if not timer.cancelled then timer.fn() end
-			return d.timers[1] and d.timers[1].at
-		end
-		--- Runs turns until the reading rests.
-		function d.settle()
-			for _ = 1, 100 do
-				if d.turn() == SETTINGS.refresh_s then return end
-			end
-			error("the reading never rests")
-		end
-		function d.times(word)
-			local memory = d.words:memory()
-			local entry = memory and memory.words[word]
-			return entry and entry.times
-		end
-		local letters = { to_lower = {}, to_upper = {}, base = {} }
-		for byte = 97, 122 do
-			local small, capital = string.char(byte), string.char(byte - 32)
-			letters.to_lower[small], letters.to_lower[capital] = small, small
-			letters.to_upper[small], letters.to_upper[capital] = capital, capital
-			letters.base[small] = small
-		end
-		d.words:start({ constants = { personal = SETTINGS }, charset = letters,
-			personal_limits = function() return LIMITS end })
-		return d
+--- A driver whose clock and timers the scene moves.
+local function driver(ledger)
+	local d = { ledger = ledger, on = true, now = 10000, timers = {}, asked = {}, erased = 0, reports = {} }
+	d.words = Words.new({
+		is_on = function() return d.on end,
+		days = function()
+			if d.silent then return nil end
+			local days = {}
+			for day in pairs(d.ledger) do days[#days + 1] = day end
+			table.sort(days, function(a, b) return a > b end)
+			return days
+		end,
+		words_of = function(day)
+			if d.broken then error("no such table") end
+			d.asked[#d.asked + 1] = day
+			local rows = {}
+			for word, count in pairs(d.ledger[day]) do rows[#rows + 1] = { word, count } end
+			return rows
+		end,
+		after = function(seconds, fn)
+			local timer = { at = seconds, fn = fn }
+			d.timers[#d.timers + 1] = timer
+			return timer
+		end,
+		cancel = function(timer) timer.cancelled = true end,
+		now_ms = function() return d.now end,
+		erasures = function() return d.erased end,
+		report = function(message) d.reports[#d.reports + 1] = message end,
+	})
+	--- Runs the next turn and gives how long the one after it waits.
+	function d.turn()
+		local timer = table.remove(d.timers, 1)
+		assert(timer, "nothing waits")
+		if not timer.cancelled then timer.fn() end
+		return d.timers[1] and d.timers[1].at
 	end
+	--- Runs turns until the reading rests.
+	function d.settle()
+		for _ = 1, 100 do
+			if d.turn() == SETTINGS.refresh_s then return end
+		end
+		error("the reading never rests")
+	end
+	function d.times(word)
+		local memory = d.words:memory()
+		local entry = memory and memory.words[word]
+		return entry and entry.times
+	end
+	local letters = { to_lower = {}, to_upper = {}, base = {} }
+	for byte = 97, 122 do
+		local small, capital = string.char(byte), string.char(byte - 32)
+		letters.to_lower[small], letters.to_lower[capital] = small, small
+		letters.to_upper[small], letters.to_upper[capital] = capital, capital
+		letters.base[small] = small
+	end
+	d.words:start({ constants = { personal = SETTINGS }, charset = letters,
+		personal_limits = function() return LIMITS end })
+	return d
+end
 
+--- What is read, and when.
+local function reading(helpers)
 	helpers.it("personal words: the days add up, the newest first", function()
 		local d = driver({ ["2026-01-01"] = { alpha = 2 }, ["2026-01-03"] = { alpha = 3, beta = 1 } })
 		d.settle()
@@ -108,7 +109,10 @@ return function(helpers)
 		d.settle()
 		helpers.assert_eq(d.times("alpha"), 6, "nothing new")
 	end)
+end
 
+--- What takes the words away.
+local function leaving(helpers)
 	helpers.it("personal words: erased statistics take them away at once", function()
 		local d = driver({ ["2026-01-01"] = { alpha = 3 }, ["2026-01-02"] = { beta = 3 } })
 		d.settle()
@@ -173,4 +177,9 @@ return function(helpers)
 		local made, failure = pcall(Words.new, {})
 		assert(not made and tostring(failure):find("is_on", 1, true), tostring(failure))
 	end)
+end
+
+return function(helpers)
+	reading(helpers)
+	leaving(helpers)
 end

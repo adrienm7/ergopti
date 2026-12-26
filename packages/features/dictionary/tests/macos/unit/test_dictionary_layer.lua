@@ -59,28 +59,28 @@ end
 
 helpers.describe("dictionary layer and the user's own words (macOS)", function()
 	helpers.it("gathers them while completion is on and offers them", function()
-		local Learned = require("dictionary.engine.learned")
+		local Learned, Ledger = require("dictionary.engine.learned"), require("dictionary.engine.learned_ledger")
 		local asked, memory = {}, Learned.create()
 		local Layer, ports = fresh_layer({
-			start = function(_, engine)
-				asked[#asked + 1] = "start"
-				Learned.gather(memory, engine:personal_limits(), engine.charset, "zorblaxien", 9, 1)
+			follow = function(_, engine)
+				asked[#asked + 1] = engine and "start" or "stop"
+				if engine then Ledger.gather(memory, engine:personal_limits(), engine.charset, "zorblaxien", 9, 1) end
 			end,
-			stop = function() asked[#asked + 1] = "stop" end,
 			touched = function() asked[#asked + 1] = "touched" end,
 			memory = function() return memory end,
 		})
 		Layer.mark_ready()
 		Layer.configure({ autocorrect = true, completion = true, languages = { "fr" } })
 		run_timers(ports)
+		helpers.assert_eq(asked[#asked], "start")
 		helpers.assert_eq(Layer.completion_for("zorb", true).output, "zorblaxien")
-		helpers.assert_eq(table.concat(asked, " "), "start touched")
+		helpers.assert_eq(asked[#asked], "touched")
 		Layer.configure({ autocorrect = true, completion = false, languages = { "fr" } })
-		helpers.assert_eq(asked[3], "stop")
+		helpers.assert_eq(asked[#asked], "stop")
 		Layer.configure({ autocorrect = true, completion = true, languages = { "fr" } })
-		helpers.assert_eq(asked[4], "start")
+		helpers.assert_eq(asked[#asked], "start")
 		Layer.configure({ autocorrect = false, completion = false })
-		helpers.assert_eq(asked[5], "stop")
+		helpers.assert_eq(asked[#asked], "stop")
 	end)
 end)
 

@@ -590,33 +590,6 @@ function M.read_ngrams(sqlite_path, start_date, end_date, apps, exclude_date)
 	return out, complete
 end
 
---- The days that hold words from one on, for the completions of the dictionary.
---- @param sqlite_path string Database path.
---- @param since string Inclusive first day.
---- @return table|nil days The newest first, or nil when the read was refused.
-function M.read_word_days(sqlite_path, since)
-	local rows, accepted = read_rows(sqlite_path, Queries.render("words.days", "cli_json", { since = since }))
-	if not accepted then return nil end
-	local days = {}
-	for index, row in ipairs(rows) do days[index] = row.date end
-	return days
-end
-
---- How often each word was typed in one day.
---- @param sqlite_path string Database path.
---- @param date string The day.
---- @return table|nil words { { token, count }, … }, or nil when the read was refused.
-function M.read_day_words(sqlite_path, date)
-	local rows, accepted = read_rows(sqlite_path, Queries.render("words.of_day", "cli_json", { date = date }))
-	if not accepted then return nil end
-	local words = {}
-	for _, row in ipairs(rows) do
-		local token = decode_token(row)
-		if token ~= nil then words[#words + 1] = { token, row.c } end
-	end
-	return words
-end
-
 --- Reads the all-time character, bigram and trigram families Ergopti Studio
 --- analyses (_shared/metrics/engine/view/studio_ngrams.lua), every device and app
 --- summed. Read only, like every reader query; the other families are skipped
@@ -716,5 +689,7 @@ function M.read_range_split_today(sqlite_path, start_date, end_date, apps, today
 	end
 	return { historical = historical, today = today_by_app }, complete
 end
+
+M.read_rows, M.decode_token = read_rows, decode_token
 
 return M

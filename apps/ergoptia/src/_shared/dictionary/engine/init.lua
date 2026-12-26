@@ -32,6 +32,7 @@
 local Charset = require("dictionary.engine.charset")
 local Store = require("dictionary.engine.store")
 local Learned = require("dictionary.engine.learned")
+local Ledger = require("dictionary.engine.learned_ledger")
 
 local M = {}
 local Engine = {}
@@ -410,7 +411,7 @@ function Engine:_personal(typed, key, memory, active, best, best_z)
 		return entry and entry.times >= limits.times and entry.times or 0
 	end
 	local chosen, most = nil, best and expected(self, best_z, times(best)) or 0
-	for _, entry in ipairs(Learned.counted(memory, limits, self.charset, typed, self.constants.personal.candidates)) do
+	for _, entry in ipairs(Ledger.counted(memory, limits, self.charset, typed, self.constants.personal.candidates)) do
 		local lower = table.concat(Charset.lower_chars(self.charset, Charset.chars(entry.word)))
 		local score = expected(self, self:_frequency(lower, active.candidates), entry.times)
 		if score > most and #entry.fold >= #key + self.constants.completion.min_extra_letters
@@ -424,7 +425,7 @@ end
 --- The completion of a word being typed, or nil and the reason there is none.
 --- @param typed string The letters typed so far.
 --- @param active table Result of M.active_languages.
---- @param memory table|nil The user's own words (Learned.gather), when the statistics are on.
+--- @param memory table|nil The user's own words (Ledger.gather), when the statistics are on.
 --- @return table|nil, string|nil { output, erase, suffix, language, category, section, accept_label_key }
 function Engine:complete(typed, active, memory)
 	local c = self.constants.completion

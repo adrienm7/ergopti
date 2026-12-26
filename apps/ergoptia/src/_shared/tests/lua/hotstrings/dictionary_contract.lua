@@ -83,11 +83,12 @@ return function(helpers)
 	end
 
 	local Learned = require("dictionary.engine.learned")
+	local Ledger = require("dictionary.engine.learned_ledger")
 	for _, vector in ipairs(document.complete_personal) do
 		helpers.it("dictionary completion with the user's own words: " .. vector.name, function()
 			local memory = Learned.create()
 			for _, pair in ipairs(vector.counted) do
-				Learned.gather(memory, engine:personal_limits(), charset, pair[1], pair[2], 1)
+				Ledger.gather(memory, engine:personal_limits(), charset, pair[1], pair[2], 1)
 			end
 			local result, reason = engine:complete(vector.typed, active(vector.setup), memory)
 			helpers.assert_eq(result and result.output, null(vector.output), "output")

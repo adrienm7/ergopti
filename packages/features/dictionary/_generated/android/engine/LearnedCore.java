@@ -75,7 +75,7 @@ public final class LearnedCore {
 	/**
 	 * Whether a text can be learned as a word.
 	 */
-	private static boolean isWord(Limits limits, String text) {
+	public static boolean isWord(Limits limits, String text) {
 		int length = LearnedHost.length(text);
 		return length > 0 && length <= limits.longest && !LearnedHost.hasAny(text, DIGITS) && !LearnedHost.hasAny(text, NOT_IN_WORDS);
 	}
@@ -131,7 +131,7 @@ public final class LearnedCore {
 	/**
 	 * A word with a capital first; a word that has capitals keeps its own.
 	 */
-	private static String title(Letters letters, String word) {
+	public static String title(Letters letters, String word) {
 		if (!LearnedHost.lower(letters, word).equals(word)) {
 			return word;
 		}
@@ -156,7 +156,7 @@ public final class LearnedCore {
 	 * The entries typed often that begin with what is typed, accents aside, the
 	 * most typed first.
 	 */
-	private static List<Entry> begun(Memory memory, Limits limits, Letters letters, String typed) {
+	public static List<Entry> begun(Memory memory, Limits limits, Letters letters, String typed) {
 		List<Entry> found = new ArrayList<Entry>();
 		int length = LearnedHost.length(typed);
 		if (length < INDEXED) {
@@ -267,54 +267,6 @@ public final class LearnedCore {
 		Entry pair = pairEntry(memory, letters, LearnedHost.lower(letters, before), own);
 		pair.times = pair.times + 1;
 		pair.day = day;
-	}
-
-	/**
-	 * Adds what a ledger counted of a word: it kept no sentence, so a capital that
-	 * started one is still there, and counted() settles it.
-	 */
-	public static void gather(Memory memory, Limits limits, Letters letters, String word, int times, int day) {
-		if (!isWord(limits, word) || LearnedHost.length(word) < limits.shortest) {
-			return;
-		}
-		Entry entry = wordEntry(memory, letters, word);
-		entry.times = entry.times + times;
-		if (day > entry.day) {
-			entry.day = day;
-		}
-	}
-
-	/**
-	 * Whether the same word is typed more often in small letters or with a capital:
-	 * « Bonjour » starts sentences, « Pierre » is a name.
-	 */
-	private static boolean isOutdone(Memory memory, Letters letters, Entry entry) {
-		String lower = LearnedHost.lower(letters, entry.word);
-		Entry twin = memory.words.get(lower);
-		if (lower.equals(entry.word)) {
-			twin = memory.words.get(title(letters, lower));
-		}
-		if (twin == null) {
-			return false;
-		}
-		return twin.times > entry.times || (twin.times == entry.times && !lower.equals(entry.word));
-	}
-
-	/**
-	 * The gathered words that begin with what is typed, the most typed first, each
-	 * in the one form that is typed most.
-	 */
-	public static List<Entry> counted(Memory memory, Limits limits, Letters letters, String typed, int most) {
-		List<Entry> found = new ArrayList<Entry>();
-		for (Entry entry : begun(memory, limits, letters, typed)) {
-			if (found.size() >= most) {
-				break;
-			}
-			if (!isOutdone(memory, letters, entry)) {
-				LearnedHost.add(found, entry);
-			}
-		}
-		return found;
 	}
 
 	/**
