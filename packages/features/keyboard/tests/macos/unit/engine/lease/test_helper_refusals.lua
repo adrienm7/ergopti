@@ -129,7 +129,7 @@ end
 
 helpers.describe("karabiner lease helper: the bundle that holds the driver", function()
 	helpers.it("derives the launcher from its own source file", function()
-		helpers.assert_eq(resolve_from("@" .. DRIVER .. "/keyboard/adapters/karabiner/lease_helper.lua")[1], HELPER)
+		helpers.assert_eq(resolve_from("@" .. DRIVER .. "/" .. MODULE:gsub("%.", "/") .. ".lua")[1], HELPER)
 	end)
 
 	helpers.it("refuses a source file at any other place of the bundle", function()
