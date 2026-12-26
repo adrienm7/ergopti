@@ -29,8 +29,7 @@ local LOG = "core.ui.ui.async_dialog"
 --- Opens one dialog.
 --- @param title string Already-translated window title, for the log too.
 --- @param words table The host's arguments after its title.
---- @param on_result function (accepted, stdout), once.
---- @return boolean opened
+--- @param on_result function (accepted, stdout), once; no stdout when it did not open.
 local function open(title, words, on_result)
 	local interpreter, host = NativeDialog.argv()
 	local args = { host, "--title=" .. WindowTitles.compose(title) }
@@ -39,12 +38,12 @@ local function open(title, words, on_result)
 		if result.ok ~= true and result.code ~= NativeDialog.EXIT_CANCELLED then
 			Logger.error(LOG, "The dialog '%s' failed: %s.", tostring(title), tostring(result.error))
 		end
-		on_result(result.ok == true, tostring(result.stdout or ""))
+		on_result(result.ok == true, tostring(result.stdout))
 	end)
-	if handle then return true end
-	Logger.error(LOG, "The dialog '%s' could not open: %s.", tostring(title), tostring(refusal))
-	on_result(false, "")
-	return false
+	if not handle then
+		Logger.error(LOG, "The dialog '%s' could not open: %s.", tostring(title), tostring(refusal))
+		on_result(false)
+	end
 end
 
 --- Asks a yes/no question. Enter and Escape both answer no.
@@ -112,8 +111,8 @@ function M.choose_path(title, options, on_answer)
 	if options.start then words[#words + 1] = "--filename=" .. options.start end
 	open(title, words, function(accepted, stdout)
 		-- One LF ends the answer; another belongs to the name, which a path may not hold here
-		local path = stdout:gsub("\n$", "")
-		if not accepted or path:sub(1, 1) ~= "/" or path:find("[%z\1-\31]") then path = nil end
+		local path = accepted and stdout:gsub("\n$", "") or nil
+		if path and (path:sub(1, 1) ~= "/" or path:find("[%z\1-\31]")) then path = nil end
 		on_answer(path)
 	end)
 end

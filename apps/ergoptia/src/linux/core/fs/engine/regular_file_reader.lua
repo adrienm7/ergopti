@@ -54,8 +54,7 @@ local function native_open(path)
 			-- Linux's fixed 256-byte statx UAPI is independent of libc's per-arch
 			-- struct stat layout. Query the owned fd without spawning a child.
 			local record = ffi.new("struct ergopti_read_statx")
-			assert(ffi.sizeof(record) == 256 and ffi.offsetof("struct ergopti_read_statx", "mode") == 28,
-				"unexpected native statx record layout")
+			assert(ffi.sizeof(record) == 256 and ffi.offsetof("struct ergopti_read_statx", "mode") == 28)
 			if statx(fd, "", AT_EMPTY_PATH, STATX_TYPE, record) ~= 0 or tonumber(record.mask) % 2 ~= 1 then return false end
 			local mode = tonumber(record.mode)
 			return mode - mode % 4096 == S_IFREG
@@ -71,7 +70,7 @@ end
 --- @return string|nil failure
 --- @return number|string|nil errno
 function M.open(path)
-	if type(path) ~= "string" or path == "" or path:find("\0", 1, true) then
+	if type(path) ~= "string" or path == "" or path:find("%z") then
 		return nil, "invalid native file path", EINVAL
 	end
 	local fd, operations, errno = native_open(path)
@@ -107,7 +106,7 @@ end
 --- @param path string Validated path.
 --- @return boolean
 local function path_test(flag, path)
-	local result = os.execute("test " .. flag .. " " .. require("core.text.engine.utils_core").shell_quote(path) .. " 2>/dev/null")
+	local result = os.execute("test " .. flag .. " " .. require("core.text.engine.utils_core").shell_quote(path))
 	return result == true or result == 0
 end
 
@@ -121,7 +120,7 @@ end
 --- @return string|nil failure
 --- @return number|string|nil errno
 function M.open_source(path)
-	if type(path) ~= "string" or path == "" or path:find("\0", 1, true) then
+	if type(path) ~= "string" or path == "" or path:find("%z") then
 		return nil, "invalid native file path", EINVAL
 	end
 	if descriptor_api_available() then return M.open(path) end
@@ -134,11 +133,11 @@ end
 --- @param path string Path to the source.
 --- @return string|nil bytes Complete source only after both operations acknowledge.
 function M.read_source(path)
-	local opened, stream = pcall(M.open_source, path)
-	if not opened or not stream then return nil end
+	-- A source that did not open has no stream to read, so the read refuses.
+	local _, stream = pcall(M.open_source, path)
 	local read, bytes = pcall(function() return stream:read("*a") end)
-	local closed, acknowledged = pcall(function() return stream:close() end)
-	if not read or type(bytes) ~= "string" or not closed or acknowledged ~= true then return nil end
+	local _, acknowledged = pcall(function() return stream:close() end)
+	if not read or type(bytes) ~= "string" or acknowledged ~= true then return nil end
 	return bytes
 end
 

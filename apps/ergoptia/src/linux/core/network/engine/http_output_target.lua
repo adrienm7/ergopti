@@ -37,7 +37,7 @@ function M.create(lease, ticket)
 		seal = rawget(lease, "seal_sha256"), claimed = false }
 	targets[target] = record
 	local registered, ack = pcall(lease.on_settled, lease, function()
-		if targets[target] == record then targets[target] = nil end
+		targets[target] = nil
 	end)
 	if not registered or ack ~= true or targets[target] ~= record then return nil end
 	return target
@@ -96,6 +96,25 @@ function M.bytes(target)
 	return ok and byte_count(bytes) and bytes or nil
 end
 
+--- The bytes of an attempt that ended whole: its exact result, the end of its
+--- input, its physical retirement, no parent write left and no write failure.
+--- @param target table
+--- @param record table The target's registered attempt.
+--- @param result table The exact native result.
+--- @return number|nil bytes What the file holds, all of it received.
+local function settled_bytes(target, record, result)
+	local reported, observed = pcall(record.report, record.input, record.ticket, record.producer, result)
+	local counted, bytes = pcall(record.bytes, record.lease, record.ticket)
+	local inspected, pending = pcall(record.write_pending, record.lease, record.ticket)
+	local failure_checked, failed = pcall(record.failure, record.lease, record.ticket)
+	if not reported or type(observed) ~= "table" or not rawequal(observed.result, result)
+		or observed.reader_eof ~= true or observed.physical_settled ~= true or observed.cancelled ~= false
+		or not counted or not byte_count(bytes) or bytes ~= observed.received_bytes
+		or not inspected or pending ~= false or not failure_checked or failed ~= nil
+		or targets[target] ~= record then return nil end
+	return bytes
+end
+
 --- Consumes only the actual retired native output receipt for a successor.
 --- The canonical managed policy owns the redirect/relay decision; this owner
 --- proves exact result identity, native EOF/physical ACK and parent writer debt.
@@ -106,17 +125,8 @@ function M.next(target, producer, result, disposition, final_native_admit)
 		or record.continuing or type(record.report) ~= "function" or type(record.begin_continuation) ~= "function"
 		or not DISPOSITIONS[disposition] or type(final_native_admit) ~= "function" then return nil end
 	record.continuing = true -- Reserve before any native/lease probe can reenter.
-	local reported, observed = pcall(record.report, record.input, record.ticket, producer, result)
-	if not reported or type(observed) ~= "table" or targets[target] ~= record
-		or not rawequal(record.producer, producer) or not rawequal(observed.result, result)
-		or observed.reader_eof ~= true or observed.physical_settled ~= true or observed.cancelled ~= false
-		or not byte_count(observed.received_bytes) then return nil end
-	local counted, bytes = pcall(record.bytes, record.lease, record.ticket)
-	local inspected, pending = pcall(record.write_pending, record.lease, record.ticket)
-	local failure_checked, failed = pcall(record.failure, record.lease, record.ticket)
-	if not counted or not byte_count(bytes)
-		or bytes ~= observed.received_bytes or not inspected or pending ~= false
-		or not failure_checked or failed ~= nil or targets[target] ~= record then return nil end
+	local bytes = settled_bytes(target, record, result)
+	if not bytes then return nil end
 	if disposition ~= "redirect" and result.ok ~= false then return nil end
 	if disposition == "relay" and bytes ~= (M.base(target) or 0) then return nil end
 	if disposition == "resume" and bytes == 0 then return nil end
@@ -130,23 +140,14 @@ end
 --- A managed owned callback receives this private capability as its second arg.
 function M.complete(target, producer, result)
 	local record = targets[target]
-	if not record or record.completing or record.completed or not record.claimed
+	if not record or record.completing or not record.claimed
 		or not rawequal(record.producer, producer) or type(record.report) ~= "function"
 		or type(record.seal) ~= "function" or type(result) ~= "table" or result.ok ~= true then return nil end
 	record.completing = true
-	local called, observed = pcall(record.report, record.input, record.ticket, producer, result)
-	local counted, bytes = pcall(record.bytes, record.lease, record.ticket)
-	local inspected, pending = pcall(record.write_pending, record.lease, record.ticket)
-	local failure_checked, failed = pcall(record.failure, record.lease, record.ticket)
-	if not called or type(observed) ~= "table" or not rawequal(observed.result, result)
-		or observed.reader_eof ~= true or observed.physical_settled ~= true or observed.cancelled ~= false
-		or not counted or not byte_count(bytes) or bytes == 0 or not byte_count(observed.received_bytes)
-		or bytes ~= observed.received_bytes or not inspected or pending ~= false
-		or not failure_checked or failed ~= nil or targets[target] ~= record
-		or not rawequal(record.producer, producer) then return nil end
+	local bytes = settled_bytes(target, record, result)
+	if not bytes or bytes == 0 then return nil end
 	local token = {}
 	completions[token] = { target = target, record = record, consumed = false }
-	record.completed = true
 	return token
 end
 
@@ -188,7 +189,6 @@ function M.attach(target, producer, input)
 	local pause, resume, live, write_ack = input.pause, input.resume, input.live, input.write_ack
 	record.claimed, record.producer, record.input = true, producer, input
 	record.report = rawget(input, "continuation_receipt")
-	record.pending, record.stopped = nil, false
 	local sink, pending, stopped, write_failure = {}, nil, false, nil
 	local function current()
 		if stopped or targets[target] ~= record then return false end
@@ -215,8 +215,8 @@ function M.attach(target, producer, input)
 		local work = {}
 		pending, record.pending = work, work -- Reserve before reentrant native stop/read capability.
 		local called, accepted = pcall(pause, input)
-		if not called or accepted ~= true or pending ~= work or not current() then
-			if pending == work then pending, record.pending = nil, nil end
+		if not called or accepted ~= true or not current() then
+			pending, record.pending = nil, nil
 			self:stop(true)
 			return false
 		end

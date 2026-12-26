@@ -57,7 +57,7 @@ end
 --- @param pending table|nil Exact request.
 --- @return boolean
 local function retained(pending)
-	if not pending or _pending ~= pending or pending.opening or not pending.native_epoch then return false end
+	if not pending or _pending ~= pending or not pending.native_epoch then return false end
 	local manager = pending.webview
 	if manager.current_epoch ~= pending.current_epoch then return false end
 	local called, epoch = pcall(pending.current_epoch, APP_NAME)
@@ -76,14 +76,22 @@ local function current(pending)
 		and pending.webview.current_epoch == pending.current_epoch
 end
 
-local function push_request(pending)
-	local manager = pending and pending.webview or nil
-	if not manager or not current(pending) then return false end
-	local ok_json, encoded = pcall(Json.encode, public_request(pending))
+--- Calls one function of the exact page, when the page defines it.
+--- @param pending table Exact request.
+--- @param receiver string The page's function.
+--- @param argument any What it receives, as JSON.
+--- @return boolean delivered
+local function deliver(pending, receiver, argument)
+	if not current(pending) then return false end
+	local ok_json, encoded = pcall(Json.encode, argument)
 	if not ok_json or type(encoded) ~= "string" or not current(pending) then return false end
-	local ok_push, pushed = pcall(manager.eval_js, APP_NAME,
-		"if(window.receive_prompt) window.receive_prompt(" .. encoded .. ")")
+	local ok_push, pushed = pcall(pending.webview.eval_js, APP_NAME,
+		"if(window." .. receiver .. ") window." .. receiver .. "(" .. encoded .. ")")
 	return ok_push and pushed == true and current(pending)
+end
+
+local function push_request(pending)
+	return deliver(pending, "receive_prompt", public_request(pending))
 end
 
 --- Shows why the typed text was refused, under the field of the same page.
@@ -91,16 +99,13 @@ end
 --- @param message string Localized refusal.
 --- @return boolean shown
 local function show_refusal(pending, message)
-	if not current(pending) then return false end
-	local ok_json, encoded = pcall(Json.encode, message)
-	if not ok_json or type(encoded) ~= "string" then return false end
-	local ok_push, pushed = pcall(pending.webview.eval_js, APP_NAME,
-		"if(window.show_refusal) window.show_refusal(" .. encoded .. ")")
-	return ok_push and pushed == true and current(pending)
+	return deliver(pending, "show_refusal", message)
 end
 
+--- Hides the window of a retained request.
+--- @param pending table Exact request; retained() already answered for it.
+--- @return boolean closed
 local function hide_prompt(pending)
-	if not retained(pending) then return false end
 	local manager = pending.webview
 	local ok, accepted = pcall(manager.hide, APP_NAME, pending.native_epoch)
 	if not ok or accepted ~= true or _pending ~= pending then return false end
@@ -161,35 +166,31 @@ function M.ask(request, webview)
 		-- (maintainer decision PCK-13, 2026-11-21, as on Windows and macOS).
 		default = request.default,
 		-- What the setting accepts, in the words of a refusal
-		range = ValueCheck.render_message(ValueCheck.message_parts(entry, ValueCheck.parse_entry(entry, "")),
+		range = ValueCheck.render_message(ValueCheck.message_parts(entry, ValueCheck.parse_entry(entry)),
 			I18n.get),
 		on_save = request.on_save,
 		webview = webview,
 		request_epoch = _next_request_epoch,
 		completed = false,
-		opening = true,
 		page_current = webview.page_current,
 		current_epoch = webview.current_epoch,
 	}
 	_pending = pending
 	if previous then Logger.info(LOG, "A prompt was already open — it is replaced.") end
-	if _pending ~= pending then return false end
 	local shown_ok, shown = pcall(webview.show, APP_NAME)
 	if _pending ~= pending then return false end
-	pending.opening = false
 	if not shown_ok or shown ~= true then
 		_pending = previous
 		Logger.error(LOG, "ask(): the numeric prompt window could not be shown.")
 		return false
 	end
 	local epoch_ok, epoch = pcall(pending.current_epoch, APP_NAME)
-	if _pending ~= pending then return false end
 	if epoch_ok and type(epoch) == "number" then pending.native_epoch = epoch end
 	-- A newly-created page will ask again with ready. A retained hidden page does
 	-- not reload, so it needs this immediate push to replace its previous request.
 	if not push_request(pending) then
-		if _pending ~= pending then return false end
-		local closed = hide_prompt(pending)
+		-- A page or a request that replaced this one is not this one's to hide.
+		local closed = retained(pending) and hide_prompt(pending)
 		if _pending ~= pending then return false end
 		if closed then
 			_pending = previous
@@ -296,7 +297,6 @@ end
 --- Test seam: forgets any pending request.
 function M._reset()
 	_pending = nil
-	_next_request_epoch = _next_request_epoch + 1
 end
 
 return M

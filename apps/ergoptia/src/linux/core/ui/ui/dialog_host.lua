@@ -469,7 +469,7 @@ local function run_entry(lib, request)
 	bind_caption(lib, caption, entry)
 	lib.gtk.gtk_box_pack_start(content, field, 0, 0, 0)
 	add_answer_buttons(lib, dialog, request)
-	local accepts = M.ACCEPT_RULES[request.options.accept or ""]
+	local accepts = M.ACCEPT_RULES[request.options.accept]
 	if accepts then
 		-- OK follows the field: an insensitive default response also ignores
 		-- Enter, so a refused answer cannot leave the dialog at all.

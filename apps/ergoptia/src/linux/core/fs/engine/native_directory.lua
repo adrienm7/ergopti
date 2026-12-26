@@ -46,12 +46,12 @@ local READDIR_BATCH = 64
 local KINDS = { file = "file", directory = "directory", link = "link" }
 
 local function valid_path(path)
-	return type(path) == "string" and path ~= "" and not path:find("\0", 1, true)
+	return type(path) == "string" and path ~= "" and not path:find("%z")
 end
 
 local Native = (function()
-	local ok, uv = pcall(require, "luv")
-	if not ok or type(uv) ~= "table" then return nil end
+	-- Without luv, `uv` is the reason why: it has none of these functions.
+	local _, uv = pcall(require, "luv")
 	for _, name in ipairs({ "fs_opendir", "fs_readdir", "fs_closedir", "fs_lstat", "fs_stat" }) do
 		if type(uv[name]) ~= "function" then return nil end
 	end

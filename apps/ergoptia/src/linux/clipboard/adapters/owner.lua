@@ -50,7 +50,6 @@ local function session_backend()
 	local Runtime = require("_generated.native_runtime")
 	if DisplayServer.is_wayland() then return "wayland", Runtime.optional.wayland_client end
 	if DisplayServer.is_x11() then return "x11", Runtime.x11 end
-	return nil, nil
 end
 
 --- Composes the owner command line.

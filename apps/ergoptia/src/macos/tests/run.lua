@@ -67,6 +67,7 @@ local OnlySelector = require("tests.support.only_selector")
 local ModuleGroups = require("tests.support.module_groups")
 local Discovery = require("tests.lua.core.runner_discovery")
 local RunnerFiles = require("tests.lua.core.runner_files")
+local SuccessExit = require("tests.lua.core_lifecycle.runner_success_exit")
 local RunnerRedFile = require("tests.lua.core.runner_red_file")
 
 -- --only accepts an exact test module path/name or a historical case-name
@@ -209,6 +210,7 @@ if only_filter and only_filter ~= "" then
 end
 
 local total_modules = 0
+local restore_exit = SuccessExit.refuse()
 local drop_test_modules = ModuleIsolation.capture_test_library(driver_root, shared_lua)
 for _, mod_name in ipairs(modules_to_load) do
 	total_modules = total_modules + 1
@@ -227,6 +229,7 @@ for _, mod_name in ipairs(modules_to_load) do
 end
 
 local r = helpers.get_results()
+restore_exit()
 OnlySelector.require_match(r, case_filter)
 print(string.format(
 	"\n========================================\nOVERALL RESULTS:\nTotal modules: %d\nPassed tests:  %d\nFailed tests:  %d\n========================================",
