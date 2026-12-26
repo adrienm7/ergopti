@@ -88,6 +88,8 @@ return {
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_migrations",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_open",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_raw_rows",
+	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_reasons",
+	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_refusal_edges",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_refused_writes",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_upgrades",
 	"tests.unit.metrics.engine.storage.test_app_category_file_refusals",
