@@ -105,7 +105,9 @@ helpers.describe("a retry macOS gives no timer for", function()
 			w.expect_restored()
 		end)
 	end
+end)
 
+helpers.describe("a retry that comes at the wrong moment", function()
 	it("does not count an attempt the queue ran on the spot", function(w)
 		w.copied()
 		w.input.defer_after_callback = function(_, run) run(); return true end
@@ -244,7 +246,9 @@ helpers.describe("a search timer that cannot be stopped", function()
 		w.expect_silent()
 		w.expect_restored()
 	end)
+end)
 
+helpers.describe("a search timer left over by a pause", function()
 	for slot, prepare in pairs({
 		capture = function() end,
 		restore = function(w) w.copied(); w.refuse_writes("false") end,

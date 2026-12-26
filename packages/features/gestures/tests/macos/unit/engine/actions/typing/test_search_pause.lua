@@ -111,7 +111,9 @@ helpers.describe("a pause while a step of the search runs", function()
 			end)
 		end
 	end
+end)
 
+helpers.describe("a pause between two steps of the search", function()
 	it("sends no copy when it comes with the settling timer", function(w)
 		w.during_timer(function() helpers.assert_true(w.pause()) end)
 		helpers.assert_nil(w.search())
@@ -207,7 +209,9 @@ helpers.describe("a pause after the copy", function()
 			helpers.assert_eq(w.writes, 1)
 		end)
 	end
+end)
 
+helpers.describe("a pause that meets a refused clipboard", function()
 	it("opens no page when it comes with the plan of a new attempt", function(w)
 		w.copied()
 		w.refuse_writes("false")
