@@ -95,10 +95,14 @@ _HSE_LongerPossible(Record) {
 	for _, Candidate in _HSE_LongerContaining(Record.Spec) {
 		Longer := Candidate.Spec
 		Typed := Candidate.Before + Record.Covered
-		; An end-character trigger typed whole still waits for its end character.
+		; An end-character trigger typed whole still waits for its end character, also
+		; past the no-break space French puts before « : » and « ; ».
 		if Typed == Longer.Length and Longer.Star
 			continue
-		Letters := SubStr(Record.Raw, -Typed), Wanted := SubStr(Longer.Trigger, 1, Typed)
+		Letters := SubStr(Record.Raw, -Typed)
+		if Typed == Longer.Length + 1 and !Longer.Star and (SubStr(Letters, -1) == Chr(0xA0) or SubStr(Letters, -1) == Chr(0x202F))
+			Letters := SubStr(Letters, 1, -1)
+		Wanted := SubStr(Longer.Trigger, 1, Typed)
 		if !(Longer.CaseSensitive ? Letters == Wanted : StrLower(Letters) == StrLower(Wanted))
 			continue
 		Boundary := HSE_StartIsWordBoundary

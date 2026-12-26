@@ -2198,14 +2198,14 @@
 	[
 		"\u0022a » mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \u0022x\u0022 y\u0022",
 		{ "language": "fr" },
-		"« a » mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot “x” y »",
-		"quotes|\u0022|« \u001espaces| »| »\u001equotes|\u0022|“\u001equotes|\u0022|”\u001equotes|\u0022| »"
+		"« a » mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot « x » y\u0022",
+		"quotes|\u0022|« \u001espaces| »| »\u001equotes|\u0022|« \u001equotes|\u0022| »"
 	],
 	[
 		"\u0022a» mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot \u0022x\u0022 y\u0022",
 		{ "language": "fr" },
-		"« a » mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot “x” y »",
-		"quotes|\u0022|« \u001espaces|»| »\u001equotes|\u0022|“\u001equotes|\u0022|”\u001equotes|\u0022| »"
+		"« a » mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot « x » y\u0022",
+		"quotes|\u0022|« \u001espaces|»| »\u001equotes|\u0022|« \u001equotes|\u0022| »"
 	],
 	[
 		"mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot mot « a \u0022x\u0022 b\u0022",

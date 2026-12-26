@@ -139,6 +139,10 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 		Engine.HeldIsFresh := false
 	}
 	Engine.Last := 0
+	; A closing mark typed by hand ends the quotation too, though no quote rule wrote
+	; it. Where one mark both opens and closes, only the rules can tell.
+	if Char == Engine.Profile["quote_close"] && Engine.Profile["quote_close"] !== Engine.Profile["quote_open"]
+		Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
 	if !IsObject(Engine.Provisional) && !Engine.Concerned.Has(Char)
 		return
 	; What a reset forgot, then the buffer, until the buffer alone fills the context.

@@ -1360,6 +1360,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/engine/expander/test_kbd_register.ahk
 #Include unit/hotstrings/engine/expander/test_longer_match_edits.ahk
 #Include unit/hotstrings/engine/expander/test_longer_match_keys.ahk
+#Include unit/hotstrings/engine/expander/test_french_marks.ahk
 #Include unit/hotstrings/engine/expander/test_reminder_rules.ahk
 #Include unit/hotstrings/engine/expander/test_insertion_play.ahk
 #Include unit/hotstrings/engine/expander/test_insertion_steps.ahk
