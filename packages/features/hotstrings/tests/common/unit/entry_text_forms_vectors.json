@@ -476,6 +476,21 @@
 					"output": "end"
 				}
 			]
+		},
+		{
+			"id": "alternatives-over-several-lines",
+			"toml": "[_meta]\nsections_order = [\"s\"]\n\n[[s]]\n\"aa\" = { output = \"one\", template = true, pick = \"choose\", alternatives = [\n\t\"two ] [\", # the \"second\" ]\n\n\t'three',\n], is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n\"last\" = { output = \"end\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n",
+			"entries": [
+				{
+					"trigger": "aa",
+					"output": "one",
+					"alternatives": ["two ] [", "three"]
+				},
+				{
+					"trigger": "last",
+					"output": "end"
+				}
+			]
 		}
 	]
 }

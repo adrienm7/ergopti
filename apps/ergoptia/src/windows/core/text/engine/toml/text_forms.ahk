@@ -6,7 +6,8 @@
 ; The readers of hotstrings scan a file line by line and know one form of text,
 ; "…". A file written by hand may hold the three others TOML allows: '…',
 ; """…""" and '''…'''. This module gives those readers the same file with every
-; text in that one form, so no reader needs a grammar of its own.
+; text in that one form, so no reader needs a grammar of its own. A list of texts
+; (the alternatives of an entry) may also take several lines: it becomes one.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The shipped catalogues hold only "…" and are read at start: a test of the
@@ -52,7 +53,7 @@ TOML_OneLineTexts(Content) {
 	static Memo := []
 	; An apostrophe opens a text only at the start of a value or a key; those
 	; inside words, which French texts are full of, do not.
-	if !InStr(Content, '"' . '""', true) && !RegExMatch(Content, "(?<![^ \t\r\n=,\[{])'")
+	if !InStr(Content, '"' . '""', true) && !InStr(Content, "alternatives", true) && !RegExMatch(Content, "(?<![^ \t\r\n=,\[{])'")
 		return Content
 	for Entry in Memo
 		if Entry.Source == Content
@@ -83,7 +84,7 @@ _TOML_RewriteTexts(Content) {
 		Line := SubStr(Source, Position, LineEnd - Position + 1)
 		Next := LineEnd + 1
 		; A section name may hold any quote ([[Équipe d'été]]).
-		if !RegExMatch(Line, "^[ \t]*[\[#]") && RegExMatch(Line, '\x27|"{3}')
+		if !RegExMatch(Line, "^[ \t]*[\[#]") && RegExMatch(Line, '\x27|"{3}|alternatives')
 			&& _TOML_RewriteRecord(Source, Position, &Record, &RecordEnd)
 			Line := Record, Next := RecordEnd
 		Result .= Line
@@ -98,23 +99,41 @@ _TOML_RewriteTexts(Content) {
  * @param {Integer} Position The start of the line.
  * @param {String} Record Set to the rewritten record, blank lines included.
  * @param {Integer} Next Set to the position after the record.
- * @returns {Boolean} False when one of its texts never closes: the caller keeps
+ * @returns {Boolean} False when one of its texts or lists never closes: the caller keeps
  *   the line as written, and reads the next one apart.
  */
 _TOML_RewriteRecord(Source, Position, &Record, &Next) {
-	Record := "", BlankLines := "", InValue := false
+	Record := "", BlankLines := "", InValue := false, Lists := 0
 	loop {
-		Stop := RegExMatch(Source, '["\x27#=\n]', , Position)
-		if !Stop || SubStr(Source, Stop, 1) == "#"
+		Stop := RegExMatch(Source, '["\x27#=\n\[\]]', , Position), Kept := Stop
+		if !Stop || SubStr(Source, Stop, 1) == "#" {
 			Stop := InStr(Source, "`n", true, Stop || Position) || StrLen(Source) + 1
-		Record .= SubStr(Source, Position, Stop - Position)
+			; A comment inside a list would hide what follows it on the one line.
+			Kept := Lists ? Kept : Stop
+		}
+		Record .= SubStr(Source, Position, Kept - Position)
 		Char := SubStr(Source, Stop, 1)
 		Position := Stop + 1
+		if Char == "`n" && Lists {
+			Record .= " ", BlankLines .= "`n"
+			continue
+		}
 		if Char == "`n" || Char == "" {
+			if Lists
+				return false
 			Next := Position
 			Record .= Char . BlankLines
 			return true
 		}
+		if Char == "[" || Char == "]" {
+			if InValue
+				Lists := Max(0, Lists + (Char == "[" ? 1 : -1))
+			Record .= Char
+			continue
+		}
+		; A list of texts holds no assignment: this one was never closed.
+		if Char == "=" && Lists
+			return false
 		if Char == "=" || (Char == "'" && !_TOML_IsLiteralStart(Source, Stop)) {
 			InValue := InValue || Char == "="
 			Record .= Char

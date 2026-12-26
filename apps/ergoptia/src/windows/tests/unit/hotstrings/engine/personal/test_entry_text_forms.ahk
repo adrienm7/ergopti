@@ -247,6 +247,16 @@ _ETF_LeftAsWritten() {
 }
 Test("toml entry text forms: what needs no rewriting stays as written", _ETF_LeftAsWritten)
 
+_ETF_Lists() {
+	Read(Text) => TOML_OneLineTexts(_ETF_Quoted(Text))
+	AssertExact(_ETF_Quoted("¨a¨ = { alternatives = [   ¨b¨,    ¨c¨  ] } # z`n`n`n`n¨d¨ = ¨e¨`n"),
+		Read("¨a¨ = { alternatives = [ # x`n ¨b¨, # y ]`n  'c'`n ] } # z`n'd' = 'e'`n"), "a list on several lines leaves blank lines")
+	for Text in ["¨a¨ = { alternatives = [ ¨b¨`n¨c¨ = ¨d¨`n", "¨a¨ = { alternatives = [ ¨b¨", "¨a¨ = { alternatives = [ ¨b¨`n[[s]]`n¨c¨ = [ ¨d¨ ]`n",
+			"¨a¨ = { alternatives = [ ¨b¨ ] }`n", "¨a¨ = { alternatives = ¨b¨ ] }`n¨c¨ = ¨d¨`n", "¨[alternatives¨ = ¨x¨`n¨c¨ = ¨d¨`n"]
+		AssertExact(_ETF_Quoted(Text), Read(Text), "one that never closes takes no other line, row " . A_Index)
+}
+Test("toml entry text forms: a list over several lines is one line for the readers", _ETF_Lists)
+
 ; The editor's own reader decoded a whole TOML value of one line, not a text on
 ; several. An edit of one entry leaves the others byte for byte.
 _ETF_Editor() {
@@ -254,6 +264,7 @@ _ETF_Editor() {
 	OldPath := ScriptInformation["PersonalTomlPath"], OldCache := _ReadPersonalTomlCache
 	Written := "[[s]]`n'one' = { output = 'C:\new', " . _ETF_FLAGS . " }`n"
 		. _ETF_Quoted("¨two¨ = { output = '''`n[[no]]`n¨no¨ = { output = ¨x¨, ") . _ETF_FLAGS . " }''', " . _ETF_FLAGS . " }`n"
+		. _ETF_Quoted("¨list¨ = { output = ¨a¨, template = true, pick = ¨choose¨, alternatives = [`n`t¨b¨, # mine`n], ") . _ETF_FLAGS . " }`n"
 		. _ETF_Quoted("¨six¨ = { output = '''it's''', ") . _ETF_FLAGS . " }`n"
 	_ETF_WithFile(Written, Check)
 	Check(Path) {
@@ -262,13 +273,14 @@ _ETF_Editor() {
 			_ReadPersonalTomlCache := false
 			Data := ReadPersonalToml(true)
 			Entries := Data["sections"]["s"]["entries"]
-			AssertEqual(3, Entries.Length, "the editor shows the three")
+			AssertEqual(4, Entries.Length, "the editor shows the four")
 			AssertEqual(1, Data["sections"].Count, "a line of a text opens no section")
 			AssertExact("one", Entries[1]["trigger"])
 			AssertExact("C:\new", Entries[1]["output"])
 			AssertExact(_ETF_Quoted("[[no]]`n¨no¨ = { output = ¨x¨, ") . _ETF_FLAGS . " }", Entries[2]["output"])
-			AssertExact("it's", Entries[3]["output"])
-			Entries[3]["output"] := "changed"
+			AssertExact("b", Entries[3]["alternatives"][1], "a list on several lines")
+			AssertExact("it's", Entries[4]["output"])
+			Entries[4]["output"] := "changed"
 			AssertTrue(WritePersonalToml(Data), "the editor saves")
 			AssertContains(FSReadUtf8Exact(Path), SubStr(Written, 1, InStr(Written, '"six"') - 1))
 		} finally {
