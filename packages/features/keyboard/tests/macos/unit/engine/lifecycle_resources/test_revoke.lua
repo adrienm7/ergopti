@@ -190,25 +190,27 @@ helpers.describe("the revocation waits for the user's settings", function()
 	end)
 
 	helpers.it("and the teardown are refused while the switch's own save is not released", function()
-		fixture.with_running(nil, function(engine, world)
-			world.phase = "active"
-			world.on["lease.stop"] = function(_, done) world.phase = "idle"; done(true, "stopped"); return true end
-			world.answer("config.save_user_config", false, "unverified", { id = "receipt" })
-			world.answer("receipt.settle_publication", false)
-			world.answer("receipt.restore", false)
-			engine.set_enabled(false)
-			helpers.assert_eq(engine.has_pending_settings_save(), true)
-			world.forget()
-			local returned, record = revoke(engine)
-			helpers.assert_eq(returned, false)
-			fixture.assert_told(world, LABEL, record, { { false, "enabled-publication-recovery-pending" } })
-			helpers.assert_eq(engine.teardown_local(), false)
-			helpers.assert_eq(world.logged("error", "refused while enabled publication recovery is pending"), 1)
-			helpers.assert_eq(world.count("wake.stop"), 0)
-			world.on["receipt.settle_publication"], world.on["receipt.restore"] = nil, nil
-			helpers.assert_eq(engine.teardown_local(), true, "the released file lets the bridge end")
-			helpers.assert_eq(engine.revoke("quit"), true)
-		end)
+		for _, released_for in ipairs({ "teardown_local", "revoke" }) do
+			fixture.with_running(nil, function(engine, world)
+				world.phase = "active"
+				world.on["lease.stop"] = function(_, done) world.phase = "idle"; done(true, "stopped"); return true end
+				world.answer("config.save_user_config", false, "unverified", { id = "receipt" })
+				world.answer("receipt.settle_publication", false)
+				world.answer("receipt.restore", false)
+				engine.set_enabled(false)
+				helpers.assert_eq(engine.has_pending_settings_save(), true)
+				world.forget()
+				local returned, record = revoke(engine)
+				helpers.assert_eq(returned, false)
+				fixture.assert_told(world, LABEL, record, { { false, "enabled-publication-recovery-pending" } })
+				helpers.assert_eq(engine.teardown_local(), false)
+				helpers.assert_eq(world.logged("error", "refused while enabled publication recovery is pending"), 1)
+				helpers.assert_eq(world.count("wake.stop"), 0)
+				world.on["receipt.settle_publication"], world.on["receipt.restore"] = nil, nil
+				helpers.assert_eq(engine[released_for]("quit"), true, "the released file lets the bridge end")
+				helpers.assert_eq(engine.has_pending_settings_save(), false)
+			end)
+		end
 	end)
 
 	helpers.it("goes on over a switch that has saved nothing yet", function()
