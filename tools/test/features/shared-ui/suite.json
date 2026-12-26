@@ -1617,6 +1617,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-textexpander.cjs"],
 			"repro": "npm run test:mutation-import-adapters-a-textexpander"
+		},
+		{
+			"id": "mutation-import-wizard-finish",
+			"ordinal": 1244,
+			"name": "Importing from the dialog writes exactly the chosen rows once, undo takes them back and keeps later edits, and closing writes nothing.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-wizard-finish.cjs"],
+			"repro": "npm run test:mutation-import-wizard-finish"
 		}
 	]
 }
