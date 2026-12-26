@@ -47,6 +47,21 @@ helpers.describe("navigation layer bindings", function()
 			helpers.assert_eq(#source.warnings + #source.errors, 0)
 		end)
 	end)
+	helpers.it("forgets a layer and its proof once nothing uses them", function()
+		Sources.with_folder(nil, function(source)
+			source.bind({ 'KeyJ = "up"' })
+			local dropped = setmetatable({}, { __mode = "k" })
+			for _ = 1, 3 do
+				local map, observation = source.load()
+				dropped[map], dropped[observation] = true, true
+			end
+			collectgarbage("collect")
+			collectgarbage("collect")
+			local kept = 0
+			for _ in pairs(dropped) do kept = kept + 1 end
+			helpers.assert_true(kept <= 2, "each reload would otherwise keep its layer for good: " .. kept .. " of 6 kept")
+		end)
+	end)
 	helpers.it("binds nothing when the user has no layer file", function()
 		Sources.with_folder(nil, function(source)
 			local map, observation = source.load()

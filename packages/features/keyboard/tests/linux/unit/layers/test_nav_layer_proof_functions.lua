@@ -129,7 +129,9 @@ helpers.describe("navigation layer proof whose functions change for a moment", f
 				local writer, layers = doubles[Sources.PORTS.writer], doubles[Sources.PORTS.layers]
 				local read, load_context = writer.read_classified, layers.load_context
 				writer.read_classified = function(path)
-					if during then swap() end
+					-- The registry and the vocabulary only: the visit is over before
+					-- the user's file is read.
+					if during and path:sub(-12) ~= "/layers.toml" then swap() end
 					return read(path)
 				end
 				layers.load_context = function(opts)
