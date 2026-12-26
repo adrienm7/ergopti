@@ -117,6 +117,8 @@ end
 --- not move.
 --- @param buffer string The buffer before the reset.
 function Engine:hold(buffer)
+	-- The first hold after an edit: what an undo of that edit returns to.
+	if self.last ~= nil and self.last.held_before == nil then self.last.held_before = self.held end
 	local chars, count = Text.split(self.held .. buffer)
 	local first = math.max(1, count - self.rules.data.context_chars + 1)
 	self.held = table.concat(chars, "", first, count)
@@ -126,8 +128,32 @@ end
 --- Records that Backspace just undid an edit: its place is left alone.
 --- @param erase string The text given back, the edit's `erase`.
 function Engine:undone(erase)
-	if self.last ~= nil and self.last.erase == erase then self.kept = self.last end
+	local last = self.last
+	if last ~= nil and last.erase == erase then
+		self.kept = last
+		-- The driver puts back the text before the edit too: what the layer took
+		-- over from it, and the quotation the edit opened or closed, are undone.
+		if last.held_before ~= nil then self.held = last.held_before end
+		self.quote_open, self.quote_open_on_line = last.quote_open, last.quote_open_on_line
+	end
 	self.last = nil
+end
+
+--- Records that Backspace erased one character before the caret.
+--- @param char string|nil The character the driver removed from its own text, nil
+---   when its text was already empty and the layer's held text ends on screen.
+function Engine:erased(char)
+	self.provisional = nil
+	self.last = nil
+	if char == nil then
+		local chars, count = Text.split(self.held)
+		char = chars[count]
+		if char == nil then return end
+		self.held = table.concat(chars, "", 1, count - 1)
+	end
+	if char == self.profile.quote_open and char ~= self.profile.quote_close then
+		self.quote_open, self.quote_open_on_line = false, false
+	end
 end
 
 --- Whether an edit starting after `before` touches the place an undo restored.
@@ -222,6 +248,7 @@ function Engine:typed(char, before, before_is_empty, start_known)
 	if self.provisional == nil and self.by_char[char] == nil then return nil end
 	local buffer = type(before) == "function" and before() or before
 	local text = with_held(self, buffer)
+	local quote_open, quote_open_on_line = self.quote_open, self.quote_open_on_line
 	local edit = Rules.settle(self, char, text) or convert(self, char, text, start_known)
 	if edit == nil or not edit.undoable then return edit end
 	local full = text .. char
@@ -231,6 +258,7 @@ function Engine:typed(char, before, before_is_empty, start_known)
 		return nil
 	end
 	self.last = place_of(remaining, edit.erase)
+	self.last.quote_open, self.last.quote_open_on_line = quote_open, quote_open_on_line
 	-- After a pause the edit may reach into the held text: the buffer that
 	-- follows it then holds that part.
 	if #edit.erase > #buffer + #char then self.held = remaining end

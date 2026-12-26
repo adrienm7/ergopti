@@ -11,6 +11,7 @@ return {
 	"tests.unit.hotstrings.engine.dynamic.typography.test_typography_code",
 	"tests.unit.hotstrings.engine.dynamic.typography.test_typography_rules",
 	"tests.unit.hotstrings.engine.dynamic.typography.test_typography_engine",
+	"tests.unit.hotstrings.engine.dynamic.typography.test_typography_erasures",
 	"tests.unit.hotstrings.engine.dynamic.typography.test_typography_layer",
 	"tests.unit.hotstrings.engine.dynamic.personal_info.test_personal_tag_names",
 	"tests.unit.hotstrings.engine.dynamic.personal_info.test_personal_mask",

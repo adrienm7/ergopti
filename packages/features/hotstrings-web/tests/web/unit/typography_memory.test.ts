@@ -279,3 +279,50 @@ describe('a closing mark typed by hand', () => {
 		}
 	);
 });
+
+describe('a Backspace and the text the engine keeps', () => {
+	const french = () => new TypographyEngine(DATA, { ...DEFAULTS, language: 'fr' });
+	const long = `${'a'.repeat(DATA.context_chars + 1)} `;
+
+	/** Types `un "` as a driver does: the engine keeps the line that opens a word. */
+	function opened() {
+		const engine = french();
+		const edit = engine.typed('"', 'un ', true)!;
+		engine.hold(`un ${edit.insert}`);
+		return { engine, edit };
+	}
+
+	it('forgets the quotation an undo took back', () => {
+		const { engine, edit } = opened();
+		engine.undone(edit.erase);
+		engine.erased('"');
+		expect(engine.typed('"', 'un mot', true)?.insert ?? '').not.toContain('»');
+	});
+
+	it('replaces no space that was erased', () => {
+		const engine = french();
+		engine.hold('«\u00a0v ');
+		engine.erased(null);
+		expect(engine.typed('?', '', true)?.erase).toBe('?');
+	});
+
+	it('closes the remembered quotation once its mark is erased', () => {
+		const { engine } = opened();
+		engine.erased(null);
+		engine.erased(null);
+		expect(engine.typed('"', long, false)?.insert.startsWith('«')).toBe(true);
+	});
+
+	it('closes it when the mark is erased from the caller’s own text', () => {
+		const engine = french();
+		engine.typed('"', '', true);
+		engine.erased('«');
+		expect(engine.typed('"', long, false)?.insert.startsWith('«')).toBe(true);
+	});
+
+	it('does nothing when there is nothing left to erase', () => {
+		const engine = french();
+		engine.erased(null);
+		expect(engine.typed("'", 'l', true)?.insert).toBe('’');
+	});
+});

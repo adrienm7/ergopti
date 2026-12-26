@@ -33,6 +33,11 @@ const PLACE_CHARS = 32;
 interface Place {
 	before: string;
 	erase: string;
+	/** The quotation memory before the edit, which its undo returns to. */
+	quoteOpen: boolean;
+	quoteOpenOnLine: boolean;
+	/** What was held before the edit's own text was. */
+	heldBefore?: string;
 }
 
 /** The rules with their memory of the current text. */
@@ -86,6 +91,8 @@ export class TypographyEngine {
 	 * @param buffer The buffer before the reset.
 	 */
 	hold(buffer: string): void {
+		// The first hold after an edit: what an undo of that edit returns to.
+		if (this.last !== null) this.last.heldBefore ??= this.held;
 		this.held = (this.held + buffer).slice(-this.state.data.context_chars);
 		this.heldIsFresh = true;
 	}
@@ -95,8 +102,35 @@ export class TypographyEngine {
 	 * @param erase The text given back, the edit's `erase`.
 	 */
 	undone(erase: string): void {
-		if (this.last !== null && this.last.erase === erase) this.kept = this.last;
+		const last = this.last;
+		if (last !== null && last.erase === erase) {
+			this.kept = last;
+			// The driver puts back the text before the edit too: what the engine took
+			// over from it, and the quotation the edit opened or closed, are undone.
+			this.held = last.heldBefore ?? this.held;
+			this.state.quoteOpen = last.quoteOpen;
+			this.state.quoteOpenOnLine = last.quoteOpenOnLine;
+		}
 		this.last = null;
+	}
+
+	/**
+	 * Records that Backspace erased one character before the caret.
+	 * @param char The character the caller removed from its own text, null when
+	 * that text was already empty and the held text ends on screen.
+	 */
+	erased(char: string | null): void {
+		this.state.provisional = null;
+		this.last = null;
+		let gone = char;
+		if (gone === null) {
+			gone = Array.from(this.held).pop() ?? null;
+			if (gone === null) return;
+			this.held = this.held.slice(0, -gone.length);
+		}
+		const { quote_open, quote_close } = this.state.profile;
+		if (gone === quote_open && quote_open !== quote_close)
+			this.state.quoteOpen = this.state.quoteOpenOnLine = false;
 	}
 
 	/**
@@ -116,6 +150,7 @@ export class TypographyEngine {
 		if (this.state.provisional === null && !this.rules.has(char)) return null;
 		// What a reset forgot, then the buffer, until the buffer alone fills the context.
 		const text = before.length < this.state.data.context_chars ? this.held + before : before;
+		const { quoteOpen, quoteOpenOnLine } = this.state;
 		const edit = settle(this.state, char, text) ?? this.convert(char, text, startKnown);
 		if (edit === null || !edit.undoable) return edit;
 		const start = text.length + char.length - edit.erase.length;
@@ -127,7 +162,8 @@ export class TypographyEngine {
 		// follows it then holds that part.
 		// Stryker disable next-line EqualityOperator: at equal length the edit starts where the buffer does, and `held` is already the text before it.
 		if (edit.erase.length > before.length + char.length) this.held = text.slice(0, start);
-		this.last = { before: text.slice(0, start).slice(-PLACE_CHARS), erase: edit.erase };
+		const place = text.slice(0, start).slice(-PLACE_CHARS);
+		this.last = { before: place, erase: edit.erase, quoteOpen, quoteOpenOnLine };
 		return edit;
 	}
 
