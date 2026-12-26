@@ -68,7 +68,10 @@ local function wrap_scheduler(probe, note)
 	end
 	function scheduler.cancel(timer)
 		-- The scheduler clears the native handle of a timer that fires by itself.
-		if type(timer) == "table" and timer.firing then return cancel(timer) end
+		if type(timer) == "table" and timer.firing then
+			timer.firing = nil
+			return cancel(timer)
+		end
 		local delay = type(timer) == "table" and tostring(timer.delay) or tostring(timer)
 		note("cancel:" .. delay)
 		local fault = probe.cancel_faults[delay]
