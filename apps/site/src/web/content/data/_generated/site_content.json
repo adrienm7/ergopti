@@ -8358,6 +8358,124 @@
 			}
 		},
 		{
+			"name": "touch-keyboard",
+			"package_name": "@ergopti/touch-keyboard",
+			"kind": "package",
+			"group": "features",
+			"parent": null,
+			"dir": "packages/features/touch-keyboard",
+			"description": "What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+			"version": "0.0.0",
+			"published": false,
+			"install": {
+				"npm": null,
+				"reason": "Private: not published to npm yet (package.json \"private\")."
+			},
+			"platforms": {
+				"windows": {
+					"available": false,
+					"reason": "The computers type on real keys; their emoji and settings windows do not read this data yet."
+				},
+				"macos": {
+					"available": false,
+					"reason": "The computers type on real keys; their emoji and settings windows do not read this data yet."
+				},
+				"linux": {
+					"available": false,
+					"reason": "The computers type on real keys; their emoji and settings windows do not read this data yet."
+				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
+				"web": {
+					"available": false,
+					"reason": "The site shows the phone keyboard in pictures only; its own keyboard is keyboard-web."
+				}
+			},
+			"entry": "packages/features/touch-keyboard/catalog/common/emoji/list.txt",
+			"test": "npm run test:touch-keyboard-data",
+			"where": [
+				{
+					"task": "Update the emojis and their search words",
+					"path": "catalog/common/emoji/list.txt"
+				}
+			],
+			"readme": {
+				"title": "@ergopti/touch-keyboard",
+				"summary": "What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+				"sections": [
+					{
+						"heading": "Purpose",
+						"markdown": "A phone keyboard on Android and one on iOS are two programs, in two languages, that must offer the same thing. What\nboth would otherwise write twice is data, and it lives here once. The drawing, the touch and the text stay in each\napplication.\n\nNo driver of a computer mounts this package, so nothing here makes those applications heavier."
+					},
+					{
+						"heading": "Public API",
+						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone."
+					},
+					{
+						"heading": "Data",
+						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/license.txt`: the license of both, which each application carries."
+					},
+					{
+						"heading": "Tests",
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIt holds the files to each other and to the catalogs they name."
+					},
+					{
+						"heading": "How to add…",
+						"markdown": "- The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android\n  application, then run it. It writes both files."
+					}
+				],
+				"examples": [
+					{
+						"section": "Tests",
+						"language": "sh",
+						"code": "npm run test:touch-keyboard-data"
+					}
+				]
+			},
+			"translations": {
+				"fr": {
+					"description": "Ce que les claviers de téléphone partagent : les emojis et les mots qui les trouvent, les formes du clavier, ses couleurs et ses thèmes, et les réglages proposés.",
+					"sections": [
+						{
+							"heading": "Rôle",
+							"markdown": "Un clavier de téléphone sur Android et un autre sur iOS sont deux programmes, dans deux langages, qui doivent\nproposer la même chose. Ce que chacun écrirait de son côté, ce sont des données, et elles sont ici une seule fois. Le\ndessin, le toucher et le texte restent dans chaque application.\n\nAucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces applications."
+						},
+						{
+							"heading": "API publique",
+							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone."
+						},
+						{
+							"heading": "Données",
+							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/license.txt` : la licence des deux, que chaque application emporte."
+						},
+						{
+							"heading": "Tests",
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIl tient les fichiers entre eux et avec les catalogues qu’ils nomment."
+						},
+						{
+							"heading": "Comment ajouter…",
+							"markdown": "- Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de\n  l’application Android, puis le lancer. Il écrit les deux fichiers."
+						}
+					]
+				}
+			},
+			"changelog": [
+				{
+					"version": "Unreleased",
+					"date": null,
+					"entries": [
+						"Created."
+					]
+				}
+			],
+			"api": {
+				"style": "data",
+				"items": []
+			}
+		},
+		{
 			"name": "workflows",
 			"package_name": "@ergopti/workflows",
 			"kind": "package",
@@ -52557,7 +52675,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1133,
+			"js_checks": 1134,
 			"windows_ahk_files": 3093,
 			"macos_lua_files": 4087,
 			"linux_lua_files": 2231,

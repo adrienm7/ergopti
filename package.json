@@ -666,6 +666,7 @@
 		"test:keyboard-web-corpora": "node ./tools/test/test-keyboard-web-corpora.cjs",
 		"test:keyboard-web-generated": "node ./tools/test/test-keyboard-web-generated.cjs",
 		"test:key-use": "node ./tools/test/test-key-use.cjs",
+		"test:touch-keyboard-data": "node ./tools/test/test-touch-keyboard-data.cjs",
 		"test:format-java": "node ./tools/test/test-format-java.cjs",
 		"test:android-app": "node ./tools/test/test-android-app.cjs",
 		"test:android": "node ./tools/build/android.cjs test",
