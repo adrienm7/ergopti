@@ -309,7 +309,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 
 	/** Keeps a screenshot the user took from the bar. */
 	void add(File picture, String mime) throws IOException {
-		if (days(c) < 0) return;
+		if (days(c) < 0 || place.secret()) return;
 		Clip k = begin();
 		String name = picture.getName();
 		k.picture = "capture-" + k.at + name.substring(name.lastIndexOf('.'));
