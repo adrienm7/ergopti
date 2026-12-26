@@ -245,6 +245,7 @@ local function install_services(w, hs_stub)
 	package.loaded["core.fs.adapters.file_system"] = {
 		exists = function(path) return w.files[path] == true end,
 		path_status = function(path)
+			assert(type(path) == "string", "a path is needed")
 			if w.status_error then error("status exploded") end
 			return w.statuses[path] or (w.files[path] and "present" or "absent")
 		end,
@@ -322,7 +323,15 @@ local function add_helpers(w)
 		end
 		return count
 	end
-	--- Counts the log lines of one level holding the plain text.
+	--- Counts the error lines of every module, the clipboard adapter included.
+	function w.all_errors()
+		local count = 0
+		for _, line in ipairs(w.logs) do
+			if line.level == "error" then count = count + 1 end
+		end
+		return count
+	end
+	--- Counts the app actions' log lines of one level holding the plain text.
 	function w.logged(level, text)
 		local count = 0
 		for _, line in ipairs(w.logs) do
