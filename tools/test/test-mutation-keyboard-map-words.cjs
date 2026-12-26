@@ -295,3 +295,9 @@ test('a shortcut of a layer shows its keys', () => {
 		name: 'keys Ctrl+B'
 	});
 });
+
+test('a repeat count of a layer reads its short form as the sign', () => {
+	const { caption } = say();
+	const bound = entry({ family: 'layer', keys: ['KeyW'], layer: 'nav', binding: 'repeat_count:3' });
+	assert.deepEqual(plain(caption(bound)), { sign: '\u00d73', words: 'repeat 3', name: 'repeat 3' });
+});

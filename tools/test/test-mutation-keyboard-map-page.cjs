@@ -186,6 +186,17 @@ test('the layers to choose are those filled, then the levels of the layout', () 
 	assert.equal(checked(page, 'narrow'), 'shift');
 });
 
+test('a layer two keys hold names them both', () => {
+	const rows = [
+		row('tap_hold', ['left_alt'], { hold: true, opens: 'nav' }),
+		row('tap_hold', ['caps_lock'], { hold: true, opens: 'nav' }),
+		row('layer', ['KeyA'], { layer: 'nav', binding: 'arrow_up' })
+	];
+	const page = openPage(snapshot({ rows }));
+	page.choose('view-layers');
+	assert.equal(page.text('note'), 'held by key_name.left_alt, key_name.caps_lock');
+});
+
 test('a layer no key holds says so, and no layer at all offers none', () => {
 	const unheld = openPage(snapshot({ rows: ROWS.slice(9, 10), levels: {} }));
 	unheld.choose('view-layers');

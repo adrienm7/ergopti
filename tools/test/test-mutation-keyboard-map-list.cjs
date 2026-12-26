@@ -77,6 +77,11 @@ test('a line is signed by its kind, with its whole setting and a button to chang
 	assert.equal(copy.getAttribute('aria-pressed'), 'false');
 	assert.equal(copy.getAttribute('data-entry'), 'entry-13');
 	assert.equal(copy.children[0].getAttribute('class'), 'km-mark km-remap');
+	assert.equal(
+		copy.textContent,
+		'CopyBackquoteshortcut_sequences.editor.scope.only (Code.exe, vim)',
+		'nothing but its parts'
+	);
 	assert.deepEqual(
 		copy.children.map((node) => node.tag),
 		['svg', 'strong', 'kbd', 'small']

@@ -216,12 +216,28 @@ test('an ordered link ends in an arrow, another has none', () => {
 	);
 });
 
+test('the arrow of a link along a row points the way of its last stretch', () => {
+	const geometry = geometryOf([key('a', 0, 0), key('b', 2, 0)]);
+	const board = boardOf(geometry);
+	marks.link(board, geometry, [{ codes: ['a', 'b'], ordered: true }]);
+	assert.equal(
+		tidy(board.querySelector('.km-line').getAttribute('d')),
+		'M40 149.8L40 160L160 160L160 149.8'
+	);
+	assert.equal(
+		tidy(board.querySelector('.km-head').getAttribute('d')),
+		'M160 149.8L164.89 158.751L155.11 158.751z'
+	);
+});
+
 test('links lie under the numbers, and none is drawn for a key the board lacks', () => {
 	const geometry = geometryOf(
-		[key('r', 1, 1, { r: 10 }), key('a', 1, 0), key('b', 2, 0)],
+		[key('r', 1, 1, { r: 10 }), key('a', 1, 1), key('b', 2, 1)],
 		'split_columnar'
 	);
 	const board = boardOf(geometry);
+	// A turned key's place says nothing of where the key units start.
+	group(board, 'r').setAttribute('transform', 'translate(500 500)');
 	draw(board, geometry, { numbers: new Map([['a', [1]]]) });
 	const root = board.querySelector('svg.keyviz');
 	marks.link(board, geometry, [
@@ -235,7 +251,7 @@ test('links lie under the numbers, and none is drawn for a key the board lacks',
 	assert.equal(root.querySelector('.km-links').children.length, 1);
 	assert.equal(
 		tidy(root.querySelector('.km-line').getAttribute('d')),
-		'M100 149.8L160 149.8',
+		'M100 209.8L160 209.8',
 		'the places are read from an unturned key'
 	);
 	marks.link(board, geometry, [{ codes: ['a', 'nowhere'], ordered: true }]);
@@ -301,6 +317,15 @@ const DOWN = [
 	[3.5, 3.09],
 	[3.5, 3.17]
 ];
+
+test('a wide key is left from its middle', () => {
+	assert.deepEqual(route(['e', 'f'], 0), [
+		[0.875, 2.83],
+		[0.875, 3],
+		[2.25, 3],
+		[2.25, 2.83]
+	]);
+});
 
 test('a key lower down is reached through the gaps of the rows between', () => {
 	assert.deepEqual(route(['a', 'low'], 1), DOWN);
