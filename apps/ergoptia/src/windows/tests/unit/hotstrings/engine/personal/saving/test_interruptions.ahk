@@ -300,9 +300,9 @@ _PIN_SuggestionsFollow() {
 		Run() {
 			loop 2
 				ReloadPersonalHotstrings()
-			Deadline := A_TickCount + 600
-			while A_TickCount < Deadline
-				Sleep(20)
+			Started := A_TickCount
+			while Calls.Length < 3 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+				Sleep(1)
 			SetTimer(HotstringPrefixWatcherRebuildIndex, 0)
 			Text := _JoinParts(Calls)
 			_TomlUnreadableFiles[Path] := true

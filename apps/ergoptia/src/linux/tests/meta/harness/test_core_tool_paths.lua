@@ -13,6 +13,7 @@
 
 local helpers = require("tests.helpers")
 local Manifest = require("tests.test_manifest")
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
 
 -- The core tools Alpine (busybox and its coreutils package) installs in /bin.
 local BIN_TOOLS = {}
@@ -48,7 +49,7 @@ helpers.describe("tests name the core tools through the resolver", function()
 		local offenders, inert = {}, {}
 		for _, module_name in ipairs(Manifest) do
 			if module_name ~= "tests.meta.harness.test_core_tool_paths" then
-				local path = helpers.driver_root() .. "/" .. module_name:gsub("%.", "/") .. ".lua"
+				local path = DriverTests.path(helpers.driver_root(), module_name)
 				local file = assert(io.open(path, "rb"))
 				local source = assert(file:read("*a"))
 				assert(file:close())

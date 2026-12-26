@@ -42,12 +42,13 @@
 			"type": "object",
 			"additionalProperties": false,
 			"required": ["windows", "macos", "linux", "web"],
-			"description": "The OS parity: true where the module works, otherwise the written reason for the gap.",
+			"description": "The OS parity: true where the module works, otherwise the written reason for the gap; android only where the phone keyboard uses the module.",
 			"properties": {
 				"windows": { "$ref": "#/$defs/support" },
 				"macos": { "$ref": "#/$defs/support" },
 				"linux": { "$ref": "#/$defs/support" },
-				"web": { "$ref": "#/$defs/support" }
+				"web": { "$ref": "#/$defs/support" },
+				"android": { "$ref": "#/$defs/support" }
 			}
 		},
 		"where": {

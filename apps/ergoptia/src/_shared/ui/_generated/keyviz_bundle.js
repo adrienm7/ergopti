@@ -4858,9 +4858,10 @@ var KEYVIZ = (function(exports) {
 			deadText.textContent = deadPanelText(view);
 			deadClose.textContent = view.labels.deadPanelClose;
 			deadPanel.hidden = view.deadKey === null;
+			const unfolded = legend.querySelector(".keyviz-key-legend")?.open ?? legendOpen();
 			legend.innerHTML = state.legend === false ? "" : renderKeyLegend(view, {
 				colors: state.colorLegend ?? null,
-				open: legendOpen()
+				open: unfolded
 			});
 			summary.textContent = view.labels.tableView;
 			if (config.table !== false) tableHost.innerHTML = renderTable(view);

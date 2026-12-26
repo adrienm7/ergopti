@@ -308,3 +308,21 @@ test('every refusal and wrong argument count is one closed message', (t) => {
 	const { env } = inputs(t);
 	assert.deepEqual(run(t, ['appcast', 'x'], { ...env, ARCHIVE_DIR: directory }), refused);
 });
+
+test('a command with arguments it does not take does no work', (t) => {
+	const directory = temporary(t);
+	put(path.join(directory, `${APP}.app.tar.xz`), 'tar');
+	put(path.join(directory, `${APP}.app.zip`), 'zip!');
+	assert.equal(run(t, ['sign', directory, 'tool', 'key', 'extra']).status, 1);
+	assert.equal(fs.readdirSync(directory).length, 2);
+	assert.equal(run(t, ['sign', directory, 'tool', 'key']).status, 0);
+	// Everything an appcast needs, under an operation that does not exist.
+	const { env } = inputs(t);
+	const unknown = run(t, ['nonsense'], {
+		...env,
+		ARCHIVE_DIR: directory,
+		GITHUB_SHA: 'c'.repeat(40)
+	});
+	assert.equal(unknown.status, 1);
+	assert.equal(fs.existsSync(env.OUTPUT_PATH), false);
+});

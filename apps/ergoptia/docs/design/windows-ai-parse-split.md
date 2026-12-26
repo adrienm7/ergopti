@@ -11,7 +11,7 @@ runtime leaves the parse, and records the steps and the decisions they need.
 
 ## Measurements
 
-`node tools/dev/bench-ahk-parse.cjs --rounds=10` times AutoHotkey's `/validate`
+`node tools/dev/ahk/bench-ahk-parse.cjs --rounds=10` times AutoHotkey's `/validate`
 (load and parse, run nothing) on the real entry and on private copies without
 one group of top-level includes, interleaved round by round. 2026-12-13, the
 maintainer's PC with other agents running, so read the minimum as the quiet
@@ -183,7 +183,7 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
 
 7. **Measure** live reloads with the AI off, before and after, interleaved.
    First figures, 2026-12-13, the maintainer's configuration on his PC
-   (`tools/dev/bench-ahk-startup.cjs --ai-off-interleave --samples=6`, private
+   (`tools/dev/ahk/bench-ahk-startup.cjs --ai-off-interleave --samples=6`, private
    copies, other agents running): full graph 4,506 / 4,748 ms (min / median
    process lifetime), AI-off variant 4,106 / 4,444 ms, 158 ms saved in the
    paired median. The live driver's reloads (one full boot selects the
@@ -193,10 +193,10 @@ the directory include in `;@Ahk2Exe-IgnoreBegin/End`.
 the desktop (`node tools/maintainer/windows-live-checks.cjs --only ai-off-variant-switch-on`),
 then the live reload timing of step 7 on a source run: with the AI and the
 agent mode off, run
-`powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1 -NoPush`
+`powershell -ExecutionPolicy Bypass -File tools/dev/field-report/collect-windows-field-report.ps1 -NoPush`
 twice in a row (the first reload settles the variant, the second loads it)
 and compare the `driver_reload` durations with a run whose AI is on; for the
-isolated figure, `node tools/dev/bench-ahk-startup.cjs --ai-off-interleave --samples=6`
+isolated figure, `node tools/dev/ahk/bench-ahk-startup.cjs --ai-off-interleave --samples=6`
 on a quiet PC.
 
 ## Decisions

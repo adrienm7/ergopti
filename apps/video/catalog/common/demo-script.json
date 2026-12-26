@@ -1,5 +1,5 @@
 {
-	"_comment": "Hotstring triggers the scenes type. Only triggers live here: src/common/scripts/prepare.mjs looks their outputs up in the driver's hotstring files and fails if one disappears.",
+	"_comment": "Hotstring triggers the scenes type. Only triggers live here: src/node/scripts/prepare.mjs looks their outputs up in the driver's hotstring files and fails if one disappears.",
 	"hotstrings": [
 		"github",
 		"macos",

@@ -50,13 +50,12 @@ fs.writeFileSync(summary, '', { flag: 'wx', mode: 0o600 });
 env.GITHUB_ACTIONS = 'true';
 env.GITHUB_STEP_SUMMARY = summary;
 const observations = [];
-
-// A whole run of the Linux suite names every test: it passed Node's own 1 MiB on 2026-12-25.
-const CAPTURE_BYTES = 1 << 28;
+// Every test module prints its timing: the transcript outgrew the default of 1 MiB.
+const TRANSCRIPT_BYTES = 64 * 1024 * 1024;
 
 /** Complete process waits precede reading either private stream. */
 function execute(label, program, args, cwd = ROOT) {
-	const result = spawnSync(program, args, { cwd, env, maxBuffer: CAPTURE_BYTES });
+	const result = spawnSync(program, args, { cwd, env, maxBuffer: TRANSCRIPT_BYTES });
 	assert.ifError(result.error);
 	assert.equal(result.signal, null, label + ' must finish without a termination signal');
 	assert.ok(Buffer.isBuffer(result.stdout) && Buffer.isBuffer(result.stderr));

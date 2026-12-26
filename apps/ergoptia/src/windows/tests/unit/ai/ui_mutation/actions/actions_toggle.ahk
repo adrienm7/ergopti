@@ -24,26 +24,18 @@ _AMA_EnablePortFake(Seen) {
 	return Map("probe", (Callback, Owner) => Seen.Push(Owner))
 }
 
-; An enable waits until every earlier request gave its files back. On a real Windows the
-; process of an earlier test may still hold one for a moment.
-_AMA_AwaitSettledRequests() {
-	Started := A_TickCount
-	while !(LLM_AuxRetryCleanupDebt() && LLM_CurlRetryCleanupDebt())
-		&& A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
-		Sleep(10)
-	AssertTrue(LLM_AuxRetryCleanupDebt(), "an earlier request still owes its cleanup")
-	AssertTrue(LLM_CurlRetryCleanupDebt(), "an earlier curl still owes its files")
-	AssertFalse(A_IsSuspended, "an earlier test left the driver paused")
-}
-
 _AMA_ToggleAdmitsOllamaEnable() {
-	global _LLM_Menu, _LLM_Menu_EnableAdmission
+	global _LLM_Menu, _LLM_Menu_EnableAdmission, _LLM_AuxCleanupDebt, _LLM_CurlCleanupDebt
 	H := _AMA_Open("[llm]`nenabled = false`n")
 	Saved := _LLM_Menu_EnableAdmission
+	; An enable is refused while a request owes its cleanup. Those of earlier tests are
+	; theirs: on the hosted Windows one was still owed after the longest wait.
+	AuxDebt := _LLM_AuxCleanupDebt, CurlDebt := _LLM_CurlCleanupDebt
 	try {
+		_LLM_AuxCleanupDebt := Map(), _LLM_CurlCleanupDebt := Map()
 		_LLM_Menu_EnableAdmission := 0
 		_LLM_Menu["enabled"] := false
-		_AMA_AwaitSettledRequests()
+		AssertFalse(A_IsSuspended, "an earlier test left the driver paused")
 		_AMA_Forget(H)
 		Probes := []
 		AssertTrue(LLM_Menu_OnToggle(_AMA_EnablePortFake(Probes)))
@@ -57,6 +49,7 @@ _AMA_ToggleAdmitsOllamaEnable() {
 		AssertEqual(0, _AMA_Logged(H, "Toggle clicked"))
 	} finally {
 		LLM_Menu_CancelEnableAdmission()
+		_LLM_AuxCleanupDebt := AuxDebt, _LLM_CurlCleanupDebt := CurlDebt
 		_LLM_Menu_EnableAdmission := Saved
 		_AMA_Close(H)
 	}

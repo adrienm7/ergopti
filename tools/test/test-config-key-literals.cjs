@@ -42,7 +42,7 @@ const Codegen = require('../codegen/codegen-config-keys.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const BASELINE = 'tools/lint/config-key-literal-baseline.json';
+const BASELINE = 'tools/lint/baselines/config-key-literal-baseline.json';
 const SCANNED_EXTENSIONS = /\.(lua|ahk|js|cjs|mjs)$/;
 // The drivers and the Node tools: a tool that spells a key by hand drifts from the schema the same way.
 const SCANNED_ROOTS = ['apps/ergoptia', 'tools'];

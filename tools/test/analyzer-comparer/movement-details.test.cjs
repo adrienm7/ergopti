@@ -38,10 +38,10 @@ async function detailsCase(s) {
 			'qwerty',
 			'By Christopher Latham Sholes.',
 			s.last.layouts.get('qwerty').url,
-			'licence not stated',
+			'license not stated',
 			null
 		],
-		['azerty', 'From the reference collection.', '', 'licence not stated', null],
+		['azerty', 'From the reference collection.', '', 'license not stated', null],
 		[
 			'aptv3',
 			'From the oxeylyzer collection.',
@@ -54,7 +54,7 @@ async function detailsCase(s) {
 			'lacking',
 			'From the neo_layout collection.',
 			'',
-			'licence not stated · layout re-encoded',
+			'license not stated · layout re-encoded',
 			null
 		],
 		[

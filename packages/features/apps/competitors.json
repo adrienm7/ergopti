@@ -16,7 +16,7 @@
 		{
 			"key": "free",
 			"support": "yes",
-			"fact": "Free and open source under the MIT licence.",
+			"fact": "Free and open source under the MIT license.",
 			"source": "LICENSE"
 		}
 	],

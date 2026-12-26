@@ -423,3 +423,8 @@ test('each unbundled dependency is printed with a counted summary', (t) => {
 test('requiring the module runs no command', () => {
 	assert.equal(cli([], '', false).proc.exitCode, undefined);
 });
+
+test('a group without names or prefixes claims no library', () => {
+	const recipient = closure.recipientLibraries(data([group()]));
+	for (const name of ['SDL2.so', 'libx.so', 't.so']) assert.equal(recipient.has(name), false);
+});

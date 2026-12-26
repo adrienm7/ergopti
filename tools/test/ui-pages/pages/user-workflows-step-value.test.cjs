@@ -296,3 +296,55 @@ test('an answer is for a step the edited workflow still holds, with the action a
 	step.action = 'key';
 	assert.equal(answers(asking, result, holding), false, 'the step runs another action now');
 });
+
+test('a step gets the focus on its first control that can take it', () => {
+	const { focusStep } = sandbox.ErgoptiStepValue;
+	const step = (buttons, field) => {
+		const focused = [];
+		const make = (name, disabled) => ({ disabled, focus: () => focused.push(name) });
+		const controls = Object.fromEntries(
+			Object.entries(buttons).map(([name, disabled]) => [`.btn-${name}`, make(name, disabled)])
+		);
+		const fields = {
+			querySelector: (selector) =>
+				selector === 'input, select, textarea' && field ? make('field', false) : null
+		};
+		return {
+			focused,
+			querySelector: (selector) => {
+				// As the DOM, which refuses a selector that says nothing.
+				if (selector === '') throw new SyntaxError('empty selector');
+				return selector === '.step-fields' ? fields : (controls[selector] ?? null);
+			}
+		};
+	};
+	const taken = (node, ...preferred) => {
+		focusStep(node, ...preferred);
+		return node.focused;
+	};
+	assert.deepEqual(taken(step({ up: false, down: false }, true)), ['up']);
+	assert.deepEqual(taken(step({ up: false, down: false }, true), '.btn-down'), ['down']);
+	assert.deepEqual(taken(step({ up: true, down: false }, true)), ['down']);
+	assert.deepEqual(taken(step({ up: false, down: true }, true), '.btn-down'), ['up']);
+	assert.deepEqual(taken(step({ up: true, down: true }, true)), ['field']);
+	assert.deepEqual(taken(step({ up: true, down: true }, false)), []);
+});
+
+test('a new field starts from a value its type accepts', () => {
+	const { defaultValue } = sandbox.ErgoptiStepValue;
+	const start = (spec, name = 'x', actions = []) =>
+		JSON.parse(JSON.stringify(defaultValue(spec, name, actions)));
+	assert.equal(start({ type: 'integer', min: 0 }), 0);
+	assert.equal(start({ type: 'integer', min: 5 }), 5);
+	assert.equal(start({ type: 'integer', min: 0 }, 'count'), 1);
+	assert.equal(start({ type: 'integer', min: 3 }, 'count'), 3);
+	assert.equal(start({ type: 'enum', values: ['b', 'a'] }), 'b');
+	assert.equal(start({ type: 'shortcut' }), 'ctrl+a');
+	assert.equal(start({ type: 'variable' }), 'text');
+	assert.equal(start({ type: 'action' }, 'action', [{ id: 'copy' }, { id: 'cut' }]), 'copy');
+	assert.equal(start({ type: 'action' }), 'select_all');
+	assert.deepEqual(start({ type: 'steps' }), []);
+	assert.deepEqual(start({ type: 'target' }), { type: 'text', text: '' });
+	assert.deepEqual(start({ type: 'condition' }), { type: 'app_front', app: '' });
+	assert.equal(start({ type: 'text' }), '');
+});

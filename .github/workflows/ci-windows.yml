@@ -130,7 +130,7 @@ jobs:
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
+      # (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
         run: ./tools/build/build_windows_script_assemblies.ps1
@@ -165,7 +165,7 @@ jobs:
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
             apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/shortcuts/native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         id: native-pac-build
@@ -355,16 +355,13 @@ jobs:
           # #Include) errors to stderr and exits non-zero instead of popping a modal
           # dialog that no one can dismiss headlessly — which otherwise hangs the
           # runner until the 15 min step timeout. Must precede the script path.
-          $qualificationProfile = node -e "const q=require('./tools/ci/dev-release-qualification.cjs'); const p=q.resolveQualificationProfile(q.environmentContext()); if(p)process.stdout.write(p.id)"
-          if ($LASTEXITCODE -ne 0) { throw "Qualification policy refused." }
-          $qualificationArgument = if ($qualificationProfile) { " --qualification-profile=$qualificationProfile" } else { "" }
           $filesArgument = if ($env:UNIT_FILES) { " `"--files=$env:UNIT_FILES`"" } else { "" }
           $stdoutFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stdout.log'
           $stderrFile = Join-Path $env:RUNNER_TEMP 'windows-ahk-suite.stderr.log'
           . "${{ github.workspace }}\tools\ci\ahk-tap-follower.ps1"
           $tapFollower = New-AhkTapFollower -Path $resultsFile
           $tapFailure = $null
-          $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`" --module=$env:ERGOPTI_AHK_MODULE$qualificationArgument$filesArgument" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+          $proc = Start-Process -FilePath $ahk -ArgumentList "/ErrorStdOut `"$runner`" --module=$env:ERGOPTI_AHK_MODULE$filesArgument" -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
           # Retain the native handle while the asynchronous child is alive.
           $null = $proc.Handle
           $sw = [System.Diagnostics.Stopwatch]::StartNew()
@@ -399,12 +396,6 @@ jobs:
           $manifestExit = $LASTEXITCODE
           if ($manifestExit -ne 0) {
               Write-Error "AHK planned/executed manifest is incomplete."; exit $manifestExit
-          }
-          if ($qualificationProfile) {
-              node tools/ci/dev-release-qualification.cjs --scope windows-pac-full-url `
-                  --ahk-tap $resultsFile --execution-manifest $manifestFile `
-                  --receipt "$env:RUNNER_TEMP/windows-qualification.json"
-              if ($LASTEXITCODE -ne 0) { throw "Full qualification registry is incomplete or expired." }
           }
           if ($exit -ne 0) {
               Write-Host "::error::AHK native process failed (exit $exit)."
@@ -518,7 +509,6 @@ jobs:
             ${{ runner.temp }}/windows-ahk-execution-manifest.json
             ${{ runner.temp }}/windows-ahk-suite.stdout.log
             ${{ runner.temp }}/windows-ahk-suite.stderr.log
-            ${{ runner.temp }}/windows-qualification.json
             ${{ runner.temp }}/windows-ahk-isolated-*.json
             ${{ runner.temp }}/ergopti-ahk-menu-lifecycle-*/**
             ${{ runner.temp }}/ergopti-snapshot16-*/**
@@ -559,7 +549,7 @@ jobs:
 
       # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
       # Ollama assemblies), built here instead of compiled by Add-Type at run time
-      # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
+      # (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json).
       - name: Build the script assemblies
         shell: pwsh
         run: ./tools/build/build_windows_script_assemblies.ps1
@@ -589,7 +579,7 @@ jobs:
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.json
             apps/ergoptia/src/windows/vendor/ergopti_network_pac.LICENSE.txt
             apps/ergoptia/src/windows/build/native/network_pac/artifact_receipt.json
-          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/shortcuts/native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
+          key: windows-native-pac-unit-${{ steps.native-pac-inputs.outputs.toolchain }}-${{ hashFiles('tools/build/build_windows_network_pac.ps1', 'tools/build/prepare_network_pac_sources.py', 'tools/build/build_windows_nav_owner.ps1', 'apps/ergoptia/src/windows/platform/script_native/**', 'apps/ergoptia/src/_shared/core/network/native/**', 'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js', 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json', 'apps/ergoptia/src/_shared/updater/data/defaults.json', 'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json') }}
 
       - name: Build and test native full-URL PAC evaluator
         if: steps.native-pac-cache.outputs.cache-hit != 'true'
@@ -786,27 +776,7 @@ jobs:
         if: matrix.lot == 'Native cohorts and contracts'
         shell: pwsh
         timeout-minutes: 25
-        run: |
-          $receipt = Join-Path $env:RUNNER_TEMP 'stable-windows-native-desktop.json'
-          node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --receipt $receipt
-          if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification selection refused.' }
-          $mode = node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt
-          if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification receipt refused.' }
-          if ($mode -ceq 'deferred') {
-              Write-Host '[DEFERRED] windows-native-desktop: qualified=false; no desktop cohort executed.'
-          } elseif ($mode -ceq 'full') {
-              ./tools/test/run-windows-native-desktop.ps1
-          } else {
-              throw 'Invalid native desktop qualification disposition.'
-          }
-
-      - name: Retain the source-bound Windows qualification receipt
-        if: ${{ always() && matrix.lot == 'Native cohorts and contracts' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: assets-qualification-windows-native-desktop
-          path: ${{ runner.temp }}/stable-windows-native-desktop.json
-          if-no-files-found: warn
+        run: ./tools/test/run-windows-native-desktop.ps1
 
       - name: Publish native desktop AHK evidence
         if: ${{ always() && matrix.lot == 'Native cohorts and contracts' }}
@@ -814,9 +784,7 @@ jobs:
         with:
           overwrite: true
           name: windows-ahk-native-desktop
-          path: |
-            ${{ runner.temp }}/windows-ahk-native-desktop/
-            ${{ runner.temp }}/stable-windows-native-desktop.json
+          path: ${{ runner.temp }}/windows-ahk-native-desktop/
           if-no-files-found: error
 
       # The receiving scenarios of the recovery and flow audits (TODO [PHYS-W]),

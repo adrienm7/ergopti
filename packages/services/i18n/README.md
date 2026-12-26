@@ -49,7 +49,7 @@ The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says 
 
 ## Purpose
 
-One locale catalogue and one resolution cascade serve the Windows, macOS
+One locale catalog and one resolution cascade serve the Windows, macOS
 and Linux drivers and every WebView page of the app and the site: the active locale, then
 English, then French, with the ★ placeholder replaced by the trigger
 character the user chose.
@@ -119,7 +119,7 @@ Run the module's tests from the repository root:
 npm run test:locale-resolution-single-source
 ```
 
-The catalogue has `npm run test:locale-catalogue-complete` and
+The catalog has `npm run test:locale-catalogue-complete` and
 `npm run test:locale-order`, the WebView loader `npm run test:i18n-cascade`
 and `npm run test:i18n-fallback-path`; the driver tests still live in each
 driver's `tests/` folder. The Node tests need only Node on every platform.

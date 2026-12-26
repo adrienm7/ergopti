@@ -1,0 +1,1028 @@
+{
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height] and `touches` x, y for each letter, in the same unit. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
+	"keyboards": {
+		"azerty": [
+			["a", 0, 0, 1, 1],
+			["z", 1, 0, 1, 1],
+			["e", 2, 0, 1, 1],
+			["r", 3, 0, 1, 1],
+			["t", 4, 0, 1, 1],
+			["y", 5, 0, 1, 1],
+			["u", 6, 0, 1, 1],
+			["i", 7, 0, 1, 1],
+			["o", 8, 0, 1, 1],
+			["p", 9, 0, 1, 1],
+			["q", 0, 1, 1, 1],
+			["s", 1, 1, 1, 1],
+			["d", 2, 1, 1, 1],
+			["f", 3, 1, 1, 1],
+			["g", 4, 1, 1, 1],
+			["h", 5, 1, 1, 1],
+			["j", 6, 1, 1, 1],
+			["k", 7, 1, 1, 1],
+			["l", 8, 1, 1, 1],
+			["m", 9, 1, 1, 1],
+			["w", 2, 2, 1, 1],
+			["x", 3, 2, 1, 1],
+			["c", 4, 2, 1, 1],
+			["v", 5, 2, 1, 1],
+			["b", 6, 2, 1, 1],
+			["n", 7, 2, 1, 1],
+			[" ", 3, 3, 4, 1]
+		],
+		"qwerty": [
+			["q", 0, 0, 1, 1],
+			["w", 1, 0, 1, 1],
+			["e", 2, 0, 1, 1],
+			["r", 3, 0, 1, 1],
+			["t", 4, 0, 1, 1],
+			["y", 5, 0, 1, 1],
+			["u", 6, 0, 1, 1],
+			["i", 7, 0, 1, 1],
+			["o", 8, 0, 1, 1],
+			["p", 9, 0, 1, 1],
+			["a", 0.5, 1, 1, 1],
+			["s", 1.5, 1, 1, 1],
+			["d", 2.5, 1, 1, 1],
+			["f", 3.5, 1, 1, 1],
+			["g", 4.5, 1, 1, 1],
+			["h", 5.5, 1, 1, 1],
+			["j", 6.5, 1, 1, 1],
+			["k", 7.5, 1, 1, 1],
+			["l", 8.5, 1, 1, 1],
+			["z", 1.5, 2, 1, 1],
+			["x", 2.5, 2, 1, 1],
+			["c", 3.5, 2, 1, 1],
+			["v", 4.5, 2, 1, 1],
+			["b", 5.5, 2, 1, 1],
+			["n", 6.5, 2, 1, 1],
+			["m", 7.5, 2, 1, 1],
+			[" ", 3, 3, 4, 1]
+		]
+	},
+	"context": [
+		{
+			"language": "fr",
+			"before": "",
+			"answer": ["", "^", ""]
+		},
+		{
+			"language": "fr",
+			"before": "Je vais ",
+			"answer": ["je", "vais", ""]
+		},
+		{
+			"language": "fr",
+			"before": "Je vais à la mais",
+			"answer": ["à", "la", "mais"]
+		},
+		{
+			"language": "fr",
+			"before": "Il a dit. Pui",
+			"answer": ["", "^", "Pui"]
+		},
+		{
+			"language": "fr",
+			"before": "J'ai l’hab",
+			"answer": ["ai", "l’", "hab"]
+		},
+		{
+			"language": "fr",
+			"before": "aujourd'hui je ",
+			"answer": ["aujourd’hui", "je", ""]
+		},
+		{
+			"language": "fr",
+			"before": "j'",
+			"answer": ["^", "j’", ""]
+		},
+		{
+			"language": "fr",
+			"before": "à 15 ",
+			"answer": ["", "#", ""]
+		},
+		{
+			"language": "fr",
+			"before": "« Oui » dit-i",
+			"answer": ["#", "dit", "i"]
+		},
+		{
+			"language": "en",
+			"before": "I don't kno",
+			"answer": ["i", "don’t", "kno"]
+		},
+		{
+			"language": "en",
+			"before": "It’s a ",
+			"answer": ["it’s", "a", ""]
+		},
+		{
+			"language": "fr",
+			"before": "Привет je ",
+			"answer": ["#", "je", ""]
+		}
+	],
+	"suggest": [
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "",
+			"answer": ["Je", "Il", "J’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je ",
+			"answer": ["ne", "suis", "n’"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je ne sais ",
+			"answer": ["pas", "que", "tu"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il y ",
+			"answer": ["a", "avait", "aller"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je vais à la ",
+			"answer": ["maison", "fête", "gare"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "j'",
+			"answer": ["ai", "aime", "aimerais"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Bonj",
+			"answer": ["Bonjour", "Bonheur"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bonj",
+			"answer": ["bonjour", "bonheur"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "BONJ",
+			"answer": ["BONJOUR", "BONHEUR"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "aujourd",
+			"answer": ["aujourd’hui"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis dés",
+			"answer": ["désolé", "désolée", "est"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "evene",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "é",
+			"answer": ["était", "été", "étais"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bnoj",
+			"answer": ["bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tr",
+			"answer": ["très", "trop", "travail"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "iPh",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je vais au res",
+			"answer": ["restaurant", "est", "Brésil"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "qu",
+			"answer": ["que", "qu’", "quand"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "m",
+			"answer": ["mon", "ma", "me"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "",
+			"answer": ["I", "The", "He"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I ",
+			"answer": ["don’t", "know", "think"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "thank ",
+			"answer": ["you", "God", "goodness"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I don’t ",
+			"answer": ["think", "know", "want"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "How are ",
+			"answer": ["you", "we", "things"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "becau",
+			"answer": ["because"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "do yo",
+			"answer": ["you", "your", "you’re"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "teh",
+			"answer": ["the", "they", "there"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I’m go",
+			"answer": ["going", "gonna", "good"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "quiet",
+			"before": "Je ",
+			"answer": ["ne", "suis", "n’"]
+		},
+		{
+			"languages": ["en", "fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je vais ",
+			"answer": ["te", "vous", "faire"]
+		},
+		{
+			"languages": ["en", "fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "I am ",
+			"answer": ["not", "going", "I"]
+		}
+	],
+	"correct": [
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "maison",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "mzison",
+			"answer": ["edit", "maison"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "le maisno",
+			"answer": ["edit", "maison"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bonjuor",
+			"answer": ["edit", "bonjour"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tres",
+			"answer": ["accent", "très"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "deja",
+			"answer": ["accent", "déjà"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "DEJA",
+			"answer": ["accent", "DÉJÀ"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ETRE",
+			"answer": ["accent", "ÊTRE"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "cest",
+			"answer": ["split", "c’est"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "jai",
+			"answer": ["split", "j’ai"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "quil",
+			"answer": ["split", "qu’il"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "dun",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bonjourmonsieur",
+			"answer": ["split", "bonjour monsieur"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ilva",
+			"answer": ["split", "il va"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis dezole",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "apeler",
+			"answer": ["edit", "appeler"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ca",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "cœur",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Paris",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "chez Marrie",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "PDJ",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "iPhnoe",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ab",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "xqzkv",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il est vneu",
+			"answer": ["edit", "venu"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "beacoup",
+			"answer": ["edit", "beaucoup"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "teh",
+			"answer": ["edit", "the"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "becuase",
+			"answer": ["edit", "because"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "dont",
+			"answer": ["accent", "don’t"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "im",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "thankyou",
+			"answer": ["split", "thank you"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I hvae",
+			"answer": ["edit", "have"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "recieve",
+			"answer": ["edit", "receive"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "wierd",
+			"answer": ["edit", "weird"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Sami",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "thats",
+			"answer": ["accent", "that’s"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "the wrod",
+			"answer": ["edit", "word"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "the",
+			"typed": ["en"],
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "wrod",
+			"typed": ["en"],
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "quiet",
+			"before": "vneu",
+			"answer": ["edit", "venu"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "eager",
+			"before": "vneu",
+			"answer": ["edit", "venu"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "aujourdhui",
+			"answer": ["accent", "aujourd’hui"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "lhomme",
+			"answer": ["split", "l’homme"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il est dacord",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "quel",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "PARSI",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "fot",
+			"answer": ["edit", "for"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "fot",
+			"touches": [4, 1.5, 8.5, 0.5, 4.05, 0.5],
+			"answer": ["edit", "for"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "fot",
+			"touches": [4.45, 1.5, 8.5, 0.5, 4.5, 0.5],
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "fot",
+			"touches": [4, 1.5, 8.5, 0.5, 4.5, 0.5],
+			"answer": ["edit", "for"]
+		}
+	],
+	"learning": [
+		{
+			"name": "a word typed once is not learned, twice it is",
+			"steps": [
+				{
+					"learn": {
+						"language": "fr",
+						"before": "Bonjour ",
+						"word": "ergopti",
+						"times": 1
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "erg",
+						"answer": ["regarde", "également"]
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "ergopti",
+						"answer": []
+					}
+				},
+				{
+					"learn": {
+						"language": "fr",
+						"before": "Bonjour ",
+						"word": "ergopti",
+						"times": 1
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "erg",
+						"answer": ["ergopti", "regarde", "également"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "bonjour ",
+						"answer": ["à", "ma", "mon"]
+					}
+				},
+				{
+					"words": ["ergopti"]
+				}
+			]
+		},
+		{
+			"name": "the number of times is the user's choice",
+			"steps": [
+				{
+					"min-times": "5"
+				},
+				{
+					"learn": {
+						"language": "fr",
+						"before": "Bonjour ",
+						"word": "ergopti",
+						"times": 4
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "erg",
+						"answer": ["regarde", "également"]
+					}
+				},
+				{
+					"learn": {
+						"language": "fr",
+						"before": "Bonjour ",
+						"word": "ergopti",
+						"times": 1
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "erg",
+						"answer": ["ergopti", "regarde", "également"]
+					}
+				}
+			]
+		},
+		{
+			"name": "what follows a word is learned",
+			"steps": [
+				{
+					"learn": {
+						"language": "fr",
+						"before": "je mange ",
+						"word": "tofu",
+						"times": 6
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "je mange ",
+						"answer": ["des", "du", "un"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "mange t",
+						"answer": ["ta", "tofu", "tes"]
+					}
+				}
+			]
+		},
+		{
+			"name": "a forgotten word is gone, with its pairs",
+			"steps": [
+				{
+					"learn": {
+						"language": "fr",
+						"before": "mange ",
+						"word": "tofou",
+						"times": 4
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "mange ",
+						"answer": ["le", "ta", "tofou"]
+					}
+				},
+				{
+					"forget": "tofou"
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "mange tof",
+						"answer": ["ton", "toujours", "tout"]
+					}
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "mange ",
+						"answer": ["le", "ta", "ce"]
+					}
+				},
+				{
+					"words": []
+				}
+			]
+		},
+		{
+			"name": "a word whose correction was taken back is left alone",
+			"steps": [
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "bonjuor",
+						"answer": ["edit", "bonjour"]
+					}
+				},
+				{
+					"keep": "bonjuor"
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "bonjuor",
+						"answer": []
+					}
+				},
+				{
+					"words": ["bonjuor"]
+				}
+			]
+		},
+		{
+			"name": "the memory survives being saved",
+			"steps": [
+				{
+					"learn": {
+						"language": "fr",
+						"before": "Bonjour ",
+						"word": "ergopti",
+						"times": 3
+					}
+				},
+				{
+					"reload": ""
+				},
+				{
+					"suggest": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "erg",
+						"answer": ["ergopti", "regarde", "également"]
+					}
+				},
+				{
+					"words": ["ergopti"]
+				}
+			]
+		},
+		{
+			"name": "a number or an address is never learned",
+			"steps": [
+				{
+					"learn": {
+						"language": "fr",
+						"before": "code ",
+						"word": "4915",
+						"times": 5
+					}
+				},
+				{
+					"learn": {
+						"language": "fr",
+						"before": "à ",
+						"word": "moi@ici",
+						"times": 5
+					}
+				},
+				{
+					"words": []
+				}
+			]
+		}
+	],
+	"next_letters": [
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "",
+			"answer": ["jilcent"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je ",
+			"answer": ["nsvmp"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "bonjou",
+			"answer": ["r"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "aujourd",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je suis d",
+			"answer": ["ée"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "xqz",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "th",
+			"answer": ["eia"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I don’t kn",
+			"answer": ["o"]
+		},
+		{
+			"languages": ["en", "fr"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "th",
+			"answer": ["eia"]
+		}
+	]
+}

@@ -34,6 +34,7 @@
 ; ========================================
 
 global _Stub_SentText := []          ; Recorded SendNewResult / SendInput / SendEvent payloads
+global _Stub_ReloadRefused := false  ; Makes ReloadPreservingSuspend refuse the launch
 global _Stub_LastChars := []         ; Recorded UpdateLastSentCharacter calls
 global _Stub_HotstringCalls := []    ; Recorded CreateHotstring / CreateCaseSensitiveHotstrings calls
 global _Stub_DeadKeyCalls := []      ; Recorded DeadKey calls
@@ -490,6 +491,10 @@ ReloadPreservingSuspend(BeforeReloadFn := 0, ExistingOwner := 0, RefusedFn := 0,
     if HasMethod(BeforeReloadFn, "Call")
         BeforeReloadFn.Call()
     _Stub_SentText.Push({ kind: "reload_preserving_suspend" })
+    ; A refused launch returns with the bundle still the caller's.
+    global _Stub_ReloadRefused
+    if _Stub_ReloadRefused
+        return false
     if (ExistingOwner is Object)
         _ConfigWriteTerminalRelease(ExistingOwner)
     return true

@@ -55,7 +55,6 @@ _RejectRunnerArguments(Message) {
 global _AHK_DRY_RUN := false
 global _AHK_ONLY_FILTER := ""
 global _AHK_INTERACTIVE := false
-global _AHK_QUALIFICATION_PROFILE := ""
 global _AHK_MODULE := ""
 global _AHK_LIST_FILE := ""
 global _AHK_LIST_ORDER := false
@@ -80,13 +79,6 @@ while (_riArgIndex <= A_Args.Length) {
 		if !RegExMatch(_riArg, "^--shuffle=[1-9]\d{0,9}$") || Integer(SubStr(_riArg, 11)) >= 2147483647
 			_RejectRunnerArguments("--shuffle requires a whole number from 1 to 2147483646")
 		_AHK_SHUFFLE := Integer(SubStr(_riArg, 11))
-	}
-	else if (SubStr(_riArg, 1, 24) == "--qualification-profile=") {
-		if _AHK_QUALIFICATION_PROFILE != ""
-			_RejectRunnerArguments("--qualification-profile may be supplied only once")
-		_AHK_QUALIFICATION_PROFILE := SubStr(_riArg, 25)
-		if _AHK_QUALIFICATION_PROFILE == ""
-			_RejectRunnerArguments("--qualification-profile requires a non-empty id")
 	}
 	else if (SubStr(_riArg, 1, 9) == "--module=") {
 		if _AHK_MODULE != ""
@@ -395,8 +387,6 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 ; json.ahk must precede locale.ahk — _I18nLoadLocaleMap delegates to JsonParse.
 #Include ../settings/engine/registry.ahk
 #Include ../core/text/engine/json.ahk
-; Keep the standalone assertion library independent of production JSON symbols.
-TestQualificationRegisterParser(JsonParse)
 #Include ../settings/engine/program_parameter.ahk
 #Include ../core/process/adapters/program_providers.ahk
 #Include ../shortcuts/ui/action_picker_webview.ahk
@@ -528,6 +518,13 @@ InstallSendNoOps()
 #Include unit/platform/system/test_notifier_send.ahk
 #Include unit/platform/system/test_app_identity.ahk
 #Include unit/platform/input/test_clipboard_paste_transaction_ownership.ahk
+#Include unit/platform/input/test_clipboard_registry.ahk
+#Include unit/platform/input/test_clipboard_restore_retry.ahk
+#Include unit/platform/input/test_clipboard_adapter_io.ahk
+#Include unit/platform/input/test_clipboard_plain_record.ahk
+#Include unit/platform/input/test_clipboard_plain_recovery.ahk
+#Include unit/platform/input/test_native_editor_admission.ahk
+#Include unit/platform/input/test_native_editor_shipped_port.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
 #Include unit/platform/input/test_suppressive_inputhook_ownership.ahk
@@ -596,6 +593,13 @@ InstallSendNoOps()
 ; initData builder and logs-folder save are exercised headlessly.
 #Include ../settings/ui/paths_editor/init.ahk
 #Include unit/core/ui/windows/test_paths_editor_logs_dir.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_bridge.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_save.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_teardown.ahk
+#Include unit/settings/engine/scope/test_scope_state_patches.ahk
+#Include unit/settings/engine/scope/test_scope_commit_live.ahk
+#Include unit/settings/engine/test_send_input_parameter.ahk
+#Include unit/settings/ui/test_cleanup_session.ahk
 #Include unit/diagnostics/ui/healthcheck/test_healthcheck_core.ahk
 #Include unit/diagnostics/ui/healthcheck/test_configuration.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection.ahk
@@ -771,6 +775,16 @@ InstallSendNoOps()
 #Include unit/settings/engine/persistence/test_snapshot_inline_records.ahk
 #Include unit/settings/engine/persistence/test_snapshot_obsolete_parent.ahk
 #Include unit/settings/engine/persistence/test_snapshot_equal.ahk
+#Include unit/settings/engine/test_io_commit.ahk
+#Include unit/settings/engine/test_io_commit_plan.ahk
+#Include unit/settings/engine/test_io_writer.ahk
+#Include unit/settings/engine/test_io_save_queue.ahk
+#Include unit/settings/engine/test_io_collection.ahk
+#Include unit/settings/engine/test_io_script_shortcuts.ahk
+#Include unit/settings/engine/io/test_io_save_intent.ahk
+#Include unit/settings/engine/io/test_io_commit_reports.ahk
+#Include unit/settings/engine/io/test_io_selection.ahk
+#Include unit/settings/engine/io/test_io_slot_follow.ahk
 #Include unit/settings/engine/persistence/test_neutral_config_manifest.ahk
 #Include unit/test_config_scope_manifest.ahk
 #Include unit/settings/engine/scope/test_menus.ahk
@@ -1364,6 +1378,10 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/engine/field_run/test_field_run_protocol_behaviour.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_session_behaviour.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_leftover_behaviour.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_edges.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_declaration.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_interrupted.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_session.ahk
 #Include unit/hotstrings/engine/expander/test_ergopti_keylayout_tables.ahk
 #Include unit/layouts/engine/registry/test_supersession.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
@@ -1532,8 +1550,18 @@ _LogBootProgress("loading gestures modules")
 #Include unit/diagnostics/adapters/crash_report/test_screenshot_layered_native.ahk
 #Include unit/onboarding/test_finish_payload.ahk
 #Include unit/onboarding/test_answers.ahk
+#Include unit/onboarding/test_answers_rules.ahk
+#Include unit/onboarding/test_gesture_worker_outcomes.ahk
 #Include unit/onboarding/test_metrics_path.ahk
 #Include unit/onboarding/test_import_request.ahk
+#Include unit/onboarding/test_finish_commit.ahk
+#Include unit/onboarding/test_finish_imports.ahk
+#Include unit/onboarding/test_finish_rollback.ahk
+#Include unit/onboarding/test_webview_bridge.ahk
+#Include unit/onboarding/test_webview_host.ahk
+#Include unit/onboarding/test_start_at_login_gaps.ahk
+#Include unit/onboarding/test_finish_logs.ahk
+#Include unit/onboarding/test_gesture_worker_start.ahk
 #Include unit/hotstrings/test_import_detection.ahk
 #Include unit/gestures/engine/test_gestures.ahk
 #Include unit/gestures/engine/test_menu_command_action.ahk
@@ -1650,12 +1678,23 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/migration/test_migrate.ahk
 #Include unit/settings/engine/migration/test_migrate_variant_metadata.ahk
 #Include unit/settings/engine/migration/test_migrate_same_registry.ahk
+#Include unit/settings/engine/migration/test_migrate_respell.ahk
+#Include unit/settings/engine/migration/test_migrate_op_rules.ahk
+#Include unit/settings/engine/migration/test_migrate_model_ops.ahk
+#Include unit/settings/engine/migration/test_migrate_context_ops.ahk
+#Include unit/settings/engine/migration/test_migrate_run_outcomes.ahk
 #Include unit/settings/engine/migration/test_legacy_folder_migration.ahk
 #Include unit/settings/engine/migration/test_legacy_folder_clone_rollback.ahk
 #Include unit/settings/engine/migration/test_legacy_folder_logs_follow.ahk
 #Include unit/core/text/test_toml_inline_multiline_array.ahk
 #Include unit/apps/test_encryptor_short_write.ahk
 #Include unit/settings/engine/migration/test_legacy_folder_migration_receiving.ahk
+#Include unit/settings/engine/migration/test_legacy_folder_entry_moves.ahk
+#Include unit/settings/engine/migration/test_legacy_folder_paths_rewrite.ahk
+#Include unit/settings/engine/migration/test_legacy_folder_paths_publication.ahk
+#Include unit/settings/engine/migration/test_legacy_folder_clones_and_store.ahk
+#Include unit/settings/engine/migration/test_unused_keys_boundaries.ahk
+#Include unit/settings/engine/migration/test_transition_runtime_answers.ahk
 #Include unit/settings/engine/migration/test_journal_boot.ahk
 #Include unit/settings/engine/migration/test_journal_ai_admission.ahk
 #Include unit/settings/engine/migration/test_journal_settlement.ahk
@@ -1685,6 +1724,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/metrics/engine/metrics/test_reader_image_reset.ahk
 #Include unit/metrics/engine/metrics/test_store_edge.ahk
 #Include unit/metrics/engine/metrics/test_store_projection.ahk
+#Include unit/core/ui/webview/page_hosting/test_awaited_refusal.ahk
 #Include unit/core/ui/webview/test_script_outcomes.ahk
 #Include unit/core/ui/webview/test_range_outcomes.ahk
 #Include unit/core/ui/webview/test_range_stage_owner.ahk
@@ -1708,6 +1748,18 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/transition/test_runtime.ahk
 #Include unit/settings/engine/transition/test_windows_port.ahk
 #Include unit/settings/engine/transition/test_temporal_custody.ahk
+#Include unit/settings/engine/transition/test_journal_schema.ahk
+#Include unit/settings/engine/transition/test_journal_prepare.ahk
+#Include unit/settings/engine/transition/test_journal_faults.ahk
+#Include unit/settings/engine/transition/test_journal_refusals.ahk
+#Include unit/settings/engine/publication/test_write_lease_answers.ahk
+#Include unit/settings/engine/publication/test_registry_cache_answers.ahk
+#Include unit/settings/engine/preferences/test_feature_locator_writes.ahk
+#Include unit/settings/engine/preferences/test_feature_state_values.ahk
+#Include unit/settings/engine/preferences/test_personal_inventory.ahk
+#Include unit/settings/engine/test_program_parameter_refusals.ahk
+#Include unit/settings/engine/test_metrics_section_values.ahk
+#Include unit/settings/engine/test_registry_values.ahk
 #Include unit/core/text/toml/test_build_updated_content.ahk
 #Include unit/core/text/toml/test_writer_admission.ahk
 #Include unit/core/text/toml/test_writer_case_twins.ahk
@@ -1938,6 +1990,7 @@ global _AhkSubDir := ""
 #Include unit/metrics/engine/reader/test_klr_cache_rejection_identity.ahk
 #Include unit/metrics/engine/reader/test_klr_rebuild_publication.ahk
 #Include unit/metrics/engine/reader/test_klr_ledger_listing_failure.ahk
+#Include unit/metrics/engine/journal/test_ledger_version.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_copy_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_sql_read_failure.ahk
 #Include unit/metrics/engine/reader/test_klr_cache_timings.ahk
@@ -1976,6 +2029,14 @@ global _AhkSubDir := ""
 #Include unit/tray/test_menu_font.ahk
 #Include unit/tray/test_menu_font_pixels.ahk
 #Include unit/tray/test_menu_style.ahk
+#Include unit/tray/test_menu_style_theme.ahk
+#Include unit/tray/test_menu_font_lifecycle.ahk
+#Include unit/tray/test_menu_font_states.ahk
+#Include unit/tray/test_notify_icon_layout.ahk
+#Include unit/tray/test_tray_state_icon.ahk
+#Include unit/tray/test_tray_bootstrap_surface.ahk
+#Include unit/tray/test_tray_menu_adapter.ahk
+#Include unit/tray/test_tray_startup_owners.ahk
 #Include unit/metrics/engine/system/test_network_transitions.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
@@ -2017,7 +2078,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/suite/test_runner_only_filter.ahk
 #Include meta/suite/test_host_capability_probes.ahk
 #Include meta/suite/test_runner_failure_ergonomics.ahk
-#Include unit/suite/test_qualification_parser_owner.ahk
 #Include unit/suite/test_process_residue.ahk
 #Include meta/suite/test_ahk_os_purity_ratchet.ahk
 #Include meta/suite/test_ahk_os_purity_inputs.ahk
@@ -2267,18 +2327,44 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/test_manifest_descriptions_behaviour.ahk
 #Include unit/menu/engine/test_manifest_loader_behaviour.ahk
 #Include unit/menu/engine/test_menu_formatting_behaviour.ahk
+#Include unit/menu/builder/test_menu_actions.ahk
+#Include unit/menu/builder/test_menu_command_rows.ahk
+#Include unit/menu/builder/test_menu_init_stages.ahk
+#Include unit/menu/builder/test_menu_init_hotstrings.ahk
+#Include unit/menu/builder/test_menu_init_layout.ahk
+#Include unit/menu/builder/test_menu_engine_rows.ahk
+#Include unit/menu/builder/test_menu_tray_globals.ahk
+#Include unit/menu/builder/test_menu_submenus_rows.ahk
+#Include unit/menu/builder/test_menu_rebuild_rows.ahk
+#Include unit/menu/engine/test_menu_counts_boundaries.ahk
 #Include unit/menu/engine/test_population_pure_behaviour.ahk
 #Include unit/menu/engine/test_manifest_menu_primitives_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_row_data_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_caption_rules_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_template_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_build_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_diagnostics_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_frames_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_data_frames_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
+#Include unit/menu/engine/test_menu_helpers_edges_behaviour.ahk
+#Include unit/menu/engine/test_manifest_edges_behaviour.ahk
+#Include unit/menu/engine/test_manifest_reader_api_behaviour.ahk
+#Include unit/menu/engine/test_population_edges_behaviour.ahk
+#Include unit/menu/engine/test_startup_commands_edges_behaviour.ahk
+#Include unit/menu/engine/test_reload_replay_edges_behaviour.ahk
+#Include unit/menu/engine/test_item_ref_run_behaviour.ahk
+#Include unit/menu/engine/test_dispatcher_click_behaviour.ahk
+#Include unit/menu/engine/test_dispatcher_registry_behaviour.ahk
 #Include unit/apps/test_bundled_apps.ahk
+#Include unit/apps/test_cloner_core_gaps.ahk
+#Include unit/apps/test_cloner_flow_gaps.ahk
+#Include unit/apps/test_encryptor_gaps.ahk
+#Include unit/apps/test_apps_native_gaps.ahk
+#Include unit/apps/test_app_picker_gaps.ahk
+#Include unit/apps/test_bundled_apps_launch.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.
@@ -2751,6 +2837,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/dictionary/test_dictionary_layer.ahk
 #Include unit/dictionary/test_dictionary_layer_sync.ahk
 #Include unit/dictionary/test_dictionary_menu_rows.ahk
+#Include unit/dictionary/test_dictionary_store_gaps.ahk
+#Include unit/dictionary/test_dictionary_decision_gaps.ahk
+#Include unit/dictionary/test_dictionary_layer_gaps.ahk
+#Include unit/dictionary/test_dictionary_gate_gaps.ahk
 #Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
@@ -3002,6 +3092,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include ../diagnostics/ui/report_shortcut.ahk
 #Include unit/diagnostics/ui/test_report_shortcut.ahk
 #Include unit/core/ui/windows/test_error_dialog.ahk
+#Include unit/diagnostics/engine/test_crash_report_title.ahk
+#Include unit/diagnostics/engine/test_crash_report_fields.ahk
+#Include unit/diagnostics/engine/test_error_net_rules.ahk
+#Include unit/diagnostics/engine/test_log_export_rules.ahk
+#Include unit/diagnostics/engine/test_error_net_reporting.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
 #Include unit/core/ui/windows/test_hcw_palette_generated.ahk
 #Include unit/core/ui/webview/test_onboarding_open_generation.ahk
@@ -3264,6 +3359,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_fixture_cleanup.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_attempt_ownership.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_deadline.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_worker_rules.ahk
 #Include unit/keyboard/engine/tap_hold/test_taphold_inherit_defaults_roundtrip.ahk
 #Include unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
 #Include unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk

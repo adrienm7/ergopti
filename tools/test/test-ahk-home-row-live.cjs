@@ -32,9 +32,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { app } = require('../lib/identifiers.cjs');
-const { createDriver } = require('../dev/bench-ahk-reload.cjs');
-const { benchmarkFixturePaths } = require('../dev/bench-ahk-startup.cjs');
-const { interpreterPath, launchCommand, removeStart } = require('../dev/bench-ahk-keystroke.cjs');
+const { createDriver } = require('../dev/ahk/bench-ahk-reload.cjs');
+const { benchmarkFixturePaths } = require('../dev/ahk/bench-ahk-startup.cjs');
+const {
+	interpreterPath,
+	launchCommand,
+	removeStart
+} = require('../dev/ahk/bench-ahk-keystroke.cjs');
 const { STARTUP_SCRATCH_REMOVAL } = require('./lib/ahk-startup-fixture.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');

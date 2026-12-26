@@ -466,8 +466,11 @@ _SRCL_SweepRetiresManagedRequestMembers() {
 		}
 		DirCreate(Foreign)
 		FileAppend("not the adapter's", Foreign . "\keep.txt", "UTF-8-RAW")
-		AssertEqual(0, RunWait(A_ComSpec . ' /c mklink /J "' . Linked . '" "' . Foreign . '"', , "Hide"),
-			"the fixture must own a real junction")
+		; The host's own words name a refusal: this one is red in each random-order round of
+		; the CI and green on every other host.
+		Told := Root . "\mklink.txt"
+		Code := RunWait(A_ComSpec . ' /s /c "mklink /J "' . Linked . '" "' . Foreign . '" > "' . Told . '" 2>&1"', , "Hide")
+		AssertEqual(0, Code, "the fixture must own a real junction: " . FileRead(Told, "CP0"))
 		Lock := _SRCL_OpenCaptureLikeHandle(Held . "\transport.json", SRCL_GENERIC_READ, SRCL_OPEN_EXISTING)
 		Log := _SRCL_BeginLog()
 		try Sweep := _SR_CaptureSweepStale(Root, 0)

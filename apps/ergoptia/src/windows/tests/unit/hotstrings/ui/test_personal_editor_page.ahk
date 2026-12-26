@@ -405,8 +405,6 @@ Test("personal editor page: a request reaches the editor already open (personal-
 
 _PEP_OpenNew() {
 	Desk := _EDO_Desk(), Missing := ""
-	Fakes := _EDO_Personal(Desk).Fakes
-	Fakes.Push([WebView_UnavailableReason, () => Missing])
 	Body() {
 		global _HsEdWeb_OpenMode := "menu", _HsEdWeb_PendingIntentJs := ""
 		AssertTrue(OpenPersonalEditor("s") == true)
@@ -432,6 +430,12 @@ _PEP_OpenNew() {
 			AssertEqual("The editor request of the palette is empty.", Refusal)
 		}
 	}
-	_EDO_Closed(() => _HEM_WithState(() => _HUI_With(Fakes, Body)))
+	; The fakes point the vendor folder elsewhere: built inside, it is put back after.
+	Opened() {
+		Fakes := _EDO_Personal(Desk).Fakes
+		Fakes.Push([WebView_UnavailableReason, () => Missing])
+		_HEM_WithState(() => _HUI_With(Fakes, Body))
+	}
+	_EDO_Closed(Opened)
 }
 Test("personal editor page: a request opens the editor on its form, once (personal-editor-page)", _PEP_OpenNew)

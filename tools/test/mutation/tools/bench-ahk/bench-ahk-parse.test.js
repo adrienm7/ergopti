@@ -20,7 +20,7 @@ import identifiers from '../../../../lib/identifiers.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { load, fakeProcess, TOOLS } = loader;
-const SCRIPT = 'dev/bench-ahk-parse.cjs';
+const SCRIPT = 'dev/ahk/bench-ahk-parse.cjs';
 const APP = identifiers.app.ahk;
 const WINDOWS = repoPaths.abs('ergoptia.windows');
 
@@ -83,7 +83,7 @@ function harness(t, { args = [], answer, ahkMissing = false, env, entry, duratio
 		hrtime: { bigint: () => clock }
 	});
 	const stubs = {
-		'../test/lib/ahk-startup-fixture.cjs': {
+		'../../test/lib/ahk-startup-fixture.cjs': {
 			STARTUP_SCRATCH_REMOVAL: { recursive: true, force: true },
 			createStartupCodeFixture: (container, source) => {
 				seen.container = container;
@@ -95,7 +95,7 @@ function harness(t, { args = [], answer, ahkMissing = false, env, entry, duratio
 				return { windows, close: () => seen.closed++ };
 			}
 		},
-		'../lib/ahk-include-merge.cjs': {
+		'../../lib/ahk-include-merge.cjs': {
 			mergeIncludes: (file, options) => {
 				seen.merges.push([file, options]);
 				return { text: 'é'.repeat(options.strip ? 512 : 1280), files: options.strip ? 2 : 9 };
@@ -273,7 +273,7 @@ test('a private copy that cannot be made is reported, its folder removed', (t) =
 	const run = harness(t);
 	let container;
 	const stubs = {
-		'../test/lib/ahk-startup-fixture.cjs': {
+		'../../test/lib/ahk-startup-fixture.cjs': {
 			STARTUP_SCRATCH_REMOVAL: { recursive: true, force: true },
 			createStartupCodeFixture: (folder) => {
 				container = folder;

@@ -209,6 +209,7 @@ function loadPage(page = { html, source, bridge: 'layout_manager_bridge' }) {
 		}
 	};
 	const context = vm.createContext({
+		LayoutSourceIO: { base64: (bytes) => Buffer.from(bytes).toString('base64') },
 		window,
 		document,
 		console: page.console || console,
