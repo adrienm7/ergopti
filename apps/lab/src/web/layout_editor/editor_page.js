@@ -497,8 +497,9 @@ var LayoutEditorPage = (function () {
 			// The board drawn: ISO, ANSI, JIS or ABNT geometry (the source itself is
 			// described on ISO); null follows the source's physical.keyboard.
 			board: null,
-			// A mapping copied with « Copy », pasted on another key.
-			clipboard: null,
+			// A mapping copied with « Copy », pasted on another key: undefined before any
+			// copy, null for a copied key that does nothing (pasting it clears).
+			clipboard: undefined,
 			// Sticker size: null fits the page, a number is the key size in millimetres.
 			stickerMm: null,
 			// Layers printed on each sticker (null: the four usual levels the source has),
@@ -3049,7 +3050,7 @@ var LayoutEditorPage = (function () {
 		function clipboardKey(event, code) {
 			if (!editableLayer() || !(event.ctrlKey || event.metaKey)) return;
 			if (event.key === 'c') copyMapping(code);
-			else if (event.key === 'v') pasteMapping(code);
+			else if (event.key === 'v' && state.clipboard !== undefined) pasteMapping(code);
 			else return;
 			event.preventDefault();
 		}
@@ -3633,7 +3634,7 @@ var LayoutEditorPage = (function () {
 					type: 'button',
 					id: 'le-paste',
 					text: tl('btn.paste'),
-					disabled: state.clipboard === null,
+					disabled: state.clipboard === undefined,
 					onclick: () => pasteMapping(code)
 				}),
 				swapControl(code, keyOptions),
