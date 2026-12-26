@@ -198,3 +198,15 @@ _ReqEdge_Automation() {
 	AssertEqual("IWinHttpRequest", ComObjType(HTTPCreateWinHttpRequest(), "Name"), "the request object of Windows")
 }
 Test("request edges: the automation request is the one of Windows (request-proxy-edges)", _ReqEdge_Automation)
+
+_ReqEdge_WaitGivesWay() {
+	Asked := 0, Rests := []
+	Request := { Aborted: false, WaitForResponse: (*) => (Asked += 1, Asked > 2), _ManagedIsLive: (*) => true, _Remaining: (*) => 5 }
+	Sleep.DefineProp("Call", {call: (Self, Delay) => Rests.Push(Delay)})
+	try Answer := _HTTP_ManagedWait(Request)
+	finally Sleep.DeleteProp("Call")
+	AssertEqual(1, Answer)
+	AssertEqual(2, Rests.Length, "each question without an answer lets the other events in")
+	AssertEqual(TimingsGet("adapters", "http_managed_wait_poll_ms"), Rests[1])
+}
+Test("request edges: waiting gives way between two questions (request-proxy-edges)", _ReqEdge_WaitGivesWay)
