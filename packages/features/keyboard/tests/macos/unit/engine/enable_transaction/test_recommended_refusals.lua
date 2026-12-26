@@ -217,4 +217,25 @@ helpers.describe("a save of the recommended keys that did not complete", functio
 			helpers.assert_eq(world.calls.save, 0)
 		end)
 	end)
+
+	helpers.it("a refused backup whose cleanup settles at once owes nothing", function()
+		with_wizard({}, function(world, disk)
+			disk.refuses = true
+			disk.cleanup = function() return true, nil, false end
+			helpers.assert_eq(world.remap.save_recommended_keys(request()), false)
+			helpers.assert_eq(world.remap.has_pending_settings_save(), false)
+		end)
+	end)
+
+	helpers.it("leaves a debt of the running bridge to the running bridge", function()
+		with_wizard({}, function(world)
+			world.script_saves({ { false, { path = "/remap/tap_hold.toml", candidate = "NEW",
+				source = { status = "ok", content = "OLD" } } } })
+			helpers.assert_eq(world.remap.set_tap_action("left_shift", "escape"), false)
+			local attempts = world.inverse.attempts
+			helpers.assert_eq(world.remap.save_recommended_keys(request()), false)
+			helpers.assert_eq(world.inverse.attempts, attempts)
+			helpers.assert_eq(world.remap.has_pending_settings_save(), true)
+		end)
+	end)
 end)
