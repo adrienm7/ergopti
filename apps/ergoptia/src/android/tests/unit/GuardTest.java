@@ -692,4 +692,16 @@ public class GuardTest {
 		t.k.onFinishInput();
 		Assert.assertTrue(new Learned(t.k).owns("zibeline"));
 	}
+
+	/** A field of digits takes them as they are typed, Enter included. */
+	@Test
+	public void digitsStartNoHotstring() throws Exception {
+		Store.prefs(t.k).edit().putString("mine", "06 = 06 11 22 33 44\n").commit();
+		ShadowLooper.idleMainLooper();
+		field(InputType.TYPE_CLASS_PHONE, 0);
+		write("");
+		t.k.value("06");
+		t.k.enter();
+		t.eq("06");
+	}
 }
