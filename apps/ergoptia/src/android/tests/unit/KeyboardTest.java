@@ -909,6 +909,79 @@ public class KeyboardTest {
 		lay();
 	}
 
+	/** Every gap between two keys is the same to the pixel, side by side and one above the other. */
+	private void gaps() throws Exception {
+		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
+		box.setAccessible(true);
+		List<RectF> all = new java.util.ArrayList<RectF>();
+		for (Board.Key q : ((Board) g("board")).keys) {
+			RectF r = new RectF();
+			box.invoke(v, q, r);
+			all.add(r);
+		}
+		float d = v.getResources().getDisplayMetrics().density,
+			wide = 2 * Math.round((KeyboardView.SPACE * d) / 2),
+			high = 2 * Math.round((KeyboardView.LINES * d) / 2);
+		int seen = 0;
+		for (RectF a : all)
+			for (RectF b : all) {
+				boolean beside = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2 * d,
+					under = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 * d;
+				if (beside && b.left > a.left && b.left - a.right < 3 * wide) {
+					Assert.assertEquals(a + " " + b, wide, b.left - a.right, 0);
+					seen++;
+				}
+				if (under && b.top > a.top && b.top - a.bottom < 3 * high) {
+					Assert.assertEquals(a + " " + b, high, b.top - a.bottom, 0);
+					seen++;
+				}
+			}
+		Assert.assertTrue(seen > 60);
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void gapsOpen() throws Exception {
+		start(1838);
+		gaps();
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void gapsFolded() throws Exception {
+		start(1170);
+		gaps();
+	}
+
+	/** The settings show the keyboard only when the button at the corner asks for it, and remember it. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void preview() throws Exception {
+		for (boolean before : new boolean[] { false, true }) {
+			Reglages r = Robolectric.buildActivity(
+				Reglages.class,
+				new android.content.Intent().putExtra(Reglages.PAGE, Reglages.STYLE)
+			)
+				.setup()
+				.get();
+			java.lang.reflect.Field frame = Reglages.class.getDeclaredField("frame"),
+				peek = Reglages.class.getDeclaredField("peek");
+			frame.setAccessible(true);
+			peek.setAccessible(true);
+			Assert.assertEquals(before ? View.VISIBLE : View.GONE, ((View) frame.get(r)).getVisibility());
+			View root = r.findViewById(android.R.id.content);
+			root.measure(
+				View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
+				View.MeasureSpec.makeMeasureSpec(2580, View.MeasureSpec.EXACTLY)
+			);
+			root.layout(0, 0, 1170, 2580);
+			shot((android.view.ViewGroup) root, "preview_" + before);
+			((View) peek.get(r)).performClick();
+			Assert.assertEquals(before ? View.GONE : View.VISIBLE, ((View) frame.get(r)).getVisibility());
+			Assert.assertNotNull(((View) peek.get(r)).getContentDescription());
+		}
+	}
+
 	/** The address given for one picture never opens the next one. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
@@ -2483,10 +2556,11 @@ public class KeyboardTest {
 		Assert.assertTrue(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "en"));
 	}
 
-	/** The settings show a picture of the keyboard, except while the real one is open. */
+	/** The picture of the keyboard, once asked for, leaves while the real one is open. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void onePicture() throws Exception {
+		Store.prefs(org.robolectric.RuntimeEnvironment.getApplication()).edit().putBoolean(Reglages.PREVIEW, true).commit();
 		Reglages a = page();
 		a.show(Reglages.SHAPE);
 		java.lang.reflect.Field f = Reglages.class.getDeclaredField("frame");

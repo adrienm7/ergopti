@@ -129,9 +129,14 @@ public final class Reglages
 	private TextView title;
 	private View right;
 	private Clavier.Frame frame;
+	/** The side of the floating button. */
+	private static final int PEEK = 56;
 	private KeyboardView picture;
-	/** Whether the page shows the picture of the keyboard, and whether the real one is open, which takes its place. */
-	private boolean pictured, typing;
+	/** Whether the real keyboard is open, which takes the place of the picture. */
+	private boolean typing;
+	/** Whether the keyboard is drawn under the settings: hidden until the button at the corner asks for it, then remembered. */
+	static final String PREVIEW = "preview";
+	private FrameLayout peek;
 	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
 	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
@@ -194,7 +199,34 @@ public final class Reglages
 		root.setOrientation(LinearLayout.VERTICAL);
 		root.setBackgroundColor(ui.page);
 		root.setFitsSystemWindows(true);
-		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
+		// The button floats over the settings, right above the picture when it is shown.
+		FrameLayout over = new FrameLayout(this);
+		over.addView(panes, new FrameLayout.LayoutParams(-1, -1));
+		peek = new FrameLayout(this);
+		peek.addView(
+			new Ui.Picture(this, Icons.KEYS, ui.onHot, ui.px(26)),
+			new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER)
+		);
+		ui.press(peek, ui.hot, ui.px(PEEK / 2));
+		peek.setElevation(ui.px(6));
+		peek.setOnClickListener(
+			new Act() {
+				void run() {
+					prefs.edit().putBoolean(PREVIEW, !prefs.getBoolean(PREVIEW, false)).apply();
+					picture();
+				}
+			}
+		);
+		FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(
+			ui.px(PEEK),
+			ui.px(PEEK),
+			Gravity.BOTTOM | Gravity.END
+		);
+		corner.setMargins(0, 0, ui.px(16), ui.px(16));
+		over.addView(peek, corner);
+		scroll.setPadding(0, 0, 0, ui.px(PEEK + 24));
+		scroll.setClipToPadding(false);
+		root.addView(over, new LinearLayout.LayoutParams(-1, 0, 1));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
 		root.setOnApplyWindowInsetsListener(
 			new View.OnApplyWindowInsetsListener() {
@@ -285,7 +317,6 @@ public final class Reglages
 		if (wide || i == MENU) menu();
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
-		pictured = (i >= LAYOUTS && i <= STYLE) || i == PAD;
 		picture.pad(i == PAD ? sample : null);
 		redraw();
 		picture();
@@ -365,7 +396,11 @@ public final class Reglages
 	}
 
 	private void picture() {
-		frame.setVisibility(pictured && !typing ? View.VISIBLE : View.GONE);
+		boolean shown = prefs.getBoolean(PREVIEW, false);
+		frame.setVisibility(shown && !typing ? View.VISIBLE : View.GONE);
+		peek.setVisibility(typing ? View.GONE : View.VISIBLE);
+		peek.setSelected(shown);
+		peek.setContentDescription(shown ? "Masquer l’aperçu du clavier" : "Afficher l’aperçu du clavier");
 	}
 
 	private void state(Mode mode) {

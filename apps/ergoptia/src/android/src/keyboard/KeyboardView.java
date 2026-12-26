@@ -672,12 +672,14 @@ final class KeyboardView extends View {
 	}
 
 	private void box(Board.Key k, RectF r) {
-		float in = space;
+		// Whole pixels: two neighbors share a border, so that every gap is the same to the pixel, whatever their widths.
+		float in = Math.round(space),
+			over = Math.round(lines);
 		r.set(
-			side + k.x * unit + in,
-			bar + k.y * rowH + lines,
-			side + (k.x + k.w) * unit - in,
-			bar + (k.y + k.h) * rowH - lines
+			Math.round(side + k.x * unit) + in,
+			Math.round(bar + k.y * rowH) + over,
+			Math.round(side + (k.x + k.w) * unit) - in,
+			Math.round(bar + (k.y + k.h) * rowH) - over
 		);
 	}
 
