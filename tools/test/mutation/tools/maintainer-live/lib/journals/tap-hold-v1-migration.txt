@@ -1,4 +1,4 @@
-# Sent to the driver by tap-hold-v1-migration
+# The conversation of tap-hold-v1-migration with its driver
 taphold: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 taphold: seed autohotkey/tap_hold.toml "# my tap-holds\n[tap_hold.keys.caps_lock]\ntime_activation_seconds = 0.35 # retired\n[tap_hold.keys.escape]\ntime_activation_seconds = 0.42 # my own\n"
 taphold: start

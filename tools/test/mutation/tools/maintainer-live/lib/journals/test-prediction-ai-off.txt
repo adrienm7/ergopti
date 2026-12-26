@@ -1,4 +1,4 @@
-# Sent to the driver by test-prediction-ai-off
+# The conversation of test-prediction-ai-off with its driver
 testpred: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 testpred: start
 testpred: run ai_state

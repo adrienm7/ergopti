@@ -1,4 +1,4 @@
-# Sent to the driver by quit-refused-during-write
+# The conversation of quit-refused-during-write with its driver
 quit: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 quit: start
 quit: run lease_hold

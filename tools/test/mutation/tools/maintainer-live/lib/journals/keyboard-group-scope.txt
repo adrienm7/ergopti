@@ -1,4 +1,4 @@
-# Sent to the driver by keyboard-group-scope
+# The conversation of keyboard-group-scope with its driver
 group: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 group: start
 group: run rows ["^Enable shortcuts"]

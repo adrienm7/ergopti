@@ -1,4 +1,4 @@
-# Sent to the driver by autocorrection-family-alone
+# The conversation of autocorrection-family-alone with its driver
 family-acronyms_tech: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings.autocorrection.acronyms_tech]\nenabled = true\n[hotstrings.autocorrection.brands_consumer]\nenabled = false\n[hotstrings.autocorrection.brands_dev]\nenabled = false\n[hotstrings.autocorrection.data_science]\nenabled = false\n"
 family-acronyms_tech: start
 family-acronyms_tech: run pump ["3000"]

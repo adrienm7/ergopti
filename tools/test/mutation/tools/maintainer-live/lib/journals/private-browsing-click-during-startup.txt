@@ -1,4 +1,4 @@
-# Sent to the driver by private-browsing-click-during-startup
+# The conversation of private-browsing-click-during-startup with its driver
 startup: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 startup: start
 startup: run click_confirming ["Security Warning","re:Metrics$","re:Enable metrics"] {"followReload":true}

@@ -1,4 +1,4 @@
-# Sent to the driver by handwritten-delimiters
+# The conversation of handwritten-delimiters with its driver
 delimiters: seed autohotkey/config.toml "[script]\nlocale = 'en'\n# my own delimiters\n[[hotstrings.terminators]]\nkey = \"custom_cur\"\nchar = \"¤\"\nlabel = \"Currency\"\nconsume = true\n"
 delimiters: start
 delimiters: run rows [".","Expanders"]

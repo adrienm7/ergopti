@@ -1,4 +1,4 @@
-# Sent to the driver by hotstring-delays-recommended-cleared
+# The conversation of hotstring-delays-recommended-cleared with its driver
 delays: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 delays: start
 delays: run rows ["^Enable hotstrings"]

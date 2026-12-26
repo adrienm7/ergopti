@@ -1,0 +1,103 @@
+# The conversation of cascade-fb-item-50 with its driver
+fb-1-k: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings]\ncascade_max_arrows = 1\ntrigger_char = \"★\"\n[hotstrings.autocorrection.brands_consumer]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.personal.live]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.terminator_consume]\nspace = false\nenter = false\nstar = false\n"
+fb-1-k: seed hotstrings/personal_hotstrings.toml "[[live]]\n\"fb\" = { output = \"facebook\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n"
+fb-1-k: start
+fb-1-k: run pump ["3000"]
+fb-1-k: run edit_open
+fb-1-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC039}"],["wait","900"]]
+fb-1-k: run edit_value
+fb-1-k: run edit_close
+fb-1-k: run edit_open
+fb-1-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC01C}"],["wait","900"]]
+fb-1-k: run edit_value
+fb-1-k: run edit_close
+fb-1-k: run edit_open
+fb-1-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["text","★"],["wait","900"]]
+fb-1-k: run edit_value
+fb-1-k: run edit_close
+fb-1-k: stop
+fb-1-c: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings]\ncascade_max_arrows = 1\ntrigger_char = \"★\"\n[hotstrings.autocorrection.brands_consumer]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.personal.live]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.terminator_consume]\nspace = true\nenter = true\nstar = true\n"
+fb-1-c: seed hotstrings/personal_hotstrings.toml "[[live]]\n\"fb\" = { output = \"facebook\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n"
+fb-1-c: start
+fb-1-c: run pump ["3000"]
+fb-1-c: run edit_open
+fb-1-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC039}"],["wait","900"]]
+fb-1-c: run edit_value
+fb-1-c: run edit_close
+fb-1-c: run edit_open
+fb-1-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC01C}"],["wait","900"]]
+fb-1-c: run edit_value
+fb-1-c: run edit_close
+fb-1-c: run edit_open
+fb-1-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["text","★"],["wait","900"]]
+fb-1-c: run edit_value
+fb-1-c: run edit_close
+fb-1-c: stop
+fb-2-k: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings]\ncascade_max_arrows = 2\ntrigger_char = \"★\"\n[hotstrings.autocorrection.brands_consumer]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.personal.live]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.terminator_consume]\nspace = false\nenter = false\nstar = false\n"
+fb-2-k: seed hotstrings/personal_hotstrings.toml "[[live]]\n\"fb\" = { output = \"facebook\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n"
+fb-2-k: start
+fb-2-k: run pump ["3000"]
+fb-2-k: run edit_open
+fb-2-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC039}"],["wait","900"]]
+fb-2-k: run edit_value
+fb-2-k: run edit_close
+fb-2-k: run edit_open
+fb-2-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC01C}"],["wait","900"]]
+fb-2-k: run edit_value
+fb-2-k: run edit_close
+fb-2-k: run edit_open
+fb-2-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["text","★"],["wait","900"]]
+fb-2-k: run edit_value
+fb-2-k: run edit_close
+fb-2-k: stop
+fb-2-c: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings]\ncascade_max_arrows = 2\ntrigger_char = \"★\"\n[hotstrings.autocorrection.brands_consumer]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.personal.live]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.terminator_consume]\nspace = true\nenter = true\nstar = true\n"
+fb-2-c: seed hotstrings/personal_hotstrings.toml "[[live]]\n\"fb\" = { output = \"facebook\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n"
+fb-2-c: start
+fb-2-c: run pump ["3000"]
+fb-2-c: run edit_open
+fb-2-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC039}"],["wait","900"]]
+fb-2-c: run edit_value
+fb-2-c: run edit_close
+fb-2-c: run edit_open
+fb-2-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC01C}"],["wait","900"]]
+fb-2-c: run edit_value
+fb-2-c: run edit_close
+fb-2-c: run edit_open
+fb-2-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["text","★"],["wait","900"]]
+fb-2-c: run edit_value
+fb-2-c: run edit_close
+fb-2-c: stop
+fb-3-k: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings]\ncascade_max_arrows = 3\ntrigger_char = \"★\"\n[hotstrings.autocorrection.brands_consumer]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.personal.live]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.terminator_consume]\nspace = false\nenter = false\nstar = false\n"
+fb-3-k: seed hotstrings/personal_hotstrings.toml "[[live]]\n\"fb\" = { output = \"facebook\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n"
+fb-3-k: start
+fb-3-k: run pump ["3000"]
+fb-3-k: run edit_open
+fb-3-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC039}"],["wait","900"]]
+fb-3-k: run edit_value
+fb-3-k: run edit_close
+fb-3-k: run edit_open
+fb-3-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC01C}"],["wait","900"]]
+fb-3-k: run edit_value
+fb-3-k: run edit_close
+fb-3-k: run edit_open
+fb-3-k: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["text","★"],["wait","900"]]
+fb-3-k: run edit_value
+fb-3-k: run edit_close
+fb-3-k: stop
+fb-3-c: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings]\ncascade_max_arrows = 3\ntrigger_char = \"★\"\n[hotstrings.autocorrection.brands_consumer]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.personal.live]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.terminator_consume]\nspace = true\nenter = true\nstar = true\n"
+fb-3-c: seed hotstrings/personal_hotstrings.toml "[[live]]\n\"fb\" = { output = \"facebook\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = false }\n"
+fb-3-c: start
+fb-3-c: run pump ["3000"]
+fb-3-c: run edit_open
+fb-3-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC039}"],["wait","900"]]
+fb-3-c: run edit_value
+fb-3-c: run edit_close
+fb-3-c: run edit_open
+fb-3-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["key","{SC01C}"],["wait","900"]]
+fb-3-c: run edit_value
+fb-3-c: run edit_close
+fb-3-c: run edit_open
+fb-3-c: type [["mode","event"],["level","100"],["gap","120"],["text","fb"],["text","★"],["wait","900"]]
+fb-3-c: run edit_value
+fb-3-c: run edit_close
+fb-3-c: stop

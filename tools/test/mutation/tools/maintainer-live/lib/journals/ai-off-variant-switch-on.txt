@@ -1,4 +1,4 @@
-# Sent to the driver by ai-off-variant-switch-on
+# The conversation of ai-off-variant-switch-on with its driver
 variant: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 variant: start
 variant: run pump ["500"] x3

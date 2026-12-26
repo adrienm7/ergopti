@@ -1,4 +1,4 @@
-# Sent to the driver by number-row-layouts
+# The conversation of number-row-layouts with its driver
 layouts-native: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nlayout = true\n[layout]\ndirect_access_digits = \"native\"\n"
 layouts-native: start
 layouts-native: run pump ["2000"]

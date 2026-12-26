@@ -1,0 +1,24 @@
+# The conversation of backspace-undo-hosts with its driver
+undo: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nfrench_autocorrection = true\n[hotstrings]\nbackspace_restore_window_ms = 10000\n[hotstrings.french_autocorrection.typos]\nenabled = true\n"
+undo: start
+undo: run pump ["3000"]
+undo: run edit_open
+undo: type [["mode","event"],["level","100"],["gap","120"],["text","sru"],["key","{SC039}"],["wait","1200"]]
+undo: run edit_value
+undo: type [["mode","event"],["level","100"],["gap","120"],["key","{SC00E}"],["wait","1200"]]
+undo: run edit_value
+undo: run edit_close
+undo: run app_open ["notepad","<scratch>/undo/undo-notepad.txt"]
+undo: type [["mode","event"],["level","100"],["gap","120"],["text","sru"],["key","{SC039}"],["wait","1200"]]
+undo: run app_value
+undo: type [["mode","event"],["level","100"],["gap","120"],["key","{SC00E}"],["wait","1200"]]
+undo: run app_value
+undo: run app_close
+undo: run app_open ["console","<scratch>/undo/undo-console-expansion.txt"]
+undo: type [["mode","event"],["level","100"],["gap","120"],["text","sru"],["key","{SC039}"],["wait","1200"],["key","{SC01C}"],["wait","1500"]]
+undo: run app_value
+undo: run app_close
+undo: run app_open ["console","<scratch>/undo/undo-console-restoration.txt"]
+undo: type [["mode","event"],["level","100"],["gap","120"],["text","sru"],["key","{SC039}"],["wait","1200"],["key","{SC00E}"],["wait","1200"],["key","{SC01C}"],["wait","1500"]]
+undo: run app_value
+undo: run app_close

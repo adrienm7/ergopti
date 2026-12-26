@@ -1,4 +1,4 @@
-# Sent to the driver by quit-over-a-log-flush
+# The conversation of quit-over-a-log-flush with its driver
 quitflush: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 quitflush: start
 quitflush: run hold_log_flush

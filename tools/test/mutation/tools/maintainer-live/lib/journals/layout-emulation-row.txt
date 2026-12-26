@@ -1,4 +1,4 @@
-# Sent to the driver by layout-emulation-row
+# The conversation of layout-emulation-row with its driver
 emulation: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nlayout = true\n"
 emulation: start
 emulation: quiesce 100 {"quietMs":8000}

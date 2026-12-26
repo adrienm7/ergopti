@@ -1,4 +1,4 @@
-# Sent to the driver by menu-click-replay
+# The conversation of menu-click-replay with its driver
 replay: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
 replay: start
 replay: run click_confirming ["Security Warning","re:Metrics$","re:Enable metrics"] {"followReload":true}
