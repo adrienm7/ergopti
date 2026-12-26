@@ -153,3 +153,10 @@ test('every figure of an empty card reads as zero or a dash', () => {
 	const rate = `0,00 ${label(page, 'unit_global_rate')}`;
 	assert.deepEqual(shown(page, ...FIGURES), [rate, '0', '—']);
 });
+
+test('a cascade of unknown length is written as zero', () => {
+	const days = {
+		'2026-09-01': { a: { cascade_count_total: 1 }, b: {} }
+	};
+	assert.equal(drawn({}, { days }).text('errors_cascades'), '1 (max 0 BS)');
+});

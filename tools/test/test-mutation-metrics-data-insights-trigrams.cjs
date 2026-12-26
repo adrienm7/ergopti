@@ -56,6 +56,8 @@ test('each family is recognized from the fingers of the three keys', () => {
 		['asf', [false, false, false, false]],
 		['sfa', [false, false, true, false]],
 		['asd', [false, false, false, false]],
+		// Mid then index then pinky: the peak needs those two ranks apart.
+		['dfa', [false, false, true, false]],
 		['dsa', [false, false, false, false]],
 		// A repeated finger is no redirection and no skipgram.
 		['aaa', [false, false, false, false]],

@@ -121,6 +121,12 @@ test('one record of any kind is enough to show the card', () => {
 		const page = drawn({ days: { '2026-09-01': { a: app } } });
 		assert.equal(card(page, 'records'), 'figures', JSON.stringify(app));
 	}
+	const one = { burst_max_chars: 1, session_longest_ms: 1, chars: 1 };
+	const lines = shown(drawn({ days: { '2026-09-01': { a: one } } }), ...RECORDS).slice(1, 4);
+	assert.ok(
+		lines.every((line) => line.startsWith('1 ')),
+		lines.join(' | ')
+	);
 });
 
 test('without any record every line is a dash', () => {

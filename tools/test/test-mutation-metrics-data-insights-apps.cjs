@@ -59,7 +59,7 @@ test('days add up per application and only typed ones are listed', () => {
 });
 
 test('the fastest application needs two hundred characters', () => {
-	const page = drawn({ fluke: app(199, 1), slow: app(200, 120), big: app(900, 600) });
+	const page = drawn({ fluke: app(199, 1), big: app(900, 600), slow: app(200, 120) });
 	assert.equal(page.text('apps_fastest'), `slow (100 ${label(page, 'unit_cpm')})`);
 	assert.equal(drawn({ a: app(5, 1) }).text('apps_fastest'), '—');
 });
@@ -175,4 +175,46 @@ test('names that are markup are written as text', () => {
 	for (const id of ['apps_fastest', 'apps_top_volume', 'apps_top_pair', 'apps_layouts'])
 		assert.ok(!/<[abc]>/.test(page.html(id)), id);
 	assert.equal(words(page.html(TABLE)).includes('&lt;a&gt;'), true);
+});
+
+test('the most frequent pair is named, whichever was seen first', () => {
+	const page = drawn({
+		a: app(1, 1, { switches_to: { b: 1 } }),
+		c: app(1, 1, { switches_to: { d: 9 } })
+	});
+	assert.equal(page.text('apps_top_pair'), 'c ↔ d (9×)');
+});
+
+test('counts the host left at zero stay at zero', () => {
+	const page = drawn({
+		a: app(1, 60, { switches_to: { b: 0 }, layouts_seen: { bepo: 0 } })
+	});
+	assert.deepEqual(shown(page, 'apps_top_pair', 'apps_layouts'), ['a ↔ b (0×)', 'bepo (0×)']);
+});
+
+test('a fourth layout is counted apart', () => {
+	const page = drawn({ a: app(1, 1, { layouts_seen: { a: 4, b: 3, c: 2, d: 1 } }) });
+	assert.ok(page.text('apps_layouts').endsWith('c (2×) +1'));
+});
+
+test('a held key is read even below a millisecond, the first of two equals', () => {
+	const held = (hold) => drawn({ a: app(1, 1, { kc_hold: hold }) }).text('apps_top_mod_hold');
+	assert.equal(held({ 56: { s: 2, n: 5 } }), 'shift 0 ms (max 0)');
+	assert.equal(held({ 56: { n: 5 } }), '—');
+	assert.equal(
+		held({ 56: { s: 50, n: 5, m: 1 }, 59: { s: 50, n: 5, m: 2 } }),
+		'shift 10 ms (max 1)'
+	);
+});
+
+test('a single character at one a minute has a full bar and a speed', () => {
+	const page = drawn({ a: app(1, 60) });
+	assert.deepEqual(page.rows(TABLE)[0].slice(1, 3), ['1', '1']);
+	assert.ok(page.html(TABLE).includes('width:100%;background:'));
+});
+
+test('sorting before anything was typed draws no table', () => {
+	const page = insightsPage({});
+	page.context.sort_apps_table('name');
+	assert.equal(page.html(TABLE), '');
 });

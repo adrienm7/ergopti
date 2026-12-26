@@ -196,3 +196,15 @@ test('without any session every figure is a dash', () => {
 	]);
 	assert.equal(card(page, 'sessions'), label(page, 'no_data'));
 });
+
+test('a day without session lengths loses none of the other days', () => {
+	const page = sessions(
+		{ session_count_total: 1 },
+		{ session_longest_ms: 2000, session_longest_chars: 7 }
+	);
+	assert.deepEqual(shown(page, ...SESSIONS).slice(1, 4), [
+		'0 ms',
+		'2 s',
+		`7 ${label(page, 'col_chars')}`
+	]);
+});
