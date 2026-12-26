@@ -190,7 +190,7 @@ local function evaluate(session, script)
 		end)
 	end)
 	if not submitted or result ~= session.webview then
-		completed = true
+		-- A callback that still answers finds this session already reported
 		report(submitted and "submission refused" or "submission raised")
 		return false
 	end

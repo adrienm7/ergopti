@@ -528,9 +528,7 @@ function M.apply(text, rules, context)
 	-- (a log written earlier already holds "~" for the home folder)
 	text = mask_config_dir(text, rules, context.config_dir, folded)
 	text = redact_home(text, rules, context.home, folded)
-	if home_config_dir then
-		text = mask_config_dir(text, rules, home_config_dir, folded)
-	end
+	text = mask_config_dir(text, rules, home_config_dir, folded)
 	text = redact_foreign_homes(text, rules)
 	text = redact_emails(text, rules)
 	text = redact_account(text, rules, context.user, folded)
