@@ -19,7 +19,7 @@ function M.source(overrides)
 		compiled_suffix = ".compiled.json", compiled_format = "compiled-x", compiled_version = 3,
 		max_file_bytes = 13, max_name_length = 12, max_export_suffix = 3,
 		export_extensions = { "zip", "klc" }, pick_extensions = { "toml", "keylayout", "kbe", "xkb_symbols" },
-		failures = { invalid = "bad_file", write = "not_written" },
+		failures = { invalid = "bad_file", write = "not_written", saved = "not_read" },
 	}
 	for field, value in pairs(overrides or {}) do source[field] = value end
 	return source

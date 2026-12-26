@@ -28,7 +28,7 @@ const { bashExecutable } = require('../lib/git-bash.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 
-const DRIVER = repoPaths.abs(`${COMMAND}.linux`);
+const DRIVER = repoPaths.abs(`${repoPaths.APP_ID}.linux`);
 const SCRIPT = path.join(DRIVER, 'install', 'startup', 'public_names.sh');
 const FORMER = 'ergopti-hotstrings';
 const ENTRY = `${COMMAND}-standalone.desktop`;

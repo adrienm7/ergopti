@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- macOS judges a prediction's first display against [budgets]
 --- prediction_display_ms; the Linux engine judged nothing, so a slow first
---- display never reached the log or tools/dev/field-log-analyse.py
+--- display never reached the log or tools/dev/field-report/field-log-analyse.py
 --- (linux-display-budget, timing parity campaign TIM-04). The clock and the
 --- budget are ports; the lines are the delivered log lines; the engine's two
 --- call sites are read from its source.

@@ -1,11 +1,11 @@
 ---
-title: Licences and credits
-description: The licence of the project, and the work of others that the site and the app are built with.
+title: Licenses and credits
+description: The license of the project, and the work of others that the site and the app are built with.
 ---
 
 ## Our work
 
-The layout, the apps, the packages and this site are under the [MIT licence](site:repository/blob/main/LICENSE): you can use, change and share them, as long as you keep the copyright notice.
+The layout, the apps, the packages and this site are under the [MIT license](site:repository/blob/main/LICENSE): you can use, change and share them, as long as you keep the copyright notice.
 
 ## Fonts
 

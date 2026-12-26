@@ -4,7 +4,7 @@
 ; MODULE: Developer Source Mode (Windows)
 ; DESCRIPTION:
 ; Answers whether this process is a developer run of a repository clone
-; (tools/dev/run-windows-dev.ps1, or Ergoptia.ahk double-clicked in a
+; (tools/dev/run-app/run-windows-dev.ps1, or Ergoptia.ahk double-clicked in a
 ; clone), and, in that run only, reloads the driver when a saved .ahk of the
 ; clone settles, as the macOS developer app reloads on a saved .lua.
 ;

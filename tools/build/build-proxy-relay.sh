@@ -18,7 +18,7 @@
 # --source-directory is the native_http module (a package staging that carries
 # the sources elsewhere, the Flatpak SDK build). --goarch and --cc cross-build
 # one macOS slice for lipo. --go names an absolute toolchain instead of the go on
-# PATH: the macOS developer app's private copy (tools/dev/macos_dev_go.py). The
+# PATH: the macOS developer app's private copy (tools/dev/run-app/macos_dev_go.py). The
 # output path must not exist: an occupied destination is refused, and the binary
 # is moved in only after its smoke run.
 

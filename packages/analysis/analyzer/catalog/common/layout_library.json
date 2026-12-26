@@ -112,7 +112,7 @@
 			"url": "https://klanext.keyboard-design.com/",
 			"version": "0.06",
 			"date": "2026-11-19",
-			"licence": "no licence published (closed-source site by Ian Douglas; user-submitted layout files, listed in its db.js); arrangements re-encoded, no file or corpus redistributed",
+			"licence": "no license published (closed-source site by Ian Douglas; user-submitted layout files, listed in its db.js); arrangements re-encoded, no file or corpus redistributed",
 			"licence_id": null,
 			"reencoded": true
 		},
@@ -130,7 +130,7 @@
 			"url": "https://github.com/cyanophage/cyanophage.github.io/tree/b02780b39d871cf9cad7306ec9b89c60ed4eaa30",
 			"commit": "b02780b39d",
 			"date": "2026-06-12",
-			"licence": "no licence published (repository); arrangements re-encoded, no file redistributed",
+			"licence": "no license published (repository); arrangements re-encoded, no file redistributed",
 			"licence_id": null,
 			"reencoded": true
 		},
@@ -139,7 +139,7 @@
 			"url": "https://github.com/cmoinard/Erglace/tree/5ec95161ace6f3757222050c6ef99ce5a8be3fdd",
 			"commit": "5ec95161ac",
 			"date": "2026-05-28",
-			"licence": "no licence published; arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
+			"licence": "no license published; arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
 			"licence_id": null,
 			"reencoded": true
 		},
@@ -148,7 +148,7 @@
 			"url": "https://github.com/Lysquid/Erglace/tree/v0.1.0",
 			"commit": "285a77409d",
 			"date": "2024-02-17",
-			"licence": "no licence published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
+			"licence": "no license published; arrangement re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
 			"licence_id": null,
 			"reencoded": true
 		},
@@ -157,7 +157,7 @@
 			"url": "https://github.com/MacDamien/Ergaie/tree/4bb64d98eb7b9b5f1478810e03934e14908d77bb/layouts",
 			"commit": "4bb64d98eb",
 			"date": "2024-12-08",
-			"licence": "no licence published; arrangement re-encoded",
+			"licence": "no license published; arrangement re-encoded",
 			"licence_id": null,
 			"reencoded": true
 		},
@@ -192,7 +192,7 @@
 			"url": "https://github.com/cyxae/erglace-ng/tree/cda815539f8a8872b8a51bbbf437dd2808b52061",
 			"commit": "cda815539f",
 			"date": "2025-11-04",
-			"licence": "no licence published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
+			"licence": "no license published (repository archived); arrangements re-encoded, its TOML built to Kalamine JSON by Kalamine 0.40",
 			"licence_id": null,
 			"reencoded": true
 		}

@@ -15,10 +15,10 @@ while the keyboard is idle and runs a stall watchdog.
    `Main thread busy` only means late timers behind a thread that still
    pumps messages, not a stall.
 3. Collect a field report with
-   `powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1`
+   `powershell -ExecutionPolicy Bypass -File tools/dev/field-report/collect-windows-field-report.ps1`
    (`-LogsDir` when the logs moved). It scrubs the logs, records the other
    remappers, the CPU per driver and any second driver, and writes its
-   analysis beside them. `python3 tools/dev/field-todo-summary.py --os windows --report <folder>`
+   analysis beside them. `python3 tools/dev/field-report/field-todo-summary.py --os windows --report <folder>`
    gives the verdict per field point.
 4. Reproduce: suspend the driver process in Process Explorer while typing;
    the watchdog must log the stall and the hook must come back.

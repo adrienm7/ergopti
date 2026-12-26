@@ -510,7 +510,7 @@ _APIENT_ReadyFails() {
 	_APIENT_WithForm("openai", _Body)
 	_Body(Form) {
 		Cancelled := []
-		Form.OnReady := (Entry, Callback, Owner) => (LLM_AuxBindResources(Owner, Map("cancel", (*) => Cancelled.Push(1))),
+		Form.OnReady := (Entry, Callback, Owner) => (LLM_AuxBindResources(Owner, Map("cancel", (*) => (Cancelled.Push(1), true))),
 			_APIENT_Raise("no transport"))
 		Lines := _APIENT_Lines(() => AssertEqual(true, Form.Open(), "the save stands"))
 		_APIENT_AssertLine(Lines, "ERROR", "[LLM] Remote API validation dispatch failed: no transport.")

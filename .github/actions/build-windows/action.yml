@@ -81,7 +81,7 @@ runs:
 
     # The C# the shipped PowerShell workers load (vendor/ergopti_*.dll and the managed
     # Ollama assemblies), built here instead of compiled by Add-Type at run time
-    # (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json).
+    # (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json).
     - name: Build the script assemblies
       shell: pwsh
       run: ./tools/build/build_windows_script_assemblies.ps1
@@ -115,7 +115,7 @@ runs:
       shell: pwsh
       run: ./tools/build/build_windows_network_pac.ps1 -Publish
 
-    # The layout editor window's export step host (windows/shortcuts/native/ergopti_lua_export.c)
+    # The layout editor window's export step host (windows/platform/script_native/ergopti_lua_export.c)
     # built from the pinned Lua archive and self-tested; not published into the
     # bundle: its executable and identity are retained for review and committed
     # through the same path as the PAC evaluator's.

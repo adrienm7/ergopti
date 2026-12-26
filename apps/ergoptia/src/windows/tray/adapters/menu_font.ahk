@@ -176,8 +176,8 @@ _TrayMenuFont_Face(Font) {
 		}
 		return { Family: Face["family"], Path: Path }
 	} catch as Err {
-		_TrayMenuFont.Refused[Font] := Err.Message
-		LoggerError("TrayMenuFont", "The tray menu keeps the system font: {1}.", Err.Message)
+		_TrayMenuFont.Refused[Font] := ErrorNet_Describe(Err)
+		LoggerError("TrayMenuFont", "The tray menu keeps the system font: {1}.", _TrayMenuFont.Refused[Font])
 		return 0
 	}
 }
@@ -411,8 +411,8 @@ TrayMenuFont_OnInitPopup(wParam, lParam, Msg, Hwnd) {
 	if IsObject(Face) {
 		try _TrayMenuFont_Handle(Face.Family)
 		catch as Err {
-			_TrayMenuFont.Refused[Font] := Err.Message
-			LoggerError("TrayMenuFont", "The tray menu keeps the system font: {1}.", Err.Message)
+			_TrayMenuFont.Refused[Font] := ErrorNet_Describe(Err)
+			LoggerError("TrayMenuFont", "The tray menu keeps the system font: {1}.", _TrayMenuFont.Refused[Font])
 			Face := 0
 		}
 	}
@@ -572,11 +572,8 @@ _TrayMenuFont_Paint(Dc, Rect, Row) {
 
 ; Paints a row's own bitmap (the manifest's row icon) in the check column.
 _TrayMenuFont_PaintBitmap(Dc, Bitmap, CheckRect, Disabled) {
-	; HBMMENU_* are small predefined values and -1 (HBMMENU_CALLBACK), not bitmaps.
-	; NumGet reads a 64-bit HBMMENU_CALLBACK as -1, a 32-bit one as 0xFFFFFFFF.
-	static HBMMENU_LAST := 11, HBMMENU_CALLBACK_32 := 0xFFFFFFFF
 	static AC_SRC_ALPHA := 0x01, OPAQUE_ALPHA := 0xFF, FADED_ALPHA := 0x60
-	if (Bitmap <= HBMMENU_LAST) || (Bitmap == HBMMENU_CALLBACK_32)
+	if _TrayMenuFont_IsPredefinedBitmap(Bitmap)
 		return
 	Info := Buffer(A_PtrSize == 8 ? 32 : 24, 0)
 	if !DllCall("gdi32\GetObjectW", "ptr", Bitmap, "int", Info.Size, "ptr", Info, "int")
@@ -598,6 +595,17 @@ _TrayMenuFont_PaintBitmap(Dc, Bitmap, CheckRect, Disabled) {
 		DllCall("gdi32\SelectObject", "ptr", Memory, "ptr", Previous)
 		DllCall("gdi32\DeleteDC", "ptr", Memory)
 	}
+}
+
+; Whether a row's bitmap value names a system glyph (HBMMENU_*) or none, not a bitmap.
+; Those are 0 to 11 and HBMMENU_CALLBACK, which NumGet reads as -1 in 64 bits and as
+; 0xFFFFFFFF in 32. Windows extends the sign of a GDI handle, so any other negative
+; value is a real bitmap: read as a small one, it left its row without its icon.
+; @param Bitmap {Integer}
+; @returns {Boolean}
+_TrayMenuFont_IsPredefinedBitmap(Bitmap) {
+	static HBMMENU_CALLBACK := -1, HBMMENU_CALLBACK_32 := 0xFFFFFFFF, HBMMENU_LAST := 11
+	return (Bitmap >= HBMMENU_CALLBACK && Bitmap <= HBMMENU_LAST) || Bitmap == HBMMENU_CALLBACK_32
 }
 
 ; WM_MENUCHAR: a key pressed in an owner-drawn tray popup runs the row whose

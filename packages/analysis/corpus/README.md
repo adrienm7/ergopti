@@ -6,11 +6,11 @@ How often each word, letter, letter pair and letter triple comes, in seven langu
 
 - **Seven languages**: English, French, German, Spanish, Italian, Portuguese and Dutch.
 - **Many registers**: news, Wikipedia, books, subtitles, text messages, everyday sentences.
-- **Ready to use**: each table is already counted, so a layout analyser, a typing trainer or a word game loads it in
+- **Ready to use**: each table is already counted, so a layout analyzer, a typing trainer or a word game loads it in
   one call.
-- **Credited**: every table comes with its source, its licence and the credit to give.
+- **Credited**: every table comes with its source, its license and the credit to give.
 
-It runs in Node and has no dependency. The licence of the code is MIT; **each table keeps its own**, CC BY or
+It runs in Node and has no dependency. The license of the code is MIT; **each table keeps its own**, CC BY or
 CC BY-SA, which `listTables()` gives with the credit it asks for.
 
 ```sh
@@ -53,7 +53,7 @@ The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says 
 The corpus is the data every layout analysis counts: the Lab's Comparer,
 Studio and Optimizer, the site's benchmarks, the app's Lab and the
 dictionary layer's word lists all read it. It holds texts, word frequency
-lists and count tables, each with its source and licence. Counting and
+lists and count tables, each with its source and license. Counting and
 scoring belong to the analysis engine; the list of built-in corpora shown to
 the user (`_shared/layouts/data/analysis/corpora.json`) and the generated
 tables (`tools/codegen/codegen-layout-analysis-data-js.cjs`) stay with the
@@ -77,7 +77,7 @@ folders through the `corpus`, `corpus.common` and `corpus.languages` ids of
 `manifest/paths.json`.
 
 npm receives `src/node/index.js` (`listTables`, `readTable`) and the frequency
-tables whose licence is open, without the texts.
+tables whose license is open, without the texts.
 
 `src/common/conversion_corpus.py` is the Python script the site offers for
 download, which rewrites a folder of texts for Ergopti+ shortcuts.
@@ -91,7 +91,7 @@ download, which rewrites a folder of texts for Ergopti+ shortcuts.
   one language, one folder per source (`leipzig`, `google_books`, `tatoeba`,
   `opensubtitles_2018`, …); `dutch` and `portuguese` have only these.
 - `catalog/common/code/`: the code texts, which have no natural language.
-- `catalog/common/register.json`: the licence register, one entry per file
+- `catalog/common/register.json`: the license register, one entry per file
   above, keyed by its path below this folder. The layout analysis codegen
   refuses a file with no entry and an entry with no file.
 - `catalog/common/text_sources.json` and
@@ -117,7 +117,7 @@ codegen (`npm run gen`).
 
 - A text: put it in `catalog/languages/<language>/original/` (or
   `catalog/common/code/` for code), add its entry to
-  `catalog/common/register.json` with its source, licence, attribution and
+  `catalog/common/register.json` with its source, license, attribution and
   status, then list it in `corpora.json` and run `npm run gen`.
 - A Project Gutenberg or Wikisource text: pin it in
   `catalog/common/text_sources.json` and run

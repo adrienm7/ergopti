@@ -47,7 +47,7 @@ sources:
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/docs/layout-analysers/report.md
     publisher: Ergopti repository
     accessed: 2026-12-21
-  - title: Ergo-L analyser source (layout-analyzer.js)
+  - title: Ergo-L analyzer source (layout-analyzer.js)
     url: https://raw.githubusercontent.com/Nuclear-Squid/ergol/main/code/layout-analyzer.js
     publisher: Ergo-L
     accessed: 2026-12-21

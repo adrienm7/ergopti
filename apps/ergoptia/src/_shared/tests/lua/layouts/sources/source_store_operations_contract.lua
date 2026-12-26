@@ -305,6 +305,17 @@ local function payload_cases(helpers, Store)
 		helpers.assert_eq({ operations.saved_payload("a.toml") }, { { source = "é", keylayout = "<k/>", emulation = "{}" } })
 	end)
 
+	helpers.it("opens a saved source again without what was compiled from it", function()
+		local operations = picker_store(Store, { ["a.toml"] = "é", ["l.toml"] = "\233" })
+		helpers.assert_eq({ operations.saved_text("a.toml") }, { "é" })
+		for _, case in ipairs({ { nil, "not a saved layout source name" }, { "../a.toml", "not a saved layout source name" },
+			{ "none.toml", "none.toml is unreadable (absent)" }, { "l.toml", "l.toml is unreadable" } }) do
+			local text, detail = operations.saved_text(case[1])
+			helpers.assert_eq(text, nil, tostring(case[1]))
+			helpers.assert_contains(detail, case[2])
+		end
+	end)
+
 	helpers.it("says why a saved source is not emulated", function()
 		local files = { ["a.toml"] = "A", ["nav.toml"] = "N", ["nav.compiled.json"] = COMPILED, ["l.toml"] = "\233",
 			["l.compiled.json"] = COMPILED, ["r.toml"] = "R", ["big.toml"] = ("x"):rep(65),

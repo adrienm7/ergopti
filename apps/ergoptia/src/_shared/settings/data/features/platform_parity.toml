@@ -34,23 +34,6 @@
 
 
 
-# =========================================
-# =========================================
-# ======= 0. Platform release status =======
-# =========================================
-# =========================================
-
-# [platform_status.<os>]
-#   The release status of the app on an OS still short of the others, shown
-#   as a badge beside the OS name wherever the site lists the three systems
-#   (tools/codegen/codegen-site-content.cjs reads it; the badge links to that
-#   OS's real parity gaps: the rows of kind not_yet and the unowned ledger).
-#   An OS without an entry carries no badge.
-[platform_status.linux]
-status = "beta"
-
-
-
 # =========================
 # =========================
 # ======= 1. Reasons =======
