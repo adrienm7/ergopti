@@ -155,14 +155,20 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 		for (File f : files) if (!kept.contains(f.getName()) && !f.delete()) Log.w("Clavier", "screenshot not deleted");
 	}
 
+	/** A number received to prove who one is serves once: it leaves long before the other texts. */
+	private static final long CODE_MS = 10 * 60 * 1000;
+
 	/** Forgets what is older than the user's limit, pinned texts aside. */
 	void trim() {
 		int d = days(c);
-		if (d == 0) return;
 		long now = System.currentTimeMillis();
-		for (int i = all.size() - 1; i >= 0; i--) if (
-			d < 0 || (!all.get(i).pinned && now - all.get(i).at > d * DAY)
-		) all.remove(i);
+		for (int i = all.size() - 1; i >= 0; i--) {
+			Clip k = all.get(i);
+			long age = now - k.at;
+			if (
+				d < 0 || (!k.pinned && ((d > 0 && age > d * DAY) || (age > CODE_MS && k.kind() == ClipKind.CODE)))
+			) all.remove(i);
+		}
 	}
 
 	void save() {

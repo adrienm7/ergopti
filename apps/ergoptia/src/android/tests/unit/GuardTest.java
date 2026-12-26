@@ -303,4 +303,22 @@ public class GuardTest {
 			Assert.assertEquals(f[0] == TEXT, l.owns("zibeline"));
 		}
 	}
+
+	/** A code serves once: it goes after some minutes, whatever the limit, unless it is pinned. */
+	@Test
+	public void codesLeaveSoon() throws Exception {
+		field(TEXT, 0);
+		for (int days : new int[] { 0, 30 }) {
+			Store.prefs(t.k).edit().putInt("clipDays", days).commit();
+			clips().all.clear();
+			for (String s : new String[] { "493 021", "1234", "un texte" }) clips().add(s);
+			for (Clips.Clip k : clips().all) {
+				k.at -= 11 * 60 * 1000;
+				k.pinned = k.text.equals("1234");
+			}
+			clips().trim();
+			Assert.assertEquals(2, clips().all.size());
+			for (Clips.Clip k : clips().all) Assert.assertNotEquals("493 021", k.text);
+		}
+	}
 }

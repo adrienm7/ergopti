@@ -3233,7 +3233,7 @@ public class KeyboardTest {
 		copied(c, "Rendez-vous à la gare de Lyon, voie 14, le train part à dix heures.", 4, 9, "org.sms", "Messages");
 		copied(c, "#ff7a59", 3, 16, "org.dessin", "Dessin");
 		copied(c, "contact@example.org", 1, 18, "org.mail", "Courrier");
-		copied(c, "482 913", 1, 11, "org.sms", "Messages");
+		copied(c, "Dossier 482 913", 1, 11, "org.sms", "Messages");
 		copied(c, "https://ergopti.fr/telechargements", 0, 0, "org.web", "Navigateur");
 		copied(
 			c,
@@ -3331,7 +3331,7 @@ public class KeyboardTest {
 		press(p, "11 h");
 		shot(fr, "clips_filters");
 		Assert.assertEquals(1, clipCells(p).size());
-		Assert.assertTrue(clipCells(p).get(0).getContentDescription().toString().startsWith("Code : 482 913, Hier 11:25"));
+		Assert.assertTrue(clipCells(p).get(0).getContentDescription().toString().startsWith("Dossier 482 913, Hier 11:25"));
 		press(p, "11 h");
 		press(p, "Courrier");
 		Assert.assertEquals(1, clipCells(p).size());
