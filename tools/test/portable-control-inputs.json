@@ -1,7 +1,7 @@
 {
 	"helper": {
 		"path": "../ci/windows/run-windows-key-combination-cohorts.cjs",
-		"sha256": "c0f88415f1d11cd68dd6fd01eb7b8ff975dc6e4a948127bb09fb6145369263a9"
+		"sha256": "66c7a892203c9ce91f23fd40071d4d7054738fefa1cbf12649684d2485c28cbd"
 	},
 	"validator": {
 		"path": "validate-ahk-suite-manifest.cjs",
@@ -9,6 +9,6 @@
 	},
 	"inputs": {
 		"path": "../ci/windows/windows-key-combination-cohort-original-inputs.json",
-		"sha256": "7e518faa752e71dce07575b61c91306bf208ff8e9931c4962aeb99eeca8c6a64"
+		"sha256": "55e5aff04af27212c20872ce9d6d28af9278204f3fc2d291956027732452adae"
 	}
 }
