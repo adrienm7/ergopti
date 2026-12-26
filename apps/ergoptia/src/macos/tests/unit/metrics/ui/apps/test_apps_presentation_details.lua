@@ -1,4 +1,4 @@
---- tests/unit/metrics/ui/test_apps_presentation_details.lua
+--- tests/unit/metrics/ui/apps/test_apps_presentation_details.lua
 
 --- ==============================================================================
 --- MODULE: Apps Dashboard Presentation Details

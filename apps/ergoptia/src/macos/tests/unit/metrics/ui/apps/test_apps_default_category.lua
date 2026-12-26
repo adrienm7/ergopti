@@ -1,4 +1,4 @@
---- tests/unit/metrics/ui/test_apps_default_category.lua
+--- tests/unit/metrics/ui/apps/test_apps_default_category.lua
 
 --- ==============================================================================
 --- MODULE: Regression — the default app category has ONE source, and it is i18n
@@ -85,7 +85,7 @@ helpers.describe("metrics_apps: the default app category is i18n-derived", funct
 		local _, uses = code:gsub(DEFAULT_KEY, "")
 		helpers.assert_true(uses >= 1,
 			"the file must read the shared key at all; zero reads means the default was deleted "
-			.. "rather than localised, and unclassified apps get stored with no category")
+			.. "rather than localized, and unclassified apps get stored with no category")
 
 		-- And the two fallback sites must go through a CALL, not a constant. This is
 		-- the part that cannot be expressed by counting key reads: repeating the key
