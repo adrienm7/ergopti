@@ -45,6 +45,7 @@ const SECOND_STAGE_MS = 30000;
 const PATIENCE = 4;
 const MARGIN_MS = 15000;
 const BASELINE_LIMIT_MS = 600000;
+const QUOTED_FAULT = 300;
 const TEST_NAME = /^test_.*\.ahk$/;
 
 const read = (file) => fs.readFileSync(path.join(REPO_ROOT, file), 'utf8');
@@ -163,7 +164,11 @@ class AhkLane {
 			const run = this.launch(worker, stage, { limitMs: BASELINE_LIMIT_MS });
 			this.baselines.set(
 				key,
-				run.then((result) => ({ names: passed(result), ms: result.ms }))
+				run.then((result) => ({
+					names: passed(result),
+					ms: result.ms,
+					why: new Map(result.tests.map(({ test, status, detail }) => [test, detail || status]))
+				}))
 			);
 		}
 		return this.baselines.get(key);
@@ -182,14 +187,22 @@ class AhkLane {
 
 	/**
 	 * The runs of a mutant judged alone, and how many tests they leave out. A quick
-	 * look runs the likeliest tests only once a batch gave it every test that enters
-	 * its code, and leaves out those that only load beside it.
+	 * look keeps, once the batches gave it every test they can, to its likeliest tests
+	 * and to those no batch could ask, and leaves out those that only load beside it.
 	 */
 	stages(mutant) {
 		const [near, beside] = this.reaching(mutant);
 		if (!this.quick) return { stages: [near, beside].flatMap(stagesOf), left: 0 };
-		const stages = this.batches.met.has(mutant) ? [this.batches.likeliest(mutant)] : stagesOf(near);
-		return { stages, left: beside.length };
+		if (!this.batches.met.has(mutant)) return { stages: stagesOf(near), left: beside.length };
+		const doubts = this.batches.doubts(mutant);
+		this.batches.fitness.count(mutant, doubts);
+		// A test that fails alone without any mutant is not asked again.
+		const useful = doubts.filter((test) => !this.told.has(test));
+		const stages = [this.batches.likeliest(mutant), ...stagesOf(useful)];
+		return {
+			stages: stages.filter((stage) => stage.length > 0),
+			left: beside.length + doubts.length - useful.length
+		};
 	}
 
 	/**
@@ -215,7 +228,7 @@ class AhkLane {
 				continue;
 			} else if (failing.length > 0) {
 				left += failing.length;
-				this.tell(failing);
+				this.tell(failing, expected.why);
 				continue;
 			}
 			write(applyMutant(mutant.source, mutant));
@@ -232,15 +245,18 @@ class AhkLane {
 		return { state: state === 'lost' ? 'killed' : state, tests };
 	}
 
-	/** Names, once, the tests that fail without any mutant: they judge nothing. */
-	tell(failing) {
+	/** Names, once, the tests that fail without any mutant, and why: they judge nothing. */
+	tell(failing, why) {
 		for (const { file, test } of failing.filter((test) => !this.told.has(test))) {
-			console.log(`  windows: ${file}: « ${test} » fails without any mutant and judges nothing`);
+			console.log(
+				`  windows: ${file}: « ${test} » fails without any mutant and judges nothing: ${why.get(test).slice(0, QUOTED_FAULT)}`
+			);
 		}
 		failing.forEach((test) => this.told.add(test));
 	}
 
 	dispose() {
+		this.batches.fitness.summary().forEach((line) => console.log(line));
 		this.session.dispose();
 	}
 }
