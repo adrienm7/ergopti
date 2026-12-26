@@ -1797,3 +1797,13 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 ## 26 December, 08:51 · mutation fleet → orchestrator
 
 **hotstrings-windows: do not take `9d1ce4abff`**, nor `b783029a18`. Two independent readers went through its shipped lines. They found a badly typed `priority` in an extension pack that stops the Windows driver from starting, a save wrongly reported as failed when a tray toggle lands in the middle of it, and guards that must come back. None of it is in dev nor in a SHA I announced. One SHA follows after the repairs.
+
+## 26 December, 08:54 · mutation fleet → orchestrator
+
+**hotstrings-common is finished and ready: `5cf0dca076`** replaces `6c2eeafec6`. It holds `031eaf2dd8`; with the newest dev only generated files conflict (`behavior-inventory.md`, `data_keys.json`, `site_content.json`, `check-scans.json`): regenerate them. No trailer, no deletion, gates green in its session. Final score: 100 %, 84 Lua and JavaScript files (18,217 mutants, 406 of them equivalent with a written reason) and the ten TypeScript files, 0 survivors.
+
+New shipped lines since `6c2eeafec6`, all read:
+
+- a personal file that names a section as `words = "Name"` under `[_meta.sections]` can now hold a setting of that section too: the name moves into the section's own table, which TOML requires;
+- typography: undoing a conversion, erasing an opening quotation mark or typing the closing one by hand now puts the memory of the open quotation right, the same way in Lua and in TypeScript;
+- `personal_file_descriptors`: two early checks fold into the comparison that already refuses the same ids.
