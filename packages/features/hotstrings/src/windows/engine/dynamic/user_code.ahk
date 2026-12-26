@@ -437,9 +437,13 @@ _UserHotstringsInvoke(Rule, Context, Done, Capture) {
 
 _UserHotstringsPublicationCurrent(Owner, Capture, Source, Generation) {
 	global _UserHotstringsOwner
-	if !_UserHotstringsCurrent(Capture, Source)
+	Ready := IsObject(_UserHotstringsOwner) && _UserHotstringsOwner == Owner && _UserHotstringsOwner.enabled
+		&& _UserHotstringsOwner.ready && !_UserHotstringsOwner.stopped
+		&& Generation == _UserHotstringsOwner.generation
+	if !Ready || !_UserHotstringsCurrent(Capture, Source)
 		return false
-	; Source and destination probes can yield: the owner is read after them.
+	; Source and destination probes can yield; retain the same native publication
+	; owner after those reads as well as before entering them.
 	return _UserHotstringsOwner == Owner && Owner.enabled && Owner.ready && !Owner.stopped
 		&& Generation == Owner.generation
 }
@@ -495,7 +499,7 @@ class UserHotstringWorker {
 		Ready := true
 		for Path in this.paths
 			Ready := FSDelete(Path) && Ready
-		if Ready && DirExist(this.stage) {
+		if Ready && this.stage != "" && DirExist(this.stage) {
 			try DirDelete(this.stage)
 			catch
 				Ready := false

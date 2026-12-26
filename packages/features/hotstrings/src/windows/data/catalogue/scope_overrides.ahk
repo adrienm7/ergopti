@@ -69,6 +69,8 @@ HotstringsScopeDelayRecommendations(Mode, Features, Groups, Inherited) {
 HotstringsSectionDefaultDelay(Features, Group, Section) {
 	if !(Features is Array)
 		throw TypeError("The section delay lookup requires the manifest's feature rows.")
+	if !(Group is String) || !(Section is String) || Section == ""
+		return ""
 	if StrReplace(Group, "_") == "personal"
 		return ""
 	Entry := _HotstringsScopeSectionFeature(Features, Group, Section)

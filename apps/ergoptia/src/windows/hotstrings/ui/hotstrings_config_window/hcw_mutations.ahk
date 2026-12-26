@@ -253,7 +253,7 @@ _HCW_ReadTomlMeta(Path, Sec) {
 	FileCfg := ParseTomlGroupConfig("__personal__", Path)
 	Result := { Delay: FileCfg.Delay, Color: FileCfg.Color, ShowTooltip: FileCfg.ShowTooltip != "" ? FileCfg.ShowTooltip : true,
 		Priority: (FileCfg.HasOwnProp("Priority") ? FileCfg.Priority : "") }
-	if FileCfg.Sections.Has(StrLower(Sec)) {
+	if (Sec != "" and FileCfg.Sections.Has(StrLower(Sec))) {
 		SecCfg := FileCfg.Sections[StrLower(Sec)]
 		if (SecCfg.Delay != "") {
 			Result.Delay := SecCfg.Delay
@@ -316,12 +316,15 @@ _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 	if !_HCW_IsPersonalMetaTargetValid(Sec, Field)
 		throw ValueError("Invalid personal TOML section or field identifier.")
 	Lines := StrSplit(TOML_LoneReturnsAsLineFeeds(FileContent), "`n", "`r")
+	Field := StrLower(Field)
+	Sec   := StrLower(Sec)
 
 	TargetHeader := (Sec == "") ? "[_meta]" : "[_meta.sections." . Sec . "]"
 
-	InTarget := false
-	Found    := false
-	Out      := []
+	InTarget  := false
+	Found     := false
+	FieldDone := false
+	Out       := []
 
 	for _, RawLine in Lines {
 		Line := Trim(RawLine, " `t`r")
@@ -329,6 +332,7 @@ _HCW_BuildTomlMetaPatch(Sec, Field, Value, FileContent) {
 		if RegExMatch(Line, "^\[") {
 			if InTarget and !FieldDone and Value != "" {
 				Out.Push(Field . " = " . _HCW_TomlValue(Field, Value))
+				FieldDone := true
 			}
 			InTarget := (TOML_StripInlineComment(Line) == TargetHeader)
 			if InTarget {

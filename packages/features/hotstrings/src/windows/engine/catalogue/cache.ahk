@@ -155,8 +155,10 @@ _HotstringsLanguagePacksFrom(Source) {
 	Order := []
 	ById := Map()
 	Table := ""
-	loop parse, Content, "`n" {
-		Line := TOML_StripInlineComment(A_LoopField)
+	loop parse, Content, "`n", "`r" {
+		Line := Trim(TOML_StripInlineComment(Trim(A_LoopField, " `t")), " `t")
+		if (Line == "" or SubStr(Line, 1, 1) == "#")
+			continue
 		if RegExMatch(Line, "^\[([A-Za-z0-9_.]+)\]$", &Head) {
 			Table := Head[1]
 			continue
@@ -223,8 +225,8 @@ _HotstringsCommonCategoriesFrom(Source) {
 	global HS_BUNDLED_CATEGORIES
 	IndexPath := Source.path, Content := Source.content
 	Table := ""
-	loop parse, Content, "`n" {
-		Line := TOML_StripInlineComment(A_LoopField)
+	loop parse, Content, "`n", "`r" {
+		Line := Trim(TOML_StripInlineComment(Trim(A_LoopField, " `t")), " `t")
 		if RegExMatch(Line, "^\[([A-Za-z0-9_.]+)\]$", &Head)
 			Table := Head[1]
 		else if Table == "menu" && RegExMatch(Line, "^categories_order\s*=\s*\[(.*)\]$", &Order) {
@@ -369,7 +371,7 @@ _HotstringsCachePathKey(Path) {
 ; native reads verify it; the canonical memo never pretends to be a fresh read.
 _HotstringsCacheInventoryMatches(Rows, RequireTerminalReceipt := true) {
 	try {
-		if !(Rows is Map)
+		if !(Rows is Map) || !Rows.HasOwnProp("SourceIndex") || !Rows.HasOwnProp("SourceInventory")
 			return false
 		if RequireTerminalReceipt && (!Rows.HasOwnProp("SourceReceiptComplete") || !Rows.SourceReceiptComplete)
 			return false
@@ -445,7 +447,7 @@ _HsCacheUnescape(Value) {
 	Len := StrLen(Value)
 	while (I <= Len) {
 		C := SubStr(Value, I, 1)
-		if (C == "\") {
+		if (C == "\" and I < Len) {
 			N := SubStr(Value, I + 1, 1)
 			if (N == "n") {
 				Out .= "`n"
@@ -621,7 +623,7 @@ _HotstringsCacheWriteTsv(TsvPath, Rows) {
 		}
 		; Receipt and rows are one verified atomic file. Never derive a new
 		; receipt from current disk state for rows captured from an older input.
-		if Rows.HasOwnProp("SourceIndex") {
+		if Rows.HasOwnProp("SourceIndex") && Rows.HasOwnProp("SourceInventory") {
 			Index := Rows.SourceIndex
 			if !RegExMatch(Index.hash, "^[0-9a-f]{64}$")
 				throw Error("hotstring index receipt is unavailable")
@@ -642,7 +644,7 @@ _HotstringsCacheWriteTsv(TsvPath, Rows) {
 		; Retain one exclusive native stage through readback, rename and cleanup.
 		static WriteSeq := 0
 		Suffix := "." . A_ScriptHwnd . "-" . (++WriteSeq) . ".tmp"
-		Stage := {}
+		Stage := {handle: -1}
 		CreateStage(Folder, Name, Attributes) {
 			Stage.handle := _FSCreateHeldStage(Folder, Name, Attributes)
 			return Stage.handle
@@ -678,7 +680,7 @@ _HotstringsCacheReadTsv(Content) {
 	Rows.SourceInventory := []
 	SeenCategories := Map(), SeenPaths := Map()
 	Payload := HS_CACHE_FORMAT_HEADER, HasIndex := false, HasFooter := false
-	loop parse, Content, "`n" {
+	loop parse, Content, "`n", "`r" {
 		Line := A_LoopField
 		if A_Index == 1
 			continue
@@ -765,8 +767,12 @@ _HotstringsCacheReadTsv(Content) {
 ; LoadHotstringsSection's existing fast path resolves every cached section to the
 ; shared registrar. Idempotent and cheap after the first call.
 HotstringsCacheEnsure() {
-	global _HS_CACHE_LOADED, _HS_CACHE_ROWS, _GENERATED_HOTSTRINGS
+	global _HS_CACHE_LOADED, _HS_CACHE_ROWS, _GENERATED_HOTSTRINGS, _SharedDir
 	static Loading := false
+	if _HS_CACHE_LOADED
+		return
+	if !IsSet(_SharedDir)
+		return
 	PreviousCritical := Critical("On")
 	try {
 		if _HS_CACHE_LOADED
@@ -824,10 +830,14 @@ HotstringsCacheEnsure() {
 			_HS_CACHE_ROWS := Map()
 			_HS_CACHE_ROWS.SourceOrder := []
 			_GENERATED_HOTSTRINGS := Map()
+			_HS_CACHE_LOADED := false
 		} finally Critical(PreviousCritical)
 		throw Err
-	} finally
-		Loading := false
+	} finally {
+		PreviousCritical := Critical("On")
+		try Loading := false
+		finally Critical(PreviousCritical)
+	}
 }
 
 /**

@@ -133,7 +133,7 @@ _EXS_Prepares() {
 	Saved := _HotstringBoundSources
 	Packs := [_EXP_Bound(_EXS_Packs()[1], ["rolls.toml", "rolls"])], Target := Map("hotstrings", Map())
 	try {
-		Found := _EXP_WithPorts(Map(HotstringExtensions_Scan, (_This, Roots) => Roots == "the roots" ? Packs : []),
+		Found := _EXP_WithPorts(Map(HotstringExtensions_Scan, (_This, Roots, *) => Roots == "the roots" ? Packs : []),
 			() => HotstringExtensions_Prepare(Target, "the roots"))
 		AssertTrue(Found == Packs)
 		AssertEqual("rolls.toml", _HotstringBoundSources["rolls"]["path"], "the start routes the bound category")

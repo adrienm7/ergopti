@@ -1265,6 +1265,7 @@ _LLM_Deps_State := "ready"
 #Include unit/hotstrings/adapters/test_native_requests.ahk
 #Include unit/hotstrings/engine/catalogue/packs/test_extension_switches.ahk
 #Include unit/hotstrings/engine/catalogue/packs/test_extension_packs.ahk
+#Include unit/hotstrings/engine/catalogue/packs/test_broken_extension_start.ahk
 #Include unit/hotstrings/engine/catalogue/scope/test_common_override_migration.ahk
 #Include unit/hotstrings/engine/catalogue/scope/test_scope_decisions.ahk
 #Include unit/hotstrings/engine/catalogue/scope/test_scope_live.ahk

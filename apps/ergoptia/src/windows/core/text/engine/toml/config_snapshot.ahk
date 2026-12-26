@@ -444,7 +444,7 @@ ParseConfigTomlFile(Path) {
 		_ConfigBootReadFailed := true
 		if !TOML_UnreadableFile(Path) && TOML_WriteRefusal(Path) == ""
 			TOML_RefuseWrites(Path, "the boot semantic source could not be admitted")
-		try LoggerError("ConfigSnapshot", "Configuration at '{1}' could not be admitted at boot; defaults cannot be persisted in this session.", Path)
+		try LoggerError("ConfigSnapshot", "Configuration at '{1}' could not be admitted at boot ({2}); defaults cannot be persisted in this session.", Path, Err.Message)
 		return Map()
 	}
 	; Admitted absence is a boot generation too. The existing writer retires

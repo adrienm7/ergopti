@@ -56,8 +56,14 @@ global _LC_LastHwnd := 0
  * @returns {Array}
  */
 LanguageConflicts_Languages() {
-	static Languages := ManifestFindEntryByPath(ConfigKey.HOTSTRINGS_TYPED_LANGUAGES)["enum_values"]
-	return Languages
+	static Cached := 0
+	if IsObject(Cached)
+		return Cached
+	Entry := ManifestFindEntryByPath(ConfigKey.HOTSTRINGS_TYPED_LANGUAGES)
+	if !(Entry is Map) || !Entry.Has("enum_values") || !(Entry["enum_values"] is Array) || !Entry["enum_values"].Length
+		throw Error("The manifest declares no hotstrings.typed_languages languages.")
+	Cached := Entry["enum_values"]
+	return Cached
 }
 
 /**
@@ -66,6 +72,8 @@ LanguageConflicts_Languages() {
  * @returns {Integer}
  */
 LanguageConflicts_Bit(Code) {
+	if !(Code is String)
+		return 0
 	for Index, Known in LanguageConflicts_Languages()
 		if Code == Known
 			return 1 << (Index - 1)

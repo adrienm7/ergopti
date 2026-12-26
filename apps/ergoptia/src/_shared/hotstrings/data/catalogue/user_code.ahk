@@ -194,7 +194,7 @@ class UserHotstringOwner {
 	}
 
 	Find(BufferValue) {
-		if !this.enabled || !this.ready || this.debt.Length || !(BufferValue is String)
+		if !this.enabled || this.stopped || !this.ready || this.debt.Length || !(BufferValue is String)
 			return false
 		for Rule in this.entries {
 			if SubStr(BufferValue, -StrLen(Rule["suffix"])) == Rule["suffix"]
@@ -216,7 +216,7 @@ class UserHotstringOwner {
 
 	Retained(Ticket) {
 		return this.active.Has(Ticket) && Ticket["generation"] == this.generation
-			&& this.enabled && this.ready
+			&& this.enabled && !this.stopped && this.ready
 	}
 
 	Current(Ticket) {

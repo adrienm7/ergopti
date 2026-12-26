@@ -772,7 +772,7 @@ ApplyConfigToml(Features, FilePath, &RejectedOverrides := 0,
 	catch as Err {
 		if !TOML_UnreadableFile(FilePath) {
 			RejectedOverrides += 1
-			try LoggerError("TomlConfigLoader", "Semantic configuration at '{1}' could not be admitted; applying NOTHING.", FilePath)
+			try LoggerError("TomlConfigLoader", "Semantic configuration at '{1}' could not be admitted ({2}); applying NOTHING.", FilePath, Err.Message)
 			return -1
 		}
 	}

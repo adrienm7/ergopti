@@ -923,7 +923,12 @@ HSE_MappingsForTail(TailChar) {
 		return Out
 }
 
-HSE_DisableGroup(Group) {
+; Remove all mappings in Group from the live index. They remain stored in
+; HSE_RegistryByGroup so HSE_EnableGroup can restore them later.
+; @param Group {String}
+; @param Forget {Boolean} Drops the specs and leaves the group on, for
+;   HSE_ClearGroupForReload.
+HSE_DisableGroup(Group, Forget := false) {
 		global HSE_RegistryByLastChar, HSE_StarSpecs
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_RegistryGeneration
 		; ATOMICITY — same contract as HSE_Register: the indexes are emptied and built
@@ -933,28 +938,25 @@ HSE_DisableGroup(Group) {
 		_DgCrit := Critical("On")
 		try {
 				HSE_DisabledGroups[Group] := Group
-				_HSE_WithdrawGroup(Group)
+				if HSE_RegistryByGroup.Has(Group) {
+						Withdrawn := Map()
+						for Spec in HSE_RegistryByGroup[Group]
+								Withdrawn[Spec.Seq] := Spec
+						for LookupKey, Bucket in HSE_RegistryByLastChar
+								HSE_RegistryByLastChar[LookupKey] := _HSE_SpecsWithout(Bucket, Withdrawn)
+						HSE_StarSpecs := _HSE_SpecsWithout(HSE_StarSpecs, Withdrawn)
+						_HSE_RebuildStarTriggerIndex()
+						_HSE_RebuildEndTriggerIndex()
+				}
+				if Forget {
+						HSE_RegistryByGroup[Group] := []
+						HSE_DisabledGroups.Delete(Group)
+				}
 				HSE_RegistryGeneration += 1
 		} finally {
 				Critical(_DgCrit)
 		}
 		HSE_InvalidateRegistryProjection()
-}
-
-; Takes the specs of Group out of every index; they stay in HSE_RegistryByGroup.
-; The caller holds the registry's Critical span.
-_HSE_WithdrawGroup(Group) {
-		global HSE_RegistryByLastChar, HSE_StarSpecs, HSE_RegistryByGroup
-		if !HSE_RegistryByGroup.Has(Group)
-				return
-		Withdrawn := Map()
-		for Spec in HSE_RegistryByGroup[Group]
-				Withdrawn[Spec.Seq] := Spec
-		for LookupKey, Bucket in HSE_RegistryByLastChar
-				HSE_RegistryByLastChar[LookupKey] := _HSE_SpecsWithout(Bucket, Withdrawn)
-		HSE_StarSpecs := _HSE_SpecsWithout(HSE_StarSpecs, Withdrawn)
-		_HSE_RebuildStarTriggerIndex()
-		_HSE_RebuildEndTriggerIndex()
 }
 
 ; The specs that are not among the Withdrawn ones (a Map by Seq), in their order.
@@ -1014,18 +1016,7 @@ _HSE_PutInIndexes(Spec) {
 ; (personal-hotstring-live-reload-stale-group).
 ; @param Group {String} HSE group string ("<loader_category>.<section>").
 HSE_ClearGroupForReload(Group) {
-		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_RegistryGeneration
-		PreviousCritical := Critical("On")
-		try {
-				_HSE_WithdrawGroup(Group)
-				HSE_RegistryByGroup[Group] := []
-				if HSE_DisabledGroups.Has(Group)
-						HSE_DisabledGroups.Delete(Group)
-				HSE_RegistryGeneration += 1
-		} finally {
-				Critical(PreviousCritical)
-		}
-		HSE_InvalidateRegistryProjection()
+		HSE_DisableGroup(Group, true)
 }
 
 ; Return the total number of active mappings across all groups.

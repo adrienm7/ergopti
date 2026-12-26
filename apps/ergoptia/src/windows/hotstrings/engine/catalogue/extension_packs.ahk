@@ -109,7 +109,7 @@ HotstringExtensions_ShippedRoot(RegistryDir) {
  */
 HotstringExtensions_Prepare(Target, Roots) {
 	global _HotstringBoundSources
-	Packs := HotstringExtensions_Scan(Roots)
+	Packs := HotstringExtensions_Scan(Roots, _HotstringExtensions_LeftOut)
 	_HotstringBoundSources := HotstringExtensions_RouteBound(Packs)
 	HotstringExtensions_Seed(Target, Packs, ManifestDefaultFor)
 	return Packs
@@ -169,71 +169,111 @@ HotstringExtensions_Register(Target, Packs, MasterOn) {
 
 /**
  * Discovers existing-format hotstring packs; later roots replace earlier packs.
+ * Without OnError an unreadable root, pack or file raises. With it, the failure is
+ * handed over and only that root, pack or file is left out, as extensions.lua does
+ * with on_error: a start never depends on one broken extension.
  * @param {Array} Roots - Absolute roots in overlay order.
+ * @param {Func} OnError - Receives (Place, Err) for what is left out; raises when unset.
  * @returns {Array} Packs with canonical category identities and section metadata;
  *   files bound to a historical category are listed in bound_files, the others
  *   in toml_files.
  */
-HotstringExtensions_Scan(Roots) {
+HotstringExtensions_Scan(Roots, OnError := unset) {
 	ById := Map()
 	for Root in Roots {
-		; A {pack: Dir} root names one extension directory itself: the layout
-		; extension shipped in the registry folder sits beside layouts that are
-		; not installed, so its parent cannot be scanned (extensions.lua root_dirs).
-		if IsObject(Root) {
-			if !Root.HasOwnProp("pack") || !(Root.pack is String) || Root.pack == ""
-				throw ValueError("Invalid extension pack root.")
-			PackDirs := [RTrim(Root.pack, "\/")]
-		} else {
-			PackDirs := FSListDirectoryStrict(Root, true)
+		try PackDirs := _HotstringExtensions_PackDirs(Root)
+		catch as Err {
+			if !IsSet(OnError)
+				throw Err
+			OnError.Call(Root is String ? Root : "an extension folder", Err)
+			continue
 		}
 		for PackDir in PackDirs {
 			SplitPath PackDir, &Id
-			Manifest := ParseTomlFile(PackDir . "\manifest.toml")
-			if TOML_UnreadableFile(PackDir . "\manifest.toml")
-				throw Error("Extension manifest read did not commit.")
-			Name := Manifest.Has("extension") ? Manifest["extension"].Get("name", Id) : Id
-			if !(Name is String)
-				throw TypeError("Extension name must be a string.")
-			Bindings := HotstringExtensions_Bindings(Manifest)
-			Files := [], BoundFiles := []
-			for FilePath in FSListDirectoryStrict(PackDir . "\hotstrings") {
-				if !RegExMatch(FilePath, "i)\.toml$")
-					continue
-				SplitPath FilePath, , , , &Stem
-				Category := "ext:" . Id . ":" . Stem
-				Config := ParseTomlGroupConfig(Category, FilePath)
-				Counts := _TomlWarmFileCounts(FilePath)
-				if TOML_UnreadableFile(FilePath)
-					throw Error("Extension hotstring read did not commit.")
-				Sections := [], Total := 0
-				for Section, Count in Counts {
-					if Section == "_meta" || SubStr(Section, 1, 6) == "_meta."
-						continue
-					Description := Config.Sections.Has(Section) ? Config.Sections[Section].Description : ""
-					Sections.Push(Map("name", Section, "description", Description == "" ? Section : Description, "count", Count))
-					Total += Count
-				}
-				Record := { path: FilePath, stem: Stem, category: Category, sections: Sections, count: Total }
-				if Bindings.Has(Stem) {
-					Record.binding := Bindings[Stem]
-					BoundFiles.Push(Record)
-					Bindings.Delete(Stem)
-				} else {
-					Files.Push(Record)
-				}
+			try ById[Id] := _HotstringExtensions_ReadPack(PackDir, Id, OnError?)
+			catch as Err {
+				if !IsSet(OnError)
+					throw Err
+				OnError.Call(PackDir, Err)
 			}
-			; A binding names a file the pack must carry: without it a historical
-			; section would read as rules the user lost, not as a broken install.
-			if Bindings.Count
-				throw Error("Bound extension hotstring file is missing.")
-			ById[Id] := { id: Id, name: Name, dir: PackDir, toml_files: Files, bound_files: BoundFiles }
 		}
 	}
 	Packs := []
 	for Id, Pack in ById
 		Packs.Push(Pack)
 	return Packs
+}
+
+; The extension folders one root contributes.
+_HotstringExtensions_PackDirs(Root) {
+	; A {pack: Dir} root names one extension directory itself: the layout
+	; extension shipped in the registry folder sits beside layouts that are
+	; not installed, so its parent cannot be scanned (extensions.lua root_dirs).
+	if !IsObject(Root)
+		return FSListDirectoryStrict(Root, true)
+	if !Root.HasOwnProp("pack") || !(Root.pack is String) || Root.pack == ""
+		throw ValueError("Invalid extension pack root.")
+	return [RTrim(Root.pack, "\/")]
+}
+
+; Reads one extension folder. With OnError a file that cannot be read costs that
+; file; the pack is still refused when it was a bound one.
+_HotstringExtensions_ReadPack(PackDir, Id, OnError := unset) {
+	Manifest := ParseTomlFile(PackDir . "\manifest.toml")
+	if TOML_UnreadableFile(PackDir . "\manifest.toml")
+		throw Error("Extension manifest read did not commit.")
+	Name := Manifest.Has("extension") ? Manifest["extension"].Get("name", Id) : Id
+	if !(Name is String)
+		throw TypeError("Extension name must be a string.")
+	Bindings := HotstringExtensions_Bindings(Manifest)
+	Files := [], BoundFiles := []
+	for FilePath in FSListDirectoryStrict(PackDir . "\hotstrings") {
+		if !RegExMatch(FilePath, "i)\.toml$")
+			continue
+		try Record := _HotstringExtensions_ReadFile(Id, FilePath)
+		catch as Err {
+			if !IsSet(OnError)
+				throw Err
+			OnError.Call(FilePath, Err)
+			continue
+		}
+		if Bindings.Has(Record.stem) {
+			Record.binding := Bindings[Record.stem]
+			BoundFiles.Push(Record)
+			Bindings.Delete(Record.stem)
+		} else {
+			Files.Push(Record)
+		}
+	}
+	; A binding names a file the pack must carry: without it a historical
+	; section would read as rules the user lost, not as a broken install.
+	if Bindings.Count
+		throw Error("Bound extension hotstring file is missing.")
+	return { id: Id, name: Name, dir: PackDir, toml_files: Files, bound_files: BoundFiles }
+}
+
+; The category, the sections and the number of hotstrings of one extension file.
+_HotstringExtensions_ReadFile(Id, FilePath) {
+	SplitPath FilePath, , , , &Stem
+	Category := "ext:" . Id . ":" . Stem
+	Config := ParseTomlGroupConfig(Category, FilePath)
+	Counts := _TomlWarmFileCounts(FilePath)
+	if TOML_UnreadableFile(FilePath)
+		throw Error("Extension hotstring read did not commit.")
+	Sections := [], Total := 0
+	for Section, Count in Counts {
+		if Section == "_meta" || SubStr(Section, 1, 6) == "_meta."
+			continue
+		Description := Config.Sections.Has(Section) ? Config.Sections[Section].Description : ""
+		Sections.Push(Map("name", Section, "description", Description == "" ? Section : Description, "count", Count))
+		Total += Count
+	}
+	return { path: FilePath, stem: Stem, category: Category, sections: Sections, count: Total }
+}
+
+; Says in the log what the start left out: the other extensions still load.
+_HotstringExtensions_LeftOut(Place, Err) {
+	LoggerError("ExtensionPacks", "'{1}' cannot be read and is skipped, the other extensions still load: {2}", Place, Err.Message)
 }
 
 /**
@@ -555,6 +595,7 @@ _HotstringExtensions_StoredFeatures(Packs) {
 ; Replaces the pack leaves of one feature map; every other leaf stays the same object.
 _HotstringExtensions_PublishLeaves(Target, Stored, Packs, MasterOn) {
 	global HOTSTRING_EXTENSION_NODES, HOTSTRING_EXTENSION_PREFIX
+	HotstringExtensions_Seed(Target, [], ManifestDefaultFor)
 	for Name in HOTSTRING_EXTENSION_NODES {
 		Node := Target["hotstrings"][Name], Gone := []
 		for Category in Node {

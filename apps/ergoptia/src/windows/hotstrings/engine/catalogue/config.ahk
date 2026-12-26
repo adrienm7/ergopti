@@ -91,13 +91,15 @@ global _HSResolveGen := 0
 #Include ../matcher/terminator_records.ahk
 
 /**
- * Applies the magic key before custom records or native typing starts. The
- * settings reader admitted it: it is one character.
+ * Applies the admitted magic key before custom records or native typing starts.
  * The delimiter strings are derived, so they follow the configured magic slot.
  */
 HotstringsConfigApplyMagicKey(MagicKey) {
 	global HSE_Terminators
 	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
+	; The settings own the check; a headless runner loads this module without them.
+	if IsSet(_FeatureStateValidateTriggerChar)
+		MagicKey := _FeatureStateValidateTriggerChar(MagicKey)
 	HSE_Terminators.updateMagicKey(MagicKey)
 	HSE_WORD_TERMINATORS := HotstringsGetWordDelimiters()
 	HSE_CONSUMED_DELIMITERS := HotstringsGetConsumedDelimiters()

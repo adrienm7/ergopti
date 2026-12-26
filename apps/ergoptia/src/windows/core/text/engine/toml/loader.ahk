@@ -351,7 +351,10 @@ HS_EntryApplyAction(Line, Options, Where) {
  * @returns {Boolean} Whether the value is a priority.
  */
 TomlTrySpelledPriority(Raw, &Priority) {
-		return HotstringsTryPriority(_TOML_DocumentValue(Raw), &Priority)
+		; The value is only looked at as an integer: « [ », « { » or a text with a bad
+		; escape is no priority, and must not stop the reading of its file.
+		_TOML_ReadInteger(Trim(Raw, " `t"), &Value)
+		return HotstringsTryPriority(Value, &Priority)
 }
 
 ; Extract the structural priority member through the shared quote-aware owner.
@@ -1275,7 +1278,10 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 									; Kept as typed, an own property only when declared: the
 									; resolver (category_glyph.ahk) refuses what is not one symbol.
 									GlyphProp := (GlyphMatch[1] == "glyph") ? "Glyph" : "GlyphNameKey"
-									Config.%GlyphProp% := TOML_CoerceValue(GlyphMatch[2], true)
+									; Nor does a value that TOML refuses stop the reading of the file.
+									try Config.%GlyphProp% := TOML_CoerceValue(GlyphMatch[2], true)
+									catch
+											Config.%GlyphProp% := ""
 							}
 					} else if (Mode == "meta_section" and CurrentSec != "") {
 							Sec := Config.Sections[CurrentSec]
