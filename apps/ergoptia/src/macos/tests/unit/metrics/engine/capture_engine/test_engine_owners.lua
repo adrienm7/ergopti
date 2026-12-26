@@ -87,7 +87,9 @@ helpers.describe("engine: recovery and stop", function()
 			helpers.assert_eq(sources, { "binding", "stop", "stop" })
 		end)
 	end)
+end)
 
+helpers.describe("engine: options and suggestions", function()
 	helpers.it("opens the vault when options arrive before one exists", function()
 		World.run(function(w)
 			local opened, keyring = 0, nil

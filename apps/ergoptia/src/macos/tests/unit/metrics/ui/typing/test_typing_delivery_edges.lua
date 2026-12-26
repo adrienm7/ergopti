@@ -1,4 +1,4 @@
---- tests/unit/metrics/ui/test_typing_delivery_edges.lua
+--- tests/unit/metrics/ui/typing/test_typing_delivery_edges.lua
 
 --- ==============================================================================
 --- MODULE: Typing Dashboard Delivery Edges
@@ -81,7 +81,9 @@ helpers.describe("typing dashboard publication contents", function()
 			helpers.assert_true(again:find('"historical_reused":true', 1, true) ~= nil, again)
 		end)
 	end)
+end)
 
+helpers.describe("typing dashboard publication failures", function()
 	helpers.it("warns when a hotstring usage read was incomplete", function()
 		Page.run(function(desk)
 			desk.reader.read_hotstring_usage = function() return { incomplete = true } end

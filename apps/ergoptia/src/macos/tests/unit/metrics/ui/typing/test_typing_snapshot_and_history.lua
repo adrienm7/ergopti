@@ -1,4 +1,4 @@
---- tests/unit/metrics/ui/test_typing_snapshot_and_history.lua
+--- tests/unit/metrics/ui/typing/test_typing_snapshot_and_history.lua
 
 --- ==============================================================================
 --- MODULE: Typing Snapshot Answers And History Log

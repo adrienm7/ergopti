@@ -412,11 +412,8 @@ local function schedule_continuation(delay, generation, webview, callback, label
 		if type(handle) == "table" and cancel_timer(handle) then
 			_continuation_timers[handle] = nil
 		end
-		-- Not "and/or": a refusal answers false, which must be what is reported
-		local reason = candidate
-		if ok then reason = committed end
 		Logger.error(LOG, "%s continuation timer was not committed: %s.", label,
-			tostring(reason))
+			tostring((not ok) and candidate or committed))
 		return false
 	end
 	timer_committed = true

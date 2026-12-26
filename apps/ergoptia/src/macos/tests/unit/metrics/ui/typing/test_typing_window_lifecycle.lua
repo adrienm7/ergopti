@@ -1,4 +1,4 @@
---- tests/unit/metrics/ui/test_typing_window_lifecycle.lua
+--- tests/unit/metrics/ui/typing/test_typing_window_lifecycle.lua
 
 --- ==============================================================================
 --- MODULE: Typing Dashboard Window Lifecycle Answers
@@ -147,7 +147,9 @@ helpers.describe("typing dashboard: refused closings", function()
 		helpers.assert_eq(dashboard.push_live_update(), true)
 		helpers.assert_eq(state.delays[#state.delays], 0)
 	end)
+end)
 
+helpers.describe("typing dashboard: refused reopenings", function()
 	helpers.it("refuses to reopen while the earlier projection cannot be stopped", function()
 		Page.run(function(desk)
 			local cancel = desk.scheduler.cancel
