@@ -1,0 +1,8 @@
+# Sent to the driver by private-browsing-click-during-startup
+startup: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+startup: start
+startup: run click_confirming ["Security Warning","re:Metrics$","re:Enable metrics"] {"followReload":true}
+startup: quiesce 100
+startup: restart {"startupClicks":[["re:Metrics$","re:Ignore private browsing"]]}
+startup: quiesce 200
+startup: run dialogs

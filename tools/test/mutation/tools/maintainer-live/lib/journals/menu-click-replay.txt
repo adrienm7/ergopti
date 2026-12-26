@@ -1,0 +1,8 @@
+# Sent to the driver by menu-click-replay
+replay: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+replay: start
+replay: run click_confirming ["Security Warning","re:Metrics$","re:Enable metrics"] {"followReload":true}
+replay: quiesce 100
+replay: restart {"startupClicks":[["re:Metrics$","re:Ignore private browsing"],["re:Metrics$","re:Ignore password fields"],["re:Metrics$","re:Ignore system authentication"],["re:Reload$"]],"expectReload":true}
+replay: quiesce 200
+replay: run dialogs

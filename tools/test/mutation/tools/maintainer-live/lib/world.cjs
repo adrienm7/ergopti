@@ -42,7 +42,6 @@ class FakeSession {
 		this.errors = script.errors || [];
 		fs.mkdirSync(this.live, { recursive: true });
 		fs.mkdirSync(path.join(this.config, 'autohotkey'), { recursive: true });
-		for (const [file, text] of Object.entries(script.files || {})) this.write(file, text);
 		for (const [file, text] of Object.entries(script.rootFiles || {}))
 			fs.writeFileSync(path.join(this.root, file), text);
 	}
@@ -78,13 +77,20 @@ class FakeSession {
 		this.script.seeded?.(relative, this);
 	}
 
+	/** What the driver writes in its configuration folder while it boots. */
+	boot() {
+		for (const [file, text] of Object.entries(this.script.files || {})) this.write(file, text);
+	}
+
 	async start(options) {
 		this.note(`start${show(options)}`);
+		this.boot();
 		return this.script.start ? this.script.start(this) : 100;
 	}
 
 	async restart(options) {
 		this.note(`restart${show(options)}`);
+		this.boot();
 		return this.script.restart ? this.script.restart(this) : 200;
 	}
 
