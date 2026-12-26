@@ -71,7 +71,9 @@ helpers.describe("the pause of a shortcut run (macOS)", function()
 			helpers.assert_eq({ world.notices, log.at("error", TAG) }, { {}, {} })
 		end)
 	end)
+end)
 
+helpers.describe("the pause of a parent during another step (macOS)", function()
 	helpers.it("while a file is made or written keeps nothing and says nothing", function()
 		for _, step in ipairs({ "on_create", "on_write" }) do
 			Fixture.with(function(world, log)

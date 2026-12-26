@@ -166,7 +166,9 @@ helpers.describe("a run that is refused (macOS)", function()
 	helpers.it("tells the user nothing when it was no longer admitted", function()
 		assert_told("admission_refused", nil, "info", "no longer admitted")
 	end)
+end)
 
+helpers.describe("a run that never reaches the tool (macOS)", function()
 	helpers.it("tells the user before it runs what the library no longer holds", function()
 		for category, rows in pairs({ missing = { { id = OTHER, name = "Resize" } }, renamed = { { id = Fixture.ID, name = "Size" } } }) do
 			Fixture.with(function(world)

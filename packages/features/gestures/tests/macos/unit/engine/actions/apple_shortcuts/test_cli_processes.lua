@@ -196,7 +196,9 @@ helpers.describe("the bounds of a process (macOS)", function()
 			helpers.assert_eq({ #world.timers, #world.canceled }, { 0, 0 })
 		end)
 	end)
+end)
 
+helpers.describe("the deadline of a process (macOS)", function()
 	helpers.it("stop the tool when its deadline cannot be armed", function()
 		for _, fault in ipairs({ "error", "refusal" }) do
 			with_ports(function(world)
