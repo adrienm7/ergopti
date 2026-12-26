@@ -148,7 +148,8 @@ abstract class Page extends LinearLayout {
 	final class Field extends TextView {
 
 		private final PageInput input;
-		private final String hint, icon;
+		private final String icon;
+		private String hint;
 		private final Paint line = new Paint();
 		private final int ink = Palette.readable(colors.ink, colors.key, Palette.TEXT);
 		private boolean live;
@@ -173,6 +174,12 @@ abstract class Page extends LinearLayout {
 			}
 			line.setColor(colors.mark);
 			line.setStrokeWidth(2 * dp);
+			show();
+		}
+
+		/** What the field says while it is empty. */
+		void hint(String hint) {
+			this.hint = hint;
 			show();
 		}
 

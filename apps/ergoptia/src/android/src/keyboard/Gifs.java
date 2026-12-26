@@ -33,6 +33,8 @@ final class Gifs extends Page {
 	interface Host extends Page.Host {
 		/** Gives a picture to the application: its bytes, as they were received. */
 		void picture(byte[] b);
+		/** Opens the page of a site. */
+		void open(String address);
 	}
 
 	/** Nothing is asked before the typing pauses this long. */
@@ -46,7 +48,7 @@ final class Gifs extends Page {
 	private final PageInput search;
 	private final Field field;
 	private final Picture clear;
-	private final TextView state;
+	private final TextView state, credit;
 	private final LinearLayout chips;
 	private final GridView grid;
 	private final Handler hand = new Handler(Looper.getMainLooper());
@@ -81,12 +83,7 @@ final class Gifs extends Page {
 		LinearLayout top = row();
 		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
 		top.addView(letters(host));
-		// Klipy asks for these words in the field of its search.
-		field = new Field(
-			search,
-			source != null && "klipy".equals(source.key) ? "Search KLIPY" : "Rechercher un GIF",
-			Icons.SEARCH
-		);
+		field = new Field(search, "", Icons.SEARCH);
 		field.setOnClickListener(
 			new OnClickListener() {
 				public void onClick(View v) {
@@ -107,7 +104,23 @@ final class Gifs extends Page {
 
 		HorizontalScrollView bar = new HorizontalScrollView(c);
 		bar.setHorizontalScrollBarEnabled(false);
-		addView(bar, new LayoutParams(-1, (int) (TOUCH * dp)));
+		LinearLayout sources = row();
+		addView(sources, new LayoutParams(-1, (int) (TOUCH * dp)));
+		sources.addView(bar, new LayoutParams(0, -1, 1));
+		credit = new TextView(c);
+		credit.setTextSize(12);
+		credit.setGravity(Gravity.CENTER);
+		credit.setMinHeight((int) (TOUCH * dp));
+		credit.setPadding((int) (8 * dp), 0, (int) (8 * dp), 0);
+		credit.setTextColor(colors.contrastOnBack());
+		credit.setOnClickListener(
+			new OnClickListener() {
+				public void onClick(View v) {
+					host.open(source.home);
+				}
+			}
+		);
+		sources.addView(credit, new LayoutParams(-2, -1));
 		chips = new LinearLayout(c);
 		chips.setGravity(Gravity.CENTER_VERTICAL);
 		bar.addView(chips);
@@ -169,8 +182,12 @@ final class Gifs extends Page {
 	/** Whether the words filled in at the start still wait for a touch. */
 	private boolean waiting;
 
-	/** The source chosen is filled, and said to a screen reader. */
+	/** The source chosen is filled, and said to a screen reader; its credit stands beside, always in sight. */
 	private void chosen() {
+		// Klipy asks for these words in the field of its search.
+		field.hint(source != null && "klipy".equals(source.key) ? "Search KLIPY" : "Rechercher un GIF");
+		credit.setText(source == null ? "" : source.credit);
+		credit.setVisibility(source == null ? GONE : VISIBLE);
 		for (int i = 0; i < chips.getChildCount(); i++) {
 			TextView t = (TextView) chips.getChildAt(i);
 			boolean on = t.getTag() == source;
