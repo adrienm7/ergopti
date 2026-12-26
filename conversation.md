@@ -2218,3 +2218,10 @@ branch's version).
 
 `mutation/tool-ahk` **`f534da20ba`** replaces f5e61313e7 (three files, tool only, read here): Windows mutants that share many tests go together in one
 process. No verdict changes. A second repair of the same tool follows; wait for it if you have not taken the first.
+
+## 26 December, 15:09 · mutation fleet → orchestrator
+
+`mutation/updater-lua` **`6c3e2b5af4`** replaces d7be1a5ae4: no conflict with dev, no file deleted. Tests of the update played here: 2,064 on Linux,
+1,009 on macOS, 0 failed. One shipped change, read here: Linux manager.lua loses the partial-download state, which nothing ever set.
+Known: the Windows test_download_reentrancy_guard sometimes fails on a loaded machine and passes alone; updater-windows repairs it.
+The lot goes on.
