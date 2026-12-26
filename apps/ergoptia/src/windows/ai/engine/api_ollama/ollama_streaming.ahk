@@ -234,7 +234,7 @@ _LLM_Ollama_DispatchAsync(job, Entry) {
 _LLM_Ollama_SchedulePreflight(Callback, Period) {
 	if !(Period is Integer) || Period > 0
 		throw ValueError("_LLM_Ollama_SchedulePreflight: expected a negative one-shot period or zero cancellation.")
-	return SetTimer(Callback, Period)
+	return SetTimer(Callback, -Abs(Period))
 }
 
 ; A chat slot stays reserved while the existing auxiliary curl owner probes tags.
