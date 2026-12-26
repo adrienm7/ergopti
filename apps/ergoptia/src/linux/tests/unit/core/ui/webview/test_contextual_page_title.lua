@@ -215,6 +215,17 @@ helpers.describe("a contextual title that cannot be prepared (Linux)", function(
 
 end)
 
+-- Enough calls for LuaJIT to compile the liveness check.
+local CALLS_THAT_COMPILE = 300
+
+-- Compiled code keeps the closures it was specialised on, and what ran before
+-- decides whether a case gets compiled: this one always is, then lets go of it.
+local function collect_unreachable()
+	jit.flush()
+	collectgarbage()
+	collectgarbage()
+end
+
 helpers.describe("a contextual title belongs to one request (Linux)", function()
 
 	helpers.it("is forgotten with its receipt", function()
@@ -227,13 +238,15 @@ helpers.describe("a contextual title belongs to one request (Linux)", function()
 			return prepared
 		end }
 		local ok, failure = pcall(Double.with, nil, function(manager)
-			local receipt = manager.prepare_app_contextual_title(CONTEXT, SUFFIX, request())
-			collectgarbage()
-			collectgarbage()
-			helpers.assert_eq(manager.contextual_title_current(receipt), true, "kept while the receipt is")
-			receipt = nil
-			collectgarbage()
-			collectgarbage()
+			-- The receipt lives in a frame of its own, gone before the last collection.
+			local function hold_one_receipt()
+				local receipt = manager.prepare_app_contextual_title(CONTEXT, SUFFIX, request())
+				for _ = 1, CALLS_THAT_COMPILE do manager.contextual_title_current(receipt) end
+				collect_unreachable()
+				helpers.assert_eq(manager.contextual_title_current(receipt), true, "kept while the receipt is")
+			end
+			hold_one_receipt()
+			collect_unreachable()
 			helpers.assert_nil(held.current, "a picker opened all day keeps no old title")
 		end)
 		restore()
