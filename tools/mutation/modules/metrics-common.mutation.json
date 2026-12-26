@@ -623,6 +623,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the stand-in for no mark is only compared with a 16-digit key id, which neither text can equal"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_wrap.lua",
+			"source": "local inner, outer = xor_bytes(key, string.rep(\"\\54\", 64)), xor_bytes(key, string.rep(\"\\92\", 64))",
+			"original": "64",
+			"replacement": "65",
+			"reason": "xor_bytes reads as many bytes as the 64-byte key has, so a 65th pad byte is never used (either pad)"
 		}
 	]
 }
