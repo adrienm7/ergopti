@@ -326,6 +326,50 @@ public class WindowsTest extends Options {
 		);
 	}
 
+	/** The first page tells what is left to do in Android: turn the keyboard on, choose it, then nothing. */
+	@Test
+	public void firstSteps() throws Exception {
+		open(1170);
+		a.show(Reglages.MENU);
+		String on = "1. Activer le clavier",
+			choose = "2. Choisir le clavier";
+		Assert.assertNotNull(contains(root(), on));
+		contains(root(), on).performClick();
+		Assert.assertEquals(
+			android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS,
+			Shadows.shadowOf(a).getNextStartedActivity().getAction()
+		);
+		android.view.inputmethod.InputMethodManager m = (android.view.inputmethod.InputMethodManager) a.getSystemService(
+			Context.INPUT_METHOD_SERVICE
+		);
+		Shadows.shadowOf(m).setEnabledInputMethodInfoList(
+			Collections.singletonList(
+				new android.view.inputmethod.InputMethodInfo(a.getPackageName(), Clavier.class.getName(), "Clavier", null)
+			)
+		);
+		a.show(Reglages.MENU);
+		Assert.assertNull(contains(root(), on));
+		contains(root(), choose).performClick();
+		android.provider.Settings.Secure.putString(
+			a.getContentResolver(),
+			android.provider.Settings.Secure.DEFAULT_INPUT_METHOD,
+			a.getPackageName() + "/.Clavier"
+		);
+		a.show(Reglages.MENU);
+		Assert.assertNull(contains(root(), choose));
+		Assert.assertNotNull(contains(root(), "Changer de clavier"));
+		// Every line opens its page.
+		for (String title : Reglages.PAGES) {
+			a.show(Reglages.MENU);
+			View line = contains(root(), title);
+			while (!line.hasOnClickListeners()) line = (View) line.getParent();
+			line.performClick();
+			android.os.Bundle b = new android.os.Bundle();
+			a.onSaveInstanceState(b);
+			Assert.assertEquals(title, Reglages.PAGES[b.getInt("page")]);
+		}
+	}
+
 	/** The keyboard opens the page it names, and the page turns with the screen. */
 	@Test
 	public void asked() throws Exception {

@@ -116,6 +116,20 @@ final class Board {
 		return k;
 	}
 
+	/** Puts a key of the user's choice on this row; the two arrows share one place, one above the other. */
+	private void put(Bottom.Cell c, float x, float w, float row) {
+		if (c.id.equals(Bottom.UP_DOWN)) {
+			Key up = put(ARROW_UP, null, x, w),
+				down = put(ARROW_DOWN, null, x, w);
+			up.y = down.y = row;
+			halves(up, down, 1);
+			return;
+		}
+		Key k = put(Bottom.kind(c.id), c.text, x, w);
+		k.label = c.label;
+		k.y = row;
+	}
+
 	/** A whole ISO keyboard, cut in two halves `gap` units apart (0: not cut). */
 	static Board iso(Layout l, float gap, boolean digits, String bottom, boolean ansi, boolean hideLast) {
 		Board b = new Board();
@@ -353,7 +367,7 @@ final class Board {
 		String beyond
 	) {
 		Board b = new Board();
-		List<Bottom.Cell> before = Bottom.parse(side);
+		List<Bottom.Cell> before = Bottom.keys(side);
 		float edge = side.equals(AS_KEYBOARD) || !before.isEmpty() ? 1 : 0,
 			far = beyond.isEmpty() ? 0 : 1;
 		b.shifted = edge;
@@ -376,7 +390,7 @@ final class Board {
 		if (digits) {
 			String own = zero.startsWith(OF_LAYOUT) ? zero.substring(OF_LAYOUT.length()) : "";
 			boolean signs = l.rows.containsKey(own) && l.at(own, 0) != null;
-			List<Bottom.Cell> then = Bottom.parse(own.isEmpty() ? zero : "");
+			List<Bottom.Cell> then = Bottom.keys(own.isEmpty() ? zero : "");
 			int spare = shift > 0 ? 0 : Math.min(cols - 10, signs ? 1 : then.size());
 			float u = split || (signs && spare > 0) ? 1 : (float) (cols - spare) / 10,
 				v = split && !(signs && spare > 0) ? (cols - spare - HAND) / 5f : u;
@@ -384,9 +398,7 @@ final class Board {
 				// The digits stay over their letters; the next key of the row fills a second column.
 				b.put(CHAR, own, 10 + gap, 1);
 				if (cols > 11 && l.rows.containsKey(R0[12]) && l.at(R0[12], 0) != null) b.put(CHAR, R0[12], 11 + gap, 1);
-			} else for (int i = 0; i < spare; i++) b
-				.put(Bottom.kind(then.get(i).id), then.get(i).text, cols - spare + i + gap, 1)
-				.label = then.get(i).label;
+			} else for (int i = 0; i < spare; i++) b.put(then.get(i), cols - spare + i + gap, 1, b.rows);
 			for (int i = 0; i < 10; i++) b.put(TEXT, SYM[0][i], i < 5 ? i * u : 5 * u + gap + (i - 5) * v, i < 5 ? u : v);
 			b.rows++;
 		}
@@ -438,9 +450,7 @@ final class Board {
 		int height = b.rows + 1;
 		for (int i = 0; i < Math.min(height, before.size()); i++) {
 			Bottom.Cell c = before.get(before.size() - 1 - i);
-			Key k = b.put(Bottom.kind(c.id), c.text, 0, edge);
-			k.label = c.label;
-			k.y = height - 1 - i;
+			b.put(c, 0, edge, height - 1 - i);
 		}
 		if (side.equals(AS_KEYBOARD)) b.column(l, digits, R0[0], new int[] { TAB, CAPS, SHIFT }, 0);
 		float outside = cols + gap + edge;
@@ -452,11 +462,8 @@ final class Board {
 			outside
 		);
 		else {
-			List<Bottom.Cell> after = Bottom.parse(beyond);
-			for (int i = 0; i < Math.min(height, after.size()); i++) {
-				Bottom.Cell c = after.get(after.size() - 1 - i);
-				b.put(Bottom.kind(c.id), c.text, outside, 1).y = height - 1 - i;
-			}
+			List<Bottom.Cell> after = Bottom.keys(beyond);
+			for (int i = 0; i < Math.min(height, after.size()); i++) b.put(after.get(after.size() - 1 - i), outside, 1, height - 1 - i);
 		}
 		b.width = cols + gap + edge + far;
 		b.rows++;
@@ -627,8 +634,7 @@ final class Board {
 						? (w - shares * same) / spaces
 						: share(c) * (spaces == 0 ? w / shares : same);
 			if (space) side = 1;
-			if (c.id.equals(Bottom.UP_DOWN)) halves(put(ARROW_UP, null, x, wide), put(ARROW_DOWN, null, x, wide), 1);
-			else put(Bottom.kind(c.id), c.text, x, wide).label = c.label;
+			put(c, x, wide, rows);
 			x += wide;
 		}
 	}

@@ -228,6 +228,13 @@ final class Bottom {
 		return KINDS[index(id)];
 	}
 
+	/** The keys of a place other than the last row: the cut between its two halves means nothing there, and is no key. */
+	static List<Cell> keys(String s) {
+		List<Cell> l = parse(s);
+		for (int i = l.size() - 1; i >= 0; i--) if (l.get(i).id.equals("|")) l.remove(i);
+		return l;
+	}
+
 	static List<Cell> parse(String s) {
 		List<Cell> r = new ArrayList<Cell>();
 		for (String c : s.split(",")) {

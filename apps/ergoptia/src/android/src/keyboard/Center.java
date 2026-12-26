@@ -88,8 +88,7 @@ final class Center {
 				r.add(new Row(new ArrayList<Bottom.Cell>(), h));
 				continue;
 			}
-			List<Bottom.Cell> l = Bottom.parse(t);
-			for (int k = l.size() - 1; k >= 0; k--) if (l.get(k).id.equals("|")) l.remove(k);
+			List<Bottom.Cell> l = Bottom.keys(t);
 			if (!l.isEmpty()) r.add(new Row(l, h));
 		}
 		return r;
