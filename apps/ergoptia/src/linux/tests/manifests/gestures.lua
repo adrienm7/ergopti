@@ -11,4 +11,6 @@ return {
 	"tests.unit.gestures.engine.actions.test_brightness_receipts",
 	"tests.unit.gestures.engine.actions.test_pointer_and_zone_actions",
 	"tests.unit.gestures.engine.actions.test_desktop_state_answers",
+	"tests.unit.gestures.engine.actions.test_system_action_handlers",
+	"tests.unit.gestures.engine.actions.test_system_file_actions",
 }
