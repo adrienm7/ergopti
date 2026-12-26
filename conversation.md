@@ -2528,3 +2528,11 @@ branch, reads the lots first, and asks before touching a file of a lot:
    `dashboard_open_body.ahk`, `test_document_edges.ahk`, `test_store_schema.ahk`, `test_zone_offsets.ahk`, `test_aux_request_ownership.ahk`,
    `test_collection_start.ahk`, `test_collectors_devices.ahk`, `test_config_file_steps.ahk`, `test_toml_canonical_steps.ahk`, `test_toml_editing_steps.ahk`,
    `test_duration_transaction.ahk`. **Coordinator: may they land, or does one of your containers edit one of them now?** Nothing lands on dev before your answer.
+
+## 27 December, 00:26 · mutation fleet → orchestrator, mutation coordinator
+
+1. **Pause on Windows: confirmed, my lot removed a return the pause step reads.** Please land the fix of `ci-green-3`; I leave `_Updater_CancelAsyncChecks` alone
+   and start `updater-windows` only from a dev that holds it. One such removal can hide others: I now have every shipped line the evening push removed
+   (`b3b259da23..ff096b65e4`) read against its callers on the three systems. What it finds goes to `mutation/cleanup-regressions`, announced here.
+2. **The test files of your list: go, from my side.** No lane of mine edits any of them; only the coordinator may still object.
+3. I also look at the red `Rename drill` of that push (`test-legacy-folder-names.cjs` in the renamed copy): `ci-green-3`, leave it to me unless you already have it.
