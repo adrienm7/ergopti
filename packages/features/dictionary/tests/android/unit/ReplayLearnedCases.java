@@ -17,7 +17,8 @@ import java.util.List;
  * Answers the shared stories of learned words (learned_vectors.json) with the
  * Java generated from learned.lua. The check that starts it
  * (test-word-context.cjs) turns each step into one line and compares the
- * answers: « operation TAB value », answered by one line each.
+ * answers: « operation TAB value », answered by one line each. The suite of the
+ * Android keyboard asks it the same (CommonTest).
  */
 public final class ReplayLearnedCases {
 	private final Letters letters;
@@ -28,7 +29,7 @@ public final class ReplayLearnedCases {
 	private LearnedCore.Memory memory = LearnedCore.create();
 
 	/** @param f charset.txt, how many suggestions, the day of keep, the domains, then the limits. */
-	private ReplayLearnedCases(String[] f) throws IOException {
+	public ReplayLearnedCases(String[] f) throws IOException {
 		letters = new Letters(new String(Files.readAllBytes(Paths.get(f[0])), StandardCharsets.UTF_8));
 		most = Integer.parseInt(f[1]);
 		keepDay = Integer.parseInt(f[2]);
@@ -41,6 +42,12 @@ public final class ReplayLearnedCases {
 		return Collections.singletonList(String.valueOf(answer));
 	}
 
+	private static List<String> words(List<LearnedCore.Entry> entries) {
+		List<String> words = new ArrayList<>();
+		for (LearnedCore.Entry entry : entries) words.add(entry.word);
+		return words;
+	}
+
 	private List<String> ask(String what, String value) {
 		switch (what) {
 			case "starting":
@@ -48,9 +55,9 @@ public final class ReplayLearnedCases {
 			case "following":
 				return LearnedCore.following(memory, limits, letters, value, most);
 			case "known":
-				List<String> words = new ArrayList<>();
-				for (LearnedCore.Entry entry : LearnedCore.known(memory, limits)) words.add(entry.word);
-				return words;
+				return words(LearnedCore.known(memory, limits));
+			case "pairs":
+				return words(LearnedCore.bestPairs(memory));
 			case "owns":
 				return one(LearnedCore.owns(memory, limits, letters, value));
 			case "size":
@@ -80,6 +87,9 @@ public final class ReplayLearnedCases {
 					LearnedCore.learn(memory, limits, letters, f[1], f[2], Boolean.parseBoolean(f[3]), Integer.parseInt(f[4]));
 				}
 				break;
+			case "restore":
+				LearnedCore.restore(memory, letters, f[1], f[2], Integer.parseInt(f[5]), Integer.parseInt(f[4]));
+				break;
 			case "keep":
 				LearnedCore.keep(memory, limits, letters, f[1], keepDay);
 				break;
@@ -103,18 +113,21 @@ public final class ReplayLearnedCases {
 		}
 	}
 
+	/** Does what a line says; a question answers, anything else gives an empty text. */
+	public String answer(String line) {
+		String[] f = line.split("\t", -1);
+		if (f[0].equals("ask")) return String.join("|", ask(f[1], f[2]));
+		act(f);
+		return "";
+	}
+
 	/** @param arguments What the constructor takes. */
 	public static void main(String[] arguments) throws IOException {
 		ReplayLearnedCases replay = new ReplayLearnedCases(arguments);
 		BufferedReader lines = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 		PrintStream out = new PrintStream(System.out, false, "UTF-8");
 		for (String line = lines.readLine(); line != null; line = lines.readLine()) {
-			String[] f = line.split("\t", -1);
-			if (f[0].equals("ask")) out.println(String.join("|", replay.ask(f[1], f[2])));
-			else {
-				replay.act(f);
-				out.println();
-			}
+			out.println(replay.answer(line));
 		}
 		out.flush();
 	}

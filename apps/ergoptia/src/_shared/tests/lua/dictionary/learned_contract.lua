@@ -35,6 +35,9 @@ return function(helpers)
 				Learned.learn(memory, limits, letters, step.before, step.word, step.starts_sentence, step.day)
 			end
 		end,
+		restore = function(memory, step)
+			Learned.restore(memory, letters, step.before, step.word, step.times, step.day)
+		end,
 		keep = function(memory, step) Learned.keep(memory, limits, letters, step.value, document.keep_day) end,
 		forget = function(memory, step) Learned.forget(memory, letters, step.value) end,
 		trim = function(memory) Learned.trim(memory, limits) end,
@@ -47,6 +50,7 @@ return function(helpers)
 		starting = function(memory, value) return Learned.starting(memory, limits, letters, value, most) end,
 		following = function(memory, value) return Learned.following(memory, limits, letters, value, most) end,
 		known = function(memory) return words(Learned.known(memory, limits)) end,
+		pairs = function(memory) return words(Learned.best_pairs(memory)) end,
 		owns = function(memory, value) return { tostring(Learned.owns(memory, limits, letters, value)) } end,
 		size = function(memory) return { memory.word_count .. " " .. memory.pair_count } end,
 		save = function(memory) return { (Learned.save(memory):gsub("\n", "/")) } end,

@@ -3,11 +3,11 @@ package keyboard;
 import android.content.SharedPreferences;
 import android.text.InputType;
 import android.view.inputmethod.EditorInfo;
+import ergopti.dictionary.LearnedAddresses;
+import ergopti.dictionary.Letters;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * E-mail addresses: no capital at the start, no space after, and those typed before are offered again. They stay in the
@@ -20,7 +20,7 @@ final class Mails {
 		KNOWN = "mails";
 	private static final int MOST = 30,
 		SHORTEST = 2;
-	private static final String[] DOMAINS = {
+	private static final List<String> DOMAINS = Arrays.asList(
 		"gmail.com",
 		"outlook.fr",
 		"hotmail.fr",
@@ -28,14 +28,10 @@ final class Mails {
 		"free.fr",
 		"laposte.net",
 		"icloud.com",
-		"yahoo.fr",
-	};
+		"yahoo.fr"
+	);
 
 	private Mails() {}
-
-	static boolean whole(String s) {
-		return s.matches("[^\\s@,;:<>()\"]+@[^\\s@,;:<>()\"]+\\.\\p{L}{2,}");
-	}
 
 	/** Whether a field asks for an address: its type says so, or the words it shows while empty. */
 	static boolean field(EditorInfo a) {
@@ -92,31 +88,16 @@ final class Mails {
 
 	/** Remembers an address, the last one first. */
 	static void learn(SharedPreferences p, String address) {
-		if (!whole(address) || !p.getBoolean(ON, true) || !p.getBoolean(LEARN, true)) return;
+		if (!LearnedAddresses.isAddress(address) || !p.getBoolean(ON, true) || !p.getBoolean(LEARN, true)) return;
 		List<String> l = known(p);
 		if (!l.isEmpty() && l.get(0).equals(address)) return;
-		l.remove(address);
-		l.add(0, address);
+		LearnedAddresses.learn(l, MOST, address);
 		keep(p, l);
 	}
 
 	/** The addresses `typed` may be the beginning of: the known ones, then the known and common domains after the @. */
-	static List<String> suggest(SharedPreferences p, String typed, boolean field, int max) {
-		List<String> r = new ArrayList<String>();
-		String w = Hotstrings.lower(typed);
-		if (w.length() < SHORTEST && !field) return r;
-		List<String> known = known(p);
-		for (String s : known) if (Hotstrings.lower(s).startsWith(w) && s.length() > w.length()) r.add(s);
-		int at = w.indexOf('@');
-		if (at > 0) {
-			Set<String> domains = new LinkedHashSet<String>();
-			for (String s : known) domains.add(s.substring(s.indexOf('@') + 1));
-			domains.addAll(Arrays.asList(DOMAINS));
-			for (String d : domains) {
-				String s = small(typed.substring(0, at)) + "@" + d;
-				if (d.startsWith(w.substring(at + 1)) && !s.equals(w) && !r.contains(s)) r.add(s);
-			}
-		}
-		return r.size() > max ? r.subList(0, max) : r;
+	static List<String> suggest(SharedPreferences p, Letters letters, String typed, boolean field, int max) {
+		if (typed.length() < SHORTEST && !field) return new ArrayList<String>();
+		return LearnedAddresses.starting(known(p), letters, typed, DOMAINS, max);
 	}
 }

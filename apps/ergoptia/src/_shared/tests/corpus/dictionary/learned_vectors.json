@@ -1029,6 +1029,56 @@
 					"answer": ["jean@exemple.fr", "jean@gmail.com", "jean@orange.fr"]
 				}
 			]
+		},
+		{
+			"name": "a word and a pair come back as they were, and the pairs are listed the most typed first",
+			"steps": [
+				{
+					"do": "learn",
+					"before": "le",
+					"word": "vert",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 1
+				},
+				{
+					"do": "learn",
+					"before": "le",
+					"word": "Paris",
+					"starts_sentence": false,
+					"day": 1,
+					"times": 2
+				},
+				{
+					"do": "restore",
+					"before": "un",
+					"word": "chat",
+					"day": 3,
+					"times": 5
+				},
+				{
+					"do": "restore",
+					"before": "",
+					"word": "vert",
+					"day": 2,
+					"times": 4
+				},
+				{
+					"ask": "pairs",
+					"value": "",
+					"answer": ["chat", "Paris", "vert"]
+				},
+				{
+					"ask": "known",
+					"value": "",
+					"answer": ["vert", "Paris"]
+				},
+				{
+					"ask": "following",
+					"value": "Un",
+					"answer": ["chat"]
+				}
+			]
 		}
 	]
 }

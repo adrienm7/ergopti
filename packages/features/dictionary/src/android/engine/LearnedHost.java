@@ -1,6 +1,7 @@
 // packages/features/dictionary/src/android/engine/LearnedHost.java
 package ergopti.dictionary;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -9,7 +10,9 @@ import java.util.Map;
 
 /**
  * What LearnedCore, generated from learned.lua, takes from the language. Each
- * function answers as the one of the same name in learned_host.lua.
+ * function answers as the one of the same name in learned_host.lua. A letter
+ * that charset.txt does not list (Greek, Cyrillic) follows Java here: a phone
+ * learns the words of every alphabet.
  */
 final class LearnedHost {
 	private static final int MOST_DIGITS = 9;
@@ -46,13 +49,27 @@ final class LearnedHost {
 			String letter = text.substring(i, i + 1);
 			String small = letters.toLower(letter);
 			// Letters writes a straight apostrophe as a curly one; here only fold() does.
-			out.append(small == null || letter.equals("'") ? letter : small);
+			out.append(small == null ? smaller(letter) : letter.equals("'") ? letter : small);
 		}
 		return out.toString();
 	}
 
 	static String upper(Letters letters, String text) {
-		return letters.write(text, Letters.Shape.UPPER);
+		StringBuilder out = new StringBuilder(letters.write(text, Letters.Shape.UPPER));
+		for (int i = 0; i < out.length(); i++) {
+			boolean isListed = letters.toLower(text.substring(i, i + 1)) != null;
+			if (!isListed) out.setCharAt(i, Character.toUpperCase(out.charAt(i)));
+		}
+		return out.toString();
+	}
+
+	private static String smaller(String letter) {
+		return String.valueOf(Character.toLowerCase(letter.charAt(0)));
+	}
+
+	/** A letter charset.txt does not list, small and without its accent. */
+	private static char bare(String letter) {
+		return Normalizer.normalize(smaller(letter), Normalizer.Form.NFD).charAt(0);
 	}
 
 	static String fold(Letters letters, String text) {
@@ -60,9 +77,13 @@ final class LearnedHost {
 		for (int i = 0; i < text.length(); i++) {
 			String letter = text.substring(i, i + 1);
 			String small = letters.toLower(letter);
-			String plain = small == null ? "" : letters.fold(small);
-			// Letters has no plain form for an apostrophe, nor for what is no letter.
-			out.append(plain.isEmpty() ? (small == null ? letter : small) : plain);
+			if (small == null) {
+				out.append(bare(letter));
+				continue;
+			}
+			String plain = letters.fold(small);
+			// Letters has no plain form for an apostrophe.
+			out.append(plain.isEmpty() ? small : plain);
 		}
 		return out.toString();
 	}

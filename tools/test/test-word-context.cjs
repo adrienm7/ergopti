@@ -148,8 +148,8 @@ function checkLearned(jvm) {
 			expected: step.answer?.join('|'),
 			line: (step.ask
 				? ['ask', step.ask, step.value]
-				: step.do === 'learn'
-					? ['learn', step.before, step.word, step.starts_sentence, step.day, step.times]
+				: step.word
+					? [step.do, step.before, step.word, step.starts_sentence ?? false, step.day, step.times]
 					: [step.do, step.value]
 			).join('\t')
 		}))

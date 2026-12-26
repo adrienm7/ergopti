@@ -87,7 +87,7 @@ final class Predictor {
 	}
 
 	private void read(String known) throws IOException {
-		Letters l = new Letters(Store.asset(c, "words/charset.txt"));
+		Letters l = Store.letters(c);
 		Rules r = new Rules(Store.asset(c, "words/context.toml"));
 		UserWords u = new UserWords(l, r);
 		List<Vocabulary> offered = new ArrayList<Vocabulary>(),
