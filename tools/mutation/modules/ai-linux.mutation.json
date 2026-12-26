@@ -1498,6 +1498,27 @@
 			"original": "_pending_trigger",
 			"replacement": "true",
 			"reason": "retiring a nil timer answers true and withdrawing an idle plan changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if committed == true then held.published = true else Collision.api_selections[receipt] = nil end",
+			"original": "Collision.api_selections[receipt] = nil",
+			"replacement": "do end",
+			"reason": "a released receipt is refused because its owner no longer holds the gate; the entry is only memory"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "M.drop_tone(\"typing\")",
+			"original": "\"typing\"",
+			"replacement": "\"\"",
+			"reason": "drop_tone() ignores its argument"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "else Logger.debug(LOG, \"No live prediction asked for this keystroke: live mode has no usable configuration.\") end",
+			"original": "Logger.debug(LOG, \"No live prediction asked for this keystroke: live mode has no usable configuration.\")",
+			"replacement": "do end",
+			"reason": "live mode starts only after live_config() answered, which caches it for the whole run"
 		}
 	]
 }
