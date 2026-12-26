@@ -23,11 +23,13 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const Signing = require('../ci/windows-stable-signing.cjs');
-const { releasesUrl } = require('../ci/dev-release-qualification.cjs');
-const { app } = require('../lib/identifiers.cjs');
+const { app, hosts } = require('../lib/identifiers.cjs');
+const { shared } = require('../lib/paths.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 
+const { github } = JSON.parse(fs.readFileSync(shared('updater', 'data', 'defaults.json'), 'utf8'));
+const RELEASES = `https://${hosts.github}/${github.owner}/${github.repo}/releases`;
 const SCRIPT = require.resolve('../ci/windows-stable-signing.cjs');
 const HEAD = execFileSync('git', ['rev-parse', 'HEAD'], {
 	cwd: REPO_ROOT,
@@ -138,7 +140,7 @@ function theStablePublicationCarriesTheNote(value) {
 		'has no Windows code-signing certificate for this v1.0.1 release. ' +
 		'All tests, build, package, source and asset integrity, and installation checks ' +
 		'remain mandatory. Windows may show an unknown-publisher warning. ' +
-		`[Signature evidence](${releasesUrl()}/download/v1.0.1/${RECEIPT}). ` +
+		`[Signature evidence](${RELEASES}/download/v1.0.1/${RECEIPT}). ` +
 		'Future signing requires SignPath Foundation enrollment and qualified GitHub integration.';
 	assert.deepEqual(publish(), [NOTE + note]);
 	// A release already created, or a configured signer, admits no unsigned asset.

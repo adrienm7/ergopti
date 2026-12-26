@@ -101,4 +101,50 @@ function plantedRun() {
 // The workflow the admission takes the run from.
 const WORKFLOW = { id: 3, path: rel('github.workflows', 'ci.yml'), name: 'CI' };
 
-module.exports = { HEAD, WORKFLOW, UNIT, WRITER, OTHER_WRITER, step, job, plantedRun };
+/** The rows of one feature's journal, as the run of its single selected check writes it. */
+function journalRows(inventory, check, env) {
+	const identity = {
+		ordinal: 1,
+		check_id: check.id,
+		global_ordinal: check.ordinal,
+		name: check.name
+	};
+	const rows = [
+		{
+			type: 'suite',
+			platform: 'linux',
+			schema_version: 1,
+			suite: 'js',
+			mode: 'feature',
+			feature: check.feature,
+			planned_count: 1,
+			jobs: 1,
+			inventory_sha256: inventory.digest,
+			ci_source_sha: env.GITHUB_SHA,
+			ci_run_id: env.GITHUB_RUN_ID,
+			ci_run_attempt: env.GITHUB_RUN_ATTEMPT
+		},
+		{ type: 'start', ...identity },
+		{
+			type: 'result',
+			...identity,
+			reproduce: check.repro,
+			status: 'PASS',
+			exit_code: 0,
+			signal: null,
+			error_code: null,
+			duration_ms: 2
+		},
+		{
+			type: 'complete',
+			executed_count: 1,
+			passed: 1,
+			failed: 0,
+			child_duration_ms: 2,
+			duration_ms: 3
+		}
+	];
+	return rows;
+}
+
+module.exports = { journalRows, HEAD, WORKFLOW, UNIT, WRITER, OTHER_WRITER, step, job, plantedRun };

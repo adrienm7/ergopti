@@ -101,10 +101,7 @@
 				"{tools.test}/test-ci-manual-lanes.cjs",
 				"{tools.test}/test-ci-bounded-readers.cjs",
 				"{tools.test}/test-common-lot-scope.cjs",
-				"{tools.test}/test-repository-labels.cjs",
-				"{tools.test}/test-macos-launch-qualification.cjs",
-				"{tools.test}/test-macos-dev-qualification-deferral.cjs",
-				"{tools.test}/test-dev-release-qualification.cjs"
+				"{tools.test}/test-repository-labels.cjs"
 			]
 		}
 	],

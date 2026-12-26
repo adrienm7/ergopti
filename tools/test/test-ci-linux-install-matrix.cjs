@@ -63,7 +63,6 @@ function planted() {
 			},
 			'test-linux': {
 				shards: ['core', ...distros],
-				deferrable_shards: ['core'],
 				shard_subjects: named('unit')
 			},
 			'integration-linux-distros': {
@@ -120,8 +119,6 @@ const REFUSED = {
 	'a Unit row left out': (p) => p.coverage.jobs['test-linux'].shards.pop(),
 	'a Unit row that records another name': (p) =>
 		(p.coverage.jobs['test-linux'].shard_subjects.arch = ['unit-debian']),
-	'an Integration row that may defer': (p) =>
-		(p.coverage.jobs['integration-linux-distros'].deferrable_shards = []),
 	'an Integration row left out': (p) =>
 		(p.coverage.jobs['integration-linux-distros'].shards = ['debian']),
 	'an Integration row that records another name': (p) =>

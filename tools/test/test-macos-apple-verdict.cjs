@@ -310,7 +310,7 @@ const ran = ({ role }) => role !== 'tooltip-canvas';
 async function theCommandRefusesWhatItCannotProve() {
 	const none = await verdict(ran, [], { receipts: false });
 	assert.equal(none.code, 0, none.output);
-	assert.match(none.lots, /^receipts=false$/m, 'no probe receipt, none to publish');
+	assert.match(none.lots, /^unproven=/m, 'every cell without a receipt is unproven');
 	for (const args of [[], ['only'], ['a', 'b', 'c']]) {
 		const refused = await verdict(ran, [], { args });
 		assert.equal(refused.code, 1);
@@ -366,9 +366,6 @@ async function theSearchStopsOnceEveryCellIsDated() {
 		/::error::Managed Ollama build[^\n]+ failed on Apple silicon: failure\n/
 	);
 	assert.ok(spared.summary.startsWith('## Apple silicon\n'), 'the run summary holds the report');
-	assert.match(spared.lots, /\nreceipts=true\n$/, 'the macOS 26 probes passed');
-	const unprobed = await verdict(({ role }) => role !== 'launcher-native', []);
-	assert.match(unprobed.lots, /\nreceipts=false\n$/, 'no probe receipt to publish');
 	assert.doesNotMatch(spared.output, /::error::|::warning::Managed/);
 	await theCommandRefusesWhatItCannotProve();
 	await theSearchStopsOnceEveryCellIsDated();

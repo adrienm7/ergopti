@@ -26,6 +26,7 @@ const {
 	UNIT,
 	WRITER,
 	OTHER_WRITER,
+	journalRows,
 	step,
 	job,
 	plantedRun
@@ -196,16 +197,23 @@ function theWriterStepDecides() {
 	assert.equal(JSON.parse(odd.message.replace(missing, '')).writers_truncated, false);
 }
 
+/** The planted run with the reader of the one journal its passing check wrote. */
+function received() {
+	const planted = plantedRun();
+	const { inventory, receipt, env } = planted;
+	return { ...planted, journals: () => [journalRows(inventory, receipt, env)] };
+}
+
 async function theCurrentRunIsReceived() {
-	const { inventory, env, lots, run, api } = plantedRun();
-	const received = await Results.receiveUnit(
+	const { inventory, env, lots, run, api, journals } = received();
+	const whole = await Results.receiveUnit(
 		inventory,
 		env,
 		api(() => lots),
-		null
+		journals
 	);
-	assert.equal(received.result, null);
-	assert.equal(Object.keys(received.selected).length, lots.length);
+	assert.equal(whole.result.checks, 1);
+	assert.equal(Object.keys(whole.selected).length, lots.length);
 	await assert.rejects(
 		Results.receiveUnit(
 			inventory,
@@ -230,7 +238,7 @@ async function theCurrentRunIsReceived() {
 	const pauses = [];
 	const pause = async (ms) => pauses.push(ms);
 	const caught = api(() => (++reads < 3 ? lagging : lots));
-	await Results.receiveUnit(inventory, env, caught, null, pause);
+	await Results.receiveUnit(inventory, env, caught, journals, pause);
 	assert.deepEqual(pauses, [10000, 10000]);
 	pauses.length = 0;
 	await assert.rejects(
@@ -238,7 +246,7 @@ async function theCurrentRunIsReceived() {
 			inventory,
 			env,
 			api(() => lagging),
-			null,
+			journals,
 			pause
 		),
 		/missing or failed Unit writer/
@@ -250,7 +258,7 @@ async function theCurrentRunIsReceived() {
 			inventory,
 			env,
 			api(() => lots.slice(1)),
-			null,
+			journals,
 			pause
 		),
 		/missing Unit lot/
@@ -262,7 +270,7 @@ async function theCurrentRunIsReceived() {
 		() => (++answers === 1 ? run : { ...run, head_branch: 'main' })
 	);
 	await assert.rejects(
-		Results.receiveUnit(inventory, env, moved, null),
+		Results.receiveUnit(inventory, env, moved, journals),
 		/^Error: Common Unit run identity changed while receiving evidence$/
 	);
 }
@@ -284,7 +292,7 @@ function journalsAreReadFromRegularFiles() {
 }
 
 async function theDefaultPauseIsReal() {
-	const { inventory, env, lots, api } = plantedRun();
+	const { inventory, env, lots, api, journals } = received();
 	const lagging = lots.map((each) =>
 		each.id === 1 ? { ...each, steps: [step(WRITER, { status: 'queued' })] } : each
 	);
@@ -300,7 +308,7 @@ async function theDefaultPauseIsReal() {
 			inventory,
 			env,
 			api(() => (++reads < 2 ? lagging : lots)),
-			null
+			journals
 		);
 	} finally {
 		global.setTimeout = real;

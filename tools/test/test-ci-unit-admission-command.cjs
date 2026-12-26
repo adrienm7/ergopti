@@ -4,8 +4,7 @@
  * ==============================================================================
  * MODULE: Common Unit Admission Command Tests
  * DESCRIPTION:
- * Runs the command of the Common verdict job, and the one that only admits the
- * jobs, against a planted GitHub and planted journals.
+ * Runs the command of the Common verdict job against a planted GitHub and planted journals.
  *
  * ROOT CAUSE ENCODED:
  * The command itself had no quick test, so what it prints and when it fails
@@ -21,55 +20,14 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { preloadPatch } = require('./lib/preload-patch.cjs');
-const { WORKFLOW, plantedRun } = require('./fixtures/common-unit-run.cjs');
+const { WORKFLOW, journalRows, plantedRun } = require('./fixtures/common-unit-run.cjs');
 
 const script = require.resolve('../ci/validate-js-feature-results.cjs');
 
-/** One feature's journal, as the run of its single selected check writes it. */
-function journalOf(inventory, check, env) {
-	const identity = {
-		ordinal: 1,
-		check_id: check.id,
-		global_ordinal: check.ordinal,
-		name: check.name
-	};
-	const rows = [
-		{
-			type: 'suite',
-			platform: 'linux',
-			schema_version: 1,
-			suite: 'js',
-			mode: 'feature',
-			feature: check.feature,
-			planned_count: 1,
-			jobs: 1,
-			inventory_sha256: inventory.digest,
-			ci_source_sha: env.GITHUB_SHA,
-			ci_run_id: env.GITHUB_RUN_ID,
-			ci_run_attempt: env.GITHUB_RUN_ATTEMPT
-		},
-		{ type: 'start', ...identity },
-		{
-			type: 'result',
-			...identity,
-			reproduce: check.repro,
-			status: 'PASS',
-			exit_code: 0,
-			signal: null,
-			error_code: null,
-			duration_ms: 2
-		},
-		{
-			type: 'complete',
-			executed_count: 1,
-			passed: 1,
-			failed: 0,
-			child_duration_ms: 2,
-			duration_ms: 3
-		}
-	];
-	return rows.map((row) => JSON.stringify(row) + '\n').join('');
-}
+const journalOf = (inventory, check, env) =>
+	journalRows(inventory, check, env)
+		.map((row) => JSON.stringify(row) + '\n')
+		.join('');
 
 /** The verdict's command on a planted run, its API served from a preload. */
 function theCommandReceivesTheRun() {
@@ -90,11 +48,6 @@ function theCommandReceivesTheRun() {
 				encoding: 'utf8',
 				env: { ...process.env, ...env }
 			});
-		const admitted = command('--admit-jobs');
-		assert.equal(admitted.status, 0, admitted.stderr);
-		const end = '\nCommon Unit jobs received; deferred JavaScript remains unqualified.\n';
-		assert.ok(admitted.stdout.endsWith(end), admitted.stdout);
-		assert.equal(JSON.parse(admitted.stdout.slice(0, -end.length)).result, null);
 		const evidence = path.join(work, 'evidence');
 		fs.mkdirSync(evidence);
 		fs.writeFileSync(path.join(evidence, 'timings.ndjson'), journalOf(inventory, receipt, env));
@@ -114,7 +67,7 @@ function theCommandReceivesTheRun() {
 	}
 }
 
-/** The command of the verdict job, and the one that only admits the jobs. */
+/** A wrong call or a failed predecessor, and what the command says. */
 function theCommandRefusesAndSaysWhy() {
 	const run = (args, more = {}) =>
 		spawnSync(process.execPath, [script, ...args], {
@@ -124,10 +77,10 @@ function theCommandRefusesAndSaysWhy() {
 	for (const args of [[], ['a', 'b']]) {
 		const usage = run(args);
 		assert.equal(usage.status, 1);
-		assert.match(usage.stderr, /^Usage: node .*<downloaded-artifacts-directory>\|--admit-jobs\n$/);
+		assert.match(usage.stderr, /^Usage: node .*<downloaded-artifacts-directory>\n$/);
 	}
 	const { env } = plantedRun();
-	const failed = run(['--admit-jobs'], { ...env, COMMON_PREDECESSOR_RESULT: 'failure' });
+	const failed = run(['evidence'], { ...env, COMMON_PREDECESSOR_RESULT: 'failure' });
 	assert.equal(failed.status, 1);
 	assert.equal(failed.stderr, 'Common Unit matrix did not succeed\n');
 	assert.equal(failed.stdout, '');
