@@ -189,8 +189,33 @@ local function shortcut_of_the_hand(key)
 		local rest = combination - key.bit
 		if rest > 0 and math.floor(combination / key.bit) % 2 == 1 then
 			local holds = is("wanted", combination)
-			events[#events + 1] = when({ key_code = key.code, modifiers = names_of(rest) }, holds, second[1], second[2])
+			events[#events + 1] = when({ key_code = key.code, modifiers = names_of(rest) }, holds, second[1], second[2],
+				is_not("held", 1))
 			events[#events + 1] = when(set("nested", rest), holds, second[1], second[2])
+		end
+	end
+	return events
+end
+
+--- Without the opposite hand rule, a key of the hand struck under its modifier
+--- already down is that modifier's shortcut, as are the letters still waiting
+--- before it. The modifiers are named: the rule that took the key lifted them.
+local function shortcut_of_the_held(key)
+	local events = {}
+	local function has(set_of, bit) return math.floor(set_of / bit) % 2 == 1 end
+	for wanted = 1, Events.COMBINATIONS do
+		for real = 1, Events.COMBINATIONS do
+			if has(wanted, key.bit) and not has(real, key.bit) then
+				local modifiers = wanted - key.bit
+				for _, modifier in ipairs(Events.MODIFIERS) do
+					if has(real, modifier.bit) and not has(modifiers, modifier.bit) then modifiers = modifiers + modifier.bit end
+				end
+				local conditions = { is("held", 1), is("real", real), is("wanted", wanted), is_not("rank_" .. key.code, 0) }
+				-- The oldest of several letters released first is a roll, typed as before.
+				if wanted ~= key.bit then conditions[#conditions + 1] = is_not("rank_" .. key.code, 1) end
+				events[#events + 1] = when({ key_code = key.code, modifiers = names_of(modifiers) },
+					table.unpack(conditions))
+			end
 		end
 	end
 	return events
@@ -202,11 +227,16 @@ local function released(ctx, key)
 	local events = {}
 	-- Still undecided: it is a letter, and so is all that waits with it.
 	local undecided = { is_not("rank_" .. key.code, 0), is_not("waiting", 0) }
-	if not ctx.opposite_hand then
+	if ctx.opposite_hand then
+		extend(events, type_waiting(keys), undecided[1], undecided[2])
+	else
 		extend(events, shortcut_of_the_hand(key), undecided[2])
+		extend(events, shortcut_of_the_held(key), undecided[2])
 		undecided[3] = Events.compare("rank_" .. key.code, "<=", 1)
+		extend(events, type_waiting(keys), undecided[1], undecided[2], undecided[3], is_not("held", 1))
+		extend(events, type_waiting(keys), undecided[1], undecided[2], undecided[3], is("held", 1),
+			is_not("wanted", key.bit))
 	end
-	extend(events, type_waiting(keys), undecided[1], undecided[2], undecided[3])
 	-- The key struck under it is typed too, by its own rule (withheld).
 	extend(events, { set("chord", 0), set("alone", 0), set_instant("typing_until", ctx.prior_idle_ms) },
 		undecided[1], undecided[2], undecided[3])
