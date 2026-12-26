@@ -21,6 +21,7 @@ return {
 	"tests.unit.metrics.engine.keystats.test_keystats_once_only",
 	"tests.unit.metrics.engine.keystats.test_keystats_open_sessions",
 	"tests.unit.metrics.engine.keystats.test_keystats_recording_edges",
+	"tests.unit.metrics.engine.keystats.test_keystats_says",
 	"tests.unit.metrics.engine.keystats.test_keystats_start_and_midnight",
 	"tests.unit.metrics.engine.keystats.test_keystats_time_accounting",
 	"tests.unit.metrics.engine.keystats.test_keystats_typed_counts",
