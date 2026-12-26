@@ -175,6 +175,10 @@ local function key_cases(helpers)
 				helpers.assert_eq(ms, case[2])
 			end
 		end
+		-- A hair from a whole millisecond is that millisecond, exactly.
+		for _, seconds in ipairs({ 0.2999999999999, 0.3000000000001 }) do
+			helpers.assert_true(read_key({ time_activation_seconds = seconds }).timeout_ms == 300, tostring(seconds))
+		end
 		-- Exactly a millionth of a millisecond from zero is not zero.
 		local millionth = tonumber("9.9999999999999985549e-10")
 		helpers.assert_true(read_key({ time_activation_seconds = millionth }).timeout_ms > 0)
