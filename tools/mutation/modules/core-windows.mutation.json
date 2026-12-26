@@ -2140,6 +2140,13 @@
 			"reason": "The other side of the comparison is an object, which no number equals: with 0 as with 1 the answer is that it is not there."
 		},
 		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "Code := Ord(SubStr(Text, Index, 2))",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Ord reads the first character only, whatever length SubStr returns."
+		},
+		{
 			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
 			"source": "Creation := Buffer(8, 0)",
 			"original": "0",
@@ -2834,10 +2841,45 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Applied += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The callers only ask whether something was applied: any count but zero is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Applied += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The callers only ask whether something was applied: any count but zero is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Keys.CaseSense := \"On\"",
+			"original": "Keys.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "Parts.Push(Key), Parts.Push(\"_\")",
 			"original": "\"_\"",
 			"replacement": "\"\"",
 			"reason": "The last part is cut off by the callee, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Reported[FilePath][Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
