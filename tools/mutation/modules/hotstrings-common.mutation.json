@@ -2633,6 +2633,41 @@
 			"original": "\"\\0\"",
 			"replacement": "\"\"",
 			"reason": "A match across two joined triggers starts too late to be a candidate that can still be typed."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if math.abs(value) < ROUNDING_CEILING then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At exactly 2^52 rounding a half up gives 2^52 again: typed {calc:4503599627370496}, same text"
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "rounded = math.floor(math.abs(value) + 0.5) * (value < 0 and -1 or 1)",
+			"original": "*",
+			"replacement": "/",
+			"reason": "The factor is 1 or -1: dividing by it gives what multiplying does"
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "rounded = math.floor(math.abs(value) + 0.5) * (value < 0 and -1 or 1)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only magnitudes past fourteen digits reach this line, so the value is never zero here"
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "rounded = math.floor(math.abs(value) + 0.5) * (value < 0 and -1 or 1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only magnitudes past fourteen digits reach this line, so none lies between 0 and 1"
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "return code < 32 and string.format(\"\\\\u%04x\", code) or character",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only controls, quotes and backslashes reach it, and code 32 is a space, which the pattern skips"
 		}
 	]
 }

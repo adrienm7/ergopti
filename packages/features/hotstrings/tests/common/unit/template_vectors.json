@@ -1228,6 +1228,46 @@
 			"commits": []
 		},
 		{
+			"name": "calc-large-half",
+			"template": "{calc:100000000000000.5}",
+			"ops": [
+				{
+					"text": "100000000000001"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-large-negative-half",
+			"template": "{calc:0-100000000000000.5}",
+			"ops": [
+				{
+					"text": "-100000000000001"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-fourteen-digits-keep-a-decimal",
+			"template": "{calc:10000000000000.25}",
+			"ops": [
+				{
+					"text": "10000000000000.3"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-past-the-halves",
+			"template": "{calc:4503599627370496+1}",
+			"ops": [
+				{
+					"text": "4503599627370497"
+				}
+			],
+			"commits": []
+		},
+		{
 			"name": "calc-power-and-modulo",
 			"template": "{calc:2^10%1000}",
 			"ops": [

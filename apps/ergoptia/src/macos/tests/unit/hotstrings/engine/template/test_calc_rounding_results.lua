@@ -37,4 +37,21 @@ helpers.describe("template calculations: rounded values stay numbers (hotstring-
 		helpers.assert_eq(computed("round(2.5)"), "3")
 		helpers.assert_eq(computed("floor(0-0.5)*0"), "0")
 	end)
+
+	helpers.it("rounds a half away from zero when no decimal is left to print", function()
+		helpers.assert_eq(computed("100000000000000.5"), "100000000000001")
+		helpers.assert_eq(computed("0-100000000000000.5"), "-100000000000001")
+	end)
+
+	helpers.it("keeps the one decimal a fourteen-digit result has room for", function()
+		helpers.assert_eq(computed("10000000000000.25"), "10000000000000.3")
+	end)
+
+	helpers.it("leaves a number too large to hold a half as it is", function()
+		helpers.assert_eq(computed("4503599627370496+1"), "4503599627370497")
+	end)
+
+	helpers.it("prints no point after a whole number past the registry's limit", function()
+		helpers.assert_eq(Calc.run(assert(Calc.parse("5")), 1), "5")
+	end)
 end)
