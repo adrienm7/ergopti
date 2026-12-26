@@ -384,7 +384,7 @@
 			"source": "local current, paused, generation = nil, false, 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or cancelled."
+			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or canceled."
 		},
 		{
 			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
@@ -405,21 +405,21 @@
 			"source": "generation = generation + 1",
 			"original": "generation = generation + 1",
 			"replacement": "do end",
-			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or cancelled."
+			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or canceled."
 		},
 		{
 			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
 			"source": "generation = generation + 1",
 			"original": "+",
 			"replacement": "-",
-			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or cancelled."
+			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or canceled."
 		},
 		{
 			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
 			"source": "generation = generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or cancelled."
+			"reason": "The generation is only compared for equality, and every frame it could invalidate already sees paused or canceled."
 		},
 		{
 			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
@@ -433,14 +433,14 @@
 			"source": "entry.acquiring = false",
 			"original": "entry.acquiring = false",
 			"replacement": "do end",
-			"reason": "The entry is released or cancelled on the next statement through paths that never read acquiring on it again."
+			"reason": "The entry is released or canceled on the next statement through paths that never read acquiring on it again."
 		},
 		{
 			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
 			"source": "entry.acquiring = false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The entry is released or cancelled on the next statement through paths that never read acquiring on it again."
+			"reason": "The entry is released or canceled on the next statement through paths that never read acquiring on it again."
 		},
 		{
 			"file": "{ergoptia.shared}/core/lifecycle/engine/native_worker_owner.lua",
@@ -979,28 +979,28 @@
 			"source": "if port == \"\" then port = \"0\" end",
 			"original": "port == \"\"",
 			"replacement": "false",
-			"reason": "A port left empty or unnormalised fails the integer range check, as port 0 does."
+			"reason": "A port left empty or unnormalized fails the integer range check, as port 0 does."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
 			"source": "if port == \"\" then port = \"0\" end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "A port left empty or unnormalised fails the integer range check, as port 0 does."
+			"reason": "A port left empty or unnormalized fails the integer range check, as port 0 does."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
 			"source": "if port == \"\" then port = \"0\" end",
 			"original": "port = \"0\"",
 			"replacement": "do end",
-			"reason": "A port left empty or unnormalised fails the integer range check, as port 0 does."
+			"reason": "A port left empty or unnormalized fails the integer range check, as port 0 does."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
 			"source": "if port == \"\" then port = \"0\" end",
 			"original": "\"0\"",
 			"replacement": "\"\"",
-			"reason": "A port left empty or unnormalised fails the integer range check, as port 0 does."
+			"reason": "A port left empty or unnormalized fails the integer range check, as port 0 does."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/engine/http_redirect.lua",
@@ -1225,6 +1225,132 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "dns_host refuses an empty authority too."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "acquisition_valid = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every read of the flag follows an assignment by the acquisition or a cancellation."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.settled == true then return end",
+			"original": "owner.settled == true",
+			"replacement": "false",
+			"reason": "A second release finds the callbacks already drained and the slot no longer its own."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "owner.settlement_callbacks = {}",
+			"original": "owner.settlement_callbacks = {}",
+			"replacement": "do end",
+			"reason": "Release runs once, so the drained list is never walked again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.delivery_requested == true then",
+			"original": "owner.delivery_requested == true",
+			"replacement": "false",
+			"reason": "With a settled handle here the owner is canceled or invalid, so delivering or releasing frees the slot alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.delivery_requested == true then",
+			"original": "owner.delivery_requested == true",
+			"replacement": "true",
+			"reason": "With a settled handle here the owner is canceled or invalid, so delivering or releasing frees the slot alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.delivery_requested == true then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "With a settled handle here the owner is canceled or invalid, so delivering or releasing frees the slot alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.delivery_requested == true then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "With a settled handle here the owner is canceled or invalid, so delivering or releasing frees the slot alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.cancel_requested == true or owner.acquisition_valid ~= true then",
+			"original": "owner.cancel_requested == true or owner.acquisition_valid ~= true",
+			"replacement": "true",
+			"reason": "Only a canceled or refused owner reaches here, and both set the two flags together."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.cancel_requested == true or owner.acquisition_valid ~= true then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Only a canceled or refused owner reaches here, and both set the two flags together."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.cancel_requested == true or owner.acquisition_valid ~= true then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only a canceled or refused owner reaches here, and both set the two flags together."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.cancel_requested == true or owner.acquisition_valid ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only a canceled or refused owner reaches here, and both set the two flags together."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if owner.cancel_requested == true or owner.acquisition_valid ~= true then",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Only a canceled or refused owner reaches here, and both set the two flags together."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "owner.observer_attached = false",
+			"original": "owner.observer_attached = false",
+			"replacement": "do end",
+			"reason": "The handle has settled when this runs, so no later call registers another observer."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "owner.observer_attached = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The handle has settled when this runs, so no later call registers another observer."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "elseif owner.cancel_requested == true or owner.acquisition_valid ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "cancel_requested and an invalid acquisition are always set together."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "owner.acquisition_valid = false",
+			"original": "owner.acquisition_valid = false",
+			"replacement": "do end",
+			"reason": "The flag is still false here: only the committed branch above sets it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if cancel_ok and settled == true then",
+			"original": "cancel_ok and settled == true",
+			"replacement": "false",
+			"reason": "Observing a canceled handle that already stopped releases the slot the same way."
+		},
+		{
+			"file": "{ergoptia.shared}/core/timing/engine/owned_timer_slots.lua",
+			"source": "if slots[slot] == owner then slots[slot] = nil end",
+			"original": "slots[slot] == owner",
+			"replacement": "true",
+			"reason": "The record was just read from this slot with nothing run in between."
 		}
 	]
 }
