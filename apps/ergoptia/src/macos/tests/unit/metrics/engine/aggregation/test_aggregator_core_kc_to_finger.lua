@@ -95,4 +95,4 @@ helpers.describe("aggregator.core KC_TO_FINGER (DC-1)", function()
 		end
 	end)
 end)
-require("tests.lua.metrics.utils_contract").register(helpers)
+require("tests.lua.metrics.typing.utils_contract").register(helpers)

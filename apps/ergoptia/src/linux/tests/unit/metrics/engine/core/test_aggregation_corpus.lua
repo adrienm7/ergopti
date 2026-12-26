@@ -94,5 +94,5 @@ Corpus.register(helpers, {
 	replay = replay,
 	skip = SKIP,
 })
-require("tests.lua.metrics.walker_typing_contract").register(helpers)
-require("tests.lua.metrics.walker_correction_contract").register(helpers)
+require("tests.lua.metrics.typing.walker_typing_contract").register(helpers)
+require("tests.lua.metrics.typing.walker_correction_contract").register(helpers)

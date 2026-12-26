@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/row_time_contract.lua
+--- _shared/tests/lua/metrics/typing/row_time_contract.lua
 
 --- ==============================================================================
 --- MODULE: Row Time, Ledger Values And Speed Helpers Contract

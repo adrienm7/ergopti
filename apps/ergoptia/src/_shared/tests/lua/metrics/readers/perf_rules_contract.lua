@@ -1,11 +1,11 @@
---- _shared/tests/lua/metrics/perf_rules_contract.lua
+--- _shared/tests/lua/metrics/readers/perf_rules_contract.lua
 
 --- ==============================================================================
 --- MODULE: Hot-path Profiler Rules Contract
 --- DESCRIPTION:
 --- The slow gate's counts, the nesting tracker's bound and abandoned frames and
 --- the phase counters' own figures. hotpath_segments_contract.lua and
---- phase_stats_core_contract.lua replay the shared behaviour.
+--- phase_stats_core_contract.lua replay the shared behavior.
 --- ==============================================================================
 
 local M = {}

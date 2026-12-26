@@ -125,14 +125,8 @@ local function it(name, body)
 end
 
 --- What a job answers, called back at once by the test's runner.
-local function outcome(start, ...)
-	local called, result, reason = 0, nil, nil
-	local args = { ... }
-	args[#args + 1] = function(value, why) called, result, reason = called + 1, value, why end
-	start((table.unpack or unpack)(args))
-	helpers.assert_eq(called, 1, "a job answers once")
-	return result, reason
-end
+local answer = require("tests.lua.metrics.transfer.outcome")
+local function outcome(start, ...) return answer(helpers, start, ...) end
 
 --- Export and import.
 local function transfer_cases()

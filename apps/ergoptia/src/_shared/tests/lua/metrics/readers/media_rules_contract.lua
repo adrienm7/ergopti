@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/media_rules_contract.lua
+--- _shared/tests/lua/metrics/readers/media_rules_contract.lua
 
 --- ==============================================================================
 --- MODULE: Media Identity And Store Rules Contract

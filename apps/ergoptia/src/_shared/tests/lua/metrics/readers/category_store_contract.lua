@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/category_store_contract.lua
+--- _shared/tests/lua/metrics/readers/category_store_contract.lua
 
 --- ==============================================================================
 --- MODULE: App Category Store Refusals Contract

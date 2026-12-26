@@ -1,10 +1,10 @@
---- _shared/tests/lua/metrics/wpm_widget_canon_contract.lua
+--- _shared/tests/lua/metrics/typing/wpm_widget_canon_contract.lua
 
 --- ==============================================================================
---- MODULE: WPM Readout Canon And Colour Contract
+--- MODULE: WPM Readout Canon And Color Contract
 --- DESCRIPTION:
 --- Each key the readouts require of their canon, each bound between two keys,
---- both file readers, and the colour a held source paints with.
+--- both file readers, and the color a held source paints with.
 --- ==============================================================================
 
 local M = {}
@@ -51,7 +51,7 @@ local function key_cases()
 				refused(string.format("[%s].%s must be a %s", section, key, kind), wrong)
 				if kind == "string" then
 					for _, colour in ipairs({ "#12345", "x#123456", "#123456x", "123456" }) do
-						refused(string.format("[%s].%s is not a #RRGGBB colour", section, key), changed(section, key, colour))
+						refused(string.format("[%s].%s is not a #RRGGBB color", section, key), changed(section, key, colour))
 					end
 				end
 			end
@@ -83,7 +83,7 @@ local function bound_cases()
 		local scale = "[edit].min_scale must be positive and no greater than [edit].max_scale"
 		refused(scale, changed("edit", "min_scale", 0))
 		refused(scale, changed("edit", "max_scale", 0.4))
-		local simulation = "[edit] simulation needs a positive period and a swing no wider than its centre"
+		local simulation = "[edit] simulation needs a positive period and a swing no wider than its center"
 		refused(simulation, changed("edit", "simulation_period_s", 0))
 		refused(simulation, changed("edit", "simulation_swing_wpm", 61))
 		local dock = "[dock] needs a non-negative margin, a positive minimum width and a gap fraction in (0, 1]"
@@ -147,7 +147,7 @@ local function reader_cases()
 end
 
 local function colour_cases()
-	helpers.it("(metrics-widget) converts and darkens a colour, rounding half up", function()
+	helpers.it("(metrics-widget) converts and darkens a color, rounding half up", function()
 		helpers.assert_eq(Model.rgb("#ff0033"), { red = 1, green = 0, blue = 0.2 })
 		helpers.assert_eq(Model.rgb("ff0033"), { red = 1, green = 0, blue = 0.2 })
 		for _, bad in ipairs({ 5, "#ff003", "##ff0033", "#ff0033x", "x#ff0033" }) do helpers.assert_nil(Model.rgb(bad)) end
@@ -180,7 +180,7 @@ local function colour_cases()
 		helpers.assert_eq(pick({ first_auto, hold("h", "aaa", 9) }), "aaa", "another hotstring outranks it")
 	end)
 
-	helpers.it("(metrics-widget) paints each source with its own colour or the accent", function()
+	helpers.it("(metrics-widget) paints each source with its own color or the accent", function()
 		local canon = env.canon()
 		local colors = canon.colors
 		local ledger = { category = "dictionary", correction_section = "fix", completion_section = "done" }
@@ -205,13 +205,22 @@ local function colour_cases()
 	end)
 end
 
+--- The shipped readout constants, decoded afresh.
+--- @return table The canon.
+function M.canon()
+	local path = require("core.fs.engine.paths").shared("metrics/data/wpm_widget/constants.toml")
+	local handle = assert(io.open(path, "rb"), "cannot open " .. path)
+	local text = handle:read("*a")
+	handle:close()
+	return require("core.text.engine.toml_codec").decode(text)
+end
+
 --- Registers the contract with a driver's test helpers.
 --- @param test_helpers table Test helpers of the driver suite.
---- @param test_env table { canon = function() -> a fresh decoded wpm_widget constants }
-function M.register(test_helpers, test_env)
-	helpers, env = test_helpers, test_env
+function M.register(test_helpers)
+	helpers, env = test_helpers, { canon = M.canon }
 	Model = require("metrics.engine.wpm_widget_model")
-	helpers.describe("WPM readout canon and colours (metrics-widget)", function()
+	helpers.describe("WPM readout canon and colors (metrics-widget)", function()
 		key_cases()
 		bound_cases()
 		reader_cases()

@@ -1,10 +1,10 @@
---- _shared/tests/lua/metrics/wpm_contract.lua
+--- _shared/tests/lua/metrics/typing/wpm_contract.lua
 
 --- ==============================================================================
 --- MODULE: Live Typing Speed Contract
 --- DESCRIPTION:
 --- The speed readout's rules: when a typing burst starts and ends, which
---- characters count, how long a source keeps its colour, and which physical keys
+--- characters count, how long a source keeps its color, and which physical keys
 --- do what.
 --- ==============================================================================
 

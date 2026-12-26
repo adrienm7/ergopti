@@ -1,4 +1,4 @@
---- _shared/tests/lua/metrics/wpm_widget_geometry_contract.lua
+--- _shared/tests/lua/metrics/typing/wpm_widget_geometry_contract.lua
 
 --- ==============================================================================
 --- MODULE: WPM Readout Geometry Contract
@@ -72,7 +72,7 @@ local function frame_cases()
 		helpers.assert_eq(history, { { wpm = 4, source = "s" }, { wpm = 0, source = "s" } })
 	end)
 
-	helpers.it("(metrics-widget) labels the menu bar and colours it only for a held source", function()
+	helpers.it("(metrics-widget) labels the menu bar and colors it only for a held source", function()
 		local canon = env.canon()
 		helpers.assert_eq(Model.menubar_frame(canon, HELD, OPTS), {
 			label = "61 MPM", number = "61", background = "#102030", background_alpha = 0.5,
@@ -107,7 +107,7 @@ local function icon_cases()
 		helpers.assert_eq({ Model.icon_text_fit(40, 20, 10, 0.5) }, { 10, 0.5 })
 	end)
 
-	helpers.it("(metrics-widget) centres each digit on whole pixels", function()
+	helpers.it("(metrics-widget) centers each digit on whole pixels", function()
 		local function layout(widths, gap, height, side, available, scale)
 			return Model.icon_digit_layout(widths, gap, height, side, available or side, scale or 0.5)
 		end
@@ -259,8 +259,8 @@ local function dock_cases()
 		helpers.assert_eq(clamp(-500, -500), { 0, 0 })
 		helpers.assert_eq(clamp(5000, 5000), { 920, 732 })
 		helpers.assert_eq(clamp(5000, 5000, 2), { 840, 664 })
-		helpers.assert_eq(clamp(960, 100), { 1000, 100 }, "the centre is on the second screen")
-		helpers.assert_eq(clamp(959, 66), { 920, 66 }, "the centre on its left edge is out")
+		helpers.assert_eq(clamp(960, 100), { 1000, 100 }, "the center is on the second screen")
+		helpers.assert_eq(clamp(959, 66), { 920, 66 }, "the center on its left edge is out")
 		helpers.assert_eq(clamp(960, 66), { 1000, 100 }, "its top-left corner is on it")
 		helpers.assert_eq(clamp(1460, 100), { 920, 100 }, "its right edge is out")
 		helpers.assert_eq(clamp(1100, 466), { 920, 466 }, "its bottom edge is out")
@@ -340,9 +340,8 @@ end
 
 --- Registers the contract with a driver's test helpers.
 --- @param test_helpers table Test helpers of the driver suite.
---- @param test_env table { canon = function() -> a fresh decoded wpm_widget constants }
-function M.register(test_helpers, test_env)
-	helpers, env = test_helpers, test_env
+function M.register(test_helpers)
+	helpers, env = test_helpers, { canon = require("tests.lua.metrics.typing.wpm_widget_canon_contract").canon }
 	Model = require("metrics.engine.wpm_widget_model")
 	helpers.describe("WPM readout geometry (metrics-widget)", function()
 		frame_cases()

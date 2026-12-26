@@ -15,6 +15,6 @@ local vectors = assert(Json.decode(handle:read("*a")), "the words-per-minute vec
 handle:close()
 
 require("tests.lua.metrics.wpm_canon_contract").register(helpers, { vectors = vectors })
-require("tests.lua.metrics.wpm_contract").register(helpers, { shared = helpers.shared })
-require("tests.lua.metrics.row_time_contract").register(helpers)
-require("tests.lua.metrics.finger_map_contract").register(require("tests.helpers"))
+require("tests.lua.metrics.typing.wpm_contract").register(helpers, { shared = helpers.shared })
+require("tests.lua.metrics.typing.row_time_contract").register(helpers)
+require("tests.lua.metrics.typing.finger_map_contract").register(require("tests.helpers"))
