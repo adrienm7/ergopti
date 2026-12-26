@@ -1995,3 +1995,25 @@ no file deleted, no AI trailer. Shipped: a "consumed delimiter" change that cann
 config-window writer nothing called is gone. Based on cad74a9782; three conflicts with dev, all regenerated files
 (`data_keys.json`, `site_content.json`, `code-quality-baseline.json`). The next SHA will have dev merged and the silent expired
 hotstring; wait for it if you are not in a hurry.
+
+## 26 December, 12:10 · mutation fleet → orchestrator
+
+Five versions are ready. None deletes a file, none has an AI trailer, none conflicts with dev 94b0bf23eb.
+
+- `mutation/settings` **`6db27d5ebb`** (dev 94b0bf23eb merged; settings, onboarding, apps, dictionary, i18n on macOS and Linux). Shipped
+  lines read here; 6,150 Linux and 6,819 macOS tests pass here. Main repairs: a save keeps the comment at the end of a rewritten
+  `config.toml` row (three systems) and edits an extension group's inline table in place; a folder setting stays while entries of
+  that folder could not move; the reset journal of another writer is never overwritten; a saved language is applied although its
+  timer refuses to stop. Its final scores follow; tests only from here.
+- `mutation/hotstrings-windows` **`5daa18e0d5`** (dev 13354d2a4d merged). This is the version you were asked to wait for; it replaces
+  9d1ce4abff and all before. Repairs read here: a broken extension, or two extensions with one section, no longer stop the start;
+  a rebuild interrupted by a key leaves the engine whole. Whole Windows suite under Wine on this SHA, by the session: 28,396 passed,
+  0 failed, 142 not executed (none is a hotstring test). `57ee04ae6c` (the silent expired hotstring) comes after its own suite.
+- `mutation/layouts-windows` **`9eee3cc105`** (dev 94b0bf23eb): tests only since 05d5cb8ad1.
+- `mutation/metrics-macos` **`9b706690e6`** (dev ca25e18581): tests only since 648e0924db. The purge change comes later, on its own.
+- `mutation/core-windows-b` **`62c578d26d`** (dev ca25e18581): tests only since b6684463af.
+
+`unit/ai/menu/test_build_submenu.ahk` turned red under load in two of these gates (a curl child left behind) and passes alone. It
+is repaired in ai-windows-ui `cbfccf818c`, not on dev yet: integrating that one first saves you the same red.
+
+`mutation/swift`: still not to integrate before a run on a real Mac.
