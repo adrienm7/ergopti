@@ -217,6 +217,11 @@ runs:
                 fi
             done
         fi
+        # The APK is the one optional asset, but never without its checksum.
+        if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android.apk.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-android.apk came without its checksum."
+            missing=$((missing + 1))
+        fi
         if [ "$missing" -gt 0 ]; then
             echo "::error::$missing release asset(s) missing; nothing was published."
             exit 1
@@ -582,6 +587,7 @@ runs:
         windows_stage="$(node tools/lib/platform-stages.cjs notice windows)"
         macos_stage="$(node tools/lib/platform-stages.cjs notice macos)"
         linux_stage="$(node tools/lib/platform-stages.cjs notice linux)"
+        android_stage="$(node tools/lib/platform-stages.cjs notice android)"
         # The downloads come first and the changelog last, folded. A "skip to
         # downloads" link could not work: the releases list page truncates long
         # notes (the anchor after the changelog was not there), and from the
@@ -750,6 +756,26 @@ runs:
         5. Your personal configuration is stored in \`~/.config/ergoptia/\` (\`\$XDG_CONFIG_HOME/ergoptia/\` when it is set).
 
         **Removal:** choose **Global actions → Uninstall Ergoptia**, or remove the package through your software manager. The standalone archive also includes an ownership-checked uninstall script. Personal settings are preserved.
+        EOF
+        fi
+        # A release carries the APK only when its job signed one (ci-android.yml).
+        if [ -s release-assets/Ergoptia-android.apk ]; then
+            plus_section >> "$body_file" << EOF
+        #### Android — Ergoptia
+
+        $android_stage
+
+        | Asset | Description |
+        |---|---|
+        | [Ergoptia-android.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk) | Touch keyboard for Android 8 and later, in French only for now |
+        | [Ergoptia-android.apk.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-android.apk.sha256) | Its SHA-256 checksum |
+
+        **Installation — app:**
+        1. Download \`Ergoptia-android.apk\` on the phone and open it.
+        2. Allow your browser to install apps when Android asks, then choose Install.
+        3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
+
+        The app has no Internet permission, so it cannot tell you about a new version: install the new file over the old one, your settings are kept.
         EOF
         fi
         cat >> "$body_file" << EOF

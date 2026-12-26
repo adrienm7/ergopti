@@ -299,6 +299,11 @@ function buildCiBody(
 			continue;
 		}
 
+		// The APK of the release is there only when its job signed one.
+		if (trimmed === 'if [ -s release-assets/Ergoptia-android.apk ]; then') {
+			conditions.push(env.ANDROID_APK === true);
+			continue;
+		}
 		// `[ -s file ]` is true for a non-empty changelog file only.
 		if (trimmed === 'if [ -s "$RUNNER_TEMP/changelog.md" ]; then') {
 			conditions.push(changelog !== '');
@@ -437,6 +442,20 @@ function checkCiBody(modules) {
 	expect(
 		bare.format === 'marked' && bare.changelog === '',
 		'an empty changelog must still split as marked'
+	);
+}
+
+/** The Android section is there with its APK alone, under the stage of its system. */
+function checkAndroidSection(modules) {
+	const heading = '#### Android — ';
+	const without = modules.splitReleaseBody(buildCiBody(CI_ENV, CHANGELOG_MD)).downloads;
+	expect(!without.includes(heading), 'a release without the APK must not link it');
+	const env = { ...CI_ENV, ANDROID_APK: true };
+	const { downloads } = modules.splitReleaseBody(buildCiBody(env, CHANGELOG_MD));
+	expect(
+		downloads.includes(`/releases/download/${CI_ENV.TAG}/Ergoptia-android.apk)`) &&
+			downloads.includes(`${heading}Ergoptia\n\n${stageOf('android').notice}\n`),
+		'the APK must come with its section and the stage of the app'
 	);
 }
 
@@ -1008,6 +1027,7 @@ for (const [name, check] of [
 	['fast prerelease body', checkFastBody],
 	['CI body', checkCiBody],
 	['artifact-bound unsigned qualification body', checkUnsignedQualificationBody],
+	['Android section', checkAndroidSection],
 	['unmodelled statements', checkUnmodelledStatements],
 	['Atom bodies', checkAtomBodies],
 	['Versions page', checkVersionsPage],

@@ -254,11 +254,24 @@ jobs:
           macos_signing_certificate_base64: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 }}
           macos_signing_certificate_password: ${{ secrets.MACOS_SIGNING_CERTIFICATE_PASSWORD }}
 
+  # The signed APK, or a run that says why there is none: this call never fails,
+  # and the prerelease goes on without it.
+  android:
+    name: 'Android APK'
+    needs: [plan]
+    uses: ./.github/workflows/ci-android.yml
+    with:
+      release: true
+      ref: ${{ needs.plan.outputs.sha }}
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+
   # Publishes only when every selected build succeeded; an unselected OS is
   # skipped, never a failure that would still publish the others.
   publish:
     name: 'Publish'
-    needs: [plan, windows, linux, macos]
+    needs: [plan, windows, linux, macos, android]
     if: >-
       always() && !cancelled() && needs.plan.result == 'success' &&
       (needs.plan.outputs.lane_windows == 'true' && needs.windows.result == 'success' || needs.plan.outputs.lane_windows == 'false' && needs.windows.result == 'skipped') &&

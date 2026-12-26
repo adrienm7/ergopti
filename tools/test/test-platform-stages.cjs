@@ -106,10 +106,9 @@ for (const stage of Object.keys(manifest.stages)) {
 	}
 }
 
-// The release notes ask for the sentence of each system under its own heading. No release carries
-// the Android app yet: its heading comes with the job that builds it.
+// The release notes ask for the sentence of each system under its own heading.
 const notes = read(repoPaths.rel('github', 'actions/publish-release/action.yml'));
-for (const [id, { name }] of Object.entries(manifest.systems).filter(([id]) => id !== 'android'))
+for (const [id, { name }] of Object.entries(manifest.systems))
 	assert.ok(
 		notes.includes(
 			`${id}_stage="$(node ${repoPaths.rel('tools.lib', 'platform-stages.cjs')} notice ${id})"\n`
