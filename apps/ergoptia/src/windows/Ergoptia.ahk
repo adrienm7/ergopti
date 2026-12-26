@@ -451,12 +451,14 @@ A_MenuMaskKey := "vkff" ; Change the masking key to the void key
 A_MaxHotkeysPerInterval := 150 ; Reduce messages saying too many hotkeys pressed in the interval
 
 ; AHK silently DROPS new pseudo-threads (hotkey callbacks, tray-menu items,
-; OnMessage handlers, SetTimer callbacks) once A_MaxThreads concurrent
+; OnMessage handlers, SetTimer callbacks) once #MaxThreads concurrent
 ; threads are already active. The default ceiling of 10 is easy to hit
 ; with the keystats's ~6 background timers + mouse/keyboard hooks. The
 ; menu-dispatcher bypass in menu/engine/dispatcher.ahk also relies on a free
 ; slot for its retry SetTimer, so the headroom matters even more there.
-A_MaxThreads := 64
+; A directive: AutoHotkey v2 has no variable for it, and « A_MaxThreads := 64 » left
+; the ceiling at 10 until 2026-12-26.
+#MaxThreads 64
 
 SetKeyDelay(0) ; No delay between key presses
 SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click and MouseMove. The gestures hold

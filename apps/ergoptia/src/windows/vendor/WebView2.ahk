@@ -905,7 +905,9 @@ class WebView2 {
 				GetAllowedOrigins, SetAllowedOrigins,
 				get_HasAuthorityComponent, put_xxx
 			]
-				p := NumPut('ptr', _ := CallbackCreate(cb), p), fnptrs.Push(_)
+				; Fast: past the thread ceiling, a callback that opens a thread is dropped,
+				; and a lost AddRef frees an object still in use.
+				p := NumPut('ptr', _ := CallbackCreate(cb, 'F'), p), fnptrs.Push(_)
 			QueryInterface(this, riid, ppvObject) {
 				DllCall("ole32.dll\StringFromGUID2", "ptr", riid, "ptr", buf := Buffer(78), "int", 39)
 				iid := StrGet(buf)
@@ -1173,7 +1175,7 @@ class WebView2 {
 			for cb in cbs {
 				if cb == QueryInterface
 					NumPut('ptr', p, this, (i++) * A_PtrSize)
-				p := NumPut('ptr', mp.Get(cb, 0) || mp[cb] := CallbackCreate(cb, , cb.MinParams || 2), p)
+				p := NumPut('ptr', mp.Get(cb, 0) || mp[cb] := CallbackCreate(cb, 'F', cb.MinParams || 2), p)
 			}
 			for _, p in mp
 				fnptrs.Push(p)
@@ -1342,7 +1344,7 @@ class WebView2 {
 		 * @see https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/#delegates
 		 */
 		static Call(invoke, numParams := 3) {
-			static pfns := [CallbackCreate(QueryInterface), CallbackCreate(AddRef), CallbackCreate(Release)]
+			static pfns := [CallbackCreate(QueryInterface, 'F'), CallbackCreate(AddRef, 'F'), CallbackCreate(Release, 'F')]
 				.DefineProp('__Delete', { call: __Delete })
 			if HasMethod(invoke) {
 				handler := super(6 * A_PtrSize)

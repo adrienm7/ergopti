@@ -1045,6 +1045,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_stage_cleanup.ahk
 #Include unit/settings/engine/persistence/test_typed_producers.ahk
 #Include unit/core/ui/webview/page_hosting/test_awaited_refusal.ahk
+#Include unit/core/events/test_com_reference_callbacks.ahk
 #Include unit/core/ui/webview/test_script_outcomes.ahk
 #Include unit/core/ui/webview/test_range_outcomes.ahk
 #Include unit/core/ui/webview/test_range_stage_owner.ahk
