@@ -1481,6 +1481,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-toml.cjs"],
 			"repro": "npm run test:mutation-import-plan-toml"
+		},
+		{
+			"id": "mutation-import-plan-advice",
+			"ordinal": 1227,
+			"name": "The import advice names shared texts, wrong-time triggers and lost triggers for the rows that will be on.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-plan-advice.cjs"],
+			"repro": "npm run test:mutation-import-plan-advice"
 		}
 	]
 }
