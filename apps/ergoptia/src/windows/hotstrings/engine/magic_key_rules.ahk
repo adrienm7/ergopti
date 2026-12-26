@@ -100,15 +100,11 @@ MagicKeyLayoutDefaultFor(Emulated, Hkl, TextFn := 0) {
 	return Chosen["char"]
 }
 
-/** The shared physical-key registry (KeyboardEvent.code → record), read once. */
+/** The shared physical-key registry (KeyboardEvent.code → record), decoded once for all its readers. */
 _MagicKeyPhysicalKeys() {
 	global _SharedDir
-	static Keys := 0
-	if !IsObject(Keys) {
-		Path := _SharedDir . "\layouts\data\keycodes\physical_keys.json"
-		Keys := JsonParseShared(Path, FSReadStrict(Path))["keys"]
-	}
-	return Keys
+	Path := _SharedDir . "\layouts\data\keycodes\physical_keys.json"
+	return JsonParseShared(Path, FSReadStrict(Path))["keys"]
 }
 
 /** What a key types with no modifier and no dead-key state, "" for nothing. */

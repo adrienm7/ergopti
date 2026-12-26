@@ -93,6 +93,11 @@ _HXL_KeepsTheChoiceUnderTheMaster() {
 		AssertTrue(HotstringExtensions_ApplyLive(HotstringExtensions_Scan([Root]), () => true, Map("master", () => false)))
 		AssertEqual(1, MasterGateState()["features"]["hotstrings"]["groups"]["ext:sample:words"], "the choice is kept")
 		AssertEqual(0, Features["hotstrings"]["groups"]["ext:sample:words"], "and nothing runs while Hotstrings is off")
+		for Name, Expected in Map("Hotstrings", 1, "Layout", 0) {
+			_HUI_With([[IsCategoryGated, ((Open, Asked) => Asked == Open).Bind(Name)]],
+				() => HotstringExtensions_ApplyLive(HotstringExtensions_Scan([Root]), () => true))
+			AssertEqual(Expected, Features["hotstrings"]["groups"]["ext:sample:words"], "the switch asked is the one of Hotstrings")
+		}
 	}
 }
 Test("extension packs: a live change respects the Hotstrings switch (layout-change-in-place)", _HXL_KeepsTheChoiceUnderTheMaster)

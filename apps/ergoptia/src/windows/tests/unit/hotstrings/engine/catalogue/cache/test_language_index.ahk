@@ -38,6 +38,7 @@ _LGI_Languages() {
 	AssertExact(Both, _LGI_Packs(Order . _LGI_FRENCH . _LGI_ENGLISH), "in the order of the list")
 	AssertExact(Both, _LGI_Packs(_LGI_ENGLISH . _LGI_FRENCH . Order), "wherever the list is")
 	AssertExact(Both, _LGI_Packs(StrReplace("# top`n`n  " . Order . _LGI_FRENCH . "# other`n[other] # note`norder = []`nlocale = " . Chr(34) . "xx" . Chr(34) . "`n" . _LGI_ENGLISH, "`n", " # note`r`n")))
+	AssertExact(Both, _LGI_Packs('title = "x"`r`norder = ["y"]`r`n' . StrReplace(Order . _LGI_FRENCH . _LGI_ENGLISH, "`n", "`r`n")), "lines above the first table")
 	AssertExact("french:fr:words,magic_key", _LGI_Packs(StrReplace(Order, '"english_2", ') . _LGI_FRENCH . _LGI_ENGLISH), "a language outside the list is not used")
 	AssertExact("", _LGI_Packs(_LGI_FRENCH), "no list, no language")
 	AssertExact("french:fr:words,magic_key", _LGI_Packs('[languages]`norder=["french"]`n' . StrReplace(_LGI_FRENCH, " = ", "=") . 'other = "x"`n[order]`norder = ["x"]`n'))
@@ -65,6 +66,9 @@ _LGI_Kept() {
 	AssertExact("Error: Hotstring index declares language 'x' without a locale or categories: C:\b.toml",
 		_EXP_Answer(() => Read("C:\b.toml", '[languages]`norder = ["x"]`n')))
 	AssertExact("french:fr:words,magic_key", _LGI_Packs(Content, "C:\INDEX.toml"))
+	Lists := []
+	AssertExact("french:fr:words,magic_key", _HUI_With([[_HotstringsIndexStringArray, _HUI_Note(Lists, "list")]], () => _LGI_Packs(Content)))
+	AssertEqual(0, Lists.Length, "the same text is not read twice")
 }
 Test("language index: a reader cannot change the list of the others (language-index)", _LGI_Kept)
 
@@ -201,6 +205,10 @@ _LGI_Switches() {
 		AssertExact("FrenchMagic=french_magic; FrenchWords=french_words; Magic=magickey; Rolls=rolls; Sfb=sfbs; ", Show(HS_LANGUAGE_GATE_KEYS))
 		AssertExact("Error: HotstringsSeedLanguageCategoryGates requires the category gate Map.", _EXP_Answer(HotstringsSeedLanguageCategoryGates.Bind(5)))
 	} finally HS_LANGUAGE_GATE_KEYS := Saved
+	Packs := [Map("id", "french", "locale", "fr", "categories", ["words", "names"])]
+	AssertExact("Error: Language category 'french_names' has no hotstring_category_keys entry in the menu manifest.",
+		_EXP_Answer(() => _HotstringsLanguageCategoriesFrom(Packs, Map("FrenchWords", "french_words", "Names", "names"))))
+	AssertTrue(HotstringsLanguageCategories() == HotstringsLanguageCategories(), "the languages are put together once")
 	AssertExact("English", HotstringsLanguageName("en"))
 	for Unknown in ["EN", "xx", ""]
 		AssertExact("Error: Hotstring language pack names unknown locale '" . Unknown . "'.", _EXP_Answer(HotstringsLanguageName.Bind(Unknown)))

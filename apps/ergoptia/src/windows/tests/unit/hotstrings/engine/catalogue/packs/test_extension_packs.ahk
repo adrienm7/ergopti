@@ -278,5 +278,12 @@ _EXP_SameRoutes() {
 	for Other in [Make("two"), Make("one", "b"), Make("one", "a", "sfbs"), Make("one", "a", "rolls", "far"),
 		_EXP_Bound(_EXP_Pack("one"), ["a", "rolls"]), _EXP_Pack("one")]
 		AssertEqual(0, Same(Make(), Other), "another file or owner needs a restart " . A_Index)
+	; The same letters shared out otherwise are other files.
+	Route(Path, Extension, Sections := Map()) => Map("path", Path, "extension", Extension, "sections", Sections)
+	for Pair in [[Map("ab", Route("c", "")), Map("a", Route("bc", ""))], [Map("a", Route("bc", "d")), Map("a", Route("b", "cd"))],
+		[Map("a", Route("p", "x", Map("yz", "q"))), Map("a", Route("p", "xy", Map("z", "q")))],
+		[Map("a", Route("p", "x", Map("s", "tq"))), Map("a", Route("p", "x", Map("st", "q")))],
+		[Map("a", Route("p", "e"), "b", Route("s=p", "")), Map("a", Route("p", "eb", Map("s", "p`t")))]]
+		AssertEqual("1 0", _HotstringExtensions_SameRoutes(Pair[1], Pair[1]) . " " . _HotstringExtensions_SameRoutes(Pair[1], Pair[2]), "routes " . A_Index)
 }
 Test("extension packs: only the same bound files can follow without a restart (extension-packs)", _EXP_SameRoutes)

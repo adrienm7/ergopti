@@ -63,8 +63,11 @@ for _STS_Row in _STS_States()
 	for _STS_Name in _STS_Row[2]
 		_STS_Seen[_STS_Name] := %_STS_Name%
 
+global _STS_Languages := LanguageConflicts_MatchState().Clone()
+
 _STS_Quiet() {
-	global _STS_Seen
+	global _STS_Seen, _STS_Languages
+	AssertExact("-1 0 0", _STS_Languages.hwnd . " " . _STS_Languages.mask . " " . _STS_Languages.resolve, "no window was read and no language typed besides")
 	Wrong := ""
 	for Row in _STS_States()
 		for Name in Row[2]

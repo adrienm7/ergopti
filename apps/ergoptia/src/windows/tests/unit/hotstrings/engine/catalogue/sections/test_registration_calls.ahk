@@ -156,9 +156,53 @@ Test("section loading: « y'a » is never corrected (section-loading)", _RGC_Gua
 
 
 
+; =====================================
+; =====================================
+; ======= 3/ Personal and marks =======
+; =====================================
+; =====================================
+
+_RGC_Personal() {
+	Calls := [], Fakes := _RGC_Fakes(Calls)
+	Fakes.Push([ReadPersonalToml, () => Map("sections_order", ["b", "gone", "off", "a", "bare"])], [BootProfile_Mark, (Step) => Calls.Push("mark " . Step)])
+	Own := _HUI_Note(Calls, "own files", 0)
+	_RGC_With(["personal.a", "personal.b", "!personal.off"], Body, Fakes*)
+	AssertExact("load personal.b2() | load personal.a1() | own files: | mark HS sub: personal + extension TOML registered", _RGC_Steps(Calls))
+	Body() {
+		global Features
+		Features["hotstrings"]["personal"]["bare"] := Map("id", 9)
+		_HUI_With([[PersonalFileControls, "Register", Own]], _HS_RegisterPersonal)
+	}
+}
+Test("section loading: the user's sections load in their order, then their other files (section-loading)", _RGC_Personal)
+
+; The start is measured after each family.
+_RGC_Marks() {
+	global HSE_PersonalInfoCombosEnabled
+	Calls := [], Saved := HSE_PersonalInfoCombosEnabled, Common := "HS sub: common autocorrection registered"
+	Run(Body, Queued := 0) {
+		Fakes := _RGC_Fakes(Calls)
+		Fakes.Push([ReadTomlSectionsOrder, (Category) => []], [HotstringsLanguageCategoriesOfStem, (Stem) => []], [_HS_DeferAutocorrection, () => Queued],
+			[_RegisterTextExpansionSections, (*) => 0], [_RegisterEmojisSymbolsSections, (*) => 0], [_DynHS_RegisterAll, (*) => 0], [BootProfile_Mark, (Step) => Calls.Push(Step)])
+		_RGC_With(["!french_distancesreduction.suffixes_a", "!dynamic.text_expansion_personal_information", "!magic_key.repeat_corrections"], Body, Fakes*)
+		return _RGC_Steps(Calls)
+	}
+	try {
+		AssertExact("HS sub: autocorrection deferred", Run(() => _HS_RegisterAutocorrection(true), 1))
+		AssertExact("HS sub: language autocorrection registered | load all autocorrection | " . Common, Run(() => _HS_RegisterAutocorrection()))
+		AssertExact("HS sub: @-personal-info combos registered | HS sub: magickey text_expansion registered | HS sub: dynamic + repeat-key registered",
+			Run(() => _HS_RegisterTextExpansionAndDynamic()))
+	} finally HSE_PersonalInfoCombosEnabled := Saved
+}
+Test("section loading: the start is measured after each family (section-loading)", _RGC_Marks)
+
+
+
+
+
 ; =======================================
 ; =======================================
-; ======= 3/ Magic key and emojis =======
+; ======= 4/ Magic key and emojis =======
 ; =======================================
 ; =======================================
 

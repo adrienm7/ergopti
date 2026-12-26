@@ -315,6 +315,8 @@ _EXS_StoredChoices() {
 		Read(_This, Target, Path) => Path == ConfigurationFile ? -1 : 0
 		AssertEqual("Error: The configuration could not be read for the extension packs.",
 			_EXP_WithPorts(Map(ApplyConfigToml, Read), () => _EXP_Answer(() => _HotstringExtensions_StoredFeatures([]))))
+		_EXP_WithPorts(Map(ApplyConfigToml, (*) => 0),
+			() => AssertTrue(_HotstringExtensions_StoredFeatures([]) is Map, "a file without a choice is read all the same"))
 	} finally {
 		ConfigurationFile := Saved
 		_ScopeOwnerCleanup(Fixture)

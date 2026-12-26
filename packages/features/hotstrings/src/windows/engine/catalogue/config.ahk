@@ -42,9 +42,7 @@ global DYN_HOTSTRINGS_DEFAULT_DELAY := ""
 ; UI_AI_LOADING_HEX) via HotstringsConfigLoadLlmPredictionColor(). They start
 ; empty so a missing load fails fast (rule 5.3) rather than masking drift behind
 ; a re-typed literal (rules 5.2 / 5.4).
-global HOTSTRINGS_CATEGORY_DEFAULT_COLORS := Map(
-		"llm_prediction", "",
-)
+global HOTSTRINGS_CATEGORY_DEFAULT_COLORS := Map()
 
 ; Shared terminator catalogue instance — the single source of truth for the
 ; word-expander LIST (labels, order, separators) AND the default-enabled set,
@@ -93,13 +91,13 @@ global _HSResolveGen := 0
 #Include ../matcher/terminator_records.ahk
 
 /**
- * Applies the admitted magic key before custom records or native typing starts.
+ * Applies the magic key before custom records or native typing starts. The
+ * settings reader admitted it: it is one character.
  * The delimiter strings are derived, so they follow the configured magic slot.
  */
 HotstringsConfigApplyMagicKey(MagicKey) {
 	global HSE_Terminators
 	global HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
-	MagicKey := _FeatureStateValidateTriggerChar(MagicKey)
 	HSE_Terminators.updateMagicKey(MagicKey)
 	HSE_WORD_TERMINATORS := HotstringsGetWordDelimiters()
 	HSE_CONSUMED_DELIMITERS := HotstringsGetConsumedDelimiters()

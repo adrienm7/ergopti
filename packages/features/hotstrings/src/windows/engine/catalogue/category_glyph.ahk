@@ -39,7 +39,7 @@ HotstringCategoryGlyphIsGlyph(Value) {
 		throw Error("HotstringCategoryGlyphIsGlyph needs [glyphs] max_codepoints; HotstringsConfigLoadSharedDefaults runs first")
 	Count := 0, Index := 1, Length := StrLen(Value)
 	while (Index <= Length) {
-		Point := Ord(SubStr(Value, Index, 2))
+		Point := Ord(SubStr(Value, Index))
 		if (Point >= 0xD800 && Point <= 0xDFFF)
 			return false
 		if (Point <= 0x20 || (Point >= 0x7F && Point <= 0xA0) || Point == 0x2028 || Point == 0x2029

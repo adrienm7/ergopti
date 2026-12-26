@@ -164,6 +164,10 @@ _DRT_EachSwitchAlone() {
 					AssertEqual(_DRT_USER_DELAY, Fired.TimeActivationSeconds,
 						Row[1] . ": « " . Typed . " » waits the delay the user gave its section")
 			}
+			if (Row[1] == "rolls.equal_string") {
+				_DRT_Type("a [)", &Fired)
+				AssertEqual(3, Fired.Length, "the space before the roll goes with it")
+			}
 			if (Row[1] == "rolls.english_words")
 				AssertTrue(HSE_Size() > 0, "the kept English words are loaded")
 		}
@@ -186,6 +190,13 @@ _DRT_NothingWhenOff() {
 }
 Test("distances and rolls: every sequence stays as typed with the switches off (distances-rolls)",
 	_DRT_NothingWhenOff)
+
+_DRT_Measured() {
+	Marks := []
+	_DRT_WithShippedExtension(() => _HUI_With([[BootProfile_Mark, (Step) => Marks.Push(Step)]], () => _DRT_Load([], "")))
+	AssertExact("HS sub: distances/SFBs/rolls registered", _HUI_Join(Marks))
+}
+Test("distances and rolls: the start is measured once they are loaded (distances-rolls)", _DRT_Measured)
 
 
 
@@ -289,6 +300,9 @@ _DRT_CircumflexDeadKey() {
 	try _DRT_WithShippedExtension(Body)
 	finally DeadkeyMappingCircumflex := Saved
 	Body() {
+		Symbols := []
+		_HUI_With([[CreateDeadkeyHotstring, (Key, *) => Symbols.Push(Key)]], () => _DRT_Load(["distances_reduction.dead_key_e_circumflex"], ""))
+		AssertExact("x", _HUI_Join(Symbols, " "), "a letter is no symbol: it has its own rule")
 		_DRT_Load(["distances_reduction.dead_key_e_circumflex"], "", "distancesreduction.dead_key_e_circumflex")
 		for Letter in ["a", "à", "i", "o", "u", "s"] {
 			_DRT_AssertTyped("<" . Letter . ">", "ê" . Letter, "dead key")

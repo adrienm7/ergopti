@@ -101,12 +101,7 @@ _HotstringsScopeLiveState(ConfigPath, Rows, Images) {
 _HotstringsScopeFollow(OverridePath) {
 	; The rebuild yields for about a second: a caller's Critical span would
 	; starve the keyboard hook across it.
-	InheritedCritical := A_IsCritical
-	if InheritedCritical {
-		Critical("Off")
-		try return _HotstringsScopeFollow(OverridePath)
-		finally Critical(InheritedCritical)
-	}
+	InheritedCritical := Critical("Off")
 	try {
 		_HotstringsScopePublishOverrides(_ParseOverrides(OverridePath))
 		_HS_InvalidatePersonalCache()
@@ -119,7 +114,7 @@ _HotstringsScopeFollow(OverridePath) {
 			"The hotstrings scope was written, but following it live failed: {1}. The running engine keeps part of the previous state until the next start.",
 			Err.Message)
 		return false
-	}
+	} finally Critical(InheritedCritical)
 	if !((Rebuilt is Integer) && Rebuilt == 1) {
 		try LoggerError("HotstringsScope",
 			"The hotstrings scope was written, but the live rebuild was refused; the registry follows it at the next start.")
@@ -145,7 +140,8 @@ _HotstringsScopePublishOverrides(Overrides) {
  * configuration holds, read from the source as it is now. Records, their states
  * and unknown entries are user data and are never listed.
  * @param {String} Path The configuration file the scope rewrites.
- * @returns {Array} Delete rows, ordered by leaf table then key.
+ * @returns {Array} Delete rows, ordered by leaf table then key (a Map gives its
+ *   keys in alphabetical order).
  */
 _HotstringsScopeDelimiterRows(Path) {
 	global HSE_Terminators
@@ -168,13 +164,9 @@ _HotstringsScopeDelimiterRows(Path) {
 		Stored := Hotstrings.Get(Leaf, 0)
 		if !(Stored is Map)
 			continue
-		Keys := []
 		for Key in Stored
 			if Builtin.Has(Key)
-				Keys.Push(Key)
-		_SortStringsInPlace(Keys)
-		for Key in Keys
-			Rows.Push({ Section: "hotstrings." . Leaf, Key: Key, Delete: 1 })
+				Rows.Push({ Section: "hotstrings." . Leaf, Key: Key, Delete: 1 })
 	}
 	return Rows
 }
@@ -228,7 +220,7 @@ HotstringsCategoryScopePlan(Inventory, Targets, Enabled, &Reason, BoundSections 
 	for Leaf in BoundSections {
 		if !(Leaf is Map) || !Leaf.Has("group") || !Leaf.Has("section")
 				|| !_HotstringsScopeAddressable(Leaf["group"])
-				|| !_HotstringsScopeAddressable(Leaf["section"]) || Leaf["section"] == "-" {
+				|| !_HotstringsScopeAddressable(Leaf["section"]) {
 			Reason := "invalid-section"
 			return false
 		}
@@ -258,12 +250,8 @@ HotstringsCategoryScopePlan(Inventory, Targets, Enabled, &Reason, BoundSections 
 			Changes.Push(Map("group", Id, "enabled", true))
 			Selected[Id] := Id
 		}
-		if !Leaves.Has(Id)
-			Leaves[Id] := Map()
-		if !Leaves[Id].Has(Section) {
+		if !(Leaves.Has(Id) && Leaves[Id].Has(Section))
 			Changes.Push(Map("group", Id, "section", Section, "enabled", Enabled))
-			Leaves[Id][Section] := true
-		}
 	}
 	return Changes
 }
@@ -338,7 +326,7 @@ HotstringsExtensionScopeApply(ExtensionId, Enabled, Options := unset) {
 		Inventory := _HotstringsCategoryScopeInventory(_LegacyTopCategoryMap)
 		NativeIds := Map(), ExtensionGroups := Map(), Targets := [], Bound := []
 		for Id in Inventory
-			NativeIds[StrLower(StrReplace(Id, "_"))] := Id
+			NativeIds[StrLower(Id)] := Id
 		OwnedPack := false
 		for Pack in HotstringExtensions_Scan(RootsFn.Call()) {
 			if Pack.id != ExtensionId
@@ -499,8 +487,6 @@ class HotstringsScopeFiles {
 					Paths.Push("hotstrings.personal." . Section.Name . ".time_activation_seconds")
 				}
 			} else {
-				if Entry.HasOwnProp("IsVirtual") && Entry.IsVirtual
-					continue
 				; Only extension packs live under hotstrings.groups/modules on Windows.
 				; A native category is category_enabled.<group> and its sections are
 				; static manifest paths; inventorying it here wrote the macOS/Linux
@@ -526,8 +512,7 @@ class HotstringsScopeFiles {
 					RowsByPath[Item.Path] := []
 				if this.mode == "recommended"
 					continue
-				Section := Item.Sec == "" ? "_meta" : "_meta.sections." . Item.Sec
-				RowsByPath[Item.Path].Push({ Section: Section, Key: Item.Field, Delete: 1 })
+				RowsByPath[Item.Path].Push({ Section: Item.Sec, Key: Item.Field })
 			} else {
 				Section := Item.Category . (Item.Sec == "" ? "" : "." . Item.Sec)
 				for Field in _HotstringsScopeOverrideLeaves()
@@ -591,10 +576,8 @@ class HotstringsScopeFiles {
 				Present := FSStrictExists(Path)
 				Original := Present ? FSReadUtf8Exact(Path) : ""
 				Content := Original
-				for Row in Unique {
-					Section := Row.Section == "_meta" ? "" : SubStr(Row.Section, StrLen("_meta.sections.") + 1)
-					Content := _HCW_BuildTomlMetaPatch(Section, Row.Key, "", Content)
-				}
+				for Row in Unique
+					Content := _HCW_BuildTomlMetaPatch(Row.Section, Row.Key, "", Content)
 				Image := Map("status", "ok", "kind", "rendered", "source_present", Present,
 					"source_content", Original, "content", Content)
 			}

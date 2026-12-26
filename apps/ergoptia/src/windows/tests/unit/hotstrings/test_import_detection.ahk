@@ -72,6 +72,18 @@ _THID_PayloadIsJson() {
 	AssertEqual("[]", ImportDetection_PayloadJson((*) => _THID_Throw()), "a failed look-up only loses the list")
 	AssertTrue(JsonParse(ImportDetection_PayloadJson()) is Array, "the real look-up answers an array")
 }
+; The log says how many tools were found or why none could be, never which.
+_THID_Told() {
+	Told := []
+	Log(Level) => (Tag, Text, Values*) => Told.Push(Level . " " . Tag . ": " . Format(Text, Values*))
+	Two := (*) => [Map("id", "a", "path", "C:\1"), Map("id", "b", "path", "C:\2")]
+	Payloads := []
+	_HUI_With([[LoggerInfo, Log("INFO")], [LoggerError, Log("ERROR")]],
+		() => Payloads.Push(ImportDetection_PayloadJson(Two), ImportDetection_PayloadJson((*) => _THID_Throw())))
+	AssertExact("INFO Hotstrings: Import sources found on this computer: 2. | ERROR Hotstrings: The installed import sources could not be looked up: no disk.", _HUI_Join(Told, " | "))
+	AssertEqual("2 b", JsonParse(Payloads[1]).Length . " " . JsonParse(Payloads[1])[2]["id"])
+}
+Test("import detection: the log counts the tools found or says what failed (import-detection)", _THID_Told)
 _THID_Throw() {
 	throw Error("no disk")
 }

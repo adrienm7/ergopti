@@ -56,14 +56,8 @@ global _LC_LastHwnd := 0
  * @returns {Array}
  */
 LanguageConflicts_Languages() {
-	static Cached := 0
-	if IsObject(Cached)
-		return Cached
-	Entry := ManifestFindEntryByPath(ConfigKey.HOTSTRINGS_TYPED_LANGUAGES)
-	if !(Entry is Map) || !Entry.Has("enum_values") || !(Entry["enum_values"] is Array) || !Entry["enum_values"].Length
-		throw Error("The manifest declares no hotstrings.typed_languages languages.")
-	Cached := Entry["enum_values"]
-	return Cached
+	static Languages := ManifestFindEntryByPath(ConfigKey.HOTSTRINGS_TYPED_LANGUAGES)["enum_values"]
+	return Languages
 }
 
 /**
@@ -72,8 +66,6 @@ LanguageConflicts_Languages() {
  * @returns {Integer}
  */
 LanguageConflicts_Bit(Code) {
-	if !(Code is String)
-		return 0
 	for Index, Known in LanguageConflicts_Languages()
 		if Code == Known
 			return 1 << (Index - 1)
@@ -139,7 +131,7 @@ LanguageConflicts_Join(List, Separator) {
 LanguageConflicts_CheckTag(Conflicts, &Unknown?) {
 	Unknown := [], Known := []
 	if !(Conflicts is Array) {
-		if IsSet(Conflicts) && Conflicts != ""
+		if Conflicts != ""
 			Unknown.Push(String(Conflicts))
 		return Known
 	}
@@ -280,11 +272,9 @@ _LanguageConflicts_StoredKey(Settings, Platform, Key) {
  */
 LanguageConflicts_LanguagesFor(Settings, Platform, App) {
 	Key := _LanguageConflicts_AppKey(Platform, App)
-	if Key != "" {
-		Stored := _LanguageConflicts_StoredKey(Settings, Platform, Key)
-		if Stored != ""
-			return Map("languages", Settings["apps"][Stored], "overridden", true)
-	}
+	Stored := _LanguageConflicts_StoredKey(Settings, Platform, Key)
+	if Stored != ""
+		return Map("languages", Settings["apps"][Stored], "overridden", true)
 	return Map("languages", Settings["languages"], "overridden", false)
 }
 
@@ -447,13 +437,11 @@ LanguageConflicts_SectionOfCache(Cache) {
 }
 
 /**
- * The executable of a window, lower case; "" when unreadable.
+ * The executable of a window, lower case; "" when unreadable, or without a window (0).
  * @param {Integer} Hwnd
  * @returns {String}
  */
 LanguageConflicts_WindowApp(Hwnd) {
-	if !Hwnd
-		return ""
 	try return StrLower(WinGetProcessName("ahk_id " . Hwnd))
 	return ""
 }
@@ -523,8 +511,5 @@ LanguageConflicts_LastEntry() {
  */
 LanguageConflicts_LastApp() {
 	global _LC_LastHwnd
-	; Nothing has fired yet: no window to name.
-	if !_LC_LastHwnd
-		return ""
 	return LanguageConflicts_WindowApp(_LC_LastHwnd)
 }

@@ -52,6 +52,8 @@ _TYL_Lists() {
 	AssertEqual(" / en", Check("en"), "a tag is a list")
 	AssertEqual(" / 5", Check(5))
 	AssertEqual(" / ", Check(""))
+	LanguageConflicts_CheckTag("", &Unknown)
+	AssertEqual(0, Unknown.Length, "no tag, nothing to report")
 	AssertEqual("de en", _JoinParts(LanguageConflicts_Toggled(["en"], "de")))
 	AssertEqual("fr", _JoinParts(LanguageConflicts_Toggled(["en", "fr"], "en")))
 	AssertEqual("ValueError: Not a typed language: xx", _EXP_Answer(LanguageConflicts_Toggled.Bind(["en"], "xx")))
@@ -138,6 +140,8 @@ _TYL_Applications() {
 	AssertEqual("fr", _JoinParts(Settings["apps"]["Word.exe"]), "the settings in force stay until they are stored")
 	AssertEqual("ValueError: An application identity is required to set its typed languages.",
 		_EXP_Answer(LanguageConflicts_AppsWith.Bind(Settings, "windows", " ", ["en"])))
+	AssertEqual("ValueError: An application identity is required to set its typed languages.",
+		_EXP_Answer(LanguageConflicts_AppsWith.Bind(Settings, "windows", 5, ["en"])))
 	for List in ["en", ["xx"]]
 		AssertEqual("ValueError: Not a list of typed languages.", _EXP_Answer(LanguageConflicts_AppsWith.Bind(Settings, "windows", "b", List)))
 }
@@ -249,7 +253,7 @@ _TYL_LastCorrection() {
 		AssertTrue(Named(LanguageConflicts_LastApp) == "", "a closed window has no name")
 		_TDK_WithWindows(Map("user32\GetForegroundWindow", (*) => 70), () => LanguageConflicts_NoteFired(Entry))
 		AssertTrue(Named(LanguageConflicts_LastApp) == "word.exe", "the window in front when none is given")
-		AssertTrue(Named(() => LanguageConflicts_WindowApp(0)) == "")
+		AssertTrue(LanguageConflicts_WindowApp(0) == "", "no window, no name")
 	}
 }
 Test("typed languages: the menu names the last correction and its application (typed-languages)", _TYL_LastCorrection)

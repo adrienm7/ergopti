@@ -346,8 +346,6 @@ HotstringExtensions_Source(Packs, Category, Section := "") {
 _HotstringExtensions_Covers(Binding, Section) {
 	if !Binding.Has("sections")
 		return true
-	if Section == ""
-		return false
 	for Name in Binding["sections"] {
 		if Name == Section
 			return true
@@ -557,7 +555,6 @@ _HotstringExtensions_StoredFeatures(Packs) {
 ; Replaces the pack leaves of one feature map; every other leaf stays the same object.
 _HotstringExtensions_PublishLeaves(Target, Stored, Packs, MasterOn) {
 	global HOTSTRING_EXTENSION_NODES, HOTSTRING_EXTENSION_PREFIX
-	HotstringExtensions_Seed(Target, [], ManifestDefaultFor)
 	for Name in HOTSTRING_EXTENSION_NODES {
 		Node := Target["hotstrings"][Name], Gone := []
 		for Category in Node {

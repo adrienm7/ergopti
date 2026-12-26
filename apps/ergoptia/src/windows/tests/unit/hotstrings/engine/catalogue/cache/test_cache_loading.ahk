@@ -83,12 +83,33 @@ _CLD_Matches() {
 		AssertEqual(0, _HotstringsCacheIsFresh(Path), "no file")
 		_HotstringsCacheWriteTsv(Path, _HotstringsCacheBuildRows())
 		AssertEqual(1, _HotstringsCacheIsFresh(Path))
+		_ORL_Write(Root . "rolls.toml", "[[a]]`n" . _CRW_Entry("é★")), _HotstringsCacheWriteTsv(Path, _HotstringsCacheBuildRows())
+		AssertEqual(1, _HotstringsCacheIsFresh(Path), "accents")
 		FileAppend("x", Path, "UTF-8-RAW")
 		AssertEqual(0, _HotstringsCacheIsFresh(Path))
 	}
 	_CLD_With(Fresh)
 }
 Test("kept hotstrings: they are used only with the files they came from (kept-hotstrings)", _CLD_Matches)
+
+; When Windows cannot compute a proof, an empty one is never a match.
+_CLD_NoProof() {
+	Without(Content, Body) => _HUI_With([[CryptoSha256, (Text) => Text == Content ? "" : _CryptoSha256WithProvider(Text, _CryptoSha256Cng)]], Body)
+	Body(Root) {
+		Rows := _HotstringsCacheBuildRows(), Rolls := Rows.SourceInventory[2]
+		Same() => _HotstringsCacheInventoryMatches(Rows, false) ? 1 : 0
+		AssertEqual(1, Same())
+		Kept := Rolls.hash, Rolls.hash := ""
+		AssertEqual(0, Without(FileRead(Root . "rolls.toml", "UTF-8"), Same), "a shipped file")
+		Rolls.hash := Kept, Rows.SourceIndex.hash := ""
+		AssertEqual(0, Without(FileRead(Root . "_index.toml", "UTF-8"), Same), "the list of files")
+	}
+	_CLD_With(Body)
+	Head := "# source-order-v2`n# index-v1`tC:\\i`t" . _CRW_HASH() . "`n"
+	AssertExact("ValueError: Hotstring cache source receipt is incomplete.",
+		Without(Head, () => _EXP_Answer(() => _HotstringsCacheReadTsv(Head . "# receipt-v1`t0`t0`t`n"))), "the kept file itself")
+}
+Test("kept hotstrings: a proof that cannot be computed proves nothing (kept-hotstrings)", _CLD_NoProof)
 
 
 
@@ -138,6 +159,13 @@ _CLD_Loads() {
 }
 Test("kept hotstrings: the shipped files are read again only when needed (kept-hotstrings)", _CLD_Loads)
 
+; The rows of an earlier loading: they note whether a key could interrupt their
+; replacement.
+class _CLD_OldRows extends Map {
+	static Interruptible := []
+	__Delete() => _CLD_OldRows.Interruptible.Push(A_IsCritical ? 0 : 1)
+}
+
 _CLD_Unstable() {
 	Builds := 0, Answers := []
 	Build(*) {
@@ -151,12 +179,14 @@ _CLD_Unstable() {
 	Match(Rows, Terminal) => (AssertTrue(Terminal == false), Answers.RemoveAt(1))
 	Body(Root) {
 		global _HS_CACHE_LOADED, _HS_CACHE_ROWS, _GENERATED_HOTSTRINGS
-		Answers.Push(0, 0), _GENERATED_HOTSTRINGS := Map("old", 1)
+		_CLD_OldRows.Interruptible := []
+		Answers.Push(0, 0), _GENERATED_HOTSTRINGS := Map("old", 1), _HS_CACHE_ROWS := _CLD_OldRows("old.a", [1])
 		AssertExact("Error: Hotstring sources changed or could not be verified during cache initialization; no cache projection was published. Retry once the sources are stable.",
 			_EXP_Answer(HotstringsCacheEnsure))
 		AssertExact("2 0 0 0 0", Builds . " " . _HS_CACHE_LOADED . " " . _HS_CACHE_ROWS.Count . " " . _HS_CACHE_ROWS.SourceOrder.Length . " " . _GENERATED_HOTSTRINGS.Count)
-		Answers.Push(0, 1)
+		Answers.Push(0, 1), _HS_CACHE_ROWS := _CLD_OldRows("old.a", [1])
 		HotstringsCacheEnsure()
+		AssertExact("0 0", _HUI_Join(_CLD_OldRows.Interruptible, " "), "no key sees half of a change")
 		AssertExact("4 1 4", Builds . " " . _HS_CACHE_LOADED . " " . _HS_CACHE_ROWS["rolls.a"][1], "one change during the reading is waited out")
 	}
 	_CLD_With(Body, [_HotstringsCacheInventoryMatches, Match], Fakes*)
@@ -214,7 +244,7 @@ _CLD_Registers() {
 			Text .= " " . Name . "=" . Value
 		Seen.Push(Text)
 	}
-	First := ["*", "a★", "★b", true, false, true, 7, "de,en"], Second := ["?", "off", "o", false, true, false, "", ""], Third := ["", "c", "d", false, true, false, "", ""], Short := ["", "e", "f", false, false, false]
+	First := ["*", "a★", "★b", true, false, true, 7, "de,en"], Second := ["?", "off", "o", false, true, false, "", ""], Third := ["", "c", "d", false, true, false, "", ""], Short := ["", "e", "f", false, false, false], Seven := ["", "g", "h", false, false, false, 9]
 	Fakes := [[HSE_RegisterFromTomlFlags, Note], [LanguageConflicts_IsDisabled, (Category, Section, Trigger) => Category . Section . Trigger == "rollsa.boff"]]
 	Run(Expected, Args*) {
 		Seen.Length := 0
@@ -222,7 +252,7 @@ _CLD_Registers() {
 		AssertExact(Expected, _HUI_Join(Seen, "; "))
 	}
 	try {
-		ScriptInformation := Map("MagicKey", "j"), _HS_CACHE_ROWS := Map("rolls.a.b", [First, Second, Third], "bare", [Short])
+		ScriptInformation := Map("MagicKey", "j"), _HS_CACHE_ROWS := Map("rolls.a.b", [First, Second, Third], "bare", [Short], "seven", [Seven])
 		Mask := LanguageConflicts_TagMask(["de", "en"])
 		AssertTrue(Mask > 0)
 		Extra := Map("OnlyText", 0, "Priority", 99)
@@ -231,6 +261,7 @@ _CLD_Registers() {
 		AssertEqual(2, Extra.Count, "the caller's options are left as they were")
 		Run("0  e f Category=bare FinalResult=0 IsRepeat=0 Priority=" . HSE_PRIORITY_COMMON . " Section= SourceTrigger=e TimeActivationSeconds=0", "bare", {}, 0)
 		Run("0  e f Category=bare FinalResult=0 IsRepeat=0 Priority=0 Section= SourceTrigger=e TimeActivationSeconds=0", "bare", {}, "", 0)
+		Run("0  g h Category=seven FinalResult=0 IsRepeat=0 Priority=9 Section= SourceTrigger=g TimeActivationSeconds=0", "seven", {}, 0)
 		Run("", "none", {}, 0)
 	} finally ScriptInformation := SavedInfo, _HS_CACHE_ROWS := SavedRows
 }

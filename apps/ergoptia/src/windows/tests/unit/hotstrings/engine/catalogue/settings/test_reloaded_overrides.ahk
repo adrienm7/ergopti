@@ -143,6 +143,22 @@ _ORD_DefaultDelimiters() {
 		HSE_Terminators := Fake
 		AssertExact("abeg", HSE_TerminatorDefaultWordDelimiters())
 		AssertExact("abg", HSE_TerminatorDefaultConsumedDelimiters())
+		Rows := []
+		AssertExact("|", HSE_TerminatorDefaultWordDelimiters() . "|" . HSE_TerminatorDefaultConsumedDelimiters(), "none at all")
 	} finally HSE_Terminators := Saved
 }
 Test("delimiters: only the shipped ones are on by default (override-reload)", _ORD_DefaultDelimiters)
+
+; The magic key of the settings ends a word and is taken away with it.
+_ORD_MagicKey() {
+	global HSE_Terminators, HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS
+	Saved := [HSE_Terminators, HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS]
+	try {
+		HSE_Terminators := Terminators()
+		HSE_WORD_TERMINATORS := "old", HSE_CONSUMED_DELIMITERS := "old"
+		HotstringsConfigApplyMagicKey("😀")
+		AssertExact(HotstringsGetWordDelimiters() . "|" . HotstringsGetConsumedDelimiters(), HSE_WORD_TERMINATORS . "|" . HSE_CONSUMED_DELIMITERS)
+		AssertTrue(InStr(HSE_WORD_TERMINATORS, "😀") > 0 && InStr(HSE_CONSUMED_DELIMITERS, "😀") > 0)
+	} finally HSE_Terminators := Saved[1], HSE_WORD_TERMINATORS := Saved[2], HSE_CONSUMED_DELIMITERS := Saved[3]
+}
+Test("delimiters: the magic key is one of them (override-reload)", _ORD_MagicKey)
