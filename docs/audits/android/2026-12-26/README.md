@@ -2,18 +2,21 @@
 
 - Audited commit: `d853e23b2329f8317523fcb05d66e80ecf9f1b8f` (version 0.21.1, code 38).
 - Scope: `apps/ergoptia/src/android` and `packages/features/dictionary/src/android/engine`.
-- Not in this commit, so not audited: the number pad, the GIF search and the full suggestion bar.
+- The number pad, the GIF search and the full suggestion bar came later: see « Second look », at commit
+  `80fe7b48900d6a385d34a8148669637c277448fb` (version 0.30). All the rest describes the first commit.
 - Nothing was fixed here. Four exploitable flaws went to the maintainer's orchestrator in private. They are
   counted below and not described; do not publish before they are closed.
 
 **Verdict: not ready to publish.** A key can erase text with no finger on it, a common touch crashes the keyboard,
 the privacy page says something false, and Google Play refuses the target version.
 
+The table counts both looks.
+
 | Severity | Here | Reported in private |
 | -------- | ---: | ------------------: |
-| High     |    6 |                   1 |
-| Medium   |   16 |                   3 |
-| Low      |   11 |                   0 |
+| High     |    7 |                   1 |
+| Medium   |   19 |                   3 |
+| Low      |   15 |                   0 |
 
 ## Evidence
 
@@ -194,6 +197,72 @@ before touching the floor.
 | AND-32 | Words learned with a physical keyboard alone are never saved, since only `onFinishInputView` saves them (`Clavier.java:219`)                                | Trace                                         | Save in `onFinishInput` too                 |
 | AND-33 | With 3,000 learned words, one refresh of the bar takes about 14 ms on a desktop computer: every word is folded again at each letter (`Learned.java:221`)    | Measured once, accented words, the worst case | Keep the folded form                        |
 
+## Second look: number pad, GIF search, full bar
+
+At commit `80fe7b48900d6a385d34a8148669637c277448fb`. The class `SecondLookTest` of `evidence.md` holds 8 tests, run in the same way, and all
+fail there. No site was asked anything: the tests answer in their place.
+
+### AND-34 Opening the GIFs sends the last words typed, even in a private window (High)
+
+- **Where:** `Clavier.gifs` with `Web.asked`, then the constructor of `Gifs`, which calls `ask()`.
+- **Scenario:** write in a private window, then touch the GIF button to look. Up to four words leave at once for the
+  chosen site, before any search. Only passwords are left out.
+- **Contradiction:** the privacy page says that nothing typed leaves the device, apart from the words searched. The page
+  of GIFs does say that the last words are sent.
+- **Evidence:** test `privateWordsAreNotSentWhenThePageOpens`.
+- **Fix:** open on the trends, or on the words shown in the field with nothing sent before a touch. Never fill them in
+  where `learns` is false, nor in a field for an address or without suggestions. Make both pages say the same.
+
+### Medium
+
+**AND-35 A picture may arrive in another application.** `Gifs.take` waits for the network, then gives the picture to the
+field in use at that moment. Leave for another conversation meanwhile, and it goes there. Test
+`pictureTakenGoesToTheFieldThatAskedForIt`. Fix: drop the answer once the page is closed.
+
+**AND-36 A touch on a GIF may do nothing and say nothing (G2).** `Gifs.load` only logs a failure. Test
+`pictureThatDoesNotComeSaysSo`. Fix: show in `state` the message that a failed search shows.
+
+**AND-37 The rules of the sites and stores are not all followed.**
+
+- [GIPHY](https://developers.giphy.com/docs/api/) asks for a visible « Powered By GIPHY » mark where its search is used;
+  there is none. It forbids keeping copies of its pictures; `Web.picture` keeps 24 MB of them.
+- [Klipy](https://klipy.com/support/api-terms) asks for a visible credit, and allows only the previews to be kept.
+- [Imgflip](https://imgflip.com/terms) asks for a link to its site beside pictures loaded from it.
+- The Data safety form of Play has to name the words sent, and F-Droid may add the label NonFreeNet.
+- `README.md` of the application still says that it has no network permission.
+
+Fix: a credit and a link for the source in use, and no copy on the disk beyond the page. The full conditions of GIPHY
+refused to open here: read them before publication.
+
+### Low
+
+- **AND-38** A picture cut short stays in the cache and is never asked again: `Web.picture` trusts any file that exists.
+  Test `pictureCutShortIsAskedAgain`. Fix: write beside, then rename.
+- **AND-39** Enter in the search asks the site twice, which uses up its limit: `entered()` calls `write(false)`, which
+  asks, then `ask()`. Test `enterAsksOnce`. Fix: remove the second call.
+- **AND-40** An answer nested very deeply stops the application, and a picture of huge dimensions probably would, since
+  `ImageDecoder` gets no target size. Test `deepAnswerIsRefused`; the picture is a hypothesis. Fix: bound the depth, and
+  set the size of a cell.
+- **AND-41** Enter still writes a hotstring in a field of digits, where the code says there is none. Test
+  `hotstringInAFieldOfDigits`. Fix: the test of `numbers` in `enter()` too.
+
+### Changes to the first findings
+
+- **AND-20** is worse: 21 blocking questions for one letter instead of 13, because `touched()` and the star key ask too.
+- **AND-03** also reaches the GIFs: after a rotation during their search, a key would ask a pool that is shut down.
+  Trace; closing the page as proposed settles it.
+- **AND-06** costs twice as much, since the bar now measures its suggestions in two passes.
+
+### Found sound
+
+- The GIFs are off at first, and nothing asks the network before their page opens. Only `https` is accepted, answers
+  have a limit of size, and an older answer never replaces a newer one.
+- The keys of the sites stay out of the exported settings and of the log.
+- Digits: no learning, correction or undo in secret codes, a random order from `SecureRandom`, and no enlarged digit
+  above the finger. The pattern of the codes copied has bounds, so a long text cannot block it.
+- The emojis offered are read on a thread of their own. They add about one millisecond to each letter on a desktop
+  computer.
+
 ## What API 36 changes for us
 
 From the pages of [Android 15](https://developer.android.com/about/versions/15/behavior-changes-15) and
@@ -230,7 +299,7 @@ focus request, alarm, Bluetooth or health data.
 
 - **Google Play:** AND-04, AND-05 and AND-21 stand in the way. AND-11 and AND-12 change what the Data safety form must
   say.
-- **F-Droid:** no rule was found broken. There is no tracker, no Internet permission and no proprietary library, and
+- **F-Droid:** no rule was found broken. There is no tracker and no proprietary library, and
   prebuilt files come from Maven, which the
   [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) accepts. To check with F-Droid: its tools may not read
   the version, since the manifest is a template and there is no Gradle file.
@@ -243,7 +312,7 @@ focus request, alarm, Bluetooth or health data.
 
 - Password fields, text, web, visible and numeric: no hotstring, correction, suggestion, undo or learning.
 - Texts marked as sensitive never enter the history. Neither do texts copied while a password field is in use.
-- The manifest asks for no Internet permission. The service requires `BIND_INPUT_METHOD`, `Micro` and the provider are
+- The manifest asked for no Internet permission, which came with the GIFs. The service requires `BIND_INPUT_METHOD`, `Micro` and the provider are
   not exported, and the provider accepts no path outside its two folders.
 - There is no `PendingIntent`, broadcast receiver or WebView, and no log of typed text apart from AND-14.
 - The exported settings leave out copied texts, addresses, emoji counts and the background. They hold the user's own

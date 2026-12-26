@@ -444,3 +444,199 @@ public class EvidenceTest {
 	}
 }
 ```
+
+## Second look: `SecondLookTest.java`
+
+```java
+package keyboard;
+
+import android.content.*;
+import android.net.Uri;
+import android.os.*;
+import android.text.*;
+import android.view.*;
+import android.view.inputmethod.*;
+import java.io.*;
+import java.util.*;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
+
+/**
+ * The evidence of the second look, at the search of GIFs, the digits and the full bar, one test per flaw. Each asserts the
+ * right behavior, so each fails on the commit looked at; README.md says how to run them. No suite runs this file.
+ */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34, qualifiers = "w390dp-h860dp-notnight-480dpi")
+public class SecondLookTest {
+
+	final KeyboardTest t = new KeyboardTest();
+	static final int TEXT = InputType.TYPE_CLASS_TEXT, PASS = TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
+
+	@Before
+	public void up() { t.french(); }
+
+
+	void field(int type, int options) {
+		t.k.i.inputType = type;
+		t.k.i.imeOptions = options;
+		t.k.onStartInput(t.k.i, false);
+		t.k.onStartInputView(t.k.i, false);
+		t.lay();
+	}
+
+	Object get(Object o, Class<?> c, String n) throws Exception {
+		java.lang.reflect.Field f = c.getDeclaredField(n);
+		f.setAccessible(true);
+		return f.get(o);
+	}
+
+
+	final List<String> asked = Collections.synchronizedList(new ArrayList<String>());
+	static final String FOUND = "{\"data\":{\"memes\":[{\"name\":\"one\",\"url\":\"https://i.example/one.png\",\"width\":300}]}}";
+
+	void web(final Web.Net pictures) {
+		Store.prefs(t.k).edit().putBoolean(Web.ON, true).putString(Web.KEY + "giphy", "k").putString(Web.SOURCE, "GIPHY").commit();
+		Web.net = new Web.Net() {
+			public byte[] read(String a, int most) throws IOException {
+				asked.add(a);
+				return a.contains("i.example") ? pictures.read(a, most) : FOUND.getBytes("UTF-8");
+			}
+		};
+	}
+
+	void settle() throws Exception {
+		for (int i = 0; i < 12; i++) { Thread.sleep(40); ShadowLooper.idleMainLooper(500, java.util.concurrent.TimeUnit.MILLISECONDS); t.lay(); }
+	}
+
+	static byte[] png() {
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888);
+		ByteArrayOutputStream o = new ByteArrayOutputStream();
+		b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
+		return o.toByteArray();
+	}
+
+	void write(String s) {
+		t.k.f.e.replace(0, t.k.f.e.length(), s);
+		Selection.setSelection(t.k.f.e, s.length());
+	}
+
+	void take(Gifs g) throws Exception {
+		java.lang.reflect.Method m = Gifs.class.getDeclaredMethod("take", Web.Item.class);
+		m.setAccessible(true);
+		m.invoke(g, new Web.Item("one", "https://i.example/one.png", "https://i.example/full.png"));
+	}
+
+	@Test
+	public void privateWordsAreNotSentWhenThePageOpens() throws Exception {
+		t.start(1170);
+		web((a, n) -> png());
+		field(TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+		write("my private illness");
+		t.k.tool(9);
+		settle();
+		Assert.assertFalse(asked.toString(), asked.toString().contains("illness"));
+	}
+
+	@Test
+	public void pictureTakenGoesToTheFieldThatAskedForIt() throws Exception {
+		t.start(1170);
+		final java.util.concurrent.CountDownLatch slow = new java.util.concurrent.CountDownLatch(1);
+		web((a, n) -> {
+			if (a.contains("full")) for (boolean open = false; !open; ) try { slow.await(); open = true; } catch (InterruptedException e) { }
+			return png();
+		});
+		field(TEXT, 0);
+		t.k.tool(9);
+		settle();
+		take((Gifs) t.fr.getChildAt(2));
+		Thread.sleep(100);
+		t.k.onFinishInputView(true);
+		t.k.onFinishInput();
+		t.k.i.contentMimeTypes = new String[] { "image/*" };
+		field(TEXT, 0); // Another application.
+		KeyboardTest.sent = null;
+		slow.countDown();
+		settle();
+		Assert.assertNull("the picture went to another field", KeyboardTest.sent);
+	}
+
+	@Test
+	public void pictureThatDoesNotComeSaysSo() throws Exception {
+		t.start(1170);
+		web((a, n) -> { if (a.contains("full")) throw new IOException("offline"); return png(); });
+		field(TEXT, 0);
+		t.k.tool(9);
+		settle();
+		Gifs g = (Gifs) t.fr.getChildAt(2);
+		take(g);
+		settle();
+		android.widget.TextView state = (android.widget.TextView) get(g, Gifs.class, "state");
+		Assert.assertFalse("a tap on the picture did nothing and said nothing", state.getText().toString().isEmpty() && t.v.tips.isEmpty());
+	}
+
+	@Test
+	public void pictureCutShortIsAskedAgain() throws Exception {
+		t.start(1170);
+		web((a, n) -> png());
+		File f = new File(new File(t.k.getCacheDir(), "web"), Integer.toHexString("https://i.example/one.png".hashCode()) + "-" + "https://i.example/one.png".length());
+		f.getParentFile().mkdirs();
+		Store.write(f, "half"); // The process was killed, or the disk was full, while it was written.
+		Assert.assertArrayEquals(png(), Web.picture(t.k, "https://i.example/one.png"));
+	}
+
+	@Test
+	public void enterAsksOnce() throws Exception {
+		t.start(1170);
+		web((a, n) -> png());
+		field(TEXT, 0);
+		write("chat");
+		t.k.tool(9);
+		settle();
+		int before = asked.size();
+		((Gifs) t.fr.getChildAt(2)).entered();
+		settle();
+		int n = 0;
+		for (String a : asked.subList(before, asked.size())) if (a.contains("giphy.com")) n++;
+		Assert.assertEquals(1, n);
+	}
+
+	@Test
+	public void deepAnswerIsRefused() throws Exception {
+		StringBuilder b = new StringBuilder("{\"data\":[");
+		for (int i = 0; i < 200000; i++) b.append("{\"a\":");
+		try { Web.parse(b.toString()); } catch (IOException e) { return; }
+		Assert.fail("accepted");
+	}
+
+	@Test
+	public void hotstringInAFieldOfDigits() throws Exception {
+		t.start(1170);
+		Store.prefs(t.k).edit().putString("mine", "06 = 06 11 22 33 44\n").commit();
+		ShadowLooper.idleMainLooper();
+		field(InputType.TYPE_CLASS_PHONE, 0);
+		t.k.value("06");
+		t.k.enter();
+		Assert.assertEquals("06", t.k.f.e.toString());
+	}
+
+	@Test
+	public void questionsAskedToTheApplicationForOneLetter() throws Exception {
+		t.start(1170);
+		final int[] n = { 0 };
+		t.k.f = new KeyboardTest.Fake(new View(t.k)) {
+			public CharSequence getTextBeforeCursor(int a, int b) { n[0]++; return super.getTextBeforeCursor(a, b); }
+			public CharSequence getTextAfterCursor(int a, int b) { n[0]++; return super.getTextAfterCursor(a, b); }
+			public CharSequence getSelectedText(int f) { n[0]++; return super.getSelectedText(f); }
+			public int getCursorCapsMode(int m) { n[0]++; return super.getCursorCapsMode(m); }
+			public ExtractedText getExtractedText(ExtractedTextRequest q, int f) { n[0]++; return super.getExtractedText(q, f); }
+		};
+		t.k.value("a");
+		t.k.onUpdateSelection(0, 0, 1, 1, -1, -1);
+		Assert.assertTrue(n[0] + " blocking questions for one letter", n[0] <= 4);
+	}
+}
+```
