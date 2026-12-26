@@ -1,0 +1,294 @@
+# tools/build/remap_runtime_build_sink_packaging_mutation_test.py
+"""The native packaging continuation inside the original signed claim.
+
+The signing continuation is the real one; the packager and the source factory
+are finite stand-ins, so only what the sink hands over and refuses is observed.
+
+Covers: HandOver, Refusals, Retirement.
+"""
+
+import contextlib
+import hashlib
+import io
+import sys
+import time
+import types
+import unittest
+from unittest.mock import patch
+
+from remap_runtime_build_signing_mutation_support import BUILD, PRODUCTS, SigningCase
+
+
+class SourceRefusal(RuntimeError):
+    code = "source_retired"
+
+
+class Image:
+    def __init__(self, root, repository, sdk):
+        self.root = root
+        self.projection = types.SimpleNamespace(repository=repository, sdk_dependencies=sdk)
+
+
+class PackagingCase(SigningCase):
+    PROFILE = BUILD.LIVE_OWNED_SOURCE_PROFILE
+
+    def setUp(self):
+        super().setUp()
+        self.events = []
+        self.packager_calls = []
+        self.validated = []
+        self.results = []
+        self.during_package = None
+        self.image_changes = {}
+        self.payload = None
+        self.sink_class = lambda *arguments: BUILD._ProductionSink(
+            *arguments, self.repository / "build/macos/luasocket-build"
+        )
+
+    def factory(self):
+        def current_staged(image, deadline):
+            self.events.append("source")
+
+        def capture_payload(image, deadline):
+            self.payload = types.SimpleNamespace(image=image)
+            return self.payload
+
+        def current_payload(payload, deadline):
+            self.events.append(("payload", payload))
+
+        return types.SimpleNamespace(
+            StagedSource=Image,
+            SourceRefusal=SourceRefusal,
+            current_staged_source=current_staged,
+            capture_virtual_hid_driver_payload=capture_payload,
+            current_virtual_hid_driver_payload=current_payload,
+        )
+
+    def package(self, *arguments, **keywords):
+        self.packager_calls.append((arguments, keywords))
+        # The packager checks the claim and the sources around each of its tools.
+        arguments[9]()
+        keywords["source_current"]()
+        if keywords["driver_payload_current"] is not None:
+            keywords["driver_payload_current"]()
+        if self.during_package:
+            self.during_package(arguments, keywords)
+        return "packaged by the stand-in"
+
+    def make_sink(self, deadline, **credentials):
+        sink = super().make_sink(deadline, **credentials)
+        sink.production_module._package_live = self.package
+        return sink
+
+    def produce(self):
+        """Sign, then package, and return the CompilationSigning."""
+        deadline = time.monotonic() + 120
+        screen = io.StringIO()
+        factory = self.factory()
+        with (
+            contextlib.redirect_stderr(screen),
+            patch.object(BUILD, "_observed_run_phase", self.run_phase),
+            patch.object(BUILD, "_source_factory", lambda: factory),
+            patch.object(BUILD, "validate_current_owned_record", self.validated.append),
+        ):
+            sink = self.make_sink(deadline)
+            digest = hashlib.sha256(b"retained input\n").hexdigest()
+            inputs = BUILD.snapshot_inputs(self.source_root, {"input.txt": digest}, deadline)
+            details = {
+                "root": inputs.root,
+                "repository": self.repository,
+                "sdk": self.PROFILE == BUILD.SDK_OWNED_SOURCE_PROFILE,
+                **self.image_changes,
+            }
+            self.record = {"source_profile": self.PROFILE}
+            self.image = Image(**details)
+            self.inputs = inputs
+            self.sink = sink
+            result = sink.prepare(self.record, inputs, self.image, [], deadline)
+        self.log = screen.getvalue()
+        self.assertEqual(result.signing.status, "prepared_signed_snapshot", self.log)
+        return result
+
+    def refused_packaging(self, code):
+        self.produce()
+        self.assertIs(type(self.sink.packaged), BUILD.ProductionFailure, self.log)
+        self.assertEqual((self.sink.packaged.code, self.sink.packaged.status), (code, "refused"))
+        return self.sink.packaged
+
+
+class HandOver(PackagingCase):
+    def test_the_packager_receives_the_signed_members_and_the_admitted_credentials(self):
+        self.produce()
+        self.assertEqual(self.sink.packaged, "packaged by the stand-in", self.log)
+        self.assertEqual(self.validated, [self.record])
+        arguments, keywords = self.packager_calls[0]
+        self.assertEqual(
+            arguments[:4],
+            (
+                self.sink.source.root,
+                self.owner,
+                self.repository / "build/macos/luasocket-build",
+                self.record,
+            ),
+        )
+        directories, files = arguments[4], arguments[5]
+        self.assertIn(PRODUCTS[0][0], directories)
+        self.assertIn(PRODUCTS[2][0], files)
+        self.assertEqual(
+            arguments[6:9], (self.public_leaf.read_bytes(), self.identity, self.keychain)
+        )
+        self.assertIs(keywords["daemon_report"], True)
+        self.assertIsNone(keywords["staged_source"])
+        self.assertIsNone(keywords["driver_payload"])
+        self.assertIsNone(keywords["driver_payload_current"])
+        self.assertIsNone(self.payload)
+
+    def test_an_installed_sdk_source_brings_its_image_and_driver_payload(self):
+        self.PROFILE = BUILD.SDK_OWNED_SOURCE_PROFILE
+        self.produce()
+        self.assertEqual(self.sink.packaged, "packaged by the stand-in", self.log)
+        _, keywords = self.packager_calls[0]
+        self.assertIs(keywords["daemon_report"], False)
+        self.assertIs(keywords["staged_source"], self.image)
+        self.assertIs(keywords["driver_payload"], self.payload)
+        self.assertIs(self.payload.image, self.image)
+        self.assertIn(("payload", self.payload), self.events)
+
+    def test_the_source_is_checked_again_after_the_packager_returns(self):
+        self.during_package = lambda *_: self.events.append("packaged")
+        self.produce()
+        self.assertIn("source", self.events[self.events.index("packaged") :], self.log)
+
+
+class Refusals(PackagingCase):
+    def test_a_packager_refusal_keeps_the_signature_and_names_packaging(self):
+        def refuse(*_):
+            raise self.sink.production_module.ProductBuildRefusal("no notary")
+
+        self.during_package = refuse
+        packaged = self.refused_packaging("production_packaging")
+        self.assertIsNone(packaged.resource_failure)
+        self.assertIn("[owned-build] packaging", self.log)
+
+    def test_an_error_with_resource_custody_is_retained_whole(self):
+        primary = OSError("still open")
+        primary._resource_custody = object()
+
+        def refuse(*_):
+            raise primary
+
+        self.during_package = refuse
+        self.assertIs(self.refused_packaging("production_packaging").resource_failure, primary)
+
+    def test_a_loaded_backend_refusal_keeps_its_own_code(self):
+        class BackendError(RuntimeError):
+            code = "backend_said_no"
+
+        def refuse(*_):
+            raise BackendError("refused")
+
+        backend = types.SimpleNamespace(NativeBuildError=BackendError)
+        self.during_package = refuse
+        with patch.dict(sys.modules, {BUILD.PRODUCTION_BACKEND_MODULES[0]: backend}):
+            self.refused_packaging("backend_said_no")
+
+    def check_image_refused(self):
+        self.refused_packaging("source_identity")
+        self.assertEqual(self.packager_calls, [])
+
+    def test_an_image_of_another_source_is_never_packaged(self):
+        for changes in (
+            {"root": "/elsewhere"},
+            {"repository": "/elsewhere"},
+            {"sdk": True},
+        ):
+            with self.subTest(changes=changes):
+                self.setUp()
+                self.image_changes = changes
+                self.check_image_refused()
+
+    def test_an_sdk_record_needs_an_image_with_sdk_dependencies(self):
+        self.PROFILE = BUILD.SDK_OWNED_SOURCE_PROFILE
+        self.image_changes = {"sdk": False}
+        self.check_image_refused()
+
+    def test_a_lookalike_of_the_factory_image_is_refused(self):
+        class Lookalike(Image):
+            pass
+
+        export = BUILD._ProductionSink.export_signed
+
+        def substituted(sink, record, inputs, image, *rest):
+            image.__class__ = Lookalike
+            return export(sink, record, inputs, image, *rest)
+
+        with patch.object(BUILD._ProductionSink, "export_signed", substituted):
+            self.check_image_refused()
+
+    def test_nothing_but_the_claimed_objects_themselves_is_packaged(self):
+        for position in range(5):
+            with self.subTest(position=position):
+                self.setUp()
+                export = BUILD._ProductionSink.export_signed
+
+                def detached(sink, *arguments, position=position, export=export):
+                    changed = list(arguments)
+                    # record, inputs, image, directories, files
+                    changed[position] = (
+                        dict(changed[position]) if isinstance(changed[position], dict) else object()
+                    )
+                    return export(sink, *changed)
+
+                with patch.object(BUILD._ProductionSink, "export_signed", detached):
+                    self.refused_packaging("handoff_required")
+                self.assertEqual((self.packager_calls, self.validated), ([], []))
+
+
+class Retirement(PackagingCase):
+    def test_the_claim_and_the_packager_closures_end_with_the_signed_scope(self):
+        kept = {}
+        export = BUILD._ProductionSink.export_signed
+
+        def keeping(sink, *arguments):
+            kept["claim"] = arguments[7]
+            return export(sink, *arguments)
+
+        def keep(arguments, keywords):
+            kept["retained"] = arguments[9]
+            kept["claim_members"] = kept["claim"].members()
+            kept["claim_inputs"] = kept["claim"].inputs()
+
+        self.during_package = keep
+        with patch.object(BUILD._ProductionSink, "export_signed", keeping):
+            self.produce()
+        directories, files = kept["claim_members"]
+        self.assertIn(PRODUCTS[2][0], files)
+        self.assertIn(PRODUCTS[0][0], directories)
+        self.assertEqual(kept["claim_inputs"], (self.record, self.inputs, self.image))
+        self.assertIsNone(self.sink._distribution_claim)
+        for name, code in (("retained", "handoff_required"), ("claim", "handoff_required")):
+            call = kept[name] if name == "retained" else kept[name].current
+            with self.subTest(name=name), self.assertRaises(BUILD.BASE.NativeBuildError) as caught:
+                call()
+            self.assertEqual(caught.exception.code, code)
+
+    def test_a_claim_withdrawn_during_packaging_stops_it(self):
+        def withdraw(arguments, keywords):
+            self.sink._distribution_claim = None
+            arguments[9]()
+
+        self.during_package = withdraw
+        self.refused_packaging("handoff_required")
+
+    def test_a_tree_tampered_during_packaging_refuses_the_signature(self):
+        def tamper(arguments, keywords):
+            self.rewrite(PRODUCTS[2][0])
+            arguments[9]()
+
+        self.during_package = tamper
+        with self.assertRaisesRegex(AssertionError, "refused"):
+            self.produce()
+
+
+if __name__ == "__main__":
+    unittest.main()
