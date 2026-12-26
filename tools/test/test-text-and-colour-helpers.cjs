@@ -200,7 +200,7 @@ for (const [L, C, h] of [
 	[0.5, 0, Infinity]
 ])
 	assert.throws(() => colour.oklchToHex(L, C, h), {
-		message: `oklch(${L} ${C} ${h}) is not a colour`
+		message: `oklch(${L} ${C} ${h}) is not a color`
 	});
 
 assert.deepEqual(colour.channels('#0a80ff'), [10, 128, 255]);

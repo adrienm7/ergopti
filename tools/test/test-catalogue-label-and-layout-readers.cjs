@@ -119,7 +119,7 @@ assert.equal(
 		const all = read(150);
 		assert.equal(all.length, 150);
 		assert.deepEqual(all.at(-1), { path: 'p149', key: 'k149', type: 'feature' });
-		assert.throws(() => read(149), /yielded 149 labelled row\(s\); its shape changed\.$/);
+		assert.throws(() => read(149), /yielded 149 labeled row\(s\); its shape changed\.$/);
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}

@@ -59,7 +59,7 @@ const INPUTS = Object.freeze(
 		'{tools.lib}/android-app.cjs',
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/platform-stages.cjs',
-		'{tools.lib}/products.cjs',
+		'{tools.lib}/product/products.cjs',
 		'{tools.lib}/repo-paths.cjs',
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',

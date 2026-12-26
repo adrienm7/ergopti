@@ -109,7 +109,7 @@ function classifyMenuRow(row, where) {
 	}
 	if (row.unavailable !== undefined) {
 		if (row.unavailable !== 'hide' && row.unavailable !== 'grey')
-			throw new Error(`${where}: unavailable must be "hide" or "gray"`);
+			throw new Error(`${where}: unavailable must be "hide" or ${JSON.stringify('grey')}`);
 		const restricted =
 			Array.isArray(row.platforms) &&
 			row.platforms.length > 0 &&

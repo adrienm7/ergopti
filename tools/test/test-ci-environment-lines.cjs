@@ -37,13 +37,13 @@ function environment() {
 		environmentLines({ 'one.two-three': 'x/y', z9: 'w' }, naming),
 		'P_ONE_TWO_THREE=x/y\nP_Z9=w\nPRODUCT_REVERSE_DNS=a.b\nPRODUCT_THE_APP_FILE_STEM=Name\n'
 	);
-	const done = spawnSync(process.execPath, [script('paths-env.cjs')], { encoding: 'utf8' });
+	const done = spawnSync(process.execPath, [script('runner/paths-env.cjs')], { encoding: 'utf8' });
 	assert.equal(done.status, 0, done.stderr);
 	assert.equal(done.stdout, environmentLines(ids, products.manifest));
 	assert.ok(done.stdout.includes(`\nPRODUCT_APP_DISPLAY=${products.name('app', 'display')}\n`));
 	const imported = spawnSync(
 		process.execPath,
-		['-e', `require(${JSON.stringify(script('paths-env.cjs'))})`],
+		['-e', `require(${JSON.stringify(script('runner/paths-env.cjs'))})`],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(imported.stdout, '');
@@ -79,7 +79,7 @@ function matrixCommand() {
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'site-matrix-'));
 	const output = path.join(folder, 'output');
 	const run = (args, port = output) =>
-		spawnSync(process.execPath, [script('site-matrix.cjs'), ...args], {
+		spawnSync(process.execPath, [script('scope/site-matrix.cjs'), ...args], {
 			encoding: 'utf8',
 			env: { ...process.env, GITHUB_OUTPUT: port }
 		});

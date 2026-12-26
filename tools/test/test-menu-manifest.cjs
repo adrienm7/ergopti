@@ -12434,7 +12434,7 @@ console.log(
 	]) {
 		assert.throws(
 			() => validateMenuAvailability({ frame: [{ ...row, ...change }] }),
-			/disabled_reason_key|greyed row/,
+			/disabled_reason_key|grayed row/,
 			'malformed reasoned toggle must refuse'
 		);
 	}

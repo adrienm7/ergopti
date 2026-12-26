@@ -37,7 +37,7 @@
 				"{keyboard.package}/tests/macos/unit/engine/runtime_install/test_install_progress.lua",
 				"{keyboard.package}/tests/macos/unit/engine/runtime_install/test_runtime_install.lua",
 				"{keyboard.package}/tests/macos/unit/engine/runtime_install/test_runtime_service_repair.lua",
-				"{ergoptia.macos}/tests/unit/layouts/engine/test_input_sources_bounded_mutations.lua",
+				"{layouts}/tests/macos/unit/engine/test_input_sources_bounded_mutations.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/configuration/test_restore_recommended_no_confirm.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/keyboard_layout/test_startup_layout_pause_generation.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_boot_shortcuts_sync_transaction.lua",
