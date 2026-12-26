@@ -34,7 +34,22 @@ const products = require('../lib/product/products.cjs');
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
 const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
+const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
+
+/** A budget refuses what costs more, takes a small move of the bytes alone, and never rises. */
+function checkBudgets() {
+	const budgets = { slack: 10, most: { memory: 1000, questions: 3 } };
+	const rows = (memory, questions) => [
+		{ name: 'memory', unit: 'B', median: memory },
+		{ name: 'questions', unit: '', median: questions }
+	];
+	assert.deepEqual(Bench.over(rows(1100, 3), budgets), []);
+	assert.equal(Bench.over(rows(1101, 3), budgets).length, 1, 'more than the slack');
+	assert.equal(Bench.over(rows(1000, 4), budgets).length, 1, 'one question more');
+	assert.equal(Bench.over(rows(1000, 3).slice(1), budgets).length, 1, 'nothing measured it');
+	assert.deepEqual(Bench.tightened(rows(1050, 2), budgets).most, { memory: 1000, questions: 2 });
+}
 
 /** The app's files run its job and no desktop lane; the data it reads runs its job too. */
 function checkScope() {
@@ -243,6 +258,7 @@ function checkEngineCheck() {
 	assert.match(java, /if \(problems > 0\) \{[^}]*System\.exit\(1\);/);
 }
 
+checkBudgets();
 checkScope();
 checkPlan();
 checkDownloads();

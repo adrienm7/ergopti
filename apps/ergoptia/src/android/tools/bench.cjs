@@ -14,7 +14,12 @@
  * 2. Every time comes with its 95th percentile and its worst: a keyboard is judged
  *    on the key that lags, not on the mean.
  *
- * USAGE:  npm run bench:android [-- --no-build] [-- --against=<file>] [-- --save=<file>]
+ * 3. Budgets only get stricter: tests/budgets.json holds the most of what is counted,
+ *    never a time, which a busy machine would fail by chance. --check holds them, and
+ *    --tighten lowers them to what was measured.
+ *
+ * USAGE:  npm run bench:android [-- --no-build] [-- --check | --tighten]
+ *                               [-- --against=<file>] [-- --save=<file>]
  * ==============================================================================
  */
 
@@ -23,13 +28,17 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
 const { OUT, TEST_APK, run } = require('./build-apk.cjs');
 const { CLASSES, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
 
+const ANDROID = repoPaths.abs('ergoptia.android');
 const BENCH = path.join(OUT, 'bench-classes');
 const RESULT = path.join(OUT, 'bench.tsv');
+const BUDGETS = path.join(ANDROID, 'tests', 'budgets.json');
 const KIB = 1024;
+const PERCENT = 100;
 /** The folders of the assets that are told apart in the size. */
 const PART = /^assets\/(?:[\w-]+(?=\/)|[\w.-]+$)/;
 
@@ -99,12 +108,56 @@ function print(rows, earlier) {
 	}
 }
 
+/**
+ * What costs more than its budget. A budget nothing measured any more is an error too: it would hold nothing.
+ * @param {{name: string, unit: string, median: number}[]} rows What was measured.
+ * @param {{slack: number, most: Object<string, number>}} budgets The budgets, and the share in percent a count may move by.
+ * @returns {string[]} One sentence for each.
+ */
+function over(rows, { slack, most }) {
+	const measured = new Map(rows.map((row) => [row.name, row]));
+	return Object.entries(most).flatMap(([name, limit]) => {
+		const row = measured.get(name);
+		if (!row) return [`${name}: nothing measured it`];
+		// A question is a whole number, asked or not: it takes no slack.
+		const allowed = row.unit === 'B' ? limit * (1 + slack / PERCENT) : limit;
+		return row.median <= allowed
+			? []
+			: [`${name}: ${shown(row.median, row.unit)}, for ${shown(limit, row.unit)} at most`];
+	});
+}
+
+/** Lowers each budget to what was measured; none is ever raised. */
+function tightened(rows, budgets) {
+	const measured = new Map(rows.map((row) => [row.name, row.median]));
+	const most = Object.fromEntries(
+		Object.entries(budgets.most).map(([name, limit]) => [
+			name,
+			Math.min(limit, Math.ceil(measured.get(name) ?? limit))
+		])
+	);
+	return { ...budgets, most };
+}
+
+/** Holds the budgets, or lowers them. */
+function judge(rows, tighten) {
+	const budgets = JSON.parse(fs.readFileSync(BUDGETS, 'utf8'));
+	if (tighten)
+		fs.writeFileSync(BUDGETS, `${JSON.stringify(tightened(rows, budgets), null, '\t')}\n`);
+	const costly = over(rows, budgets);
+	if (costly.length > 0)
+		throw new Error(`The keyboard costs more than its budget:\n  ${costly.join('\n  ')}`);
+	console.log(`Budgets: ${Object.keys(budgets.most).length} held.`);
+}
+
 function main() {
 	const options = {};
 	for (const argument of process.argv.slice(2)) {
-		const found = /^--(no-build|against|save)(?:=(.+))?$/.exec(argument);
-		if (!found || (found[1] === 'no-build') !== (found[2] === undefined))
-			throw new Error('usage: bench.cjs [--no-build] [--against=<file>] [--save=<file>]');
+		const found = /^--(no-build|check|tighten|against|save)(?:=(.+))?$/.exec(argument);
+		if (!found || ['against', 'save'].includes(found[1]) !== (found[2] !== undefined))
+			throw new Error(
+				'usage: bench.cjs [--no-build] [--check | --tighten] [--against=<file>] [--save=<file>]'
+			);
 		options[found[1]] = found[2] ?? true;
 	}
 	if (!options['no-build']) run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
@@ -113,6 +166,9 @@ function main() {
 	console.log(`Columns: ${earlier ? 'median before, ' : ''}median, 95th percentile, worst.`);
 	print(rows, earlier);
 	if (options.save) fs.writeFileSync(options.save, `${JSON.stringify(rows, null, '\t')}\n`);
+	if (options.check || options.tighten) judge(rows, options.tighten);
 }
 
 if (require.main === module) libraries.runTool(main);
+
+module.exports = Object.freeze({ over, tightened });
