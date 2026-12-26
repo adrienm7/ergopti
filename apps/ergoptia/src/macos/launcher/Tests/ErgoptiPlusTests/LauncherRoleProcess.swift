@@ -65,6 +65,8 @@ final class LauncherRoleProcess {
 	func hangUp() {
 		if control >= 0 { _ = shutdown(control, Int32(SHUT_WR)) } else { Darwin.close(input); input = -1 }
 	}
+	/// Closes both ways of its socket, as a driver that was killed does.
+	func vanish() { Darwin.close(control); control = -1 }
 	/// The next line it says, or nil once it says nothing more.
 	func next() -> String? {
 		var line: [UInt8] = [], byte: UInt8 = 0
