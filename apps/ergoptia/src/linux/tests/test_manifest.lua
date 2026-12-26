@@ -476,6 +476,7 @@ local MODULES = {
 	"tests.unit.keyboard.tap_hold.test_small_rules",
 	"tests.unit.keyboard.tap_hold.test_tap_dance_config",
 	"tests.unit.keyboard.tap_hold.test_tap_dance_keys",
+	"tests.unit.keyboard.tap_hold.test_engine_dance_holds",
 	"tests.unit.keyboard.tap_hold.test_space_end_char",
 	"tests.unit.keyboard.tap_hold.test_ai_off",
 	"tests.unit.platform.input.keyboard_hook.test_adapter",
