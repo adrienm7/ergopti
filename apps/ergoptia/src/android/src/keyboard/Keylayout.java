@@ -140,11 +140,24 @@ final class Keylayout {
 			char c = xml.charAt(i + 1);
 			if (c == '/') now--;
 			else if (Character.isLetter(c)) {
-				int end = xml.indexOf('>', i);
+				int end = end(xml, i);
 				if (end < 0 || xml.charAt(end - 1) != '/') most = Math.max(most, ++now);
 			}
 		}
 		return most;
+	}
+
+	/** Where the tag that starts there ends, or -1: a « > » between quotes is only what a key writes. */
+	private static int end(String xml, int from) {
+		char quote = 0;
+		for (int i = from; i < xml.length(); i++) {
+			char c = xml.charAt(i);
+			if (quote != 0) {
+				if (c == quote) quote = 0;
+			} else if (c == '"' || c == '\'') quote = c;
+			else if (c == '>') return i;
+		}
+		return -1;
 	}
 
 	private static int number(Element e, String a) throws IOException {

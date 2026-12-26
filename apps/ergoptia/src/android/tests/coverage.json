@@ -8,8 +8,8 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 96,
-	"branches": 90.3,
+	"lines": 96.1,
+	"branches": 90.6,
 	"classes": {
 		"Act": {
 			"lines": 100,
@@ -53,7 +53,7 @@
 		},
 		"Clavier": {
 			"lines": 98.4,
-			"branches": 90.7
+			"branches": 90.8
 		},
 		"ClipApps": {
 			"lines": 76.2,
@@ -69,7 +69,7 @@
 		},
 		"ClipFilter": {
 			"lines": 100,
-			"branches": 96.9
+			"branches": 100
 		},
 		"ClipKind": {
 			"lines": 100,
@@ -164,12 +164,12 @@
 			"branches": 96.2
 		},
 		"KeyboardView": {
-			"lines": 94.9,
-			"branches": 88
+			"lines": 95.6,
+			"branches": 88.8
 		},
 		"Keylayout": {
-			"lines": 97.3,
-			"branches": 94.9
+			"lines": 97.4,
+			"branches": 96.2
 		},
 		"KeyNeighbours": {
 			"lines": 100,
@@ -185,7 +185,7 @@
 		},
 		"Layout": {
 			"lines": 100,
-			"branches": 90.2
+			"branches": 97.6
 		},
 		"Learned": {
 			"lines": 95.8,
@@ -197,7 +197,7 @@
 		},
 		"Lessons": {
 			"lines": 100,
-			"branches": 90.9
+			"branches": 100
 		},
 		"Letters": {
 			"lines": 98.5,
@@ -277,7 +277,7 @@
 		},
 		"Spoken": {
 			"lines": 100,
-			"branches": 86.4
+			"branches": 88.3
 		},
 		"Stage": {
 			"lines": 98.1,
