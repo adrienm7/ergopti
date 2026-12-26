@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:38 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 00:51 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -16,7 +16,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Bug under way: a sequence scoped to one app never fires when a longer one with the same prefix exists for another app. Lua: commit 4cdb8512 of `shortcuts-lua`; page `shortcut_sequences_engine.js`: `web-dialogs`; Windows `engine.ahk`, about lines 475 and 614: `shortcuts-windows`. The three must behave alike.
 - Fixed in the container of `tools-build-python-b`: `tools/compact_data_sql.py` lost four kinds of statistics for good on a second run.
 - **Serious, under way:** the workflow editor refuses save, test, approve and export on Linux and macOS (« bad_type /workflows »: the mark of JSON arrays is lost before `workflows/src/common/engine/model.lua:394`). `keyboard-linux` owns the whole fix (page, `editor_host.lua`, macOS menu, Linux bridge); to check on Windows too, the page is common.
-- Reported, to check: Windows pending binding of `editor_host.ahk`: fixed (`4b4ac829`, `actions-workflows-windows`, not pushed; compare with the Linux fix); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`); Windows `combinations.ahk` lost letter on suspend, error when the last pair is removed (`keyboard-windows`).
+- Reported, to check: Windows pending binding of `editor_host.ahk`: fixed (`4b4ac829`, `actions-workflows-windows`, not pushed; compare with the Linux fix); Linux `tap_hold/engine/engine.lua:71` memory leak (`keyboard-linux`).
 - Fixed in `keyboard-linux`: pair engine memory leak, key lost while settings are saved, text messages of the action picker, workflow window closed.
 - `keyboard-macos-engine`: 11 of 12 files done (2,029 mutants, 1,983 killed, 46 equivalents to review at integration, 0 alive), `init.lua` left; final run with the full test list still to do.
 - `swift-end` holds the merge with dev (`2cd5c7748b`), measuring under way. The Swift lane of the tool is only on `mutation/swift-lane` (`f6817ffd69`, tools alone): to bring to dev with the tool repairs.
@@ -30,6 +30,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Workflow run going on after a cancel (between `on_step` and `perform`) or after a deadline (`ports.cancel` called before the token is spent): fixed in Lua (`411b385c`, `b041f9bb`, `actions-workflows-lua`, local at 00:38); `runner.ahk` with `actions-workflows-windows`.
 - `tap-hold-windows`: about 45 commits in the hook at 00:38 (branch still at dev's start), quick scores 88 to 99.6 %, three Windows bugs fixed.
 - Windows `ParseTomlFile` keeps a dotted key whole: `keys.KeyF = "ctrl"` under `[home_row]` is refused, macOS and Linux apply it. Reader: `core/text/engine/toml/helpers.ahk`, to give with `core-windows-b` or `core-windows` (whichever page lists it).
+- `keyboard-windows`: about 450 new tests green under Wine, second push started 00:51 (the first was refused after 73 min); keys, AltGr and the star key at 100 %. Fixed: second key lost when the last pair is removed while one waits; a symbol pair such as `a / A` wrapped only by its opening letter.
 
 ## Branches
 
@@ -42,16 +43,16 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/gestures-macos-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/gestures-windows-wip` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/keyboard-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/keyboard-linux-tests` | 26/12 23:54 | 15 | `fc723d0566` | test(keyboard): waiting, undecided and busy keys of the pair engine |
 | `mutation/keyboard-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/metrics-linux-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/shortcuts-lua-tests` | 26/12 23:04 | 1 | `34fd39cd65` | test(mutation): read every shortcut test folder for the shared and Linux rules |
 | `mutation/shortcuts-macos-tests` | 26/12 23:41 | 15 | `5994ed06ff` | test(shortcuts): split the layer wheel state cases under the function limit |
 | `mutation/swift-end` | 27/12 00:28 | 106 | `68b9128add` | docs(mutation): list what to try on a Mac for the swift lot |
 | `mutation/tap-hold-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
-| `mutation/tools-build-python-a-tests` | 27/12 00:10 | 27 | `dc5133f8eb` | test(tools): kill the last reachable snapshot deadline and write bounds |
+| `mutation/tools-build-python-a-tests` | 27/12 00:16 | 30 | `2b42d46123` | fix(tools): refuse a source folder the remap patch cannot resolve |
 | `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
 | `mutation/web-dialogs-tests` | 27/12 00:06 | 35 | `6876e2a3db` | docs(repo): add the sequence fix to the web dialogs lot page |
-| `mutation/web-hotstring-editor-tests` | 26/12 23:54 | 47 | `40869015c0` | docs(repo): record the state of the hotstring editor mutation lot |
+| `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
 | `mutation/web-imports-palette-tests` | 27/12 00:24 | 58 | `d36028dd15` | fix(hotstrings): read RTF on the oldest supported WebView |
 | `mutation/web-layout-editor-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
