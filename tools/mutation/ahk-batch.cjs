@@ -46,8 +46,10 @@ const LOADING_MS = 120000;
 const TRIES = 2;
 // The runs of a test that kills a mutant.
 const PROOFS = 4;
-// A test below this time runs before the others, however near these are.
+// A test below the first time runs before the others, however near these are, and
+// one beyond the second runs after them, whatever it killed.
 const QUICK_MS = 100;
+const LONG_MS = 3000;
 // Mutants judged by one process, and the test time each may take there.
 const BATCH = 250;
 const BATCH_TEST_MS = 2000;
@@ -57,20 +59,21 @@ const QUOTED_OUTPUT = 300;
  * Judges some mutants in one process.
  * @param {object} session Open wine-host session.
  * @param {object} desktop One of its desktops.
- * @param {{runner: string, told: string}} scripts Absolute paths of a judging runner
- *   and of the file its child scripts read (ahk-child.cjs).
+ * @param {{runner: string, told: string, budget: number}} scripts Absolute paths of a
+ *   judging runner and of the file its child scripts read (ahk-child.cjs), and the time
+ *   each mutant may take there in milliseconds, 0 without a limit.
  * @param {{file: string, test: string, ms: number, tries?: number}[]} tests Every test the
  *   batch needs; file is below tests/, and tries is how often it runs without any mutant.
  * @param {{number: number, place: number, tests: number[]}[]} mutants Their switch
  *   numbers, their places, and the indexes of their tests in the order to run them.
- * @returns {Promise<{states: Map<number, string>, stopped: number|null, trying: number|null, running: number|null, tried: number[], unusable: Map<number, {kind: string, why: string, early: boolean}>, places: number[]|null, refusedLine: number|null, output: string}>}
- *   states holds the settled mutants; stopped is the one the process ended on;
+ * @returns {Promise<{states: Map<number, string>, capped: Map<number, number>, stopped: number|null, trying: number|null, running: number|null, tried: number[], unusable: Map<number, {kind: string, why: string, early: boolean}>, places: number[]|null, refusedLine: number|null, output: string}>}
+ *   states holds the settled mutants, capped how many tests the time of one left out; stopped is the one the process ended on;
  *   trying is the index of the test it ended on without any mutant, running that of
  *   the slow one it ended on with one; tried are those that can judge; unusable gives,
  *   by index, the failed run and the message of each test that fails there without
  *   any mutant, and whether it did before any mutant ran; places is what a probe tells, null when it is unknown.
  */
-async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
+async function judgeBatch(session, desktop, { runner, told, budget }, tests, mutants) {
 	const dir = fs.mkdtempSync(path.join(session.root, 'batch-'));
 	const at = (name) => path.join(dir, name);
 	// The suite's own key of a test file (_TestFileKey).
@@ -79,8 +82,7 @@ async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 		at('tests.txt'),
 		tests
 			.map(
-				({ file, test, ms, tries = TRIES }) =>
-					`${tries}\t${Number(ms <= QUICK_MS)}\t${key(file)}\t${test}\n`
+				({ file, test, ms, tries = TRIES }) => `${tries}\t${paceOf(ms)}\t${key(file)}\t${test}\n`
 			)
 			.join('')
 	);
@@ -104,6 +106,7 @@ async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 			ERGOPTI_MUTATION_PLAN: wine.windowsPath(at('plan.txt')),
 			ERGOPTI_MUTATION_STEPS: wine.windowsPath(at('steps.txt')),
 			ERGOPTI_MUTATION_TOLD: wine.windowsPath(told),
+			ERGOPTI_MUTATION_BUDGET: String(budget),
 			ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap'))
 		},
 		stop: () => {
@@ -120,6 +123,12 @@ async function judgeBatch(session, desktop, { runner, told }, tests, mutants) {
 	return { ...readSteps(steps), refusedLine: refusedLine(output), output };
 }
 
+/** The pace of a test: 1 for the quick ones, 3 for the long ones. */
+function paceOf(ms) {
+	if (ms <= QUICK_MS) return 1;
+	return ms <= LONG_MS ? 2 : 3;
+}
+
 /**
  * How long the script may stay silent after the steps it wrote: while it loads,
  * tries one test, runs a slow one against a mutant, or runs all the quick ones.
@@ -134,6 +143,7 @@ function limitAfter({ ready, trying, running }, tests) {
 /** Reads the lines a judging runner wrote. */
 function readSteps(steps) {
 	const states = new Map();
+	const capped = new Map();
 	const unusable = new Map();
 	let stopped = null;
 	let trying = null;
@@ -153,12 +163,13 @@ function readSteps(steps) {
 		else if (number === 'slots') places = state === 'unknown' ? null : state.split(',').map(Number);
 		else if (state === 'started') stopped = Number(number);
 		else if (state === 'running') running = Number(kind) - 1;
-		else if (state === 'killed' || state === 'survived') {
+		else if (['killed', 'survived', 'capped'].includes(state)) {
+			if (state === 'capped') capped.set(Number(number), Number(kind));
 			states.set(Number(number), state);
 			stopped = null;
 		}
 	}
-	return { states, stopped, ready, trying, running, absent, unusable, tried, places };
+	return { states, capped, stopped, ready, trying, running, absent, unusable, tried, places };
 }
 
 /** The line AutoHotkey refused to load the script for, or null. */
@@ -184,8 +195,9 @@ class BatchJudge {
 	 * Judges most of some mutants: first with their likeliest tests, then, those
 	 * still alive, with every test that enters their code.
 	 * @param {{mutant: object}[]} jobs The mutants.
-	 * @param {(job: object, state: string) => void} record Told « killed » or
-	 *   « survived »; a mutant it is told nothing of needs its own process.
+	 * @param {(job: object, state: string, left: number) => void} record Told « killed »,
+	 *   « survived », or « capped » with the number of tests its time left out; a
+	 *   mutant it is told nothing of needs its own process.
 	 * @param {number|null} deadline Epoch milliseconds after which no batch starts.
 	 */
 	async settle(jobs, record, deadline) {
@@ -193,7 +205,7 @@ class BatchJudge {
 		const likeliest = (mutant) => this.likeliest(mutant);
 		const alive = [];
 		const first = (job, state) =>
-			state === 'survived' && !this.met.has(job.mutant) ? alive.push(job) : record(job, state);
+			state !== 'killed' && !this.met.has(job.mutant) ? alive.push(job) : record(job, state);
 		await this.round(jobs, likeliest, first, deadline);
 		await this.round(alive, every, record, deadline);
 		await this.probeAll([...this.met]);
@@ -217,12 +229,13 @@ class BatchJudge {
 		});
 	}
 
-	/** The usable tests entering a mutant's function: the quick ones, then the others, the nearest first. */
+	/** The usable tests entering a mutant's function: the quick ones, the nearest first, then the others, the cheapest first. */
 	sorted(mutant) {
 		const usable = this.fitness.usable(mutant, this.reaching(mutant)[0]);
 		const sorted = this.order.sort(mutant.file, usable, (test) => test);
 		const quick = sorted.filter(({ ms }) => ms <= QUICK_MS);
-		return [...quick, ...sorted.filter(({ ms }) => ms > QUICK_MS)];
+		const others = sorted.filter(({ ms }) => ms > QUICK_MS);
+		return [...quick, ...others.sort((left, right) => left.ms - right.ms)];
 	}
 
 	/** Runs, once and in a fresh process, each « once » test some mutant still doubts. */
@@ -289,7 +302,7 @@ class BatchJudge {
 			const usable = this.fitness.usable(job.mutant, this.reaching(job.mutant)[0]);
 			if (state === 'survived' && usable.every((test) => tests.get(job).includes(test)))
 				this.met.add(job.mutant);
-			record(job, state);
+			record(job, state, result.capped.get(number));
 		}
 		const lists = [cloth.full, ...openMutants(cloth, result)];
 		// The same mutants again only without the test this process ended on.
@@ -334,7 +347,7 @@ class BatchJudge {
 		fs.writeFileSync(runner, judging(this.runner.write(files), start));
 		this.tree.write(worker, mutant.paths, text);
 		tellChildren(this.roots[worker]);
-		const scripts = { runner, told: childFile(this.roots[worker]) };
+		const scripts = { runner, told: childFile(this.roots[worker]), budget: this.budget || 0 };
 		try {
 			const desktop = this.session.desktops[worker];
 			return await judgeBatch(this.session, desktop, scripts, listed, mutants);
@@ -383,4 +396,4 @@ function openMutants(
 	return [woven.filter((index) => !states.has(index + 1) && index + 1 !== stopped)];
 }
 
-module.exports = { BatchJudge, limitAfter, openMutants, readSteps, refusedLine };
+module.exports = { BatchJudge, limitAfter, openMutants, paceOf, readSteps, refusedLine };
