@@ -603,6 +603,11 @@ local function current_or_prepare()
 	_state.current = generation
 	_state.last_phase = "prepared"
 	invoke_callback("lease.phase", _state.phase_listener, "prepared", generation.token)
+	-- Rules written for a generation its listener stopped could never switch on.
+	if generation.stop_requested then
+		Logger.info(LOG, "Karabiner lease generation %s not used: stopped while it was announced.", generation.token)
+		return nil
+	end
 	Logger.debug(LOG, "Prepared Karabiner lease generation %s.", generation.token)
 	return generation
 end
