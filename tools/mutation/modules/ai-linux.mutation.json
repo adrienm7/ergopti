@@ -1631,6 +1631,90 @@
 			"original": "not request.operation",
 			"replacement": "false",
 			"reason": "a request without an operation has no retire nor settled function, so both pcalls fail and the same false is answered"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "local parsed = spec ~= \"\" and require(\"ai.engine.prediction.vision\").parse(spec) or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "parse() refuses the empty string, so an off system reads nil whether or not the call is made"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not off then return current_label, nil end",
+			"original": "current_label, nil",
+			"replacement": "nil",
+			"reason": "system_rows() and disabled_app_rows() hand back no rows here, and the caller reads the other value only when there are rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not record then return current_label, nil end",
+			"original": "current_label, nil",
+			"replacement": "nil",
+			"reason": "system_rows() and disabled_app_rows() hand back no rows here, and the caller reads the other value only when there are rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not parsed then return end",
+			"original": "not parsed",
+			"replacement": "false",
+			"reason": "the model row is disabled while nothing is parsed, and the renderer gives a disabled row no handler"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not model_rows then return current_label, nil end",
+			"original": "current_label, nil",
+			"replacement": "nil",
+			"reason": "system_rows() and disabled_app_rows() hand back no rows here, and the caller reads the other value only when there are rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not rows then return #apps, nil end",
+			"original": "#apps, nil",
+			"replacement": "nil",
+			"reason": "system_rows() and disabled_app_rows() hand back no rows here, and the caller reads the other value only when there are rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if answer == \"\" then return end",
+			"original": "answer == \"\"",
+			"replacement": "false",
+			"reason": "add() refuses a name that normalizes to nothing, so a blank answer stores nothing either way"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if answer == \"\" then return end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "add() refuses a name that normalizes to nothing, so a blank answer stores nothing either way"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not rows then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not rows then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "agent_disabled_apps_present = function() return #apps > 0 end,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the getter only places a separator under the removal rows, and with none above it the renderer drops a leading separator"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "local children = ManifestMenu.build(\"agent_menu\", \"Agent\", nil, nil, menu_ctx, providers)",
+			"original": "\"Agent\"",
+			"replacement": "\"\"",
+			"reason": "the shared renderer never reads its category argument outside a category_toggle row, which no menu declares"
 		}
 	]
 }
