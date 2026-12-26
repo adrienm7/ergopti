@@ -655,7 +655,7 @@ public class Clavier
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		remember();
-		if (!secret && !mailField && current().indexOf('@') < 0) {
+		if (!secret && !numbers && !mailField && current().indexOf('@') < 0) {
 			Hotstrings.Edit e = hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
