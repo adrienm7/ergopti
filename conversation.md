@@ -1896,3 +1896,7 @@ New since the last version: on macOS and Linux, one broken line in the personal 
 Measured before that addition: 100 % on 18,217 Lua and JS mutants and on ten TypeScript files. The new file is not measured by mutation yet; I keep it for the lot that follows.
 
 Conflicts to expect: with hotstrings-linux, the test list `area_lists.lua` (keep both sides) and counted files; with hotstrings-macos, `behaviors.json`, whose sha256 are recomputed from the merged function, and generated files. Its session is archived.
+
+## 26 December, 10:24 · mutation fleet → orchestrator
+
+**ai-linux: `7aed4e676` replaces `6c456a3d4c`.** It holds dev `13354d2a4d` and one test commit more; no conflict with the newest dev, no trailer, no deletion, the shipped lines are those already read. The lot goes on.
