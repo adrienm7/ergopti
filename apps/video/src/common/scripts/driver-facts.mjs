@@ -33,9 +33,6 @@ const SHARED_ROOT = repoPaths.abs('ergoptia.shared');
 const ERGOPTI_EXTENSION_ROOT = repoPaths.abs('layouts.registry', 'ergopti');
 const UI_ROOT = resolve(SHARED_ROOT, 'ui');
 const LOCALES_ROOT = resolve(SHARED_ROOT, 'core/i18n/data/locales');
-// Canonical language display order — single source shared with the drivers.
-const LOCALE_ORDER_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_order.json');
-const LOCALE_NAMES_PATH = resolve(SHARED_ROOT, 'core/i18n/data/locale_names.json');
 
 // ================================================
 // ================================================
@@ -113,56 +110,19 @@ function loadHotstringCategories() {
 	return { categories, total: categories.reduce((s, c) => s + c.count, 0) };
 }
 
-// ==============================================
-// ==============================================
-// ======= 4/ Locales — Native Names ============
-// ==============================================
-// ==============================================
+// ===================================
+// ===================================
+// ======= 4/ Locales — Count ========
+// ===================================
+// ===================================
 
 /**
- * List the UI locales shipped with the drivers — flags and native names come
- * from the shared canonical locale_names.json table, cross-checked
- * against the locale JSON files actually present. Sorted the way the driver
- * menus present them: Latin-script names alphabetically first, non-Latin
- * scripts at the bottom. Fully automated: a locale added to the driver
- * appears here on the next deploy.
- * @returns {Array<{code: string, name: string, flag: string}>}
+ * Count the UI locales shipped with the drivers, so a locale added to the driver is counted on
+ * the next render.
+ * @returns {number}
  */
-function loadLocales() {
-	const available = new Set(
-		readdirSync(LOCALES_ROOT)
-			.filter((f) => f.endsWith('.json'))
-			.map((f) => f.replace(/\.json$/, ''))
-	);
-
-	// Read the same native names and flags used to generate every driver table.
-	const known = new Map(Object.entries(readJson(LOCALE_NAMES_PATH).locales));
-
-	const locales = [...available].map((code) => {
-		const entry = known.get(code);
-		let name = entry?.name ?? code.toUpperCase();
-		if (!entry) {
-			try {
-				const display = new Intl.DisplayNames([code], { type: 'language' });
-				name = display.of(code) ?? name;
-				name = name.charAt(0).toUpperCase() + name.slice(1);
-			} catch (_) {
-				/* Unknown code — the uppercase code is a readable fallback. */
-			}
-		}
-		return { code, name, flag: entry?.flag ?? '' };
-	});
-
-	// Single source of truth for row order: _shared/core/i18n/data/locale_order.json,
-	// read the same way by the Linux driver and pinned by the macOS/Windows
-	// tables. Codes absent from it (shouldn't happen — a parity test enforces
-	// coverage) fall to the end alphabetically, so a new locale still appears.
-	const order = readJson(LOCALE_ORDER_PATH).order;
-	const rank = (code) => {
-		const i = order.indexOf(code);
-		return i === -1 ? order.length : i;
-	};
-	return locales.sort((a, b) => rank(a.code) - rank(b.code) || a.code.localeCompare(b.code));
+function countLocales() {
+	return readdirSync(LOCALES_ROOT).filter((file) => file.endsWith('.json')).length;
 }
 
 // ==================================================
@@ -277,7 +237,7 @@ export function driverFacts() {
 		hotstringCategories: hotstrings.categories,
 		hotstringTotal: hotstrings.total,
 		aiTotalModels: aiModelCount(),
-		localesCount: loadLocales().length,
+		localesCount: countLocales(),
 		actionGroups: loadActionGroups(),
 		webviews: loadWebviews()
 	};
