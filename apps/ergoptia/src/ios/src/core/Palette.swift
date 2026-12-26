@@ -61,6 +61,24 @@ public struct Tone: Equatable, Sendable {
 		return end
 	}
 
+	/// The same hue, fuller or brighter; a gray stays one.
+	func shade(saturation: Double, value: Double) -> Tone {
+		let high = parts.max()!
+		let range = high - parts.min()!
+		let isGray = high == 0 || range / high < Tone.gray
+		return Tone(hue: hue, saturation: isGray ? (high == 0 ? 0 : range / high) : saturation, value: value)
+	}
+
+	/// In degrees; 0 for a gray.
+	private var hue: Double {
+		let high = parts.max()!
+		let range = high - parts.min()!
+		if range == 0 { return 0 }
+		let sixth = high == red
+			? (green - blue) / range : high == green ? 2 + (blue - red) / range : 4 + (red - green) / range
+		return (sixth * 60 + 360).truncatingRemainder(dividingBy: 360)
+	}
+
 	private static let steps = 25
 	/// Under this saturation a color is a gray, which must not take a hue.
 	private static let gray = 0.1
@@ -71,13 +89,7 @@ public struct Tone: Equatable, Sendable {
 		let high = parts.max()!
 		let range = high - parts.min()!
 		guard high > 0, range / high > Tone.gray else { return mixed(with: end, share) }
-		let hue: Double
-		if high == red { hue = (green - blue) / range } else if high == green { hue = 2 + (blue - red) / range } else {
-			hue = 4 + (red - green) / range
-		}
-		return Tone(
-			hue: (hue * 60 + 360).truncatingRemainder(dividingBy: 360), saturation: min(1, range / high + share),
-			value: high * (1 - share))
+		return Tone(hue: hue, saturation: min(1, range / high + share), value: high * (1 - share))
 	}
 }
 
@@ -93,6 +105,21 @@ public struct Palette: Sendable {
 	/// How the keys that are no letter are dressed.
 	public enum Style: String, CaseIterable, Sendable {
 		case glow, quiet, gradient, floating, plain
+	}
+
+	/// How the star key is drawn, whatever the style of the others.
+	public enum Star: String, CaseIterable, Sendable {
+		case accent, plain, night, gold, style
+	}
+
+	/// The color of Enter: a shade of the theme, so that the accent is left to the star and to what is on.
+	public enum Enter: String, CaseIterable, Sendable {
+		case deep, soft, lighter, pale, neon, accent
+	}
+
+	/// The thin line around keys, a shade of what it surrounds.
+	public enum Edge: String, CaseIterable, Sendable {
+		case auto, lighter, darker, none
 	}
 
 	/// The colors and the shape of one key.
@@ -119,18 +146,32 @@ public struct Palette: Sendable {
 	private static let belowDark = 0.55
 	private static let belowLight = 0.16
 	private static let commandShare = 0.75
+	private static let gold = Tone(hex: "ffd166")!
+	/// The saturation and the brightness of each shade of Enter.
+	private static let enterShades: [Enter: (saturation: Double, value: Double)] = [
+		.deep: (0.82, 0.5), .soft: (0.5, 0.72), .lighter: (0.5, 0.48), .pale: (0.12, 0.93), .neon: (0.8, 0.88)
+	]
+	/// On a light theme Enter is darker, to stand out as much.
+	private static let enterByDay = 0.66
+	private static let edgeLighter = 0.12
+	private static let edgeDarker = 0.18
 	/// From this luminance a background counts as light.
 	private static let lightFrom = 0.18
 
 	public let back, key, special, ink, dim, pressed, accent, mark: Tone
 	private let accentInk, deep, vivid, pale, paleInk, enter: Tone
 	private let style: Style
+	private let star: Star
+	private let edge: Edge
 
 	/// - Parameters:
 	///   - accent: The user's own accent, or nil for that of the theme.
 	///   - isDark: Whether the system is in its dark look, for the theme that follows it.
-	public init(_ theme: Theme, _ style: Style, accent own: Tone? = nil, isDark: Bool) {
-		self.style = style
+	public init(
+		_ theme: Theme, _ style: Style, star: Star = .style, enter shade: Enter = .deep, edge: Edge = .auto,
+		accent own: Tone? = nil, isDark: Bool
+	) {
+		(self.style, self.star, self.edge) = (style, star, edge)
 		let neutral = Palette.neutral
 		if let hue = Palette.hues[theme] {
 			accent = own ?? Tone(hue: hue.accent, saturation: 0.55, value: 1)
@@ -148,7 +189,7 @@ public struct Palette: Sendable {
 		special = key.mixed(with: below, Palette.commandShare)
 		accentInk = Palette.ink(on: accent)
 		deep = accent.readable(on: .white, Palette.deepContrast)
-		vivid = deep
+		vivid = Palette.enter(shade, back: back, key: key) ?? deep
 		pale = Tone.white.mixed(with: accent, 0.1)
 		paleInk = accent.readable(on: pale, Palette.textContrast)
 		enter = key.mixed(with: accent, 0.32)
@@ -160,6 +201,26 @@ public struct Palette: Sendable {
 	/// The dark or the light text, whichever reads best on a color.
 	private static func ink(on ground: Tone) -> Tone {
 		neutral.contrast(with: ground) >= Tone.white.contrast(with: ground) ? neutral : .white
+	}
+
+	/// The shade of Enter, of the hue of the theme; nil for the accent.
+	private static func enter(_ shade: Enter, back: Tone, key: Tone) -> Tone? {
+		guard let shade = enterShades[shade] else { return nil }
+		let isDay = back.luminance > lightFrom
+		return (isDay ? back : key).shade(saturation: shade.saturation, value: shade.value * (isDay ? enterByDay : 1))
+	}
+
+	/// The line around a fill, or nil for none.
+	public func edge(of fill: Tone) -> Tone? {
+		let isLighter = edge == .lighter || (edge == .auto && back.luminance <= Palette.lightFrom)
+		if edge == .none { return nil }
+		return fill.mixed(with: isLighter ? .white : .black, isLighter ? Palette.edgeLighter : Palette.edgeDarker)
+	}
+
+	private func starDress() -> Dress {
+		let fill = star == .night ? deep.mixed(with: .black, 0.45) : special
+		let ink = star == .plain ? self.ink : star == .gold ? Palette.gold : accent
+		return Dress(fill: fill, ink: ink.readable(on: fill, Palette.signContrast))
 	}
 
 	private func dress(on fill: Tone, isPill: Bool = false) -> Dress {
@@ -178,6 +239,7 @@ public struct Palette: Sendable {
 			let isInverted = style == .plain || style == .gradient
 			return isInverted ? Dress(fill: ink, ink: back) : Dress(fill: deep, ink: .white, isPill: isFloating)
 		}
+		if kind == .star, star != .style { return starDress() }
 		switch (style, kind) {
 		case (.quiet, _): return Dress(fill: key, ink: kind == .space ? ink : mark)
 		case (.plain, .star): return Dress(fill: accent, ink: accentInk)

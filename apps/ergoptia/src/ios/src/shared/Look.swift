@@ -17,7 +17,9 @@ struct Look {
 	let hasBubble: Bool
 
 	init(_ settings: Settings, isDark: Bool) {
-		palette = Palette(settings.choice("theme"), settings.choice("style"), isDark: isDark)
+		palette = Palette(
+			settings.choice("theme"), settings.choice("style"), star: settings.choice("star"), enter: settings.choice("enter"),
+			edge: settings.choice("edge"), isDark: isDark)
 		keyHeight = CGFloat(settings.number("key_height"))
 		corner = CGFloat(settings.number("corner"))
 		hasShiftCorners = settings.flag("corners_shift")

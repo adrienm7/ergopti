@@ -48,4 +48,10 @@ final class Field: TextTarget {
 
 	func insert(_ text: String) { before += text }
 	func deleteBackward() { _ = before.popLast() }
+
+	func move(_ characters: Int) {
+		let text = before + after
+		let at = text.index(text.startIndex, offsetBy: before.count + characters)
+		(before, after) = (String(text[..<at]), String(text[at...]))
+	}
 }

@@ -79,7 +79,7 @@ public final class KeyboardModel {
 		switch page {
 		case .signs: board = Board.signs()
 		case .numbers:
-			if case .numbers(let sign) = field { board = Board.numberPad(sign: sign) }
+			if case .numbers(let sign) = field { board = Board.numberPad(sign: sign, isCalculator: settings.text("pad_order") == "calculator") }
 		case .letters, .emojis, .clips: board = letters()
 		}
 	}
@@ -89,6 +89,8 @@ public final class KeyboardModel {
 		shape.hasDigits = settings.flag("digits")
 		shape.last = settings.choice("last_column")
 		shape.middle = settings.choice("middle_key")
+		shape.before = settings.text("before")
+		shape.beyond = settings.text("beyond")
 		shape.needsGlobe = needsGlobe
 		shape.row = settings.text(isSplit ? "split_row" : "row")
 		func drawn(_ gap: Float) -> Board {

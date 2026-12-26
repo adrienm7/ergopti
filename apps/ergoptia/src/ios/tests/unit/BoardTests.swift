@@ -90,6 +90,21 @@ final class BoardTests: XCTestCase {
 		for kind in [KeyKind.star, .enter, .page] { XCTAssertTrue(kinds.contains(kind), "\(kind)") }
 	}
 
+	func testTheSideColumnsStandBesideTheLettersOfEveryShape() throws {
+		for id in ["ergopti", "azerty", "bepo", "qwerty"] {
+			let layout = try Fixtures.layout(id)
+			for column in ["keyboard", "undo,back,word,delete"] {
+				for var shape in shapes() where shape.middle == .right {
+					let bare = Board.compact(layout, shape).width
+					(shape.before, shape.beyond) = (column, column)
+					let board = Board.compact(layout, shape)
+					XCTAssertNil(problem(board), "\(id) \(shape)")
+					XCTAssertEqual(board.width, bare + 2, accuracy: BoardTests.slack)
+				}
+			}
+		}
+	}
+
 	func testTheNumberPadHoldsEveryDigit() {
 		XCTAssertEqual(Set(Board.numberPad(sign: ",").keys.compactMap(\.text)), Set((0...9).map(String.init) + [","]))
 	}

@@ -77,6 +77,11 @@ public final class WordService {
 		return engine.suggest(context(before), strength, count: max).map { written($0.text, before) }
 	}
 
+	/// What the word that ends a text could have been, right or not.
+	public func alternatives(_ before: String, max: Int) -> [String] {
+		max > 0 ? engine.alternatives(context(before), count: max).map { written($0, before) } : []
+	}
+
 	/// The share of each letter to come.
 	public func nextLetters(_ before: String) -> [String: Float] {
 		Dictionary(uniqueKeysWithValues: engine.nextLetters(context(before)).map {

@@ -28,6 +28,22 @@ final class LookTests: XCTestCase {
 		}
 	}
 
+	/// Star and Enter have their own colors, which must read as well.
+	func testTheStarAndEnterAreReadable() {
+		for theme in Palette.Theme.allCases {
+			for star in Palette.Star.allCases {
+				for enter in Palette.Enter.allCases {
+					let palette = Palette(theme, .glow, star: star, enter: enter, isDark: true)
+					for kind in [KeyKind.star, .enter] {
+						let dress = palette.dress(kind)
+						let contrast = dress.ink.contrast(with: dress.fill)
+						XCTAssertGreaterThanOrEqual(contrast, Palette.signContrast, "\(theme) \(star) \(enter)")
+					}
+				}
+			}
+		}
+	}
+
 	private func catalog() throws -> SettingsCatalog { try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)) }
 
 	func testSettingsKeepWhatTheUserChose() throws {
@@ -57,6 +73,9 @@ final class LookTests: XCTestCase {
 		}
 		XCTAssertEqual(try values("theme"), Palette.Theme.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("style"), Palette.Style.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("star"), Palette.Star.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("enter"), Palette.Enter.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("edge"), Palette.Edge.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("last_column"), Board.LastColumn.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("middle_key"), Board.MiddleKey.allCases.map(\.rawValue))
 		XCTAssertEqual(try Set(values("shape")).subtracting(["iso", "ansi", "compact"]), try boards())

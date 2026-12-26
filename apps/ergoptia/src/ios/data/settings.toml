@@ -47,6 +47,30 @@ label = "Touche du milieu"
 help = "Entre les deux mains, K sur Ergopti"
 
 [[pages.rows]]
+id = "before"
+type = "choice"
+default = ""
+values = ["", "keyboard", "clips,cut,copy,paste"]
+names = ["Aucune", "Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj", "Presse-papiers, couper, copier, coller"]
+label = "Colonne du bord gauche"
+
+[[pages.rows]]
+id = "beyond"
+type = "choice"
+default = ""
+values = ["", "keyboard", "undo,back,word,delete", "undo,up,down,delete"]
+names = ["Aucune", "Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer", "Annuler et effacer : caractère, mot, à droite", "Annuler, flèches et Supprimer"]
+label = "Colonne du bord droit"
+
+[[pages.rows]]
+id = "pad_order"
+type = "choice"
+default = "phone"
+values = ["phone", "calculator"]
+names = ["Téléphone : 1 2 3 en haut", "Calculatrice : 7 8 9 en haut"]
+label = "Pavé numérique"
+
+[[pages.rows]]
 id = "row"
 type = "text"
 default = "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4"
@@ -95,6 +119,30 @@ default = "glow"
 values = ["glow", "quiet", "gradient", "floating", "plain"]
 names = ["Lueur", "Discret", "Dégradé", "Flottant", "Sobre"]
 label = "Style des touches"
+
+[[pages.rows]]
+id = "star"
+type = "choice"
+default = "accent"
+values = ["accent", "plain", "night", "gold", "style"]
+names = ["Étoile en couleur d’accent", "Comme Effacer", "Fond bleu nuit", "Étoile dorée", "Selon le style des touches"]
+label = "Touche ★"
+
+[[pages.rows]]
+id = "enter"
+type = "choice"
+default = "deep"
+values = ["deep", "soft", "lighter", "pale", "neon", "accent"]
+names = ["Couleur du thème, profonde", "Couleur du thème, douce", "Un peu plus claire que les touches", "Couleur du thème, pâle", "Couleur du thème, néon", "Couleur d’accent"]
+label = "Touche Entrée"
+
+[[pages.rows]]
+id = "edge"
+type = "choice"
+default = "auto"
+values = ["auto", "lighter", "darker", "none"]
+names = ["Automatique", "Plus claire", "Plus foncée", "Aucune"]
+label = "Ligne autour des touches"
 
 [[pages.rows]]
 id = "key_height"
@@ -208,6 +256,13 @@ max = 6
 step = 1
 unit = ""
 label = "Nombre de suggestions"
+
+[[pages.rows]]
+id = "emoji_tips"
+type = "switch"
+default = true
+label = "Proposer des emojis"
+help = "Après un mot qui en nomme un"
 
 [[pages.rows]]
 id = "tip_space"

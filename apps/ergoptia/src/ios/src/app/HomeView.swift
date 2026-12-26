@@ -62,6 +62,7 @@ struct PreviewView: UIViewRepresentable {
 		let after = ""
 		func insert(_ text: String) {}
 		func deleteBackward() {}
+		func move(_ characters: Int) {}
 	}
 
 	let settings: Settings

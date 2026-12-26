@@ -111,7 +111,12 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let corner = dress.isPill ? frame.height / 2 : min(look.corner, frame.height / 2)
 		if !dress.isBare || isPressed {
 			UIColor(isPressed ? look.palette.pressed : dress.fill).setFill()
-			UIBezierPath(roundedRect: frame, cornerRadius: corner).fill()
+			let shape = UIBezierPath(roundedRect: frame, cornerRadius: corner)
+			shape.fill()
+			if let edge = look.palette.edge(of: isPressed ? look.palette.pressed : dress.fill) {
+				UIColor(edge).setStroke()
+				shape.stroke()
+			}
 		}
 		let ink = UIColor(isPressed ? look.palette.ink : dress.ink)
 		if let text = model.drawn(key) {

@@ -20,6 +20,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		var before: String { MainActor.assumeIsolated { proxy().documentContextBeforeInput ?? "" } }
 		var after: String { MainActor.assumeIsolated { proxy().documentContextAfterInput ?? "" } }
 		func insert(_ text: String) { MainActor.assumeIsolated { proxy().insertText(text) } }
+		func move(_ characters: Int) {
+			MainActor.assumeIsolated { proxy().adjustTextPosition(byCharacterOffset: characters) }
+		}
 		func deleteBackward() { MainActor.assumeIsolated { proxy().deleteBackward() } }
 	}
 
@@ -53,7 +56,28 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		} catch {
 			fatalError("the keyboard cannot read its data: \(error)")
 		}
+		// Read after the first drawing: the emojis are not needed to type.
+		if model.settings.flag("emoji_tips") {
+			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
+		}
 		build()
+	}
+
+	private func offerEmojis() {
+		let all = allEmojis()
+		let uses = (try? Store.emojiUses()) ?? [:]
+		model.typist.emojisNamed = { all.named($0, uses: uses, max: $1) }
+	}
+
+	private func allEmojis() -> Emojis {
+		if let emojis { return emojis }
+		do {
+			let all = try Emojis(list: Store.text("emoji-list.txt"), words: Store.text("emoji-words.txt"))
+			emojis = all
+			return all
+		} catch {
+			fatalError("the emojis cannot be read: \(error)")
+		}
 	}
 
 	private var look: Look { Look(model.settings, isDark: traitCollection.userInterfaceStyle == .dark) }
@@ -122,7 +146,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	/// Releases what a page can read again: over its limit, iOS ends a keyboard without a word.
 	override func didReceiveMemoryWarning() {
 		super.didReceiveMemoryWarning()
-		if model.page != .emojis { emojis = nil }
+		if model.page != .emojis {
+			emojis = nil
+			model.typist.emojisNamed = nil
+		}
 	}
 
 	// ======= Fields =======
@@ -269,15 +296,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	}
 
 	private func emojiPage() -> UIView {
-		do {
-			let all = try emojis ?? Emojis(list: Store.text("emoji-list.txt"), words: Store.text("emoji-words.txt"))
-			emojis = all
-			let page = EmojiPage(emojis: all, uses: try Store.emojiUses())
-			page.onEmoji = { [weak self] in self?.write(emoji: $0) }
-			return page
-		} catch {
-			fatalError("the emojis cannot be read: \(error)")
-		}
+		let page = EmojiPage(emojis: allEmojis(), uses: (try? Store.emojiUses()) ?? [:])
+		page.onEmoji = { [weak self] in self?.write(emoji: $0) }
+		return page
 	}
 
 	private func write(emoji: String) {

@@ -100,6 +100,38 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "bonjour ")
 	}
 
+	func testTheCursorPutBackInAWordOffersOthers() throws {
+		let typist = try typist()
+		(field.before, field.after) = ("la mai", "son est")
+		typist.moved()
+		let tip = try XCTUnwrap(typist.tips().first)
+		XCTAssertNotEqual(tip.label, "maison")
+		typist.take(tip)
+		XCTAssertEqual(field.before, "la \(tip.label)")
+		XCTAssertEqual(field.after, " est")
+	}
+
+	func testACorrectionTouchedLaterGivesBackWhatWasTyped() throws {
+		let typist = try typist()
+		type("Ma regle ", typist)
+		(field.before, field.after) = ("Ma règle", " ")
+		typist.moved()
+		XCTAssertEqual(typist.tips().first?.label, "« regle »")
+		typist.take(typist.tips()[0])
+		XCTAssertEqual(field.before + field.after, "Ma regle ")
+	}
+
+	func testAWordOffersTheEmojiItNames() throws {
+		let typist = try typist()
+		let emojis = try Emojis(list: Fixtures.text("emoji-list.txt"), words: Fixtures.text("emoji-words.txt"))
+		typist.emojisNamed = { emojis.named($0, uses: [:], max: $1) }
+		type("un chat ", typist)
+		let tip = try XCTUnwrap(typist.tips().first { $0.kind == .emoji }, "\(typist.tips())")
+		typist.take(tip)
+		XCTAssertEqual(field.before, "un chat \(tip.label) ")
+		XCTAssertTrue(emojis.named("tres", uses: [:], max: 2).isEmpty)
+	}
+
 	func testWhatIsTypedIsLearnedAndKept() throws {
 		let first = try typist()
 		type("Bonjour ergoptix, ergoptix.", first)

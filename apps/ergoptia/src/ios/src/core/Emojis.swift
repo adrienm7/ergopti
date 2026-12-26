@@ -56,6 +56,27 @@ public struct Emojis: Sendable {
 		}
 	}
 
+	/// Words of the search that stand in every sentence and would bring an emoji each time.
+	private static let vague = Set(
+		"""
+		tres plus bien tout tous avec dans pour sans chez super comme fait bon bonne grand petit
+		very with good well this that have from your what like nice more over open
+		""".split(whereSeparator: \.isWhitespace).map(String.init))
+	private static let shortestName = 3
+
+	/// The emojis a word names by itself, the most used first; none for a word that says too little.
+	public func named(_ word: String, uses: [String: Double], max: Int) -> [String] {
+		let word = word.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+		guard word.count >= Emojis.shortestName, !Emojis.vague.contains(word) else { return [] }
+		let found = groups.flatMap(\.emojis).filter { emoji in
+			let parts = emoji.words.split(separator: "|", maxSplits: 1)
+			if parts.first?.split(separator: ";").contains(where: { $0 == word }) ?? false { return true }
+			return word.count > Emojis.shortestName && parts.count > 1 && parts[1].split(separator: " ").contains { $0 == word }
+		}.map(\.id)
+		let used = found.filter { uses[$0] != nil }.sorted { uses[$0]! > uses[$1]! }
+		return Array((used + found.filter { uses[$0] == nil }).prefix(max))
+	}
+
 	// ======= Most used =======
 
 	/// Counts a use. A count is kept as the time at which it would be worth one, so that it fades by itself.

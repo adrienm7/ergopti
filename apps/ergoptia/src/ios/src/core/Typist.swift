@@ -9,6 +9,8 @@ public protocol TextTarget: AnyObject {
 	func insert(_ text: String)
 	/// Removes one character as a reader counts them, whatever its size in memory.
 	func deleteBackward()
+	/// Moves the cursor by characters.
+	func move(_ characters: Int)
 }
 
 /// Something the bar offers in one tap.
@@ -21,6 +23,10 @@ public struct Tip: Equatable, Sendable {
 		case correction
 		/// Keeps the word as it was typed.
 		case keep
+		/// Takes the place of the word around the cursor, which goes on after it.
+		case instead(after: String)
+		/// An emoji that the word before the cursor names: it stands beside the word.
+		case emoji
 	}
 
 	public let label: String
@@ -57,6 +63,13 @@ public final class Typist {
 		let corrected: String?
 	}
 
+	/// The words that stay before the emojis and the unfinished hotstrings.
+	private static let ahead = 2
+	/// The most emojis offered with words.
+	private static let emojis = 2
+	/// How many other words to offer for the one the cursor stands in, for each suggestion the user wants.
+	private static let alternatives = 2
+
 	/// What ends a word to correct; an apostrophe joins it to the next one.
 	private static let ends = Set(" .,;:!?…)»\u{00A0}\u{202F}\n".unicodeScalars.map(String.init))
 	/// What may stand before a word: anything else makes it a part of a code or of an address.
@@ -74,6 +87,10 @@ public final class Typist {
 	private var last: Change?
 	/// The words given back by Backspace in this field: never corrected twice.
 	private var refused = Set<String>()
+	/// What a correction wrote in this field, with what was typed.
+	private var mended: [String: String] = [:]
+	/// The emojis a word names, the usual ones first; nil while emojis are not offered.
+	public var emojisNamed: ((String, Int) -> [String])?
 
 	public init(layout: Layout, hotstrings: Hotstrings, words: WordService?, target: TextTarget) {
 		self.layout = layout
@@ -85,6 +102,7 @@ public final class Typist {
 	/// Another field, or another place in it: nothing before can be taken back.
 	public func startField() {
 		refused = []
+		mended = [:]
 		moved()
 		deadKey = nil
 	}
@@ -222,6 +240,7 @@ public final class Typist {
 		put(word.utf16.count, good + key)
 		if options.learns { words?.learn(String(line.unicodeScalars.dropLast(word.unicodeScalars.count)) + good) }
 		last = Change(insert: good + key, restore: word + key, corrected: word)
+		mended[good] = word
 		words?.lift()
 		return true
 	}
@@ -241,38 +260,86 @@ public final class Typist {
 
 	// ======= Bar =======
 
-	/// What to offer now, the best first: what the end of the word will write, the hotstrings, then the words.
+	/// What to offer now, the best first: what the end of the word will write, what the star writes, the
+	/// words, then the emojis and the hotstrings with letters left to type.
 	public func tips() -> [Tip] {
 		guard options.takesWords, options.tips > 0, deadKey == nil else { return [] }
 		let line = line
+		if let around = around(line) { return around }
 		let token = token
 		var out: [Tip] = []
-		func offer(_ tip: Tip) {
-			if !out.contains(where: { $0.label.isSame(as: tip.label) }) { out.append(tip) }
+		func offer(_ tips: [Tip], at place: Int? = nil) {
+			let new = tips.filter { tip in !out.contains { $0.label.isSame(as: tip.label) } }
+			out.insert(contentsOf: new, at: min(place ?? out.count, out.count))
 		}
 		if options.correction != .off, let word = doubtful(line), let good = words?.correct(line), !good.isSame(as: word) {
 			let isSure = options.correction == .auto
-			offer(Tip(label: good, kind: isSure ? .correction : .word, removed: word))
-			if isSure { offer(Tip(label: "« \(word) »", kind: .keep, removed: word)) }
+			offer([Tip(label: good, kind: isSure ? .correction : .word, removed: word)])
+			if isSure { offer([Tip(label: "« \(word) »", kind: .keep, removed: word)]) }
 		}
-		for entry in hotstrings.suggest(token, max: options.tips) {
-			guard let text = Hotstrings.output(entry, begun: token) else { continue }
-			let left = String(entry.trigger.unicodeScalars.dropFirst(token.unicodeScalars.count))
-			offer(Tip(label: text, kind: .hotstring(left: left), removed: token))
+		let hotstrings = hotstrings.suggest(token, max: options.tips).compactMap { entry in
+			Hotstrings.output(entry, begun: token).map { text in
+				let left = String(entry.trigger.unicodeScalars.dropFirst(token.unicodeScalars.count))
+				return Tip(label: text, kind: .hotstring(left: left), removed: token)
+			}
 		}
+		let isStarred = { (tip: Tip) in tip.kind == .hotstring(left: Hotstrings.magic) }
+		offer(hotstrings.filter(isStarred))
+		let first = out.count
 		if let words {
 			let typed = words.word(line)
-			for word in words.suggest(line, max: options.tips) { offer(Tip(label: word, kind: .word, removed: typed)) }
+			offer(words.suggest(line, max: options.tips).map { Tip(label: $0, kind: .word, removed: typed) })
+		}
+		let behind = min(out.count, first + Typist.ahead)
+		offer(hotstrings.filter { !isStarred($0) }, at: behind)
+		if let word = lastWord(line), let named = emojisNamed?(word, Typist.emojis) {
+			offer(named.map { Tip(label: $0, kind: .emoji, removed: "") }, at: behind)
 		}
 		return out
+	}
+
+	/// The last word of a text, whether it is finished or not.
+	private func lastWord(_ line: String) -> String? {
+		let scalars = line.unicodeScalars
+		let end = scalars.lastIndex { !$0.isWhitespace }.map(scalars.index(after:)) ?? scalars.startIndex
+		let word = scalars[..<end].reversed().prefix(while: \.isLetter).reversed()
+		return word.isEmpty ? nil : String(String.UnicodeScalarView(word))
+	}
+
+	/// What the word around the cursor could be instead, or nil when the cursor stands after its end.
+	private func around(_ line: String) -> [Tip]? {
+		guard let words, let target else { return nil }
+		let head = words.word(line)
+		let text = target.after
+		let after = String(String.UnicodeScalarView(text.unicodeScalars.prefix(while: \.isLetter)))
+		let typed = mended[head + after]
+		// At the end of a text the word is still being written.
+		guard !head.isEmpty, !after.isEmpty || (typed != nil && !text.isEmpty) else { return nil }
+		let kept = typed.map { [Tip(label: "« \($0) »", kind: .instead(after: after), removed: head)] } ?? []
+		return kept + words.alternatives(line + after, max: Typist.alternatives * options.tips).filter { $0 != typed }.map {
+			Tip(label: $0, kind: .instead(after: after), removed: head)
+		}
 	}
 
 	/// Writes what the bar offered.
 	public func take(_ tip: Tip) {
 		moved()
-		if tip.kind == .keep { return refuse(tip.removed) }
-		if options.learns, tip.kind == .word || tip.kind == .correction {
-			words?.learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
+		switch tip.kind {
+		case .keep: return refuse(tip.removed)
+		case .instead(let after):
+			// What was typed is shown between quotes.
+			let typed = mended[tip.removed + after].flatMap { tip.label == "« \($0) »" ? $0 : nil }
+			if let typed { refuse(typed) }
+			target?.move(after.count)
+			return put((tip.removed + after).utf16.count, typed ?? tip.label)
+		case .emoji:
+			let isApart = line.unicodeScalars.last.map { !$0.isWhitespace } ?? false
+			return put(0, (isApart ? " " : "") + tip.label + " ")
+		case .word, .correction:
+			if options.learns {
+				words?.learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
+			}
+		case .hotstring: break
 		}
 		put(tip.removed.utf16.count, options.hasSpaceAfterTip ? tip.label + " " : tip.label)
 	}

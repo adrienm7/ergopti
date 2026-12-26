@@ -47,6 +47,10 @@ public struct Board: Sendable {
 		public var row = ""
 		public var last = LastColumn.show
 		public var middle = MiddleKey.right
+		/// The keys of a column before the letters and of one past them, from top to bottom: a row of
+		/// thumb keys, « keyboard » for those a real keyboard has there, or nothing.
+		public var before = ""
+		public var beyond = ""
 		/// Whether iOS shows no key of its own to change the keyboard: Apple then requires one.
 		public var needsGlobe = false
 
@@ -83,6 +87,10 @@ public struct Board: Sendable {
 	private static let upper = codes("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight")
 	private static let home = codes("KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash")
 	private static let lower = codes("IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash")
+	/// Stands for the keys a real keyboard has at the side.
+	static let asKeyboard = "keyboard"
+	private static let leftKeys: [KeyKind] = [.tab, .caps, .shift]
+	private static let rightKeys: [KeyKind] = [.back, .enter, .delete]
 	private static let signRows = [
 		codes("1 2 3 4 5 6 7 8 9 0"),
 		codes("@ # € % & - + ( ) /"),
@@ -152,11 +160,40 @@ public struct Board: Sendable {
 		} else {
 			board.putLower(left, middle, right, edges, shape, columns: columns)
 		}
-		board.width = whole + gap
 		board.height += 1
+		let lead: Float = shape.before.isEmpty ? 0 : 1
+		for i in board.keys.indices { board.keys[i].x += lead }
+		board.width = lead + whole + gap
+		board.putColumn(shape.before, layout, shape.hasDigits ? digits[0] : nil, leftKeys, x: 0)
+		if !shape.beyond.isEmpty {
+			board.putColumn(shape.beyond, layout, shape.hasDigits ? digits[12] : nil, rightKeys, x: board.width)
+		}
 		board.putExtra(layout, isWhole: false, isLastHidden: false)
-		board.putThumbs(ThumbRow(shape.row), layout, shape, leftWidth: Float(hand), rightWidth: whole - Float(hand))
+		let thumb = Float(hand) + lead
+		board.putThumbs(ThumbRow(shape.row), layout, shape, leftWidth: thumb, rightWidth: board.width - thumb - gap)
 		return board
+	}
+
+	/// A column beside the letters: the last keys stand beside them, the first waits for the row of digits.
+	private mutating func putColumn(_ column: String, _ layout: Layout, _ code: String?, _ usual: [KeyKind], x: Float) {
+		if column.isEmpty { return }
+		if column == Board.asKeyboard {
+			for (i, kind) in usual.enumerated() {
+				put(kind, x, 1)
+				keys[keys.count - 1].y = height - Float(usual.count - i)
+			}
+			let isDrawn = keys.contains { $0.code == code }
+			if let code, !isDrawn, layout.value(code, []) != nil {
+				putLetter(code, x, 1)
+				keys[keys.count - 1].y = 0
+			}
+			return
+		}
+		for (i, cell) in ThumbRow(column).parts.joined().reversed().prefix(Int(height)).enumerated() {
+			put(cell.kind, x, 1, text: cell.text)
+			keys[keys.count - 1].label = cell.label
+			keys[keys.count - 1].y = height - 1 - Float(i)
+		}
 	}
 
 	private mutating func putDigits(_ columns: Float, _ gap: Float) {
@@ -347,11 +384,14 @@ public struct Board: Sendable {
 	}
 
 	/// The keys of a field that takes numbers only.
-	/// - Parameter sign: What the field takes besides digits, for instance a decimal comma.
-	public static func numberPad(sign: String?) -> Board {
+	/// - Parameters:
+	///   - sign: What the field takes besides digits, for instance a decimal comma.
+	///   - isCalculator: Whether 7 8 9 stand at the top.
+	public static func numberPad(sign: String?, isCalculator: Bool = false) -> Board {
 		var board = Board()
 		for row in 0..<3 {
-			for column in 0..<3 { board.put(.text, Float(column), 1, text: String(3 * row + column + 1)) }
+			let first = 3 * (isCalculator ? 2 - row : row) + 1
+			for column in 0..<3 { board.put(.text, Float(column), 1, text: String(first + column)) }
 			board.height += 1
 		}
 		if let sign { board.put(.text, 0, 1, text: sign) } else { board.put(.globe, 0, 1) }
