@@ -13,6 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
@@ -46,22 +47,17 @@ items = [
 `;
 
 const ENGLISH = { 'platform_reason.none': 'no', 'sg_actions.copy': 'Copy', 'x.y': 'y' };
+const projected = (first, label) => ({
+	rows: [
+		['head', 'Head', 'title'],
+		[first, label, 'action'],
+		['mid', 'Mid', 'action'],
+		['end', 'End', 'action']
+	]
+});
 const projection = () => ({
 	entries_per_locale: 2,
-	locales: {
-		en: {
-			rows: [
-				['copy', 'Copy', 'action'],
-				['end', 'End', 'action']
-			]
-		},
-		fr: {
-			rows: [
-				['paste', 'Coller', 'action'],
-				['end', 'Fin', 'action']
-			]
-		}
-	}
+	locales: { en: projected('copy', 'Copy'), fr: projected('paste', 'Coller') }
 });
 const tree = (source = SOURCE) => ({
 	[CATALOGUE]: source,
@@ -106,7 +102,8 @@ function planner(generate = () => {}) {
 const rows = (source, id) => source.split(`[sg_actions.${id}]\n`)[1].split('\n\n')[0].split('\n');
 
 test('the files it edits are the catalogue, the macOS projection and the locales', () => {
-	assert.match(CATALOGUE, /^[^\\]+\.toml$/);
+	assert.match(CATALOGUE, /^[^\\]+\/[^\\]+\.toml$/);
+	assert.ok(fs.existsSync(path.join(ROOT, CATALOGUE)));
 	assert.match(PROJECTION, /script_action_original_catalogue_projection\.json$/);
 	const inputs = action.inputs(ROOT);
 	assert.deepEqual(inputs.slice(0, 2), [CATALOGUE, PROJECTION]);
@@ -149,8 +146,8 @@ test('an action for the three OSes gets one emit row each', () => {
 test('the macOS projection places the action after the one it follows', () => {
 	const files = planner().plan(tree(), request);
 	const made = projection();
-	made.locales.en.rows.splice(1, 0, ['zz_1', 'Zed', 'action']);
-	made.locales.fr.rows.splice(1, 0, ['zz_1', 'Zède', 'action']);
+	made.locales.en.rows.splice(2, 0, ['zz_1', 'Zed', 'action']);
+	made.locales.fr.rows.splice(2, 0, ['zz_1', 'Zède', 'action']);
 	made.entries_per_locale = 3;
 	assert.equal(files[PROJECTION], json(made));
 	assert.equal(Object.keys(files).length, 5);
@@ -235,6 +232,32 @@ test('only a heading of the picker order is a group', () => {
 	const made = plan(tree(decoy), request)[CATALOGUE];
 	assert.ok(made.includes('    "paste",\n    "zz_1",\n'));
 	assert.ok(made.includes('[x]\nitems = [\n    "##edition",\n]\n'));
+});
+
+test('an empty group takes the action right under its heading', () => {
+	const source = SOURCE.replace('    "##other",\n', '    "##empty",\n    "##other",\n');
+	const made = planner().plan(tree(source), {
+		...request,
+		group: 'empty',
+		hs: undefined,
+		'reason-hs': 'platform_reason.none'
+	});
+	assert.ok(made[CATALOGUE].includes('    "##empty",\n    "zz_1",\n    "##other",\n'));
+});
+
+test('another list of the picker order is left alone', () => {
+	const extra = '[sg_order]\nfirst = [\n    "##edition",\n]\n';
+	const made = planner().plan(tree(SOURCE.replace('[sg_order]\n', extra)), request)[CATALOGUE];
+	assert.ok(made.includes(extra));
+	assert.ok(made.includes('    "paste",\n    "zz_1",\n'));
+});
+
+test('an action macOS has before the heading does not count for the group', () => {
+	const source = SOURCE.replace(
+		'    "##edition",\n    "copy",\n    "paste",\n',
+		'    "copy",\n    "##edition",\n    "other_1",\n'
+	);
+	assert.throws(() => planner().plan(tree(source), request), /macOS has no action before zz_1/);
 });
 
 test('what the generator refuses, the scaffold refuses', () => {

@@ -29,7 +29,7 @@ const PACK_TEXT = [
 	'"cc" = { output = "d" }',
 	''
 ].join('\n');
-const VECTORS_TEXT = '{\n\t"vectors": [\n\t\t{ "id": "old" }\n\t]\n}\n';
+const VECTORS_TEXT = '{\n\t"vectors": [\n\t\t{ "id": "older" },\n\t\t{ "id": "old" }\n\t]\n}\n';
 
 const tree = (pack = PACK_TEXT, vectors = VECTORS_TEXT) => ({ [PACK]: pack, [VECTORS]: vectors });
 const rule = (over = {}) => ({
@@ -70,6 +70,14 @@ test('the rule ends the last section, and an empty section takes it under its he
 	assert.equal(
 		hotstring.plan(tree(blank), rule())[PACK],
 		blank.replace('[[first_one]]\n', `[[first_one]]\n${line([false, false, false, false])}\n`)
+	);
+});
+
+test('a section followed at once by another takes the rule under its header', () => {
+	const pack = '[[first_one]]\n[[last_one]]\n"c" = "d"\n';
+	assert.equal(
+		hotstring.plan(tree(pack), rule())[PACK],
+		pack.replace('[[first_one]]\n', `[[first_one]]\n${line([false, false, false, false])}\n`)
 	);
 });
 
