@@ -514,6 +514,9 @@ var LayoutEditorPage = (function () {
 			// host's registry list failed: its error, or null (the references remain).
 			fillSources: null,
 			fillUnavailable: null,
+			// The source and level chosen to fill a layer (null: the first source).
+			fillSource: null,
+			fillLevel: FILL_LEVELS[0],
 			// « New » shows where a new layout starts from: blank or another layout.
 			starting: false,
 			// The user's layouts, null until « Start from » has read them: {saved: this
@@ -4868,16 +4871,21 @@ var LayoutEditorPage = (function () {
 				);
 				return el('section', { class: 'le-panel', id: 'le-fill' }, parts);
 			}
+			// Kept in the state: a redraw, as after « No » to the confirmation, keeps them.
 			const source = select(
 				state.fillSources.map((entry) => [entry.id, entry.name]),
-				null,
-				() => {},
+				state.fillSource,
+				(value) => {
+					state.fillSource = value;
+				},
 				{ id: 'le-fill-source' }
 			);
 			const level = select(
 				FILL_LEVELS.map((id) => [id, tl(`fill.level.${id}`)]),
-				FILL_LEVELS[0],
-				() => {},
+				state.fillLevel,
+				(value) => {
+					state.fillLevel = value;
+				},
 				{ id: 'le-fill-level' }
 			);
 			if (state.fillUnavailable)
