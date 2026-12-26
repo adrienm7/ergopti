@@ -5137,7 +5137,13 @@ var LayoutEditorPage = (function () {
 						{ class: 'le-rules', id: 'le-rules' },
 						current.rules.map((rule) =>
 							el('tr', {}, [
-								el('td', { text: visible(rule.input) }),
+								// A rule may be answered by another dead key instead of a text.
+								el('td', {
+									text:
+										rule.input_dead_key === undefined
+											? visible(rule.input)
+											: spokenMapping({ dead_key: rule.input_dead_key })
+								}),
 								el('td', { text: rule.next ? `→ ${rule.next}` : visible(rule.text) }),
 								el(
 									'td',
