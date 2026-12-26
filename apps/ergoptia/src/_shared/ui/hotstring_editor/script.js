@@ -2333,7 +2333,8 @@ document.getElementById('sec-modal').addEventListener('keydown', (e) => {
 
 document.getElementById('entry-modal').addEventListener('keydown', (e) => {
 	if (imeComposing || e.isComposing || e.keyCode === 229) return;
-	if (e.key === 'Escape') closeModal('entry-modal');
+	// An Escape the replacement field used to close its suggestions stops there.
+	if (e.key === 'Escape' && !e.defaultPrevented) closeModal('entry-modal');
 });
 
 document.getElementById('sec-id').addEventListener('input', function () {
