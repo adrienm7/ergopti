@@ -170,6 +170,7 @@ HS_CommitSyntheticEffect(Payload, SendFailed := false) {
 		Reps := (BsMatch[1] != "") ? Integer(BsMatch[1]) : 1
 		; This deletion really happens on screen, so it applies even inside a
 		; suppress window, like the watcher's physical VK_BACK branch.
+		BackspaceCommit := 0
 		loop Reps
 			BackspaceCommit := _PrefixCommitBackspace()
 		return {
@@ -218,23 +219,25 @@ HS_CommitSyntheticEffect(Payload, SendFailed := false) {
 ; Complete tooltip/analytics work for one committed synthetic effect. This phase
 ; is intentionally best-effort and always runs after the Critical send boundary.
 HS_FinishSyntheticEffect(Token) {
+	if !IsObject(Token)
+		return
 	if (Token.Kind == "neutral") {
-		LoggerDebug("HotstringBuffers", "Synthetic payload '{1}' is text-neutral — buffers untouched.", Token.Payload)
+		try LoggerDebug("HotstringBuffers", "Synthetic payload '{1}' is text-neutral — buffers untouched.", Token.Payload)
 		return
 	}
 	if (Token.Kind == "kept") {
-		LoggerDebug("HotstringBuffers", "Synthetic payload '{1}': hotstrings.{2} is off — the word stays open.", Token.Payload, Token.Setting)
+		try LoggerDebug("HotstringBuffers", "Synthetic payload '{1}': hotstrings.{2} is off — the word stays open.", Token.Payload, Token.Setting)
 		return
 	}
 	if (Token.Kind == "backspace") {
 		try _PrefixFinishBackspace(Token.BackspaceCommit)
-		LoggerDebug("HotstringBuffers", "Synthetic backspace ×{1} fed to both buffers.", Token.Repetitions)
+		try LoggerDebug("HotstringBuffers", "Synthetic backspace ×{1} fed to both buffers.", Token.Repetitions)
 		return
 	}
 	if Token.ClearsAiContext and IsSet(LLM_Bridge_OnUnknownEdit)
 		try LLM_Bridge_OnUnknownEdit("Synthetic " . Token.Payload)
 	try _PrefixFinishInputContext(Token.PrefixCommit)
-	LoggerDebug("HotstringBuffers", "Synthetic payload '{1}' moved the caret — both buffers reset.", Token.Payload)
+	try LoggerDebug("HotstringBuffers", "Synthetic payload '{1}' moved the caret — both buffers reset.", Token.Payload)
 }
 
 ; Canonical declaration + OS-send owner. Both buffer mutations and the matching

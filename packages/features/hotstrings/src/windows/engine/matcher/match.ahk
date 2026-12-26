@@ -512,23 +512,31 @@ _HSE_CharOpensWord(Ch, Boundaries) {
 _HSE_WordBoundarySet() {
 		global HSE_WORD_TERMINATORS, HOTSTRINGS_QUOTE_WORD_BOUNDARIES, HSE_Terminators
 		static Cache := { Catalogue: 0 }
-		if Cache.Catalogue != HSE_Terminators {
+		Known := Cache
+		if Known.Catalogue == HSE_Terminators {
+				MagicEntry := Known.MagicEntry
+		} else {
 				MagicEntry := Map("chars", [])
 				for Entry in HSE_Terminators.all()
 						if Entry["key"] == "star"
 								MagicEntry := Entry
-				Cache := { Catalogue: HSE_Terminators, MagicEntry: MagicEntry, From: "", Boundaries: "" }
 		}
-		From := HSE_WORD_TERMINATORS . "`n" . HOTSTRINGS_QUOTE_WORD_BOUNDARIES
-		for Char in Cache.MagicEntry["chars"]
-				From .= "`n" . Char
-		if Cache.From !== From {
-				Cache.From := From, Cache.Boundaries := HSE_WORD_TERMINATORS . HOTSTRINGS_QUOTE_WORD_BOUNDARIES
-				for Char in Cache.MagicEntry["chars"]
-						if Ord(Char) > 127
-								Cache.Boundaries := StrReplace(Cache.Boundaries, Char)
-		}
-		return Cache.Boundaries
+		MagicChars := ""
+		for Char in MagicEntry["chars"]
+				if Ord(Char) > 127
+						MagicChars .= Char
+		if Known.Catalogue == HSE_Terminators && Known.Words == HSE_WORD_TERMINATORS
+						&& Known.Quotes == HOTSTRINGS_QUOTE_WORD_BOUNDARIES && Known.MagicChars == MagicChars
+				return Known.Boundaries
+		; Built aside and published whole: a key that interrupts this must find the
+		; old set or the new one, never one half done.
+		Boundaries := HSE_WORD_TERMINATORS . HOTSTRINGS_QUOTE_WORD_BOUNDARIES
+		for Char in MagicEntry["chars"]
+				if Ord(Char) > 127
+						Boundaries := StrReplace(Boundaries, Char, "", true)
+		Cache := { Catalogue: HSE_Terminators, MagicEntry: MagicEntry, Words: HSE_WORD_TERMINATORS,
+				Quotes: HOTSTRINGS_QUOTE_WORD_BOUNDARIES, MagicChars: MagicChars, Boundaries: Boundaries }
+		return Boundaries
 }
 
 

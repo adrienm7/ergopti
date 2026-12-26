@@ -84,7 +84,8 @@ HSE_ExpansionWithheld() {
 		global _HSE_SecureFieldProbe
 		if HasMethod(_HSE_SecureFieldProbe, "Call")
 				return _HSE_SecureFieldProbe.Call() ? true : false
-		return SFD_WithholdsExpansion()
+		; IsSet-guarded: a headless runner may load the matcher without the detector.
+		return IsSet(SFD_WithholdsExpansion) && SFD_WithholdsExpansion()
 }
 
 ; Whether what an entry types may not be recorded.
@@ -405,7 +406,7 @@ _HSE_TerminalOwnerIsCurrent(Owner) {
 }
 
 _HSE_CommitTerminalOwner(Owner, TrailingText) {
-	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_MAX_BUFFER_LEN
+	global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_MAX_BUFFER_LEN
 	global HSE_PrivateAncestry
 	global _PrefixPrivateResidue
 	if HasMethod(Owner.Get("CommitFn", 0), "Call")
@@ -434,6 +435,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 	PreviousBuffer := HSE_Buffer
 	PreviousAncestry := HSE_PrivateAncestry
 	PreviousBoundary := HSE_StartIsWordBoundary
+	PreviousLineStart := HSE_StartIsLineStart
 	try {
 		try {
 			if ClearAll {
@@ -459,6 +461,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 			HSE_Buffer := PreviousBuffer
 			HSE_PrivateAncestry := PreviousAncestry
 			HSE_StartIsWordBoundary := PreviousBoundary
+			HSE_StartIsLineStart := PreviousLineStart
 			throw
 		}
 	} finally {
@@ -475,7 +478,7 @@ _HSE_CommitTerminalOwner(Owner, TrailingText) {
 	try _PrefixCommitPostFireEffect(Effect)
 	catch as Err
 		try LoggerError("HSE", "Terminal prefix publication failed: {1}.", Err.Message)
-	if Owner["IsPrivate"]
+	if Owner["IsPrivate"] && IsSet(_PrefixPrivateResidue)
 		_PrefixPrivateResidue := true
 	try _HSE_QueueFireLog(Owner["Trigger"], Owner["ReplacementForLog"],
 			Owner["HType"], Owner["Category"], Owner["Section"], Owner["IsPrivate"])
@@ -521,7 +524,7 @@ _HSE_CommitTerminalRawOwner(Owner, TrailingText := "") {
 	try _PrefixCommitPostFireEffect(Effect)
 	catch as Err
 		try LoggerError("HSE", "Terminal raw prefix publication failed: {1}.", Err.Message)
-	if Owner["IsPrivate"]
+	if Owner["IsPrivate"] && IsSet(_PrefixPrivateResidue)
 		_PrefixPrivateResidue := true
 	try _HSE_QueueFireLog(Owner["Trigger"], Owner["ReplacementForLog"],
 			Owner["HType"], Owner["Category"], Owner["Section"], Owner["IsPrivate"])
@@ -809,6 +812,10 @@ _HSE_CaptureNotepadDispatchState() {
 	global _PrefixInputContextGeneration, _PrefixDeferredGeneration, _PrefixContentGeneration
 	PreviousCritical := Critical("On")
 	try {
+		if !IsSet(HSE_Buffer) || !IsSet(HSE_RegistryGeneration)
+				|| !IsSet(HSE_RuntimeDecisionGeneration) || !IsSet(_PrefixInputContextGeneration)
+				|| !IsSet(_PrefixDeferredGeneration) || !IsSet(_PrefixContentGeneration)
+			return 0
 		return Map("Buffer", HSE_Buffer, "RegistryGeneration", HSE_RegistryGeneration,
 			"DecisionGeneration", HSE_RuntimeDecisionGeneration,
 			"InputGeneration", _PrefixInputContextGeneration,
@@ -1015,12 +1022,14 @@ _HSE_CompleteNotepadOwner(Owner, Ok, ErrorMessage := "") {
 		else if ErrorMessage != ""
 			LoggerWarn("HSE", "Notepad expansion completed with a non-retryable warning: {1}.", ErrorMessage)
 	} finally {
-		Owner["OutputOwnershipReleased"] := true
-		_HSE_ClearTerminalOutputOwnership(Owner)
-		; Keys held during the edit replay only now, after its canonical commit
-		; or refusal, so they land after the expansion and never revoke it.
-		if Owner["CaptureAdmitted"]
-			_HSE_ReleaseTerminalCapture(Owner, Owner["FinalSucceeded"])
+		if !Owner["OutputOwnershipReleased"] {
+			Owner["OutputOwnershipReleased"] := true
+			_HSE_ClearTerminalOutputOwnership(Owner)
+			; Keys held during the edit replay only now, after its canonical commit
+			; or refusal, so they land after the expansion and never revoke it.
+			if Owner["CaptureAdmitted"]
+				_HSE_ReleaseTerminalCapture(Owner, Owner["FinalSucceeded"])
+		}
 	}
 	return Owner["FinalSucceeded"]
 }
@@ -1696,8 +1705,9 @@ HSE_DispatchMatch(Spec, EndChar, &CommittedEffect := 0,
 					; deferred owner (insertion_output.ahk). An action entry keeps its
 					; burst: the soft line breaks alone are taken from the plan.
 					InsertionRule := InsertionPolicyRule(exe)
-					InsertionSteps := HSE_InsertionSteps(InsertionRule, Replacement, OnlyText)
-					IsInSteps := InsertionSteps is Array && !IsNotepadApp && !IsTerminalApp
+					InsertionSteps := (IsNotepadApp || IsTerminalApp) ? 0
+						: HSE_InsertionSteps(InsertionRule, Replacement, OnlyText)
+					IsInSteps := InsertionSteps is Array
 					IsInsertion := IsInSteps && !IsObject(EntryAction)
 					if IsInSteps && !IsInsertion {
 						Replacement := InsertionPolicyTypedKeys(InsertionSteps)
@@ -2028,7 +2038,7 @@ _HSE_RememberUndoRecord(TriggerUnits, BufferBefore, BoundaryBefore, Effect, Hwnd
 ;   the trigger went out or is going out, or a failure left the context reset.
 HSE_UndoExpansion(Undo, FocusToken := unset, NativeSendFn := unset, SchedulerFn := 0, NowTick := unset) {
 		global HSE_Buffer, _PrefixInputContextGeneration, _PrefixFocusedControlToken
-		if !IsObject(Undo) or A_IsSuspended
+		if !IsObject(Undo) or A_IsSuspended or !IsSet(_PrefixInputContextGeneration)
 				return false
 		; An erased text (reminder.ahk) keeps its own window, the banner's.
 		WindowMs := Undo.HasOwnProp("WindowMs") ? Undo.WindowMs : HSE_BackspaceRestoreWindowMsCurrent()
@@ -2224,7 +2234,7 @@ _HSE_UndoThroughOwner(Undo, Erased, Left, Host, NativeSendFn := unset, Scheduler
 		Owner := Map("Id", ++_HSE_TerminalOwnerSerial, "UndoRestore", true,
 			"Backspaces", Undo.Route == "notepad" ? _TextCodepointLength(Left) : Erased,
 			"DeletedText", Left, "PlainInsertedText", Undo.Restored, "OnlyText", true,
-			"Hwnd", Host["Hwnd"], "Pid", Host["Pid"])
+			"Hwnd", Host["Hwnd"], "Pid", Host["Pid"], "IsPrivate", Undo.IsPrivate)
 		if Undo.Route == "notepad" {
 			_HSE_StartNotepadOwner(Owner)
 			Owner["CommitFn"] := _HSE_CommitUndoNotepadOwner.Bind(Owner, Undo)

@@ -227,7 +227,7 @@ HotstringsTerminatorStrings() {
 HotstringsTerminatorRecordCapture(Record) {
 	global _HotstringsTerminatorRecords
 	Owner := _HotstringsTerminatorRecords
-	if !(Owner is Object)
+	if !(Owner is Object) || !HasProp(Owner, "Source") || !(Owner.Source is String)
 		throw ValueError("A displayed terminator requires its initialized source owner.")
 	for OwnedRecord in Owner.Records {
 		if OwnedRecord == Record
@@ -241,11 +241,14 @@ HotstringsTerminatorRecordCapture(Record) {
 /** Refuses a retired owner or changed record before a retained menu can acquire effects. */
 HotstringsTerminatorRecordCurrent(Admission) {
 	global _HotstringsTerminatorRecords
+	if !(Admission is Object)
+		return false
 	for Field in ["Owner", "Record", "Source", "Key", "Char", "Label", "Consume", "Enabled"]
 		if !HasProp(Admission, Field)
 			return false
 	if !(Admission.Owner is Object) || Admission.Owner != _HotstringsTerminatorRecords
-			|| Admission.Owner.Source !== Admission.Source
+			|| !(Admission.Record is Object) || !(Admission.Source is String)
+			|| !HasProp(Admission.Owner, "Source") || Admission.Owner.Source !== Admission.Source
 		return false
 	for Record in Admission.Owner.Records {
 		if Record == Admission.Record
@@ -359,6 +362,7 @@ HotstringsTerminatorRecordPlan(Source, Operation) {
 		Admitted := false
 		for Entry in After.Records
 			if Entry.Key == Record["key"] && Record.Has("char") && Entry.Char == Record["char"]
+					&& (RecordEditMode != "add" || Entry.Enabled)
 				Admitted := true
 		if !Admitted
 			throw ValueError("The proposed terminator record violates the catalogue policy.")
@@ -401,12 +405,14 @@ _HotstringsTerminatorFreshKey(Stored, States, Preferred) {
 		OccupiedKeys[ExistingStateKey] := ExistingStateKey
 	for PredefinedRecord in HSE_Terminators.all()
 		OccupiedKeys[PredefinedRecord["key"]] := PredefinedRecord["key"]
-	; The occupied keys are finite and every candidate differs, so one is free.
-	loop {
+	; N occupied keys cannot cover N+1 distinct candidates. No random fallback,
+	; fixed retry ceiling or cached menu snapshot participates in this choice.
+	loop OccupiedKeys.Count + 1 {
 		CandidateKey := A_Index == 1 ? Preferred : Preferred . "_" . (A_Index - 1)
 		if !OccupiedKeys.Has(CandidateKey)
 			return CandidateKey
 	}
+	throw Error("The finite fresh terminator key proof was violated.")
 }
 
 /** Replaces only a direct list assignment or its complete table-array subtree. */
@@ -416,10 +422,10 @@ _HotstringsTerminatorRecordImage(Physical, Records, States, HasStates) {
 	if HasStates
 		Leaves .= "terminator_states = " . TOML_RenderValue(States) . "`n"
 	for PhysicalRecordRow in Physical {
-		Section := PhysicalRecordRow.Section == "" ? [] : TOML_ParseKeyPath(PhysicalRecordRow.Section)
+		Section := PhysicalRecordRow.Section == "" ? [] : TOML_ParseKeyPath(PhysicalRecordRow.Section, true)
 		Parts := Section.Clone()
 		if PhysicalRecordRow.Kind == "assignment" {
-			for StateMemberKey in TOML_ParseKeyPath(PhysicalRecordRow.Key)
+			for StateMemberKey in TOML_ParseKeyPath(PhysicalRecordRow.Key, true)
 				Parts.Push(StateMemberKey)
 			if Parts.Length == 1 && Parts[1] == "hotstrings" {
 				InlineChanges := Map()

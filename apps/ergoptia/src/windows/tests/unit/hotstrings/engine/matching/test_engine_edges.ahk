@@ -28,7 +28,7 @@ _HEE_Announced() {
 			_EXP_WithPorts(Map(HotstringPrefixWatcherInvalidateRegistryProjection, (*) => Told.Push(1), HotstringPrefixWatcherRefreshRegistryProjection, (*) => 0), Change)
 			return Told.Length > 0
 		}
-		Add() => HSE_Register("*", "ab", 0, Map("Replacement", "x", "Group", "own.words"))
+		Add() => HSE_Register("*", "ab", 0, Map("Replacement", "x", "group", "own.words"))
 		AssertTrue(Withdraws(Add), "a new hotstring")
 		AssertTrue(Withdraws(() => HSE_ClearGroupForReload("own.words")), "a section that is read again")
 		Off := []

@@ -702,7 +702,7 @@ ActivateHotstrings() {
 										; expansion committed by a punctuation key leaks while the
 										; other two paths are clean.
 										FiredIsPrivate := PendingMatch.HasOwnProp("IsPrivate") && PendingMatch.IsPrivate
-										if FiredIsPrivate
+										if FiredIsPrivate and IsSet(_PrefixPrivateResidue)
 												_PrefixPrivateResidue := true
 										_PrefixCommitPostFireEffect(CommittedScreenEffect)
 										try _HSE_QueueFireLog(PendingMatch.Trigger, FiredReplacement, "endchar", FiredCategory, FiredSection, FiredIsPrivate)
@@ -778,6 +778,8 @@ GetSelectionAsync(OnReady, Ports := unset) {
 						return false
 				_SelectionCaptureFinish(_SelectionCaptureJob, , false, "superseded")
 		}
+		if A_IsSuspended or _SelectionCaptureNextId != CaptureId
+				return false
 		SaveFn := Ports.Get("save", CB_SaveAll)
 		ClearFn := Ports.Get("clear", CB_ClearWithReceipt)
 		SendFn := Ports.Get("send", _SelectionSendCopy)
@@ -812,7 +814,7 @@ GetSelectionAsync(OnReady, Ports := unset) {
 		PreviousCritical := Critical("On")
 		try {
 				; A port that cancelled or replaced this request moved the id.
-				if _SelectionCaptureNextId != CaptureId
+				if _SelectionCaptureNextId != CaptureId or IsObject(_SelectionCaptureJob)
 						return false
 				_SelectionCaptureJob := Job
 		} finally Critical(PreviousCritical)
@@ -909,6 +911,9 @@ _SelectionForegroundProcess() {
 
 _SelectionCaptureStartCurrent(Job) {
 		global _SelectionCaptureJob, _SelectionCaptureNextId
+		if A_IsSuspended or _SelectionCaptureJob != Job
+				or _SelectionCaptureNextId != Job["id"]
+				return false
 		; Legacy manually assembled jobs have no control observer. Every job
 		; created by GetSelectionAsync captures one before its first clipboard call.
 		if Job.Has("control") && Job["control_fn"].Call() != Job["control"]
@@ -956,8 +961,10 @@ _SelectionCaptureReleaseTimer(Job) {
 }
 
 _SelectionCapturePoll(Job) {
-		global GET_SELECTION_TIMEOUT_SEC
+		global _SelectionCaptureJob, GET_SELECTION_TIMEOUT_SEC
 
+		if !IsObject(_SelectionCaptureJob) || _SelectionCaptureJob["id"] != Job["id"]
+				return
 		Elapsed := TickElapsed(Job["started"])
 		if A_IsSuspended {
 				_SelectionCaptureFinish(Job, , false, "suspended")
@@ -1001,6 +1008,8 @@ _SelectionCapturePoll(Job) {
 _SelectionCaptureReadReady(Job, ReadFn := unset, SequenceFn := unset,
 		RestoreFn := unset, ContextFn := unset) {
 		global _SelectionCaptureJob, _SelectionCaptureNextId
+		if !_SelectionCaptureStartCurrent(Job)
+				return false
 		if !IsSet(SequenceFn)
 				SequenceFn := _SelectionClipboardSequence
 		if !IsSet(ReadFn)
@@ -1010,6 +1019,8 @@ _SelectionCaptureReadReady(Job, ReadFn := unset, SequenceFn := unset,
 				return false
 		if !Sequence {
 				try LoggerWarn("hotstring_engine", "Selection read refused: clipboard ownership is unavailable.")
+				if !_SelectionCaptureStartCurrent(Job)
+						return false
 				_SelectionCaptureFinish(Job, , false, "clipboard sequence unavailable", RestoreFn?, SequenceFn, ContextFn?)
 				return true
 		}
@@ -1024,12 +1035,17 @@ _SelectionCaptureReadReady(Job, ReadFn := unset, SequenceFn := unset,
 				_SelectionCaptureFinish(Job, , false, "clipboard read failed", RestoreFn?, SequenceFn, ContextFn?)
 				return true
 		}
+		if !_SelectionCaptureStartCurrent(Job)
+				return false
 		VerifiedSequence := _SelectionCaptureProbeSequence(SequenceFn)
 		if !_SelectionCaptureStartCurrent(Job)
 				return false
 		Deliver := VerifiedSequence && VerifiedSequence == Sequence
-		if !Deliver
+		if !Deliver {
 				try LoggerWarn("hotstring_engine", "Selection read refused: clipboard ownership changed or became unavailable while reading.")
+				if !_SelectionCaptureStartCurrent(Job)
+						return false
+		}
 		_SelectionCaptureFinish(Job, Text, Deliver,
 				Deliver ? "ready" : "clipboard changed during read", RestoreFn?, SequenceFn, ContextFn?)
 		return true

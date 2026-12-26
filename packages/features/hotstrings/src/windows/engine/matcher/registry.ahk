@@ -179,8 +179,9 @@ _RegisterCategoryTriggers(Category, IndexTarget := unset, SetTarget := unset, Pa
 ; Both native registration and the menu use the same admitted directory policy.
 ; Root is depth one. Reparse children never acquire recursive source ownership.
 HS_PersonalDirectoryAdmitted(Path, Depth) {
-	Attributes := DirExist(Path)
-	return Depth <= PersonalFileScanMaxDepth() && Attributes != "" && !InStr(Attributes, "L")
+	Attributes := DllCall("GetFileAttributesW", "wstr", Path, "uint")
+	return Depth <= PersonalFileScanMaxDepth() && Attributes != 0xffffffff
+		&& (Attributes & 0x10) && !(Attributes & 0x400)
 }
 
 HS_EnumeratePersonalExtFiles() {

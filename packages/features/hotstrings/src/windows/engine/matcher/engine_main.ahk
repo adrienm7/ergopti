@@ -933,21 +933,28 @@ HSE_DisableGroup(Group) {
 		_DgCrit := Critical("On")
 		try {
 				HSE_DisabledGroups[Group] := Group
-				if HSE_RegistryByGroup.Has(Group) {
-						Withdrawn := Map()
-						for Spec in HSE_RegistryByGroup[Group]
-								Withdrawn[Spec.Seq] := Spec
-						for LookupKey, Bucket in HSE_RegistryByLastChar
-								HSE_RegistryByLastChar[LookupKey] := _HSE_SpecsWithout(Bucket, Withdrawn)
-						HSE_StarSpecs := _HSE_SpecsWithout(HSE_StarSpecs, Withdrawn)
-						_HSE_RebuildStarTriggerIndex()
-						_HSE_RebuildEndTriggerIndex()
-				}
+				_HSE_WithdrawGroup(Group)
 				HSE_RegistryGeneration += 1
 		} finally {
 				Critical(_DgCrit)
 		}
 		HSE_InvalidateRegistryProjection()
+}
+
+; Takes the specs of Group out of every index; they stay in HSE_RegistryByGroup.
+; The caller holds the registry's Critical span.
+_HSE_WithdrawGroup(Group) {
+		global HSE_RegistryByLastChar, HSE_StarSpecs, HSE_RegistryByGroup
+		if !HSE_RegistryByGroup.Has(Group)
+				return
+		Withdrawn := Map()
+		for Spec in HSE_RegistryByGroup[Group]
+				Withdrawn[Spec.Seq] := Spec
+		for LookupKey, Bucket in HSE_RegistryByLastChar
+				HSE_RegistryByLastChar[LookupKey] := _HSE_SpecsWithout(Bucket, Withdrawn)
+		HSE_StarSpecs := _HSE_SpecsWithout(HSE_StarSpecs, Withdrawn)
+		_HSE_RebuildStarTriggerIndex()
+		_HSE_RebuildEndTriggerIndex()
 }
 
 ; The specs that are not among the Withdrawn ones (a Map by Seq), in their order.
@@ -998,20 +1005,22 @@ _HSE_PutInIndexes(Spec) {
 
 ; Fully wipe a single HSE group in preparation for a live section-scoped
 ; reload (as opposed to HSE_DisableGroup, which only STASHES the group's specs
-; so a later HSE_EnableGroup can restore them). Reuses HSE_DisableGroup's
-; Critical-wrapped live-index splice, then also discards the stash and lifts
-; the disabled marker so the caller's fresh HSE_Register calls for this group
+; so a later HSE_EnableGroup can restore them). Takes the specs out of the
+; indexes, discards the stash and lifts the disabled marker in one Critical span,
+; so no rebuild of the list can come between them and leave specs in the indexes
+; that no group holds any more; the caller's fresh HSE_Register calls for this group
 ; land in a clean, live-eligible index instead of extending stale specs behind
 ; the newest registration or being silently dropped by the disabled-group gate
 ; (personal-hotstring-live-reload-stale-group).
 ; @param Group {String} HSE group string ("<loader_category>.<section>").
 HSE_ClearGroupForReload(Group) {
 		global HSE_RegistryByGroup, HSE_DisabledGroups, HSE_RegistryGeneration
-		HSE_DisableGroup(Group)
 		PreviousCritical := Critical("On")
 		try {
+				_HSE_WithdrawGroup(Group)
 				HSE_RegistryByGroup[Group] := []
-				HSE_DisabledGroups.Delete(Group)
+				if HSE_DisabledGroups.Has(Group)
+						HSE_DisabledGroups.Delete(Group)
 				HSE_RegistryGeneration += 1
 		} finally {
 				Critical(PreviousCritical)
@@ -1240,7 +1249,7 @@ _HSE_ForgetFinalOutput(Effect) {
 		global HSE_Buffer, HSE_StartIsWordBoundary, HSE_StartIsLineStart, HSE_FinalNoOpPending
 		global HSE_PrivateAncestry
 		; The caret has not moved: a quotation around the output stays open.
-		if !Effect.IsPrivate
+		if (!Effect.IsPrivate and IsSet(TypographyLayer_Hold))
 				TypographyLayer_Hold(HSE_Buffer)
 		_HSE_ForgetText("here", Effect.KnownBoundaryAfter)
 		HSE_FinalNoOpPending := false
@@ -1683,12 +1692,15 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 		global HSE_RegistryTransitionDepth
 		global HSE_RebuildInProgress, ScriptInformation, HSE_FinalNoOpPending, HSE_LongerRecord, HSE_LongerWin
 		global HSE_LongerWaiting
+		PreviousCritical := Critical("On")
 		; A transition is an unavailable answer, not an empty registry. Decline the
 		; whole preview transaction before touching the simulation globals so a
-		; mid-reload bubble can never advertise an old/fallback decision.
-		if (HSE_RebuildInProgress or HSE_RegistryTransitionDepth > 0)
+		; mid-reload bubble can never advertise an old/fallback decision. Asked inside
+		; the span: a rebuild must not start between the question and the simulation.
+		if (HSE_RebuildInProgress or HSE_RegistryTransitionDepth > 0) {
+				Critical(PreviousCritical)
 				return
-		PreviousCritical := Critical("On")
+		}
 		SavedBuffer := HSE_Buffer
 		SavedStartBoundary := HSE_StartIsWordBoundary
 		SavedStartLineStart := HSE_StartIsLineStart
