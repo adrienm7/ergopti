@@ -18,6 +18,16 @@ local TIMEOUT = "/usr/bin/timeout 1 "
 
 local WMCTRL_FIRST = "0  * DG\n1  - DG\n2  - DG\n"
 
+--- The environment as the session declares it: only the two compositor sockets
+--- are scripted, everything else is the host's.
+local function scripted_getenv(variables, real)
+	local scripted = { HYPRLAND_INSTANCE_SIGNATURE = true, SWAYSOCK = true }
+	return function(name)
+		if scripted[name] then return variables[name] end
+		return real(name)
+	end
+end
+
 --- Runs `body` against one scripted session and returns the lines it logged.
 --- @param session table { kind, desktop, env, tools, answers, fail_switch }
 --- @param body function Receives (switcher, commands, pressed, press).
@@ -25,32 +35,29 @@ local WMCTRL_FIRST = "0  * DG\n1  - DG\n2  - DG\n"
 local function in_session(session, body)
 	local Display = require("core.ui.engine.display_server")
 	local Shell = require("core.process.adapters.shell_runner")
-	local SystemCommands = require("core.process.engine.system_commands")
 	local commands, pressed = {}, {}
-	local real_getenv = os.getenv
-	Display._set_for_test(session.kind, session.desktop or "")
-	os.getenv = function(name)
-		if name == "HYPRLAND_INSTANCE_SIGNATURE" or name == "SWAYSOCK" then return (session.env or {})[name] end
-		return real_getenv(name)
-	end
-	SystemCommands._set_available(function(tool, question)
-		if question ~= "has" then return nil end
-		return (session.tools or {})[tool] == true
-	end)
-	Shell._set_runner(function(cmd)
+	local function press(combo) pressed[#pressed + 1] = combo end
+	local function respond(cmd)
 		commands[#commands + 1] = cmd
 		for needle, answer in pairs(session.answers or {}) do
 			if cmd:find(needle, 1, true) then return answer end
 		end
 		return session.fail_switch ~= true
-	end)
-	local ok, result = pcall(capture, function()
-		body(helpers.load_module(SWITCHER), commands, pressed, function(combo) pressed[#pressed + 1] = combo end)
+	end
+	local function installed(tool, question)
+		if question == "has" then return (session.tools or {})[tool] == true end
+		return nil
+	end
+	local real_getenv = os.getenv
+	os.getenv = scripted_getenv(session.env or {}, real_getenv)
+	Display._set_for_test(session.kind, session.desktop or "")
+	Shell._set_runner(respond)
+	local ok, result = pcall(helpers.with_available_programs, installed, function()
+		return capture(function() body(helpers.load_module(SWITCHER), commands, pressed, press) end)
 	end)
 	Shell._reset_runner()
-	SystemCommands._set_available(nil)
-	os.getenv = real_getenv
 	Display._set_for_test(nil, nil)
+	os.getenv = real_getenv
 	if not ok then error(result, 0) end
 	return result
 end
@@ -140,6 +147,9 @@ helpers.describe("workspace switcher answers: wmctrl", function()
 		helpers.assert_eq(at(lines, "warn"), { "wmctrl did not confirm the workspace switch; no second command was sent." })
 	end)
 
+end)
+
+helpers.describe("workspace switcher answers: wmctrl failures and misuse", function()
 	helpers.it("a failed or empty listing presses the desktop's shortcut with its reason", function()
 		falls_back(x11(false), "(/usr/bin/wmctrl -d failed: simulated command failure)")
 		falls_back(x11(""), "(wmctrl -d listed no desktop)", "prev", "ctrl+alt+Left")
