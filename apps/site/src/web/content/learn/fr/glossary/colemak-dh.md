@@ -2,11 +2,11 @@
 type: term
 slug: colemak-dh
 locale: fr
-translates: 'c0bd5da544f2'
+translates: 'd55d41d59fa9'
 title: Colemak-DH
 term: Colemak-DH
 aliases: [Colemak DH, Colemak Mod-DH, Mod-DH, Colemak-DHm]
-summary: Colemak-DH est une variante de Colemak qui sort D, H et quelques autres lettres des colonnes centrales, difficiles à atteindre, sans changer le doigt d’aucune lettre.
+summary: Colemak-DH est une variante de Colemak qui sort D et H des colonnes centrales, difficiles à atteindre, et y met des lettres plus rares. Aucune lettre ne change de doigt.
 description: Ce qu’est Colemak-DH (ou Mod-DH), ce qui change par rapport à Colemak et pourquoi il a des versions ISO, ANSI et matricielle.
 ---
 
