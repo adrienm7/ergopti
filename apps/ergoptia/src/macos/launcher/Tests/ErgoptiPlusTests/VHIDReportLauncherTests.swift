@@ -123,6 +123,99 @@ final class VHIDReportLauncherTests: XCTestCase {
 		}
 	}
 
+	/// A helper that is not the verified one is not even asked what it is for.
+	func testAForeignHelperIsNotStarted() throws {
+		let mark = fixture.root.path + "/started"
+		let changes: [(String, () throws -> Void)] = [
+			("another signer", { self.fixture.signer = Data("another".utf8) }), ("another shape", { self.fixture.system.shape = { _ in false } }),
+			("no signature", { self.fixture.fields[kSecCodeInfoCMS as String] = Data() }), ("no hash", { self.fixture.fields[kSecCodeInfoCdHashes as String] = nil }),
+			("another launcher", { self.fixture.system.report.surroundings.system.certificate = { _ in Data("another".utf8) } }),
+			("no session", { self.fixture.system.isolate = { false } }),
+		]
+		for (name, change) in changes {
+			try fixture.writeHelper("echo > '\(mark)'")
+			try change()
+			XCTAssertEqual(try run(), 77, name)
+			XCTAssertFalse(FileManager.default.fileExists(atPath: mark), name)
+			try renew()
+		}
+	}
+
+	/// The program that answers must be the one that was checked.
+	func testAHelperReplacedWhenItStartsIsNotBelieved() throws {
+		let changes: [(String, (Fixture) -> Void)] = [
+			("another hash", { $0.fields[kSecCodeInfoCdHashes as String] = [Data(repeating: 9, count: 32)] }), ("another signer", { $0.signer = Data("another".utf8) }),
+			("a changed file", { XCTAssertEqual(chmod($0.program.path, 0o700), 0) }), ("a stopped launcher", { $0.publisherUsers = (502, 502) }),
+		]
+		for (name, change) in changes {
+			let guest = fixture.system.report.guest
+			fixture.system.report.guest = { change(self.fixture); return guest($0) }
+			XCTAssertNotEqual(try run(), 0, name)
+			XCTAssertEqual(fixture.scripts, [], name)
+			try renew()
+		}
+	}
+
+	func testAStopWhileTheHelperIsAskedOpensNoPrompt() throws {
+		let mark = fixture.root.path + "/started"
+		try fixture.writeHelper("echo > '\(mark)'; while [ -e '\(mark)' ]; do sleep 0.01; done; echo '\(Fixture.reply)'")
+		let operation = try acquire()
+		XCTAssertTrue(try offMainThread { operation.start() })
+		while !FileManager.default.fileExists(atPath: mark) { usleep(LauncherTimings.testFastPoll.microseconds) }
+		operation.requestStop()
+		XCTAssertEqual(unlink(mark), 0)
+		XCTAssertEqual(try follow(operation), "unavailable")
+		XCTAssertEqual(fixture.scripts, [])
+		XCTAssertTrue(operation.retired())
+	}
+
+	func testALauncherThatStartedWrongIsNotMadeGood() throws {
+		fixture.users = (0, 0)
+		let root = try acquire()
+		fixture.users = (501, 501)
+		XCTAssertFalse(try offMainThread { root.start() })
+		try renew()
+		let own = fixture.system.launcher
+		fixture.system.launcher = { let found = own(); self.fixture.publisherUsers = (502, 502); return found }
+		let late = try acquire()
+		fixture.publisherUsers = (501, 501)
+		XCTAssertFalse(try offMainThread { late.start() })
+		XCTAssertEqual(try poll(late), "unavailable")
+	}
+
+	/// The process that answers is the one that came, from its first word to its last.
+	func testAHelperThatIsReplacedIsNotHeard() throws {
+		let changes: [(inout ergopti_vhd_report_peer_identity) -> Void] = [{ $0.pid = getpid() }, { $0.uid += 1 }, { $0.start_seconds += 1 }, { $0.start_microseconds += 1 }]
+		for (index, change) in changes.enumerated() {
+			var replaced = false
+			fixture.peer = { var found = $0; if replaced { change(&found) }; return found }
+			fixture.prompted = { fixture in
+				let end = try VHIDReportEnd.connect(fixture.route), request = end.receive(64)
+				XCTAssertEqual(request.count, 64)
+				XCTAssertEqual(end.receive(1, within: 50), Data(), "asked once")
+				replaced = true
+				end.send(Fixture.frame([1, 1, 1, 1, 1, 1, 1, 1], to: request))
+				for _ in 0..<60 { usleep(LauncherTimings.testFastPoll.microseconds) }
+				return nil
+			}
+			XCTAssertEqual(try run(), 75, "\(index)")
+			XCTAssertEqual(fixture.written, [], "\(index)")
+			try renew()
+		}
+	}
+
+	func testTheRoleRunsWithItsOwnWordsAwayFromTheMainThread() throws {
+		XCTAssertEqual(Operation.run(arguments: ["launcher", Fixture.role], in: fixture.system), 64)
+		XCTAssertEqual(try offMainThread { [system = fixture.system] in Operation.run(arguments: ["launcher", "--other"], in: system) }, 64)
+		XCTAssertEqual(fixture.scripts, [])
+	}
+
+	func testATextIsQuotedForTheShellAndForAppleScript() {
+		XCTAssertEqual(Operation.quote("a'b"), "'a'\"'\"'b'")
+		XCTAssertEqual(Operation.appleQuote("say \"a\\b\""), "\"say \\\"a\\\\b\\\"\"")
+		XCTAssertEqual(Operation.testRequirementArgument("identifier x"), "=identifier x")
+	}
+
 	func testAHelperThatDoesNotSayItsPurposeInTimeIsEnded() throws {
 		let mark = fixture.root.path + "/started"
 		try fixture.writeHelper("echo $$ > '\(mark)'; exec sleep 60")

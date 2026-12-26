@@ -174,5 +174,66 @@ final class VHIDReportObserverTests: XCTestCase {
 		}
 		XCTAssertGreaterThan(mine.count, 5)
 	}
+
+	/// What was wrong at the start stays wrong, even once it is put right.
+	func testALookThatStartedWrongIsNotMadeGood() throws {
+		let changes: [(String, () -> Void, () -> Void)] = [
+			("the user", { self.fixture.users = (501, 501) }, { self.fixture.users = (0, 0) }),
+			("the publisher", {
+				let own = self.fixture.system.installer
+				self.fixture.system.installer = { let found = own(); self.fixture.publisherUsers = (502, 502); return found }
+			}, { self.fixture.publisherUsers = (501, 501) }),
+			("the time", {
+				let own = self.fixture.system.installer
+				self.fixture.system.installer = { defer { self.fixture.wait(seconds: 3) }; return own() }
+			}, {}),
+		]
+		for (name, wrong, right) in changes {
+			try speaking(report([1, 1, 1, 1, 1])) {
+				wrong()
+				let observer = try observer()
+				right()
+				XCTAssertEqual(try look(observer), name == "the time" ? "unavailable deadline" : "unavailable authority", name)
+				XCTAssertTrue(observer.retired(), name)
+			}
+			try renew()
+		}
+		XCTAssertEqual(Self.word(Observer.acquire(in: fixture.system).observe()), "unavailable authority", "the main thread is not blocked")
+		let later = try observer()
+		XCTAssertEqual(Self.word(later.observe()), "unavailable authority", "nor to look")
+	}
+
+	func testASocketThatNobodyServesGivesNoReport() throws {
+		let waiting = try fixture.startDaemon()
+		waiting.close()
+		XCTAssertEqual(try look(try observer()), "unavailable transport")
+		fixture.system.vendor.endpoint = "/App/../rootonly/d.sock"
+		try speakingAnew { XCTAssertEqual(try look(try observer()), "unavailable transport", "a path that climbs") }
+		let long = String(repeating: "x", count: 100)
+		try fixture.write("", to: fixture.vendor.appendingPathComponent(long + "/keep"))
+		XCTAssertEqual(rename(fixture.socketPath, fixture.vendor.path + "/" + long + "/d.sock"), 0)
+		fixture.system.vendor.endpoint = "/" + long + "/d.sock"
+		XCTAssertEqual(try look(try observer()), "unavailable endpoint", "a path too long for a socket")
+		assertOpenFiles(comeBackTo: files, "closed")
+	}
+	private func speakingAnew(_ body: () throws -> Void) throws {
+		XCTAssertEqual(unlink(fixture.socketPath), 0)
+		try speaking(report([1, 1, 1, 1, 1]), body)
+		try fixture.startDaemon().close()
+	}
+
+	func testTheFilesBelongToTheAdministrator() throws {
+		fixture.system.administrator = getuid() + 1
+		try speaking(report([1, 1, 1, 1, 1])) { XCTAssertEqual(try look(try observer()), "unavailable endpoint") }
+	}
+
+	func testTheReportIsWrittenWithItsFiveValues() throws {
+		try speaking(report([1, 0, 1, 1, 0])) {
+			let observation = try offMainThread { [observer = try observer()] in observer.observe() }
+			let text = String(decoding: OwnedVirtualHIDDaemonReportWorker.encoded(observation), as: UTF8.self)
+			XCTAssertEqual(text, "{\"state\":\"historical\",\"remoteCleanup\":\"unobserved\",\"driverActivated\":true,\"driverConnected\":false,"
+				+ "\"driverVersionMismatched\":true,\"virtualHIDKeyboardReady\":true,\"virtualHIDPointingReady\":false}\n")
+		}
+	}
 }
 #endif

@@ -103,6 +103,26 @@ final class VHIDReportStageTests: XCTestCase {
 		XCTAssertFalse(try capture(request).captured(), "a request that is over")
 	}
 
+	func testAStageThatStartedWrongIsNotMadeGood() throws {
+		let changes: [(String, () -> Void, () -> Void)] = [
+			("the user", { self.fixture.users = (501, 501) }, { self.fixture.users = (0, 0) }),
+			("the publisher", {
+				let own = self.fixture.system.installer
+				self.fixture.system.installer = { let found = own(); self.fixture.publisherUsers = (502, 502); return found }
+			}, { self.fixture.publisherUsers = (501, 501) }),
+		]
+		for (name, wrong, right) in changes {
+			let (root, request, _) = try fixture.meet()
+			wrong()
+			let stage = try capture(request)
+			right()
+			XCTAssertFalse(stage.captured(), name)
+			XCTAssertFalse(stage.retire(after: try XCTUnwrap(root.retire())), name)
+			XCTAssertTrue(FileManager.default.fileExists(atPath: fixture.program.path), name)
+			try renew()
+		}
+	}
+
 	func testTheWholeHashOfTheProgramIsAlsoItsHash() throws {
 		let (root, request, _) = try fixture.meet()
 		fixture.fields[kSecCodeInfoCdHashes as String] = [Data(repeating: 1, count: 20), try VHIDReportFixture.imageHash() + Data(count: 12)]

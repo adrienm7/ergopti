@@ -291,6 +291,13 @@ final class VHIDReportHelperTests: XCTestCase {
 		XCTAssertFalse(unproven.current())
 		XCTAssertNil(unproven.retire(), "what was held for the publisher's check is not known to be closed")
 		try renew()
+		let own = fixture.system.installer
+		fixture.system.installer = { let found = own(); self.fixture.publisherUsers = (502, 502); return found }
+		let late = try offMainThread { [system = fixture.system] in Root.acquire(in: system) }
+		fixture.publisherUsers = (501, 501)
+		XCTAssertFalse(late.current(), "a publisher that was not proven at the start")
+		XCTAssertNotNil(late.retire())
+		try renew()
 		let main = Root.acquire(in: fixture.system)
 		XCTAssertFalse(main.current(), "the main thread is not blocked")
 		XCTAssertNotNil(main.retire())

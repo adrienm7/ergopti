@@ -92,6 +92,12 @@ final class VHIDReportChannelTests: XCTestCase {
 		XCTAssertFalse(Clock.remains(now - 2_000_000_000))
 		XCTAssertFalse(Clock.remains(now + 60_000_000_000), "a moment to come")
 		XCTAssertFalse(Clock.remains(now, limit: 0))
+		for (now, left) in [(9, false), (10, true), (14, true), (15, false), (16, false)] as [(UInt64, Bool)] {
+			XCTAssertEqual(Clock.remains(10, limit: 5, now: now), left, "\(now)")
+		}
+		XCTAssertFalse(Clock.remains(10, limit: 5, now: nil))
+		XCTAssertTrue(Clock.remains(0, now: 1_999_999_999))
+		XCTAssertFalse(Clock.remains(0, now: 2_000_000_000))
 	}
 
 	// ====================
