@@ -763,6 +763,13 @@ public class Clavier
 		done();
 	}
 
+	/** Whether this text is still just before the cursor, however long it is. */
+	private boolean stands(String text) {
+		InputConnection c = getCurrentInputConnection();
+		CharSequence s = c == null ? null : c.getTextBeforeCursor(text.length(), 0);
+		return s != null && text.contentEquals(s);
+	}
+
 	@Override
 	public void back() {
 		InputConnection c = hearing ? getCurrentInputConnection() : null;
@@ -772,7 +779,7 @@ public class Clavier
 			last != null &&
 			Store.prefs(this).getBoolean("undo", true) &&
 			SystemClock.uptimeMillis() - lastAt < UNDO_MS &&
-			before().endsWith(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
+			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
 			put(last.insert.length(), last.restore);
 			if (last == corrected) refuse(last.restore.substring(0, last.restore.length() - 1));
