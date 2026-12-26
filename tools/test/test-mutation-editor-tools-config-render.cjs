@@ -78,7 +78,12 @@ function opened(data) {
 	const labels = Array.from(page.all('#content .sec label'), (l) => l.textContent);
 	assert.deepEqual(
 		labels,
-		['delay', 'color', 'priority', 'tooltip'].map((k) => page.t(`hs_config.label_${k}`))
+		[
+			'hs_config.label_delay',
+			'hs_config.label_color',
+			'hs_config.label_priority',
+			'hs_config.label_tooltip'
+		].map((key) => page.t(key))
 	);
 	assert.equal(page.$('.cat-head .field-priority label').title, page.t('hs_config.priority_help'));
 	assert.equal(page.$('.cat-head .reset').title, page.t('hs_config.btn_reset_default'));

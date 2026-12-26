@@ -164,13 +164,13 @@ class Element extends Node {
 		this.scrollTop = 0;
 	}
 	getAttribute(name) {
-		return this.attributes.has(name) ? this.attributes.get(name) : null;
+		return this.attributes.get(name) ?? null;
 	}
 	setAttribute(name, value) {
 		this.attributes.set(name, String(value));
 	}
 	hasAttribute(name) {
-		return this.attributes.has(name);
+		return this.getAttribute(name) !== null;
 	}
 	removeAttribute(name) {
 		this.attributes.delete(name);

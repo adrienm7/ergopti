@@ -13,15 +13,9 @@
 'use strict';
 
 const assert = require('node:assert');
-const { loadScript } = require('./lib/mutation-template-parts-load.cjs');
-const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
+const { loadPickerModel } = require('./lib/mutation-template-parts-load.cjs');
 
-const PICKER = loadScript('hotstring_template_picker.js', 'HOTSTRING_TEMPLATE_PICKER');
-const page = loadTemplatePage();
-const plain = (value) => JSON.parse(JSON.stringify(value));
-const registry = plain(page.registry);
-const engine = page.Template.create(page.registry);
-const model = PICKER.create(registry, engine);
+const { PICKER, engine, model, plain, registry } = loadPickerModel();
 
 /** Every operation as a readable mark. */
 function operations() {
@@ -164,44 +158,44 @@ const chord = (code, flags, os = 'linux') => plain(model.chordOf(event(code, fla
 
 /** Every key of the registry from its browser code, and nothing else. */
 function keys() {
-	const codes = {
-		Enter: 'enter',
-		Tab: 'tab',
-		Space: 'space',
-		Backspace: 'backspace',
-		Delete: 'delete',
-		Escape: 'escape',
-		Home: 'home',
-		End: 'end',
-		PageUp: 'page_up',
-		PageDown: 'page_down',
-		ArrowUp: 'up',
-		ArrowDown: 'down',
-		ArrowLeft: 'left',
-		ArrowRight: 'right',
-		Insert: 'insert',
-		Minus: 'minus',
-		Equal: 'equal',
-		Comma: 'comma',
-		Period: 'period',
-		Slash: 'slash',
-		Backslash: 'backslash',
-		Semicolon: 'semicolon',
-		Quote: 'quote',
-		BracketLeft: 'bracket_left',
-		BracketRight: 'bracket_right',
-		Backquote: 'backquote',
-		KeyA: 'a',
-		KeyZ: 'z',
-		Digit0: '0',
-		Digit9: '9',
-		F1: 'f1',
-		F9: 'f9',
-		F10: 'f10',
-		F19: 'f19',
-		F20: 'f20',
-		F24: 'f24'
-	};
+	const codes = Object.fromEntries([
+		['Enter', 'enter'],
+		['Tab', 'tab'],
+		['Space', 'space'],
+		['Backspace', 'backspace'],
+		['Delete', 'delete'],
+		['Escape', 'escape'],
+		['Home', 'home'],
+		['End', 'end'],
+		['PageUp', 'page_up'],
+		['PageDown', 'page_down'],
+		['ArrowUp', 'up'],
+		['ArrowDown', 'down'],
+		['ArrowLeft', 'left'],
+		['ArrowRight', 'right'],
+		['Insert', 'insert'],
+		['Minus', 'minus'],
+		['Equal', 'equal'],
+		['Comma', 'comma'],
+		['Period', 'period'],
+		['Slash', 'slash'],
+		['Backslash', 'backslash'],
+		['Semicolon', 'semicolon'],
+		['Quote', 'quote'],
+		['BracketLeft', 'bracket_left'],
+		['BracketRight', 'bracket_right'],
+		['Backquote', 'backquote'],
+		['KeyA', 'a'],
+		['KeyZ', 'z'],
+		['Digit0', '0'],
+		['Digit9', '9'],
+		['F1', 'f1'],
+		['F9', 'f9'],
+		['F10', 'f10'],
+		['F19', 'f19'],
+		['F20', 'f20'],
+		['F24', 'f24']
+	]);
 	for (const [code, key] of Object.entries(codes))
 		assert.deepStrictEqual(chord(code), { specific: key, portable: key }, code);
 	for (const code of [

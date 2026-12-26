@@ -17,6 +17,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
+const { loadTemplatePage } = require('./hotstring-template-scripts.cjs');
 
 /**
  * @param {string} file The script, below _shared/ui/.
@@ -37,4 +38,16 @@ function loadScript(file, name) {
 	return published;
 }
 
-module.exports = { loadScript };
+/** A plain copy of a value made in another realm. */
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+/** The picker model over the page's template engine and its registry. */
+function loadPickerModel() {
+	const PICKER = loadScript('hotstring_template_picker.js', 'HOTSTRING_TEMPLATE_PICKER');
+	const page = loadTemplatePage();
+	const registry = plain(page.registry);
+	const engine = page.Template.create(page.registry);
+	return { PICKER, page, plain, registry, engine, model: PICKER.create(registry, engine) };
+}
+
+module.exports = { loadScript, loadPickerModel };

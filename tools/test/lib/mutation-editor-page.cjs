@@ -29,7 +29,7 @@ const { parseInto } = require('./mutation-editor-page-html.cjs');
 const { Element } = require('./mutation-editor-page-dom.cjs');
 
 const EDITOR = shared('ui', 'hotstring_editor');
-const LOCALE = path.resolve(__dirname, '../../../packages/services/i18n/locales/en.json');
+const LOCALE = shared('core', 'i18n', 'data', 'locales', 'en.json');
 const SKIPPED = /vendor\/|hotstring_import|remap_import|a11y_prefs|page_locale|\/i18n\.js/;
 
 const html = fs.readFileSync(path.join(EDITOR, 'index.html'), 'utf8');

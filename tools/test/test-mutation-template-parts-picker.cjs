@@ -13,15 +13,9 @@
 'use strict';
 
 const assert = require('node:assert');
-const { loadScript } = require('./lib/mutation-template-parts-load.cjs');
-const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
+const { loadPickerModel } = require('./lib/mutation-template-parts-load.cjs');
 
-const PICKER = loadScript('hotstring_template_picker.js', 'HOTSTRING_TEMPLATE_PICKER');
-const page = loadTemplatePage();
-const plain = (value) => JSON.parse(JSON.stringify(value));
-const registry = plain(page.registry);
-const engine = page.Template.create(page.registry);
-const model = PICKER.create(registry, engine);
+const { PICKER, engine, model, plain, registry } = loadPickerModel();
 assert.ok(Object.isFrozen(PICKER) && Object.isFrozen(model));
 
 const itemsOf = (target, os) => target.catalogue(os).flatMap((group) => group.items);

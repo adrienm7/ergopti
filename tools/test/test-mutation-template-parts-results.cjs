@@ -14,17 +14,11 @@
 'use strict';
 
 const assert = require('node:assert');
-const { loadScript } = require('./lib/mutation-template-parts-load.cjs');
-const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
+const { loadScript, loadPickerModel } = require('./lib/mutation-template-parts-load.cjs');
 
 const RESULTS = loadScript('hotstring_template_results.js', 'HOTSTRING_TEMPLATE_RESULTS');
 const TRANSFORM = loadScript('hotstring_template_transform.js', 'HOTSTRING_TEMPLATE_TRANSFORM');
-const PICKER = loadScript('hotstring_template_picker.js', 'HOTSTRING_TEMPLATE_PICKER');
-const page = loadTemplatePage();
-const plain = (value) => JSON.parse(JSON.stringify(value));
-const registry = plain(page.registry);
-const engine = page.Template.create(page.registry);
-const model = PICKER.create(registry, engine);
+const { engine, model, plain, registry } = loadPickerModel();
 assert.ok(Object.isFrozen(RESULTS) && Object.isFrozen(TRANSFORM));
 
 const compile = (entry, options) => plain(RESULTS.compile(engine, entry, options));

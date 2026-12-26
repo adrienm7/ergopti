@@ -13,6 +13,8 @@
 
 'use strict';
 
+const { Selection: PageSelection } = require('./mutation-editor-page-range.cjs');
+
 const lengthOf = (node) => (node.nodeType === 3 ? node.data.length : node.childNodes.length);
 const indexOf = (node) => node.parentNode.childNodes.indexOf(node);
 
@@ -107,43 +109,10 @@ class Range {
 	}
 }
 
-/** The one selection of a page. */
-class Selection {
-	constructor() {
-		this.range = null;
-	}
-
-	get rangeCount() {
-		return this.range ? 1 : 0;
-	}
-
-	get isCollapsed() {
-		return !this.range || this.range.collapsed;
-	}
-
-	get focusNode() {
-		return this.range ? this.range.endContainer : null;
-	}
-
-	get focusOffset() {
-		return this.range ? this.range.endOffset : 0;
-	}
-
-	getRangeAt() {
-		if (!this.range) throw new Error('IndexSizeError: no range');
-		return this.range;
-	}
-
-	removeAllRanges() {
-		this.range = null;
-	}
-
+/** The one selection of a page; here a new range replaces the one it holds. */
+class Selection extends PageSelection {
 	addRange(range) {
 		this.range = range;
-	}
-
-	toString() {
-		return this.range ? this.range.toString() : '';
 	}
 }
 

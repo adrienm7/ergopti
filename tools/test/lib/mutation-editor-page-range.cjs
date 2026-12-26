@@ -26,9 +26,8 @@ class Range {
 		return this.startContainer === this.endContainer && this.startOffset === this.endOffset;
 	}
 	get commonAncestorContainer() {
-		let node = this.startContainer;
-		while (!node.contains(this.endContainer)) node = node.parentNode;
-		return node;
+		for (let node = this.startContainer; ; node = node.parentNode)
+			if (node.contains(this.endContainer)) return node;
 	}
 	check(node, offset) {
 		if (offset < 0 || offset > lengthOf(node))
