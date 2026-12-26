@@ -27,6 +27,8 @@ jobs:
     timeout-minutes: 30
     env:
       ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+      # avdmanager and emulator do not agree on where a phone is kept by default
+      ANDROID_AVD_HOME: ${{ github.workspace }}/.android-phones
       IMAGE: system-images;android-34;google_apis;x86_64
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +59,7 @@ jobs:
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$tools/sdkmanager" --licenses > /dev/null || true
           "$tools/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
 
       - name: Start it and type
@@ -65,7 +68,14 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           mkdir -p "$RUNNER_TEMP/emulator"
           emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator/log.txt" 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          phone=$!
+          for ((i = 0; i < 150; i++)); do
+            kill -0 "$phone" || { cat "$RUNNER_TEMP/emulator/log.txt"; exit 1; }
+            booted="$(timeout 10 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r' || true)"
+            [ "$booted" = 1 ] && break
+            sleep 2
+          done
+          [ "$booted" = 1 ] || { echo 'The phone did not start in five minutes'; exit 1; }
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
             adb shell settings put global "$scale" 0
           done
