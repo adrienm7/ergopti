@@ -88,6 +88,7 @@ return {
 	"tests.unit.hotstrings.engine.dynamic.test_manager_capital_preview",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_controls",
 	"tests.unit.hotstrings.engine.dynamic.test_manager_save",
+	"tests.unit.hotstrings.adapters.test_editor_selection",
 	"tests.unit.hotstrings.adapters.test_user_hotstring_destination_identity",
 	"tests.unit.hotstrings.ui.test_hotstring_editor_drafts",
 	"tests.unit.hotstrings.ui.test_config_window_batches",

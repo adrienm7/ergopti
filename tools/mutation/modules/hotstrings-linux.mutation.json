@@ -2018,6 +2018,27 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Without a field or a date marker the substitution below changes nothing in the label."
+		},
+		{
+			"file": "{hotstrings}/src/linux/adapters/editor_selection.lua",
+			"source": "if trimmed ~= \"\" then",
+			"original": "trimmed ~= \"\"",
+			"replacement": "true",
+			"reason": "an empty piece found from 'from' ends at from-1, so 'from' is unchanged, the same as skipping it"
+		},
+		{
+			"file": "{hotstrings}/src/linux/adapters/editor_selection.lua",
+			"source": "if accessible and not accessible:find(EMBEDDED_OBJECT, 1, true) then return accessible end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the embedded object's UTF-8 bytes hold no Lua pattern character, so a pattern search matches exactly the plain one"
+		},
+		{
+			"file": "{hotstrings}/src/linux/adapters/editor_selection.lua",
+			"source": "if ok and text:find(\"%S\") then published = text end",
+			"original": "\"%S\"",
+			"replacement": "\"\"",
+			"reason": "a blank PRIMARY let through never agrees with the field's non-blank pieces and the receiver drops a blank text, as if unpublished"
 		}
 	]
 }
