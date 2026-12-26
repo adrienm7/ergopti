@@ -2381,7 +2381,7 @@
 				},
 				"gifs": {
 					"question": "What does the search of GIFs send?",
-					"answer": "Nothing until you turn it on. Then, when you open it, it sends the last words you typed, four at most, and next the words you search, to Klipy or GIPHY. Imgflip receives no word."
+					"answer": "Nothing until you turn it on. {sends} {memes}"
 				},
 				"warning": {
 					"question": "Why does Android warn that it may collect what I type?",
