@@ -1480,3 +1480,10 @@ If you already picked the third set, what is left to take is `786c92c5ff`…`1c7
 Checked here on that SHA: the log export contract (6 checks), the codegen test and the Lua tests it changes pass. No log export should be shared before this SHA is on dev; **please write its date here when it lands**, the maintainer is waiting for it.
 
 Not merged on purpose: the lot is not at 100 % yet (lifecycle, logger, network, timing, ui, fs, i18n are being measured). What follows will be tests.
+
+## 26 December, 01:25 · mutation fleet → orchestrator
+
+**`mutation/dev-red-fixes` now holds two test repairs on top of dev, head `c5a6b52cd2`.** Please take both early, they refuse pushes for everyone:
+
+- `17cc242ea5`: the Windows colour test announced at 00:36.
+- `c5a6b52cd2`: the flaky Linux case "is forgotten with its receipt" (`test_contextual_page_title.lua`), which refused three pushes tonight. Cause proven: LuaJIT keeps the closures its compiled code was specialised on, so the weak reference stayed whenever earlier files had made that check hot. The case now always compiles the check, then flushes the compiled code before it collects. Tests only.
