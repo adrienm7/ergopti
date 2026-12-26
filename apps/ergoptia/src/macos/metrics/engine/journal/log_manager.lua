@@ -41,6 +41,7 @@ local fs      = require("hs.fs")
 local NativePath = require("core.fs.engine.native_path")
 local text_utils = require("core.text.engine.utils")
 local json    = require("hs.json")
+local SavedContext = require("metrics.adapters.saved_context")
 local sqlite3 = require("hs.sqlite3")
 local timer   = require("hs.timer")
 
@@ -1882,7 +1883,7 @@ local function _publish_rebuilt_partitions(owner, requested_device_ids)
 				local compatible = full or previous_revision == AGGREGATE_CACHE_REVISION
 				local parts = {}
 				if compatible then
-					local encoded_ok, context = pcall(json.encode, Aggregator.get_ngram_ctx() or {})
+					local encoded_ok, context = pcall(SavedContext.encode, Aggregator.get_ngram_ctx())
 					if not encoded_ok or type(context) ~= "string" then
 						return false, "cannot encode the rebuilt typing context: " .. tostring(context)
 					end
@@ -1939,7 +1940,7 @@ local function _persist_recovery_state(db, cursor)
 		.. ")") do
 		max_id = tonumber(row.max_id) or 0
 	end
-	local context_ok, context_json = pcall(json.encode, Aggregator.get_ngram_ctx() or {})
+	local context_ok, context_json = pcall(SavedContext.encode, Aggregator.get_ngram_ctx())
 	if not context_ok or type(context_json) ~= "string" then
 		Logger.error(LOG, "Cannot encode the replayed typing context; replay publication remains pending.")
 		return false
@@ -2088,7 +2089,9 @@ local function _reset_rollover_cache(next_date, receipt)
 			assert(type(persisted) == "string", "rollover context is missing")
 			local decoded, context = pcall(json.decode, persisted)
 			assert(decoded and type(context) == "table", "cannot restore rollover context")
-			Aggregator.set_ngram_ctx(context)
+			-- The live words are only in memory; the row serves a cold start
+			local live = Aggregator.get_ngram_ctx()
+			if not live or next(live) == nil then Aggregator.set_ngram_ctx(SavedContext.restore(context)) end
 			assert(Aggregator.settle_contexts() == true, "cannot settle rollover context")
 			assert(Aggregator.flush(db) == true, "cannot flush rollover context")
 			_exec_sqlite_or_error(db, Queries.render("meta.rev_bump", "native"), "cannot increment metrics revision")
@@ -2159,7 +2162,7 @@ local function _restore_live_aggregator(db)
 		for row in db:nrows("SELECT value FROM meta WHERE key='ngram_ctx_json'") do
 			local ok, decoded = pcall(json.decode, row.value or "{}")
 			if ok and type(decoded) == "table" then
-				Aggregator.set_ngram_ctx(decoded)
+				Aggregator.set_ngram_ctx(SavedContext.restore(decoded))
 				restored = true
 			end
 		end
@@ -2656,7 +2659,7 @@ function M.ingest_once()
 		-- Serialise n-gram walking context so a crash mid-tick does not lose
 		-- the partial cur_word / p1..p6 / current_burst / streak state.
 		local ctx = Aggregator.get_ngram_ctx()
-		local ok_enc, enc = pcall(json.encode, ctx or {})
+		local ok_enc, enc = pcall(SavedContext.encode, ctx)
 		if not ok_enc then error("cannot encode n-gram context: " .. tostring(enc), 0) end
 		_exec_sqlite_or_error(db, string.format(
 			"UPDATE meta SET value=%s WHERE key='ngram_ctx_json';",
@@ -3131,9 +3134,10 @@ local function _init(core_state)
 				recovery_turn_bytes = JOURNAL_RECOVERY_TURN_BYTES })
 			for r in db:nrows("SELECT value FROM meta WHERE key='ngram_ctx_json'") do
 				local ok, decoded = pcall(json.decode, r.value or "{}")
-				if ok and type(decoded) == "table" then
-					Aggregator.set_ngram_ctx(decoded)
-				end
+				if ok and type(decoded) == "table" then Aggregator.set_ngram_ctx(SavedContext.restore(decoded)) end
+			end
+			if not SavedContext.scrub_all(db, M.kept_cache_copies()) then
+				Logger.error(LOG, "The typed words an older version saved could not be removed.")
 			end
 		end
 		-- Last: the live context above must not land in the middle of its walk.

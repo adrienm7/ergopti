@@ -1235,6 +1235,10 @@ function M.set_options(opts)
 	local Vault = require("metrics.engine.privacy.vault")
 	require("metrics.adapters.transfer_host").attach({ vault_opened = M.vault_opened,
 		is_enabled = function() return CoreState.is_enabled == true end })
+	-- A store an older version wrote holds typed words, opened or not
+	if not require("metrics.adapters.saved_context").scrub_stores(CoreState.CACHE_DIR) then
+		Logger.error(LOG, "The typed words an older version saved could not be removed.")
+	end
 	-- A killed process leaves a half-written categories file with the apps used
 	require("metrics.adapters.private_copies").remove_interrupted_write(
 		require("settings.engine.paths").get_config_dir() .. require("metrics.engine.apps.category_store").FILE_NAME)
