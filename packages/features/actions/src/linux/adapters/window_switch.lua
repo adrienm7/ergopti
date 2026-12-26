@@ -168,7 +168,9 @@ function M.new(capture, ports)
 		retry_ms = Timings.ms("gestures", "aux_shell_cleanup_retry_ms"),
 		pulse = function(stage)
 			local operation = stage.operation
-			if stage.name ~= "focus" then return true end
+			-- Once the child's answer is judged, a retried cleanup may already have
+			-- removed the request file: reading it would cancel a switch that happened.
+			if stage.name ~= "focus" or operation.ack_checked then return true end
 			if not live(operation) then write_bytes(operation.files[4], "REVOKED\n"); return false end
 			local request = read_bytes(operation.files[3], 64)
 			if request == "" then return true end
