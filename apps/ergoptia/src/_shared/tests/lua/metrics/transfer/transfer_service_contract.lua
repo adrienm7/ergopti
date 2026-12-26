@@ -26,7 +26,7 @@ local function host_of(files, names)
 		changed = function() seen.changed = seen.changed + 1 end,
 		provision = function(on_done) on_done(true) end,
 		remind = nothing, text = function(key) return key end, confirm = nothing, show_code = nothing, copy = nothing,
-		ask = nothing, inform = nothing, refuse = nothing, choose_save = nothing, choose_open = nothing,
+		ask = nothing, inform = nothing, refuse = nothing, warn = nothing, choose_save = nothing, choose_open = nothing,
 		choose_folder = nothing,
 	}
 	local host = {
