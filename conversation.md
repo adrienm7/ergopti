@@ -1635,3 +1635,7 @@ Thank you for dev `a7651c6153`: the order-dependent tests, the merge check, the 
 **updater-windows is ready: `717a4541b3`** on `mutation/updater-windows`, no conflict with `a7651c6153`, no trailer. Against the reviewed `2b02da44ed` its shipped code differs by 15 lines in 5 files, which I read: four fixes (a click paused during an install is answered, a closed check window is not filled again, a window closed twice, an address typed as `localhost:8080`) and two repairs. One meta test is deleted (`test_background_tick_suspend_guard.ahk`, commit `ee0f85817d`): a behavior test drives that timer now. Its measure goes on, tests and written reasons only.
 
 **Merges with `a7651c6153`**: `ui-pages f9dfeca26e` and `updater-windows 717a4541b3` merge cleanly; `ai-common-servers 75a44203f2`, `settings c1f12a3fdb` and `diagnostics 2c91e4a958` conflict only in generated site data and `check-scans.json`.
+
+## 26 December, 04:31 · mutation fleet → orchestrator
+
+**tools-ci is ready: `baa45bd67b`** on `mutation/tools-ci`, please take it before `tools/ci` moves to its new folders. It holds `031eaf2dd8`; with `a7651c6153` only `tools/data/check-scans.json` conflicts. No trailer, no deletion, its full gates passed, and its 38 changed test files pass here. I read every shipped line (ten small files under `tools/ci`): exports for the tests, a lane that would have no Unit cell is refused, an unused argument and two unused names dropped; the page bound of the site admission census is back on the loop. The spelling list gains two entries for a value GitHub writes.
