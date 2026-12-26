@@ -8400,6 +8400,10 @@
 				{
 					"task": "Update the emojis and their search words",
 					"path": "catalog/common/emoji/list.txt"
+				},
+				{
+					"task": "Change the shapes and the rows of the phone keyboard",
+					"path": "catalog/common/shapes.json"
 				}
 			],
 			"readme": {
@@ -8416,7 +8420,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/license.txt`: the license of both, which each application carries."
+						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/license.txt`: the license of both, which each application carries.\n- `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs\n  of the ?123 page, and where a letters-only keyboard puts the keys of its edges.\n- `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows\n  and centers, and what fills the row of digits."
 					},
 					{
 						"heading": "Tests",
@@ -8424,7 +8428,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android\n  application, then run it. It writes both files."
+						"markdown": "- The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android\n  application, then run it. It writes both files.\n- A choice in a list: add its `id` and its `name` in the JSON file; Android finds both at the next build. An id is\n  stored on the phones, so it never changes afterwards."
 					}
 				],
 				"examples": [
@@ -8449,7 +8453,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/license.txt` : la licence des deux, que chaque application emporte."
+							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/license.txt` : la licence des deux, que chaque application emporte.\n- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).\n  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.\n- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les\n  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres."
 						},
 						{
 							"heading": "Tests",
@@ -8457,7 +8461,7 @@
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de\n  l’application Android, puis le lancer. Il écrit les deux fichiers."
+							"markdown": "- Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de\n  l’application Android, puis le lancer. Il écrit les deux fichiers.\n- Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la\n  construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite."
 						}
 					]
 				}

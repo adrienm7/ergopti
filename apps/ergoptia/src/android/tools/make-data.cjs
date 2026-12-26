@@ -1,0 +1,96 @@
+// apps/ergoptia/src/android/tools/make-data.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android Shared Data
+ *
+ * DESCRIPTION:
+ * Writes the data the phone keyboards share, kept as JSON in the packages, as the
+ * constants of one Java class. Nothing is parsed on the phone and a name that is
+ * gone stops the build.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Each file is a nested class, named after it: shapes.json gives Shared.Shapes.
+ * 2. A list of objects becomes one array for each of their fields: a list « last »
+ *    of { id, name } gives LAST_ID and LAST_NAME, in the same order.
+ * 3. A text of « # » and six hexadecimal digits is a color, so it becomes an opaque ARGB number.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const COLOR = /^#[0-9a-f]{6}$/;
+
+/** A field name as a Java constant: spareRows gives SPARE_ROWS. */
+const constant = (name) => name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase();
+
+/** A file name as a Java class: hotstring_families gives HotstringFamilies. */
+const className = (name) => name.replace(/(?:^|_)([a-z])/g, (_, letter) => letter.toUpperCase());
+
+/** The Java type that holds every one of these values. */
+function typeOf(values, where) {
+	const all = values.flat(Infinity);
+	if (all.every((v) => typeof v === 'boolean')) return 'boolean';
+	if (all.every((v) => typeof v === 'string'))
+		return all.length > 0 && all.every((v) => COLOR.test(v)) ? 'int' : 'String';
+	if (all.every((v) => typeof v === 'number')) return all.every(Number.isInteger) ? 'int' : 'float';
+	throw new Error(`${where}: values of several kinds`);
+}
+
+/** One value as Java writes it. */
+function literal(value, type) {
+	if (Array.isArray(value)) return `{ ${value.map((v) => literal(v, type)).join(', ')} }`;
+	if (typeof value === 'string')
+		return type === 'int' ? `0xff${value.slice(1)}` : JSON.stringify(value);
+	return type === 'float' ? `${value}f` : String(value);
+}
+
+/** How many arrays stand around a value. */
+const depth = (value) => (Array.isArray(value) ? 1 + Math.max(0, ...value.map(depth)) : 0);
+
+/** The constants of one field. */
+function fields(name, value, where) {
+	const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+	if (isObject(value))
+		return Object.entries(value).flatMap(([key, v]) =>
+			fields(`${name}_${constant(key)}`, v, where)
+		);
+	if (Array.isArray(value) && value.length > 0 && value.every(isObject)) {
+		const keys = Object.keys(value[0]);
+		for (const item of value)
+			if (Object.keys(item).join() !== keys.join())
+				throw new Error(`${where}: every item of ${name} needs ${keys.join(', ')}`);
+		return keys.flatMap((key) =>
+			fields(
+				`${name}_${constant(key)}`,
+				value.map((item) => item[key]),
+				where
+			)
+		);
+	}
+	const type = typeOf([value], `${where}: ${name}`);
+	const text = literal(value, type);
+	return [`\t\tstatic final ${type}${'[]'.repeat(depth(value))} ${name} = ${text};`];
+}
+
+/**
+ * The class that holds some data files.
+ * @param {string[]} files The JSON files; a field that starts with « _ » or « $ » is a comment.
+ * @returns {string} The Java source.
+ */
+function javaClass(files) {
+	const classes = files.map((file) => {
+		const name = className(path.basename(file, '.json'));
+		const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+		const lines = Object.entries(data)
+			.filter(([key]) => !/^[_$]/.test(key))
+			.flatMap(([key, value]) => fields(constant(key), value, path.basename(file)));
+		return `\tstatic final class ${name} {\n${lines.join('\n')}\n\t}`;
+	});
+	return `package keyboard;\n\n/** Written by make-data.cjs from the shared packages: edit the JSON files. */\nfinal class Shared {\n${classes.join('\n')}\n}\n`;
+}
+
+module.exports = Object.freeze({ javaClass });

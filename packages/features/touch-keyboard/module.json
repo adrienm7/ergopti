@@ -16,6 +16,10 @@
 		{
 			"task": "Update the emojis and their search words",
 			"path": "catalog/common/emoji/list.txt"
+		},
+		{
+			"task": "Change the shapes and the rows of the phone keyboard",
+			"path": "catalog/common/shapes.json"
 		}
 	]
 }

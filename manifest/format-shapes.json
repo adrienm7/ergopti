@@ -5330,6 +5330,36 @@
 				"thumb_positions.right_option": ["string"]
 			}
 		},
+		"touch-keyboard-shapes": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"keyboards": ["list"],
+				"keyboards[]": ["table"],
+				"keyboards[].id": ["string"],
+				"keyboards[].name": ["string"],
+				"last": ["list"],
+				"last[]": ["table"],
+				"last[].id": ["string"],
+				"last[].name": ["string"],
+				"middle": ["list"],
+				"middle[]": ["table"],
+				"middle[].id": ["string"],
+				"middle[].name": ["string"],
+				"rows": ["table"],
+				"rows.digits": ["list"],
+				"rows.digits[]": ["string"],
+				"rows.home": ["list"],
+				"rows.home[]": ["string"],
+				"rows.lower": ["list"],
+				"rows.lower[]": ["string"],
+				"rows.upper": ["list"],
+				"rows.upper[]": ["string"],
+				"signs": ["list"],
+				"signs[]": ["list"],
+				"signs[][]": ["string"]
+			}
+		},
 		"updater-asset-signing": {
 			"version": 1,
 			"shape": {

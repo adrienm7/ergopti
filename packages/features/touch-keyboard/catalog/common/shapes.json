@@ -1,0 +1,154 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. The keys by their place on an ISO keyboard (KeyboardEvent.code), the signs of the ?123 page, and where a letters-only keyboard puts the keys at its edges. In the names of last, A is the key of the second row and B the one above it.",
+	"keyboards": [
+		{
+			"id": "iso",
+			"name": "ISO, comme un clavier d’ordinateur"
+		},
+		{
+			"id": "ansi",
+			"name": "ANSI, comme un clavier américain"
+		},
+		{
+			"id": "compact",
+			"name": "Compact, lettres en colonnes"
+		},
+		{
+			"id": "planck",
+			"name": "Orthogonal, Planck 4 × 12"
+		},
+		{
+			"id": "corne",
+			"name": "Colonnes décalées, Corne"
+		},
+		{
+			"id": "ergodox",
+			"name": "ErgoDox"
+		},
+		{
+			"id": "moonlander",
+			"name": "Moonlander"
+		},
+		{
+			"id": "kinesis_advantage",
+			"name": "Kinesis Advantage"
+		}
+	],
+	"rows": {
+		"digits": [
+			"Backquote",
+			"Digit1",
+			"Digit2",
+			"Digit3",
+			"Digit4",
+			"Digit5",
+			"Digit6",
+			"Digit7",
+			"Digit8",
+			"Digit9",
+			"Digit0",
+			"Minus",
+			"Equal"
+		],
+		"upper": [
+			"KeyQ",
+			"KeyW",
+			"KeyE",
+			"KeyR",
+			"KeyT",
+			"KeyY",
+			"KeyU",
+			"KeyI",
+			"KeyO",
+			"KeyP",
+			"BracketLeft",
+			"BracketRight"
+		],
+		"home": [
+			"KeyA",
+			"KeyS",
+			"KeyD",
+			"KeyF",
+			"KeyG",
+			"KeyH",
+			"KeyJ",
+			"KeyK",
+			"KeyL",
+			"Semicolon",
+			"Quote",
+			"Backslash"
+		],
+		"lower": [
+			"IntlBackslash",
+			"KeyZ",
+			"KeyX",
+			"KeyC",
+			"KeyV",
+			"KeyB",
+			"KeyN",
+			"KeyM",
+			"Comma",
+			"Period",
+			"Slash"
+		]
+	},
+	"signs": [
+		["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+		["@", "#", "€", "%", "&", "-", "+", "(", ")", "/"],
+		["*", "\"", "'", ":", ";", "!", "?", "«", "»", "…"],
+		["_", "=", "<", ">", "[", "]", "{", "}", "\\", "|"],
+		["~", "°", "^", "`", "$", "£", "§", "·", "–", "—"]
+	],
+	"last": [
+		{
+			"id": "show",
+			"name": "Affichée"
+		},
+		{
+			"id": "hide",
+			"name": "Masquée"
+		},
+		{
+			"id": "third",
+			"name": "3e rangée : à droite, A B"
+		},
+		{
+			"id": "third-swapped",
+			"name": "3e rangée : à droite, B A"
+		},
+		{
+			"id": "left",
+			"name": "3e rangée : à gauche, A B"
+		},
+		{
+			"id": "left-swapped",
+			"name": "3e rangée : à gauche, B A"
+		},
+		{
+			"id": "sides",
+			"name": "3e rangée : A à gauche, B à droite"
+		},
+		{
+			"id": "sides-swapped",
+			"name": "3e rangée : B à gauche, A à droite"
+		}
+	],
+	"middle": [
+		{
+			"id": "right",
+			"name": "À droite de la rangée, colonnes alignées"
+		},
+		{
+			"id": "center",
+			"name": "Au milieu, clavier centré dessus"
+		},
+		{
+			"id": "inline",
+			"name": "À la suite, colonnes décalées"
+		},
+		{
+			"id": "hide",
+			"name": "Masquée"
+		}
+	]
+}

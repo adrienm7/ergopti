@@ -60,26 +60,8 @@ final class Store {
 	static final String LAYOUT = "ergopti";
 	/** From this width in dp the screen counts as open. */
 	static final int WIDE = 580;
-	static final String[] SHAPES = {
-		"iso",
-		"ansi",
-		"compact",
-		"planck",
-		"corne",
-		"ergodox",
-		"moonlander",
-		"kinesis_advantage",
-	};
-	static final String[] SHAPE_NAMES = {
-		"ISO, comme un clavier d’ordinateur",
-		"ANSI, comme un clavier américain",
-		"Compact, lettres en colonnes",
-		"Orthogonal, Planck 4 × 12",
-		"Colonnes décalées, Corne",
-		"ErgoDox",
-		"Moonlander",
-		"Kinesis Advantage",
-	};
+	static final String[] SHAPES = Shared.Shapes.KEYBOARDS_ID;
+	static final String[] SHAPE_NAMES = Shared.Shapes.KEYBOARDS_NAME;
 	private static JSONObject boards;
 
 	/** The keys of a column keyboard: code, x, y, row. */
