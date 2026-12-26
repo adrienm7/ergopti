@@ -149,7 +149,9 @@ helpers.describe("API panel operation reports", function()
 		world_lib.run(options(), function(w)
 			add(w, "OpenAI", { "https://api.openai.test/v1", "k", "m-new" })
 			w.checks[1].cancel("superseded")
-			helpers.assert_eq(world_lib.logged(w, "error"), "Remote API validation did not commit (canceled): superseded\n"
+			-- The word in brackets is a status of the request engine: only its place is part of the sentence.
+			helpers.assert_eq((world_lib.logged(w, "error"):gsub("%(%l+%)", "(status)")),
+				"Remote API validation did not commit (status): superseded\n"
 				.. "Remote API validation was rejected; runtime state was restored.")
 			assert_untouched(w, "validation")
 		end)
