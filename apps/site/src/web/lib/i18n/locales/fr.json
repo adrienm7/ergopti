@@ -886,7 +886,7 @@
 			"description": "Les logiciels d’abréviations pour Windows, macOS et Linux : ce que chacun fait bien, ce qui lui manque, son prix et lequel choisir selon l’usage.",
 			"heading": "Les logiciels qui écrivent la suite.",
 			"lead": "Un logiciel d’abréviations remplace quelques lettres par le texte entier.",
-			"ours": "Toutes les abréviations de {@app}",
+			"ours": "Toutes les abréviations d’{@app}",
 			"next": "Toutes les applications pour le clavier"
 		},
 		"remappers": {
