@@ -2,6 +2,41 @@
 
 Action dispatcher, clicks, Apple Shortcuts. Branch `mutation/actions-macos-engine`. Tests: macos. Rules: [README.md](README.md).
 
+## Progress (27 December, 00:10 Paris)
+
+Branch `mutation/actions-macos-engine-tests`. The new tests are in
+`{gestures}/tests/macos/unit/engine/actions/`, one folder per topic; their fixtures in
+`{ergoptia.macos}/tests/support/gestures/`.
+
+| File                                                                                                                           | State                                      |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| `action_confirm`, `session_actions`, `pointer_actions`, `ai_actions`, `window_actions`, `speech_actions`, `screen_text_native` | 100 %                                      |
+| `system_actions` (`system/`)                                                                                                   | 392 of 395 killed, 3 open                  |
+| `apple_shortcuts_native` (`apple_shortcuts/`)                                                                                  | 497 of 512, 15 open                        |
+| `apple_shortcuts` (`apple_shortcuts/`)                                                                                         | 624 of 648, 24 open                        |
+| `actions_click` (`clicks/`)                                                                                                    | 951 of 1113, 162 open at the first measure |
+| `actions` (`typing/` lines 1-540 and 1700-2204, `registry/` 541-1699, `dispatch/` 2205-end)                                    | tests under way, being measured            |
+| `actions_aux_owner` (`aux_owner/`)                                                                                             | tests under way, being measured            |
+| `apple_shortcut_action`, `apple_shortcuts_cli`, `mouse_control`, `user_actions` (`apple_shortcuts/`, `small/`)                 | tests written, not measured                |
+| `app_switch`                                                                                                                   | to do                                      |
+| `apple_shortcuts_query.js`                                                                                                     | the Lua lane cannot judge it               |
+
+Bugs fixed, each with its test: a held click relied on a key watcher macOS had refused to
+stop; a program whose deadline timer was refused was no longer followed; a finished
+process stayed pending when its late deadline ended last; the listing of Apple Shortcuts
+called `sleep` through the user's PATH. Still to do: look for the first three on Windows
+and Linux.
+
+To resume, as a normal user, one file at a time (the survivors are in the report):
+
+```bash
+node tools/mutation/run.cjs tools/mutation/modules/actions-macos-engine.mutation.json \
+	--file=packages/features/actions/src/macos/engine/actions.lua --report=$HOME/actions.json
+```
+
+A `describe` body counts as a function (80 lines at most): before a commit, run
+`npm run test:code-quality-ratchet` and `node tools/test/test-product-name-literals.cjs`.
+
 ## Work to do
 
 914 of 9286 mutants judged: 63.3 % killed, 332 survived, 3 unreached.
