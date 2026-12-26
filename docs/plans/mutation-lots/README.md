@@ -139,6 +139,30 @@ From the largest risk to the smallest: what the user types or could lose first. 
 by file, with `--report`; for the Windows files, `--quick --mutant-budget=60`.
 Measure one file while the agents write the tests of another.
 
+## Known faults of the tool
+
+- **Node lane: false survivors.** A test that reads a script and runs it with `vm`
+  never receives the mutant. `tools-build-node.md` gives the two lines that correct
+  it. The container of `tools-maintainer-mutation` commits them, with a test, before
+  anything else; the coordinator brings that commit to `dev` first, and the other
+  JavaScript lots measured with this lane wait for it.
+- Node then macOS lane in one run stops with `EISDIR coverage-<worker>`: run one lane
+  at a time. A folder a test left unreadable (`EACCES`) loses the report.
+- A mutant stopped for its time may leave a child process: look for old ones before
+  a long run.
+
+## Scripts nothing uses
+
+The maintainer decided on 26 December: connect what is useful, delete the rest. The
+pages of `tools-diagnostics-python`, `tools-diagnostics-rest`, `tools-dev-bench` and
+`tools-build-python-b` name each script. Connected: `ahk-line-sampler.ahk`, the two
+`run-windows-group7-*.ps1`, `notepad-callers.*`, the `hs274*` and native macOS
+helpers, `linux-input-dispatch.lua`, `linux-trigger-recognition.lua`,
+`linux-metrics-reader.*` (hardware checks, CI step or memory note). Deleted:
+`packages/layout/generator/src/common/utilities/old/`,
+`apple_shortcuts_cold_cli_probe.py`, the two `apple_shortcuts_probe` runners and
+`vhd_daemon_report_xctest_receiver.py` with its tests. Nobody has done it yet.
+
 ## Writing
 
 1. Read the page. At most six agents, each on its own source files. One of them, or

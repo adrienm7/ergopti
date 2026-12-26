@@ -4,22 +4,112 @@ Layout editor page, keyboard map, layout trial, home row. Branch `mutation/web-l
 
 ## Work to do
 
-Not measured yet: the measuring session of this lot fills this section.
+Measured on 2026-12-26 at 17:59 (Paris time): 372 mutants of the 7,489 judged in the files a check loads, 49 killed (**13 %**), 323 survived, 0 that no check executes. Files judged almost in full: 0 of 10; in the others the score is that of a sample spread over the file. Files no check loads: 3. Survivors: [web-layout-editor.survivors.tsv](web-layout-editor.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
 
-## Files and number of mutants
+### Command of the writers
 
-The number of possible changes the tool lists in each file; nothing says yet how
-many the tests notice.
+Once per checkout, as a normal user, with Node, `lua` 5.4 and, for the keyboard DLL, `makensis` on `PATH` (`--overlay` keeps the two scripts of this branch):
 
-| File                                                        | Mutants |
-| ----------------------------------------------------------- | ------: |
-| `apps/ergoptia/src/_shared/ui/layout_editor/editor_page.js` |    5637 |
-| `apps/ergoptia/src/_shared/ui/home_row/script.js`           |     340 |
-| `apps/ergoptia/src/_shared/ui/keyboard_map/script.js`       |     291 |
-| `apps/ergoptia/src/_shared/ui/layout_try/try_page.js`       |     268 |
-| `apps/ergoptia/src/_shared/ui/keyboard_map/marks.js`        |     208 |
-| `apps/ergoptia/src/_shared/ui/keyboard_map/words.js`        |     199 |
-| `apps/ergoptia/src/_shared/ui/layout_editor/board_keys.js`  |     193 |
-| `apps/ergoptia/src/_shared/ui/keyboard_map/list.js`         |     163 |
-| `apps/ergoptia/src/_shared/ui/keyboard_map/routes.js`       |      96 |
-| `apps/ergoptia/src/_shared/ui/layout_editor/standalone.js`  |      94 |
+```sh
+npm ci
+git fetch origin mutation/layouts-windows && git restore --overlay --source=fd41cb60dc tools/mutation
+export XDG_RUNTIME_DIR=$(mktemp -d)
+```
+
+Then, for the source file being worked on (any part of its path):
+
+```sh
+node tools/mutation/modules/web-lots.measure.cjs web-layout-editor.web.json --file=<part of the path>
+node tools/mutation/modules/web-lots.measure.cjs web-layout-editor.web.json --file=<the same> --report --tsv=.mutation-cache
+```
+
+The first command traces the checks the lot's configuration lists (about two minutes, kept in `.mutation-cache/web/`), then judges every mutant. A new test must be named `tools/test/test-mutation-*.cjs` to be picked up; after **editing** any traced check, add `--retrace`; `--all-checks` searches the whole suite again (15 minutes). `--sample=50` gives a first estimate. The second command prints « file, mutants, judged, score, survived, not executed, checks » and writes the survivors to `.mutation-cache/web-layout-editor.survivors.tsv`. The lot is done when every file reads 100 % without `--sample`. A test must evaluate the real file (`vm` or `require`), never read its text to assert on it. One measurement per checkout at a time.
+
+### State per file
+
+| File                           | Mutants | Judged | Score | Survived | Not executed | Checks |
+| ------------------------------ | ------: | -----: | ----: | -------: | -----------: | -----: |
+| `layout_editor/editor_page.js` |    5637 |     12 |   0 % |       12 |            0 |     10 |
+| `keyboard_map/script.js`       |     291 |     60 |   0 % |       60 |            0 |      1 |
+| `layout_try/try_page.js`       |     268 |     60 |   2 % |       59 |            0 |      7 |
+| `keyboard_map/words.js`        |     199 |     60 |  28 % |       43 |            0 |      3 |
+| `layout_editor/board_keys.js`  |     193 |     60 |   0 % |       60 |            0 |      7 |
+| `keyboard_map/routes.js`       |      96 |     60 |  45 % |       33 |            0 |      1 |
+| `layout_editor/standalone.js`  |      94 |     60 |   7 % |       56 |            0 |      7 |
+
+Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
+
+### Files no check loads
+
+Every mutant of these survives by construction: write their tests from the behaviors of the tasks below (the browser suite was not counted).
+
+- `home_row/script.js` (340 mutants)
+- `keyboard_map/marks.js` (208 mutants)
+- `keyboard_map/list.js` (163 mutants)
+
+### Tasks for up to six agents
+
+Each agent owns its source files and its new test files (in `tools/test/` unless said otherwise), 500 lines a file at most. Order the work inside a task from what the user types or could lose.
+
+#### Agent A
+
+Sources: `layout_editor/editor_page.js`.
+New tests: `test-mutation-layout-editor-open-save-*.cjs`.
+Imitate: test-layout-editor-levels.cjs, ui-pages/pages/keyboards-editor-page.test.cjs, test-layout-editor-package.cjs.
+
+- Open, import and paste each format; a refused file says why and changes nothing.
+- Save and export: what was edited is in the file; unsaved work asks before it is replaced.
+- Autosave and restore of the workspace; a broken stored workspace is refused and kept.
+- Tabs: new, rename, duplicate, close, import, export. Versions: save, restore, delete, differences.
+
+#### Agent B
+
+Sources: `layout_editor/editor_page.js`.
+New tests: `test-mutation-layout-editor-keys-*.cjs`.
+Imitate: as A.
+
+- Edit what a key types at each level and layer; dead keys and their terminator; Caps Lock mode.
+- Copy, paste, move and empty a key; undo and redo; keyboard navigation of the board and layer bar.
+- Physical remap, shortcut and tap-hold editors; magic-key table.
+
+#### Agent C
+
+Sources: `layout_editor/editor_page.js`.
+New tests: `test-mutation-layout-editor-tools-*.cjs`.
+Imitate: as A.
+
+- Palette and name search, magnifier.
+- Live preview typing with dead keys; emulate and install buttons and their reasons.
+- Stickers, Windows, modifiers, fill and start panels; publish.
+
+#### Agent D
+
+Sources: `layout_editor/board_keys.js`, `layout_editor/standalone.js`.
+New tests: `test-mutation-layout-board-*.cjs`.
+Imitate: test-layout-editor-levels.cjs.
+
+- Signs and words of each navigation key, held keys, native mappings, when the Esc/F row is drawn.
+- Standalone host: open through the file picker, save as download, lazy loading of the exporters and its failure.
+
+#### Agent E
+
+Sources: `keyboard_map/script.js`, `keyboard_map/marks.js`, `keyboard_map/words.js`, `keyboard_map/list.js`, `keyboard_map/routes.js`.
+New tests: `test-mutation-keyboard-map-*.cjs`.
+Imitate: test-keyboard-map-model.cjs (model), ui-pages/pages/keyboards-editor-page.test.cjs (page fixture).
+
+- The snapshot of the host draws every key with its marks and warnings; the list holds the same entries.
+- Search, filters, choosing a key or an entry; « Change » asks the host; remembered choices.
+- Words of keys, layers and effects; links never cross a label.
+
+#### Agent F
+
+Sources: `home_row/script.js`, `layout_try/try_page.js`.
+New tests: `test-mutation-home-row-*.cjs, test-mutation-layout-try-*.cjs`.
+Imitate: ui-pages/pages/paths-editor-page.test.cjs (page fixture).
+
+- Home row: each change sends one message; times in words; a time out of range; the try field says how each letter was understood.
+- Try page: the layout named by ?layout= is chosen; typing follows its levels and dead keys; a refused layout says why.
+
+### Suspected bugs
+
+None established by the measure; it only runs the existing checks.

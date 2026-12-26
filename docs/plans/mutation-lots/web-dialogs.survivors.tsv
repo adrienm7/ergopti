@@ -1758,6 +1758,11 @@ file	line	state	operator	original	replacement
 {lab.ui}/onboarding/script.js	1196	survived	string	''	'mutated'
 {lab.ui}/onboarding/script.js	1312	survived	number	0x9f	160
 {lab.ui}/onboarding/script.js	1352	survived	condition	_steps[_stepIndex] === STEP_CONFIG	true
+{lab.ui}/healthcheck/script.js	52	survived	string	'off'	''
+{lab.ui}/healthcheck/script.js	154	survived	string	'off'	''
+{lab.ui}/healthcheck/script.js	211	survived	condition	!currentChecks || !hostChecks	false
+{lab.ui}/healthcheck/script.js	228	survived	logic	&&	||
+{lab.ui}/healthcheck/script.js	536	survived	statement	render()	void 0
 {lab.ui}/keep_awake_library/script.js	29	survived	string	'hsKeepAwake'	''
 {lab.ui}/keep_awake_library/script.js	38	survived	string	'linux'	''
 {lab.ui}/keep_awake_library/script.js	39	survived	number	0.92	1.92
@@ -1931,48 +1936,452 @@ file	line	state	operator	original	replacement
 {lab.ui}/keep_awake_library/script.js	270	survived	string	'keepawake.library.max_distance'	''
 {lab.ui}/keep_awake_library/script.js	272	survived	number	0	1
 {lab.ui}/keep_awake_library/script.js	272	survived	number	3	4
+{lab.ui}/keep_awake_library/script.js	272	survived	number	1	2
+{lab.ui}/keep_awake_library/script.js	273	survived	return	put('max_distance', Math.round(v))	undefined
+{lab.ui}/keep_awake_library/script.js	273	survived	string	'max_distance'	''
+{lab.ui}/keep_awake_library/script.js	276	survived	statement	item.appendChild(removeButton(text.id))	void 0
+{lab.ui}/keep_awake_library/script.js	277	survived	statement	list.appendChild(item)	void 0
+{lab.ui}/keep_awake_library/script.js	284	survived	string	'editor'	''
+{lab.ui}/keep_awake_library/script.js	285	survived	comparison	===	!==
+{lab.ui}/keep_awake_library/script.js	286	survived	condition	preset === null	true
+{lab.ui}/keep_awake_library/script.js	286	survived	condition	preset === null	false
+{lab.ui}/keep_awake_library/script.js	286	survived	comparison	===	!==
+{lab.ui}/keep_awake_library/script.js	287	survived	string	'editor-heading'	''
+{lab.ui}/keep_awake_library/script.js	288	survived	string	'input-name'	''
+{lab.ui}/keep_awake_library/script.js	289	survived	string	'btn-activate'	''
+{lab.ui}/keep_awake_library/script.js	289	survived	comparison	===	!==
+{lab.ui}/keep_awake_library/script.js	290	survived	string	'switch-keep-awake'	''
+{lab.ui}/keep_awake_library/script.js	290	survived	comparison	===	!==
+{lab.ui}/keep_awake_library/script.js	290	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	291	survived	string	'switch-auto-click'	''
+{lab.ui}/keep_awake_library/script.js	291	survived	comparison	===	!==
+{lab.ui}/keep_awake_library/script.js	291	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	292	survived	string	'input-apps'	''
+{lab.ui}/keep_awake_library/script.js	292	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	292	survived	string	'\n'	''
+{lab.ui}/keep_awake_library/script.js	293	survived	statement	renderImages(preset)	void 0
+{lab.ui}/keep_awake_library/script.js	294	survived	statement	renderTexts(preset)	void 0
+{lab.ui}/keep_awake_library/script.js	299	survived	condition	!current() && _doc.presets.length > 0	true
+{lab.ui}/keep_awake_library/script.js	299	survived	condition	!current() && _doc.presets.length > 0	false
+{lab.ui}/keep_awake_library/script.js	299	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	299	survived	logic	&&	||
+{lab.ui}/keep_awake_library/script.js	299	survived	comparison	>	>=
+{lab.ui}/keep_awake_library/script.js	299	survived	comparison	>	<=
 {lab.ui}/keep_awake_library/script.js	299	survived	number	0	1
+{lab.ui}/keep_awake_library/script.js	299	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	299	survived	number	0	1
+{lab.ui}/keep_awake_library/script.js	300	survived	statement	renderList()	void 0
+{lab.ui}/keep_awake_library/script.js	301	survived	statement	renderEditor()	void 0
+{lab.ui}/keep_awake_library/script.js	302	survived	string	'btn-delete'	''
+{lab.ui}/keep_awake_library/script.js	302	survived	comparison	<=	<
+{lab.ui}/keep_awake_library/script.js	302	survived	comparison	<=	>
+{lab.ui}/keep_awake_library/script.js	302	survived	number	1	2
+{lab.ui}/keep_awake_library/script.js	319	survived	string	'keepawake.library.reason.'	''
+{lab.ui}/keep_awake_library/script.js	319	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	320	survived	condition	!Object.prototype.hasOwnProperty.call(_strings, key)	true
+{lab.ui}/keep_awake_library/script.js	320	survived	condition	!Object.prototype.hasOwnProperty.call(_strings, key)	false
+{lab.ui}/keep_awake_library/script.js	320	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	321	survived	statement	console.error('keep-awake library refusal without a sentence: ' + reason)	void 0
+{lab.ui}/keep_awake_library/script.js	322	survived	return	_fill(_t('keepawake.library.refused'), [_t('keepawake.library.reason.other')])	undefined
+{lab.ui}/keep_awake_library/script.js	322	survived	string	'keepawake.library.refused'	''
+{lab.ui}/keep_awake_library/script.js	322	survived	string	'keepawake.library.reason.other'	''
+{lab.ui}/keep_awake_library/script.js	324	survived	return	_fill(_t('keepawake.library.refused'), [_t(key)])	undefined
+{lab.ui}/keep_awake_library/script.js	324	survived	string	'keepawake.library.refused'	''
+{lab.ui}/keep_awake_library/script.js	333	survived	condition	!Array.isArray(value)	true
+{lab.ui}/keep_awake_library/script.js	333	survived	condition	!Array.isArray(value)	false
+{lab.ui}/keep_awake_library/script.js	333	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	333	survived	statement	throw new Error('the host sent ' + name + ' that is not a list');	{}
+{lab.ui}/keep_awake_library/script.js	342	survived	condition	!doc || typeof doc !== 'object'	true
+{lab.ui}/keep_awake_library/script.js	342	survived	condition	!doc || typeof doc !== 'object'	false
+{lab.ui}/keep_awake_library/script.js	342	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	342	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	342	survived	comparison	!==	===
+{lab.ui}/keep_awake_library/script.js	342	survived	string	'object'	''
+{lab.ui}/keep_awake_library/script.js	342	survived	statement	throw new Error('the host sent no document');	{}
+{lab.ui}/keep_awake_library/script.js	343	survived	statement	requireArray(doc.presets, 'presets')	void 0
+{lab.ui}/keep_awake_library/script.js	343	survived	string	'presets'	''
+{lab.ui}/keep_awake_library/script.js	344	survived	statement	doc.presets.forEach(function (preset) { requireArray(preset.images, preset.id + '.images'); requireArray(preset.texts, p	void 0
+{lab.ui}/keep_awake_library/script.js	345	survived	statement	requireArray(preset.images, preset.id + '.images')	void 0
+{lab.ui}/keep_awake_library/script.js	345	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	345	survived	string	'.images'	''
+{lab.ui}/keep_awake_library/script.js	346	survived	statement	requireArray(preset.texts, preset.id + '.texts')	void 0
+{lab.ui}/keep_awake_library/script.js	346	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	346	survived	string	'.texts'	''
 {lab.ui}/keep_awake_library/script.js	347	survived	statement	Object.keys(preset.allowed_apps || {}).forEach(function (os) { requireArray(preset.allowed_apps[os], preset.id + '.allow	void 0
+{lab.ui}/keep_awake_library/script.js	347	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	348	survived	statement	requireArray(preset.allowed_apps[os], preset.id + '.allowed_apps.' + os)	void 0
+{lab.ui}/keep_awake_library/script.js	348	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	348	survived	string	'.allowed_apps.'	''
+{lab.ui}/keep_awake_library/script.js	348	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	350	survived	statement	preset.texts.forEach((text) => requireArray(text.variants, text.id + '.variants'))	void 0
+{lab.ui}/keep_awake_library/script.js	350	survived	return	requireArray(text.variants, text.id + '.variants')	undefined
+{lab.ui}/keep_awake_library/script.js	350	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	350	survived	string	'.variants'	''
+{lab.ui}/keep_awake_library/script.js	352	survived	return	doc	undefined
+{lab.ui}/keep_awake_library/script.js	361	survived	return	function (data) { try { fn(data); } catch (error) { showStatus(refusal(String((error && error.message) || error)), true)	undefined
+{lab.ui}/keep_awake_library/script.js	363	survived	statement	fn(data)	void 0
+{lab.ui}/keep_awake_library/script.js	365	survived	statement	showStatus(refusal(String((error && error.message) || error)), true)	void 0
+{lab.ui}/keep_awake_library/script.js	365	survived	logic	&&	||
+{lab.ui}/keep_awake_library/script.js	365	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	365	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	366	survived	statement	throw error;	{}
+{lab.ui}/keep_awake_library/script.js	372	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	373	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	374	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	375	survived	statement	applyDomStrings()	void 0
+{lab.ui}/keep_awake_library/script.js	378	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	379	survived	statement	render()	void 0
+{lab.ui}/keep_awake_library/script.js	384	survived	logic	||	&&
+{lab.ui}/keep_awake_library/script.js	385	survived	statement	render()	void 0
+{lab.ui}/keep_awake_library/script.js	386	survived	condition	data.ok === false	true
+{lab.ui}/keep_awake_library/script.js	386	survived	condition	data.ok === false	false
+{lab.ui}/keep_awake_library/script.js	386	survived	comparison	===	!==
+{lab.ui}/keep_awake_library/script.js	386	survived	boolean	false	true
+{lab.ui}/keep_awake_library/script.js	386	survived	statement	showStatus(refusal(data.reason), true)	void 0
+{lab.ui}/keep_awake_library/script.js	386	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	387	survived	condition	data.ok === true	true
+{lab.ui}/keep_awake_library/script.js	387	survived	condition	data.ok === true	false
+{lab.ui}/keep_awake_library/script.js	387	survived	comparison	===	!==
+{lab.ui}/keep_awake_library/script.js	387	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	387	survived	statement	showStatus(_t('keepawake.library.saved'), false)	void 0
 {lab.ui}/keep_awake_library/script.js	387	survived	string	'keepawake.library.saved'	''
+{lab.ui}/keep_awake_library/script.js	387	survived	boolean	false	true
+{lab.ui}/keep_awake_library/script.js	391	survived	condition	data.ok	true
+{lab.ui}/keep_awake_library/script.js	391	survived	condition	data.ok	false
+{lab.ui}/keep_awake_library/script.js	391	survived	statement	showStatus(_t('keepawake.library.image_added'), false)	void 0
+{lab.ui}/keep_awake_library/script.js	391	survived	string	'keepawake.library.image_added'	''
+{lab.ui}/keep_awake_library/script.js	391	survived	boolean	false	true
+{lab.ui}/keep_awake_library/script.js	392	survived	condition	data.reason !== 'cancelled'	true
+{lab.ui}/keep_awake_library/script.js	392	survived	condition	data.reason !== 'cancelled'	false
+{lab.ui}/keep_awake_library/script.js	392	survived	comparison	!==	===
+{lab.ui}/keep_awake_library/script.js	392	survived	string	'cancelled'	''
+{lab.ui}/keep_awake_library/script.js	393	survived	statement	showStatus(_t('keepawake.library.image_failed') + ' ' + refusal(data.reason), true)	void 0
+{lab.ui}/keep_awake_library/script.js	393	survived	string	'keepawake.library.image_failed'	''
+{lab.ui}/keep_awake_library/script.js	393	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	393	survived	string	' '	''
+{lab.ui}/keep_awake_library/script.js	393	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	393	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	397	survived	statement	showStatus(refusal(data.reason), true)	void 0
+{lab.ui}/keep_awake_library/script.js	397	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	401	survived	statement	showStatus(data.ok ? _t('keepawake.library.exported') : refusal(data.reason), !data.ok)	void 0
+{lab.ui}/keep_awake_library/script.js	401	survived	condition	data.ok	true
+{lab.ui}/keep_awake_library/script.js	401	survived	condition	data.ok	false
+{lab.ui}/keep_awake_library/script.js	401	survived	string	'keepawake.library.exported'	''
+{lab.ui}/keep_awake_library/script.js	401	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	405	survived	condition	data.ok	true
+{lab.ui}/keep_awake_library/script.js	405	survived	condition	data.ok	false
+{lab.ui}/keep_awake_library/script.js	407	survived	statement	showStatus(_t('keepawake.library.imported'), false)	void 0
+{lab.ui}/keep_awake_library/script.js	407	survived	string	'keepawake.library.imported'	''
+{lab.ui}/keep_awake_library/script.js	407	survived	boolean	false	true
+{lab.ui}/keep_awake_library/script.js	409	survived	statement	showStatus(_t('keepawake.library.import_failed') + ' ' + refusal(data.reason), true)	void 0
+{lab.ui}/keep_awake_library/script.js	409	survived	string	'keepawake.library.import_failed'	''
+{lab.ui}/keep_awake_library/script.js	409	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	409	survived	string	' '	''
+{lab.ui}/keep_awake_library/script.js	409	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	409	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	421	survived	return	document.getElementById(id).addEventListener('click', fn)	undefined
+{lab.ui}/keep_awake_library/script.js	421	survived	string	'click'	''
 {lab.ui}/keep_awake_library/script.js	422	survived	statement	on('btn-new', function () { const id = newId(); const apps = { macos: [], windows: [], linux: [] }; edit('add', [ { id: 	void 0
+{lab.ui}/keep_awake_library/script.js	422	survived	string	'btn-new'	''
+{lab.ui}/keep_awake_library/script.js	425	survived	statement	edit('add', [ { id: id, name: _t('keepawake.library.new_name'), keep_awake: true, auto_click: false, allowed_apps: apps,	void 0
+{lab.ui}/keep_awake_library/script.js	425	survived	string	'add'	''
+{lab.ui}/keep_awake_library/script.js	428	survived	string	'keepawake.library.new_name'	''
+{lab.ui}/keep_awake_library/script.js	429	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	430	survived	boolean	false	true
+{lab.ui}/keep_awake_library/script.js	438	survived	statement	on('btn-duplicate', function () { const preset = current(); if (!preset) return; const id = newId(); edit('duplicate', [	void 0
+{lab.ui}/keep_awake_library/script.js	438	survived	string	'btn-duplicate'	''
+{lab.ui}/keep_awake_library/script.js	440	survived	condition	!preset	true
+{lab.ui}/keep_awake_library/script.js	440	survived	condition	!preset	false
+{lab.ui}/keep_awake_library/script.js	440	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	442	survived	statement	edit('duplicate', [ preset.id, id, _fill(_t('keepawake.library.copy_name'), [presetName(preset)]) ])	void 0
+{lab.ui}/keep_awake_library/script.js	442	survived	string	'duplicate'	''
+{lab.ui}/keep_awake_library/script.js	445	survived	string	'keepawake.library.copy_name'	''
+{lab.ui}/keep_awake_library/script.js	449	survived	statement	on('btn-delete', function () { const preset = current(); if (!preset) return; if (!window.confirm(_fill(_t('keepawake.li	void 0
+{lab.ui}/keep_awake_library/script.js	449	survived	string	'btn-delete'	''
+{lab.ui}/keep_awake_library/script.js	451	survived	condition	!preset	true
+{lab.ui}/keep_awake_library/script.js	451	survived	condition	!preset	false
+{lab.ui}/keep_awake_library/script.js	451	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	452	survived	condition	!window.confirm(_fill(_t('keepawake.library.confirm_delete'), [presetName(preset)]))	true
+{lab.ui}/keep_awake_library/script.js	452	survived	condition	!window.confirm(_fill(_t('keepawake.library.confirm_delete'), [presetName(preset)]))	false
+{lab.ui}/keep_awake_library/script.js	452	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	452	survived	string	'keepawake.library.confirm_delete'	''
+{lab.ui}/keep_awake_library/script.js	454	survived	statement	edit('remove', [preset.id])	void 0
+{lab.ui}/keep_awake_library/script.js	454	survived	string	'remove'	''
+{lab.ui}/keep_awake_library/script.js	455	survived	string	''	'mutated'
+{lab.ui}/keep_awake_library/script.js	457	survived	statement	on('btn-import', () => _post({ action: 'import' }))	void 0
+{lab.ui}/keep_awake_library/script.js	457	survived	string	'btn-import'	''
+{lab.ui}/keep_awake_library/script.js	457	survived	return	_post({ action: 'import' })	undefined
+{lab.ui}/keep_awake_library/script.js	457	survived	string	'import'	''
+{lab.ui}/keep_awake_library/script.js	458	survived	statement	on('btn-export', () => current() && _post({ action: 'export', preset: _selected }))	void 0
+{lab.ui}/keep_awake_library/script.js	458	survived	string	'btn-export'	''
+{lab.ui}/keep_awake_library/script.js	458	survived	return	current() && _post({ action: 'export', preset: _selected })	undefined
+{lab.ui}/keep_awake_library/script.js	458	survived	logic	&&	||
+{lab.ui}/keep_awake_library/script.js	458	survived	string	'export'	''
+{lab.ui}/keep_awake_library/script.js	459	survived	statement	on('btn-rename', function () { const name = document.getElementById('input-name').value.trim(); if (name !== '') edit('r	void 0
+{lab.ui}/keep_awake_library/script.js	459	survived	string	'btn-rename'	''
 {lab.ui}/keep_awake_library/script.js	460	survived	string	'input-name'	''
+{lab.ui}/keep_awake_library/script.js	461	survived	condition	name !== ''	true
+{lab.ui}/keep_awake_library/script.js	461	survived	condition	name !== ''	false
+{lab.ui}/keep_awake_library/script.js	461	survived	comparison	!==	===
+{lab.ui}/keep_awake_library/script.js	461	survived	string	''	'mutated'
+{lab.ui}/keep_awake_library/script.js	461	survived	statement	edit('rename', [_selected, name])	void 0
+{lab.ui}/keep_awake_library/script.js	461	survived	string	'rename'	''
+{lab.ui}/keep_awake_library/script.js	463	survived	statement	on('btn-activate', () => edit('set_active', [_selected]))	void 0
+{lab.ui}/keep_awake_library/script.js	463	survived	string	'btn-activate'	''
+{lab.ui}/keep_awake_library/script.js	463	survived	return	edit('set_active', [_selected])	undefined
+{lab.ui}/keep_awake_library/script.js	463	survived	string	'set_active'	''
+{lab.ui}/keep_awake_library/script.js	464	survived	statement	on('btn-add-button', () => _post({ action: 'add_image', preset: _selected, source: 'capture' }))	void 0
+{lab.ui}/keep_awake_library/script.js	464	survived	string	'btn-add-button'	''
+{lab.ui}/keep_awake_library/script.js	464	survived	return	_post({ action: 'add_image', preset: _selected, source: 'capture' })	undefined
+{lab.ui}/keep_awake_library/script.js	464	survived	string	'add_image'	''
+{lab.ui}/keep_awake_library/script.js	464	survived	string	'capture'	''
+{lab.ui}/keep_awake_library/script.js	465	survived	statement	on('btn-import-image', () => _post({ action: 'add_image', preset: _selected, source: 'import' }))	void 0
+{lab.ui}/keep_awake_library/script.js	465	survived	string	'btn-import-image'	''
+{lab.ui}/keep_awake_library/script.js	465	survived	return	_post({ action: 'add_image', preset: _selected, source: 'import' })	undefined
+{lab.ui}/keep_awake_library/script.js	465	survived	string	'add_image'	''
+{lab.ui}/keep_awake_library/script.js	465	survived	string	'import'	''
+{lab.ui}/keep_awake_library/script.js	466	survived	statement	on('btn-add-text', function () { const preset = current(); const variants = document .getElementById('input-variants') .	void 0
+{lab.ui}/keep_awake_library/script.js	466	survived	string	'btn-add-text'	''
+{lab.ui}/keep_awake_library/script.js	469	survived	string	'input-variants'	''
+{lab.ui}/keep_awake_library/script.js	470	survived	string	'|'	''
+{lab.ui}/keep_awake_library/script.js	471	survived	return	v.trim()	undefined
+{lab.ui}/keep_awake_library/script.js	472	survived	return	v !== ''	undefined
+{lab.ui}/keep_awake_library/script.js	472	survived	comparison	!==	===
+{lab.ui}/keep_awake_library/script.js	472	survived	string	''	'mutated'
+{lab.ui}/keep_awake_library/script.js	473	survived	condition	!preset	true
+{lab.ui}/keep_awake_library/script.js	473	survived	condition	!preset	false
+{lab.ui}/keep_awake_library/script.js	473	survived	negation	!	
+{lab.ui}/keep_awake_library/script.js	474	survived	condition	variants.length === 0	true
+{lab.ui}/keep_awake_library/script.js	474	survived	condition	variants.length === 0	false
+{lab.ui}/keep_awake_library/script.js	474	survived	comparison	===	!==
+{lab.ui}/keep_awake_library/script.js	474	survived	number	0	1
+{lab.ui}/keep_awake_library/script.js	476	survived	statement	document.getElementById('input-variants').focus()	void 0
+{lab.ui}/keep_awake_library/script.js	476	survived	string	'input-variants'	''
 {lab.ui}/keep_awake_library/script.js	479	survived	return	t.id	undefined
+{lab.ui}/keep_awake_library/script.js	479	survived	return	i.id	undefined
+{lab.ui}/keep_awake_library/script.js	480	survived	string	'text_1'	''
+{lab.ui}/keep_awake_library/script.js	481	survived	number	2	3
+{lab.ui}/keep_awake_library/script.js	481	survived	condition	used.has(id)	false
+{lab.ui}/keep_awake_library/script.js	481	survived	arithmetic	+=	-=
+{lab.ui}/keep_awake_library/script.js	481	survived	number	1	2
+{lab.ui}/keep_awake_library/script.js	481	survived	string	'text_'	''
+{lab.ui}/keep_awake_library/script.js	481	survived	arithmetic	+	-
+{lab.ui}/keep_awake_library/script.js	482	survived	statement	edit('put_target', [ _selected, 'texts', { id: id, variants: variants, max_distance: _defaults.text_max_distance, enable	void 0
+{lab.ui}/keep_awake_library/script.js	482	survived	string	'put_target'	''
+{lab.ui}/keep_awake_library/script.js	484	survived	string	'texts'	''
+{lab.ui}/keep_awake_library/script.js	485	survived	boolean	true	false
+{lab.ui}/keep_awake_library/script.js	487	survived	string	'input-variants'	''
+{lab.ui}/keep_awake_library/script.js	487	survived	string	''	'mutated'
+{lab.ui}/keep_awake_library/script.js	489	survived	statement	on('btn-close', () => _post({ action: 'close' }))	void 0
+{lab.ui}/keep_awake_library/script.js	489	survived	string	'btn-close'	''
+{lab.ui}/keep_awake_library/script.js	489	survived	return	_post({ action: 'close' })	undefined
+{lab.ui}/keep_awake_library/script.js	489	survived	string	'close'	''
+{lab.ui}/keep_awake_library/script.js	490	survived	statement	document .getElementById('switch-keep-awake') .addEventListener('change', (e) => edit('set_switch', [_selected, 'keep_aw	void 0
+{lab.ui}/keep_awake_library/script.js	491	survived	string	'switch-keep-awake'	''
+{lab.ui}/keep_awake_library/script.js	492	survived	string	'change'	''
+{lab.ui}/keep_awake_library/script.js	493	survived	return	edit('set_switch', [_selected, 'keep_awake', e.target.checked])	undefined
+{lab.ui}/keep_awake_library/script.js	493	survived	string	'set_switch'	''
+{lab.ui}/keep_awake_library/script.js	493	survived	string	'keep_awake'	''
+{lab.ui}/keep_awake_library/script.js	495	survived	statement	document .getElementById('switch-auto-click') .addEventListener('change', (e) => edit('set_switch', [_selected, 'auto_cl	void 0
+{lab.ui}/keep_awake_library/script.js	496	survived	string	'switch-auto-click'	''
+{lab.ui}/keep_awake_library/script.js	497	survived	string	'change'	''
+{lab.ui}/keep_awake_library/script.js	498	survived	return	edit('set_switch', [_selected, 'auto_click', e.target.checked])	undefined
+{lab.ui}/keep_awake_library/script.js	498	survived	string	'set_switch'	''
+{lab.ui}/keep_awake_library/script.js	498	survived	string	'auto_click'	''
+{lab.ui}/keep_awake_library/script.js	500	survived	statement	document.getElementById('input-apps').addEventListener('change', function (e) { const apps = e.target.value .split('\n')	void 0
+{lab.ui}/keep_awake_library/script.js	500	survived	string	'input-apps'	''
+{lab.ui}/keep_awake_library/script.js	500	survived	string	'change'	''
+{lab.ui}/keep_awake_library/script.js	502	survived	string	'\n'	''
+{lab.ui}/keep_awake_library/script.js	503	survived	return	v.trim()	undefined
+{lab.ui}/keep_awake_library/script.js	504	survived	return	v !== ''	undefined
+{lab.ui}/keep_awake_library/script.js	504	survived	comparison	!==	===
 {lab.ui}/keep_awake_library/script.js	504	survived	string	''	'mutated'
+{lab.ui}/keep_awake_library/script.js	505	survived	statement	edit('set_apps', [_selected, _os, apps])	void 0
+{lab.ui}/keep_awake_library/script.js	505	survived	string	'set_apps'	''
+{lab.ui}/keep_awake_library/script.js	510	survived	condition	e.key === 'Escape'	true
+{lab.ui}/keep_awake_library/script.js	510	survived	string	'close'	''
+{lab.ui}/keep_awake_library/script.js	515	survived	statement	_post({ action: 'ready' })	void 0
+{lab.ui}/keep_awake_library/script.js	515	survived	string	'ready'	''
+{lab.ui}/update_check/script.js	111	survived	logic	&&	||
+{lab.ui}/update_check/script.js	225	survived	condition	text(withheld.tag) && text(withheld.name) && text(withheld.minimum)	true
+{lab.ui}/update_check/script.js	254	survived	condition	!known	false
+{lab.ui}/update_check/script.js	260	survived	logic	||	&&
+{lab.ui}/update_check/script.js	282	survived	string	''	'mutated'
+{lab.ui}/update_check/script.js	284	survived	string	''	'mutated'
 {lab.ui}/update_check/script.js	288	survived	string	'loading'	''
+{lab.ui}/update_check/script.js	342	survived	condition	state	true
+{lab.ui}/update_check/script.js	344	survived	string	'available'	''
 {lab.ui}/update_check/script.js	370	survived	string	'open_url'	''
+{lab.ui}/update_check/script.js	379	survived	logic	||	&&
+{lab.ui}/update_check/script.js	386	survived	string	'info'	''
+{lab.ui}/emulation_picker/script.js	29	survived	boolean	false	true
+{lab.ui}/emulation_picker/script.js	59	survived	string	''	'mutated'
+{lab.ui}/emulation_picker/script.js	68	survived	comparison	<	<=
 {lab.ui}/emulation_picker/script.js	70	survived	string	''	'mutated'
+{lab.ui}/emulation_picker/script.js	76	survived	comparison	===	!==
+{lab.ui}/emulation_picker/script.js	83	survived	condition	choice.disabled && typeof choice.reason === 'string'	true
+{lab.ui}/emulation_picker/script.js	86	survived	string	'small'	''
+{lab.ui}/emulation_picker/script.js	93	survived	condition	choice.current	true
+{lab.ui}/emulation_picker/script.js	109	survived	condition	state && !shown.length	true
 {lab.ui}/emulation_picker/script.js	112	survived	arithmetic	+	-
+{lab.ui}/emulation_picker/script.js	113	survived	string	'function'	''
 {lab.ui}/emulation_picker/script.js	135	survived	condition	!message || typeof message.session !== 'string' || !Array.isArray(message.choices)	false
+{lab.ui}/emulation_picker/script.js	135	survived	logic	||	&&
+{lab.ui}/emulation_picker/script.js	144	survived	number	0	1
 {lab.ui}/emulation_picker/script.js	150	survived	condition	bridge === 'emulation_picker_bridge'	true
+{lab.ui}/emulation_picker/script.js	175	survived	condition	!count	false
+{lab.ui}/emulation_picker/script.js	177	survived	condition	event.currentTarget === el('search')	true
 {lab.ui}/emulation_picker/script.js	180	survived	logic	||	&&
+{lab.ui}/emulation_picker/script.js	186	survived	comparison	===	!==
+{lab.ui}/emulation_picker/script.js	190	survived	string	'search'	''
+{lab.ui}/emulation_picker/script.js	194	survived	comparison	===	!==
+{lab.ui}/emulation_picker/script.js	205	survived	logic	||	&&
+{lab.ui}/emulation_picker/script.js	224	survived	string	'click'	''
+{lab.ui}/emulation_picker/script.js	227	survived	statement	render()	void 0
+{lab.ui}/field_report/script.js	41	survived	string	'pending'	''
+{lab.ui}/field_report/script.js	46	survived	string	'skip'	''
 {lab.ui}/field_report/script.js	60	survived	logic	||	&&
+{lab.ui}/field_report/script.js	78	survived	condition	typeof value !== 'string'	false
+{lab.ui}/field_report/script.js	80	survived	number	0	1
+{lab.ui}/field_report/script.js	103	survived	logic	||	&&
+{lab.ui}/field_report/script.js	112	survived	return	typeof arg === 'function' ? arg() : arg	undefined
 {lab.ui}/field_report/script.js	116	survived	condition	statusLine && statusLine.key	true
+{lab.ui}/field_report/script.js	117	survived	arithmetic	+	-
+{lab.ui}/field_report/script.js	124	survived	string	'field_report.state.pass'	''
+{lab.ui}/field_report/script.js	129	survived	string	'field_report.state.needs_typing'	''
+{lab.ui}/field_report/script.js	154	survived	string	'step '	''
 {lab.ui}/field_report/script.js	156	survived	statement	document.getElementById('steps').appendChild(item)	void 0
+{lab.ui}/field_report/script.js	173	survived	string	'ul'	''
+{lab.ui}/field_report/script.js	180	survived	return	list	undefined
+{lab.ui}/field_report/script.js	191	survived	condition	!Array.isArray(lines) || lines.length === 0	false
+{lab.ui}/field_report/script.js	193	survived	return	FAILED_MARKS.some(function (mark) { return line.indexOf(mark) === 0; })	undefined
 {lab.ui}/field_report/script.js	197	survived	comparison	>	>=
+{lab.ui}/field_report/script.js	199	survived	condition	lines.length <= shown.length	true
+{lab.ui}/field_report/script.js	201	survived	string	'step-more'	''
+{lab.ui}/field_report/script.js	206	survived	string	'summary'	''
+{lab.ui}/field_report/script.js	215	survived	string	''	'mutated'
 {lab.ui}/field_report/script.js	218	survived	logic	||	&&
+{lab.ui}/field_report/script.js	219	survived	statement	stepDetails(item, step.id)	void 0
+{lab.ui}/field_report/script.js	226	survived	arithmetic	+	-
+{lab.ui}/field_report/script.js	226	survived	string	''	'mutated'
+{lab.ui}/field_report/script.js	234	survived	logic	||	&&
 {lab.ui}/field_report/script.js	240	survived	condition	isTrue(done.interrupted)	false
+{lab.ui}/field_report/script.js	245	survived	string	'verdict'	''
+{lab.ui}/field_report/script.js	249	survived	logic	||	&&
+{lab.ui}/field_report/script.js	250	survived	comparison	<=	<
+{lab.ui}/field_report/script.js	252	survived	arithmetic	+	-
 {lab.ui}/field_report/script.js	259	survived	string	'field_report.folder'	''
+{lab.ui}/field_report/script.js	262	survived	string	'field_report.report_file'	''
+{lab.ui}/field_report/script.js	268	survived	logic	&&	||
+{lab.ui}/field_report/script.js	272	survived	logic	&&	||
+{lab.ui}/field_report/script.js	275	survived	string	''	'mutated'
 {lab.ui}/field_report/script.js	277	survived	negation	!	
+{lab.ui}/field_report/script.js	292	survived	comparison	<	<=
+{lab.ui}/field_report/script.js	295	survived	condition	step.id === message.id	true
+{lab.ui}/field_report/script.js	297	survived	comparison	<	<=
+{lab.ui}/field_report/script.js	302	survived	string	'field_report.announce'	''
 {lab.ui}/field_report/script.js	311	survived	condition	step.state === 'fail' || step.state === 'timeout'	true
+{lab.ui}/field_report/script.js	311	survived	string	'timeout'	''
+{lab.ui}/field_report/script.js	320	survived	negation	!	
+{lab.ui}/field_report/script.js	324	survived	string	'field_report.issue_opened'	''
+{lab.ui}/field_report/script.js	325	survived	condition	key	false
 {lab.ui}/field_report/script.js	333	survived	logic	||	&&
+{lab.ui}/field_report/script.js	339	survived	condition	STATES.indexOf(step.state) >= 0	true
+{lab.ui}/field_report/script.js	339	survived	string	'pending'	''
+{lab.ui}/field_report/script.js	352	survived	statement	onStep(message)	void 0
+{lab.ui}/field_report/script.js	358	survived	statement	setStatus( isTrue(message.interrupted) ? 'field_check.all.interrupted' : isTrue(message.passed) ? 'field_check.all.verdi	void 0
 {lab.ui}/field_report/script.js	361	survived	condition	isTrue(message.passed)	false
+{lab.ui}/field_report/script.js	365	survived	string	'ok'	''
+{lab.ui}/field_report/script.js	377	survived	comparison	!==	===
+{lab.ui}/field_report/script.js	379	survived	statement	window.receiveFieldReport(message)	void 0
+{lab.ui}/field_report/script.js	391	survived	string	'btn-copy'	''
 {lab.ui}/field_report/script.js	393	survived	string	'close'	''
+{lab.ui}/field_report/script.js	406	survived	condition	typeof applyStrings === 'function'	false
+{lab.ui}/field_report/script.js	410	survived	statement	render()	void 0
+{lab.ui}/numeric_prompt/script.js	26	survived	string	'numeric_prompt_bridge'	''
+{lab.ui}/numeric_prompt/script.js	37	survived	condition	!box	true
 {lab.ui}/numeric_prompt/script.js	37	survived	condition	!box	false
+{lab.ui}/numeric_prompt/script.js	38	survived	logic	||	&&
+{lab.ui}/numeric_prompt/script.js	38	survived	string	''	'mutated'
+{lab.ui}/numeric_prompt/script.js	40	survived	string	'value-input'	''
+{lab.ui}/numeric_prompt/script.js	41	survived	condition	input	false
 {lab.ui}/numeric_prompt/script.js	41	survived	statement	input.setAttribute('aria-invalid', message ? 'true' : 'false')	void 0
+{lab.ui}/numeric_prompt/script.js	41	survived	condition	message	true
+{lab.ui}/numeric_prompt/script.js	41	survived	condition	message	false
+{lab.ui}/numeric_prompt/script.js	41	survived	string	'false'	''
+{lab.ui}/numeric_prompt/script.js	50	survived	statement	showError(typeof message === 'string' ? message : '')	void 0
 {lab.ui}/numeric_prompt/script.js	50	survived	condition	typeof message === 'string'	false
+{lab.ui}/numeric_prompt/script.js	50	survived	comparison	===	!==
+{lab.ui}/numeric_prompt/script.js	52	survived	condition	input	true
+{lab.ui}/numeric_prompt/script.js	52	survived	statement	input.focus()	void 0
+{lab.ui}/numeric_prompt/script.js	61	survived	condition	!request || typeof request !== 'object'	true
 {lab.ui}/numeric_prompt/script.js	61	survived	negation	!	
+{lab.ui}/numeric_prompt/script.js	61	survived	logic	||	&&
+{lab.ui}/numeric_prompt/script.js	61	survived	string	'object'	''
+{lab.ui}/numeric_prompt/script.js	62	survived	condition	typeof request.request_epoch === 'number'	true
+{lab.ui}/numeric_prompt/script.js	62	survived	comparison	===	!==
 {lab.ui}/numeric_prompt/script.js	62	survived	string	'number'	''
+{lab.ui}/numeric_prompt/script.js	65	survived	string	'prompt-title'	''
+{lab.ui}/numeric_prompt/script.js	66	survived	condition	title	true
+{lab.ui}/numeric_prompt/script.js	66	survived	logic	||	&&
+{lab.ui}/numeric_prompt/script.js	67	survived	string	'prompt-hint'	''
 {lab.ui}/numeric_prompt/script.js	68	survived	condition	hint	true
+{lab.ui}/numeric_prompt/script.js	68	survived	logic	||	&&
+{lab.ui}/numeric_prompt/script.js	68	survived	string	''	'mutated'
+{lab.ui}/numeric_prompt/script.js	71	survived	condition	input	true
+{lab.ui}/numeric_prompt/script.js	71	survived	condition	input	false
 {lab.ui}/numeric_prompt/script.js	72	survived	condition	request.value === undefined	false
+{lab.ui}/numeric_prompt/script.js	72	survived	comparison	===	!==
+{lab.ui}/numeric_prompt/script.js	73	survived	statement	input.focus()	void 0
+{lab.ui}/numeric_prompt/script.js	77	survived	string	'range-hint'	''
+{lab.ui}/numeric_prompt/script.js	78	survived	condition	range	true
 {lab.ui}/numeric_prompt/script.js	78	survived	condition	typeof request.range === 'string'	true
+{lab.ui}/numeric_prompt/script.js	78	survived	condition	typeof request.range === 'string'	false
+{lab.ui}/numeric_prompt/script.js	78	survived	string	'string'	''
+{lab.ui}/numeric_prompt/script.js	78	survived	string	''	'mutated'
+{lab.ui}/numeric_prompt/script.js	84	survived	string	'value-input'	''
 {lab.ui}/numeric_prompt/script.js	85	survived	statement	post({ action: 'save', text: input ? input.value : '', request_epoch: requestEpoch })	void 0
+{lab.ui}/numeric_prompt/script.js	85	survived	condition	input	true
+{lab.ui}/numeric_prompt/script.js	85	survived	condition	input	false
+{lab.ui}/numeric_prompt/script.js	90	survived	statement	post({ action: 'cancel', request_epoch: requestEpoch })	void 0
+{lab.ui}/numeric_prompt/script.js	93	survived	statement	window.addEventListener('load', function () { post('ready'); const input = document.getElementById('value-input'); if (i	void 0
 {lab.ui}/numeric_prompt/script.js	93	survived	string	'load'	''
+{lab.ui}/numeric_prompt/script.js	94	survived	string	'ready'	''
+{lab.ui}/numeric_prompt/script.js	95	survived	string	'value-input'	''
+{lab.ui}/numeric_prompt/script.js	96	survived	condition	input	false
+{lab.ui}/numeric_prompt/script.js	97	survived	statement	input.addEventListener('keydown', function (event) { if (event.isComposing) return; if (event.key === 'Enter') doSave();	void 0
 {lab.ui}/numeric_prompt/script.js	98	survived	condition	event.isComposing	true
+{lab.ui}/numeric_prompt/script.js	98	survived	condition	event.isComposing	false
+{lab.ui}/numeric_prompt/script.js	99	survived	condition	event.key === 'Enter'	false
+{lab.ui}/numeric_prompt/script.js	99	survived	string	'Enter'	''
+{lab.ui}/numeric_prompt/script.js	99	survived	statement	doSave()	void 0
 {lab.ui}/numeric_prompt/script.js	100	survived	condition	event.key === 'Escape'	false
+{lab.ui}/numeric_prompt/script.js	100	survived	comparison	===	!==
+{lab.ui}/numeric_prompt/script.js	100	survived	statement	doCancel()	void 0
+{lab.ui}/token_prompt/script.js	6	survived	string	'token_bridge'	''
+{lab.ui}/token_prompt/script.js	12	survived	statement	post('open_link')	void 0
+{lab.ui}/token_prompt/script.js	12	survived	string	'open_link'	''
+{lab.ui}/token_prompt/script.js	20	survived	string	'token-input'	''
+{lab.ui}/token_prompt/script.js	20	survived	string	''	'mutated'
+{lab.ui}/token_prompt/script.js	28	survived	string	'load'	''
+{lab.ui}/token_prompt/script.js	29	survived	string	'token-input'	''
+{lab.ui}/token_prompt/script.js	30	survived	condition	input	true
+{lab.ui}/token_prompt/script.js	42	survived	statement	e.preventDefault()	void 0
 {lab.ui}/token_prompt/script.js	51	survived	number	229	230
+{lab.ui}/token_prompt/script.js	51	survived	logic	||	&&
+{lab.ui}/token_prompt/script.js	57	survived	statement	document.addEventListener('DOMContentLoaded', function () { const input = document.getElementById('token-input'); if (in	void 0
 {lab.ui}/token_prompt/script.js	57	survived	string	'DOMContentLoaded'	''
+{lab.ui}/token_prompt/script.js	58	survived	string	'token-input'	''
+{lab.ui}/token_prompt/script.js	59	survived	condition	input && document.activeElement === document.body	true
+{lab.ui}/token_prompt/script.js	59	survived	condition	input && document.activeElement === document.body	false
 {lab.ui}/token_prompt/script.js	59	survived	logic	&&	||
+{lab.ui}/token_prompt/script.js	59	survived	comparison	===	!==
+{lab.ui}/token_prompt/script.js	60	survived	statement	input.focus()	void 0
 {lab.ui}/release_notes/script.js	27	survived	logic	||	&&
+{lab.ui}/release_notes/script.js	27	survived	logic	||	&&
+{lab.ui}/release_notes/script.js	47	survived	condition	document.readyState === 'loading'	false
+{lab.ui}/release_notes/script.js	47	survived	string	'loading'	''
 {lab.ui}/release_notes/script.js	47	survived	statement	document.addEventListener('DOMContentLoaded', render)	void 0
+{lab.ui}/release_notes/script.js	47	survived	string	'DOMContentLoaded'	''
 {lab.ui}/release_notes/pane.js	39	survived	statement	container.replaceChildren()	void 0
 {lab.ui}/release_notes/pane.js	50	survived	number	2	3

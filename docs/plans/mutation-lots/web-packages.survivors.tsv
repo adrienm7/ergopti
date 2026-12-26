@@ -1,8 +1,30 @@
 file	line	state	operator	original	replacement
 {packages}/features/keyboard-web/src/web/caps_word.js	71	survived	string	'escape'	''
+{packages}/features/keyboard-web/src/web/caps_word.js	81	survived	number	1	2
 {packages}/features/keyboard-web/src/web/caps_word.js	94	survived	string	'touchstart'	''
+{packages}/features/keyboard-web/src/web/caps_word.js	111	survived	statement	throw new Error(`caps_word: no browser key maps to ${key}`);	{}
+{packages}/features/keyboard-web/src/web/caps_word.js	148	survived	boolean	false	true
+{packages}/features/keyboard-web/src/web/caps_word.js	170	survived	boolean	false	true
+{packages}/features/keyboard-web/src/web/caps_word.js	395	survived	statement	throw new TypeError('caps_word: a pointer event needs its type');	{}
+{packages}/features/keyboard-web/src/web/caps_word.js	399	survived	string	'pointermove'	''
+{packages}/features/keyboard-web/src/web/caps_word.js	416	survived	condition	typeof text !== 'string'	false
+{packages}/features/keyboard-web/src/web/nav_layer.js	45	survived	string	'announce'	''
+{packages}/features/keyboard-web/src/web/nav_layer.js	47	survived	string	'none'	''
+{packages}/features/keyboard-web/src/web/nav_layer.js	55	survived	string	'ArrowUp'	''
+{packages}/features/keyboard-web/src/web/nav_layer.js	59	survived	string	'Home'	''
+{packages}/features/keyboard-web/src/web/nav_layer.js	61	survived	string	'PageUp'	''
 {packages}/features/keyboard-web/src/web/nav_layer.js	63	survived	string	'Backspace'	''
+{packages}/features/keyboard-web/src/web/nav_layer.js	65	survived	string	'Enter'	''
+{packages}/features/keyboard-web/src/web/nav_layer.js	114	survived	condition	!Object.hasOwn(DATA.actions, id)	false
+{packages}/features/keyboard-web/src/web/nav_layer.js	114	survived	statement	throw new Error(`nav_layer: unknown action ${String(id)}`);	{}
+{packages}/features/keyboard-web/src/web/nav_layer.js	121	survived	condition	binding.kind === 'none'	false
+{packages}/features/keyboard-web/src/web/nav_layer.js	121	survived	return	NAV_EMULATION.NONE	undefined
+{packages}/features/keyboard-web/src/web/nav_layer.js	150	survived	number	1	2
+{packages}/features/keyboard-web/src/web/nav_layer.js	155	survived	return	held	undefined
+{packages}/features/keyboard-web/src/web/nav_layer.js	169	survived	condition	!held	false
+{packages}/features/keyboard-web/src/web/nav_layer.js	169	survived	statement	throw new Error('nav_layer: the layer is not held');	{}
 {packages}/features/keyboard-web/src/web/nav_layer.js	171	survived	number	1	2
+{packages}/features/keyboard-web/src/web/nav_layer.js	186	survived	string	'none'	''
 {packages}/features/keyboard-web/src/web/caps_word_session.js	43	survived	string	'key'	''
 {packages}/features/keyboard-web/src/web/caps_word_session.js	132	survived	statement	throw new TypeError('caps_word: key name required');	{}
 {packages}/features/keyboard-web/src/web/repeat_key.js	94	survived	statement	throw new TypeError('repeat_key: the buffer must be a string');	{}

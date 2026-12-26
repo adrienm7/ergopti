@@ -4,7 +4,84 @@ Build scripts. `tools-build.stryker.json` names what is already done: drop those
 
 ## Work to do
 
-Not measured yet: the measuring session of this lot fills this section.
+Measured on 27 files: **89.4 %** (4977 mutants judged, 140 survivors, 387 no test reaches). Survivors: [tools-build-node.survivors.tsv](tools-build-node.survivors.tsv).
+
+### Read first: the node lane and tests that use `vm`
+
+The mutation tool serves a mutant through a module hook. A test that reads a
+script and evaluates it with `vm` (most loaders under `{tools.test}/mutation`)
+never receives it, so the tool as it stands reports **false survivors**: one of
+them fails two tests when applied by hand. These figures were measured with a
+private copy of the tool that writes every mutant to the sandbox's disk
+(`const disk = true` in `node-lane.cjs`, `attack`) and counts `vm` scripts in
+the coverage (`node-coverage.cjs`, `scriptsOf`: keep absolute-path URLs). Apply
+the same two lines before believing a run; they are not committed (the tool is
+being changed elsewhere).
+
+The runs left out the checks longer than the ceiling (8 to 30 s): the
+repository-wide gates, which judge no behavior of these files.
+
+### Files already done
+
+38 files named by `tools-build.stryker.json` were dropped, as the page asks.
+
+### Unused files
+
+None: every file here is run by `package.json`, a workflow, a generator or a test.
+
+### No test runs them (list of behaviors, nothing to measure)
+
+- `{tools.build}/gen-process-prediction-corpus.lua` (writes the corpus the macOS and Windows suites replay): running it on the committed inputs gives the committed corpus byte for byte; it runs from any working directory; every vector carries deletes, typed text, word count and both flags.
+- `{tools.codegen}/lib/keylayout_canonical.lua` (run only through `codegen-windows-keyboard-layout`): usage, unreadable file and refused layout each exit 2 with a message and print nothing; a good layout prints the shared reader's JSON.
+
+### Tasks (six agents, each with its files and new test files)
+
+Tests go in new files under `{tools.test}/mutation/tools/build/`.
+
+1. **Words in context** — `build-word-context.cjs` (almost all unreached: `{tools.test}/test-word-context.cjs` only loads it and replays committed data; `main` is the sole export, so test through it on a tiny input folder). Imitate `build-dictionaries-run.test.js`. Behaviors: sentence starts, numbers, quotes and brackets break the context; elisions split, other apostrophes kept, text normalized; a sentence differing from a measured one only by short words or a stock name is never learned; no sentence, first name or `never_suggested` word is ever offered; words mostly capitalized keep their capital; thresholds keep only clearly more likely followers; scores are zipf10; entries of equal score group; an input with a wrong SHA-256 is refused; `--check` exits non-zero on any difference and writes nothing; downloads already there are reused.
+2. **AppImage update and signatures** (release safety first) — `check-appimage-update.cjs`, `update-asset-signature.cjs`. Imitate their two tests. Behaviors: a zsync file with truncated block sums, a wrong block size or a missing header is refused; the command line prints and exits as documented; a tampered asset never verifies.
+3. **Count tables** — `import-count-tables.cjs`. Imitate `import-count-tables-sources.test.js`. Behaviors: tar members with long names, ustar prefixes and sizes on 512-byte boundaries; CP1252 mojibake repaired byte by byte; malformed rows refused; a gzip error fails the import; ties ordered stably; a source with no travel refused.
+4. **Domain build** — `build-domain.cjs`. Behavior: each failing step reports its own output and success reports none; a missing piece is named.
+5. **Layout and text imports** — `import-kla-layouts.cjs`, `import-corpus-texts.cjs`, `import-keycraft-layouts.cjs`, `site-library-ranking.cjs`, `gen-hotstrings-web-catalogue.cjs`. Behaviors: lost layouts fail the import; board order; an ebook without markers, a wrong hash, a missing credit or page citation is refused; an unknown corpus is refused; sizes are counted in bytes, not characters.
+6. **Release helpers and the two Lua files** — `bench-hotstring.cjs`, `compact-lua-payload.cjs`, `macos-update-identity.cjs`, `release-minimum-system.cjs`, `gen-all.cjs`, `compact-bundle-sources.cjs`, `gen-tap-hold-web-data.cjs`. Behaviors: versions of different lengths compare as numbers; an unterminated Lua comment or string is refused; the scratch folder is removed after the identity check; the minimum system never goes down against the published one; the benchmark gate fails above its threshold.
+
+### Suspected bugs
+
+None seen.
+
+### Per file
+
+| File                                              | Mutants |        Score | Survivors | Unreached | Not judged |
+| ------------------------------------------------- | ------: | -----------: | --------: | --------: | ---------: |
+| `{tools.build}/build-word-context.cjs`            |     432 |        6.0 % |        20 |       386 |            |
+| `{tools.build}/import-count-tables.cjs`           |     880 |       95.6 % |        38 |         1 |            |
+| `{tools.build}/build-domain.cjs`                  |     220 |       93.6 % |        14 |         0 |            |
+| `{tools.build}/import-kla-layouts.cjs`            |     380 |       97.1 % |        11 |         0 |            |
+| `{tools.build}/import-corpus-texts.cjs`           |     358 |       97.2 % |        10 |         0 |            |
+| `{tools.build}/check-appimage-update.cjs`         |     402 |       97.8 % |         9 |         0 |            |
+| `{tools.build}/bench-hotstring.cjs`               |     252 |       96.4 % |         9 |         0 |            |
+| `{tools.build}/site-library-ranking.cjs`          |      44 |       86.4 % |         6 |         0 |            |
+| `{tools.build}/compact-lua-payload.cjs`           |     154 |       97.4 % |         4 |         0 |            |
+| `{tools.build}/macos-update-identity.cjs`         |     146 |       97.3 % |         4 |         0 |            |
+| `{tools.build}/gen-hotstrings-web-catalogue.cjs`  |     133 |       97.0 % |         4 |         0 |            |
+| `{tools.build}/update-asset-signature.cjs`        |     228 |       98.7 % |         3 |         0 |            |
+| `{tools.build}/release-minimum-system.cjs`        |     101 |       97.0 % |         3 |         0 |            |
+| `{tools.build}/import-keycraft-layouts.cjs`       |     130 |       98.5 % |         2 |         0 |            |
+| `{tools.build}/gen-tap-hold-web-data.cjs`         |     258 |       99.6 % |         1 |         0 |            |
+| `{tools.build}/compact-bundle-sources.cjs`        |      60 |       98.3 % |         1 |         0 |            |
+| `{tools.build}/gen-all.cjs`                       |      51 |       98.0 % |         1 |         0 |            |
+| `{tools.build}/generators.cjs`                    |     400 |      100.0 % |         0 |         0 |            |
+| `{tools.build}/gen-process-prediction-corpus.lua` |     386 | not measured |           |           |            |
+| `{tools.build}/web-generators.cjs`                |     104 |      100.0 % |         0 |         0 |            |
+| `{tools.build}/render-arch-pkgbuild.cjs`          |      92 |      100.0 % |         0 |         0 |            |
+| `{tools.build}/build-remote-mirrors.cjs`          |      44 |      100.0 % |         0 |         0 |            |
+| `{tools.build}/build-site-islands.cjs`            |      43 |      100.0 % |         0 |         0 |            |
+| `{tools.codegen}/lib/keylayout_canonical.lua`     |      35 | not measured |           |           |            |
+| `{tools.build}/site-layout-library.cjs`           |      31 |      100.0 % |         0 |         0 |            |
+| `{tools.build}/hotstring-generators.cjs`          |      12 |      100.0 % |         0 |         0 |            |
+| `{tools.build}/run-generator.cjs`                 |      10 |      100.0 % |         0 |         0 |            |
+| `{tools.build}/shortcut-generators.cjs`           |      10 |      100.0 % |         0 |         0 |            |
+| `{tools.build}/build-generated-mounts.cjs`        |       2 |      100.0 % |         0 |         0 |            |
 
 ## Files and number of mutants
 
