@@ -58,6 +58,11 @@ public final class Rules {
 		return Integer.parseInt(text(key));
 	}
 
+	/** A whole number a language may leave out, 0 then. */
+	public int numberIfAny(String key) {
+		return values.containsKey(key) ? number(key) : 0;
+	}
+
 	/** The number a strength stands for, for instance « correction.margin ». */
 	public int number(String key, Strength strength) {
 		return number(key + "." + strength.key);

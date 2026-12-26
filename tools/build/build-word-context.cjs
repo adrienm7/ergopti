@@ -36,7 +36,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 
-const { normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
+const { fold, normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	BREAK,
@@ -207,13 +207,18 @@ function spelling(word, counts, share) {
 function chooseVocabulary(counts, dictionary, refused, rules, inMessages) {
 	const chosen = [];
 	const charset = readCharset();
+	// A spelling no dictionary has is another one's without its accent (« Strasse ») as often as a name.
+	const listed = rules.refuse_bare
+		? new Set([...dictionary.words].map((word) => fold(word, charset)))
+		: new Set();
 	for (const [word, count] of counts.words) {
 		if (count < rules.min_count || refused.has(word)) continue;
 		// A foreign name may hold a letter no engine can read.
 		if (normalise(word.replaceAll('’', ''), charset) === null) continue;
 		const shown = spelling(word, counts, rules.capital_share);
-		const unlisted = count >= rules.min_count_unlisted;
 		const elided = word.includes('’');
+		const isBare = !elided && listed.has(fold(word, charset));
+		const unlisted = count >= rules.min_count_unlisted && !isBare;
 		if (!dictionary.words.has(word) && !(unlisted && (elided || shown !== word))) continue;
 		const here = count / counts.total;
 		const there = dictionary.frequent.has(word)
