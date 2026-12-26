@@ -36,10 +36,30 @@ function treeFiles() {
 	]).filter((file) => fs.existsSync(path.join(REPO_ROOT, file)));
 }
 
+/** Gives the owner back every folder under one, itself included; links are not followed. */
+function openFolders(folder) {
+	const stat = fs.lstatSync(folder, { throwIfNoEntry: false });
+	if (!stat?.isDirectory()) return;
+	fs.chmodSync(folder, (stat.mode & 0o7777) | 0o700);
+	for (const name of fs.readdirSync(folder)) openFolders(path.join(folder, name));
+}
+
+/** Removes a tree a mutant may have left folders in that nobody may open. */
+function removeTree(folder, options = {}) {
+	const remove = () => fs.rmSync(folder, { ...options, recursive: true, force: true });
+	try {
+		remove();
+	} catch (error) {
+		if (error.code !== 'EACCES' && error.code !== 'EPERM') throw error;
+		openFolders(folder);
+		remove();
+	}
+}
+
 /** Removes the copies. A child still writing there must not cost the report of a whole run. */
 function removeSandboxes(base) {
 	try {
-		fs.rmSync(base, { recursive: true, force: true, maxRetries: 5, retryDelay: 1000 });
+		removeTree(base, { maxRetries: 5, retryDelay: 1000 });
 	} catch (error) {
 		console.warn(`The sandboxes stay in ${base}: ${error.message}`);
 	}
@@ -97,4 +117,4 @@ function twins(file, files) {
 	return [file, ...same];
 }
 
-module.exports = { treeFiles, openSandboxes, twins };
+module.exports = { treeFiles, openSandboxes, openFolders, removeTree, twins };
