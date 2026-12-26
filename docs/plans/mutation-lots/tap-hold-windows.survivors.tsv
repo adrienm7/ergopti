@@ -1,0 +1,1071 @@
+file	line	state	operator	original	replacement
+packages/features/tap-hold/src/windows/engine/home_row.ahk	40	not judged	number	2	3
+packages/features/tap-hold/src/windows/engine/home_row.ahk	44	survived	condition	!(Settings.Get(Name, "") is Map)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	44	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	45	survived	string	"Home row modifiers need the table "	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	45	survived	string	"."	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	45	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	45	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/home_row.ahk	47	survived	condition	!IsInteger(Settings.Get(Name, "")) || Settings[Name] < 0	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	47	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	47	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row.ahk	47	survived	comparison	<	<=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	47	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	48	survived	string	"Home row modifiers need "	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	48	survived	string	" in whole ms."	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	48	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	48	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/home_row.ahk	75	survived	condition	(this.Refs[Modifier] == 1)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	76	survived	string	"modifier"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	76	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row.ahk	79	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row.ahk	80	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	81	survived	condition	(Count > 0)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	81	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	82	survived	assignment	this.Refs[Modifier] := Count	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	85	survived	condition	this.Refs.Has(Modifier)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	85	survived	condition	this.Refs.Has(Modifier)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	86	survived	statement	this.Refs.Delete(Modifier)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	87	survived	condition	(Count == 0)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	88	survived	string	"modifier"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	94	survived	condition	(Wrapped == "")	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	96	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	97	survived	string	"modifiers"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	98	survived	string	"modifiers"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	98	survived	string	"modifiers"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	98	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/home_row.ahk	98	survived	arithmetic	+	-
+packages/features/tap-hold/src/windows/engine/home_row.ahk	98	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/home_row.ahk	106	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	106	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	108	survived	assignment	this.Role[Entry["key"]] := "swallowed"	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	109	survived	condition	!Entry["used"]	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	115	survived	assignment	this.Holds := Kept	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	119	survived	assignment	this.LastFlow := At	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	126	survived	condition	Set["modifiers"].Has(Key)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	127	survived	statement	this.Host.Emit("key", Key, HomeRowMachine.DOWN, Event["ref"])	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	127	survived	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	127	survived	string	"ref"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	130	survived	condition	(Key == Set["escape"] && this.Armed.Length > 0)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	130	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	130	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	130	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	130	survived	comparison	>	<=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	130	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	131	survived	assignment	this.Armed := [], this.Role[Key] := "swallowed"	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	131	survived	string	"swallowed"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	134	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	135	survived	condition	(Set["opposite_hand"] && Hand != "" && this.Holds.Length > 0)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	135	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	135	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	135	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	135	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	137	survived	statement	this._Unwrap()	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	140	survived	condition	(this.Armed.Length > 0)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	140	survived	condition	(this.Armed.Length > 0)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	140	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	140	survived	comparison	>	<=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	140	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	141	survived	assignment	this.Wrapped := Map("key", Key, "modifiers", this.Armed), this.Armed := []	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	141	survived	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	141	survived	string	"modifiers"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	142	survived	string	"modifiers"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	146	survived	condition	(Set["flow"].Has(Key) && this.Refs.Count == 0 && !this.Host.LayerActive())	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	146	survived	condition	(Set["flow"].Has(Key) && this.Refs.Count == 0 && !this.Host.LayerActive())	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	146	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	146	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	146	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	146	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	146	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	161	survived	comparison	<	<=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	166	survived	condition	!this.Set["opposite_hand"]	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	167	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row.ahk	169	survived	condition	(Entry["role"] == "hold" && this.Set["hands"].Get(Entry["key"], "") != this.Set["hands"].Get(Key, ""))	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	170	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	170	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	170	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	178	survived	condition	(this.Refs.Count == 0 && this.Host.ModifierHeld())	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	178	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	178	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	179	survived	return	"modifier_held"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	179	survived	string	"modifier_held"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	182	survived	condition	(this.Armed.Length > 0)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	182	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	183	survived	return	"one_shot"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	183	survived	string	"one_shot"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	184	survived	condition	this._Within(At, this.LastTap.Get(Key, ""), this.Set["quick_tap_ms"])	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	185	survived	return	"quick_tap"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	185	survived	string	"quick_tap"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	195	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	198	survived	string	"letter"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	198	survived	string	"released_first"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	199	survived	condition	!Struck.Has(Key)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	200	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	201	survived	string	"letter"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	201	survived	string	"same_hand"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	203	survived	condition	this.Set["modifiers"].Has(Key)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	204	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	206	survived	condition	(SameHand && !this.Set["keys"].Has(Key))	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	206	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	206	survived	string	"keys"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	207	survived	return	["letter", "same_hand"]	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	207	survived	string	"letter"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	207	survived	string	"same_hand"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	208	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/home_row.ahk	221	survived	string	"delay"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	222	survived	string	"letter"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	222	survived	string	"stopped"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	227	uncovered	assignment	Modifier := this.Set["keys"][Event["key"]], Kept := [], Cancels := false	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	227	uncovered	string	"keys"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	227	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	227	uncovered	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row.ahk	229	uncovered	condition	(Armed == Modifier)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	229	uncovered	condition	(Armed == Modifier)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	229	uncovered	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	230	uncovered	assignment	Cancels := true	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	230	uncovered	boolean	true	false
+packages/features/tap-hold/src/windows/engine/home_row.ahk	232	uncovered	statement	Kept.Push(Armed)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	234	uncovered	assignment	this.Armed := Kept	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	235	uncovered	assignment	this.Role[Event["key"]] := "one_shot"	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	235	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	235	uncovered	string	"one_shot"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	236	uncovered	statement	this.Holds.Push(Map("key", Event["key"], "modifier", Modifier, "role", "one_shot", "at", Event["at"], "used", false, "cancels", Cancels, "ref", Event["ref"]))	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	236	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	236	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	236	uncovered	string	"modifier"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	236	uncovered	string	"role"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	236	uncovered	string	"one_shot"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	236	uncovered	string	"at"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	236	uncovered	string	"at"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	237	uncovered	string	"used"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	237	uncovered	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row.ahk	237	uncovered	string	"cancels"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	237	uncovered	string	"ref"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	237	uncovered	string	"ref"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	238	uncovered	statement	this._Press(Modifier)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	239	uncovered	statement	this.Host.Trace(Event["key"], "modifier", Cancels ? "one_shot_cancel" : "one_shot", 0)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	239	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	239	uncovered	string	"modifier"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	239	uncovered	string	"one_shot_cancel"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	239	uncovered	string	"one_shot"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	239	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	244	survived	condition	(this.Set["keys"].Has(Key) && !this.Flushing)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	244	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	245	survived	condition	this.Host.LayerActive()	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	246	survived	condition	this.Set["one_shot"].Has(Key)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	246	survived	condition	this.Set["one_shot"].Has(Key)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	246	survived	string	"one_shot"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	247	survived	statement	this._StartOneShot(Event)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	250	survived	condition	this.Set["tap_hold"]	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	256	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	265	survived	condition	(Entry["key"] != Event["key"])	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	condition	(Entry["role"] == "hold" && !Entry["used"] && Event["at"] - Entry["at"] <= this.Set["lone_tap_ms"])	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	condition	(Entry["role"] == "hold" && !Entry["used"] && Event["at"] - Entry["at"] <= this.Set["lone_tap_ms"])	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	string	"hold"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	comparison	<=	<
+packages/features/tap-hold/src/windows/engine/home_row.ahk	267	survived	comparison	<=	>
+packages/features/tap-hold/src/windows/engine/home_row.ahk	269	survived	statement	this._RetireHand(this.Set["opposite_hand"] ? this.Set["hands"].Get(Entry["key"], "") : "", Event["at"])	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	269	survived	string	"opposite_hand"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	269	survived	string	"hands"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	269	survived	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	269	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	269	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	269	survived	string	"at"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	270	survived	statement	this.Role.Delete(Entry["key"])	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	270	survived	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	273	survived	statement	this.Holds.RemoveAt(Index)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	275	survived	condition	(Entry["role"] == "one_shot" && !Entry["used"] && !Entry["cancels"])	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	275	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	275	survived	string	"one_shot"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	275	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	275	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	275	survived	string	"used"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	275	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	275	survived	string	"cancels"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	276	survived	statement	this.Armed.Push(Entry["modifier"])	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	276	survived	string	"modifier"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	292	survived	condition	this.Set["keys"].Has(Key)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	292	survived	condition	this.Set["keys"].Has(Key)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	295	survived	condition	(this.Wrapped != "" && this.Wrapped["key"] == Key)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	295	survived	condition	(this.Wrapped != "" && this.Wrapped["key"] == Key)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	295	survived	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	295	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	317	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/home_row.ahk	322	survived	string	"cancels"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	322	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row.ahk	356	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	357	survived	condition	(Value == HomeRowMachine.DOWN && this.Down.Has(Key))	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	358	survived	assignment	Value := HomeRowMachine.REPEAT	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	360	survived	condition	(Value == HomeRowMachine.REPEAT)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	361	survived	return	this.Queue.Length > 0 || this.Role.Has(Key)	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	361	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	361	survived	comparison	>	<=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	361	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	361	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row.ahk	364	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/home_row.ahk	365	survived	condition	Known	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	367	survived	condition	this.IsUntouched(Key)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	368	survived	condition	(Value == HomeRowMachine.DOWN)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	368	survived	condition	(Value == HomeRowMachine.DOWN)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	368	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	369	survived	statement	this.NoteTyping(Key, At)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	372	survived	condition	(this.Queue.Length > 0)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	372	survived	condition	(this.Queue.Length > 0)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	372	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	372	survived	comparison	>	<=
+packages/features/tap-hold/src/windows/engine/home_row.ahk	372	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	373	survived	statement	this._Settle(At)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	374	survived	condition	(Value == HomeRowMachine.UP && !Known && !this.Role.Has(Key) && this.Queue.Length == 0)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	374	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	374	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	374	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	374	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	375	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row.ahk	384	survived	condition	(this.Set["flow"].Has(Key) && !this.Host.LayerActive())	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	384	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row.ahk	389	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row.ahk	389	survived	arithmetic	+	-
+packages/features/tap-hold/src/windows/engine/home_row.ahk	407	survived	assignment	this.Flushing := Closed	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	414	survived	statement	this._Unwrap()	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	416	survived	assignment	Entry := this.Holds[this.Holds.Length - A_Index + 1]	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	416	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/home_row.ahk	416	survived	arithmetic	+	-
+packages/features/tap-hold/src/windows/engine/home_row.ahk	416	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/home_row.ahk	417	survived	assignment	this.Role[Entry["key"]] := "swallowed"	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	417	survived	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	417	survived	string	"swallowed"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	418	survived	statement	this._Release(Entry["modifier"], !Entry["used"])	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	418	survived	string	"modifier"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	418	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	418	survived	string	"used"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	420	survived	assignment	this.Holds := [], this.Armed := [], this.LastFlow := "", this.LastTap := Map()	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	420	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	427	uncovered	assignment	this.Role[Entry["key"]] := "swallowed"	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	427	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	427	uncovered	string	"swallowed"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	429	uncovered	condition	(Event["value"] == HomeRowMachine.DOWN)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	429	uncovered	condition	(Event["value"] == HomeRowMachine.DOWN)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	429	uncovered	string	"value"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	429	uncovered	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row.ahk	430	uncovered	assignment	this.Role[Event["key"]] := "swallowed"	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	430	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	430	uncovered	string	"swallowed"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	431	uncovered	assignment	this.Queue := [], this.Holds := [], this.Armed := [], this.Wrapped := "", this.Refs := Map()	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	431	uncovered	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	432	uncovered	assignment	this.LastFlow := "", this.LastTap := Map()	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	432	uncovered	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row.ahk	438	uncovered	assignment	Lost := []	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	440	uncovered	condition	!IsDownFn.Call(Key)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	440	uncovered	condition	!IsDownFn.Call(Key)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	440	uncovered	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	441	uncovered	statement	Lost.Push(Key)	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	443	uncovered	condition	!this.Event(Key, HomeRowMachine.UP, Now)	(true)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	443	uncovered	condition	!this.Event(Key, HomeRowMachine.UP, Now)	(false)
+packages/features/tap-hold/src/windows/engine/home_row.ahk	443	uncovered	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	444	uncovered	statement	this.Host.Emit("key", Key, HomeRowMachine.UP, "")	
+packages/features/tap-hold/src/windows/engine/home_row.ahk	444	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/home_row.ahk	444	uncovered	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	41	survived	string	"ctrl"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	41	survived	string	"LCtrl"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	41	survived	string	"alt"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	41	survived	string	"LAlt"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	41	survived	string	"super"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	41	survived	string	"LWin"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	50	survived	string	"queue"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	50	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	50	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	51	survived	string	"sent"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	51	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	51	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	66	survived	return	IsSet(LayerEnabled) && LayerEnabled	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	70	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	70	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	100	uncovered	statement	LoggerWarn("HomeRow", "'{1}': {2} is not used: {3}.", Path, Name, Detail)	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	106	survived	condition	(Codes == "")	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	112	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	131	survived	condition	Taken	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	137	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	137	survived	number	3	4
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	137	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	137	survived	string	" up"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	137	survived	string	" up"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	137	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	143	survived	condition	(Due.Count == 0)	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	147	survived	comparison	<=	<
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	149	survived	statement	Due.Clear()	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	157	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	162	survived	condition	(SubStr(HotkeyName, -3) == " up")	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	162	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	162	survived	number	3	4
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	162	survived	string	" up"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	175	survived	return	!IsCategoryGated("TapHolds") || _TapHoldGameSkips(TapHold) || GameChatMode_InGameMode() || RecordingFieldHeld()	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	175	survived	string	"TapHolds"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	175	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	175	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	175	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	181	survived	condition	!Known.Has(HotkeyName)	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	183	survived	string	"A home row hotkey must be named by its scan code."	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	183	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	183	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	192	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	201	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	207	survived	comparison	<=	<
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	215	survived	string	"ctrl"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	215	survived	string	"alt"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	215	survived	string	"super"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	225	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	225	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	232	survived	condition	Machine.IsIdle()	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	234	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	234	survived	string	"space"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	241	survived	condition	(_HomeRowState()["machine"] != "" && !_HomeRowState()["machine"].IsIdle())	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	256	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	256	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	256	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	258	survived	string	"On"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	270	survived	assignment	PreviousCritical := Critical("On")	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	270	survived	string	"On"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	284	survived	condition	!Finished	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	284	survived	condition	!Finished	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	284	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	285	survived	string	"queue"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	285	survived	string	"running"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	285	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	291	survived	condition	(Machine == "")	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	291	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	295	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	295	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	295	survived	string	"SC{:03X}"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	295	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	295	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	296	survived	string	"real"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	296	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	301	survived	string	"real"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	307	survived	string	"watch"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	308	survived	string	"Unknown home row event."	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	308	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	308	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	310	survived	statement	_HomeRowArmTimers()	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	315	uncovered	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	315	uncovered	string	"real"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	315	uncovered	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	315	uncovered	string	"SC{:03X}"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	315	uncovered	comparison	!=	=
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	315	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	320	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	320	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	320	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	321	survived	condition	State["timer"]	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	323	survived	assignment	State["timer"] := Due == "" ? 0 : TimerAfter(Max(1, Due - _HomeRowTickNow.Call()) / 1000, _HomeRowOnTimer.Bind("timer", "tick"))	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	323	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	323	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	323	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	323	survived	arithmetic	/	*
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	323	survived	number	1000	1001
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	323	survived	string	"timer"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	323	survived	string	"tick"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	324	survived	comparison	!=	=
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	324	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	324	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	324	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	324	survived	comparison	>	<=
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	324	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	325	survived	condition	(Holding && !State["watch"])	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	325	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	326	survived	string	"watch"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	326	survived	string	"watch"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	330	survived	assignment	_HomeRowState()[Name] := 0	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	330	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	331	survived	condition	!A_IsSuspended	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	340	survived	condition	State[Name]	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	342	survived	assignment	State[Name] := 0	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	342	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	344	survived	assignment	State["queue"] := []	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	344	survived	string	"queue"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	349	survived	assignment	Machine.Flushing := true	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	349	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	352	survived	assignment	State["machine"] := Fresh	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	352	survived	string	"machine"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	373	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	379	survived	statement	SendLevel(A_IsSuspended ? 0 : TAPHOLD_ROLL_REPLAY_SEND_LEVEL)	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	379	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	395	survived	condition	Own.Has(_HomeRowModifierOf(Symbol))	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	414	survived	condition	!State["owners"].Has(Name)	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	430	survived	string	"sent"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	430	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	435	not judged	string	"tap_hold"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	435	not judged	string	"home_row_yield_ms"	""
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	442	uncovered	condition	!TapHoldSyntheticKeyDown(Key, Owner)	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	442	uncovered	condition	!TapHoldSyntheticKeyDown(Key, Owner)	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	442	uncovered	negation	!	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	443	uncovered	boolean	false	true
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	444	uncovered	boolean	true	false
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	449	uncovered	condition	Unused	(true)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	449	uncovered	condition	Unused	(false)
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	450	uncovered	statement	_TH_MaskMenuModifierRelease(Key)	
+packages/features/tap-hold/src/windows/engine/home_row_input.ahk	451	uncovered	return	TapHoldSyntheticKeyUp(Key, Owner)	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	56	not judged	number	5	6
+packages/features/tap-hold/src/windows/engine/roll.ahk	57	not judged	number	4	5
+packages/features/tap-hold/src/windows/engine/roll.ahk	66	not judged	string	"LWin"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	66	not judged	string	"RWin"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	73	survived	string	"sc"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	73	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	73	survived	string	"name"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	73	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	73	survived	string	"down_at"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	73	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	73	survived	string	"threshold_ms"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	73	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	74	survived	string	"tap_fn"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	74	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	74	survived	string	"press_fn"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	74	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	74	survived	string	"queue"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	74	survived	string	"waiting"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	74	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	74	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	75	survived	string	"owner"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	75	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	84	not judged	assignment	Keys := Map()	
+packages/features/tap-hold/src/windows/engine/roll.ahk	85	not judged	assignment	Path := (IsSet(_SharedDir) ? _SharedDir : "") . "\tap_hold\data\defaults.toml"	
+packages/features/tap-hold/src/windows/engine/roll.ahk	85	not judged	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	85	not judged	string	"\tap_hold\data\defaults.toml"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	88	not judged	assignment	Sections := ParseTomlFile(Path)	
+packages/features/tap-hold/src/windows/engine/roll.ahk	89	not judged	assignment	List := Sections.Has("tap_hold.rollover") ? Sections["tap_hold.rollover"].Get("keys", "") : ""	
+packages/features/tap-hold/src/windows/engine/roll.ahk	89	not judged	string	"tap_hold.rollover"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	89	not judged	string	"tap_hold.rollover"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	89	not judged	string	"keys"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	89	not judged	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	89	not judged	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	90	not judged	condition	!(List is Array) || List.Length == 0	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	90	not judged	condition	!(List is Array) || List.Length == 0	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	90	not judged	negation	!	
+packages/features/tap-hold/src/windows/engine/roll.ahk	90	not judged	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	90	not judged	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/roll.ahk	90	not judged	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	91	not judged	string	"[tap_hold.rollover] declares no keys"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	93	not judged	assignment	Keys[KeyId] := true	
+packages/features/tap-hold/src/windows/engine/roll.ahk	93	not judged	boolean	true	false
+packages/features/tap-hold/src/windows/engine/roll.ahk	95	not judged	statement	LoggerError("TapHoldRoll", "The typing keys could not be read from '{1}': {2}. Every hold is taken at key-down.", Path, Err.Message)	
+packages/features/tap-hold/src/windows/engine/roll.ahk	97	not judged	return	Map()	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	99	not judged	return	Keys	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	108	survived	condition	!IsSet(TAPHOLD_ROLL_KEYS) || !TAPHOLD_ROLL_KEYS.Has(KeyId)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	108	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	129	survived	comparison	!=	=
+packages/features/tap-hold/src/windows/engine/roll.ahk	129	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	129	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/roll.ahk	129	survived	string	"owner"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	166	uncovered	assignment	Owner := TapHoldNewOwner()	
+packages/features/tap-hold/src/windows/engine/roll.ahk	167	uncovered	assignment	Owner.KeyId := KeyId	
+packages/features/tap-hold/src/windows/engine/roll.ahk	168	uncovered	condition	!TapHoldKeyRolls(KeyId)	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	168	uncovered	condition	!TapHoldKeyRolls(KeyId)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	168	uncovered	negation	!	
+packages/features/tap-hold/src/windows/engine/roll.ahk	169	uncovered	return	TapHoldOwnImmediateModifier(KeyId, KeyName, ModKey, TapThresholdSec, 0, 0, 0, 0, 0, 0, false, 0, Owner)	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	170	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	170	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	170	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	170	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	170	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	170	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	170	uncovered	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	170	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	171	uncovered	return	TapHoldOwnRoll(KeyId, KeyName, TapThresholdSec, TapFn, _TapHoldRollPressModifier.Bind(KeyId, ModKey, Owner), _TapHoldRollOwnModifier.Bind(KeyId, KeyName, ModKey, TapThresholdSec, Owner), 0, Owner)	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	173	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	178	uncovered	assignment	Owner := TapHoldNewOwner()	
+packages/features/tap-hold/src/windows/engine/roll.ahk	179	uncovered	condition	!TapHoldKeyRolls(KeyId)	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	179	uncovered	condition	!TapHoldKeyRolls(KeyId)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	179	uncovered	negation	!	
+packages/features/tap-hold/src/windows/engine/roll.ahk	180	uncovered	return	TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0, 0, 0, 0, Owner)	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	180	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	180	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	180	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	180	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	180	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	180	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	181	uncovered	return	TapHoldOwnRoll(KeyId, KeyName, TapThresholdSec, TapFn, () => ActivateLayer(Owner), _TapHoldRollOwnLayer.Bind(KeyId, KeyName, TapThresholdSec, Owner), 0, Owner)	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	182	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	189	survived	condition	!TapHoldSyntheticKeyDown(ModKey, Owner)	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	189	survived	condition	!TapHoldSyntheticKeyDown(ModKey, Owner)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	189	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/roll.ahk	191	survived	return	_TapHoldPublishModifierOwner(KeyId, ModKey, Owner)	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	197	uncovered	return	TapHoldOwnImmediateModifier(KeyId, KeyName, ModKey, TapThresholdSec, 0, 0, 0, Pressed ? (*) => true : 0, 0, 0, false, 0, Owner)	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	197	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	197	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	197	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	198	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	198	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	198	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	198	uncovered	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	198	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	203	uncovered	return	TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, 0, 0, 0, Pressed ? (*) => true : 0, 0, 0, Owner)	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	203	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	203	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	203	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	204	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	204	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	204	uncovered	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	218	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	218	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	219	survived	condition	!IsObject(Owner)	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	221	survived	condition	!TapHoldOwnerCurrent(Owner) || A_IsSuspended	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	221	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	222	survived	return	Map("activated", false, "tap", false, "decision", "")	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	222	survived	string	"activated"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	222	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	222	survived	string	"tap"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	222	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	222	survived	string	"decision"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	222	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	227	survived	condition	(State["key"] != "")	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	227	survived	condition	(State["key"] != "")	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	227	survived	comparison	!=	=
+packages/features/tap-hold/src/windows/engine/roll.ahk	227	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	228	survived	string	"tap"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	230	survived	condition	!TapHoldOwnerCurrent(Owner) || A_IsSuspended	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	230	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	231	survived	return	Map("activated", false, "tap", false, "decision", "")	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	231	survived	string	"activated"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	231	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	231	survived	string	"tap"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	231	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	231	survived	string	"decision"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	231	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	234	survived	string	"On"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	235	survived	condition	!TapHoldOwnerCurrent(Owner) || A_IsSuspended	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	235	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	236	survived	statement	Critical(PreviousCritical)	
+packages/features/tap-hold/src/windows/engine/roll.ahk	237	survived	return	Map("activated", false, "tap", false, "decision", "")	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	237	survived	string	"activated"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	237	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	237	survived	string	"tap"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	237	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	237	survived	string	"decision"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	237	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	239	survived	comparison	+=	-=
+packages/features/tap-hold/src/windows/engine/roll.ahk	239	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/roll.ahk	243	survived	assignment	State["name"] := KeyName	
+packages/features/tap-hold/src/windows/engine/roll.ahk	243	survived	string	"name"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	245	survived	assignment	State["threshold_ms"] := TapThresholdSec * 1000	
+packages/features/tap-hold/src/windows/engine/roll.ahk	245	survived	string	"threshold_ms"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	245	survived	arithmetic	*	/
+packages/features/tap-hold/src/windows/engine/roll.ahk	245	survived	number	1000	1001
+packages/features/tap-hold/src/windows/engine/roll.ahk	248	survived	assignment	State["queue"] := []	
+packages/features/tap-hold/src/windows/engine/roll.ahk	248	survived	string	"queue"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	250	survived	condition	State["outcomes"].Has(KeyId)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	251	survived	string	"outcomes"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	256	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/roll.ahk	257	survived	string	"decision"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	257	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	257	survived	string	"pressed"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	257	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	258	survived	condition	!TapHoldOwnerCurrent(Owner)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	259	survived	string	"decision"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	259	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	264	survived	condition	!Released	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	266	survived	statement	_TapHoldRollWaitUp(KeyName, WaitRelease)	
+packages/features/tap-hold/src/windows/engine/roll.ahk	270	survived	assignment	PreviousCritical := Critical("On")	
+packages/features/tap-hold/src/windows/engine/roll.ahk	270	survived	string	"On"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	272	survived	condition	State["owner"] == Owner	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	272	survived	condition	State["owner"] == Owner	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	272	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/roll.ahk	273	survived	assignment	State["key"] := ""	
+packages/features/tap-hold/src/windows/engine/roll.ahk	273	survived	string	"key"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	274	survived	assignment	State["owner"] := 0	
+packages/features/tap-hold/src/windows/engine/roll.ahk	274	survived	string	"owner"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	274	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	276	survived	condition	State["outcomes"].Has(KeyId) && State["outcomes"][KeyId]["owner"] == Owner	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	276	survived	condition	State["outcomes"].Has(KeyId) && State["outcomes"][KeyId]["owner"] == Owner	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	276	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/roll.ahk	276	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/roll.ahk	284	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/roll.ahk	290	survived	condition	A_IsSuspended || WaitRelease.Call(KeyName, STUCK_MODIFIER_RELEASE_TIMEOUT_SEC)	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	290	survived	condition	A_IsSuspended || WaitRelease.Call(KeyName, STUCK_MODIFIER_RELEASE_TIMEOUT_SEC)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	290	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	292	survived	condition	!_TapHoldModifierKeyIsDown(KeyName)	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	292	survived	condition	!_TapHoldModifierKeyIsDown(KeyName)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	292	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/roll.ahk	304	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	304	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	306	survived	string	"On"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	309	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/roll.ahk	309	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	312	survived	condition	IsObject(ExpectedOwner) && ExpectedOwner != Owner	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	319	survived	assignment	State["queue"] := []	
+packages/features/tap-hold/src/windows/engine/roll.ahk	319	survived	string	"queue"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	320	survived	string	"pressed"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	320	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/roll.ahk	341	survived	assignment	State["late"] := PreviousLate	
+packages/features/tap-hold/src/windows/engine/roll.ahk	341	survived	string	"late"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	344	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/roll.ahk	351	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	354	survived	condition	!IsSet(TAPHOLD_ROLL_MODIFIER_BITS) || !IsSet(_TapHoldModifierIsHeld)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	354	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	355	survived	return	0	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	355	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	374	survived	string	"A typing-key roll hotkey must be named by its scan code."	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	374	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/roll.ahk	374	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/roll.ahk	377	survived	number	2	3
+packages/features/tap-hold/src/windows/engine/roll.ahk	377	survived	string	"RWin"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	402	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	403	survived	condition	!IsObject(Owner)	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	406	survived	condition	A_IsSuspended || !TapHoldOwnerCurrent(Owner)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	406	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	409	survived	statement	SendLevel(TAPHOLD_ROLL_REPLAY_SEND_LEVEL)	
+packages/features/tap-hold/src/windows/engine/roll.ahk	425	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/roll.ahk	430	survived	condition	A_IsSuspended	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	434	survived	string	"A typing-key roll hotkey must be named by its scan code."	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	434	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/roll.ahk	434	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/roll.ahk	438	survived	condition	KeyCombinationChordIsBusy()	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	440	survived	statement	KeyCombinationChordInterrupt(Entry)	
+packages/features/tap-hold/src/windows/engine/roll.ahk	447	survived	string	"On"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	449	survived	condition	!TapHoldOwnerCurrent(Observer)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	464	survived	condition	!TapHoldOwnerCurrent(Owner)	(false)
+packages/features/tap-hold/src/windows/engine/roll.ahk	478	survived	statement	TapDanceInterrupt()	
+packages/features/tap-hold/src/windows/engine/roll.ahk	481	survived	condition	TapHoldOwnerCurrent(Observer) && !A_IsSuspended	(true)
+packages/features/tap-hold/src/windows/engine/roll.ahk	481	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/roll.ahk	487	survived	string	"tap"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	493	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	494	survived	statement	_TapHoldRollResolve("tap", , Ports, Owner)	
+packages/features/tap-hold/src/windows/engine/roll.ahk	494	survived	string	"tap"	""
+packages/features/tap-hold/src/windows/engine/roll.ahk	498	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/roll.ahk	504	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	89	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	89	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	89	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	91	survived	string	"term"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	91	survived	string	"lone tap"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	91	survived	string	"shortest tap"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	92	survived	condition	!(Value is Integer) || Value < 0	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	92	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	93	survived	string	"A tap dance needs its "	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	93	survived	string	" in whole ms."	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	93	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	93	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	94	survived	condition	(Interrupt != "hold" && Interrupt != "tap")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	95	survived	string	"A tap dance's interrupt is 'hold' or 'tap'."	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	95	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	95	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	96	survived	condition	!(MaxCount is Integer) || MaxCount < 2	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	96	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	96	survived	comparison	<	<=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	96	survived	number	2	3
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	97	survived	string	"A tap dance needs the shared maximum of taps."	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	97	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	97	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	98	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	99	survived	string	"holds"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	101	survived	condition	!(Count is Integer) || Count < 1 || Count > MaxCount	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	101	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	101	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	101	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	102	survived	string	"A tap dance counts 1 to "	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	102	survived	string	" taps."	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	102	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	102	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	103	survived	condition	!Action	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	116	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	116	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	116	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	116	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	119	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	123	uncovered	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	123	uncovered	comparison	>	<=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	123	uncovered	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	127	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	127	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	132	survived	condition	this.Taps.Has(Later) || this.Holds.Has(Later)	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	134	survived	comparison	+=	-=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	134	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	145	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	145	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	151	survived	condition	this._MoreAfter(this.Count)	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	153	survived	statement	this.Counter.Released(NowMs)	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	160	survived	condition	StillDown	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	161	survived	string	"spent"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	161	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	171	survived	statement	this._Rest()	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	176	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	179	survived	condition	(this.Count > 1 && this._IsOrdinaryHold() && !this.AtOnce && !this.Early.Has(this.Count - 1))	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	179	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	179	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	180	survived	statement	this._Decide(Out, "tap", this.Count - 1)	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	180	survived	string	"tap"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	180	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	180	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	181	survived	statement	this._Decide(Out, "hold", this.Count)	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	181	survived	string	"hold"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	182	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	189	survived	assignment	this.Alone := false	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	189	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	192	survived	condition	(this.Stage == "down" || this.Stage == "holding" || this.Stage == "spent")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	192	survived	string	"down"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	192	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	192	survived	string	"holding"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	192	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	192	survived	string	"spent"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	193	survived	return	Out	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	195	survived	condition	(this.Stage == "gap" && NowMs >= this.Deadline())	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	195	survived	string	"gap"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	195	survived	comparison	>=	>
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	199	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	200	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	203	survived	condition	(this.Count >= this.Last && !this.Holds.Has(this.Count))	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	203	survived	comparison	>=	>
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	203	survived	comparison	>=	<
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	204	survived	return	this._FinishTap(Out, true)	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	204	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	212	survived	condition	(this.Alone && this._IsOrdinaryHold() && NowMs - this.DownAt <= this.LoneTapMs)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	212	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	212	survived	comparison	<=	<
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	212	survived	comparison	<=	>
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	213	survived	string	"tap"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	213	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	221	survived	condition	(this.Stage == "spent" || this.Stage == "fired")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	221	survived	string	"spent"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	221	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	221	survived	string	"fired"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	222	survived	statement	this._Rest()	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	225	survived	condition	(this.Stage != "down")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	227	survived	condition	(this.Count == 1 && this.Holds.Has(1) && NowMs - this.DownAt < this.TapMinMs)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	227	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	227	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	227	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	227	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	227	survived	comparison	<	<=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	228	survived	statement	this._Rest()	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	229	survived	return	Out	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	247	survived	condition	(this.Stage != "down")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	248	survived	return	Out	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	249	survived	condition	(this.Holds.Has(this.Count) && this.Interrupt == "hold")	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	249	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	251	survived	return	this._FinishTap(Out, true)	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	251	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	256	survived	condition	(this.Stage == "down" && this.Holds.Has(this.Count)) || this.Stage == "gap"	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	256	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	256	survived	string	"down"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	256	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	257	survived	arithmetic	+	-
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	264	survived	condition	(Due == "" || NowMs < Due)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	264	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	264	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	265	survived	return	Out	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	266	survived	condition	(this.Stage == "down")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	266	survived	string	"down"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	267	survived	return	this._StartHold(Out)	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	271	survived	string	"idle"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	273	survived	string	"gap"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	277	survived	condition	(this.Stage == "holding")	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	277	survived	condition	(this.Stage == "holding")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	277	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	277	survived	string	"holding"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	278	survived	statement	this._Decide(Out, "release", this.Count)	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	278	survived	string	"release"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	279	survived	statement	this._Rest()	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	280	survived	return	Out	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	297	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	297	survived	string	"queue"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	314	survived	string	"escape"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	314	survived	string	"Escape"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	314	survived	string	"tab"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	314	survived	string	"Tab"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	314	survived	string	"CapsLock"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	315	survived	string	"win"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	315	survived	string	"LWin"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	315	survived	string	"left_alt"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	315	survived	string	"LAlt"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	315	survived	string	"space"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	315	survived	string	"Space"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	315	survived	string	"right_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	315	survived	string	"RCtrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	316	survived	string	"context_menu"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	316	survived	string	"AppsKey"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	316	survived	string	"right_shift"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	316	survived	string	"RShift"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	316	survived	string	"enter"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	316	survived	string	"Enter"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	316	survived	string	"backspace"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	316	survived	string	"BackSpace"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	317	survived	string	"delete"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	317	survived	string	"Delete"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	325	survived	string	"left_shift"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	325	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	325	survived	string	"right_shift"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	325	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	325	survived	string	"left_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	325	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	325	survived	string	"right_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	325	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	326	survived	string	"left_alt"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	326	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	326	survived	string	"win"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	326	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	327	survived	return	Modifiers.Has(KeyId)	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	333	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	333	survived	string	"right_shift"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	333	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	333	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	333	survived	string	"right_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	333	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	340	survived	assignment	Text := TapHoldDuration(TapHold, KeyId) . "|" . TapHoldTapMaxMs(KeyId, TapHoldDuration(TapHold, KeyId)) . "|" . TapMinDurationMs() . "|" . TapHoldTapAction(TapHold, KeyId) . "|" . TapHoldHoldModifier(TapHold, KeyId) . "|" . TapHoldHoldLayer(TapHold, KeyId)	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	340	survived	string	"|"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	341	survived	string	"|"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	341	survived	string	"|"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	342	survived	string	"|"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	342	survived	string	"|"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	345	survived	assignment	Text .= "|" . (TapDanceSlotValue(Entry, Field))	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	345	survived	string	"|"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	346	survived	return	Text	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	352	survived	assignment	Value := Trim(Value)	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	353	survived	condition	(Value == "nav")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	353	survived	string	"nav"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	354	survived	return	Map("layer", Value, "id", "layer:" . Value)	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	354	survived	string	"layer"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	354	survived	string	"id"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	354	survived	string	"layer:"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	356	survived	condition	(Invalid.Length == 0 && Parts.Length > 0)	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	356	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	356	survived	comparison	>	>=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	360	survived	return	Map("action", Value, "id", "action:" . Value)	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	360	survived	string	"action"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	360	survived	string	"id"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	360	survived	string	"action:"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	364	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	366	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	366	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	366	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	366	survived	string	"`n"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	367	survived	string	"mods:"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	373	survived	condition	(TapHoldHoldLayer(TapHold, KeyId) != "")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	374	survived	return	Map("layer", TapHoldHoldLayer(TapHold, KeyId), "id", "layer:" . TapHoldHoldLayer(TapHold, KeyId))	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	374	survived	string	"layer"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	374	survived	string	"id"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	374	survived	string	"layer:"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	377	survived	return	_TapDanceIsModifierKey(KeyId) ? _TapDanceModifierSpec([TapDanceNativeKeyName(KeyId)]) : ""	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	377	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	383	survived	condition	!_TapDanceMayPassThrough(KeyId)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	387	survived	condition	(Spec["id"] != Itself)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	388	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	418	survived	condition	Dances.Has(KeyId) && _TapDanceIsUnderWay(Dances[KeyId])	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	424	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	424	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	432	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	432	survived	string	"hold"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	432	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	432	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	432	survived	string	"mods"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	435	survived	number	1000	1001
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	436	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	437	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	442	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	442	survived	string	"held"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	442	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	442	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	473	survived	condition	A_IsSuspended || !IsSet(TAPHOLD_ROLL_KEYS)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	473	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	474	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	496	survived	return	Machine.Stage == "down" && !(Dance["eager_down"] && Machine.Count == 1)	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	496	survived	string	"down"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	496	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	504	survived	string	"On"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	507	survived	assignment	State["running"] := true	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	507	survived	string	"running"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	507	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	509	survived	condition	!First	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	514	survived	assignment	PreviousCritical := Critical("On")	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	514	survived	string	"On"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	528	survived	condition	!Finished	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	528	survived	condition	!Finished	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	528	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	529	survived	string	"queue"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	529	survived	string	"running"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	529	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	536	survived	condition	A_IsSuspended	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	538	survived	condition	(Dance["touched"] && Op != "other")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	538	survived	comparison	!=	=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	538	survived	string	"other"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	539	survived	string	"other"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	543	survived	string	"active"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	543	survived	string	"other"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	547	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	547	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	556	survived	string	"SC038"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	563	survived	condition	(Decisions.Length == 0)	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	567	survived	string	"touched"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	572	survived	string	"Unknown tap-dance event."	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	572	survived	sign	-	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	572	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	574	survived	statement	_TapDanceArmTimer()	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	581	uncovered	assignment	Machine := Dance["machine"]	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	581	uncovered	string	"machine"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	assignment	HoldKeys := Dance["holds"].Has(1) && Dance["holds"][1].Has("mods") ? Dance["holds"][1]["mods"] : []	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	string	"holds"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	string	"holds"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	string	"mods"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	string	"holds"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	582	uncovered	string	"mods"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	583	uncovered	assignment	GuardMs := Max(250, 1.1 * Max(Machine.TermMs, Machine.LoneTapMs))	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	583	uncovered	number	250	251
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	583	uncovered	number	1.1	2.1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	583	uncovered	arithmetic	*	/
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	584	uncovered	return	TapHoldShouldCancelHeldTap(Dance["key"], GuardMs, HoldKeys) != ""	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	584	uncovered	string	"key"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	584	uncovered	comparison	!=	=
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	584	uncovered	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	593	survived	condition	(ActionId == "none")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	593	survived	string	"none"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	595	survived	condition	AiActionBlocked(ActionId)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	596	survived	assignment	ActionId := ""	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	596	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	598	survived	condition	(ActionId == "" && Dance["passthrough"])	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	598	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	598	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	598	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	598	survived	string	"passthrough"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	600	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	600	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	601	survived	string	"Blind"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	603	survived	condition	(Slot == 1)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	604	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	605	survived	condition	(ActionId == "")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	605	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	612	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	614	survived	condition	Spec.Has("mods")	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	617	survived	condition	Spec.Has("layer")	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	617	survived	condition	Spec.Has("layer")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	617	survived	string	"layer"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	618	survived	assignment	Held["layer"] := ActivateLayer(Held["owner"])	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	618	survived	string	"layer"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	618	survived	string	"owner"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	624	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	625	survived	condition	(Held == "")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	625	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	629	survived	condition	Held["layer"]	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	629	survived	condition	Held["layer"]	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	630	survived	string	"owner"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	635	survived	condition	!Dance["eager_down"]	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	637	survived	string	"eager_down"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	637	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	652	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	653	survived	string	"hold"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	655	survived	assignment	Dance["eager_down"] := false	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	655	survived	string	"eager_down"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	655	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	656	survived	condition	Dance["holds"][Count].Has("action")	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	656	survived	condition	Dance["holds"][Count].Has("action")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	656	survived	string	"holds"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	656	survived	string	"action"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	657	survived	statement	_TapDanceTapSink.Call(Dance, Count, Dance["holds"][Count]["action"])	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	657	survived	string	"holds"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	657	survived	string	"action"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	659	survived	statement	_TapDancePressHold(Dance, Dance["holds"][Count])	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	659	survived	string	"holds"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	671	survived	condition	(Dance != "" && !Dance["machine"].Busy())	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	672	survived	string	"active"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	674	survived	condition	State["timer"]	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	676	survived	assignment	State["timer"] := Due == "" ? 0 : TimerAfter(Max(1, Due - _TapDanceTickNow.Call()) / 1000, _TapDanceTick)	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	676	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	676	survived	number	1	2
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	676	survived	arithmetic	-	+
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	676	survived	arithmetic	/	*
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	676	survived	number	1000	1001
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	681	survived	assignment	State["timer"] := 0	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	681	survived	string	"timer"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	681	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	690	survived	condition	Dance["lent"]	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	692	survived	condition	(KeyId == "left_ctrl" && !Dance["machine"].KeyDown())	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	692	survived	condition	(KeyId == "left_ctrl" && !Dance["machine"].KeyDown())	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	692	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	692	survived	string	"left_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	692	survived	comparison	&&	||
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	692	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	693	survived	string	"left_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	700	survived	condition	!Dances.Has(KeyId)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	703	survived	condition	Dance["lent"]	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	704	survived	assignment	Owner := Dance["lent"]	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	704	survived	string	"lent"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	705	survived	assignment	Dance["lent"] := 0	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	705	survived	string	"lent"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	705	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	706	survived	condition	IsObject(Owner)	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	706	survived	condition	IsObject(Owner)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	707	survived	string	"LCtrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	711	survived	condition	(KeyId == "left_ctrl")	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	711	survived	condition	(KeyId == "left_ctrl")	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	711	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	711	survived	string	"left_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	728	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	736	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	738	survived	condition	(Dance == "" || KeyId == Dance["key"] || !Dance["machine"].Busy())	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	738	survived	comparison	==	!==
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	738	survived	string	"key"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	738	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	738	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	738	survived	string	"machine"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	740	survived	string	"touched"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	740	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	741	survived	statement	TimerAfter(0.001, _TapDanceJudgeActivity.Bind(Dance))	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	741	survived	number	0.001	1.001
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	746	uncovered	condition	Dance["touched"]	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	746	uncovered	condition	Dance["touched"]	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	746	uncovered	string	"touched"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	747	uncovered	statement	_TapDanceStep(Dance, "other")	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	747	uncovered	string	"other"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	753	survived	condition	TapDanceHoldsKeysBack()	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	753	survived	condition	TapDanceHoldsKeysBack()	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	766	survived	condition	!Dances.Has("left_ctrl") || !Dances["left_ctrl"]["machine"].KeyDown()	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	766	survived	string	"left_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	768	survived	assignment	Dance := Dances["left_ctrl"]	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	768	survived	string	"left_ctrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	769	survived	condition	Dance["passthrough"]	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	769	survived	condition	Dance["passthrough"]	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	769	survived	string	"passthrough"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	770	survived	statement	TapDanceOnActivity("alt_gr")	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	770	survived	string	"alt_gr"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	771	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	773	survived	statement	_TapDanceStep(Dance, "other")	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	773	survived	string	"other"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	774	survived	statement	Dance["machine"].Cancel()	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	774	survived	string	"machine"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	775	survived	assignment	Dance["eager_down"] := false	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	775	survived	string	"eager_down"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	775	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	776	survived	statement	_TapDanceReleaseHold(Dance)	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	777	survived	assignment	Owner := TapHoldNewOwner()	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	778	survived	assignment	Lent := Owner	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	779	survived	condition	!AsAltGr || !TapHoldSyntheticKeyDown("LCtrl", Owner)	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	779	survived	condition	!AsAltGr || !TapHoldSyntheticKeyDown("LCtrl", Owner)	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	779	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	779	survived	comparison	||	&&
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	779	survived	negation	!	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	779	survived	string	"LCtrl"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	780	survived	assignment	Lent := true	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	780	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	781	survived	assignment	Dance["lent"] := Lent	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	781	survived	string	"lent"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	782	survived	boolean	true	false
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	791	survived	statement	Dance["machine"].Cancel()	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	792	survived	assignment	Dance["eager_down"] := false, Dance["held"] := "", Dance["touched"] := false, Dance["lent"] := 0	
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	792	survived	string	"eager_down"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	792	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	792	survived	string	"held"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	792	survived	string	""	"mutated"
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	792	survived	string	"touched"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	792	survived	boolean	false	true
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	792	survived	string	"lent"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	794	survived	condition	State["timer"]	(true)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	794	survived	condition	State["timer"]	(false)
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	795	survived	string	"timer"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	796	survived	string	"timer"	""
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	796	survived	number	0	1
+packages/features/tap-hold/src/windows/engine/tap_dance.ahk	796	survived	string	"queue"	""

@@ -4,7 +4,14 @@ Tap-hold engine, its settings writer and menus. Branch `mutation/tap-hold-window
 
 ## Work to do
 
-Measurement under way: scores follow. The list below comes from the coverage of the 469 unit test files of the configuration (which functions any of them enters); meta tests judge no mutant in this lane.
+Measurement under way: the files not in the table are still running. The list below comes from the coverage of the 469 unit test files of the configuration (which functions any of them enters); meta tests judge no mutant in this lane.
+
+| File                        | Mutants |  Score | Survived | No test reaches | Not judged |
+| --------------------------- | ------: | -----: | -------: | --------------: | ---------: |
+| `engine/tap_dance.ahk`      |    1076 | 59.2 % |      405 |              28 |          0 |
+| `engine/home_row.ahk`       |     655 | 58.5 % |      211 |              59 |          1 |
+| `engine/roll.ahk`           |     590 | 64.4 % |      155 |              45 |         27 |
+| `engine/home_row_input.ahk` |     482 | 71.1 % |      121 |              16 |          2 |
 
 ### What no unit test enters
 
