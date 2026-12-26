@@ -475,6 +475,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-ownership-refusals.cjs"],
 			"repro": "npm run test:linux-ownership-refusals"
+		},
+		{
+			"id": "linux-start-at-login-refusals",
+			"ordinal": 1147,
+			"name": "Linux login startup leaves what it did not write",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-start-at-login-refusals.cjs"],
+			"repro": "npm run test:linux-start-at-login-refusals"
+		},
+		{
+			"id": "linux-start-at-login-recovery",
+			"ordinal": 1148,
+			"name": "Linux login startup restores a failed change and migrates the former entry",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-start-at-login-recovery.cjs"],
+			"repro": "npm run test:linux-start-at-login-recovery"
 		}
 	]
 }

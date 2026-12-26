@@ -237,6 +237,48 @@
 			"original": "return 0",
 			"replacement": "return 1",
 			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned or defaulted before it is read, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "No pipeline status decides anything that the digest comparison does not already decide."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "bash \"${BASH_SOURCE[0]}\" disable || exit",
+			"original": " || exit",
+			"replacement": "",
+			"reason": "errexit already ends the script with the status of the failed disable."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "trap - EXIT",
+			"original": "trap - EXIT",
+			"replacement": ":",
+			"reason": "Bash does not run the EXIT trap again from an exit inside it."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "previous_desktop_digest=",
+			"original": "previous_desktop_digest=",
+			"replacement": ":",
+			"reason": "It is read only when a previous entry exists, and is then assigned first."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "IFS= read -r -d '' prefix < <(CDPATH= cd -Pe -- \"$account_home/.local\" && printf '%s\\0' \"$PWD\") || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "A folder that cannot be entered leaves the prefix empty, which the comparison below never accepts as this launcher's."
 		}
 	]
 }
