@@ -1929,8 +1929,8 @@ local function _dispatch_post_remap(ev, source)
 		_xkb_answered() -- A press asks XKB both questions: answered, XKB is back.
 	end
 
-	-- The mask F24 tapped before a lone Alt or Super goes up is the desktop's: nobody pressed it.
-	if ev.remapped and not ev.original_owner and ev.code == EvdevCodes.KEY_F24 then return _forward_raw(ev, source) end
+	-- The mask tapped before a lone Alt or Super goes up is the desktop's: nobody pressed it.
+	if ev.mask then return _forward_raw(ev, source) end
 	-- Publish physical identity before any interpretation branch can return, down and up,
 	-- modifiers and CapsLock included: a repeat is not a new physical transition.
 	if _on_physical and ev.value ~= InputEvent.VALUE_REPEAT and ev.code > 0 then
@@ -2582,7 +2582,7 @@ local function _dispatch_event(ev, source)
 		end
 		for _, row in ipairs(custody) do
 			_dispatch_event({ type = EVDEV_TYPE_KEY, code = row.code, value = row.value,
-				remapped = true, original_owner = row.physical == true, holder = row.holder }, source)
+				remapped = true, original_owner = row.physical == true, holder = row.holder, mask = row.mask }, source)
 		end
 		if out then
 			if frame and frame.owned then
@@ -2654,7 +2654,7 @@ local function _dispatch_event(ev, source)
 					_withdraw_input_arm(_armed_input); return
 				end
 				local emitted_event = { type = EVDEV_TYPE_KEY, code = remapped.code, value = remapped.value,
-					remapped = true, original_owner = remapped.physical == true,
+					remapped = true, original_owner = remapped.physical == true, mask = remapped.mask,
 					holder = remapped.holder or (exact.output_holder and exact:output_holder(remapped)), handoff = remapped.handoff }
 				local emitted_source = remapped.physical and (_remap_source_of[remapped.code] or source) or source
 				_dispatch_event(emitted_event, emitted_source)
@@ -2721,7 +2721,7 @@ _dispatch_owned_rows = function(rows, source, exact, frame)
 		local receipt = { code = row.code, value = row.value, count = 0, accepted = false }
 		_owned_row_receipt = receipt
 		local dispatched = pcall(_dispatch_event, { type = EVDEV_TYPE_KEY, code = row.code, value = row.value, remapped = true,
-			holder = row.holder or (exact.output_holder and exact:output_holder(row)), handoff = row.handoff, original_owner = row.physical == true }, source)
+			holder = row.holder or (exact.output_holder and exact:output_holder(row)), handoff = row.handoff, original_owner = row.physical == true, mask = row.mask }, source)
 		_owned_row_receipt = prior
 		if not dispatched then return false end
 		if receipt.count ~= 1 or receipt.accepted ~= true or not buffered_current()
@@ -2781,7 +2781,7 @@ _release_remapped = function()
 			if entry.code == released.code then source = entry.source; break end
 		end
 		_dispatch_event({ type = EVDEV_TYPE_KEY, code = released.code, value = released.value,
-			remapped = true, holder = released.holder or (exact.output_holder and exact:output_holder(released)), handoff = released.handoff }, source)
+			remapped = true, holder = released.holder or (exact.output_holder and exact:output_holder(released)), handoff = released.handoff, mask = released.mask }, source)
 		if not _remapper_batch_current(exact, generation, output) or (running and not _running) then return false end
 	end
 	return true
@@ -2828,7 +2828,7 @@ _tick_remapper = function(now_ms, journal_count)
 			-- The action of a key replayed under a hold that just came due.
 			if _on_tap then _call_callback("tap action callback", _on_tap, due.tap, due.binding) end
 		else
-			_dispatch_event({ type = EVDEV_TYPE_KEY, code = due.code, value = due.value, remapped = true, holder = due.holder or (exact.output_holder and exact:output_holder(due)), handoff = due.handoff, original_owner = due.physical == true },
+			_dispatch_event({ type = EVDEV_TYPE_KEY, code = due.code, value = due.value, remapped = true, holder = due.holder or (exact.output_holder and exact:output_holder(due)), handoff = due.handoff, original_owner = due.physical == true, mask = due.mask },
 				_remap_source_of[due.owner] or _device)
 		end
 		if not _remapper_batch_current(exact, generation, output) or not _running then return false end
@@ -2969,7 +2969,7 @@ function LayerPointer.dispatch_rows(rows)
 	for _, row in ipairs(rows) do
 		if not _remapper_batch_current(exact, generation, output) then return false end
 		_dispatch_event({ type = EVDEV_TYPE_KEY, code = row.code, value = row.value, remapped = true,
-			holder = row.holder or (exact.output_holder and exact:output_holder(row)), handoff = row.handoff }, _device)
+			holder = row.holder or (exact.output_holder and exact:output_holder(row)), handoff = row.handoff, mask = row.mask }, _device)
 		if not _remapper_batch_current(exact, generation, output) or not _running then return false end
 	end
 	return true

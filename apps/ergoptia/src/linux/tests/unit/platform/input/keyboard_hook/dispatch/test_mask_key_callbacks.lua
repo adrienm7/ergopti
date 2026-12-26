@@ -69,7 +69,8 @@ helpers.describe("the mask key in the hook", function()
 		local engine = Engines.new({
 			process = function(_, _, value)
 				if value == 1 then return { { code = ALT, value = 1 } } end
-				return { { code = F24, value = 1 }, { code = F24, value = 0 }, { code = ALT, value = 0 } }
+				return { { code = F24, value = 1, mask = true }, { code = F24, value = 0, mask = true },
+					{ code = ALT, value = 0 } }
 			end,
 		}, { has_combinations = false })
 		Dispatch.session({ engine = engine }, function(s)
@@ -77,6 +78,22 @@ helpers.describe("the mask key in the hook", function()
 			s.type({ A, 1 }, { A, 0 })
 			assert_eq(s.written(), MASKED_ALT)
 			assert_eq(heard(s), SILENT)
+		end)
+	end)
+
+	helpers.it("linux-mask-key: a tap set to F24 is reported and runs its shortcut", function()
+		local engine = Engines.new({
+			process = function(_, _, value)
+				if value == 1 then return { { code = ALT, value = 1 } } end
+				return { { code = F24, value = 1 }, { code = F24, value = 0 }, { code = ALT, value = 0 } }
+			end,
+		}, { has_combinations = false })
+		Dispatch.session({ engine = engine }, function(s)
+			named_mask(s)
+			s.type({ A, 1 }, { A, 0 })
+			local callbacks = heard(s)
+			assert_eq(callbacks.physical, 2, "the user's own F24 is on the heatmap")
+			assert_eq(callbacks.shortcuts, 1, "and Alt+F24 is still the user's shortcut")
 		end)
 	end)
 
