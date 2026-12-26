@@ -424,4 +424,12 @@ public class GuardTest {
 		Assert.assertEquals(name, again.all.get(0).picture);
 		Assert.assertTrue(again.picture(again.all.get(0)).exists());
 	}
+
+	/** A screenshot written in a private field stays there alone, as a text does. */
+	@Test
+	public void privateScreenshotsAreNotKept() throws Exception {
+		field(PASSWORD, 0);
+		clips().add(screenshot(), "image/png");
+		Assert.assertTrue(clips().all.isEmpty());
+	}
 }
