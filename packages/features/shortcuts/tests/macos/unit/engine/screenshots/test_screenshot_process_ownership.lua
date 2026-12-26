@@ -70,7 +70,9 @@ helpers.describe("screenshot process ownership", function()
 			helpers.assert_eq(subject.save({ "-i" }, "region"), true)
 		end)
 	end)
+end)
 
+helpers.describe("screenshot process ownership, part 2", function()
 	helpers.it("retries a refused settlement observer and logs it", function()
 		World.run({}, function(subject, f)
 			f.scripts = { { observe = function() return false end } }
@@ -127,7 +129,9 @@ helpers.describe("screenshot process ownership", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("screenshot process ownership, part 3", function()
 	helpers.it("rejects a process owner missing any method", function()
 		for _, missing in ipairs({ "start", "terminate", "isSettled", "onSettled", "everything", "raise" }) do
 			World.run({}, function(subject, f)
@@ -213,7 +217,9 @@ helpers.describe("screenshot pause from inside a native call", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("screenshot pause from inside a native call, part 2", function()
 	helpers.it("waits for the outer callback before terminating a follow-up process", function()
 		World.run({}, function(subject, f)
 			local seen
@@ -260,16 +266,17 @@ helpers.describe("screenshot pause from inside a native call", function()
 	end)
 end)
 
+--- Completes one copy whose temporary file meets the given removal.
+local function copy_with_removal(opts, scenario)
+	World.run(opts, function(subject, f)
+		subject.capture({ "-i" })
+		f.write(f.tasks[1])
+		f.tasks[1].finish(0, "", "")
+		scenario(subject, f)
+	end)
+end
+
 helpers.describe("screenshot temporary file ownership", function()
-	--- Completes one copy whose temporary file meets the given removal.
-	local function copy_with_removal(opts, scenario)
-		World.run(opts, function(subject, f)
-			subject.capture({ "-i" })
-			f.write(f.tasks[1])
-			f.tasks[1].finish(0, "", "")
-			scenario(subject, f)
-		end)
-	end
 
 	helpers.it("accepts a refused removal only when the file is proven absent", function()
 		copy_with_removal({ remove = function() return false, "No such file" end,

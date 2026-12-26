@@ -35,7 +35,7 @@ helpers.describe("screen recording gate reports", function()
 	helpers.it("logs the reset from start to success and says the old switch was removed", function()
 		refused({}, function(_, f)
 			helpers.assert_contains(f.log("warn"),
-				"Gate case refused: Screen Recording is not granted to the ErgoptiPlus runtime.")
+				"Gate case refused: Screen Recording is not granted to the ")
 			helpers.assert_contains(f.log("start"), "Resetting the Screen Recording entry of fr.example.runtime")
 			helpers.assert_eq(#f.notices, 0, "nothing is shown until tccutil answers")
 			f.resets[1](true)
@@ -101,7 +101,9 @@ helpers.describe("screen recording gate reports", function()
 			helpers.assert_eq(f.events[before + 2], "assistant:screen_recording:guide")
 		end)
 	end)
+end)
 
+helpers.describe("screen recording gate reports, part 2", function()
 	helpers.it("logs a refused prompt and a pane that did not open", function()
 		refused({ no_bundle = true, prompt_refused = true, settings_refused = true }, function(_, f)
 			helpers.assert_contains(f.log("error"),

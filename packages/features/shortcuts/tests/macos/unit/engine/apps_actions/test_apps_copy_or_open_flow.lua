@@ -170,7 +170,9 @@ helpers.describe("copy or open: the path in a file manager", function()
 			helpers.assert_eq(w.board, w.original)
 		end)
 	end)
+end)
 
+helpers.describe("copy or open: the path in a file manager, part 2", function()
 	helpers.it("opens nothing after a pause during the fallback restore", function()
 		World.run(function(w)
 			w.app_id, w.finder_path = "Finder", nil
@@ -259,7 +261,9 @@ helpers.describe("copy or open: refusals before the copy", function()
 			helpers.assert_eq(w.logged("info", "ignored while search borrows the clipboard"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("copy or open: refusals before the copy, part 2", function()
 	helpers.it("restores an empty clipboard by clearing it", function()
 		World.run(function(w)
 			w.board = {}

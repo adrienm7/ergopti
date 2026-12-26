@@ -92,7 +92,9 @@ helpers.describe("saved screenshot reports", function()
 			helpers.assert_eq(subject.has_pending_screenshot_action(), false)
 		end)
 	end)
+end)
 
+helpers.describe("saved screenshot reports, part 2", function()
 	helpers.it("reports a capture process that does not start", function()
 		World.run({}, function(subject, f)
 			subject.save({ "-i" }, "region")
@@ -154,7 +156,9 @@ helpers.describe("saved screenshot reports", function()
 				"Screenshot target allocation failed: target directory is invalid.")
 		end)
 	end)
+end)
 
+helpers.describe("saved screenshot reports, part 3", function()
 	helpers.it("refuses to name a file it cannot make unique, with the reason", function()
 		local cases = {
 			{ home = function() error("expand broke") end, reason = "expand broke" },
@@ -258,7 +262,9 @@ helpers.describe("copied screenshot reports", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("copied screenshot reports, part 2", function()
 	helpers.it("reports why no temporary file could be allocated", function()
 		local cases = {
 			{ create = function() return nil, "disk full" end, reason = "disk full" },

@@ -83,7 +83,9 @@ helpers.describe("screen reading refusals", function()
 			helpers.assert_eq(#f.notices, 0)
 		end)
 	end)
+end)
 
+helpers.describe("screen reading refusals, part 2", function()
 	helpers.it("answers why a saved image is unusable", function()
 		local cases = {
 			{ name = "unreadable", read = function() return nil, "refused", "EACCES" end,
@@ -142,7 +144,9 @@ helpers.describe("screen reading refusals", function()
 			helpers.assert_eq(table.concat(f.tasks[3].args, " "), "-Z 100 " .. f.temps[2])
 		end)
 	end)
+end)
 
+helpers.describe("screen reading refusals, part 3", function()
 	helpers.it("says why sips output was not used", function()
 		World.run({}, function(subject, f)
 			start(subject)
@@ -204,7 +208,9 @@ helpers.describe("screen reading refusals", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("screen reading refusals, part 4", function()
 	helpers.it("answers neither a cancel nor a bad image after a pause", function()
 		for _, step in ipairs({ "cancel", "unreadable" }) do
 			local opts = {}

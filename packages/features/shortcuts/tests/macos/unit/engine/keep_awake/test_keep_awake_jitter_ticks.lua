@@ -98,7 +98,9 @@ helpers.describe("keep-awake jitter ticks", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("keep-awake jitter ticks, part 2", function()
 	helpers.it("uses the pointer read at the tick when none was readable at the start", function()
 		Desk.with({ mouse_raises = true }, function(desk)
 			helpers.assert_eq(desk.system.toggle_awake(), true)
@@ -170,7 +172,9 @@ helpers.describe("keep-awake jitter ticks", function()
 			helpers.assert_eq(desk.timers[5].timer, nil, "the pending tick was canceled by the toggle")
 		end)
 	end)
+end)
 
+helpers.describe("keep-awake jitter ticks, part 3", function()
 	helpers.it("reports a fired timer that could not be released as pending cleanup", function()
 		for _, index in ipairs({ 2, 3 }) do
 			Desk.with({}, function(desk)
@@ -233,7 +237,9 @@ helpers.describe("keep-awake jitter ticks", function()
 				"a committed return leaves the pointer out until it fires")
 		end)
 	end)
+end)
 
+helpers.describe("keep-awake jitter ticks, part 4", function()
 	helpers.it("ends the session when the next tick cannot be armed", function()
 		for _, case in ipairs({
 			{ plan = { raise = true }, message = "jitter timer construction raised" },

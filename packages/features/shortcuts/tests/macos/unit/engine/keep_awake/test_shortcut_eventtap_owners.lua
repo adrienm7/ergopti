@@ -85,7 +85,9 @@ helpers.describe("shortcut eventtap owners", function()
 			helpers.assert_contains(desk:log_text("error"), "construction refused")
 		end)
 	end)
+end)
 
+helpers.describe("shortcut eventtap owners, part 2", function()
 	helpers.it("names what the Accessibility probe said of a refused activation", function()
 		for _, case in ipairs({
 			{ trusted = true, expected = "accessibility_trusted=true" },

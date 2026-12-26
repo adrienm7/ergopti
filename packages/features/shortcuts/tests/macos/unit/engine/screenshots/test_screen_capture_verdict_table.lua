@@ -103,7 +103,9 @@ helpers.describe("screen capture verdict table", function()
 			check(case)
 		end
 	end)
+end)
 
+helpers.describe("screen capture verdict table, part 2", function()
 	helpers.it("tells a cancel from a failed exit", function()
 		local cases = {
 			{ name = "Escape", world = ABSENT, capture = { exit_code = 1 }, outcome = "cancelled" },

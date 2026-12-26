@@ -103,7 +103,9 @@ helpers.describe("layer wheel", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("layer wheel, part 2", function()
 	helpers.it("sends the strokes once per notch and ends a held right click", function()
 		for _, held in ipairs({ true, false }) do
 			local cleaned = 0
@@ -175,7 +177,9 @@ helpers.describe("layer wheel", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("layer wheel, part 3", function()
 	helpers.it("lets a turn through when the layer's admission is withdrawn", function()
 		Desk.with({}, function(desk)
 			local admitted = true

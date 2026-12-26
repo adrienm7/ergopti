@@ -91,7 +91,9 @@ helpers.describe("refused restore: retried until it lands", function()
 			helpers.assert_eq(w.board, w.original)
 		end)
 	end)
+end)
 
+helpers.describe("refused restore: retried until it lands, part 2", function()
 	helpers.it("stays paused when resume cannot give the clipboard back", function()
 		World.run(function(w)
 			w.write_modes = { "false", "false" }
@@ -187,7 +189,9 @@ helpers.describe("refused restore: the clipboard generation", function()
 			helpers.assert_eq(w.board, w.original)
 		end)
 	end)
+end)
 
+helpers.describe("refused restore: the clipboard generation, part 2", function()
 	for _, case in ipairs({ { name = "before", offset = 0 }, { name = "after", offset = 1 } }) do
 		helpers.it("never restores a selection read with no count " .. case.name .. " it", function()
 			World.run(function(w)

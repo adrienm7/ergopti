@@ -209,7 +209,9 @@ helpers.describe("auto-clicker menu and document", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("auto-clicker menu and document, part 2", function()
 	helpers.it("shows why capture or text reading cannot run", function()
 		for name, case in pairs({
 			capture = { capture = { ok = false, reason = "screen_recording" }, ocr = { ok = false, reason = "no_ocr" },
@@ -241,13 +243,13 @@ helpers.describe("auto-clicker menu and document", function()
 	end)
 end)
 
-helpers.describe("auto-clicker runs", function()
-	--- A plan read from the VS Code starter.
-	local function vscode(Mode)
-		Mode.edit("set_active", "vscode")
-		return Mode.active_plan()
-	end
+--- A plan read from the VS Code starter.
+local function vscode(Mode)
+	Mode.edit("set_active", "vscode")
+	return Mode.active_plan()
+end
 
+helpers.describe("auto-clicker runs", function()
 	helpers.it("clicks on each tick, counting every click in the menu", function()
 		with({}, function(Mode, desk)
 			Mode._set_ports(fake_ports(desk))
@@ -302,7 +304,9 @@ helpers.describe("auto-clicker runs", function()
 			helpers.assert_eq(#desk.timers, 1)
 		end)
 	end)
+end)
 
+helpers.describe("auto-clicker runs, part 2", function()
 	helpers.it("ends a coupled run with the keep-awake session, not an uncoupled one", function()
 		for _, coupled in ipairs({ true, false }) do
 			with({ awake = true }, function(Mode, desk)

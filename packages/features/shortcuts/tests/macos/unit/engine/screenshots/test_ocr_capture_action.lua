@@ -148,7 +148,9 @@ helpers.describe("capture to text action", function()
 			helpers.assert_eq(action.run(), true, "the next run is accepted")
 		end)
 	end)
+end)
 
+helpers.describe("capture to text action, part 2", function()
 	helpers.it("answers its own reason for each capture that cannot be read", function()
 		local cases = {
 			{ name = "refused capture", opts = {}, exit = { 1, "could not create image" },
@@ -206,7 +208,9 @@ helpers.describe("capture to text action", function()
 			helpers.assert_contains(f.log("warn"), "The region capture failed: ")
 		end)
 	end)
+end)
 
+helpers.describe("capture to text action, part 3", function()
 	helpers.it("refuses a second run while the selection is open and lets tests bind ports", function()
 		with_action({}, function(action, f)
 			helpers.assert_eq(action.run(), true)

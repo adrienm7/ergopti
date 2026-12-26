@@ -95,7 +95,9 @@ helpers.describe("wrap symbol eventtap", function()
 			helpers.assert_eq(#desk.wraps, 1)
 		end)
 	end)
+end)
 
+helpers.describe("wrap symbol eventtap, part 2", function()
 	helpers.it("uses the live pairs asked for the typed symbol", function()
 		local asked = {}
 		local get_pairs = function(chars)
@@ -166,7 +168,9 @@ helpers.describe("wrap symbol eventtap", function()
 			helpers.assert_eq(desk.selection_reads, 2)
 		end)
 	end)
+end)
 
+helpers.describe("wrap symbol eventtap, part 3", function()
 	helpers.it("does not wrap a selection it already consumed", function()
 		for _, refused in ipairs({ false, true }) do
 			with({ wrap_refused = refused, epoch = 0 }, function(desk)

@@ -99,7 +99,9 @@ helpers.describe("keep-awake session", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("keep-awake session, part 2", function()
 	helpers.it("does not credit a session to the app of the previous one", function()
 		Desk.with({}, function(desk)
 			on(desk)
@@ -170,7 +172,9 @@ helpers.describe("keep-awake session", function()
 			helpers.assert_contains(desk:log_text("info"), "stopped by the driver's pause or shutdown")
 		end)
 	end)
+end)
 
+helpers.describe("keep-awake session, part 3", function()
 	helpers.it("refuses to start over a timer it could not release", function()
 		for _, index in ipairs({ 1, 2 }) do
 			Desk.with({}, function(desk)

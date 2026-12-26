@@ -93,7 +93,9 @@ helpers.describe("number-row tap keys", function()
 			helpers.assert_eq(press(desk), false)
 		end)
 	end)
+end)
 
+helpers.describe("number-row tap keys, part 2", function()
 	helpers.it("runs nothing once its layer withdrew its admission", function()
 		Desk.with({}, function(desk)
 			local admitted = true

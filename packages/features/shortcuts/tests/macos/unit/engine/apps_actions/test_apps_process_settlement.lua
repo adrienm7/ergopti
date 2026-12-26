@@ -63,7 +63,9 @@ helpers.describe("process results", function()
 			helpers.assert_eq(w.apps.has_pending_apps_action(), false)
 		end)
 	end)
+end)
 
+helpers.describe("process results, part 2", function()
 	for _, case in ipairs({ { name = "during the spawn", sync = true }, { name = "later", sync = false } }) do
 		helpers.it("does not terminate the process whose result is being handled, " .. case.name, function()
 			World.run(function(w)
@@ -209,7 +211,9 @@ helpers.describe("process termination on pause", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("process termination on pause, part 2", function()
 	helpers.it("logs no refusal for an observer that registers", function()
 		World.run(function(w)
 			w.apps.open_finder()

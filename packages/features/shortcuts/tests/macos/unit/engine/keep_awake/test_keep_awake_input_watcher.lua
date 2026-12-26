@@ -104,7 +104,9 @@ helpers.describe("keep-awake input watcher", function()
 			helpers.assert_eq(consumed, false, name)
 		end
 	end)
+end)
 
+helpers.describe("keep-awake input watcher, part 2", function()
 	helpers.it("hands older fenced events on with every event it lets through", function()
 		local older = { "older" }
 		for name, case in pairs({

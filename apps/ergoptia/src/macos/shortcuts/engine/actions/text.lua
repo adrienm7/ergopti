@@ -1194,6 +1194,16 @@ end
 -- =============================
 -- =============================
 
+--- Tells a clipboard holding only an image or a file from a textual or empty one.
+--- Writing "" over it and pasting would delete the selection and lose the copy.
+--- @param prior table|nil Snapshot of every clipboard type.
+--- @param plain string|nil Its plain-text flavor.
+--- @return boolean
+local function holds_only_non_text(prior, plain)
+	if type(prior) ~= "table" or next(prior) == nil then return false end
+	return type(plain) ~= "string" or plain == ""
+end
+
 --- Pastes the current clipboard content stripped of any rich-text formatting.
 function M.paste_as_plain_text(parent)
 	local scope = text_scope(parent)
@@ -1218,10 +1228,7 @@ function M.paste_as_plain_text(parent)
 		Logger.error(LOG, "Plain-text paste clipboard snapshot failed: %s.", tostring(prior))
 		return false
 	end
-	-- An image or a file has no text flavor: writing "" and pasting it would
-	-- delete the selection and lose what the user copied.
-	local holds_content = type(prior) == "table" and next(prior) ~= nil
-	if holds_content and (type(plain) ~= "string" or plain == "") then
+	if holds_only_non_text(prior, plain) then
 		owner.business_open = false
 		maybe_release_text_owner(owner)
 		Logger.warn(LOG, "Plain-text paste refused: the clipboard holds no text.")

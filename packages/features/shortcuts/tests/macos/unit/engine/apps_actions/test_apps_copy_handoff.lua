@@ -145,7 +145,9 @@ helpers.describe("copy handoff: failures", function()
 			end, { [case.field] = true })
 		end)
 	end
+end)
 
+helpers.describe("copy handoff: failures, part 2", function()
 	for _, app in ipairs({ "TextEdit", "Finder" }) do
 		helpers.it("answers false in " .. app .. " while the restore is still refused", function()
 			manual(function(w)
@@ -207,7 +209,9 @@ helpers.describe("copy handoff: failures", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("copy handoff: failures, part 3", function()
 	helpers.it("restores and logs an error raised while waiting", function()
 		manual(function(w)
 			w.apps.copy_or_open_path()
@@ -226,11 +230,11 @@ helpers.describe("copy handoff: failures", function()
 	end)
 end)
 
-helpers.describe("copy handoff: revocation", function()
-	local function permits(tx)
-		return tx.options.current(), tx.options.cached()
-	end
+local function permits(tx)
+	return tx.options.current(), tx.options.cached()
+end
 
+helpers.describe("copy handoff: revocation", function()
 	helpers.it("lets the transaction type only while its capture is live", function()
 		manual(function(w)
 			w.apps.copy_or_open_path()
@@ -292,7 +296,9 @@ helpers.describe("copy handoff: revocation", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("copy handoff: revocation, part 2", function()
 	helpers.it("restores the second snapshot, not the generation of the first", function()
 		World.run(function(w)
 			w.apps.copy_or_open_path()
