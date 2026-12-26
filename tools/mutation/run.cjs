@@ -13,7 +13,9 @@
  * FEATURES & RATIONALE:
  * 1. Verdicts are kept in .mutation-cache/ and reused while the source file and
  *    the tests that gave them are unchanged, so a run after a new test only
- *    replays what that test can change.
+ *    replays what that test can change. Another file of the driver those tests run
+ *    through may have changed since: every run, the final one included, keeps such
+ *    verdicts and says how many it kept. Without .mutation-cache/ all are judged again.
  * 2. A mutant several lanes run (shared Lua) is killed by any one of them.
  * 3. A sample, a shard, a file or a budget never counts as the module's score:
  *    the summary says how many mutants were left out, and the run fails.
@@ -249,8 +251,12 @@ function printSurvivors(alive) {
 		);
 }
 
-/** Says what the verdicts leave open: equivalents not judged again, checks not run. */
-function printDoubts(alive, unchecked) {
+/** Says what the verdicts leave open: those of earlier runs, equivalents not judged again, checks not run. */
+function printDoubts(alive, unchecked, kept) {
+	if (kept > 0)
+		console.log(
+			`${kept} verdicts were kept from earlier runs: their source and the tests that gave them are the same, other code these run through may not be`
+		);
 	if (unchecked > 0)
 		console.log(
 			`${unchecked} listed equivalents were not re-run: --check-equivalents judges them, and the final run needs it`
@@ -284,7 +290,8 @@ function report(mutants, total, stale, options) {
 		`\nMutation score ${percent(value)} over ${mutants.length} of ${total} mutants ` +
 			`${JSON.stringify(states)}${left ? `; ${left} left out` : ''}`
 	);
-	printDoubts(alive, unchecked);
+	const kept = mutants.filter((mutant) => mutant.kept).length;
+	printDoubts(alive, unchecked, kept);
 	cappedByFile(unjudged).forEach((line) => console.log(line));
 	if (options.report) {
 		const named = ({ text, tests, ...mutant }) => ({
@@ -293,7 +300,7 @@ function report(mutants, total, stale, options) {
 			tests: (tests || []).slice(0, REPORTED_TESTS)
 		});
 		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named) };
-		const content = { score: value, total, left, states, files, ...lists };
+		const content = { score: value, total, left, kept, states, files, ...lists };
 		fs.writeFileSync(options.report, JSON.stringify(content, null, '\t'));
 	}
 	const whole = left === 0 && unchecked === 0;

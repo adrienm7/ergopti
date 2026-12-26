@@ -148,7 +148,10 @@ async function checkKill() {
 			killStateOf: (file) => (changed.includes(file) ? 'changed' : `narrow ${file}`)
 		};
 		const known = { state: 'killed', tests: [['s/killer.ahk', 'narrow s/killer.ahk']] };
-		return pending('windows', lane, [{ ...judged }], { get: () => known }).length;
+		const one = { ...judged };
+		const todo = pending('windows', lane, [one], { get: () => known }).length;
+		assert.equal(Boolean(one.kept), todo === 0, 'a kept verdict is counted');
+		return todo;
 	};
 	assert.equal(left([]), 0, 'the kill lasts although everything else moved');
 	assert.equal(left(['s/near.ahk']), 0, 'as it does when another of its tests changes');

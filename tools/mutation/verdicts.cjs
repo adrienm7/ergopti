@@ -42,7 +42,7 @@ function pending(name, lane, mutants, cache) {
 		const known = cache.get(id);
 		const killStateOf = lane.killStateOf && ((file) => lane.killStateOf(file));
 		if (holds(known, tests, (file) => lane.hashOf(file), killStateOf))
-			Object.assign(mutant, { state: known.state, tests });
+			Object.assign(mutant, { state: known.state, tests, kept: true });
 		else if (tests.length > 0) todo.push({ mutant, tests, id });
 		else mutant.state = mutant.state || 'uncovered';
 	}
