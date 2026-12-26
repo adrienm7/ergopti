@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The one list of password managers and vaults whose whole application is a
 --- secure field (_shared/data/secure_apps.json, projected into
---- secure_apps_data.lua by tools/codegen/codegen-secure-apps.cjs), and how each
+--- secure_apps_data.lua by tools/codegen/app/codegen-secure-apps.cjs), and how each
 --- driver matches its own application identity against it. macOS and Linux
 --- read it here; Windows reads the same file's `windows` entries.
 ---
@@ -68,7 +68,8 @@ function M.matcher(document, platform)
 		end
 	end
 	return function(identity)
-		if type(identity) ~= "string" or identity == "" then return false end
+		-- No declared identity is empty, so "" matches none.
+		if type(identity) ~= "string" then return false end
 		if platform == "macos" then return exact[identity] == true end
 		local lower = identity:lower()
 		if platform == "windows" then return exact[lower] == true end

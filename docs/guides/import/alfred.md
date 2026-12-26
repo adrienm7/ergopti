@@ -18,7 +18,7 @@ preferences synced elsewhere, use the `snippets` folder of that
 
 - Each collection becomes a category; its keyword prefix and suffix are added to every keyword.
 - `{clipboard}`, `{clipboard:N}` (the history), the `.trim` `.uppercase` `.lowercase` `.capitals` modifiers, `{cursor}`, `{date}`, `{time}`, `{datetime}`, `{isodate}` with a style or a pattern and their arithmetic (`{date +1D}`), `{random:UUID}`, `{random:A,B,C}`.
-- Alfred expands as soon as the keyword is typed and with its capitalisation: so does the imported hotstring. A snippet without auto-expansion is imported to fire after a space or punctuation.
+- Alfred expands as soon as the keyword is typed and with its capitalization: so does the imported hotstring. A snippet without auto-expansion is imported to fire after a space or punctuation.
 
 ## What is not imported
 

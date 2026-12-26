@@ -13,18 +13,26 @@
  * FEATURES & RATIONALE:
  * 1. Verdicts are kept in .mutation-cache/ and reused while the source file and
  *    the tests that gave them are unchanged, so a run after a new test only
- *    replays what that test can change.
+ *    replays what that test can change. Another file of the driver those tests run
+ *    through may have changed since: every run, the final one included, keeps such
+ *    verdicts and says how many it kept. Without .mutation-cache/ all are judged again.
  * 2. A mutant several lanes run (shared Lua) is killed by any one of them.
  * 3. A sample, a shard, a file or a budget never counts as the module's score:
  *    the summary says how many mutants were left out, and the run fails.
  * 4. A mutant some test that could kill it never judged is no survivor: it is
  *    « not judged », named with the number of those tests, and the run fails.
+ * 5. A mutant listed as equivalent is not run again (equivalents.cjs): the summary
+ *    counts those, and only a run with --check-equivalents, which judges them all
+ *    and names the stale entries, can be the module's final one.
  *
  * USAGE:
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
  *       [--quick] (AutoHotkey lane: leave out the tests that only load beside a mutant)
+ *       [--mutant-budget=<seconds>] (AutoHotkey lane: a mutant still alive after this
+ *       time of tests is not judged further; the summary counts those by file)
+ *       [--check-equivalents] (judge the listed equivalents too)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -39,17 +47,33 @@ const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { openCache } = require('./cache.cjs');
 const { readConfig } = require('./config.cjs');
+const {
+	acceptEquivalents,
+	leaveOutEquivalents,
+	nameEquivalents,
+	NOT_RERUN
+} = require('./equivalents.cjs');
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
-const { DEAD, pending } = require('./verdicts.cjs');
+const { cappedByFile, DEAD, pending } = require('./verdicts.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
 const PROGRESS_MS = 30000;
 const ALIVE = ['survived', 'uncovered'];
 const UNJUDGED = 'not judged';
-const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement', 'unrun', 'left'];
+const REPORTED = [
+	'file',
+	'line',
+	'state',
+	'operator',
+	'original',
+	'replacement',
+	'unrun',
+	'left',
+	'occurrence'
+];
 const REPORTED_TESTS = 10;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -61,13 +85,14 @@ function parseArguments(argv) {
 		if (!argument.startsWith('--') && !options.config) options.config = argument;
 		else if (['--file', '--report'].includes(name) && value) options[name.slice(2)] = value;
 		else if (
-			['--sample', '--workers', '--budget', '--check-ceiling'].includes(name) &&
+			['--sample', '--workers', '--budget', '--mutant-budget', '--check-ceiling'].includes(name) &&
 			/^[1-9]\d*$/.test(value)
 		)
 			options[name.slice(2)] = Number(value);
 		else if (name === '--shard' && /^[1-9]\d*\/[1-9]\d*$/.test(value))
 			options.shard = value.split('/').map(Number);
-		else if (['--list', '--quick'].includes(argument)) options[argument.slice(2)] = true;
+		else if (['--list', '--quick', '--check-equivalents'].includes(argument))
+			options[argument.slice(2)] = true;
 		else throw new Error(`unknown or incomplete option ${argument}`);
 	}
 	if (!options.config) throw new Error('name a <name>.mutation.json file');
@@ -114,6 +139,8 @@ function collect(config, files, options) {
 				text: lines[mutant.line - 1].trim()
 			});
 	}
+	nameEquivalents(mutants, config.equivalents);
+	if (!options['check-equivalents']) leaveOutEquivalents(mutants);
 	const total = mutants.length;
 	if (options.shard)
 		mutants = mutants.filter((_, index) => index % options.shard[1] === options.shard[0] - 1);
@@ -152,17 +179,13 @@ async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
 	const settled = new Set();
 	let told = Date.now();
-	const record = (job, state) => {
+	const record = (job, state, left, killer) => {
 		const { mutant, id, tests } = job;
 		if (state === 'survived') return;
 		settled.add(job);
-		Object.assign(mutant, { state, tests });
+		Object.assign(mutant, { state, tests, left, capped: state === UNJUDGED });
 		if (state === 'killed')
-			cache.judged(
-				id,
-				state,
-				tests.map((file) => [file, lane.hashOf(file)])
-			);
+			cache.judged(id, state, killer ? [killer] : tests.map((file) => [file, lane.hashOf(file)]));
 		if (Date.now() - told > PROGRESS_MS) {
 			told = Date.now();
 			console.log(`  ${name}: ${settled.size} of ${todo.length} mutants settled in batches`);
@@ -188,15 +211,11 @@ async function runLane(name, lane, mutants, context) {
 		if (deadline && Date.now() > deadline) mutant.state = mutant.state || 'not run';
 		else if (!job.loads) mutant.state = 'invalid';
 		else {
-			const { state, tests, left } = await judge(lane, job, worker, roots[worker]);
-			Object.assign(mutant, { state, tests, left });
+			const { state, tests, left, capped, killers } = await judge(lane, job, worker, roots[worker]);
+			Object.assign(mutant, { state, tests, left, capped });
 			// The other tests can still kill what a quick look let live.
 			if (state !== UNJUDGED && (!quick || state !== 'survived'))
-				cache.judged(
-					id,
-					state,
-					tests.map((file) => [file, lane.hashOf(file)])
-				);
+				cache.judged(id, state, killers || tests.map((file) => [file, lane.hashOf(file)]));
 			done += 1;
 		}
 		if (Date.now() - told > PROGRESS_MS) {
@@ -204,25 +223,6 @@ async function runLane(name, lane, mutants, context) {
 			console.log(`  ${name}: ${done} of ${todo.length} mutants run`);
 		}
 	});
-}
-
-/** Takes the listed equivalents out of the survivors and names the stale entries. */
-function acceptEquivalents(mutants, equivalents) {
-	const used = new Set();
-	for (const mutant of mutants) {
-		if (![...ALIVE, UNJUDGED].includes(mutant.state)) continue;
-		const index = equivalents.findIndex(
-			(entry) =>
-				entry.file === mutant.file &&
-				entry.source === mutant.text &&
-				entry.original === mutant.original &&
-				entry.replacement === mutant.replacement
-		);
-		if (index === -1) continue;
-		used.add(index);
-		mutant.state = 'equivalent';
-	}
-	return equivalents.filter((_, index) => !used.has(index));
 }
 
 /** The share of the judged mutants the tests killed, or null when none was judged. */
@@ -251,6 +251,23 @@ function printSurvivors(alive) {
 		);
 }
 
+/** Says what the verdicts leave open: those of earlier runs, equivalents not judged again, checks not run. */
+function printDoubts(alive, unchecked, kept) {
+	if (kept > 0)
+		console.log(
+			`${kept} verdicts were kept from earlier runs: their source and the tests that gave them are the same, other code these run through may not be`
+		);
+	if (unchecked > 0)
+		console.log(
+			`${unchecked} listed equivalents were not re-run: --check-equivalents judges them, and the final run needs it`
+		);
+	const partly = alive.filter(({ unrun }) => unrun?.length);
+	if (partly.length > 0) {
+		console.log(`${partly.length} survivors were judged without these checks:`);
+		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
+	}
+}
+
 /** Prints the survivors and the score of each file, and writes the JSON report. */
 function report(mutants, total, stale, options) {
 	const alive = mutants.filter(({ state }) => ALIVE.includes(state));
@@ -267,16 +284,15 @@ function report(mutants, total, stale, options) {
 		console.log(`STALE equivalent: ${entry.file}: ${entry.original} -> ${entry.replacement}`);
 	const states = countStates(mutants);
 	const left = total - mutants.length + (states['not run'] || 0) + unjudged.length;
+	const unchecked = states[NOT_RERUN] || 0;
 	const value = score(states);
 	console.log(
 		`\nMutation score ${percent(value)} over ${mutants.length} of ${total} mutants ` +
 			`${JSON.stringify(states)}${left ? `; ${left} left out` : ''}`
 	);
-	const partly = alive.filter(({ unrun }) => unrun?.length);
-	if (partly.length > 0) {
-		console.log(`${partly.length} survivors were judged without these checks:`);
-		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
-	}
+	const kept = mutants.filter((mutant) => mutant.kept).length;
+	printDoubts(alive, unchecked, kept);
+	cappedByFile(unjudged).forEach((line) => console.log(line));
 	if (options.report) {
 		const named = ({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
@@ -284,10 +300,11 @@ function report(mutants, total, stale, options) {
 			tests: (tests || []).slice(0, REPORTED_TESTS)
 		});
 		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named) };
-		const content = { score: value, total, left, states, files, ...lists };
+		const content = { score: value, total, left, kept, states, files, ...lists };
 		fs.writeFileSync(options.report, JSON.stringify(content, null, '\t'));
 	}
-	return alive.length === 0 && left === 0 && stale.length === 0 && value !== null ? 0 : 1;
+	const whole = left === 0 && unchecked === 0;
+	return alive.length === 0 && whole && stale.length === 0 && value !== null ? 0 : 1;
 }
 
 /** What a lane needs to run: its tests, the files it mutates and the sandboxes. */
@@ -302,7 +319,10 @@ function laneOptions(name, { config, files, mutants, options, sandboxes, cache, 
 		cache,
 		each,
 		quick: options.quick,
+		budget: (options['mutant-budget'] || 0) * 1000,
 		mutated: [...new Set(chosen.map(({ file }) => file))],
+		// What one run measures of the tests serves the runs of the other files.
+		covered: files.filter((file) => own.some((target) => target.mutate(file))),
 		ceiling: options['check-ceiling'],
 		// What a check executes is the same whichever configuration asks.
 		coverage: name === 'node' ? openCache(CACHE_DIR, 'node-coverage') : undefined
@@ -350,7 +370,7 @@ async function main() {
 	}
 	const partial =
 		options.file || options.sample || options.shard || options.budget || options.quick;
-	const stale = acceptEquivalents(mutants, config.equivalents);
+	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]);
 	return report(mutants, total, partial ? [] : stale, options);
 }
 

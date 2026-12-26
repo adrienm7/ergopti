@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const scopes = require('../lib/commit-scopes.cjs');
+const scopes = require('../lib/modules/commit-scopes.cjs');
 
 assert.ok(fs.statSync(path.join(REPO_ROOT, scopes.SOURCE_REL)).isFile(), 'the source is a file');
 

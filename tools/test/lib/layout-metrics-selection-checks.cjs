@@ -15,9 +15,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const competitors = require('../../lib/competitors.cjs');
-const { siteProducts } = require('../../lib/competitors-site.cjs');
-const modules = require('../../lib/modules.cjs');
+const competitors = require('../../lib/site/competitors/competitors.cjs');
+const { siteProducts } = require('../../lib/site/competitors/competitors-site.cjs');
+const modules = require('../../lib/modules/modules.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 /** Checks the committed selection, then copies of it with one mistake each. */

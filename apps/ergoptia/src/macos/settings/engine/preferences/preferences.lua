@@ -84,6 +84,8 @@ local UserModels = require("settings.engine.publication.user_models")
 local CapsWordPolicy = require("keyboard.engine.caps_word_auto_off")
 local PauseSwitchPolicy = require("layouts.engine.layout.pause_switch_policy")
 local RecordList = require("core.text.engine.toml_codec.record_list")
+local InlineUpdates = require("core.text.engine.toml_codec.inline_updates")
+local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 local LOG       = "preferences"
 local OperationReporter = require("diagnostics.engine.operation_reporter")
 local ConfigKeys = require("settings.engine.keys")
@@ -389,6 +391,15 @@ local function delay_fits(key, value)
 	return true
 end
 
+--- The user's prompt profiles a document holds in the current registry shape.
+--- @param stored any The llm.user_profiles value.
+--- @return table profiles Empty when the registry is absent, outdated or unreadable.
+local function stored_profiles(stored)
+	if type(stored) ~= "string" or ProfileRegistry.is_outdated(stored) then return {} end
+	local readable, user_profiles = pcall(ProfileRegistry.decode, stored)
+	return readable and user_profiles or {}
+end
+
 --- The prompt profile ids a document can name: the shipped built-ins and the
 --- document's own llm.user_profiles, plus the legacy ids the active
 --- profile's owner still migrates silently. nil when the shipped list cannot
@@ -407,15 +418,22 @@ local function known_profile_ids(grouped)
 	for old in pairs(Selector.load_legacy_ids()) do legacy[old] = true end
 	local llm = type(grouped.llm) == "table" and grouped.llm or {}
 	-- An unreadable registry is reported by its own reader; it names no profile.
-	local stored = llm.user_profiles
-	local readable, user_profiles = false, nil
-	if type(stored) == "string" and not ProfileRegistry.is_outdated(stored) then
-		readable, user_profiles = pcall(ProfileRegistry.decode, stored)
-	end
-	for _, profile in ipairs(readable and user_profiles or {}) do
+	for _, profile in ipairs(stored_profiles(llm.user_profiles)) do
 		if type(profile) == "table" and type(profile.id) == "string" then ids[profile.id] = true end
 	end
 	return ids, legacy
+end
+
+--- A value the manifest no longer lists (a key a newer build added, a hand
+--- edit) is outdated on its own, never a guess at another key.
+--- @param spec table|nil KEY_MAP entry.
+--- @param path string Dotted configuration path.
+--- @param value any Persisted value.
+--- @return boolean fits
+--- @return string|nil detail
+local function listed_enum_fits(spec, path, value)
+	if not (spec and spec.enum) then return true end
+	return ConfigOutdated.manifest_value_fits(Manifest.find_entry_by_path(path), value, "hs")
 end
 
 --- Value rules of owners that accept more than the manifest's Lua type. The
@@ -623,115 +641,10 @@ local function persisted_units_fit(spec, value)
 	return true
 end
 
---- Owners' rules for scalars whose value set is closed beyond the manifest's
---- Lua type. The agent's modes are shared with every driver (llm.agent).
-local SCALAR_VALUE_RULES = {
-	dynamichotstrings_user_code_enabled = function(value)
-		if type(value) == "boolean" then return true end
-		return false, "the programmable hotstring gate is not a boolean"
-	end,
-	dynamichotstrings_user_code_time_activation_seconds = function(value)
-		if type(value) == "number" and value == value and value >= 0 and value < math.huge then return true end
-		return false, "the activation interval is not a finite non-negative number"
-	end,
-	-- The engine's own rule: a finite non-negative number of seconds, 0 = never.
-	idle_reset_seconds = function(value)
-		if DelayRules.valid_idle_reset_seconds(value) then return true end
-		return false, "the idle reset is not a finite non-negative number of seconds"
-	end,
-	-- The engine's own rule: a whole number from 1 (no cascade) to 10.
-	cascade_max_arrows = function(value)
-		if HotstringCore.valid_cascade_max_arrows(value) then return true end
-		return false, "the cascade arrow count is not a whole number from 1 to 10"
-	end,
-	click_resets_word = function(value)
-		if type(value) == "boolean" then return true end
-		return false, "the click reset is not a boolean"
-	end,
-	backspace_restore_enabled = function(value)
-		if type(value) == "boolean" then return true end
-		return false, "the Backspace restore is not a boolean"
-	end,
-	-- The declared range, through the shared value check the menu entry also uses.
-	backspace_restore_window_ms = function(value)
-		local ValueCheck = require("settings.engine.value_check")
-		local checked = ValueCheck.check_value(
-			ValueCheck.declaration(ConfigKeys.KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS), value)
-		if checked.ok then return true end
-		return false, "the Backspace restore window is outside its declared range of milliseconds"
-	end,
-	arrow_resets_word = function(value)
-		if type(value) == "boolean" then return true end
-		return false, "the arrow reset is not a boolean"
-	end,
-	shortcut_resets_word = function(value)
-		if type(value) == "boolean" then return true end
-		return false, "the shortcut reset is not a boolean"
-	end,
-	tap_hold_resets_word = function(value)
-		if type(value) == "boolean" then return true end
-		return false, "the tap-hold reset is not a boolean"
-	end,
-	llm_agent_mode = function(value)
-		if Agent.MODES[value] then return true end
-		return false, "'" .. tostring(value) .. "' is no longer an agent mode"
-	end,
-	-- The manifest owns the values of this enum.
-	llm_while_hotstring_tooltip = function(value)
-		local entry = Manifest.find_entry_by_path(ConfigKeys.KEY.LLM_TRIGGER_WHILE_HOTSTRING_TOOLTIP)
-		for _, accepted in ipairs(type(entry) == "table" and entry.enum_values or {}) do
-			if accepted == value then return true end
-		end
-		return false, "'" .. tostring(value) .. "' is not a choice for the AI prediction while a hotstring tooltip shows"
-	end,
-	llm_app_profile_overrides = function(value)
-		local overrides, reason = AppProfileOverrides.decode(value)
-		if overrides ~= nil then return true end
-		return false, "the application profile overrides are unreadable (" .. tostring(reason) .. ")"
-	end,
-}
--- The CapsWord delay and delimiters follow the shared policy's rules.
-SCALAR_VALUE_RULES.caps_word_idle_timeout_seconds = function(value)
-	if CapsWordPolicy.validate_idle_timeout(value) then return true end
-	return false, "the CapsWord delay is not a number of seconds in the declared range (0 = never)"
-end
--- The ChatGPT link: a web address its shared declaration admits, or "" (unset,
--- the bindings then open the manifest default).
-SCALAR_VALUE_RULES.chatgpt_url = function(value)
-	if value == "" then return true end
-	local ValueCheck = require("settings.engine.value_check")
-	local checked = ValueCheck.check_value(ValueCheck.declaration(ConfigKeys.KEY.SHORTCUTS_CHATGPT_URL), value)
-	if checked.ok then return true end
-	return false, string.format("the value is refused by its shared declaration (%s)", checked.reason)
-end
--- The pause and resume layouts are layout ids or "" (no change), by the
--- shared policy; a legacy `false` from the boolean declaration is outdated.
--- The LLM values a hand edit or another driver can store: their shared value
--- schema declarations, the rule the three drivers apply at load. The context
--- length keeps its own owner, which demotes a stored value past the buffer's
--- limit with an explicit confirmation (menu/ui/builder/state.lua).
-for state_key, schema_key in pairs({
-	llm_temperature = ConfigKeys.KEY.LLM_GENERATION_TEMPERATURE,
-	llm_min_words = ConfigKeys.KEY.LLM_GENERATION_MIN_WORDS,
-	llm_max_words = ConfigKeys.KEY.LLM_GENERATION_MAX_WORDS,
-	llm_num_predictions = ConfigKeys.KEY.LLM_PROFILES_NUM_PREDICTIONS,
-}) do
-	assert(SCALAR_VALUE_RULES[state_key] == nil, "a declared LLM value has one load rule")
-	SCALAR_VALUE_RULES[state_key] = function(value)
-		local ValueCheck = require("settings.engine.value_check")
-		local checked = ValueCheck.check_value(ValueCheck.declaration(schema_key), value)
-		if checked.ok then return true end
-		return false, string.format("the value is refused by its shared declaration (%s, %s..%s)",
-			checked.reason, tostring(checked.min), tostring(checked.max))
-	end
-end
-SCALAR_VALUE_RULES.layout_on_pause = PauseSwitchPolicy.valid_target
-SCALAR_VALUE_RULES.layout_on_resume = PauseSwitchPolicy.valid_target
-SCALAR_VALUE_RULES.caps_word_terminators = function(value)
-	local valid, reason = CapsWordPolicy.validate_terminators(value)
-	if valid then return true end
-	return false, "the CapsWord delimiters are not distinct catalogue keys (" .. tostring(reason) .. ")"
-end
+local SCALAR_VALUE_RULES = require("settings.engine.preferences.scalar_value_rules")({
+	HotstringCore = HotstringCore, DelayRules = DelayRules, ConfigKeys = ConfigKeys, Agent = Agent, Manifest = Manifest,
+	AppProfileOverrides = AppProfileOverrides, CapsWordPolicy = CapsWordPolicy, PauseSwitchPolicy = PauseSwitchPolicy,
+})
 
 --- Whether a persisted scalar still holds a value its owner accepts: its own
 --- rule, or membership of its manifest enum (ui.menubar_icon). A retired value
@@ -818,18 +731,6 @@ local function group_for_disk(flat)
 	local grouped = {}
 	for _, s in ipairs(SECTIONS) do grouped[s] = {} end
 
-	-- Helper: write a value at a dot-separated path inside a parent table
-	local function set_path(parent, dotpath, value)
-		local parts = {}
-		for p in dotpath:gmatch("[^%.]+") do parts[#parts + 1] = p end
-		local t = parent
-		for i = 1, #parts - 1 do
-			if type(t[parts[i]]) ~= "table" then t[parts[i]] = {} end
-			t = t[parts[i]]
-		end
-		t[parts[#parts]] = value
-	end
-
 	for k, v in pairs(flat) do
 		local nested = NESTED_KEY_MAP[k]
 		local scalar  = KEY_MAP[k]
@@ -900,7 +801,10 @@ local function sparse_updates(flat)
 			local named = path == "hotstrings.groups" or path == "hotstrings.modules"
 				or path:find("hotstrings.modules.", 1, true) == 1
 			local dotted = named and key:find(".", 1, true) ~= nil or nil
-			local part = dotted and require("core.text.engine.toml_codec.key_path").render({ key }) or key
+			-- A key no path can read as written is the user's own name (a profile
+			-- id, a personal shortcut with a space): one quoted segment of the path.
+			local quoted = dotted or require("core.text.engine.toml_codec.key_path").parse(key, true) == nil
+			local part = quoted and require("core.text.engine.toml_codec.key_path").render({ key }) or key
 			local leaf = path == "" and part or path .. "." .. part
 			local segments = require("core.text.engine.toml_codec.key_path").parse(path, true)
 			if segments and #segments == 3 and segments[1] == "hotstrings" and segments[2] == "modules"
@@ -1007,13 +911,7 @@ local function flatten_from_disk(grouped, mark, shapes)
 		-- admits it (`agent_mode = "Auto"`); every rule below sees that spelling.
 		value = ConfigOutdated.canonical_enum_value(Manifest.find_entry_by_path(table.concat({ ... }, ".")), value)
 		local fits, detail = persisted_units_fit(KEY_MAP[flat_key], value)
-		local spec = KEY_MAP[flat_key]
-		if fits and spec and spec.enum then
-			-- A value the manifest no longer lists (a key a newer build added, a
-			-- hand edit) is outdated on its own, never a guess at another key.
-			fits, detail = ConfigOutdated.manifest_value_fits(
-				Manifest.find_entry_by_path(table.concat({ ... }, ".")), value, "hs")
-		end
+		if fits then fits, detail = listed_enum_fits(KEY_MAP[flat_key], table.concat({ ... }, "."), value) end
 		if fits then fits, detail = scalar_value_fits(flat_key, value) end
 		if fits then fits, detail = manifest_type_fits(flat_key, value) end
 		if fits and flat_key == "llm_active_profile" then
@@ -1395,41 +1293,6 @@ verify_disk_agreement = function(path)
 	end
 end
 
---- The top-level tables and values of the current file that Preferences does
---- not own: [_meta] (the schema version the boot migration stamps), the expert
---- [script] and [features] layers config_overrides reads, and any table another
---- reader keeps here. A save carries them over unchanged; replacing the file
---- with the owned sections alone erased them at the first menu change. A file
---- the save creates gets the rows its creators must write instead (the schema
---- stamp the boot migration registered through toml_codec.writer).
---- @param prefs_file string Destination path.
---- @param source table Exact source classification `{ status, content? }`.
---- @return table|nil tables `{ [name] = value }`, nil when the file is not TOML.
---- @return string|nil detail
-local function unowned_tables(prefs_file, source)
-	if source.status ~= "ok" then
-		local out = {}
-		for _, row in ipairs(TomlWriter.create_rows(prefs_file) or {}) do
-			local node = out
-			for segment in row.section:gmatch("[^%.]+") do
-				if type(node[segment]) ~= "table" then node[segment] = {} end
-				node = node[segment]
-			end
-			node[row.key] = row.value
-		end
-		return out
-	end
-	local ok, decoded = pcall(TomlCodec.decode, source.content)
-	if not ok or type(decoded) ~= "table" then
-		return nil, "the current config.toml is not valid TOML, so the tables it holds cannot be kept"
-	end
-	local out = {}
-	for name, value in pairs(decoded) do
-		if not _known_sections[name] then out[name] = value end
-	end
-	return out
-end
-
 --- Adopts a demonstrably changed, valid external source as the baseline for a
 --- later explicit save. The rejected candidate never overwrites the external
 --- winner; malformed or unreadable bytes never become overwrite authority.
@@ -1783,9 +1646,6 @@ end
 --- @param updates table Manifest-owned leaf operations.
 --- @return table rows Addressable operations with inline tables retained.
 local function prepare_inline_updates(source, updates, root)
-	local scanned, detail = require("core.text.engine.toml_codec.record_scanner").scan_records(source.content or "", { quoted_headers = true })
-	assert(scanned, detail)
-	local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
 	local decoded = LeafRows.decode_source(source.content or "")
 	if root == "llm" and user_models_scalar_is_obsolete(decoded) then
 		local preserved = {}
@@ -1800,83 +1660,13 @@ local function prepare_inline_updates(source, updates, root)
 		end
 		updates = preserved
 	end
-	local inline, candidates, rows = {}, {}, {}
-	local function parts(path)
-		if root == "hotstrings" then
-			return assert(require("core.text.engine.toml_codec.key_path").parse(path, true), "invalid semantic hotstring preference path")
-		end
-		local result = {}
-		for key in path:gmatch("[^.]+") do result[#result + 1] = key end
-		return result
-	end
-	local function leaf_path(section, key)
-		if root ~= "hotstrings" then return section == "" and key or section .. "." .. key end
-		local segments = section == "" and {} or parts(section)
-		segments[#segments + 1] = key
-		return require("core.text.engine.toml_codec.key_path").render(segments)
-	end
-	for _, record in ipairs(scanned.records) do
-		if record.addressable then
-			local path = leaf_path(record.section, record.key)
-			if path == root or path:sub(1, #root + 1) == root .. "." then
-				local value = decoded
-				for _, key in ipairs(parts(path)) do value = type(value) == "table" and value[key] or nil end
-				-- A list is not a table of settings: no owned leaf lives inside it.
-				if type(value) == "table" and #value == 0 then inline[path] = { record = record, value = value } end
-			end
-		end
-	end
-	-- Only this owner's actual inline groups need the shared forwarding proof.
-	-- The publisher repeats ownership, span, value and native source checks.
-	local direct_parents = {}
-	if next(inline) ~= nil then
-		local direct_detail
-		direct_parents, direct_detail = TomlWriter.source_inline_scalar_parents(source.content or "", updates)
-		assert(direct_parents, direct_detail)
-	end
-
-	for _, row in ipairs(updates) do
-		local path = leaf_path(row.section, row.key)
-		local parent = row.section
-		while parent ~= "" and not inline[parent] do
-			if root == "hotstrings" then
-				local segments = parts(parent)
-				table.remove(segments)
-				parent = #segments > 0 and require("core.text.engine.toml_codec.key_path").render(segments) or ""
-			else parent = parent:match("^(.*)%.[^.]+$") or "" end
-		end
-		if path == ConfigKeys.KEY.LLM_PROFILES_SHORTCUTS and type(row.value) == "table" and next(row.value) == nil then
-			-- An empty runtime dictionary owns no unknown profile leaves on disk.
-		elseif inline[parent] and not direct_parents[parent] then
-			local candidate = candidates[parent] or clone_value(inline[parent].value)
-			candidates[parent] = candidate
-			local keys, target = parts(path:sub(#parent + 2)), candidate
-			local missing, ancestry = false, {}
-			for index = 1, #keys - 1 do
-				local child = target[keys[index]]
-				assert(child == nil or type(child) == "table", "inline preference ownership crosses a scalar")
-				if child == nil and row.delete then missing = true; break end
-				if child == nil then child = {}; target[keys[index]] = child end
-				ancestry[#ancestry + 1] = { parent = target, key = keys[index] }
-				target = child
-			end
-			if not missing then
-				if row.delete then target[keys[#keys]] = nil else target[keys[#keys]] = clone_value(row.value) end
-				for index = #ancestry, 1, -1 do
-					local node = ancestry[index]
-					if next(node.parent[node.key]) == nil then node.parent[node.key] = nil else break end
-				end
-			end
-		else rows[#rows + 1] = row end
-	end
-	for path, candidate in pairs(candidates) do
-		local record = inline[path].record
-		local path_segments = assert(require("core.text.engine.toml_codec.key_path").parse(record.section, true))
-		path_segments[#path_segments + 1] = record.key
-		local operation = next(candidate) == nil and { path = path_segments, delete = true }
-			or { path = path_segments, value = candidate }
-		-- Reissue a real same-source row after this native owner transforms the
-		-- value; forwarding a stale receipt or a plain model loses future kinds.
+	local rows, operations = InlineUpdates.fold(source.content or "", updates, root, function(path, row)
+		-- An empty runtime dictionary owns no unknown profile leaves on disk.
+		return path == ConfigKeys.KEY.LLM_PROFILES_SHORTCUTS and type(row.value) == "table" and next(row.value) == nil
+	end)
+	-- Reissue a real same-source row after this native owner transforms the
+	-- value; forwarding a stale receipt or a plain model loses future kinds.
+	for _, operation in ipairs(operations) do
 		for _, prepared in ipairs(LeafRows.prepare(source.content or "", { operation })) do
 			rows[#rows + 1] = prepared
 		end

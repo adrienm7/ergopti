@@ -104,6 +104,16 @@ function M.discard(state)
 	state.generation = state.generation + 1
 end
 
+--- Forgets everything typed, for a purge of the history: the words and their
+--- repeats, the trigger uses, the session totals and the queued rows. discard()
+--- keeps them, so what was typed before a purge would be written again after it.
+--- @param state table
+function M.forget(state)
+	M.discard(state)
+	state.words, state.word_count, state.last_use = {}, 0, {}
+	state.saved, state.fired, state.pending = 0, 0, {}
+end
+
 --- Identifies the two ROI payloads that contain user text, without invoking caller metatables.
 --- @param event table|nil Canonical event record with a type field.
 --- @return boolean

@@ -17,7 +17,7 @@ Scales:
 
 - **Value**: High (most users of the feature would notice), Medium, Low.
 - **Effort**: S (a day or less per OS), M (a few days, shared logic and three
-  drivers), L (new engine behaviour, a corpus format change or native work).
+  drivers), L (new engine behavior, a corpus format change or native work).
 - **OS feasibility**: what each driver can do. Windows is the AutoHotkey
   hook, macOS the Karabiner rules plus Hammerspoon, Linux the evdev engine.
 

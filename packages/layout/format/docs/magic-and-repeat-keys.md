@@ -17,7 +17,7 @@ rule that types a text (below).
 
 Written on 2026-11-25 for the Layouts Wiki playground follow-up
 ([the comparison](../../../analysis/analyzer/docs/layout-analysers/layouts-wiki-playground.md),
-shortlist item 8). The playground, Kawalyzer and chogalyzer analyse keys whose
+shortlist item 8). The playground, Kawalyzer and chogalyzer analyze keys whose
 output depends on what was typed before: a **repeat key** (types the previous
 output again), a **skip-repeat key** (the one before it), and a **magic key**
 (rules « after this context, this key types that »; Kawalyzer calls a family of
@@ -31,7 +31,7 @@ they would enter it, and what waits for the maintainer.
   hotstring engine (`docs/memory/maintainer-decisions.md`, « The magic key is a
   configured character », 2026-11-21). It is not part of a layout: the
   replacements live in the hotstring catalogues.
-- The same decision says « Studio shows layouts, not the magic key ». Analysing
+- The same decision says « Studio shows layouts, not the magic key ». Analyzing
   a layout's repeat or magic key in the Studio was therefore a new product
   choice, which the maintainer made on 2026-11-25
   (`docs/memory/maintainer-decisions.md`, « Maintainer answers of 2026-11-25 »).
@@ -41,7 +41,7 @@ they would enter it, and what waits for the maintainer.
 A layout's `context` record (`layoutFromRows`) maps a key to one action per
 level, beside its rows, whose cell is `null` there (decided by the agent on
 2026-11-25, to review by the maintainer: every reader of the rows, the
-exports, drawings and the optimiser, keeps reading characters). An action is
+exports, drawings and the optimizer, keeps reading characters). An action is
 one of:
 
 - `{repeat: 1}` types the last character typed again; `{repeat: 2}` the one
@@ -86,7 +86,7 @@ context-dependent ways the planner already chooses between (chords and the
 - the n-gram tables already give each character with its predecessors, which
   is the context a repeat or a one-character `after` needs; a longer `after`
   needs the trigram table (two characters) at most, so rules are limited to two
-  characters of context, which every analyser surveyed keeps to;
+  characters of context, which every analyzer surveyed keeps to;
 - the key stream counts the repeat or magic key's press like any key, so SFB,
   rolls and the heatmaps see it, and the score needs no new weight (the
   decided weights stay as they are).
@@ -144,13 +144,13 @@ gives the text where there is nothing to repeat).
 
 ## Importers
 
-Each analyser's licence was checked on 2026-11-25 (Paris time) before reading
-its format; a format is read only where the licence allows it, and no code is
+Each analyzer's license was checked on 2026-11-25 (Paris time) before reading
+its format; a format is read only where the license allows it, and no code is
 copied, the reader written from the format's description and its examples:
 
 - **Kawalyzer**, the web port `nbodinripert/kawalyzer` (GPL-3.0, commit
-  de03c0f, 2026-11-12; it ports Kawamashi's Excel analyser `Kawamashi/Kawalyzer`,
-  which states no licence and is not read). Its layout files are Kalamine TOML,
+  de03c0f, 2026-11-12; it ports Kawamashi's Excel analyzer `Kawamashi/Kawalyzer`,
+  which states no license and is not read). Its layout files are Kalamine TOML,
   which the Studio already reads; its magic and repeat keys live in a separate
   JSON of replacements, `essentialCorrections` and `optionalCorrections` of
   `{text, keys}`, the keys writing the magic key `#`, the repeat key `$` and the
@@ -166,8 +166,8 @@ copied, the reader written from the format's description and its examples:
   import: it types the last key again, which the source's `repeat = 1` does.
 - **chogalyzer** (`Lenchog/chogalyzer`, commit 874b8ba, 2026-06-06) and the
   **Layouts Wiki playground** (layouts.wiki, its site and its author's
-  repositories): no licence is published, so neither format is read. An
-  importer waits for a licence that allows it (checked again on 2026-12-09;
+  repositories): no license is published, so neither format is read. An
+  importer waits for a license that allows it (checked again on 2026-12-09;
   [maintainer decisions](../../../../docs/memory/maintainer-decisions.md), « Formats
   without a licence are not read »).
 
@@ -193,6 +193,6 @@ target; the rules and the fallback save through the source's `magic[]` record
 1. Engine model and analysis (`layoutFromRows`, `compileWays`, planner), with
    vectors computed by hand, then the trace and the shown-only metric.
 2. Importers that already carry such keys (the playground's and Kawalyzer's
-   formats, chogalyzer's), if their licences allow reading them.
+   formats, chogalyzer's), if their licenses allow reading them.
 3. Source format and the editor's key panel.
 4. The drivers' emulation, the three together, then the exports' refusals.

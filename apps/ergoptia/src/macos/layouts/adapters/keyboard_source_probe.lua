@@ -203,7 +203,7 @@ function M.request(request, callback)
 		if result.receipt then Logger.success(LOG, "Native keyboard source proof committed.")
 		elseif result.reason == "cancelled" then
 			-- The caller's own cancellation (a newer proof replaces this one), not a refusal.
-			Logger.warn(LOG, "Native keyboard source proof cancelled by its caller.")
+			Logger.warn(LOG, "Native keyboard source proof canceled by its caller.")
 		else Logger.error(LOG, "Native keyboard source proof refused: %s.", tostring(result.reason)) end
 		invoke(callback, result.receipt, result.reason)
 		for _, observer in ipairs(owner.observers) do invoke(observer) end

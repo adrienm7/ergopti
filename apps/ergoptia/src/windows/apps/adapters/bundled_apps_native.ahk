@@ -159,7 +159,7 @@ BundledAppsNative_Reveal(Path) {
 /**
  * Writes a shortcut through the built-in FileCreateShortcut: the shell COM
  * object route counts against the exe's antivirus script-host ceiling
- * (tools/ci/windows-exe-av-surface.json).
+ * (tools/ci/security/windows-exe-av-surface.json).
  * @param {String} Path The .lnk to write.
  * @param {Map} Fields target, arguments, working_directory, icon (an
  *     IconLocation "file,index"), description.

@@ -125,11 +125,11 @@ _TtCaretCorpus_Memory() {
 	Now := 0
 	Memory := CaretGeomMemory(1000, () => Now)
 	Layers := ["gui_thread", "msaa_caret", "uia_caret"]
-	AssertEqual("gui_thread,msaa_caret,uia_caret", _TtCaretCorpus_Join(Memory.Order("code.exe", Layers)))
+	AssertEqual("gui_thread,msaa_caret,uia_caret", _TtCaretCorpus_Join(CaretGeomOrderLayers(Layers, Memory.Learned("code.exe"))))
 	Memory.Remember("code.exe", "uia_caret")
-	AssertEqual("uia_caret,gui_thread,msaa_caret", _TtCaretCorpus_Join(Memory.Order("code.exe", Layers)))
+	AssertEqual("uia_caret,gui_thread,msaa_caret", _TtCaretCorpus_Join(CaretGeomOrderLayers(Layers, Memory.Learned("code.exe"))))
 	Now := 1000
-	AssertEqual("gui_thread,msaa_caret,uia_caret", _TtCaretCorpus_Join(Memory.Order("code.exe", Layers)),
+	AssertEqual("gui_thread,msaa_caret,uia_caret", _TtCaretCorpus_Join(CaretGeomOrderLayers(Layers, Memory.Learned("code.exe"))),
 		"an entry as old as the TTL is forgotten")
 	Memory.Remember("slack.exe", "msaa_caret")
 	Now := 2500

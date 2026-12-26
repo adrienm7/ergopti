@@ -100,12 +100,12 @@ const {
 } = require('./run-linux-managed-http-native.cjs');
 if (sha(bytes(path.join(ROOT, NODE_OWNER))) !== capturedNodeOwner) refuse();
 // The command itself: its former name is a link beside it, which `bytes` refuses.
-const COMMAND = path.basename(require('../lib/identifiers.cjs').linux_launchers.package);
+const COMMAND = path.basename(require('../lib/product/identifiers.cjs').linux_launchers.package);
 const HELP =
 	'Usage: luajit ergopti_hotstrings.lua [OPTIONS]\n\n' +
 	'  --config <path>     TOML file or directory of definitions.\n' +
 	// The default names the application's XDG folder (manifest/products.json).
-	`                      Default: ~/.config/${require('../lib/products.cjs').name('app', 'folder')}/hotstrings/\n` +
+	`                      Default: ~/.config/${require('../lib/product/products.cjs').name('app', 'folder')}/hotstrings/\n` +
 	'  --device <path>     evdev device (e.g. /dev/input/event3).\n' +
 	'                      Default: auto-detected.\n' +
 	'  --pointer <path>    Also watch this evdev pointer, even a virtual one.\n' +
@@ -498,7 +498,7 @@ async function run({
 		const inputs = [
 			'tools/test/run-linux-managed-http-phase.py',
 			'tools/build/stage-linux-network-runtime.py',
-			'tools/lib/git_bash.py',
+			'tools/lib/host/git_bash.py',
 			'tools/__init__.py',
 			PROBE,
 			GIT_INVENTORY

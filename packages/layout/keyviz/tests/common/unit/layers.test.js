@@ -58,7 +58,8 @@ test('Shift and AltGr latch, combine and release', () => {
 	assert.deepEqual(step(both, { modifier: 'command' }), { layer: 'command', deadKey: null });
 	assert.deepEqual(step({ layer: 'base', deadKey: null }, { modifier: 'shift' }), {
 		layer: 'shift',
-		deadKey: null
+		deadKey: null,
+		view: 'base'
 	});
 	assert.deepEqual(
 		step({ layer: 'shift', deadKey: null }, { modifier: 'shift' }),

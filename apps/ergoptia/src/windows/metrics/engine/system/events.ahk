@@ -14,7 +14,6 @@ _KL_SystemEventClock() {
 }
 
 _KL_SystemEventAppend(Entry, Guard, Commit) {
-	RejectedBySuspend := false
 	Accepted := KL_AppendLog(Entry, &RejectedBySuspend, Guard, Commit)
 	; The central receipt reports only an exact lifecycle refusal. Earlier
 	; privacy/validation drops stay terminal even if the owner also changed.

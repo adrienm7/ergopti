@@ -19,11 +19,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const { create } = require('../ci/publication-plan.cjs');
-const { verdict } = require('../ci/unit-verdict.cjs');
+const { create } = require('../ci/release/publication-plan.cjs');
+const { verdict } = require('../ci/verdicts/unit-verdict.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
-const CLI = path.join(__dirname, '..', 'ci', 'unit-verdict.cjs');
+const CLI = path.join(__dirname, '..', 'ci', 'verdicts/unit-verdict.cjs');
 const JOBS = { windows: 'test-ahk', macos: 'test-hs', linux: 'test-linux' };
 const base = {
 	GITHUB_REPOSITORY: 'owner/repository',

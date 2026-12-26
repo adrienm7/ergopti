@@ -1,0 +1,134 @@
+# .github/actions/build-android/action.yml
+#
+# The one build of the Android keyboard: it builds the app and runs its tests
+# without a phone (the engine against the web engine, every layout on every
+# board, the keyboard itself under Robolectric), with their coverage held to a
+# floor. For a release it then signs the APK with the one key of the app and
+# uploads it with its checksum as assets-android.
+# ci.yml runs it for a change that reaches the app (change-impact.cjs);
+# ci-release.yml and prerelease-fast.yml run it for a release.
+# The caller checks out the source and sets Node up. A caller that releases
+# lets its step continue on error: a missing key, a refused download or a red test
+# leaves the release without an APK, and the run says why. An APK signed with
+# another key is never uploaded: Android would then refuse every later update.
+# A composite action reads no secrets context, so the key arrives as inputs, and
+# every input is a string: release is compared with 'true'.
+
+name: Build Android app
+description: Builds and tests the Android keyboard, and signs its APK for a release.
+
+inputs:
+  release:
+    description: "'true' to sign and upload the APK of a release"
+    required: true
+  keystore_base64:
+    description: Signing key of the app, a keystore in base64; empty outside a release or when unset
+    required: false
+    default: ''
+  keystore_pass:
+    description: Password of that keystore
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # First, so that a release without a key says so in seconds. It then stops
+    # here: its caller goes on without the APK.
+    - name: Require the signing key of a release
+      id: key
+      if: inputs.release == 'true'
+      shell: bash
+      env:
+        ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
+        ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
+      run: |
+        set -euo pipefail
+        if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASS" ]; then
+            text='This release carries no Android APK: the repository secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASS are not both set.'
+            echo "::notice title=No Android APK::$text"
+            printf '## Android\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+        fi
+
+    - name: Set up Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+
+    # The three steps below are the only ones that download: a red one is the
+    # network's or a server's, never the app's.
+    - name: Install the Android build tools
+      shell: bash
+      run: |
+        set -euo pipefail
+        read -r -a packages <<< "$(node tools/lib/android-app.cjs packages)"
+        sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends "${packages[@]}"
+
+    - name: Keep the libraries between runs
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.workspace }}/.android-libraries
+        key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
+
+    - name: Install the packages and the libraries
+      env:
+        ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+      shell: bash
+      run: |
+        set -euo pipefail
+        npm ci --ignore-scripts
+        node tools/build/android.cjs libraries
+
+    - name: Build the app and run its tests
+      env:
+        ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+      shell: bash
+      run: npm run test:android
+
+    - name: Keep the coverage report and the pictures of the screens
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: android-report-${{ inputs.release == 'true' && 'release' || 'tests' }}
+        path: |
+          node_modules/.cache/android-coverage/
+          apps/*/src/android/out/shots/
+        if-no-files-found: ignore
+        retention-days: 7
+
+    - name: Sign the APK of the release
+      if: inputs.release == 'true'
+      env:
+        ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+        ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
+        ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        umask 077
+        export ANDROID_KEYSTORE="$RUNNER_TEMP/android.keystore"
+        trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+        base64 --decode <<< "$ANDROID_KEYSTORE_BASE64" > "$ANDROID_KEYSTORE"
+        node tools/build/android.cjs release "$RUNNER_TEMP/android-apk" | tee "$RUNNER_TEMP/android-apk.log"
+        printf '## Android\n\nSigned and attached: %s\n' "$(tail -n 1 "$RUNNER_TEMP/android-apk.log")" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload the APK as a release asset
+      if: inputs.release == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: assets-android
+        path: |
+          ${{ runner.temp }}/android-apk/*-android.apk
+          ${{ runner.temp }}/android-apk/*-android.apk.sha256
+        if-no-files-found: error
+        retention-days: 7
+
+    - name: Say that the release goes on without the APK
+      if: failure() && inputs.release == 'true' && steps.key.outcome == 'success'
+      shell: bash
+      run: |
+        text='This release carries no Android APK: a step of its job failed, see above.'
+        echo "::warning title=No Android APK::$text"
+        printf '## Android\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"

@@ -12,7 +12,7 @@ on Windows runs it once after a checkout or a change to the C# sources.
 FEATURES & RATIONALE:
 1. Build time, not run time: a worker that compiled C# on its first start
 	put the PowerShell compiler stage in the exe bundle, which antivirus
-	engines score (tools/ci/windows-exe-av-surface.json).
+	engines score (tools/ci/security/windows-exe-av-surface.json).
 2. Same compiler as before: the .NET Framework 4 csc.exe every Windows has,
 	the one Windows PowerShell 5.1 compiled these sources with, so the
 	language level (C# 5) and the referenced framework stay what they were.

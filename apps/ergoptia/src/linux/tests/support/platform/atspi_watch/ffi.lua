@@ -86,6 +86,7 @@ function M.new(symbols, libraries)
 		error("declaration specifier expected near '" .. ctype .. "'", 2)
 	end
 	function api.string(value, count)
+		if count and count < 0 then error("string length overflow", 2) end
 		if type(value) == "table" then return value.data:sub(1, count) end
 		if type(value) ~= "string" then error("cannot convert " .. type(value) .. " to a C string", 2) end
 		return value

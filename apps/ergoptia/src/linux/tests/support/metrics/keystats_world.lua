@@ -261,6 +261,18 @@ function M.run(body, options)
 	if not ok then error(failure, 0) end
 end
 
+--- Turns the event loop until a purge is answered: it waits for data.sql to be
+--- flushed to disk and replaced.
+--- @param world table
+--- @param answered function True once the answer is in.
+function M.await(world, answered)
+	for _ = 1, 500 do
+		if answered() then return end
+		require("luv").run("once")
+		world.kl.pump_flush()
+	end
+end
+
 --- Registers one case.
 --- @param name string
 --- @param body function Receives the world.

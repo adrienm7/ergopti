@@ -264,3 +264,42 @@ _RCA_LoadCases(Root) {
 }
 Test("registry cache load: the source stays authoritative (registry-cache-load)",
 	_RCA_InFolder.Bind(_RCA_LoadCases))
+
+_RCA_MapWithKeys() {
+	Source := Map("alpha", 1, "beta", ["two"])
+	Read := ConfigRegistryCodec.Decode(ConfigRegistryCodec.Encode(Source))
+	AssertEqual(2, Read.Count)
+	AssertEqual(1, Read["alpha"])
+	AssertEqual("two", Read["beta"][1])
+}
+Test("registry cache bytes: a map with keys comes back as it was (registry-cache-map)",
+	_RCA_MapWithKeys)
+
+; A build without its version stamp cannot be told from another of the same
+; commit, so only its bytes name it.
+_RCA_UnstampedIdentity(Root) {
+	global BUNDLE_VERSION, BUNDLE_COMMIT
+	Path := Root . "\program.bin"
+	FileAppend("bytes", Path, "UTF-8-RAW")
+	Saved := [BUNDLE_VERSION, BUNDLE_COMMIT]
+	try {
+		BUNDLE_VERSION := "__" . "BUNDLE_VERSION__", BUNDLE_COMMIT := "abc123"
+		AssertEqual(CryptoSha256Bytes(FSReadBytesStrict(Path)), _ConfigRegistryExecutableIdentity(Path))
+	} finally BUNDLE_VERSION := Saved[1], BUNDLE_COMMIT := Saved[2]
+}
+Test("registry cache identity: an unstamped executable is named by its content (registry-cache-identity)",
+	_RCA_InFolder.Bind(_RCA_UnstampedIdentity))
+
+_RCA_PublishFailureLogged(Root) {
+	global _ConfigRegistryCachePending
+	DirCreate(Root . "\blocked")
+	_ConfigRegistryCachePending := {Path: Root . "\blocked", Identity: "id", Model: "m"}
+	Lines := []
+	LoggerSetTestSink((Line) => InStr(Line, "[ConfigMigration]") ? Lines.Push(Line) : 0)
+	try AssertFalse(ConfigRegistryCacheFlushPending())
+	finally LoggerClearTestSink()
+	AssertEqual(1, Lines.Length, "the failed publication is reported")
+	AssertContains(Lines[1], "[WARNING]")
+}
+Test("registry cache publication: a failure is reported (registry-cache-warning)",
+	_RCA_InFolder.Bind(_RCA_PublishFailureLogged))

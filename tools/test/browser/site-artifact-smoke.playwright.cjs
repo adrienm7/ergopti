@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
-const artifact = require('../../ci/site-artifact.cjs');
+const artifact = require('../../ci/release/site-artifact.cjs');
 const { SITE_ROUTES } = artifact;
 
 // Site structure (apps/site/src/web/lib/js/siteNavigation.js): the Disposition Ergopti pages

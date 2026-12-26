@@ -19,7 +19,7 @@ from bundle_creation import create_bundle
 from keylayout_ansi_creation import create_keylayout_ansi
 from keylayout_correction import correct_keylayout
 from keylayout_plus_creation import create_keylayout_plus
-from utilities.keylayout_extraction import extract_version_from_file
+from utilities.keylayout_extraction import extract_version
 from utilities.logger import get_error_count, logger, reset_error_count
 
 
@@ -55,7 +55,7 @@ def main(
             errors += 1
             continue
         try:
-            version = extract_version_from_file(kbdedit_file_path)
+            version = extract_version(kbdedit_file_path.read_text(encoding="utf-8"))
             logger.info("Layout version: %s", version)
 
             # Generate bundle using ALL temporary files (base and plus)

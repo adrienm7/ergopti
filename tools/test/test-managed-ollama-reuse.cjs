@@ -20,8 +20,8 @@ const os = require('node:os');
 const path = require('node:path');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Handoff = require('../ci/managed-ollama-handoff.cjs');
-const Reuse = require('../ci/managed-ollama-reuse.cjs');
+const Handoff = require('../ci/release/managed-ollama-handoff.cjs');
+const Reuse = require('../ci/release/managed-ollama-reuse.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');

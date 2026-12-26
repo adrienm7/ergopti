@@ -31,7 +31,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
-const { compare, runCli } = require('../lib/literal-ratchet.cjs');
+const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 
 const { manifest } = repoPaths;
 const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json');

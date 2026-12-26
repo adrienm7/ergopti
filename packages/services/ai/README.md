@@ -109,7 +109,7 @@ system.
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[LanguageTool](https://languagetool.org/)**, compared with LanguageTool 6.6 (offline package) on 2026-12-21 (Windows, macOS, web; open-source, Free plan; Premium paid (price not shown); Teams available).
 - **[Grammarly](https://www.grammarly.com/)**, compared with current release, no version stated on 2026-12-21 (Windows, macOS, iOS, Android; proprietary, Free $0/month; Pro $12/member/month billed annually ($30 monthly); Enterprise via sales).

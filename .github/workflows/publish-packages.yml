@@ -92,7 +92,7 @@ jobs:
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}
         run: |
-          TARBALL="$(node tools/ci/pack-package.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/packages")"
+          TARBALL="$(node tools/ci/publishing/pack-package.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/packages")"
           npm publish "$TARBALL" --provenance --access public
 
   pypi:
@@ -127,7 +127,7 @@ jobs:
         env:
           PACKAGE_DIR: ${{ matrix.package.dir }}
         run: |
-          node tools/ci/pack-python.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/python"
+          node tools/ci/publishing/pack-python.cjs "$PACKAGE_DIR" "$RUNNER_TEMP/python"
           python -m pip install --upgrade build
           python -m build "$RUNNER_TEMP/python" --outdir dist
 

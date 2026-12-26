@@ -13,7 +13,7 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const actual = path.resolve('owned-cpython');
 function fixture(results, file = true) {

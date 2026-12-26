@@ -155,6 +155,7 @@ local function admission() return true end
 -- What makes an otherwise admitted native result refused, for both successors.
 local BROKEN = {
 	{ report = function(world) error({ result = world.result, reader_eof = true, physical_settled = true, cancelled = false, received_bytes = 5 }) end }, { report = function() return "receipt" end },
+	{ report = function() return nil end },
 	{ report = function(world) world.settle(); return { result = world.result, reader_eof = true, physical_settled = true, cancelled = false, received_bytes = 5 } end },
 	{ observed = { result = {} } }, { observed = { reader_eof = false } }, { observed = { reader_eof = 1 } },
 	{ observed = { physical_settled = false } }, { observed = { cancelled = true } }, { observed = { cancelled = 0 } },

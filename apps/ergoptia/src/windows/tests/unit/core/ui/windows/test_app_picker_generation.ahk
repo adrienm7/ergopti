@@ -223,7 +223,8 @@ _APG_MetricsDelayedOwnerCannotOverwriteNewerCommit() {
 	try {
 		_APG_ResetOwners()
 		_APG_ResetEffects()
-		ConfigurationFile := A_Temp . "\ergopti_app_picker_generation.toml"
+		static Booted := 0
+		ConfigurationFile := A_Temp . "\ergopti_app_picker_generation_" . ++Booted . ".toml"
 		AssertFalse(FSStrictExists(ConfigurationFile))
 		AssertEqual("absent", ConfigMigrateBoot(ConfigurationFile)["status"])
 		AssertTrue(ConfigSchemaCanPrepareWrite(ConfigurationFile))
@@ -266,7 +267,8 @@ _APG_MetricsExternalAbaInvalidatesOpenPicker() {
 	try {
 		_APG_ResetOwners()
 		_APG_ResetEffects()
-		ConfigurationFile := A_Temp . "\ergopti_app_picker_external_aba.toml"
+		static Booted := 0
+		ConfigurationFile := A_Temp . "\ergopti_app_picker_external_aba_" . ++Booted . ".toml"
 		AssertFalse(FSStrictExists(ConfigurationFile))
 		AssertEqual("absent", ConfigMigrateBoot(ConfigurationFile)["status"])
 		AssertTrue(ConfigSchemaCanPrepareWrite(ConfigurationFile))

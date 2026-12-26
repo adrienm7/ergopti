@@ -830,7 +830,7 @@ _LLM_Menu_ApiTestProgressCancel(ExpectedProgress := unset, *) {
 		try LLM_AuxFinish(Owner)
 	Name := State.Get("name", "")
 	_LLM_Menu_ApiTestProgressHide(State)
-	try LoggerInfo("LLM", "API test for '{1}' cancelled by the user.", Name)
+	try LoggerInfo("LLM", "API test for '{1}' canceled by the user.", Name)
 	return true
 }
 

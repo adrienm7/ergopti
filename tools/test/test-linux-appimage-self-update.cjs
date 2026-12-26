@@ -21,8 +21,8 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
-const { app } = require('../lib/identifiers.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');

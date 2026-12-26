@@ -2,19 +2,26 @@ package keyboard;
 
 import android.content.Context;
 import android.os.Handler;
+import android.util.Log;
 import ergopti.dictionary.KeyNeighbours;
 import ergopti.dictionary.Letters;
 import ergopti.dictionary.Rules;
 import ergopti.dictionary.UserWords;
 import ergopti.dictionary.Vocabulary;
 import ergopti.dictionary.WordEngine;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Future;
 
 /**
  * The words the keyboard expects: which come next, which letter follows, and what a finished word should have been. The
@@ -27,10 +34,25 @@ final class Predictor {
 	static final String BOLD = "wordsBold";
 	static final String[] BOLDS = { "quiet", "normal", "eager" },
 		BOLD_NAMES = { "Prudent : seulement les évidences", "Normal", "Audacieux : corrige et propose plus" };
-	private static final String[][] LANGUAGES = {
-		{ "fr", "french", "1" },
-		{ "en", "english", "" },
+	/** The languages with a dictionary: code, folder, name. */
+	static final String[][] LANGUAGES = {
+		{ "fr", "french", "Français" },
+		{ "en", "english", "Anglais" },
 	};
+	static final String LANGUAGE = "words_";
+
+	/** Whether a language is used until the user chooses: those of the phone, and English, which everyone types. */
+	static boolean usual(Context c, String code) {
+		if (code.equals("en")) return true;
+		android.os.LocaleList l = c.getResources().getConfiguration().getLocales();
+		for (int i = 0; i < l.size(); i++) if (l.get(i).getLanguage().equals(code)) return true;
+		return false;
+	}
+
+	static boolean uses(Context c, String code) {
+		return Store.prefs(c).getBoolean(LANGUAGE + code, usual(c, code));
+	}
+
 	private static final int LONGEST = 40;
 
 	private final Context c;
@@ -50,13 +72,12 @@ final class Predictor {
 	}
 
 	/** Reads the dictionaries of the languages the user writes, then tells `then` on the main thread. */
-	void load(final Learned learned, final Runnable then) {
-		final String known = learned.memory();
+	void load(final Future<Learned> learned, final Runnable then) {
 		new Thread("words") {
 			@Override
 			public void run() {
 				try {
-					read(known);
+					read(Store.waited(learned).memory());
 				} catch (IOException e) {
 					throw new IllegalStateException("words", e);
 				}
@@ -74,13 +95,9 @@ final class Predictor {
 		List<String> cut = new ArrayList<String>();
 		for (String[] g : LANGUAGES) {
 			// A language that is off still says which words exist, so that none of them is called a mistake.
-			Vocabulary v = new Vocabulary(
-				Store.bytes(c, "words/" + g[0] + ".txt"),
-				Store.bytes(c, "words/" + g[0] + "-context.txt"),
-				l
-			);
+			Vocabulary v = vocabulary(g[0], l);
 			every.add(v);
-			if (!Store.prefs(c).getBoolean("words_" + g[0], !g[2].isEmpty())) continue;
+			if (!uses(c, g[0])) continue;
 			offered.add(v);
 			Collections.addAll(cut, r.elisions(g[0]));
 		}
@@ -90,8 +107,60 @@ final class Predictor {
 			rules = r;
 			user = u;
 			elisions = cut;
-			french = Store.prefs(c).getBoolean("words_fr", true);
+			french = uses(c, "fr");
 			engine = new WordEngine(l, r, offered, every, keys, u);
+		}
+	}
+
+	/**
+	 * The words of a language, from the file prepared at the first start: it opens in a moment, and its pages are the
+	 * system's to take back. Android empties this folder with each update of the app, so it never outlives its source.
+	 */
+	private Vocabulary vocabulary(String language, Letters l) throws IOException {
+		File prepared = new File(c.getCodeCacheDir(), "words-" + language + ".bin");
+		if (prepared.isFile()) try {
+			return new Vocabulary(map(prepared), l);
+		} catch (RuntimeException e) {
+			Log.w("Clavier", "prepared words of " + language + ", made again", e);
+		}
+		Vocabulary read = new Vocabulary(
+			Store.bytes(c, "words/" + language + ".txt"),
+			Store.bytes(c, "words/" + language + "-context.txt"),
+			l
+		);
+		try {
+			prepare(read, prepared);
+		} catch (IOException e) {
+			// A full phone: the words serve from memory, and the next start tries again.
+			Log.w("Clavier", "words of " + language + " not prepared", e);
+			return read;
+		}
+		return new Vocabulary(map(prepared), l);
+	}
+
+	private static ByteBuffer map(File f) throws IOException {
+		FileInputStream in = new FileInputStream(f);
+		try {
+			return in.getChannel().map(FileChannel.MapMode.READ_ONLY, 0, f.length());
+		} finally {
+			in.close();
+		}
+	}
+
+	/** Writes the file whole under another name first: what bears its name is never cut short. */
+	private static void prepare(Vocabulary words, File to) throws IOException {
+		File part = File.createTempFile("words", ".part", to.getParentFile());
+		try {
+			FileOutputStream out = new FileOutputStream(part);
+			try {
+				words.write(out);
+				out.getFD().sync();
+			} finally {
+				out.close();
+			}
+			if (!part.renameTo(to)) throw new IOException(to + " not written");
+		} finally {
+			if (part.exists() && !part.delete()) Log.w("Clavier", part + " not deleted");
 		}
 	}
 
@@ -138,15 +207,32 @@ final class Predictor {
 		return l != null && engine.knows(l);
 	}
 
+	/** Whether a word is one of the user's languages without its accents: « regle ». */
+	boolean lacksAccents(String word) {
+		String l = engine == null ? null : letters.toLower(word);
+		return l != null && engine.lacksAccents(l);
+	}
+
 	/** The likeliest words: the next one after a space, else the ends of the one being typed. */
 	List<String> suggest(String before) {
+		return suggest(before, 3);
+	}
+
+	List<String> suggest(String before, int count) {
 		List<String> r = new ArrayList<String>();
 		if (engine == null) return r;
 		boolean ligature = ligated(word(before));
-		for (WordEngine.Suggestion s : engine.suggest(context(before), strength())) {
+		for (WordEngine.Suggestion s : engine.suggest(context(before), strength(), count)) {
 			String w = mark(s.text, before);
 			if (!ligature || ligated(w)) r.add(w);
 		}
+		return r;
+	}
+
+	/** What the word that ends this text could have been. */
+	List<String> alternatives(String before, int count) {
+		List<String> r = new ArrayList<String>();
+		if (engine != null) for (String s : engine.alternatives(context(before), count)) r.add(mark(s, before));
 		return r;
 	}
 
@@ -232,6 +318,10 @@ final class Predictor {
 
 	void learn(String before, String word) {
 		if (user != null) user.learn(context(before), word);
+	}
+
+	void forget(String word) {
+		if (user != null) user.forget(word);
 	}
 
 	void keep(String word) {

@@ -9,7 +9,7 @@
 				"{ergoptia.macos}/metrics/ui/**/*.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/metrics/**/*.lua",
+				"{metrics}/tests/macos/unit/**/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/metrics/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/metrics_and_about/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_metric_hotkey_replacement_transaction.lua",

@@ -9,7 +9,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { brandSource, fillCatalogue } = require('../lib/products.cjs');
+const { brandSource, fillCatalogue } = require('../lib/product/products.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const BRAND = new RegExp(`^\\s*${brandSource()}(?![A-Za-z])`);
 const MANIFEST = 'apps/ergoptia/src/_shared/ui/apps.manifest.json';

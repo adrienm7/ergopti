@@ -41,7 +41,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { app } = require('../../lib/identifiers.cjs');
+const { app } = require('../../lib/product/identifiers.cjs');
 const {
 	createStartupCodeFixture,
 	prepareStartupPersonalInclude,

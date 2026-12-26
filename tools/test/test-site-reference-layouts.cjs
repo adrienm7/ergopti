@@ -22,13 +22,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { loadComposer } = require('../lib/layout-composer.cjs');
+const { loadComposer } = require('../lib/layouts/layout-composer.cjs');
 const {
 	CONVENTION,
 	DRAWN,
 	buildSource,
 	outputOf
-} = require('../codegen/codegen-reference-keylayouts.cjs');
+} = require('../codegen/layouts/codegen-reference-keylayouts.cjs');
 
 const HOME_KEYS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
 // The reference table's columns, by keyviz layer.

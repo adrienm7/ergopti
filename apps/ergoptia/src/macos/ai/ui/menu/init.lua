@@ -917,17 +917,26 @@ local function create_menu(deps)
 		--- @param enabled boolean The committed switch position.
 		local function sync_ai_runtime(enabled)
 				local phase = enabled == true and "armed at the switch-on" or "disarmed at the switch-off"
-				local shortcuts_fn = enabled == true and trigger_orch.arm_shortcuts or trigger_orch.disarm_shortcuts
-				local shortcuts_ok, shortcuts_settled = pcall_log("AI profile shortcuts " .. phase, shortcuts_fn)
+				--- Runs the function of the wanted position, never the other one in its place.
+				local function run(label, owner, arm, disarm)
+						local name
+						if enabled == true then name = arm else name = disarm end
+						if type(owner[name]) ~= "function" then
+								Logger.error(LOG, "%s cannot be %s: the function is missing.", label, phase)
+								return false, false
+						end
+						return pcall_log(label .. " " .. phase, owner[name])
+				end
+				local shortcuts_ok, shortcuts_settled = run("AI profile shortcuts", trigger_orch,
+						"arm_shortcuts", "disarm_shortcuts")
 				local startup_ok, startup_settled = false, false
 				if type(startup_runtime) == "table" then
-						local startup_fn = enabled == true and startup_runtime.arm or startup_runtime.disarm
-						startup_ok, startup_settled = pcall_log("AI startup runtime " .. phase, startup_fn)
+						startup_ok, startup_settled = run("AI startup runtime", startup_runtime, "arm", "disarm")
 				else
 						Logger.error(LOG, "AI startup runtime cannot be %s: no startup owner.", phase)
 				end
 				if shortcuts_ok == true and shortcuts_settled == true
-					and startup_ok == true and startup_settled == true then
+						and startup_ok == true and startup_settled == true then
 						Logger.info(LOG, "AI runtime %s.", phase)
 				else
 						Logger.error(LOG, "AI runtime only partly %s.", phase)

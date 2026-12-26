@@ -10,6 +10,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { abs } = require('../lib/repo-paths.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const DRIVER = path.join(ROOT, 'apps/ergoptia/src/windows');
 const PUBLIC = [
@@ -1347,7 +1348,7 @@ const kleResetSource = fs.readFileSync(
 	'utf8'
 );
 const kleResetTests = fs.readFileSync(
-	path.join(DRIVER, 'tests/unit/layouts/engine/composer/test_keylayout_altgr_characterization.ahk'),
+	abs('layouts', 'tests/windows/unit/engine/composer/test_keylayout_altgr_characterization.ahk'),
 	'utf8'
 );
 validateKleResetObserver(kleResetSource, kleResetTests);

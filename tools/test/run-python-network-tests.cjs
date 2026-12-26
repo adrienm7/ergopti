@@ -22,7 +22,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const FOLDER = path.join(__dirname, 'python-network');
 const PYTHON = pythonExecutable();

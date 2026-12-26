@@ -18,11 +18,11 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
-const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -133,7 +133,7 @@ try {
 	}
 
 	// Linux takes the slot arrays from linux/_generated/action_catalogue.lua,
-	// which tools/codegen/codegen-action-catalogue.cjs writes from [slots]. Pin
+	// which tools/codegen/actions/codegen-action-catalogue.cjs writes from [slots]. Pin
 	// the generated lists to the TOML in order, and assert the manager reads
 	// them and never re-hardcodes the lists.
 	{

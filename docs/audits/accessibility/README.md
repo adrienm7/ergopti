@@ -4,7 +4,7 @@
 
 Started on 2026-11-17 (Paris time) for the TODO section « Full accessibility »
 (maintainer request of 2026-11-16). Target: WCAG 2.2 level AA on the site
-(ergopti.fr), Ergopti Studio (editor, Comparer, Optimiser, benchmarks) and
+(ergopti.fr), Ergopti Studio (editor, Comparer, Optimizer, benchmarks) and
 Ergopti+ itself, raised to AAA on 2026-11-23 (what each AAA criterion is
 checked by: [aaa-criteria.md](aaa-criteria.md)). The public statement is the site page `/accessibilite`
 (`src/routes/accessibilite/+page.svelte`); its « known gaps » follow this file.
@@ -17,7 +17,7 @@ checked by: [aaa-criteria.md](aaa-criteria.md)). The public statement is the sit
   2026-11-24 `wcag2aaa`, `wcag21aaa`, `wcag22aaa`, one list in
   `tools/test/lib/wcag-tags.cjs`) on every page of
   the site and inside every same-origin frame it embeds (the Studio pages and
-  the Ergopti+ app windows shown as demos), in the light and dark colour
+  the Ergopti+ app windows shown as demos), in the light and dark color
   schemes, with reduced motion emulated so that reveal animations do not hide
   content from the scan. Headless Chromium only.
 - **Ratchet.** Each violation is counted in nodes per page, scheme, frame and
@@ -34,7 +34,7 @@ checked by: [aaa-criteria.md](aaa-criteria.md)). The public statement is the sit
   `--update-baseline`. `tools/test/test-site-accessibility-ratchet.cjs`
   proves, without a browser, that the comparison refuses regressions and that
   every page under `src/routes` is audited.
-- **Behaviour checks** in the same gate, which a scan cannot see: the skip
+- **Behavior checks** in the same gate, which a scan cannot see: the skip
   link is the first keyboard stop and moves the focus to the content, the
   settings dialog has no violation of its own, a setting applies to the page,
   reaches the Studio frame, survives a reload and resets, and the narrow-screen
@@ -90,7 +90,7 @@ theme block that yields to a chosen light theme »).
 Severity is axe's impact. « Where » is the page for findings in the site's own
 document, or the framed shared page. Owner is who should fix what is left:
 other agents are rebuilding the Comparer's charts and heatmaps and the
-Optimiser, so chart-internal findings stay with them.
+Optimizer, so chart-internal findings stay with them.
 
 | Severity | Where                                                                                                                                                                                                                                                                                                                                                                                                                                | Rule                          | Nodes before | Nodes after | Owner                           |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | -----------: | ----------: | ------------------------------- |
@@ -114,7 +114,7 @@ Optimiser, so chart-internal findings stay with them.
 | Serious  | `/ergopti/utilisation`                                                                                                                                                                                                                                                                                                                                                                                                               | `scrollable-region-focusable` |            2 |           0 | Site                            |
 | Serious  | `personal_info_editor/index.html`                                                                                                                                                                                                                                                                                                                                                                                                    | `color-contrast`              |            2 |           0 | Ergopti+ shared UI              |
 | Serious  | `changelog/index.html`                                                                                                                                                                                                                                                                                                                                                                                                               | `color-contrast`              |            2 |           0 | Ergopti+ shared UI              |
-| Serious  | `layout_optimizer/index.html`                                                                                                                                                                                                                                                                                                                                                                                                        | `color-contrast`              |            2 |           0 | Optimiser agent                 |
+| Serious  | `layout_optimizer/index.html`                                                                                                                                                                                                                                                                                                                                                                                                        | `color-contrast`              |            2 |           0 | Optimizer agent                 |
 
 ## What the pass fixed
 
@@ -124,7 +124,7 @@ Optimiser, so chart-internal findings stay with them.
   whose names did not contain their visible text; unnamed selects, scroll-down
   link and demo pager; a picture directly in a list; a scrolling table
   unreachable by keyboard whose sort headers answered only to the mouse;
-  15 px table-of-contents targets; 1.9:1 to 4.1:1 greys in the AI tooltip
+  15 px table-of-contents targets; 1.9:1 to 4.1:1 grays in the AI tooltip
   demo; buttons nested in links on the installation page; the keyboard
   drawings are tables (a text view of the layout) and dead keys are named.
 - **Reduced motion.** `prefers-reduced-motion` and the site's own setting stop
@@ -133,13 +133,13 @@ Optimiser, so chart-internal findings stay with them.
   frames (`theme.css`).
 - **Shared pages.** Filled buttons were white on the Apple blue (4.0:1, 3.6:1
   in dark): a new `--theme-accent-fill` and a darker light accent
-  (`#0062cc`) fix them everywhere; dim greys of the model browser and the
+  (`#0062cc`) fix them everywhere; dim grays of the model browser and the
   changelog reach 4.5:1; the root `lang` follows the active locale instead of
   `fr` in every language; the editor's layout tabs are a named group (a
   tablist may hold only tabs) and its shortcut view a pressed toggle; unnamed
   hotstring checkboxes, personal-info fields, finger select and home button;
-  24 px targets in the Comparer's layout list; the Optimiser's progress bar is
-  named by its live status line (the Comparer and the Optimiser already had
+  24 px targets in the Comparer's layout list; the Optimizer's progress bar is
+  named by its live status line (the Comparer and the Optimizer already had
   polite status regions).
 - **Settings and statement.** A header dialog with reduced motion, Atkinson
   Hyperlegible (self-hosted under `static/fonts/`, SIL OFL 1.1), text size to
@@ -165,8 +165,8 @@ cannot reach and holds it at zero (`exerciseStudio`, `exerciseHeroPause`).
   table already is the score chart's text alternative. The look is unchanged.
 - **Keyboard drawings.** The editor's keys are named by their visible legend,
   printed name, place (« rangée 2, touche 5 ») and what they do on every
-  layer, dead keys named as such, the analysis colour's value in words; the
-  layout has a table view under the board. The Optimiser's clickable keys say
+  layer, dead keys named as such, the analysis color's value in words; the
+  layout has a table view under the board. The Optimizer's clickable keys say
   their character and place instead of a raw key code; the fingering editor's
   keys say their finger in words and their place.
 - **Dragging (WCAG 2.5.7).** The only drags of the Studio are in the editor:
@@ -174,21 +174,21 @@ cannot reach and holds it at zero (`exerciseStudio`, `exerciseHeroPause`).
   with the key » choice and button in the key inspector swap without a drag;
   Copy and Paste already copied, and a palette click already typed a
   character into the selected key's text.
-- **Colour.** Palette checks with the dataviz validator (OKLab, CVD
+- **Color.** Palette checks with the dataviz validator (OKLab, CVD
   simulation) on the light (`#ffffff`) and dark (`#2c2c2e`) surfaces:
-  gain / loss `#2a78d6` / `#eb6834` pass every check (worst colour-blind
+  gain / loss `#2a78d6` / `#eb6834` pass every check (worst color-blind
   separation ΔE 24.7 protanopia, tritanopia 32.7) and `#3987e5` / `#d95926`
   in dark (26.8, 32.4); the heatmap ramps are one hue, monotone, with visible
   steps, but their light end is 1.16:1 (light) and 1.11:1 (dark) against the
   surface, so a key worth zero is told by its printed character, its name and
   the table, not by its shade (open, owner Comparer). Status text was below
   4.5:1 (system green 2.2:1, red 3.6:1 on white): `--theme-good-text` and
-  `--theme-bad-text` (5.1:1 and 5.8:1 light, 6.9:1 and 4.9:1 dark) now colour
-  the Studio's better / worse values and error messages. Colour-only
-  information found and fixed: the editor panel's and the Optimiser's
-  better / worse deltas (now ▲ ▼ and words) and the Optimiser's « key of the
+  `--theme-bad-text` (5.1:1 and 5.8:1 light, 6.9:1 and 4.9:1 dark) now color
+  the Studio's better / worse values and error messages. Color-only
+  information found and fixed: the editor panel's and the Optimizer's
+  better / worse deltas (now ▲ ▼ and words) and the Optimizer's « key of the
   chosen character » border (now dashed as well). Windows high contrast
-  (`forced-colors`) keeps the figures' colours instead of erasing the bars.
+  (`forced-colors`) keeps the figures' colors instead of erasing the bars.
 - **Reflow.** At 320 px the fingering editor's fixed-size board widened the
   Comparer page: it scrolls inside its own focusable box now; the result and
   heatmap tables scroll in focusable boxes.
@@ -224,16 +224,16 @@ Comparer's « Undo » lines.
   itself below 2:1, which the edge answers.
 - **Fingering editor.** The four finger tints (30 % of the system red,
   orange, green and blue) failed every validator check (normal-vision ΔE
-  7.7, colour-blind ΔE 3.3, 1.3:1 on the surface). The fingers now take the
+  7.7, color-blind ΔE 3.3, 1.3:1 on the surface). The fingers now take the
   validator's first four categorical slots in their fixed order from the
   pinky (`--theme-chart-cat-1..4`): light `#2a78d6 #eb6834 #1baf7a #eda100`
-  passes (worst adjacent colour-blind ΔE 9.1 protanopia, normal vision
+  passes (worst adjacent color-blind ΔE 9.1 protanopia, normal vision
   22.9; aqua and yellow 2.8:1 and 2.2:1 on white, answered by the finger
   printed on every key), dark `#3987e5 #d95926 #199e70 #c98500` passes every
   check (8.4, 19.8, all ≥ 3:1). The hue is the key's 2 px edge; the key is a
   22 % tint, so its printed finger stays above 4.5:1.
 - **App windows.** The metrics dashboards' muted text (units, help, table
-  headers) was the system tertiary grey `#86868b`, 3.3:1 to 3.6:1 in light:
+  headers) was the system tertiary gray `#86868b`, 3.3:1 to 3.6:1 in light:
   now `#636366` (5.5:1 on the page, 4.8:1 on the headers; dark was already
   above 4.5:1). The AI prediction tooltip's hint line and info bar were
   2.7:1 and 1.8:1 on its `#242424` panel: now `#999999` and `#8f8f8f`
@@ -263,20 +263,20 @@ follow `prefers-reduced-motion` and `forced-colors` through `theme.css`, but the
 site's own settings (`a11y_prefs.js`) are kept in browser storage, which the
 app's WebViews do not keep across restarts.
 
-| OS      | Where                                                                                                   | Gap                                                                            | Fix                                                                 |
-| ------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| Windows | `core/lifecycle/engine/lifecycle.ahk` `UpdateTrayIcon`                                                  | the tray tooltip is never set; paused is told by the icon only                 | set `A_IconTip` to « Ergopti+ » / « Ergopti+ (paused) », translated |
-| Windows | `ai/ui/menu/actions.ahk` (three `TrayTip`)                                                              | title and body swapped, read in the wrong order                                | swap the arguments                                                  |
-| Windows | `core/ui/ui/editors.ahk` (GPT link), `modules/updater/changelog.ahk` (channel), `infra/input_probe.ahk` | an Edit or drop-down without a label before it                                 | a Text label before the control                                     |
-| Windows | `hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk`                                                | four « ↺ » buttons read as a symbol; a colour swatch read as a progress bar    | a translated word; a Text control painted with its colour           |
-| Windows | `core/ui/ui/tooltip/helpers.ahk`, `llm.ahk`                                                             | previews and predictions never announced; colours fixed, high contrast ignored | opt-in UIA notification; system colours when high contrast is on    |
-| macOS   | `menu/ui/init.lua`                                                                                      | the menu-bar item is an image with no title or tooltip                         | done: tooltip « Ergopti+ » / « Ergopti+ (paused) », 21 locales      |
-| macOS   | `menu/ui/builder/canvas_badge.lua`                                                                      | the first menu row is an untitled canvas image                                 | done: the pill's text is its tooltip                                |
-| macOS   | `launcher/Sources/ErgoptiPlus/UpdatePromptPanel.swift`                                                  | unlabelled progress bar                                                        | done: named by its step, each new step announced                    |
-| macOS   | `core/ui/ui/tooltip/renderer.lua`, `ui/wpm/wpm_widget.lua`                                              | `hs.canvas` is invisible to VoiceOver                                          | done: previews, spotlight, WPM bursts, banners spoken by VoiceOver  |
-| Linux   | `tray/adapters/appindicator.lua`                                                                        | empty accessible description; paused told by the icon only                     | done: the icon's description, paused or not, 21 locales             |
-| Linux   | `core/ui/ui/dialog_host.lua`                                                                            | caption not bound to its entry or list; empty window title fallback            | done: caption bound to its field; « Ergopti+ » as fallback          |
-| Linux   | `core/ui/adapters/graphics_renderer.lua`, `wpm_surface.lua`, `spotlight_overlay.lua`                    | cairo-drawn, no text for AT-SPI                                                | done: previews, spotlight (Orca notification), WPM window named     |
+| OS      | Where                                                                                                   | Gap                                                                           | Fix                                                                 |
+| ------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Windows | `core/lifecycle/engine/lifecycle.ahk` `UpdateTrayIcon`                                                  | the tray tooltip is never set; paused is told by the icon only                | set `A_IconTip` to « Ergopti+ » / « Ergopti+ (paused) », translated |
+| Windows | `ai/ui/menu/actions.ahk` (three `TrayTip`)                                                              | title and body swapped, read in the wrong order                               | swap the arguments                                                  |
+| Windows | `core/ui/ui/editors.ahk` (GPT link), `modules/updater/changelog.ahk` (channel), `infra/input_probe.ahk` | an Edit or drop-down without a label before it                                | a Text label before the control                                     |
+| Windows | `hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk`                                                | four « ↺ » buttons read as a symbol; a color swatch read as a progress bar    | a translated word; a Text control painted with its color            |
+| Windows | `core/ui/ui/tooltip/helpers.ahk`, `llm.ahk`                                                             | previews and predictions never announced; colors fixed, high contrast ignored | opt-in UIA notification; system colors when high contrast is on     |
+| macOS   | `menu/ui/init.lua`                                                                                      | the menu-bar item is an image with no title or tooltip                        | done: tooltip « Ergopti+ » / « Ergopti+ (paused) », 21 locales      |
+| macOS   | `menu/ui/builder/canvas_badge.lua`                                                                      | the first menu row is an untitled canvas image                                | done: the pill's text is its tooltip                                |
+| macOS   | `launcher/Sources/ErgoptiPlus/UpdatePromptPanel.swift`                                                  | unlabeled progress bar                                                        | done: named by its step, each new step announced                    |
+| macOS   | `core/ui/ui/tooltip/renderer.lua`, `ui/wpm/wpm_widget.lua`                                              | `hs.canvas` is invisible to VoiceOver                                         | done: previews, spotlight, WPM bursts, banners spoken by VoiceOver  |
+| Linux   | `tray/adapters/appindicator.lua`                                                                        | empty accessible description; paused told by the icon only                    | done: the icon's description, paused or not, 21 locales             |
+| Linux   | `core/ui/ui/dialog_host.lua`                                                                            | caption not bound to its entry or list; empty window title fallback           | done: caption bound to its field; « Ergopti+ » as fallback          |
+| Linux   | `core/ui/adapters/graphics_renderer.lua`, `wpm_surface.lua`, `spotlight_overlay.lua`                    | cairo-drawn, no text for AT-SPI                                               | done: previews, spotlight (Orca notification), WPM window named     |
 
 Third pass on macOS and Linux (2026-11-17): the rows marked « done » above,
 and the system settings the previews follow. macOS reads Reduce transparency
@@ -319,7 +319,7 @@ native calls.
 - **Names.** Labels before the Win + G link field, the Releases window's
   channel picker and the input check's field; the release notes and the four
   « ↺ » buttons are named through dynamic annotation (`IAccPropServices`,
-  « Restore default: Delay (ms) »…); the colour swatch is a painted Text, no
+  « Restore default: Delay (ms) »…); the color swatch is a painted Text, no
   longer a progress bar at 100 %.
 - **High contrast and text size.** The hotstring and AI tooltips read
   `SPI_GETHIGHCONTRAST` and `TextScaleFactor` at boot and on
@@ -366,10 +366,10 @@ empty), so it had nothing left to lower.
   WPM pill (the canon's fixed geometry, shared with macOS and Linux). A window
   already open keeps its size until reopened; fixed widths may wrap or clip at
   225 % (a TODO-tests-windows.md check).
-- **Fixed greys.** Three status lines (update prompt date, update check log
+- **Fixed grays.** Three status lines (update prompt date, update check log
   line, hotstring settings status) were painted « Gray », 3.4:1 on the dialog
-  face and blind to a contrast theme: they take the system text colour, and a
-  guard refuses a fixed text colour in a native window outside the tooltips
+  face and blind to a contrast theme: they take the system text color, and a
+  guard refuses a fixed text color in a native window outside the tooltips
   and the WPM pill.
 - **WPM widget.** The pill and the graph were nameless painted windows. While
   `SPI_GETSCREENREADER` says a screen reader runs, the shown surface is named
@@ -392,20 +392,20 @@ names and the Spotlight notice through injected seams) and
 `tests/meta/platform/system/test_accessibility_sources.ahk` (the two source
 guards).
 
-### Colour vision review
+### Color vision review
 
 Checked with the dataviz validator (OKLab, Machado 2009 CVD simulation) and
 WCAG contrast ratios computed from the resolved `theme.css` tokens.
 
-| Surface                        | Finding                                                                                                                                                                                                                                                                                             | Fix                                                                                                                                                                                                                                                                                                    |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hotstring palette (14 colours) | As swatches it fails the categorical checks (yellow off the lightness band, cyan, brown and grey below the chroma floor, grey and brown ΔE 3.2 under protanopia, 5.3 in normal vision; yellow 1.4:1, orange 2.4:1, lime 2.9:1 on white). Every swatch has its name beside it in the picker.         | None needed for the picker: the name is the identity, the swatch a hint.                                                                                                                                                                                                                               |
-| Tooltip tint of the palette    | The tint keeps the hue at a fixed lightness and saturation: the grey `#6e6e73` (a faint blue, chroma 0.02) became a navy `#05053d` panel, beside the indigo's `#050e3d`, so the default « personal » category looked like the indigo one. Text on every tint is 11:1 or more, labels 4.8:1 or more. | Below a chroma of 0.05 an accent is grey and keeps the neutral panel, in the three drivers (`tint.js`, `tint.lua`, `_TooltipMixTintHex`), with a `near_gray` contract vector. Every other palette hue keeps its tint.                                                                                  |
-| Onboarding                     | Step dots told done, current and to come by hue alone (pale grey 1.4:1, green 2.0:1 on the page); hints `#888` 3.3:1; white on the system blue 4.0:1 (primary button); blue selected language, chosen answer and separators 3.5:1 to 4.0:1; a refused trigger character was only a red edge.        | Dots by shape (ring, filled dot, wider bar, edges 5.3:1 and more) and a progress bar « Step 3 of 8 » for screen readers; hints `#636366` 5.5:1; `--theme-accent-fill` and `--theme-accent` (5.1:1 to 5.8:1); a written refusal « Enter 1 to {1} visible characters. » with `aria-invalid`, 21 locales. |
-| Download window                | Statistics and detail line `#888` 4.4:1; the Cancel button's red 4.1:1 on its own wash. Progress and kinds are said in words beside their colours; the bars hold 3.3:1 and more against their track.                                                                                                | `#999` 5.4:1; Cancel `#ff8e85` 6.2:1.                                                                                                                                                                                                                                                                  |
+| Surface                       | Finding                                                                                                                                                                                                                                                                                             | Fix                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hotstring palette (14 colors) | As swatches it fails the categorical checks (yellow off the lightness band, cyan, brown and gray below the chroma floor, gray and brown ΔE 3.2 under protanopia, 5.3 in normal vision; yellow 1.4:1, orange 2.4:1, lime 2.9:1 on white). Every swatch has its name beside it in the picker.         | None needed for the picker: the name is the identity, the swatch a hint.                                                                                                                                                                                                                               |
+| Tooltip tint of the palette   | The tint keeps the hue at a fixed lightness and saturation: the gray `#6e6e73` (a faint blue, chroma 0.02) became a navy `#05053d` panel, beside the indigo's `#050e3d`, so the default « personal » category looked like the indigo one. Text on every tint is 11:1 or more, labels 4.8:1 or more. | Below a chroma of 0.05 an accent is gray and keeps the neutral panel, in the three drivers (`tint.js`, `tint.lua`, `_TooltipMixTintHex`), with a `near_gray` contract vector. Every other palette hue keeps its tint.                                                                                  |
+| Onboarding                    | Step dots told done, current and to come by hue alone (pale gray 1.4:1, green 2.0:1 on the page); hints `#888` 3.3:1; white on the system blue 4.0:1 (primary button); blue selected language, chosen answer and separators 3.5:1 to 4.0:1; a refused trigger character was only a red edge.        | Dots by shape (ring, filled dot, wider bar, edges 5.3:1 and more) and a progress bar « Step 3 of 8 » for screen readers; hints `#636366` 5.5:1; `--theme-accent-fill` and `--theme-accent` (5.1:1 to 5.8:1); a written refusal « Enter 1 to {1} visible characters. » with `aria-invalid`, 21 locales. |
+| Download window               | Statistics and detail line `#888` 4.4:1; the Cancel button's red 4.1:1 on its own wash. Progress and kinds are said in words beside their colors; the bars hold 3.3:1 and more against their track.                                                                                                 | `#999` 5.4:1; Cancel `#ff8e85` 6.2:1.                                                                                                                                                                                                                                                                  |
 
 Open: the tooltip tints of the other palette hues sit at one lightness by
-design (13 %), so a colour-blind reader tells categories apart by the
+design (13 %), so a color-blind reader tells categories apart by the
 preview's text, not by its wash; a category shown in words in the tooltip
 would be a design change for the maintainer. A concrete proposal (a short
 category label beside the trigger label, one resolver with a contract vector
@@ -422,11 +422,11 @@ tag, update check, download window, screenshot, agent action), close the
 program holding the file (update settings, proxy setting, personal
 hotstrings, unused keys, emulated layout), free space or a writable folder
 (onboarding, editor saves, Studio data folder, metrics export), the
-clipboard (colour copy, editor copy), browser storage (editor tabs, Compare
+clipboard (color copy, editor copy), browser storage (editor tabs, Compare
 hand-off), reload or reopen (Comparer store and corpus, metrics, apps
 dashboard, Versions window), reinstall (missing or broken
 `constants.toml`), the connection (healthcheck network), the AI model and
-key (translation, agent). Left without a remedy on purpose: the Optimiser's
+key (translation, agent). Left without a remedy on purpose: the Optimizer's
 corpus and worker refusals (it already offers « Try again »), labels, titles
 and the other codes of `layout_editor.error.*`, which this pass did not
 trace to a caller.
@@ -465,14 +465,14 @@ because moving the damaged file aside would lose the user's Studio data.
 
 `tools/test/browser/studio-keyboard.playwright.cjs` serves `static/` as the
 site does and walks the editor, the Comparer (folded, then with its details
-and settings open) and the Optimiser with Tab alone, then back with
+and settings open) and the Optimizer with Tab alone, then back with
 Shift+Tab: the focus must leave the page at both ends, never meet a stop
 twice, go down the page, land on visible elements, and retrace its way;
 `tools/test/test-keyboard-walk.cjs` proves the analysis refuses each of these
 failures. The first run found a trap: the editor's « Try » field simulated
 every key, Tab included, so the keyboard could enter it but not leave
 (WCAG 2.1.2). Tab and Shift+Tab now move the focus on from it. The walks:
-editor 216 stops, Comparer 76 (256 unfolded), Optimiser 64, each out at both
+editor 216 stops, Comparer 76 (256 unfolded), Optimizer 64, each out at both
 ends. No Studio page has a time limit (WCAG 2.2.1): the third pass's undo
 offers stay until replaced.
 
@@ -544,7 +544,7 @@ fake host takes the page's bridge messages and answers them with fixture
 data (`app-windows-fixtures/`), so every list, chart and table is filled;
 each window also has the states a user opens (forms, dialogs, tabs, failure
 views, onboarding steps): 65 states in all. Each state is scanned by axe in
-both colour schemes and walked with Tab and Shift+Tab, as the Studio walk
+both color schemes and walked with Tab and Shift+Tab, as the Studio walk
 does, and each stop must show a focus indicator of its own (its look
 focused differs from its look blurred). Axe nodes and walk problems are
 counted against `app-windows-accessibility-baseline.json`;
@@ -567,7 +567,7 @@ token_prompt 2 → 0, update_check 1 → 0; error_dialog, config_cleanup,
 download_window, release_notes, personal_info_editor and physical_shortcuts
 had none.
 
-- **Contrast (1.4.3).** Hints, notes, tags, dates and KPI colours; white text
+- **Contrast (1.4.3).** Hints, notes, tags, dates and KPI colors; white text
   on light metrics cards; the onboarding accent under a dark system; white
   labels on light accents (now the accent fill token); the speed and accuracy
   gradients of the typing tables.
@@ -705,7 +705,7 @@ What changed, at the root:
   above 600 px; prose now starts at the line's start. Its line height is
   unitless (1.5, not 1.5em), so a larger child gets its own height.
 - **Line length.** The article pages' prose column is `58ch` wide and
-  centred (`bloc-main main`), the Ergopti+ pages' paragraphs `55ch` (their
+  centered (`bloc-main main`), the Ergopti+ pages' paragraphs `55ch` (their
   font is narrower), and the components that set a wider `max-width` in
   pixels cap it at `55ch` too; the home and overview introductions likewise.
   70ch measured 84 to 91 characters per line. A block holding a keyboard
@@ -950,7 +950,7 @@ dashboard's scrolling tables named once their card's heading is
 translated. Left in the baseline: the apps dashboard's three chart tabs,
 whose h3 chart titles follow the h1 while their h2 cards sit on another tab.
 
-### The Optimiser's result as a table (WCAG 1.1.1, 1.3.1)
+### The Optimizer's result as a table (WCAG 1.1.1, 1.3.1)
 
 Under the two boards, « Show both layouts as a table » unfolds a focusable
 region with a row per drawn key in reading order: its place (« row 2,
@@ -981,7 +981,7 @@ and in the WebView windows.
   1280 px, light and dark, before and after: identical except the regions
   that differ between two runs of the same build (the framed Comparer, whose
   results and height settle at different times).
-- **Gates.** `tools/test/test-site-semantic-html.cjs` (shared judgement
+- **Gates.** `tools/test/test-site-semantic-html.cjs` (shared judgment
   `tools/test/lib/semantic-markup.cjs`, Svelte reader
   `tools/test/lib/svelte-markup.cjs`) fails on an unlisted div or span, on a
   count above or below its entry, on any interactive div or span (handler,
@@ -1014,11 +1014,11 @@ and in the WebView windows.
   focus, Escape hides it); the keyboard drawings' toggle buttons no longer
   hold a p; the Ergopti+ metrics tabs follow the tabs pattern (arrows, Home,
   End); each drawn key says its finger (`aria-description`), which only its
-  colour told (1.4.1).
+  color told (1.4.1).
 - **Reading choices.** The settings dialog adds OpenDyslexic (SIL OFL 1.1,
   `static/fonts/opendyslexic/`, served by the site), shorter lines (50
-  characters), all text aligned to the start, and colours for colour-blind
-  readers (Okabe-Ito finger colours and a one-hue frequency map on the
+  characters), all text aligned to the start, and colors for color-blind
+  readers (Okabe-Ito finger colors and a one-hue frequency map on the
   keyboard drawings, blue instead of green in the AI demo, blue and orange
   status text in the Studio, 5.5:1 and more). All apply before the first
   paint through `a11y_prefs.js`.
@@ -1045,7 +1045,7 @@ test:app-windows-semantic-markup`, shared-ui suite). Static, so it reads
   the created element), an img without alt, an svg neither hidden nor named
   as an image. Its source scanner (HTML and the scripts that build DOM) is
   a section of the shared `tools/test/lib/semantic-markup.cjs`, beside the
-  site's Svelte judgement.
+  site's Svelte judgment.
 - **The app windows scan** (`app-windows-accessibility.playwright.cjs`)
   counts, besides the shared `keyboard-operability` rule of the ninth pass,
   two rules of its own (`tools/test/lib/app-window-checks.cjs`) per state,
@@ -1069,7 +1069,7 @@ page). The last ones were the chart canvases (a shared Chart.js plugin,
 the values its tooltips show, in the tooltips' own words, out of sight
 until the focus enters it, and names it as the canvas's keyboard
 equivalent), the model browser's sortable header cells (buttons now), and
-two readings of the shared judgement: the options a combobox drives through
+two readings of the shared judgment: the options a combobox drives through
 `aria-activedescendant` and the rich editors, which Tab reaches although
 Chromium reports `tabIndex -1` for them. div and span, before → after (each one left
 is listed with its reason):
@@ -1168,7 +1168,7 @@ macOS only). What each host needs:
 ## Tenth pass, the Studio's markup and keyboard (2026-11-19, Paris time)
 
 The same requests on the Studio pages under `static/ergopti_plus/_shared/ui/`
-(the Comparer and its panels, the editor and its app window, the Optimiser,
+(the Comparer and its panels, the editor and its app window, the Optimizer,
 the layout manager, the composer and the layer editor), counted in their HTML
 and in the DOM their scripts build.
 
@@ -1181,12 +1181,12 @@ and in the DOM their scripts build.
 | `layout_manager`       |                  18 |       0 |                  0 |
 | **Total**              |             **444** | **143** |             **18** |
 
-« Interactive » counts the divs and spans the shared judgement refuses
+« Interactive » counts the divs and spans the shared judgment refuses
 outright (a pointer handler, an interactive or computed role, a tabindex):
 the Comparer's chart rows played buttons, its tables' scroll boxes and heat
 keys took the focus. In the rendered pages the Comparer went from 376 div and
 3074 span to 41 and 984, the editor from 102 and 287 to 75 and 358 (the
-analysis panel's table cells), the Optimiser from 44 and 22 to 30 and 0.
+analysis panel's table cells), the Optimizer from 44 and 22 to 30 and 0.
 
 - **Markup.** Sections with their heading, header and footer, lists, dl
   tiles, native tables for every bar figure (their rows laid out as grids,
@@ -1198,8 +1198,8 @@ analysis panel's table cells), the Optimiser from 44 and 22 to 30 and 0.
   (run-time text and timings aside).
 - **Keyboard.** The Comparer's chart rows and table rows open a layout from
   a native name button; its tabs, the editor's tool, layer and document tabs
-  and the Optimiser's tabs follow the tabs pattern (one stop, arrows, Home,
-  End); the editor's board, the fingering map and the Optimiser's boards are
+  and the Optimizer's tabs follow the tabs pattern (one stop, arrows, Home,
+  End); the editor's board, the fingering map and the Optimizer's boards are
   toolbars of key buttons walked with the arrows, a key swapped without a
   drag (2.5.7); the « i » popovers open with Enter inside a row, close with
   Escape and give the focus back even after the panel redraws; renders keep
@@ -1211,21 +1211,21 @@ analysis panel's table cells), the Optimiser from 44 and 22 to 30 and 0.
   reach AA in both themes (35 axe nodes, removed from the app windows
   baseline).
 - **Gates.** `tools/test/test-studio-semantic-html.cjs` is the Studio scope
-  of the shared judgement (`lib/semantic-markup.cjs`), with its reader
+  of the shared judgment (`lib/semantic-markup.cjs`), with its reader
   `lib/studio-markup.cjs` (HTML, template strings and builder calls,
   followed through their variable) and `studio-semantic-html-allowlist.json`
   (97 entries, 143 elements, each with its kind and reason).
   `tools/test/browser/studio-keyboard.playwright.cjs` now opens every tab of
   each page's main tab list (the Comparer's on a link naming four layouts, a
   fresh visit ranking some 650 rows) and on each runs the shared operability
-  judgement and widget driver, a focus indicator at every stop, the rendered
+  judgment and widget driver, a focus indicator at every stop, the rendered
   images check (`lib/page-images.cjs`) and its tab lists' single stop, Home
   and End. `tools/test/test-studio-reading-preferences.cjs` requires the
   preferences script on the five Studio pages.
 - **Proof by revert.** On the pages before this pass the semantic gate finds
   444 unjustified elements, 18 of them interactive; the keyboard gate's
   report lists the chart rows answering to the pointer only, the editor's
-  nine-stop tool tabs, the Optimiser's End key and the « i » popovers'
+  nine-stop tool tabs, the Optimizer's End key and the « i » popovers'
   focus return; the reading check fails on the Studio window.
 
 Left: the Comparer's ranking table on a fresh visit offers some 11,000 Tab
@@ -1241,7 +1241,7 @@ fingering map's scroll box is a stop of its own beside the map.
 
 The reading gate (`site-reading.cjs`, run by
 `site-accessibility.playwright.cjs`) now measures every same-origin frame of
-a page as well as the page: the Comparer, the editor and the Optimiser of
+a page as well as the page: the Comparer, the editor and the Optimizer of
 the Studio pages and the benchmarks, the model browser of the AI page and
 the release notes of the configuration page. A frame reads the same stored
 settings (it loads `a11y_prefs.js`) and gets the same style sheet; it has
@@ -1286,7 +1286,7 @@ the WCAG 1.4.12 spacing.
 
 The default reading mode counts every sentence of 30 words or more in the
 running text of a page (`long-sentence`: p, li, dd, blockquote, figcaption
-of main; a sentence ends at a full stop, a question or exclamation mark or
+of main; a sentence ends at a period, a question or exclamation mark or
 an ellipsis before a capital, a digit or a quote). The Studio frames are
 left out: their words are the 21 locales' catalogue. On the pages before
 this pass it found 64: the layout presentation (9) and installation (9),
@@ -1391,14 +1391,14 @@ surveyed and every AAA criterion, measured or checked by hand, are in
   `color-contrast-enhanced` (1.4.6, 7:1), nothing else at AAA.
 - **Fixed through the shared tokens of `theme.css`**, in both themes: the
   accent (`#0062cc` to `#004a99` in light and under white text, `#4a9eff` to
-  `#9ccaff` in dark), the secondary and muted greys (`#6e6e73`, `#636366`,
+  `#9ccaff` in dark), the secondary and muted grays (`#6e6e73`, `#636366`,
   `#666`, `#555` to `#48484c`; dark ones to `#c8c8c8`, `rgba(235, 235, 245,
-0.8)` and `#c4c4ca`), the dialog and status colours. Section 7 of
+0.8)` and `#c4c4ca`), the dialog and status colors. Section 7 of
   `tools/test/test-app-colour-contrast.cjs` holds every shared text token to
   7:1 on its grounds without a browser. The site's own settings dialog and the
   AI demo of `/ergopti-plus` were raised too.
 - **Left in the baselines:** 4 site nodes (the changelog frame) and 402
-  app-window nodes, all colours a page spells itself: the changelog's dark
+  app-window nodes, all colors a page spells itself: the changelog's dark
   palette, the download window, the metrics dashboards' tints, the hotstring
   and prompt editors' chips, the paths, token and physical-shortcut editors.
 - **Also fixed:** the diagnostics window's day-log checkbox was 13 px, below
@@ -1409,16 +1409,16 @@ surveyed and every AAA criterion, measured or checked by hand, are in
 - **`color-contrast-enhanced` (1.4.6) at zero** in both gates, light and dark:
   the 4 site nodes (the changelog frame) and the 389 app-window nodes left by
   the twelfth pass are gone; both baselines hold no contrast row.
-- **What changed**, all colours a page spelled itself, each now 7:1 on its
+- **What changed**, all colors a page spelled itself, each now 7:1 on its
   ground: the changelog's dark palette (blue `#4da6ff` to `#a8d8ff`, purple
-  `#bf7af0` to `#d9b3f7`, greys `#999` and `#aaa` to `#c8c8cc` and `#ccc`,
-  green to `#9ae6ac`); the download window's greys and reds; the hotstring
+  `#bf7af0` to `#d9b3f7`, grays `#999` and `#aaa` to `#c8c8cc` and `#ccc`,
+  green to `#9ae6ac`); the download window's grays and reds; the hotstring
   editor's tags (`#005cc5` to `#0a3a6e` in light, `#64b5f6` to `#a8d8ff` in
   dark), hints, bulk delete and the confirmation's filled button (`#b3261e`
   and `#9a6700` under white to `#8a1a14` and `#5c3800`); the hotstrings
-  window's and layout manager's danger buttons, badges, meta greys and links;
+  window's and layout manager's danger buttons, badges, meta grays and links;
   the apps dashboard's drill-down tiles and the light chart cards (a dark veil
-  had turned the page grey under their headings); the typing dashboard's
+  had turned the page gray under their headings); the typing dashboard's
   hotstring and AI figures; the paths, token and numeric prompts; the prompt
   editor's chips; the onboarding consent note; the release notes' links; the
   physical-shortcut editor's buttons and list, which kept the browser's dark
@@ -1430,7 +1430,7 @@ surveyed and every AAA criterion, measured or checked by hand, are in
   (`tools/test/lib/target-size.cjs`, rule `target-size-enhanced` in their
   ratchets, proved on a small page by the app windows' self check). A link in
   a sentence, a field together with its labels and an unstyled range or
-  colour field are the exceptions a page can show; a target is counted once
+  color field are the exceptions a page can show; a target is counted once
   per kind (tag, classes, role and type), so one more row of data does not
   move the count (the benchmarks' Comparer alone draws 13,597 small nodes).
   First measure: 220 kinds on the site and its frames, 391 in the app
@@ -1477,7 +1477,7 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
 - **First measure** on `origin/dev` of 2026-11-25: the site and its frames,
   220 rows and 18,420 error nodes, of which 18,232 are contrasts it could not
   compute (`.Unmeasured`: HTML_CodeSniffer 2.5.1 reads only `rgb()` and hex
-  colours, not the `color(srgb …)` and `oklab(…)` Chromium computes for
+  colors, not the `color(srgb …)` and `oklab(…)` Chromium computes for
   `color-mix()` and `oklch()`), 2 a measured 6.24:1 (`b.mark.on` in the model
   browser shown on `/ergopti-plus/ia`) and 186 markup errors (mostly
   `1_3_1_AAA.G141` heading levels, `1_1_1.H30.2` image links without text,
@@ -1493,12 +1493,12 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
 ## Fifteenth pass, HTML_CodeSniffer measures what it read as NaN (2026-11-25, Paris time)
 
 - **The tool, first.** HTML_CodeSniffer 2.5.1 parses only integer `rgb()` and
-  hex colours and gives up on any alpha below 1, so nearly all of its contrast
+  hex colors and gives up on any alpha below 1, so nearly all of its contrast
   errors read « NaN:1 » (18,232 of the site's and 8,695 of the app windows'
   errors). `tools/test/lib/htmlcs.cjs` now hands its parser the browser's own
   conversion (a one-pixel canvas) and its style reader each translucent
-  background or text colour composited over what is behind it, down to the
-  page's `Canvas` colour, as axe does. A layer over a background image or
+  background or text color composited over what is behind it, down to the
+  page's `Canvas` color, as axe does. A layer over a background image or
   gradient, and SVG text (painted over sibling shapes the tool never sees),
   stay `.Unmeasured`. An error on an element the page does not render (inside
   a `hidden` screen or a closed dialog) goes to the report, not the count: the
@@ -1515,7 +1515,7 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   the cards' precision, distance, repetition and speed inks (3.6:1 to 6.9:1),
   the speed chart's yellow title (2.1:1, `--chart-wpm-ink`), the app badges'
   white initials (1.5:1 to 4.1:1, shaded 60 %), the diagnostics' « checking »
-  amber (4.9:1 light, 6.5:1 dark), the dashboards' muted grey on the red split
+  amber (4.9:1 light, 6.5:1 dark), the dashboards' muted gray on the red split
   boxes (6.99:1) and the AI page's shortcut chips (6.5:1).
 - **Markup.** The action picker's search field and the typing dashboard's two
   search fields are named (a placeholder vanishes as one types); the
@@ -1524,7 +1524,7 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   action picker's program editor, the info editor's rows) or keep a fieldset
   with a visually hidden legend (the Comparer's filters); filter bars and
   editors that never submit are no longer forms (the apps dashboard, the paths
-  and info editors, the analysis panel's settings); the analysers table's
+  and info editors, the analysis panel's settings); the analyzers table's
   column headers carry `scope`; the release header's empty heading is hidden
   until a release names it; the site logo's link is named by the logo's `alt`.
 - **Counts.** App windows: 344 rows and 10,694 errors to 16 rows and 1,240
@@ -1557,7 +1557,7 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   icons, the site's table of contents, settings dialog and hero toggle.
   The hotstring editor's row checkbox gained a label (a click on it selects
   the row and opens nothing), the typing heatmap's keys are 44 px tall on a
-  48 px row pitch, the Optimiser's key boards draw 44 px keys where they have
+  48 px row pitch, the Optimizer's key boards draw 44 px keys where they have
   the room (a 47 px unit; a board narrower than 14 units still shrinks them,
   as reflow comes first), and a lone link in a table cell or a paragraph
   (the changelog's downloads, the hero's installation link) is no link
@@ -1593,16 +1593,16 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   heading). `.SvgPixels`: SVG text is measured on the pixels (a shot with the
   labels and one without, 7:1, 4.5:1 for large text); a label in an `inert`
   subtree is an inactive component and is not read. The app windows gate's
-  `--self-check` proves each case: a pale label, a grey one on a dark key and a
+  `--self-check` proves each case: a pale label, a gray one on a dark key and a
   white one over a gradient fail, black on white, white on a dark key, a
   large 4.5:1 label and an inert one pass, and an empty heading in a hidden
   section counts until a scan that renders it settles it in its own scheme.
 - **What the pixels found, which the tool never saw** (all fixed): the typing
-  dashboard's heat maps drew grey ink on an empty key (2.2:1) and white ink on
+  dashboard's heat maps drew gray ink on an empty key (2.2:1) and white ink on
   the orange and red keys; each key now takes a black or white ink that reads
   at 7:1, its fill moving out of the band no ink reads on
   (`readable_key_paint`). The apps dashboard's axis and name labels were fixed
-  greys (3:1 on the light page, 1:1 for the sankey's names): they follow the
+  grays (3:1 on the light page, 1:1 for the sankey's names): they follow the
   metrics text tokens. The hotstring editor's confirmation heading was the
   bright orange (`--warning-text`, deep orange now).
 - **A false positive fixed in the gate:** the Escape check read two stacked
@@ -1616,7 +1616,7 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   its select is (it was read as hidden, and so skipped). No SVG label of the
   site fails on its pixels. What no state shows yet stays counted as
   `.Unrendered`, the backlog of fixture states: the Comparer's and the
-  Optimiser's text areas, legends and popover close buttons, the editor's
+  Optimizer's text areas, legends and popover close buttons, the editor's
   file inputs and tap-hold heading, the hotstring editor's confirmation and
   bulk bar, the changelog's release heading and install button, the
   hotstrings page's table (4,229 cells) and an FAQ paragraph group.
@@ -1630,7 +1630,7 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   backend's header on every cell of the model browser's table (the tool lists
   all the table's headers for each cell), which would misname the rows.
 - **Left, not measured by any tool:** the Chart.js canvases of the apps
-  dashboard draw their ticks and legends with fixed greys (`ThemeTokens`
+  dashboard draw their ticks and legends with fixed grays (`ThemeTokens`
   `grey-ccc`, `grey-888`), which no pixel check reads here.
 
 ## Eighteenth pass, Japanese and Chinese plain language (2026-12-07, Paris time)
@@ -1696,11 +1696,11 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   `app-windows-htmlcs-baseline.json` is empty.
 - **Contrast measured on the pixels.** HTML_CodeSniffer read « NaN:1 » for
   text over a gradient or an image, and for a translucent layer over a
-  gradient it compared the text with the layer's colour alone and passed it.
+  gradient it compared the text with the layer's color alone and passed it.
   `tools/test/lib/htmlcs.cjs` (`measureOnPixels`) now measures every rendered
   text with an image or a gradient behind it, and every element of the tool's
   « NaN:1 » rows, the way the SVG labels already were: the page is shot with
-  the glyphs and with them hidden, and the text's colour is compared with
+  the glyphs and with them hidden, and the text's color is compared with
   every pixel its glyphs cover (7:1, 4.5:1 for large text; failures count
   under `.Pixels`). Glyphs painted by a `background-clip: text` gradient are
   read from a third shot that paints the gradient over its whole box; an
@@ -1722,19 +1722,19 @@ The maintainer added HTML_CodeSniffer to the AAA audit on 2026-11-24
   orange (its orange end read 2.8:1 under white).
 - **Counts.** Site: the 6,516 rendered elements left « unmeasured » are
   measured; 2 are left unread (the sticky download bar's version tag on the
-  FAQ, covered at its centre). 1,122 texts fail on their pixels, now counted
+  FAQ, covered at its center). 1,122 texts fail on their pixels, now counted
   per page, scheme and frame in `site-htmlcs-baseline.json` (9,734 errors in
   114 rows, of which 8,562 are hidden elements, nearly all the hotstrings
   page's folded table, unrendered and so still unmeasured, as before).
 - **What the 1,122 are, left for a palette decision.** The site's background
   gradient ends at hsl(207 100% 32%), where white reads 7.02:1 and no other
-  colour reaches 7:1, so every coloured text over that end fails: the
+  color reaches 7:1, so every colored text over that end fails: the
   gradient-filled `strong`, `em` and `.link` (`--gradient-blue`,
   `--gradient-purple`, 4.2:1 to 5.8:1 on the darker blue), the brand name's
   gradient (`.namecolor`, down to 1.2:1), the header's and sub-navigation's
   gradient titles, the cyan call-to-action buttons under white text (1.0:1
   to 2.8:1), and the keyboard
-  drawings' white labels on the finger colours (4.7:1 to 5.5:1). Reaching
+  drawings' white labels on the finger colors (4.7:1 to 5.5:1). Reaching
   7:1 needs a darker background end and lighter text gradients (or dark ink
   on the cyan buttons): a change of the site's look, proposed in TODO.md.
 
@@ -1786,7 +1786,7 @@ while its panel is still hidden, so no reader hears it).
 The readers run in their own workflow, not in CI's lanes: a run takes tens of
 minutes and depends on the reader builds Guidepup publishes, so it neither
 lengthens nor gates a release; a red run is still the branch's red. JAWS
-cannot run on a CI runner (licence, no automation API); its share is held by
+cannot run on a CI runner (license, no automation API); its share is held by
 the UI Automation and MSAA reads below, which are what JAWS reads on Win32
 controls, and by the aria snapshot for web content.
 
@@ -1849,7 +1849,7 @@ dashboards). CI keeps a screenshot of each window and state with an index
 are the gate. The preview bubble's category glyphs are measured on the
 Windows pixels (`test_preview_bubble_pixels.ahk`): each chip where the layout
 puts it, glyph ink that is not the missing-glyph box, and 7:1 between ink and
-chip. The ✓ glyph measured 5.39:1; the shared chip grey
+chip. The ✓ glyph measured 5.39:1; the shared chip gray
 (`glyph_badge_white`, all three drivers) went from 0.667 to 0.82, and the
 four glyphs now measure 8.20, 11.21, 10.17 and 10.46:1.
 
@@ -1878,7 +1878,7 @@ ratcheted (the app windows' ones are gone since the twenty-third pass).
   running driver on a desktop session the runners do not offer.
 - Whether a text is plain enough to read, beyond the sentence length gates;
   the Japanese and Chinese wording.
-- Colour choices inside the app windows beyond contrast, and animations seen
+- Color choices inside the app windows beyond contrast, and animations seen
   in motion (2.3.x).
 
 ## Twentieth pass, the site's palette at 7:1 (2026-12-08, Paris time)
@@ -1887,22 +1887,22 @@ ratcheted (the app windows' ones are gone since the twenty-third pass).
   proposed in the nineteenth pass (docs/memory/maintainer-decisions.md, « The
   site's palette reads at 7:1 »): the same hues and shapes, at values every
   text reads at 7:1 on.
-- **The colours.** The page background ends at hsl(207 100% 20%) instead of
-  32 %, where white read 7.02:1 and no colour reached 7:1. The text gradients
+- **The colors.** The page background ends at hsl(207 100% 20%) instead of
+  32 %, where white read 7.02:1 and no color reached 7:1. The text gradients
   are lighter (`--gradient-blue` #accff8 to #62dee9, `--gradient-purple`
   #f2dfff to #f1b9ff, the brand name `.namecolor` #a1d1ff to #ffbbbb), and the
   current tab they fill takes dark ink. The cyan call-to-action buttons take
   dark ink on a lighter gradient (#6cabf2 to #02c9db). The keyboard drawings
   keep their white labels and finger hues, the bright hues at a lower
-  lightness; their mode colours (no colour, AZERTY, Ergopti, frequency) and
+  lightness; their mode colors (no color, AZERTY, Ergopti, frequency) and
   the keyboard controls' gradient words follow. The Ergopti+ pages' accent
-  words (section kickers, link blue, orange, pink and grey labels) are mixed
+  words (section kickers, link blue, orange, pink and gray labels) are mixed
   with white or lightened, the hotstrings page's family counters too. The
-  heat scale every count figure shares (the Studio editor's key colours among
+  heat scale every count figure shares (the Studio editor's key colors among
   them) takes black ink and a lighter red
   end (#ff6e6e), and `test-heat-scale.cjs` holds every point of it to 7:1
   instead of 4.5:1; the editor's dead-key legends take the heat ink on a heat
-  colour, and its score words the text colour.
+  color, and its score words the text color.
 - **What the measure also found, fixed at the source.** The benchmarks page
   grew after AOS had read where its sections stand (14,800 to 19,800 px), so
   several sections never faded in however far one scrolled: AOS now refreshes
@@ -1914,7 +1914,7 @@ ratcheted (the app windows' ones are gone since the twenty-third pass).
   pixel measure could misread, each now handled and most proved by the app
   windows gate's `--self-check`: a gradient clipped under another gradient's
   text, glyphs drawn by a sharp text-shadow over a transparent fill, an
-  antialiased edge or a neighbour's glow spilling into a line's box, a
+  antialiased edge or a neighbor's glow spilling into a line's box, a
   fixed banner or bar over part of a line (only the uncovered strips are
   read, and none within reach of a fixed layer's shadow), sections that fade
   in on scroll (read once shown, never half-faded), a script typing between
@@ -1964,7 +1964,7 @@ ratcheted (the app windows' ones are gone since the twenty-third pass).
   they hold 7:1 and axe finds nothing there. The hidden controls the Studio
   frames and the app pages kept unnamed now have a name: the editor's file
   inputs (named as their buttons), the info popover's « Close » from the
-  start, the pasted-text fields of the Comparer and the Optimiser
+  start, the pasted-text fields of the Comparer and the Optimizer
   (`data-i18n-aria-label`, their placeholder), the blend and column
   fieldsets' legends, the tap-hold heading, the Versions page's release
   heading and install button while hidden, the hotstring editor's move list
@@ -1993,9 +1993,9 @@ ratcheted (the app windows' ones are gone since the twenty-third pass).
   probe style names by path only a text that lost its probe attribute, and
   paths resolve through the element found before while it still matches
   alone. The first text to measure stops near the top of the viewport
-  instead of its centre (centred again when it is not shot whole there),
+  instead of its center (centered again when it is not shot whole there),
   and each shot looks for the next 400 texts. Then one shot without the
-  glyphs proves every text in view whose colour holds its threshold against
+  glyphs proves every text in view whose color holds its threshold against
   every pixel of its line boxes: each pixel's ratio depends on that shot
   alone and the measure reads a subset of them, so this bound is never
   above the measure, and only a text it does not prove is measured on its
@@ -2062,11 +2062,11 @@ job's desktop-webview row under Xvfb, is the twin of the Windows
 screen through the window's own path (`paint_offscreen`), one row per
 catalogue glyph, on the plain panel and a tint of every 30° of hue, and
 each chip is read back: Pango maps the glyph to a font, the chip's
-corners are the chip grey, its ink stays inside its edges, and the
+corners are the chip gray, its ink stays inside its edges, and the
 inkiest pixel reaches 7:1 against the chip. The personal category's ✎
 read 4.84:1 to 6.91:1 on eight of the thirteen backgrounds: DejaVu Sans
 draws it with strokes thinner than a pixel at the hint size, so no pixel
-reached the knocked-out colour. The glyph is now filled and outlined by
+reached the knocked-out color. The glyph is now filled and outlined by
 0.6 px, and every glyph reaches 7.36:1 or more (the ceiling the 60° tint
 sets). The macOS canvas is still unmeasured.
 
@@ -2240,11 +2240,11 @@ text`); it reported the six states before the fix. It also stops
 - **The macOS preview glyph on its pixels.** The macOS canvas probe
   (`tools/diagnostics/macos_tooltip_canvas.lua`) now draws the production
   stacked preview with each catalogue glyph on the plain panel and a tint
-  every 30°, and the observer measures each chip (grey corners, ink
+  every 30°, and the observer measures each chip (gray corners, ink
   inside, 7:1). Its first run found the glyph under 7:1 in the yellow to
-  cyan tints (✓ 5.82:1 on the 60° tint): hs.canvas reads colours in the
+  cyan tints (✓ 5.82:1 on the 60° tint): hs.canvas reads colors in the
   calibrated space (gamma 1.8) and shows the shared sRGB tint lighter.
-  The glyph is now inked in the colour that shows as the row's sRGB
+  The glyph is now inked in the color that shows as the row's sRGB
   tint: every glyph on every tint reads 7.66:1 or more (run 49128525632).
 
 ## Twenty-seventh pass, every baseline at zero (2026-12-16, Paris time)

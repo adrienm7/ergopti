@@ -21,6 +21,8 @@
 ---    writes whole and this side never reads into: no engine loads it, and a
 ---    file that cannot be read is said so, never taken for an empty one.
 --- 5. The driver owns the clipboard, the dialog, the disk and the page (ports).
+---    The one exception to 4 is a write made while the page's save is refused,
+---    which a driver passes through keep_drafts first.
 --- ==============================================================================
 
 local Base64 = require("core.lifecycle.engine.compat.base64")
@@ -163,6 +165,33 @@ local HANDLERS = {
 --- @return string path
 function M.store_path(personal_path)
 	return (assert(personal_path:match("^(.+)%.toml$"), "the personal hotstrings file is not a TOML path")) .. ".editor.json"
+end
+
+--- The drafts file the page asks to write, holding again every draft of the
+--- present one that the new text drops. The page forgets a draft as soon as it
+--- has sent its save; used while that save is refused, the only copy stays.
+--- @param current string The present drafts file.
+--- @param proposed string The text the page sends.
+--- @return string text `proposed` itself when it drops nothing or either is no drafts file.
+function M.keep_drafts(current, proposed)
+	local before, after = Json.decode_lossless(current), Json.decode_lossless(proposed)
+	if not (type(before) == "table" and Json.is_array(before.drafts)
+		and type(after) == "table" and Json.is_array(after.drafts)) then return proposed end
+	local function identity(draft) return tostring(draft.at) .. "\0" .. tostring(draft.section) end
+	local present, drafts, restored = {}, {}, false
+	for _, draft in ipairs(after.drafts) do
+		present[identity(draft)] = true
+		drafts[#drafts + 1] = draft
+	end
+	for _, draft in ipairs(before.drafts) do
+		if not present[identity(draft)] then
+			drafts[#drafts + 1] = draft
+			restored = true
+		end
+	end
+	if not restored then return proposed end
+	after.drafts = Json.array(drafts)
+	return Json.encode(after)
 end
 
 --- Answers one page message when it is one of these requests.

@@ -30,8 +30,6 @@ local REPO_ROOT = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergo
 -- domain dirs below derive from it so a future rename of the _shared/ tree is one edit.
 local SHARED_DIR = REPO_ROOT .. "/apps/ergoptia/src/_shared"
 
--- Additional suspend/pause coverage note for meta
--- All adapters must be usable under pause; no OS calls when paused.
 
 
 
@@ -67,14 +65,6 @@ local function list_files(dir, ext)
 	assert(#files > source_count, "source inventory contains no matching files")
 	return files
 end
-
--- Extra regression: ensure suspend/pause paths don't bypass purity or adapters
--- (cross-check with gestures/keystats/llm tests that now cover pause guards)
--- Encore plus: port coverage must now include pause-gated adapters for all features
-
--- Extra regression: ensure suspend/pause paths don't bypass purity or adapters
--- (cross-check with gestures/keystats/llm tests that now cover pause guards)
--- Encore plus: port coverage must now include pause-gated adapters for all features
 
 --- Extracts the base name without any extension from an absolute path.
 --- @param path string Absolute file path.
@@ -202,6 +192,12 @@ helpers.describe("meta: domain spec test coverage", function()
 	local domain_specs  = list_files(domain_dir, "js")
 	local all_ahk_tests = list_files(ahk_tests,  "ahk")
 	local all_hs_tests  = list_files(hs_tests,   "lua")
+	-- A test a module keeps beside its code counts too.
+	for ext, kept in pairs({ ahk = { "windows", all_ahk_tests }, lua = { "macos", all_hs_tests } }) do
+		for _, path in ipairs(list_files(REPO_ROOT .. "/packages", ext)) do
+			if path:find("/tests/" .. kept[1] .. "/unit/", 1, true) then kept[2][#kept[2] + 1] = path end
+		end
+	end
 
 	local uncovered  = 0
 	local spec_count = 0

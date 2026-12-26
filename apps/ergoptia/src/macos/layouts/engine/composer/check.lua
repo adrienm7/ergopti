@@ -69,7 +69,8 @@ function M.env(overrides)
 		log = function(level, message, ...) Logger[level]("keymap.composer_check", message, ...) end,
 	}
 
-	require("layouts.engine.composer.check_core").registry_reads(env, Registry, deps, settings.id, read, overrides.read_fixture)
+	require("layouts.engine.composer.check_core").registry_reads(env, Registry, deps, settings.id, read,
+		require("core.fs.engine.paths").shared, overrides.read_fixture)
 
 	--- @param info table|nil The install's result ({ enabled, pending_activation }), nil for
 	---   an existing composition.

@@ -19,7 +19,7 @@
 const assert = require('node:assert/strict');
 const { rel } = require('#paths');
 const { APP_REL: APP, TREES_REL, sharedRel } = require('../lib/paths.cjs');
-const { impactClass, changedScripts } = require('../ci/impact-classes.cjs');
+const { impactClass, changedScripts } = require('../ci/scope/impact-classes.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
 const WORKFLOWS = rel('github.workflows');

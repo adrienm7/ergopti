@@ -1,0 +1,442 @@
+file	line	state	operator	original	replacement
+{shortcuts}/src/common/engine/assignment.lua	11	survived	string	"keyboard_assignment"	""
+{shortcuts}/src/common/engine/assignment.lua	22	survived	string	"keyboard assignment requires its actual slot and action owners"	""
+{shortcuts}/src/common/engine/assignment.lua	24	survived	string	"keyboard assignment action is not assignable"	""
+{shortcuts}/src/common/engine/assignment.lua	71	survived	statement	assert(not candidate, "physical keyboard candidate contains an invalid slot")	do end
+{shortcuts}/src/common/engine/assignment.lua	91	survived	assignment	result[#result + 1] = { id = slot, label = label_of(slot), action = explicit[slot] }	do end
+{shortcuts}/src/common/engine/catalogue.lua	64	survived	statement	assert(type(ports.keys_rel_path) == "string" and type(ports.invalid_entry_message) == "string" and type(ports.owner) == "table", "a tap-key list needs its path, entry message and owner")	do end
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	64	survived	statement	assert(type(image) == "table", what .. " must be an image table")	do end
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	66	survived	string	" needs a positive integer width"	""
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	67	survived	logic	and	or
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	76	survived	logic	and	or
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	80	survived	statement	assert(#rows[y] == width, "every row of an image has the same width")	do end
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	99	survived	logic	and	or
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	172	survived	condition	f < 1	false
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	180	survived	logic	or	and
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	244	survived	comparison	>	>=
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	268	survived	number	0	1
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	269	survived	number	0	1
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	309	survived	number	0	1
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	389	survived	condition	not attempt.p	true
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	423	survived	number	1	2
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	425	survived	comparison	>=	>
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	450	survived	condition	math.floor(math.min(small_template.width, small_template.height) / 2) >= options.coarse_min_px	false
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	457	survived	number	0	1
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	463	survived	string	":"	""
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	477	survived	condition	a.score ~= b.score	true
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	478	survived	comparison	~=	==
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	493	survived	number	0	1
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	497	survived	logic	or	and
+{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua	510	survived	string	"the template"	""
+{shortcuts}/src/common/engine/keep_awake/auto_click_policy.lua	104	survived	logic	and	or
+{shortcuts}/src/common/engine/keep_awake/auto_click_session.lua	49	survived	statement	assert(type(plan) == "table" and type(plan.allowed_apps) == "table", "an auto-click session needs a plan")	do end
+{shortcuts}/src/common/engine/keep_awake/auto_click_session.lua	82	survived	condition	ports.on_click	false
+{shortcuts}/src/common/engine/keep_awake/auto_click_session.lua	105	survived	number	0	1
+{shortcuts}/src/common/engine/keep_awake/auto_click_session.lua	130	survived	boolean	false	true
+{shortcuts}/src/common/engine/keep_awake/library.lua	36	survived	statement	assert(type(decoded) == "table", relative .. " is unreadable")	do end
+{shortcuts}/src/common/engine/keep_awake/library.lua	49	survived	assignment	current = session	do end
+{shortcuts}/src/common/engine/keep_awake/library.lua	52	survived	comparison	==	~=
+{shortcuts}/src/common/engine/keep_awake/library.lua	61	survived	assignment	current = nil	do end
+{shortcuts}/src/common/engine/keep_awake/library.lua	112	survived	condition	doc	false
+{shortcuts}/src/common/engine/keep_awake/library.lua	121	survived	logic	or	and
+{shortcuts}/src/common/engine/keep_awake/library.lua	144	survived	boolean	false	true
+{shortcuts}/src/common/engine/keep_awake/library.lua	160	survived	condition	not ok	true
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	42	survived	string	"hsKeepAwake"	""
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	64	survived	string	""	"mutated"
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	67	survived	condition	taken(stem .. "_" .. n)	false
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	90	survived	statement	assert(type(ports[name]) == "function", "a library window host needs the port " .. name)	do end
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	107	survived	condition	not seen[image.file]	true
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	142	survived	statement	Logger.warn(LOG, "The library window asked for an edit it may not make: %s.", tostring(op))	do end
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	168	survived	statement	Logger.error(LOG, "The library image could not be written.")	do end
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	172	survived	boolean	true	false
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	179	survived	statement	Logger.warn(LOG, "Library image %s refused for preset %s: reason=%s.", id, preset_id, tostring(reason))	do end
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	189	survived	comparison	~=	==
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	199	survived	boolean	false	true
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	219	survived	logic	or	and
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	222	survived	boolean	false	true
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	233	survived	boolean	false	true
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	246	survived	statement	push_doc()	do end
+{shortcuts}/src/common/engine/keep_awake/library_host.lua	270	survived	statement	Logger.error(LOG, "The library window's '%s' failed: %s.", message.action, tostring(err))	do end
+{shortcuts}/src/common/engine/keep_awake/menu.lua	32	survived	logic	or	and
+{shortcuts}/src/common/engine/keep_awake/menu.lua	63	survived	string	"{1}"	""
+{shortcuts}/src/common/engine/keep_awake/menu.lua	67	survived	arithmetic	+	-
+{shortcuts}/src/common/engine/keep_awake/presets.lua	55	survived	logic	and	or
+{shortcuts}/src/common/engine/keep_awake/presets.lua	73	survived	string	"preset_invalid_name"	""
+{shortcuts}/src/common/engine/keep_awake/presets.lua	85	survived	condition	type(preset.images) ~= "table" or type(preset.texts) ~= "table"	false
+{shortcuts}/src/common/engine/keep_awake/presets.lua	99	survived	comparison	<	<=
+{shortcuts}/src/common/engine/keep_awake/presets.lua	100	survived	logic	or	and
+{shortcuts}/src/common/engine/keep_awake/presets.lua	140	survived	logic	or	and
+{shortcuts}/src/common/engine/keep_awake/presets.lua	160	survived	condition	not index_of(doc, doc.active)	false
+{shortcuts}/src/common/engine/keep_awake/presets.lua	222	survived	condition	not preset	false
+{shortcuts}/src/common/engine/keep_awake/presets.lua	243	survived	return	false, "preset_unknown"	nil
+{shortcuts}/src/common/engine/keep_awake/presets.lua	277	survived	string	"preset_unknown"	""
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	47	survived	statement	assert(type(fold) == "table", "the folding table is a map")	do end
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	59	survived	comparison	<=	<
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	61	survived	number	0xC2	195
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	62	survived	condition	i + size - 1 > n	false
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	76	survived	boolean	true	false
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	77	survived	boolean	true	false
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	78	survived	boolean	true	false
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	91	survived	number	48	49
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	92	survived	number	90	91
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	172	survived	statement	assert(type(words) == "table", "the recognised words are a list")	do end
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	195	survived	arithmetic	-	+
+{shortcuts}/src/common/engine/keep_awake/text_target.lua	198	survived	comparison	<	<=
+{shortcuts}/src/common/engine/menu_counts.lua	18	survived	boolean	true	false
+{shortcuts}/src/common/engine/menu_counts.lua	35	survived	string	"table"	""
+{shortcuts}/src/common/engine/menu_counts.lua	36	survived	comparison	~=	==
+{shortcuts}/src/common/engine/personal_features.lua	59	survived	string	"personal_features: init requires its ports"	""
+{shortcuts}/src/common/engine/personal_features.lua	60	survived	string	""	"mutated"
+{shortcuts}/src/common/engine/personal_features.lua	61	survived	comparison	~=	==
+{shortcuts}/src/common/engine/personal_features.lua	68	survived	number	2	3
+{shortcuts}/src/common/engine/personal_features.lua	87	survived	condition	_ports == nil	false
+{shortcuts}/src/common/engine/personal_features.lua	146	survived	condition	type(saved) ~= "table"	false
+{shortcuts}/src/common/engine/personal_features.lua	149	survived	string	"personal_features: the switch of "	""
+{shortcuts}/src/common/engine/personal_features.lua	159	survived	logic	or	and
+{shortcuts}/src/common/engine/physical_availability.lua	29	survived	logic	or	and
+{shortcuts}/src/common/engine/physical_conflicts.lua	7	survived	boolean	false	true
+{shortcuts}/src/common/engine/physical_conflicts.lua	9	survived	boolean	true	false
+{shortcuts}/src/common/engine/physical_conflicts.lua	26	survived	logic	or	and
+{shortcuts}/src/common/engine/physical_conflicts.lua	28	survived	condition	claim.kind == "logical"	false
+{shortcuts}/src/common/engine/physical_conflicts.lua	29	survived	negation	not	
+{shortcuts}/src/common/engine/physical_conflicts.lua	33	survived	condition	claim.code == request.code and modifiers_equal(request.mods, claim.mods)	true
+{shortcuts}/src/common/engine/physical_conflicts.lua	42	survived	string	"shift"	""
+{shortcuts}/src/common/engine/physical_slots.lua	58	survived	condition	array and count ~= #value	false
+{shortcuts}/src/common/engine/physical_slots.lua	106	survived	string	"physical-key group is invalid"	""
+{shortcuts}/src/common/engine/physical_slots.lua	124	survived	comparison	>	>=
+{shortcuts}/src/common/engine/physical_slots.lua	153	survived	condition	not M.is_namespace(slot)	false
+{shortcuts}/src/common/engine/physical_slots.lua	163	survived	string	"noncanonical_slot"	""
+{shortcuts}/src/common/engine/physical_slots.lua	181	survived	string	"invalid_modifiers"	""
+{shortcuts}/src/common/engine/physical_slots.lua	214	survived	condition	NATIVE_FIELDS[field] ~= true	false
+{shortcuts}/src/common/engine/physical_slots.lua	246	survived	return	nil, "native_key_unavailable"	nil
+{shortcuts}/src/common/engine/physical_slots.lua	256	survived	logic	and	or
+{shortcuts}/src/common/engine/sequences/check.lua	42	survived	string	"all"	""
+{shortcuts}/src/common/engine/sequences/check.lua	53	survived	condition	b.apps[app]	false
+{shortcuts}/src/common/engine/sequences/check.lua	110	survived	statement	assert(type(bindings) == "table", "sequences: bindings array required")	do end
+{shortcuts}/src/common/engine/sequences/config.lua	69	survived	string	"shortcut sequences: "	""
+{shortcuts}/src/common/engine/sequences/config.lua	90	survived	string	"all"	""
+{shortcuts}/src/common/engine/sequences/config.lua	98	survived	boolean	true	false
+{shortcuts}/src/common/engine/sequences/config.lua	119	survived	comparison	~=	==
+{shortcuts}/src/common/engine/sequences/config.lua	126	survived	condition	value == nil	true
+{shortcuts}/src/common/engine/sequences/config.lua	127	survived	string	"a "	""
+{shortcuts}/src/common/engine/sequences/config.lua	135	survived	string	"a table"	""
+{shortcuts}/src/common/engine/sequences/config.lua	137	survived	assignment	groups[tostring(prefix)] = label	do end
+{shortcuts}/src/common/engine/sequences/config.lua	160	survived	string	"table"	""
+{shortcuts}/src/common/engine/sequences/config.lua	166	survived	statement	mark("shortcuts", LEAF.SEQUENCE_SETTINGS, tostring(name))	do end
+{shortcuts}/src/common/engine/sequences/display.lua	39	survived	condition	leader ~= nil	false
+{shortcuts}/src/common/engine/sequences/display.lua	42	survived	return	KeyNames.label("escape", driver, translate)	nil
+{shortcuts}/src/common/engine/sequences/display.lua	45	survived	condition	part.kind == "key"	true
+{shortcuts}/src/common/engine/sequences/display.lua	47	survived	string	" keys"	""
+{shortcuts}/src/common/engine/sequences/display.lua	50	survived	string	" + "	""
+{shortcuts}/src/common/engine/sequences/display.lua	74	survived	string	"sequence display: "	""
+{shortcuts}/src/common/engine/sequences/display.lua	80	survived	condition	parsed.kind ~= Grammar.TAPS	false
+{shortcuts}/src/common/engine/sequences/display.lua	91	survived	condition	value == nil	false
+{shortcuts}/src/common/engine/sequences/driver.lua	35	survived	statement	assert(type(spec) == "table", "sequence driver: spec required")	do end
+{shortcuts}/src/common/engine/sequences/driver.lua	44	survived	comparison	~=	==
+{shortcuts}/src/common/engine/sequences/driver.lua	61	survived	string	"\n"	""
+{shortcuts}/src/common/engine/sequences/driver.lua	76	survived	logic	and	or
+{shortcuts}/src/common/engine/sequences/driver.lua	97	survived	assignment	seen[modifier.role] = true	do end
+{shortcuts}/src/common/engine/sequences/driver.lua	110	survived	string	"sequence driver: owner spec required"	""
+{shortcuts}/src/common/engine/sequences/driver.lua	118	survived	statement	assert(type(given) == "table" and type(given[name]) == "function", "shortcut sequences: missing dependency " .. name)	do end
+{shortcuts}/src/common/engine/sequences/driver.lua	152	survived	condition	on and session ~= nil	false
+{shortcuts}/src/common/engine/sequences/editor.lua	112	survived	statement	EditorSession.require_ports(opts, "sequence editor", "driver", REQUIRED_PORTS)	do end
+{shortcuts}/src/common/engine/sequences/editor.lua	121	survived	comparison	==	~=
+{shortcuts}/src/common/engine/sequences/editor.lua	142	survived	string	""	"mutated"
+{shortcuts}/src/common/engine/sequences/editor.lua	153	survived	statement	table.sort(off)	do end
+{shortcuts}/src/common/engine/sequences/editor.lua	170	survived	assignment	groups[tostring(prefix)] = label	do end
+{shortcuts}/src/common/engine/sequences/editor.lua	244	survived	logic	or	and
+{shortcuts}/src/common/engine/sequences/editor.lua	264	survived	boolean	true	false
+{shortcuts}/src/common/engine/sequences/editor.lua	272	survived	boolean	true	false
+{shortcuts}/src/common/engine/sequences/engine.lua	196	survived	condition	live(child, ctx)	true
+{shortcuts}/src/common/engine/sequences/engine.lua	282	survived	comparison	>	>=
+{shortcuts}/src/common/engine/sequences/engine.lua	351	survived	condition	held ~= nil and held.step == step	true
+{shortcuts}/src/common/engine/sequences/grammar.lua	59	survived	logic	or	and
+{shortcuts}/src/common/engine/sequences/grammar.lua	74	survived	boolean	false	true
+{shortcuts}/src/common/engine/sequences/grammar.lua	85	survived	string	"the leader only starts a sequence"	""
+{shortcuts}/src/common/engine/sequences/grammar.lua	99	survived	string	"a repeated tap has exactly one step"	""
+{shortcuts}/src/common/engine/sequences/grammar.lua	104	survived	string	"a sequence has 2 to "	""
+{shortcuts}/src/common/engine/sequences/grammar.lua	114	survived	string	"two keys are released together"	""
+{shortcuts}/src/common/engine/sequences/grammar.lua	201	survived	statement	assert(list ~= nil, "sequences: unknown driver " .. tostring(driver))	do end
+{shortcuts}/src/common/engine/sequences/listing.lua	86	survived	statement	assert(type(options) == "table" and type(options.bindings) == "table", "sequence listing: options required")	do end
+{shortcuts}/src/common/engine/sequences/release_chord.lua	29	survived	logic	and	or
+{shortcuts}/src/common/engine/sequences/session.lua	61	survived	logic	or	and
+{shortcuts}/src/common/engine/sequences/session.lua	105	survived	number	0	1
+{shortcuts}/src/common/engine/sequences/session.lua	124	survived	boolean	false	true
+{shortcuts}/src/common/engine/sequences/session.lua	196	survived	statement	assert(not self.stopped, "sequence session: modifier after stop")	do end
+{shortcuts}/src/common/engine/sequences/session.lua	201	survived	boolean	false	true
+{shortcuts}/src/common/engine/sequences/session.lua	221	survived	boolean	false	true
+{shortcuts}/src/common/engine/sequences/session.lua	230	survived	number	1	2
+{shortcuts}/src/common/engine/slot_roles.lua	58	survived	logic	or	and
+{shortcuts}/src/common/engine/slot_roles.lua	61	survived	number	1	2
+{shortcuts}/src/common/engine/slot_roles.lua	68	survived	string	"role out of order or repeated: "	""
+{shortcuts}/src/common/engine/slot_roles.lua	73	survived	return	nil, "no key"	nil
+{shortcuts}/src/common/engine/slot_roles.lua	85	survived	boolean	true	false
+{shortcuts}/src/common/engine/slot_roles.lua	137	survived	statement	require_driver(driver)	do end
+{shortcuts}/src/common/engine/slot_roles.lua	161	survived	string	"slot roles: "	""
+{shortcuts}/src/common/engine/star_slot_core.lua	76	survived	string	"star slot: source evidence requires an owner generation"	""
+{shortcuts}/src/common/engine/star_slot_core.lua	91	survived	string	"star slot: source is outside the physical catalogue"	""
+{shortcuts}/src/common/engine/star_slot_core.lua	93	survived	string	""	"mutated"
+{shortcuts}/src/common/engine/star_slot_core.lua	143	survived	string	"star slot: explicit claim provenance is missing"	""
+{shortcuts}/src/common/engine/timed_pause.lua	44	survived	string	"The timed pause needs its ports."	""
+{shortcuts}/src/common/engine/timed_pause.lua	46	survived	string	" port."	""
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	47	survived	string	"shortcuts.engine.accented_shortcuts"	""
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	114	survived	string	"layouts/data/ergopti_shortcut_letters.json"	""
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	118	survived	logic	or	and
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	122	survived	assignment	letters[id] = letter	do end
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	140	survived	comparison	~=	==
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	163	survived	condition	require("settings.engine.scope.registry").pending()	false
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	174	survived	logic	or	and
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	180	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	202	survived	logic	or	and
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	207	survived	logic	or	and
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	236	survived	condition	type(options) ~= "table" or type(options.emulating) ~= "function"	false
+{shortcuts}/src/linux/engine/accented_shortcuts.lua	237	survived	number	2	3
+{shortcuts}/src/linux/engine/config_load.lua	46	survived	statement	assert(type(opts) == "table" and type(opts.log) == "string" and type(opts.label) == "string" and type(opts.read) == "function" and type(opts.loaded) == "function" and (opts.precheck == nil or type(opts.precheck) == "function"), "config_load.new needs log, label, read and loaded")	do end
+{shortcuts}/src/linux/engine/config_load.lua	59	survived	statement	opts.precheck()	do end
+{shortcuts}/src/linux/engine/keep_awake.lua	19	survived	boolean	false	true
+{shortcuts}/src/linux/engine/keep_awake.lua	30	survived	condition	settled	false
+{shortcuts}/src/linux/engine/keep_awake.lua	54	survived	string	"core.process.adapters.owned_process"	""
+{shortcuts}/src/linux/engine/keep_awake.lua	73	survived	statement	Logger.info(LOG, "Session idle inhibitor released.")	do end
+{shortcuts}/src/linux/engine/keep_awake.lua	78	survived	number	0	1
+{shortcuts}/src/linux/engine/keep_awake.lua	80	survived	statement	Logger.warn(LOG, "The keep-awake session was not credited to the metrics: %s.", tostring(credited))	do end
+{shortcuts}/src/linux/engine/keep_awake.lua	97	survived	condition	session.timer and scheduler.cancel(session.timer) == true	false
+{shortcuts}/src/linux/engine/keep_awake.lua	131	survived	string	"--who=Ergopti"	""
+{shortcuts}/src/linux/engine/keep_awake.lua	157	survived	statement	notify("notify.keep_awake_failed")	do end
+{shortcuts}/src/linux/engine/keep_awake.lua	162	survived	condition	current ~= session	false
+{shortcuts}/src/linux/engine/keep_awake.lua	172	survived	statement	Logger.error(LOG, "Keep-awake refused: inhibitor observation could not start.")	do end
+{shortcuts}/src/linux/engine/keep_awake.lua	183	survived	boolean	false	true
+{shortcuts}/src/linux/engine/keep_awake.lua	193	survived	assignment	pause_generation = pause_generation + 1	do end
+{shortcuts}/src/linux/engine/keep_awake.lua	204	survived	boolean	true	false
+{shortcuts}/src/linux/engine/keep_awake.lua	219	survived	condition	AutoClick.running()	false
+{shortcuts}/src/linux/engine/keep_awake.lua	225	survived	negation	not	
+{shortcuts}/src/linux/engine/keep_awake.lua	231	survived	condition	plan.keep_awake	false
+{shortcuts}/src/linux/engine/keep_awake.lua	236	survived	statement	Logger.warn(LOG, "Auto-click did not start with the mode: reason=%s.", tostring(reason))	do end
+{shortcuts}/src/linux/engine/keep_awake.lua	258	survived	condition	paused and AutoClick.running()	true
+{shortcuts}/src/linux/engine/keep_awake.lua	261	survived	negation	not	
+{shortcuts}/src/linux/engine/keep_awake.lua	265	survived	boolean	true	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	110	survived	string	"enter"	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	124	survived	string	"menu.shortcuts.ctrl_shift_add"	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	172	survived	number	1	2
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	199	survived	condition	_catalogue ~= nil	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	204	survived	statement	Logger.error(LOG, "Cannot locate the shared tree — no key catalogue, so no slots are offered.")	do end
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	222	survived	boolean	false	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	255	survived	logic	and	or
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	272	survived	boolean	true	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	275	survived	string	"alt"	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	276	survived	string	"boolean"	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	281	survived	boolean	true	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	289	survived	string	"evdev"	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	314	survived	string	" ("	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	321	survived	arithmetic	+	-
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	324	survived	string	" + "	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	333	survived	logic	or	and
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	365	survived	condition	entry.id == suffix	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	421	survived	condition	not catalogue or stored_assignment_known(slot, action, catalogue)	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	436	survived	condition	status == "ok"	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	551	survived	logic	and	or
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	555	survived	condition	not Gestures	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	568	survived	boolean	false	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	571	survived	logic	or	and
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	575	survived	boolean	false	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	590	survived	statement	Logger.info(LOG, "Bound %s → %s.", M.get_slot_label(slot_id), action_id)	do end
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	618	survived	statement	table.sort(out)	do end
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	638	survived	string	""	"mutated"
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	658	survived	assignment	claims[candidate.identity] = { action = physical_action, binding_id = M.binding_id(physical_slot) }	do end
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	671	survived	logic	or	and
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	727	survived	comparison	>=	>
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	727	survived	return	generation	nil
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	734	survived	condition	hit.slot and _explicit_assignments[hit.slot] ~= hit.action	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	737	survived	condition	not called or current ~= true	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	739	survived	logic	and	or
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	756	survived	condition	hit.physical	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	759	survived	logic	or	and
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	761	survived	logic	and	or
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	761	survived	boolean	false	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	772	survived	negation	not	
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	776	survived	condition	not physical_current(hit)	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	781	survived	logic	and	or
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	785	survived	string	"meta"	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	786	survived	assignment	same = false	do end
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	789	survived	logic	and	or
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	794	survived	condition	AiActions.blocked(explicit)	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	797	survived	negation	not	
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	799	survived	negation	not	
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	816	survived	boolean	false	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	861	survived	condition	type(opts) ~= "table" or type(opts.defer) ~= "function"	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	863	survived	boolean	false	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	904	survived	logic	or	and
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	920	survived	condition	source ~= hit.source_generation or not physical_current(hit)	true
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	940	survived	condition	hit.decision and not contextual_current()	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	981	survived	assignment	_dispatch_generation = _dispatch_generation + 1	do end
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	986	survived	assignment	_catalogue = nil	do end
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	1003	survived	logic	and	or
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	1034	survived	logic	and	or
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	1057	survived	condition	not catalogue	false
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	1094	survived	string	"config.toml"	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	1113	survived	logic	or	and
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	1125	survived	arithmetic	+	-
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	1130	survived	string	"logical"	""
+{shortcuts}/src/linux/engine/keyboard_shortcuts.lua	1131	survived	boolean	true	false
+{shortcuts}/src/linux/engine/manager.lua	74	survived	statement	error("The manifest default for " .. ENABLED_PATH .. " must be a boolean.")	do end
+{shortcuts}/src/linux/engine/manager.lua	82	survived	number	0	1
+{shortcuts}/src/linux/engine/manager.lua	91	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	117	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	120	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	139	survived	string	"unknown"	""
+{shortcuts}/src/linux/engine/manager.lua	143	survived	logic	and	or
+{shortcuts}/src/linux/engine/manager.lua	188	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	211	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/manager.lua	227	survived	logic	and	or
+{shortcuts}/src/linux/engine/manager.lua	269	survived	condition	not TextCase.is_single_character(ch)	false
+{shortcuts}/src/linux/engine/manager.lua	325	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	341	survived	condition	status ~= "ok"	false
+{shortcuts}/src/linux/engine/manager.lua	343	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	413	survived	condition	_configuration_owner ~= nil	true
+{shortcuts}/src/linux/engine/manager.lua	416	survived	statement	record("wrap_selection")	do end
+{shortcuts}/src/linux/engine/manager.lua	417	survived	string	"string"	""
+{shortcuts}/src/linux/engine/manager.lua	422	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/manager.lua	424	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/manager.lua	430	survived	statement	Logger.error(LOG, "Selection wrapping failed: %s.", tostring(reason))	do end
+{shortcuts}/src/linux/engine/manager.lua	481	survived	statement	Logger.info(LOG, "CapsWord: OFF (%s).", reason)	do end
+{shortcuts}/src/linux/engine/manager.lua	510	survived	number	0	1
+{shortcuts}/src/linux/engine/manager.lua	534	survived	statement	Logger.error(LOG, "CapsWord refused: CapsLock could not be locked: %s.", tostring(refusal))	do end
+{shortcuts}/src/linux/engine/manager.lua	559	survived	arithmetic	-	+
+{shortcuts}/src/linux/engine/manager.lua	582	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	612	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	633	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	703	survived	condition	not ok	true
+{shortcuts}/src/linux/engine/manager.lua	714	survived	string	"to_lowercase"	""
+{shortcuts}/src/linux/engine/manager.lua	737	survived	condition	_configuration_owner ~= nil	false
+{shortcuts}/src/linux/engine/manager.lua	740	survived	string	"select_word"	""
+{shortcuts}/src/linux/engine/manager.lua	801	survived	condition	_configuration_owner ~= nil	false
+{shortcuts}/src/linux/engine/manager.lua	804	survived	string	"paste_plain"	""
+{shortcuts}/src/linux/engine/manager.lua	807	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	824	survived	return	armed == true	nil
+{shortcuts}/src/linux/engine/manager.lua	859	survived	return	armed == true	nil
+{shortcuts}/src/linux/engine/manager.lua	878	survived	string	"sticky_option"	""
+{shortcuts}/src/linux/engine/manager.lua	881	survived	return	M.arm_sticky("sticky_cmd_ctrl")	nil
+{shortcuts}/src/linux/engine/manager.lua	886	survived	string	"sticky_cmd_option_ctrl"	""
+{shortcuts}/src/linux/engine/manager.lua	889	survived	return	M.arm_sticky("sticky_hyper")	nil
+{shortcuts}/src/linux/engine/manager.lua	933	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	965	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	969	survived	statement	Logger.error(LOG, "Shortcut state cannot be persisted — nothing changed.")	do end
+{shortcuts}/src/linux/engine/manager.lua	982	survived	number	1	2
+{shortcuts}/src/linux/engine/manager.lua	984	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	1050	survived	statement	Logger.error(LOG, "Could not persist the wrap-on-type state: %s.", tostring(err))	do end
+{shortcuts}/src/linux/engine/manager.lua	1056	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	1071	survived	condition	type(value) ~= "table"	false
+{shortcuts}/src/linux/engine/manager.lua	1099	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	1108	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	1167	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	1179	survived	condition	committed	true
+{shortcuts}/src/linux/engine/manager.lua	1189	survived	condition	_configuration_owner ~= nil	false
+{shortcuts}/src/linux/engine/manager.lua	1211	survived	condition	type(collision_read) == "function"	true
+{shortcuts}/src/linux/engine/manager.lua	1222	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	1228	survived	condition	configured ~= nil	true
+{shortcuts}/src/linux/engine/manager.lua	1236	survived	condition	wrap ~= nil	false
+{shortcuts}/src/linux/engine/manager.lua	1245	survived	statement	Logger.error(LOG, "Personal switches are invalid — every personal part stays off.")	do end
+{shortcuts}/src/linux/engine/manager.lua	1265	survived	boolean	false	true
+{shortcuts}/src/linux/engine/manager.lua	1326	survived	condition	not state.caps_word_active	true
+{shortcuts}/src/linux/engine/manager.lua	1366	survived	condition	not decoded or type(document) ~= "table"	false
+{shortcuts}/src/linux/engine/manager.lua	1368	survived	logic	or	and
+{shortcuts}/src/linux/engine/manager.lua	1370	survived	condition	not runtime() or route("config.toml") ~= path or collision_shared(WRAP_SYMBOLS_REL_PATH) ~= source.path	false
+{shortcuts}/src/linux/engine/manager.lua	1378	survived	condition	not current()	false
+{shortcuts}/src/linux/engine/personal_shortcuts.lua	117	survived	condition	directory and directory ~= "" and Shell.run(SystemCommands.path("mkdir") .. " -p -m 700 " .. Shell.quote(directory) .. " 2>/dev/null") ~= true	false
+{shortcuts}/src/linux/engine/personal_shortcuts.lua	127	survived	condition	FileSystem.exists(path)	true
+{shortcuts}/src/linux/engine/personal_shortcuts.lua	158	survived	condition	not M.ensure(path)	false
+{shortcuts}/src/linux/engine/scope.lua	14	survived	comparison	~=	==
+{shortcuts}/src/linux/engine/scope.lua	44	survived	statement	assert(next(paths) ~= nil, "keyboard group " .. tostring(prefix) .. " has no slot")	do end
+{shortcuts}/src/linux/engine/scope.lua	131	survived	condition	combinations	true
+{shortcuts}/src/linux/engine/scope.lua	133	survived	assignment	uncertain_pair = true	do end
+{shortcuts}/src/linux/engine/scope.lua	137	survived	boolean	false	true
+{shortcuts}/src/linux/engine/scope.lua	148	survived	boolean	false	true
+{shortcuts}/src/linux/engine/scope.lua	163	survived	return	refuse()	nil
+{shortcuts}/src/linux/engine/scope.lua	175	survived	condition	type(receipt) ~= "table" or receipt.path ~= expected.path or receipt.status ~= expected.status or receipt.content ~= expected.content or receipt.guard() ~= true	false
+{shortcuts}/src/linux/engine/scope.lua	190	survived	logic	or	and
+{shortcuts}/src/linux/engine/scope.lua	198	survived	return	refuse()	nil
+{shortcuts}/src/linux/engine/scope.lua	229	survived	logic	or	and
+{shortcuts}/src/linux/engine/scope.lua	234	survived	string	"absent"	""
+{shortcuts}/src/linux/engine/scope.lua	262	survived	statement	assert(type(desired) == "table", "shortcut pair inventory requires its exact lease")	do end
+{shortcuts}/src/linux/engine/scope.lua	264	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/scope.lua	266	survived	comparison	~=	==
+{shortcuts}/src/linux/engine/scope.lua	274	survived	logic	or	and
+{shortcuts}/src/linux/engine/scope.lua	277	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/scope.lua	280	survived	arithmetic	+	-
+{shortcuts}/src/linux/engine/scope.lua	297	survived	boolean	false	true
+{shortcuts}/src/linux/engine/scope.lua	323	survived	arithmetic	+	-
+{shortcuts}/src/linux/engine/scope.lua	345	survived	boolean	false	true
+{shortcuts}/src/linux/engine/scope.lua	354	survived	condition	publication_sequence > 0	false
+{shortcuts}/src/linux/engine/scope.lua	359	survived	assignment	transaction = Transaction.new(fresh)	do end
+{shortcuts}/src/linux/engine/scope.lua	363	survived	logic	or	and
+{shortcuts}/src/linux/engine/scope.lua	377	survived	condition	not identified or type(own_fence) ~= "boolean"	false
+{shortcuts}/src/linux/engine/scope.lua	406	survived	boolean	true	false
+{shortcuts}/src/linux/engine/scope.lua	417	survived	condition	not observed or type(exact) ~= "boolean"	true
+{shortcuts}/src/linux/engine/scope.lua	417	survived	boolean	false	true
+{shortcuts}/src/linux/engine/scope.lua	421	survived	condition	retiring	true
+{shortcuts}/src/linux/engine/scope.lua	435	survived	assignment	busy = true	do end
+{shortcuts}/src/linux/engine/scope.lua	438	survived	condition	not retiring	true
+{shortcuts}/src/linux/engine/scope.lua	443	survived	condition	not transaction.pending()	true
+{shortcuts}/src/linux/engine/scope.lua	449	survived	statement	transaction.release()	do end
+{shortcuts}/src/linux/engine/scope.lua	462	survived	boolean	true	false
+{shortcuts}/src/linux/engine/scope.lua	465	survived	string	"-"	""
+{shortcuts}/src/linux/engine/scope.lua	473	survived	condition	not reloaded	true
+{shortcuts}/src/linux/engine/scope.lua	481	survived	return	require("settings.engine.scope.participant").synchronous({ apply = function(mode) return M.apply(mode) end, owner = function() return _owner end, })	nil
+{shortcuts}/src/linux/engine/script_chords.lua	195	survived	string	"shortcuts"	""
+{shortcuts}/src/linux/engine/script_chords.lua	202	survived	string	"' no longer exists"	""
+{shortcuts}/src/linux/engine/script_chords.lua	230	survived	string	"invalid script chord value: "	""
+{shortcuts}/src/linux/engine/script_chords.lua	243	survived	statement	assert(type(chords_on) == "boolean", "script chords: the switch must be a boolean")	do end
+{shortcuts}/src/linux/engine/script_chords.lua	258	survived	statement	error("script_chords: malformed configuration: " .. tostring(parsed))	do end
+{shortcuts}/src/linux/engine/script_chords.lua	326	survived	assignment	_paused_live = nil	do end
+{shortcuts}/src/linux/engine/script_chords.lua	343	survived	logic	or	and
+{shortcuts}/src/linux/engine/script_chords.lua	344	survived	logic	or	and
+{shortcuts}/src/linux/engine/script_chords.lua	348	survived	assignment	same = false	do end
+{shortcuts}/src/linux/engine/script_chords.lua	368	survived	condition	_configuration_owner ~= nil	false
+{shortcuts}/src/linux/engine/script_chords.lua	372	survived	boolean	false	true
+{shortcuts}/src/linux/engine/script_chords.lua	376	survived	statement	Logger.warn(LOG, "set_action(): refusing unknown action '%s' for script chord '%s'.", tostring(action_id), slot_id)	do end
+{shortcuts}/src/linux/engine/script_chords.lua	393	survived	boolean	false	true
+{shortcuts}/src/linux/engine/script_chords.lua	402	survived	number	1	2
+{shortcuts}/src/linux/engine/script_chords.lua	442	survived	boolean	false	true
+{shortcuts}/src/linux/engine/script_chords.lua	443	survived	logic	or	and
+{shortcuts}/src/linux/engine/script_chords.lua	454	survived	statement	M.catalogue()	do end
+{shortcuts}/src/linux/engine/script_chords.lua	497	survived	condition	_configuration_owner ~= nil or generation ~= _dispatch_generation or _is_paused ~= paused or M.slot_runs ~= runs or not epoch_current()	false
+{shortcuts}/src/linux/engine/script_chords.lua	498	survived	logic	or	and
+{shortcuts}/src/linux/engine/script_chords.lua	506	survived	condition	not current()	false
+{shortcuts}/src/linux/engine/script_chords.lua	520	survived	boolean	false	true
+{shortcuts}/src/linux/engine/script_chords.lua	531	survived	assignment	_assignments = nil	do end
+{shortcuts}/src/linux/engine/script_chords.lua	559	survived	statement	assert(type(action) == "string" and (action == "none" or catalogue.is_assignable(action)), "invalid script chord assignment: " .. id)	do end
+{shortcuts}/src/linux/engine/script_chords.lua	590	survived	boolean	false	true
+{shortcuts}/src/linux/engine/script_chords.lua	604	survived	statement	load_assignments()	do end
+{shortcuts}/src/linux/engine/sequences.lua	50	survived	string	"primary"	""
+{shortcuts}/src/linux/engine/sequences.lua	60	survived	string	"left_alt"	""
+{shortcuts}/src/linux/engine/sequences.lua	79	survived	condition	not ok or type(decoded) ~= "table"	false
+{shortcuts}/src/linux/engine/sequences.lua	107	survived	condition	native == nil	false
+{shortcuts}/src/linux/engine/sequences.lua	117	survived	logic	or	and
+{shortcuts}/src/linux/engine/sequences.lua	211	survived	return	session:interrupt()	nil
+{shortcuts}/src/linux/engine/sequences.lua	233	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/star_key_source.lua	51	survived	condition	type(text) ~= "string"	false
+{shortcuts}/src/linux/engine/star_key_source.lua	53	survived	logic	and	or
+{shortcuts}/src/linux/engine/star_key_source.lua	87	survived	assignment	native_codes[#native_codes + 1] = record.evdev	do end
+{shortcuts}/src/linux/engine/star_key_source.lua	105	survived	condition	current	true
+{shortcuts}/src/linux/engine/star_key_source.lua	112	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/star_key_source.lua	116	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/star_key_source.lua	144	survived	string	"star_key_source: already initialized"	""
+{shortcuts}/src/linux/engine/star_key_source.lua	145	survived	number	2	3
+{shortcuts}/src/linux/engine/tap_keys.lua	41	survived	string	"shortcuts.engine.tap_keys"	""
+{shortcuts}/src/linux/engine/tap_keys.lua	94	survived	arithmetic	+	-
+{shortcuts}/src/linux/engine/tap_keys.lua	141	survived	string	"shortcuts"	""
+{shortcuts}/src/linux/engine/tap_keys.lua	181	survived	string	"tap_keys: cannot read configuration: "	""
+{shortcuts}/src/linux/engine/tap_keys.lua	194	survived	condition	Gestures and not stored_action_known(id, value, Gestures)	false
+{shortcuts}/src/linux/engine/tap_keys.lua	201	survived	logic	and	or
+{shortcuts}/src/linux/engine/tap_keys.lua	247	survived	statement	Logger.error(LOG, "set_action(): '%s' is not a tap key — nothing bound.", tostring(id))	do end
+{shortcuts}/src/linux/engine/tap_keys.lua	264	survived	logic	or	and
+{shortcuts}/src/linux/engine/tap_keys.lua	276	survived	statement	Logger.error(LOG, "set_action(): could not persist tap key '%s': %s.", id, tostring(detail))	do end
+{shortcuts}/src/linux/engine/tap_keys.lua	300	survived	logic	or	and
+{shortcuts}/src/linux/engine/tap_keys.lua	317	survived	condition	type(detail) ~= "table" or type(detail.code) ~= "number"	false
+{shortcuts}/src/linux/engine/tap_keys.lua	323	survived	string	"table"	""
+{shortcuts}/src/linux/engine/tap_keys.lua	343	survived	logic	or	and
+{shortcuts}/src/linux/engine/tap_keys.lua	367	survived	boolean	false	true
+{shortcuts}/src/linux/engine/tap_keys.lua	413	survived	assignment	_is_active = NEVER_ACTIVE	do end
+{shortcuts}/src/linux/engine/tap_keys.lua	428	survived	comparison	==	~=
+{shortcuts}/src/linux/engine/timed_pause_owner.lua	37	survived	statement	Logger.success(LOG, "Timed pause of %d min over: resumed.", minutes)	do end
+{shortcuts}/src/linux/engine/timed_pause_owner.lua	49	survived	condition	started	true
+{shortcuts}/src/linux/engine/timed_pause_owner.lua	58	survived	statement	_pause.changed(paused)	do end

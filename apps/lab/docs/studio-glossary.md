@@ -27,8 +27,8 @@ under the `layout_editor.`, `layout_analysis.`, `layout_optimizer.` and
 | Character level                 | level                        | niveau                                    | What one layer of one key types.                                                                     |
 | Dead key                        | dead key                     | touche morte                              |                                                                                                      |
 | Modifier                        | modifier                     | modificateur                              | Shift is « Maj » in French, Caps Lock « Verr. Maj ».                                                 |
-| Text analysed                   | corpus                       | corpus                                    | « Your own text » / « votre texte »; « My typing » / « ma frappe ».                                  |
-| Ergopti’s number for a layout   | score, global score          | score, score global                       | Never « note » in French. An analyser’s own number is also its score.                                |
+| Text analyzed                   | corpus                       | corpus                                    | « Your own text » / « votre texte »; « My typing » / « ma frappe ».                                  |
+| Ergopti’s number for a layout   | score, global score          | score, score global                       | Never « note » in French. An analyzer’s own number is also its score.                                |
 | One measured quantity           | metric                       | mesure                                    | Never « measure » in English.                                                                        |
 | Part of the score from a metric | points                       | points                                    | « Points gained / lost ».                                                                            |
 | Weight of a metric              | weight                       | poids                                     |                                                                                                      |
@@ -37,7 +37,7 @@ under the `layout_editor.`, `layout_analysis.`, `layout_optimizer.` and
 | Resting row and key             | home row, home key           | rangée de repos, touche de repos          |                                                                                                      |
 | Keyboard drawing                | keyboard                     | clavier                                   | Never « map », « board » or « plan ».                                                                |
 | Physical size                   | keyboard size                | taille du clavier                         | 100 %, TKL (80 %), 75 %, 65 %, 60 %.                                                                 |
-| Layouts to install              | catalogue                    | catalogue                                 | The layout manager’s list and its server.                                                            |
+| Layouts to install              | catalog                      | catalogue                                 | The layout manager’s list and its server.                                                            |
 | Layouts to compare              | library                      | bibliothèque                              | The built-in analysis list (cmini, Oxeylyzer).                                                       |
 | Same-finger bigram              | same-finger bigrams (SFB)    | bigrammes de même doigt (SFB)             | Each metric name has an « i » help text.                                                             |
 | Same-finger skipgram            | same-finger skipgrams (SFS)  | skipgrammes de même doigt (SFS)           |                                                                                                      |
@@ -45,8 +45,8 @@ under the `layout_editor.`, `layout_analysis.`, `layout_optimizer.` and
 | Scissors                        | full scissors, half scissors | ciseaux complets, demi-ciseaux            |                                                                                                      |
 | Roll                            | inward / outward rolls       | roulements vers l’intérieur / l’extérieur |                                                                                                      |
 | Redirect                        | redirects                    | redirections                              |                                                                                                      |
-| Other analysers                 | analyser                     | analyseur                                 |                                                                                                      |
-| Tick boxes                      | tick, untick                 | cocher, décocher                          |                                                                                                      |
+| Other analyzers                 | analyzer                     | analyseur                                 |                                                                                                      |
+| Tick boxes                      | check, uncheck               | cocher, décocher                          |                                                                                                      |
 
 ## Button verbs
 
@@ -70,8 +70,8 @@ under the `layout_editor.`, `layout_analysis.`, `layout_optimizer.` and
 - Each metric and each setting has a short help text (the « i » of the
   Comparer, the `.help` key of the optimizer options).
 - An error says what happened and what to do, without blaming the user.
-- English uses curly quotes “ ” and the apostrophe ’, Oxford spelling
-  (analyse, optimize, colour, catalogue, licence).
+- English uses curly quotes “ ” and the apostrophe ’, American spelling
+  (analyze, optimize, color, catalog, license).
 - French uses « » with a non-breaking space inside, the apostrophe ’, a
   non-breaking space (U+00A0) before « : » and « % », and a narrow
   non-breaking space (U+202F) before « ; », « ! » and « ? ».

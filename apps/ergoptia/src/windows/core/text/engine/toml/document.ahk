@@ -721,6 +721,19 @@ _TOML_RecordOwned(Record, Owners, Prefixes) {
 		|| (Owners.Has(Record.Section) && Owners[Record.Section].Has(Record.Key))
 }
 
+; What follows the value of an assignment and survives its rewrite: the comment
+; with the blanks before it and the line break, or the line break alone.
+_TOML_RewrittenLineTail(Text) {
+	Position := 1
+	_TOML_DocumentToken(Text, &Position, "=", &Assigned)
+	if !Assigned
+		throw ValueError("A configuration assignment lost its source delimiter")
+	Value := SubStr(Text, Position), ValuePosition := 1
+	_TOML_DocumentToken(Value, &ValuePosition, "", , , &ValueEnd)
+	Tail := SubStr(Value, ValueEnd + 1)
+	return InStr(Tail, "#") ? Tail : _TOML_FinalLineBreak(Text)
+}
+
 ; Unmatched physical records are user data. Keep their complete lexical spans,
 ; including comments inside multiline arrays, instead of re-encoding values.
 ; Explicitly owned rows still come from the existing canonical serializer.
@@ -743,7 +756,8 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 	Rendered := (Text) => StrReplace(Text, "`n", Eol)
 	Foreign := false
 	for Record in Physical {
-		if Record.Kind == "assignment" && !_TOML_RecordOwned(Record, Owners, Prefixes)
+		if Record.Kind == "assignment" && (!_TOML_RecordOwned(Record, Owners, Prefixes)
+				|| InStr(_TOML_RewrittenLineTail(Record.Text), "#"))
 			Foreign := true
 		else if Record.Kind == "trivia" && Trim(Record.Text, " " . Chr(9) . Chr(13) . Chr(10)) != ""
 			Foreign := true
@@ -801,8 +815,13 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 			if _TOML_RecordSectionDropped(Record.Section, Prefixes)
 				continue
 			if _TOML_RecordOwned(Record, Owners, Prefixes) {
-				if Rows.Has(Record.Section) && Rows[Record.Section].Has(Record.Key)
-					Append(Rows[Record.Section][Record.Key])
+				if Rows.Has(Record.Section) && Rows[Record.Section].Has(Record.Key) {
+					Row := Rows[Record.Section][Record.Key]
+					Tail := _TOML_RewrittenLineTail(Record.Text)
+					if InStr(Tail, "#")
+						Row := SubStr(Row, 1, StrLen(Row) - StrLen(_TOML_FinalLineBreak(Row))) . Tail
+					Append(Row)
+				}
 			} else
 				Append(Record.Text)
 			if Rows.Has(Record.Section) && Rows[Record.Section].Has(Record.Key)
@@ -1536,7 +1555,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 					KeyParts := TOML_ParseKeyPath(KeyText, true)
 					Append((KeyParts.Length == 1 ? TOML_RenderKey(KeyParts[1]) : KeyText) . " = "
 						. TOML_RenderValue(Desired["value"])
-						. _TOML_FinalLineBreak(PhysicalRecord.Text))
+						. _TOML_RewrittenLineTail(PhysicalRecord.Text))
 				}
 				if AfterRecord.Has(RecordIndex)
 					for Text in AfterRecord[RecordIndex]

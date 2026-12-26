@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const { sandbox, withSandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-unicode-case.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-unicode-case.cjs`;
 const FOLD = `${repoPath('{tools.codegen}')}/unicode/CaseFolding-17.0.0.txt`;
 const LUA = `${repoPath('{ergoptia.shared}')}/core/text/engine/unicode_case/data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/unicode_title.ahk`;

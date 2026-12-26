@@ -26,12 +26,12 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

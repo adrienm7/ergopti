@@ -1,5 +1,5 @@
 ﻿; _generated/exe_version_info.ahk
-; AUTO-GENERATED from tools/lib/app-metadata.cjs (LICENSE, CNAME and
+; AUTO-GENERATED from tools/lib/product/app-metadata.cjs (LICENSE, CNAME and
 ; _shared/core/text/data/app_metadata.json).
 ; DO NOT EDIT BY HAND — run `npm run codegen:exe-version-info` to refresh.
 ;

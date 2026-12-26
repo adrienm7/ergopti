@@ -28,23 +28,25 @@
 ; ===== 1.1) Registry =================
 ; =====================================
 
-global _UpdateChannelsRegistry := 0
-
 ; Returns the validated registry, built once from the generated data.
 _UpdateChannels_Registry() {
-	global _UpdateChannelsRegistry
-	if IsObject(_UpdateChannelsRegistry)
-		return _UpdateChannelsRegistry
-	Data := UpdateChannelRegistryData()
+	static Registry := UpdateChannels_BuildRegistry(UpdateChannelRegistryData())
+	return Registry
+}
+
+; Validates the generated channel data and indexes it.
+; @param Data {Map} UpdateChannelRegistryData()'s shape.
+; @returns {Object} Order (Array of channels), ById and Aliases (Map), Unreleased (String).
+; @throws {ValueError} Naming the first problem.
+UpdateChannels_BuildRegistry(Data) {
 	if !(Data is Map) || Data.Get("schema_version", 0) != 1
 		throw ValueError("Update channel registry: unsupported schema version")
-	Channels := Data.Get("channels", 0)
-	if !(Channels is Array) || Channels.Length == 0
+	if !Data.Has("channels") || !(Data["channels"] is Array) || Data["channels"].Length == 0
 		throw ValueError("Update channel registry: no channel is declared")
 	ById := Map()
 	Aliases := Map()
 	Order := []
-	for Index, Channel in Channels {
+	for Index, Channel in Data["channels"] {
 		Id := Channel.Get("id", "")
 		if !(Id is String) || !RegExMatch(Id, "^[a-z][a-z0-9_]*\z")
 			throw ValueError("Update channel registry: channel #" . Index . " has an invalid id")
@@ -61,11 +63,9 @@ _UpdateChannels_Registry() {
 			Aliases[Alias] := Channel["id"]
 		}
 	}
-	Unreleased := Data.Get("unreleased_build_channel", "")
-	if !ById.Has(Unreleased)
+	if !Data.Has("unreleased_build_channel") || !ById.Has(Data["unreleased_build_channel"])
 		throw ValueError("Update channel registry: unreleased_build_channel names no channel")
-	_UpdateChannelsRegistry := { Order: Order, ById: ById, Aliases: Aliases, Unreleased: Unreleased }
-	return _UpdateChannelsRegistry
+	return { Order: Order, ById: ById, Aliases: Aliases, Unreleased: Data["unreleased_build_channel"] }
 }
 
 ; Returns the channel ids in stability order (a fresh Array).
@@ -96,8 +96,6 @@ UpdateChannels_Field(Id, Field) {
 
 ; Maps a persisted value or an alias to a channel id (exact match), or "".
 UpdateChannels_Resolve(Value) {
-	if !(Value is String)
-		return ""
 	Registry := _UpdateChannels_Registry()
 	if Registry.ById.Has(Value)
 		return Value
@@ -110,31 +108,25 @@ UpdateChannels_Resolve(Value) {
 ; ===== 1.2) Tag rules ================
 ; =====================================
 
-; Parses a release tag into its X.Y.Z core and prerelease identifiers, or 0.
-; Build metadata ("+...") is refused; only ASCII blanks are trimmed, as in the
+; Parses a release tag into its X.Y.Z core and, for a prerelease, its identifiers
+; (Pre); nothing for any other text. Only ASCII blanks are trimmed, as in the
 ; JavaScript and Lua ports.
 _UpdateChannels_ParseTag(Tag) {
 	if !(Tag is String)
-		return 0
+		return
 	Text := Trim(Tag, " `t`r`n")
 	First := SubStr(Text, 1, 1)
 	if (First == "v" or First == "V")
 		Text := SubStr(Text, 2)
-	if InStr(Text, "+")
-		return 0
 	Dash := InStr(Text, "-")
 	Core := Dash ? SubStr(Text, 1, Dash - 1) : Text
 	if !RegExMatch(Core, "^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\z")
-		return 0
+		return
 	if !Dash
-		return { Core: Core, Pre: 0 }
+		return { Core: Core }
 	Parts := StrSplit(SubStr(Text, Dash + 1), ".")
 	if (Parts.Length == 0)
-		return 0
-	for _, Part in Parts {
-		if (Part == "")
-			return 0
-	}
+		return
 	return { Core: Core, Pre: Parts }
 }
 
@@ -147,10 +139,10 @@ _UpdateChannels_MatchesRule(Channel, Parsed) {
 		return false
 	Rule := Channel["tag_prerelease"]
 	if !IsObject(Rule)
-		return !IsObject(Parsed.Pre)
-	Parts := Parsed.Pre
-	if !IsObject(Parts) || Parts[1] !== Rule["label"]
+		return !Parsed.HasOwnProp("Pre")
+	if !Parsed.HasOwnProp("Pre") || Parsed.Pre[1] !== Rule["label"]
 		return false
+	Parts := Parsed.Pre
 	if Rule["counter"]
 		return (Parts.Length == 2 && RegExMatch(Parts[2], "^[1-9][0-9]*\z")) ? true : false
 	return Parts.Length == 1
@@ -209,10 +201,10 @@ UpdateChannels_ShouldOffer(Latest, Current, Selected, Installed) {
 ; view of channel ViewId lists (OwnOnly: that channel's own tags only), with
 ; the first occurrence kept on a tie, or 0. Refused (a Map of positions) leaves
 ; those positions out.
-_UpdateChannels_PickHighest(Tags, ViewId, OwnOnly, Refused := 0) {
+_UpdateChannels_PickHighest(Tags, ViewId, OwnOnly, Refused) {
 	Best := 0
 	for Index, Tag in Tags {
-		if (Refused is Map) && Refused.Has(Index)
+		if Refused.Has(Index)
 			continue
 		Admitted := OwnOnly ? UpdateChannels_Matches(ViewId, Tag) : UpdateChannels_VisibleIn(ViewId, Tag)
 		if !Admitted
@@ -230,7 +222,7 @@ _UpdateChannels_PickHighest(Tags, ViewId, OwnOnly, Refused := 0) {
 UpdateChannels_PickLatest(Tags, Id) {
 	if !(Tags is Array) || !UpdateChannels_IsKnown(Id)
 		return 0
-	return _UpdateChannels_PickHighest(Tags, Id, false)
+	return _UpdateChannels_PickHighest(Tags, Id, false, Map())
 }
 
 ; Returns the position (1-based) of a channel's latest release that carries
@@ -246,7 +238,7 @@ UpdateChannels_PickLatest(Tags, Id) {
 ; @param Carries {Func} Called as (Index), true when that release holds the platform's files.
 ; @param Skipped {VarRef} Receives the positions of the newer releases skipped, newest first.
 ; @returns {Integer}
-UpdateChannels_PickLatestWith(Tags, Id, Carries, &Skipped := "") {
+UpdateChannels_PickLatestWith(Tags, Id, Carries, &Skipped?) {
 	if !HasMethod(Carries)
 		throw ValueError("UpdateChannels_PickLatestWith needs a Carries predicate")
 	Skipped := []
@@ -257,7 +249,7 @@ UpdateChannels_PickLatestWith(Tags, Id, Carries, &Skipped := "") {
 		Best := _UpdateChannels_PickHighest(Tags, Id, false, Refused)
 		if (Best == 0) || (Carries(Best) == true)
 			return Best
-		Refused[Best] := true
+		Refused[Best] := Best
 		Skipped.Push(Best)
 	}
 }
@@ -280,23 +272,21 @@ _UpdateChannels_IsPublishTime(Value) {
 ; so a channel whose newest release was published for another OS only names the
 ; release this driver could install, or is left out.
 ; @param Carries {Func} Optional, called as (Index), true when that release holds the platform's files.
-UpdateChannels_NewerElsewhere(Releases, Selected, Installed, Carries := 0) {
-	if !(Carries is Integer && Carries == 0) && !HasMethod(Carries)
+UpdateChannels_NewerElsewhere(Releases, Selected, Installed, Carries := (*) => true) {
+	if !HasMethod(Carries)
 		throw ValueError("UpdateChannels_NewerElsewhere needs a Carries predicate or none")
 	Found := []
 	if !(Releases is Array) || !UpdateChannels_IsKnown(Selected)
 		return Found
 	Tags := []
-	for _, Release in Releases {
-		Tag := (Release is Map) ? Release.Get("tag", "") : ""
-		Tags.Push(Tag is String ? Tag : "")
-	}
+	for _, Release in Releases
+		Tags.Push(Release["tag"])
 	InstalledAt := ""
 	if (UpdateChannels_ForTag(Installed) != "") {
 		for Index, Tag in Tags {
 			if (UpdateChannels_ForTag(Tag) == "" or _Updater_CompareVersions(Tag, Installed) != 0)
 				continue
-			Own := Releases[Index].Get("published_at", "")
+			Own := Releases[Index]["published_at"]
 			InstalledAt := _UpdateChannels_IsPublishTime(Own) ? Own : ""
 			break
 		}
@@ -309,16 +299,16 @@ UpdateChannels_NewerElsewhere(Releases, Selected, Installed, Carries := 0) {
 		Refused := Map()
 		loop {
 			Index := _UpdateChannels_PickHighest(Tags, Id, true, Refused)
-			if !Index || !HasMethod(Carries) || (Carries(Index) == true)
+			if !Index || (Carries(Index) == true)
 				break
-			Refused[Index] := true
+			Refused[Index] := Index
 		}
 		if !Index
 			continue
-		At := Releases[Index].Get("published_at", "")
+		At := Releases[Index]["published_at"]
 		if !_UpdateChannels_IsPublishTime(At)
 			continue
-		if (InstalledAt != "" and StrCompare(At, InstalledAt, true) <= 0)
+		if StrCompare(At, InstalledAt) <= 0
 			continue
 		Found.Push(Map("channel", Id, "tag", Tags[Index]))
 	}

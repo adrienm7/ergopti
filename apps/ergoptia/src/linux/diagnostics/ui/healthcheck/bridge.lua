@@ -768,7 +768,7 @@ local function perform(session, action, state, context)
 				require("core.i18n.engine.i18n").get(documents.schema.share_policy.notice_key), action.day_log == true).text }
 	end
 	if action.action == "day_log" then
-		-- Opt-in: ticking collects and redacts today's log; unticking drops it
+		-- Opt-in: ticking collects and redacts today's log; unchecking drops it
 		local DayLogHost = require("diagnostics.engine.healthcheck.day_log")
 		if not action.enabled then
 			DayLogHost.discard(session.snapshot)

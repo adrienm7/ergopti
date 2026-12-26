@@ -155,3 +155,14 @@ TestLanguageRows_SettingsWindow() {
 }
 Test("language rows: the settings window lists the disabled entries and turns one back on (language-rows-window)",
 	TestLanguageRows_SettingsWindow)
+TestLanguageRows_Captions() {
+	Items := _HS_TypedLanguageRows(_LRT_Settings(["de", "en"]), "notepad.exe", _LRT_Recorder([]))[1]
+	AssertEqual(LabelValue(t("menu.hotstrings.typed_languages"),
+		HotstringsLanguageName("de") . ", " . HotstringsLanguageName("en")), Items["label"],
+		"two languages are listed with a comma")
+	AppRow := Items["items"][Items["items"].Length]
+	AssertEqual(t("menu.hotstrings.typed_languages_app_default"), AppRow["items"][1]["label"],
+		"the first choice of an application is to follow the others")
+}
+Test("language rows: the captions name the languages and the default choice (language-rows-captions)",
+	TestLanguageRows_Captions)

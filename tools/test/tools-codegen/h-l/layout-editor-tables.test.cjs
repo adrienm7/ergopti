@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { withSandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-editor-tables-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-editor-tables-js.cjs`;
 const DATA = `${repoPath('{ergoptia.shared}')}/layouts/data`;
 const OUT = `${repoPath('{editor}')}/_generated/layout_editor/key_tables.js`;
 

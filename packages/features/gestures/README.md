@@ -38,7 +38,7 @@ tree, and the driver engines the app's logger, settings and shortcuts modules.
 
 `src/windows/adapters/precision_touchpad_registry.toml` lists the Windows
 touchpad settings the driver backs up and changes;
-`tools/codegen/codegen-touchpad-registry.cjs` projects it to AutoHotkey. The
+`tools/codegen/actions/codegen-touchpad-registry.cjs` projects it to AutoHotkey. The
 slots and their defaults are settings of the app's features manifest.
 
 ## Tests
@@ -68,7 +68,7 @@ system.
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[BetterTouchTool](https://folivora.ai/)**, compared with BetterTouchTool 6.1247 on 2026-12-21 (macOS; proprietary, $15 one-time (2 years of updates); $25 lifetime).
   Shared facts: [apps/ergoptia](../../../apps/ergoptia/competitors.json).

@@ -168,7 +168,10 @@ end
 --- @return table|nil row { index = { [column] = position }, values = { { from, to } } }
 --- @return string|nil reason
 local function read_row(sql, start)
-	local names, names_close = split_list(sql, sql:find("(", start, true))
+	-- A staged statement that lost its row has no list at all to split
+	local open = sql:find("(", start, true)
+	if not open then return nil, "unreadable row" end
+	local names, names_close = split_list(sql, open)
 	local values_open = names_close and sql:match("^%s*VALUES%s*()%(", names_close + 1)
 	local values = values_open and split_list(sql, values_open)
 	if not values or #values ~= #names then return nil, "unreadable row" end

@@ -10,41 +10,58 @@ do: [phone keyboards](../../../../apps/ergoptia/docs/research/touch-keyboards.md
 
 ## Data
 
-Pairs and triples of words, counted in the sentences of Tatoeba (CC BY 2.0 FR),
-in the frozen release of OPUS of 2023-04-12: 555,000 French sentences and
-1,778,000 English ones. The words come from the dictionaries of this package, so
-a spelling mistake of the corpus is not offered unless a dictionary lists it.
+Pairs and triples of words, counted in frozen releases of free texts. In French,
+where it was measured to help phone messages, speech is added to what is written:
 
-| Language | Words  | File    | Compressed |
-| -------- | ------ | ------- | ---------- |
-| French   | 20,000 | 0.97 MB | 0.40 MB    |
-| English  | 20,000 | 1.76 MB | 0.74 MB    |
+| Text                                         | License      | French                         | English             | Counts |
+| -------------------------------------------- | ------------ | ------------------------------ | ------------------- | ------ |
+| Tatoeba of 2023-04-12 (OPUS)                 | CC BY 2.0 FR | 555,000 sentences              | 1,778,000 sentences | 4 / 1  |
+| Global Voices of 2018 (OPUS)                 | CC BY 3.0    | 467,000 sentences              | brought nothing     | 1      |
+| SUMM-RE and ACSYNT, transcripts, from Claire | CC BY-SA 4.0 | 980,000 words of talk          |                     | 4      |
+| 88milSMS, its 1,000 most frequent words      | CC BY 4.0    | half of how frequent a word is |                     |        |
+
+- A short Tatoeba sentence in the first or the second person, a greeting or an
+  answer counts one and a half times: it reads like a message.
+- Hesitations, unfinished words and what a transcript says twice in a row are
+  taken out.
+- Messages leave accents out, so a word that only accents tell from another (« a »,
+  « à ») does not take its frequency from 88milSMS. Only the word counts of that
+  corpus are here: its server refuses our connections, so its pairs are missing.
+- The words come from the dictionaries of this package, so a spelling mistake of
+  the texts is not offered unless a dictionary lists it. What people write on
+  purpose in messages (« mdr », « tkt », « lol ») is in `typed_as_is.txt`, chosen by
+  hand: known, so never corrected.
+
+| Language | Words  | File    | Compressed | Memory |
+| -------- | ------ | ------- | ---------- | ------ |
+| French   | 25,000 | 2.55 MB | 1.02 MB    | 8.0 MB |
+| English  | 20,000 | 1.88 MB | 0.79 MB    | 4.1 MB |
 
 The files are not mounted in the desktop applications.
 
 ## Measured quality
 
-On 2026-12-25, normal strength, on sentences the data never learned from: one
+On 2026-12-26, normal strength, on sentences the data never learned from: one
 Tatoeba sentence out of fifty (2,000 per language, committed), then another kind
-of text (1,200 sentences of French news; 80 English dialogs of Taskmaster-1).
-« Today » is the shared Lua engine on the same words. In percent, except the
-last line.
+of text (1,200 sentences of French news of 2023; 80 English dialogs of
+Taskmaster-1). « Today » is the shared Lua engine on the same words. In percent,
+except the last two lines.
 
-|                                   | French | French news | English | English dialogs |
-| --------------------------------- | ------ | ----------- | ------- | --------------- |
-| Next word, first choice right     | 20.6   | 11.1        | 19.7    | 13.6            |
-| Next word, among three            | 32.8   | 18.5        | 31.7    | 22.8            |
-| Keys saved, one suggestion        | 32.6   | 18.4        | 33.5    | 28.7            |
-| Keys saved, one suggestion, today | 13.3   | 13.2        | 11.3    | 11.8            |
-| Keys saved, three suggestions     | 41.8   | 26.3        | 43.1    | 37.9            |
-| Mistakes repaired                 | 79.1   | 76.8        | 75.6    | 78.0            |
-| Mistakes repaired, today          | 56.8   | 58.4        | 50.6    | 53.1            |
-| Mistakes turned into another word | 2.0    | 2.4         | 2.4     | 2.0             |
-| The same, today                   | 2.2    | 2.3         | 2.1     | 1.8             |
-| Accents restored                  | 71.0   | 74.1        |         |                 |
-| Accents restored, today           | 70.5   | 73.7        |         |                 |
-| Right words changed               | 5      | 33          | 13      | 68              |
-| Right words changed, today        | 39     | 232         | 114     | 115             |
+|                                   | French | French talk | French news | English | English dialogs |
+| --------------------------------- | ------ | ----------- | ----------- | ------- | --------------- |
+| Next word, first choice right     | 21.0   | 17.8        | 13.5        | 19.9    | 14.1            |
+| Next word, among three            | 33.9   | 29.5        | 22.5        | 31.8    | 22.9            |
+| Keys saved, one suggestion        | 33.3   | 32.5        | 22.4        | 34.0    | 29.1            |
+| Keys saved, one suggestion, today | 13.3   | 11.0        | 13.2        | 11.3    | 11.8            |
+| Keys saved, three suggestions     | 42.7   | 42.5        | 30.5        | 43.4    | 38.2            |
+| Mistakes repaired                 | 80.0   | 79.2        | 80.0        | 76.8    | 79.8            |
+| Mistakes repaired, today          | 56.7   | 54.0        | 58.3        | 50.5    | 53.1            |
+| Mistakes turned into another word | 1.8    | 1.6         | 1.6         | 1.9     | 1.5             |
+| The same, today                   | 2.2    | 1.8         | 2.2         | 2.1     | 1.8             |
+| Accents restored                  | 71.0   | 70.4        | 74.8        |         |                 |
+| Accents restored, today           | 70.1   | 70.4        | 73.2        |         |                 |
+| Right words changed               | 4      | 18          | 27          | 9       | 60              |
+| Right words changed, today        | 25     | 174         | 219         | 113     | 114             |
 
 How to read it:
 
@@ -55,18 +72,23 @@ How to read it:
   key. Most of the gain comes from offering earlier and offering the next word:
   under today's own rule (three letters typed, two to gain), the context adds
   almost nothing.
-- News holds many names. Prediction is worth less there, and nothing here tells
-  how it does in text messages.
+- News holds many names, so prediction is worth less there. Talk is the nearest free
+  text to messages: learning from talk too brought the next word among three
+  from 27.2 to 29.5 % there and the keys saved from 30.4 to 32.5 %, and cost news half
+  a point of keys saved. Nothing here is measured on real messages.
 - The next letter, for key areas that follow it: the likeliest one is right for
-  61.0 % of the letters in French and 58.4 % in English, and the right one is
-  among three for 80.1 % and 78.1 %.
-- Telling a correction where the finger fell helps little: of the words with a
-  simulated slip, 63.0 % are repaired against 62.2 % in French, 77.0 % against
-  75.3 % in English.
-- A question takes 0.01 to 0.03 ms in the middle, and under 0.25 ms 99 times out
-  of 100; loading a language takes about a quarter of a second and 4.3 MB of
-  memory. That is a
+  61.6 % of the letters in French and 58.5 % in English, and the right one is
+  among three for 80.4 % and 78.1 %.
+- Letters wrong after typing, with simulated touches spread around each key (a
+  slip in one French word out of five): 5.1 % with the nearest key alone, 1.5 %
+  when the areas follow the next letter, 1.1 % with the correction too. In French
+  news: 5.1, 1.9 and 1.5 %. The engine is told the true spread, which a phone does
+  not know, and real touches also lean to one side.
+- Telling a correction where the finger fell helps little: one or two more slips
+  repaired out of a hundred.
+- A question takes 0.01 to 0.08 ms in the middle, and under 0.5 ms 99 times out of
+  100; loading a language takes about a quarter of a second. That is a
   server's processor: a phone is to be measured.
 
-`npm run test:word-context` measures the first and third columns again and
+`npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.

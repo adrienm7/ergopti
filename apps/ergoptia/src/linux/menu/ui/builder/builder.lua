@@ -13,11 +13,11 @@
 --- lives in its own ui/menu/menu_<section>.lua, bound here as
 --- `require("ui.menu.menu_<section>").build`, and each part binds the native
 --- dialogs it uses from menu/ui/builder/dialogs.lua and holds its own imports;
---- this file keeps the header, the facade checks and the tray assembly. tools/lib/linux-menu-parts.cjs admits only that
+--- this file keeps the header, the facade checks and the tray assembly. tools/lib/menu/linux-menu-parts.cjs admits only that
 --- wiring for the menu gates.
 ---
 --- Items that depend on features not yet implemented on Linux
---- are present as labelled stubs that log the action — they don't crash and
+--- are present as labeled stubs that log the action — they don't crash and
 --- they show the intended final shape.
 ---
 --- FEATURES & RATIONALE:
@@ -279,7 +279,7 @@ end
 --- Builds the full tray menu item list from the daemon's current state.
 --- @param ctx table {
 ---   _version       string   Driver version string.
----   paused         boolean  Whether the script is paused (greys the feature rows).
+---   paused         boolean  Whether the script is paused (grays the feature rows).
 ---   is_paused      function Live pause getter for deferred configuration actions.
 ---   on_toggle_pause function Resumes from the paused title row.
 ---   config         table    Hotstrings_config module.
@@ -393,7 +393,7 @@ function M.build(ctx)
 				if not build then
 					-- A declared row this driver has no builder for is a row the user
 					-- was promised and will not see. The bijection gate cannot catch it
-					-- here, because top_level rows carry no behaviour type.
+					-- here, because top_level rows carry no behavior type.
 					Logger.error(LOG, "No builder for top-level row '%s' — the entry is missing.", tostring(id))
 				elseif row.disabled == true then
 					rows[#rows + 1] = { label = i18n_safe(row.i18n), disabled = true,

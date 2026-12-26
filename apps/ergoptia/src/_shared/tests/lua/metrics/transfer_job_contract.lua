@@ -223,6 +223,7 @@ local function copy_cases()
 			devices = machine.ports.devices, tool = machine.ports.tool, run = machine.ports.run,
 			hotstrings = function() return { { name = "perso é.toml", path = root .. "/perso é.toml" } } end,
 			log = machine.ports.log,
+			tell_stale = function() end,
 		})
 		helpers.assert_eq(outcome(job.now).reason, "no-backup-folder")
 		helpers.assert_true(job.set_folder(root .. "/cloud/"))
@@ -274,7 +275,8 @@ local function copy_guard_cases()
 			clock = function() return 1 end, vault_state = function() return "unlocked" end,
 			is_sealed = function() return true end, vault_path = function() return root .. "/metrics/vault.key" end,
 			devices = machine.ports.devices, tool = machine.ports.tool, run = machine.ports.run,
-			hotstrings = function() return {} end, log = machine.ports.log,
+			hotstrings = function() return {} end, log = machine.ports.log, tell_stale = function() end,
+			tell_stale = function() end,
 		})
 		job.set_folder(root)
 		helpers.assert_eq(outcome(job.now).reason, "copy-failed:same-folder")
@@ -290,6 +292,84 @@ local function copy_guard_cases()
 	end)
 end
 
+--- A destination that is already a folder.
+local function folder_cases()
+	--- What a folder holds, hidden files included.
+	local function listing(path) return (select(2, capture("ls -A " .. quote(path)))) end
+
+	it("refuses to export onto a folder, or a link to one, and leaves nothing in it", function(root)
+		local machine = computer(root)
+		assert(machine.keyring.create())
+		machine.add(OLD, LEDGER, "host")
+		assert(capture("mkdir " .. quote(root .. "/taken") .. " && ln -s " .. quote(root .. "/taken") .. " " .. quote(root .. "/link")))
+		for _, name in ipairs({ "taken", "link" }) do
+			local result, reason = outcome(machine.jobs.export, root .. "/" .. name)
+			helpers.assert_eq({ result, reason }, { nil, "publish-failed" }, name)
+			helpers.assert_eq(listing(root .. "/taken"), "", name)
+			helpers.assert_eq(listing(root):find(".part", 1, true), nil, name)
+		end
+	end)
+
+	it("does not count a file as copied when a folder has its name (metrics-backup)", function(root)
+		local Backup = require("metrics.engine.transfer.backup_job")
+		local cases = { folder = "", link = "", ["part folder"] = ".part" }
+		for name, suffix in pairs(cases) do
+			local machine = computer(root .. "/" .. name)
+			local cloud = machine.root .. "/cloud"
+			local taken = cloud .. "/metrics/vault.key" .. suffix
+			assert(capture("mkdir -p " .. quote(cloud .. "/metrics")))
+			if name == "link" then
+				assert(capture("mkdir " .. quote(cloud .. "/elsewhere") .. " && ln -s " .. quote(cloud .. "/elsewhere")
+					.. " " .. quote(taken)))
+			else
+				assert(capture("mkdir " .. quote(taken)))
+			end
+			write(machine.root .. "/vault.key", "the key")
+			local remembered = false
+			local job = Backup.new({
+				read_state = function() return env.json.encode({ folder = cloud }) end,
+				write_state = function() remembered = true return true end, json = env.json,
+				clock = function() return 1 end, vault_state = function() return "unlocked" end,
+				is_sealed = function() return true end, vault_path = function() return machine.root .. "/vault.key" end,
+				devices = function() return {} end, tool = machine.ports.tool, run = machine.ports.run,
+				hotstrings = function() return {} end, log = machine.ports.log, tell_stale = function() end,
+				tell_stale = function() end,
+			})
+			local result = outcome(job.now)
+			helpers.assert_eq({ result.ok, result.reason, result.copied }, { false, "copy-failed:metrics/vault.key", {} }, name)
+			helpers.assert_eq(remembered, false, name .. ": the day's copy is not recorded")
+			helpers.assert_eq(listing(taken), "", name .. ": nothing was put inside")
+		end
+	end)
+end
+
+--- A transfer file damaged before its payload.
+local function header_cases()
+	it("calls a file cut or changed inside its header damaged, not a mistyped code", function(root)
+		local old = computer(root .. "/old")
+		local code = assert(old.keyring.create())
+		old.add(OLD, LEDGER, "old-host")
+		local path = root .. "/file"
+		outcome(old.jobs.export, path)
+		local bytes = read(path)
+		local header = assert(bytes:find("\n\n", 1, true))
+		for name, damaged in pairs({
+			["cut after its first line"] = bytes:sub(1, #File.HEADER + 1),
+			["cut inside the header"] = bytes:sub(1, header - 40),
+			["a payload line lost"] = (bytes:gsub("\npayload:", "\nload:", 1)),
+			["a vault line spoiled"] = (bytes:gsub("\nfolder:", "\nfolder:x", 1)),
+		}) do
+			write(path, damaged)
+			local opened, reason = computer(root .. "/new " .. name).jobs.open(path, code)
+			helpers.assert_nil(opened, name)
+			helpers.assert_eq(reason, "damaged", name)
+		end
+		write(path, bytes)
+		local _, reason = computer(root .. "/typo").jobs.open(path, code:sub(1, -6))
+		helpers.assert_eq(reason, "malformed", "a code with characters missing stays a typing mistake")
+	end)
+end
+
 --- Registers the contract with a driver's test helpers.
 --- @param test_helpers table Test helpers of the driver suite.
 --- @param test_env table { aes = { encrypt, decrypt }, json = { encode, decode }, random = function }
@@ -302,9 +382,13 @@ function M.register(test_helpers, test_env)
 	digest = require("core.crypto.engine.sha256").digest
 	helpers.describe("statistics transfer job (vault-transfer)", function()
 		transfer_cases()
+		header_cases()
 		copy_cases()
 		copy_guard_cases()
+		folder_cases()
 	end)
+	require("tests.lua.metrics.backup_refresh_contract").register(helpers,
+		{ computer = computer, it = it, env = env, read = read, write = write, capture = capture, quote = quote })
 end
 
 return M

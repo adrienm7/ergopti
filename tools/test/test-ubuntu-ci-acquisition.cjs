@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
-const browsers = require('../ci/install-playwright.cjs');
+const browsers = require('../ci/runner/install-playwright.cjs');
 
 const root = path.resolve(__dirname, '../..');
 // Each floor is the workflow's exact count of signed acquisitions, so dropping any
@@ -25,7 +25,7 @@ const scopes = new Map([
 	['ci-common.yml', 2],
 	['linux-layout.yml', 2]
 ]);
-const command = 'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py"';
+const command = 'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py"';
 
 /** Rejects host updates outside the owner, missing acquisitions or forgiven failures. */
 function problems(text, rel, floor) {
@@ -53,7 +53,7 @@ function problems(text, rel, floor) {
 	return errors;
 }
 
-const browserCommand = 'node tools/ci/install-playwright.cjs chromium webkit';
+const browserCommand = 'node tools/ci/runner/install-playwright.cjs chromium webkit';
 const coreOwner = pipeline.locate('shared-validation');
 assert.equal(coreOwner.file, '.github/workflows/ci-common.yml');
 assert.equal(pipeline.field(pipeline.job('core'), 'uses'), './.github/workflows/ci-common.yml');
@@ -154,7 +154,7 @@ for (const [acquisition, browserExit] of [
 		'sudo',
 		[
 			'python3',
-			path.join(root, 'tools/ci/ubuntu_apt.py'),
+			path.join(root, 'tools/ci/runner/ubuntu_apt.py'),
 			'-y',
 			'--no-install-recommends',
 			...selected
@@ -346,7 +346,7 @@ for (const [file, floor] of scopes) {
 
 // The archive cache directory has one owner, ubuntu_apt.py's DEB_CACHE: every
 // workflow path naming it must be that directory or one of its two halves.
-const cacheOwner = fs.readFileSync(path.join(root, 'tools/ci/ubuntu_apt.py'), 'utf8');
+const cacheOwner = fs.readFileSync(path.join(root, 'tools/ci/runner/ubuntu_apt.py'), 'utf8');
 const debCache = (cacheOwner.match(/^DEB_CACHE = Path\("([^"]+)"\)$/m) || [])[1];
 assert.ok(debCache, 'ubuntu_apt.py declares DEB_CACHE');
 const linuxWorkflow = fs.readFileSync(path.join(root, '.github/workflows/ci-linux.yml'), 'utf8');
@@ -385,7 +385,7 @@ function browserRunnerProblems(text, rel) {
 			.steps(job.body)
 			.some((step) =>
 				(pipeline.runOf(step.body) || []).some((line) =>
-					line.includes('tools/ci/install-playwright.cjs')
+					line.includes('tools/ci/runner/install-playwright.cjs')
 				)
 			);
 		if (!installs) continue;
@@ -411,7 +411,7 @@ assert.equal(browserRunnerProblems(floatingRunner, coreOwner.file).errors.length
 
 const result = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/ci/ubuntu_apt_test.py'],
+	['tools/ci/runner/ubuntu_apt_test.py'],
 	{ cwd: root, encoding: 'utf8' }
 );
 assert.ifError(result.error);

@@ -24,13 +24,13 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { shared } = require('../lib/paths.cjs');
-const availability = require('../lib/menu-row-availability.cjs');
+const availability = require('../lib/menu/menu-row-availability.cjs');
 
 const ROOT = path.join(__dirname, '..', '..');
 const manifest = JSON.parse(fs.readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));
@@ -125,7 +125,7 @@ validating([toggle, reader])();
 assert.throws(validating([toggle, toggle]), /one enable row/);
 assert.throws(validating([reader]), /gated menu/);
 assert.throws(validating([toggle, { ...reader, type: 'check' }]), /gated menu/);
-assert.throws(validating([toggle, { ...reader, disabled_when: ['x'] }]), /grey on state/);
+assert.throws(validating([toggle, { ...reader, disabled_when: ['x'] }]), /gray on state/);
 assert.throws(validating([{ ...toggle, submenu_off_value: 'off' }]), /toggle, or a choice/);
 assert.throws(
 	validating([

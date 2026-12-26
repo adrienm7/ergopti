@@ -1,9 +1,9 @@
 <!-- packages/analysis/analyzer/docs/research/metrics.md -->
 
-# Layout metrics across analysers
+# Layout metrics across analyzers
 
-How each layout analyser defines the metrics layout designers quote, where
-the definitions disagree, how the Ergopti analyser (`analysis_engine.js`,
+How each layout analyzer defines the metrics layout designers quote, where
+the definitions disagree, how the Ergopti analyzer (`analysis_engine.js`,
 defined in `packages/analysis/analyzer/docs/layout-analysis.md`) answers each disagreement, and
 which metrics it still lacks. The tool-by-tool detail, read from each tool's
 source code at a pinned commit, is in [\_tool-survey.md](_tool-survey.md); the
@@ -27,19 +27,19 @@ earlier study that reproduced the tools' scores inside the Lab is
   longer skipgrams, a fixed effort grid model and the trigram sub-classes some
   tools print (onehand, alternation with a same-finger end).
 - The new metamorphic test (`tools/test/test-layout-analysis-properties.cjs`)
-  found two documentation points and one modelling limit, listed under
+  found two documentation points and one modeling limit, listed under
   « Findings of the property tests ».
 
-## Normalisation: what a percentage is a share of
+## Normalization: what a percentage is a share of
 
 | Tool            | Bigram metrics divide by                           | Space                      | Case and Shift              |
 | --------------- | -------------------------------------------------- | -------------------------- | --------------------------- |
 | Oxeylyzer       | bigrams without space, repeats kept [1]            | dropped, skipgrams bridge  | a shift symbol inserted [1] |
-| Oxeylyzer 2     | characters, space included [3]                     | a key in default data [3]  | not modelled [3]            |
+| Oxeylyzer 2     | characters, space included [3]                     | a key in default data [3]  | not modeled [3]             |
 | genkey          | keystrokes on layout keys [4]                      | breaks n-grams [4]         | lower-cased [4]             |
 | cmini           | bigrams of its corpus, unknown characters kept [7] | breaks n-grams [7]         | lower-cased [7]             |
-| Ergo-L analyser | every digram window, untypable ones included [9]   | breaks n-grams [9]         | lower-cased, digits dropped |
-| carpalx         | triads of letters [10]                             | removed, words joined [10] | not modelled                |
+| Ergo-L analyzer | every digram window, untypable ones included [9]   | breaks n-grams [9]         | lower-cased, digits dropped |
+| carpalx         | triads of letters [10]                             | removed, words joined [10] | not modeled                 |
 | Ergopti engine  | key bigrams without a space key [engine]           | breaks n-grams [engine]    | Shift and AltGr pressed     |
 
 Consequences:
@@ -49,7 +49,7 @@ Consequences:
   MonkeyRacer text within 0.005 points of the AKL doc's table [S][8].
 - An untypable character dilutes a share in cmini and Ergo-L (it stays in the
   denominator) and does not in our engine, where it counts in `unsupported`
-  only. On the Ergo-L analyser's own en+fr tables, this is most of the gap
+  only. On the Ergo-L analyzer's own en+fr tables, this is most of the gap
   between our QWERTY SFB (6.31 %) and its published 6.17 % (the test bounds
   the gap; see below) [engine][9].
 - cmini's French figures are low for every layout because accented letters
@@ -61,7 +61,7 @@ Consequences:
 
 - **Common core.** Two consecutive keys on one finger, different keys; a
   repeat is not an SFB in Oxeylyzer, genkey, cmini, km_metrics, Ergo-L,
-  Dickens' optimiser and the Halmak generator [S].
+  Dickens' optimizer and the Halmak generator [S].
 - **Exceptions.** genkey's « finger speed » includes repeats at a near-zero
   cost; carpalx scores a key repeat as its own path class; the Layouts Wiki
   prints a « same finger » total that includes repeats [S][4][10][11].
@@ -82,7 +82,7 @@ Consequences:
 - **Engine.** `sfs`: first and third keys of a key trigram on one finger,
   different keys, any middle key (Ergo-L's choice) [engine].
 - **Gap.** No gap 2 or more: the corpus format holds uni-, bi- and trigrams
-  only (already noted in the analyser study, section 10, item 6).
+  only (already noted in the analyzer study, section 10, item 6).
 
 ### Lateral stretch bigram (LSB)
 
@@ -166,7 +166,7 @@ corpus format change).
 | Alternation with a same-finger end, apart      | cmini, Oxeylyzer [1][7]                         | S      | A sub-share of `alternation`; changes every golden value if added.  |
 | AKL « roll » (2 + 1 trigram), in and out       | Oxeylyzer, cmini, genkey [1][4][7]              | S      | A sub-share of `roll_mixed`; makes AKL tables comparable.           |
 | Per-key effort grid score                      | carpalx, BEAKL, Mod-DH, Workman [10][S]         | M      | A weighted press sum; needs the grids as data with their sources.   |
-| Centre-column (index stretch) share            | Mod-DH, Workman ([colemak-dh.md], [workman.md]) | S      | Presses on Digit5/6, T/Y, G/H, B/N; a row-like statistic.           |
+| Center-column (index stretch) share            | Mod-DH, Workman ([colemak-dh.md], [workman.md]) | S      | Presses on Digit5/6, T/Y, G/H, B/N; a row-like statistic.           |
 | SFB by finger                                  | Oxeylyzer, genkey [1][4]                        | S      | `keys` holds the parts; a finger total for the panel.               |
 | Same-finger trigram (« sft ») and « sfr »      | cmini, a200 [7]                                 | S      | Present as `trigramClasses.same_finger` and `repeat`, not named so. |
 | Bigram timing model from the user's own typing | Engram preferences, Semimak dexterity [S]       | L      | Keystats has the timings; a fitted per-pair cost.                   |
@@ -197,7 +197,7 @@ same-hand runs, row jumps, graded SFB and travel, thumb letters [engine].
   engine's `alternation` includes the trigrams whose ends share a finger,
   which the design document's wording (« no repeated finger ») left
   ambiguous; `packages/analysis/analyzer/docs/layout-analysis.md` now says so.
-- **Published values.** On the Ergo-L analyser's en+fr tables, our QWERTY SFB
+- **Published values.** On the Ergo-L analyzer's en+fr tables, our QWERTY SFB
   (6.31) and repeat (2.68) stay within 0.3 and 0.25 points of its published
   6.17 and 2.55 [9]; the gap is the denominator difference above.
 
@@ -211,13 +211,13 @@ downloadable file at a known commit:
   0.644 / 5.149, Sturdy (angle) 0.656 / 5.566 [8].
 - cmini @0db088e on its `monkeyracer` and `french` corpora: QWERTY 5.97,
   Colemak 1.53, Bépo 2.45, Optimot 1.29, Ergo-L 0.93 (SFB) [7].
-- The Ergo-L analyser's English table: AZERTY 6.31, Bépo 3.01, Ergo-L 1.20,
+- The Ergo-L analyzer's English table: AZERTY 6.31, Bépo 3.01, Ergo-L 1.20,
   Dvorak 2.62, QWERTY 5.76 (SFU) [12].
 - Lillian Malt's 1977 Brown-corpus home-row shares: Maltron 77.89 %, Dvorak
   73.31 %, QWERTY 43.62 % (see [maltron.md](../../../../layout/layouts/docs/research/maltron.md)).
 
 None of these corpora is in the repository (the repository ships no
-third-party corpus whose licence it has not checked); a test against them
+third-party corpus whose license it has not checked); a test against them
 belongs in the maintainer tool `tools/dev/measure/verify-analyser-scores.cjs`, which
 already downloads or reads such inputs at run time, with the tolerance of
 each tool's printed rounding.

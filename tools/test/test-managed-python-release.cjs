@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const {
 	SOURCE,
 	IDENTIFIERS,
@@ -18,7 +18,7 @@ const {
 	LUA_LOCATOR_OUTPUT,
 	render,
 	generate
-} = require('../codegen/codegen-managed-python-release.cjs');
+} = require('../codegen/network/codegen-managed-python-release.cjs');
 const { mountFiles } = require('../build/build-module-mounts.cjs');
 
 /** Where the app ships the generated selection script. */

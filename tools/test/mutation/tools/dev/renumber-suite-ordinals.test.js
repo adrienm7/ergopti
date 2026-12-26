@@ -154,3 +154,10 @@ test('checks of one file with equal keys keep their file order', () => {
 	const run = renumber({ a: suite(ids.map((id) => [id, 9])) });
 	assert.equal(run.written.a, suite(ids.map((id, i) => [id, i + 1])));
 });
+
+// The paths are ordered, not the folder names: « x-y/ » sorts before « x/ ».
+test('files are ordered by their whole path', () => {
+	const run = renumber({ x: suite([['a', 1]]), 'x-y': suite([['b', 1]]) });
+	assert.equal(run.error, null);
+	assert.deepEqual(run.written, { x: suite([['a', 2]]) });
+});

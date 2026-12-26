@@ -10,7 +10,7 @@
 --- tray row tells the user of a refusal with the one `notify.quit_refused` notice.
 ---
 --- FEATURES & RATIONALE:
---- 1. Quit Wins Over Reload: a restart in flight is cancelled (the pending systemd
+--- 1. Quit Wins Over Reload: a restart in flight is canceled (the pending systemd
 ---    restart is replaced by a stop, the relay is told not to start the launcher)
 ---    and the shutdown starts, so no successor follows a Quit.
 --- 2. Writes Finish First: any registered scope write or rollback, the global

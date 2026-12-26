@@ -16,8 +16,8 @@ const fs = require('node:fs');
 const TOML = require('smol-toml');
 const { shared } = require('../../lib/paths.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const KeyNames = require('../../lib/key-names.cjs');
-const TapDanceFields = require('../../lib/tap-dance-fields.cjs');
+const KeyNames = require('../../lib/layouts/key-names.cjs');
+const TapDanceFields = require('../../lib/features/tap-dance-fields.cjs');
 
 const DEFAULTS = TOML.parse(fs.readFileSync(shared('tap_hold/data/defaults.toml'), 'utf8'));
 

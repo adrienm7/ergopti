@@ -9,7 +9,7 @@
  * rendered PKGBUILD and its pacman hook ergoptia.install into one directory,
  * which is what the release attaches and what `makepkg -si` reads. The
  * maintainer, description, website and desktop entry are filled first, from
- * tools/lib/app-metadata.cjs, as every other package writes them.
+ * tools/lib/product/app-metadata.cjs, as every other package writes them.
  *
  * Usage: node tools/build/render-arch-pkgbuild.cjs <release tarball> <output directory>
  */
@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { loadChannels } = require('./release-channel.cjs');
-const metadata = require('../lib/app-metadata.cjs');
+const metadata = require('../lib/product/app-metadata.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TEMPLATE = path.join(__dirname, 'PKGBUILD');

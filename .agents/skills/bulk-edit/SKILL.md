@@ -23,7 +23,7 @@ text.
 
 The script should be able to run without writing, and print enough to be judged:
 how many units it matched, how many it will change, how many it did **not**
-recognise, and the resulting size. An unmatched unit is the interesting number —
+recognize, and the resulting size. An unmatched unit is the interesting number —
 it usually means the matcher is broken, not that the file is unusual.
 
 Default unmatched units to **keep unchanged**. A matcher bug should cost you a

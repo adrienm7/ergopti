@@ -21,7 +21,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { rel } = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const audit = require('../lint/audit-gui-titles.cjs');
 
 const NAMES = [products.name('lab', 'display')];

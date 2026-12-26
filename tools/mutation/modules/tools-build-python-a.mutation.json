@@ -1,0 +1,53 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "python",
+			"mutate": [
+				"{tools}/build/remap_runtime_build.py",
+				"{tools}/build/owned_runtime_product_build.py",
+				"{tools}/build/stage-linux-network-runtime.py",
+				"{tools}/build/remap_runtime_source.py",
+				"{tools}/build/stage-macos-managed-ollama-catalogue.py",
+				"{tools}/build/remap_runtime_auth_transport.py",
+				"{tools}/build/remap_runtime_patch.py",
+				"{tools}/build/remap_runtime_macho.py",
+				"{tools}/build/remap_runtime_vhd_transport.py",
+				"{tools}/build/remap_runtime_artifact.py",
+				"{tools}/build/remap_runtime_producer.py",
+				"{tools}/build/remap_runtime_publish.py",
+				"{tools}/build/macos_background_bundles.py",
+				"{tools}/build/stage-macos-managed-ollama-inputs.py",
+				"{tools}/build/owned_runtime_helper_compile_check.py"
+			],
+			"tests": [
+				"{tools}/build/**/*_test.py",
+				"{tools.test}/macos_managed_ollama_catalogue_test.py",
+				"{tools.test}/macos_managed_ollama_publication_test.py",
+				"{tools.test}/managed_ollama_go_evidence_test.py",
+				"{tools.test}/test-ci-pipeline-wiring.cjs",
+				"{tools.test}/test-ci-release-reruns.cjs",
+				"{tools.test}/test-desktop-ci-evidence.cjs",
+				"{tools.test}/test-linux-appimage-container-path.cjs",
+				"{tools.test}/test-linux-appimage-portability.cjs",
+				"{tools.test}/test-linux-distro-native-prerequisites.cjs",
+				"{tools.test}/test-linux-managed-http-ci-registration.cjs",
+				"{tools.test}/test-linux-managed-phase-late-term.cjs",
+				"{tools.test}/test-linux-nix-native.cjs",
+				"{tools.test}/test-linux-portable-network-registration.cjs",
+				"{tools.test}/test-linux-portable-network-runtime.cjs",
+				"{tools.test}/test-linux-updater-archive-registration.cjs",
+				"{tools.test}/test-linux-updater-temp-registration.cjs",
+				"{tools.test}/test-macos-background-bundles.cjs",
+				"{tools.test}/test-macos-bundle-payload.cjs",
+				"{tools.test}/test-macos-engine-folder-native-copies.cjs",
+				"{tools.test}/test-macos-opaque-network-admission.cjs",
+				"{tools.test}/test-macos-owned-runtime-code-hash-rule.cjs",
+				"{tools.test}/test-macos-stable-signing-identity.cjs",
+				"{tools.test}/test-packaging-paths-exist.cjs",
+				"{tools.test}/test-remap-runtime-manifest.cjs",
+				"{tools.test}/test-updater-constants-single-source.cjs"
+			]
+		}
+	]
+}

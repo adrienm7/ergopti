@@ -331,6 +331,10 @@ function fakeDocument() {
 	const window = {};
 	const context = vm.createContext({
 		window,
+		// The probes are evaluated from their source text: under mutation testing
+		// that text calls the instrumentation's helpers, which this gives them.
+		stryMutAct_9fa48: (...ids) => ids.includes(process.env.__STRYKER_ACTIVE_MUTANT__),
+		stryCov_9fa48: () => true,
 		NodeFilter: { SHOW_TEXT: 4 },
 		performance: { now: () => 77 },
 		PerformanceObserver: class {
@@ -411,4 +415,18 @@ test('a tree that cannot be served is reported, the first one still closed', asy
 	assert.equal(errors[0].message, 'no server');
 	assert.equal(seen.closed, 1);
 	assert.equal(servers[0][0].listening, false);
+});
+
+test('the medians hold the measured openings and nothing else', async (t) => {
+	let opened = 0;
+	// Two warm-up openings, then two runs of the two windows.
+	const firsts = [999, 999, 10, 10, 30, 30];
+	const { logs } = await measure(t, {
+		argv: ['--runs=2'],
+		figures: () => ({ first: firsts[opened++], longest: 5, elements: 3 })
+	});
+	assert.deepEqual(
+		logs.filter((line) => line.includes('first')),
+		['metrics_typing first: 10 ms', 'metrics_apps first: 10 ms']
+	);
 });

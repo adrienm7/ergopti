@@ -282,16 +282,6 @@ local function register_cleanup(helpers)
 	end)
 end
 
---- Runs a body with the shared tree's locator replaced.
-local function with_paths(locator, body)
-	local name = "core.fs.engine.paths"
-	local saved = package.loaded[name]
-	package.loaded[name] = { shared = locator }
-	local ok, err = pcall(body)
-	package.loaded[name] = saved
-	if not ok then error(err, 0) end
-end
-
 local function register_reads(helpers)
 	helpers.describe("composer check reads (composer-check-steps)", function()
 		local files = { ["/s/layouts/data/composer_check/composition.json"] = "D",
@@ -299,18 +289,13 @@ local function register_reads(helpers)
 		local function locate(path) return "/s/" .. path end
 
 		helpers.it("reads the two shipped files, or says why it cannot", function()
-			with_paths(locate, function()
-				helpers.assert_eq({ Check.read_fixture(function(path) return files[path] end) },
-					{ { declaration = "D", keylayout = "K" } })
-				for _, missing in pairs({ "composition.json", "composed.keylayout" }) do
-					local function read(path) if not path:find(missing, 1, true) then return files[path] end end
-					helpers.assert_eq({ Check.read_fixture(read) }, { nil, "the shipped check composition is unreadable" })
-				end
-			end)
-			for _, lost in ipairs({ "composition.json", "composed.keylayout" }) do
-				with_paths(function(path) if not path:find(lost, 1, true) then return "/s/" .. path end end, function()
-					helpers.assert_eq({ Check.read_fixture(function() return "x" end) }, { nil, "the shared tree is unreachable" })
-				end)
+			helpers.assert_eq({ Check.read_fixture(function(path) return files[path] end, locate) },
+				{ { declaration = "D", keylayout = "K" } })
+			for _, missing in ipairs({ "composition.json", "composed.keylayout" }) do
+				local function read(path) if not path:find(missing, 1, true) then return files[path] end end
+				helpers.assert_eq({ Check.read_fixture(read, locate) }, { nil, "the shipped check composition is unreadable" })
+				local function lost(path) if not path:find(missing, 1, true) then return "/s/" .. path end end
+				helpers.assert_eq({ Check.read_fixture(function() return "x" end, lost) }, { nil, "the shared tree is unreachable" })
 			end
 		end)
 
@@ -322,7 +307,7 @@ local function register_reads(helpers)
 				sha256_text = function(text, callback, given) calls.sha = { text, callback, given } end,
 			}
 			local env = {}
-			Check.registry_reads(env, registry, deps, "composed", function(path) return files[path] end, nil)
+			Check.registry_reads(env, registry, deps, "composed", function(path) return files[path] end, locate, nil)
 			helpers.assert_eq(env.snapshot().given, deps)
 			helpers.assert_eq(select("#", env.read_copy()), 1)
 			helpers.assert_eq(env.read_copy(), "text")
@@ -330,10 +315,8 @@ local function register_reads(helpers)
 			local function callback() end
 			env.sha256("abc", callback)
 			helpers.assert_eq(calls.sha, { "abc", callback, deps })
-			with_paths(locate, function()
-				helpers.assert_eq(env.read_fixture(), { declaration = "D", keylayout = "K" })
-			end)
-			Check.registry_reads(env, registry, deps, "composed", nil, function() return "replaced" end)
+			helpers.assert_eq(env.read_fixture(), { declaration = "D", keylayout = "K" })
+			Check.registry_reads(env, registry, deps, "composed", nil, nil, function() return "replaced" end)
 			helpers.assert_eq(env.read_fixture(), "replaced")
 		end)
 	end)

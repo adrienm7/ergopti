@@ -18,10 +18,10 @@ const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { bashExecutable } = require('../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../lib/host/git-bash.cjs');
 const { HANG_BOUND_MS } = require('./hang-bound.cjs');
 const { bashPath } = require('./linux-install-sandbox-tools.cjs');
-const COMMAND = require('../../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../../lib/product/products.cjs').name('app', 'slug');
 
 const FORMER = 'ergopti-hotstrings';
 

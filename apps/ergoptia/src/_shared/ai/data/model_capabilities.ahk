@@ -136,17 +136,17 @@ _LLM_ModelCapsChildren(Node) {
 _LLM_ModelCapsRead(Listing, Item, Out) {
 	if (Listing == "openrouter") {
 		if !(Item.Get("id", 0) is String) || !(Item.Get("supported_parameters", 0) is Array)
-			return false
+			return
 		Params := Map()
 		for Param in Item["supported_parameters"] {
 			if !(Param is String)
-				return false
+				return
 			Params[Param] := 1
 		}
 		Id := Item["id"], Record := Map("params", Params)
 	} else if (Listing == "anthropic") {
 		if !(Item.Get("id", 0) is String) || !(Item.Get("capabilities", 0) is Map)
-			return false
+			return
 		Caps := Item["capabilities"]
 		Id := Item["id"], Record := Map()
 		if (Caps.Get("thinking", 0) is Map)
@@ -158,13 +158,11 @@ _LLM_ModelCapsRead(Listing, Item, Out) {
 	} else {
 		Thinking := Item.Get("thinking", "")
 		if !(Item.Get("name", 0) is String) || !(Thinking is Integer && (Thinking == 0 || Thinking == 1))
-			return false
+			return
 		Id := RegExReplace(Item["name"], "^models/"), Record := Map("gemini_thinking", Thinking)
 	}
-	if Out.Has(Id)
-		return false
-	Out[Id] := Record
-	return true
+	if !Out.Has(Id)
+		Out[Id] := Record
 }
 
 /**

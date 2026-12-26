@@ -48,6 +48,18 @@ helpers.describe("keyboard hook: stopped by its owner", function()
 		end
 	end)
 
+	helpers.it("releases many forwarded keys in the order of their codes", function()
+		Session.run({ keyboards = { LEFT, RIGHT } }, function(w)
+			for _, code in ipairs({ 50, 31, 48, 20, 37, 24, 45, 33 }) do w.type(RIGHT, { code, 1 }) end
+			w.happened()
+			w.log = {}
+			w.hook.stop()
+			local released = {}
+			for _, step in ipairs(w.happened()) do released[#released + 1] = tonumber(step:match("^emit (%d+):0$")) end
+			helpers.assert_eq(released, { 20, 24, 31, 33, 37, 45, 48, 50 })
+		end)
+	end)
+
 	helpers.it("says it was deliberate, and answers a copy", function()
 		Session.run({}, function(w)
 			w.hook.stop()

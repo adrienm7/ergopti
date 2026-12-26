@@ -179,3 +179,34 @@ _Reg_BinaryBufferRoundtrip() {
 	}
 }
 Test("registry: binary values round-trip Buffers (registry-binary-buffer-contract)", _Reg_BinaryBufferRoundtrip)
+
+_Reg_KeyExistsRoots() {
+	AssertTrue(Reg_KeyExists("HKCU"), "a root named alone exists")
+	AssertTrue(Reg_KeyExists("HKEY_USERS\.DEFAULT"), "the long name of the users root is known")
+}
+Test("Reg_KeyExists: a bare root and the long users root are answered", _Reg_KeyExistsRoots)
+
+_Reg_Warnings(Body) {
+	Lines := []
+	LoggerSetTestSink((Line) => InStr(Line, "[registry]") ? Lines.Push(Line) : 0)
+	try Body.Call()
+	finally LoggerClearTestSink()
+	return Lines
+}
+
+_Reg_KeyExistsOpenError() {
+	; A key name over 255 characters is an invalid parameter, not an absent key.
+	Name := ""
+	Loop 300
+		Name .= "k"
+	Lines := _Reg_Warnings(() => AssertFalse(Reg_KeyExists("HKCU\Software\" . Name)))
+	AssertEqual(1, Lines.Length, "a failed probe is told apart from an absent key")
+	Lines := _Reg_Warnings(() => AssertFalse(Reg_KeyExists("HKCU\Software\ergopti_absent_key_probe")))
+	AssertEqual(0, Lines.Length, "an absent key is an ordinary answer")
+}
+Test("Reg_KeyExists: only an open error other than absence is reported", _Reg_KeyExistsOpenError)
+
+_Reg_ValueNamesOfCurrentConfig() {
+	AssertTrue(Reg_TryEnumValueNames("HKCC\System", &Names), "the current-config root can be listed")
+}
+Test("Reg_TryEnumValueNames: the current-config root is read", _Reg_ValueNamesOfCurrentConfig)

@@ -114,7 +114,7 @@ That debt can continue to block reload or shutdown while ownership cannot be
 proved; retry does not authorize overwriting another application's clipboard.
 
 On Windows the physical completion has already reached the application;
-cancelled or action-only callbacks leave that text alone. On platforms where the
+canceled or action-only callbacks leave that text alone. On platforms where the
 native owner consumes the magic input, cancellation replays it only while the
 original destination and input receipt remain current. A stale focus or later
 physical input must never cause replay into a different target.

@@ -18,7 +18,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { normalizeScopes } = require('../lib/configuration-scopes.cjs');
+const { normalizeScopes } = require('../lib/features/configuration-scopes.cjs');
 
 const defaults = (entry) => ({ apps: { dynamic_defaults: [{ prefix: 'p.', ...entry }] } });
 const typeOf = (entry) => normalizeScopes(defaults(entry)).apps.dynamic_defaults[0].type;

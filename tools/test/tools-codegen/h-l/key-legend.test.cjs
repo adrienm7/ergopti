@@ -20,7 +20,7 @@ const { load } = require('../helpers/memory-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { shared } = require('../../../lib/paths.cjs');
 
-const SCRIPT = 'codegen-key-legend-js.cjs';
+const SCRIPT = 'layouts/codegen-key-legend-js.cjs';
 const INPUT = path.join(repoPaths.abs('site'), 'lib', 'keyboard', 'keyLegend.js');
 
 const MODULE = [

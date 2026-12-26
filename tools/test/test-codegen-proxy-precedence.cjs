@@ -25,7 +25,7 @@ const {
 	SOURCE,
 	SCRIPTS,
 	OWNED_ELSEWHERE
-} = require('../codegen/codegen-proxy-precedence.cjs');
+} = require('../codegen/network/codegen-proxy-precedence.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 generate(ROOT, { check: true });

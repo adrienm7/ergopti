@@ -480,7 +480,7 @@ async function run({
 		const ownerRoot = path.join(work, 'build-owner');
 		const ownerInputs = [
 			'tools/build/stage-linux-network-runtime.py',
-			'tools/lib/git_bash.py',
+			'tools/lib/host/git_bash.py',
 			'tools/test/run-linux-managed-http-phase.py',
 			'tools/__init__.py'
 		];

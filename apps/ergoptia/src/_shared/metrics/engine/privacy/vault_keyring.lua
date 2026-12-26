@@ -132,7 +132,8 @@ end
 --- the code is entered.
 local function learn_own_copy(ports, vault, copy, wrapping)
 	if not copy then return end
-	for _, entry in ipairs(Custody.keys_of(ports, copy, wrapping)) do learn(ports, vault, entry[2]) end
+	-- A copy this device's key does not open teaches nothing.
+	for _, entry in ipairs(Custody.keys_of(ports, copy, wrapping) or {}) do learn(ports, vault, entry[2]) end
 end
 
 --- Reads the vault file, opens it with this device's key when it can and heals what

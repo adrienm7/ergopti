@@ -247,8 +247,10 @@ function M.preferences(record, choices)
 	if record.admitted ~= true then return false, {} end
 	if enabled == nil and record.legacy_name then enabled = groups[record.legacy_name] end
 	if enabled == nil then enabled = record.legacy_name == nil and Files.additional_default_enabled or false end
-	if supplied == nil and record.legacy_name then supplied = modules[record.legacy_name] end
+	-- Section by section: the first write after adoption names only the changed
+	-- section under the new owner, and every other choice is still the legacy one.
 	local sections = {}
+	for name, value in pairs(record.legacy_name and modules[record.legacy_name] or {}) do sections[name] = value end
 	for name, value in pairs(supplied or {}) do sections[name] = value end
 	return enabled, sections
 end

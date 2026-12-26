@@ -19,7 +19,7 @@
 --- 3. Shared: avoids duplicating the same lookup logic in every module that
 ---    needs to map a logical char to a physical key position.
 --- 4. Graceful fallback: returns the char itself when hs.keycodes.map is
----    unavailable, which preserves QWERTY behaviour without crashing.
+---    unavailable, which preserves QWERTY behavior without crashing.
 ---
 --- USAGE:
 ---   local Layout = require("layouts.engine.layout")

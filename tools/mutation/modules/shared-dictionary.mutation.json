@@ -4,12 +4,12 @@
 		{
 			"lane": "linux",
 			"mutate": ["{ergoptia.shared}/dictionary/**/*.lua"],
-			"tests": ["{ergoptia.linux}/tests/unit/dictionary/**/*.lua"]
+			"tests": ["{dictionary.package}/tests/linux/unit/**/*.lua"]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ergoptia.shared}/dictionary/**/*.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/dictionary/**/*.lua"]
+			"tests": ["{dictionary.package}/tests/macos/unit/**/*.lua"]
 		}
 	],
 	"equivalents": []

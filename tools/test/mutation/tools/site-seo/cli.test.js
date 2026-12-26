@@ -217,3 +217,29 @@ describe('the command line: indexnow', { concurrency: true }, () => {
 		assert.equal(refused.err, `site-seo: site-seo IndexNow: ${indexnow.endpoint} answered 403`);
 	});
 });
+
+test('an argument that only starts like a flag is the folder', async (t) => {
+	const root = folder(t, { '--out_dir/index.html': page('/') });
+	const run = await cli(['generate', '--out_dir'], { cwd: root });
+	assert.equal(run.status, 0, run.err);
+	assert.equal(fs.existsSync(path.join(root, '--out_dir/sitemap.xml')), true);
+});
+
+test('gate and budget read the build under its base', async (t) => {
+	// Below the base, « /a » leaves the build; without one it names a page of it.
+	const root = folder(t, {
+		'build/index.html': page('/').replace('<p>x</p>', '<a href="/gone">g</a>')
+	});
+	const links = async (...flags) =>
+		(await cli(['gate', ...flags], { cwd: root })).out.filter((line) => line.includes('/gone'));
+	assert.equal((await links()).length, 1);
+	assert.equal((await links('--base=/dev')).length, 0);
+});
+
+test('a missed budget target is printed with its page', async (t) => {
+	const root = folder(t, { 'build/index.html': page('/') });
+	const { lcp_target_ms: target } = loadConfig().gate.browser;
+	const run = await cli(['budget'], { cwd: root, env: { SEO_FAKE_LCP: String(target + 1) } });
+	assert.equal(run.status, 0, run.err);
+	assert.match(run.out.join('\n'), / {2}TARGET \/ \[lcp\] /);
+});

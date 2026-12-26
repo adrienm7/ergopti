@@ -17,7 +17,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { sandbox, runLua } = require('../helpers/script-tree-lua.cjs');
-const codegen = require('../../../codegen/codegen-keystats-roi-case.cjs');
+const codegen = require('../../../codegen/metrics/codegen-keystats-roi-case.cjs');
 
 const TABLE = 'return {\n\t["x"] = 1,\n}\n';
 const UNICODE = Buffer.from(`--- where/this/file/lives.lua\n\n${TABLE}`);
@@ -178,7 +178,7 @@ test('the corpus keeps each vector on one line and replays the contexts', () => 
 });
 
 test('the command writes both files, and --check refuses a stale one', (t) => {
-	const script = 'codegen-keystats-roi-case.cjs';
+	const script = 'metrics/codegen-keystats-roi-case.cjs';
 	const box = sandbox(t, [script], {
 		[`${repoPath('{ergoptia.shared}')}/metrics/data/keystats_roi_lowercase.json`]:
 			JSON.stringify(profile()),

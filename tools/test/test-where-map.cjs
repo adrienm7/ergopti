@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const where = require('../codegen/codegen-where.cjs');
+const where = require('../codegen/repository/codegen-where.cjs');
 
 // 3. Render self-tests on planted inputs.
 const PACKAGES = repoPaths.rel('packages');

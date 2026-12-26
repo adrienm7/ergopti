@@ -1,0 +1,74 @@
+{
+	"$comment": "Antivirus-facing surface of Ergoptia.exe, checked by tools/ci/security/windows-exe-av-surface.cjs on every Windows build. forbidden patterns must not occur; a ceiling may not be exceeded and is lowered when a count drops, so it is the string surface of the last measured build (node tools/ci/security/windows-exe-av-surface.cjs --breakdown --sources apps/ergoptia/src/windows <exe> prints the per-file origin of every count). The patterns with a legitimate, growing use are named site by site instead of counted, in the ledger windows-exe-av-sites.json, each site by its file and owner with the file reason: a reported script pattern is printed by the exe gate and gated from the sources in tools/test/test-windows-exe-av-surface.cjs (the compiled script has lost its file boundaries), a ledgered bundle pattern is gated by the exe gate by bundle member and owner. Patterns are case-insensitive JavaScript regular expressions. PowerShell stages are bundled scripts run with -File, never encoded commands or code compiled from transported text. See {ergoptia.docs}/tooling/windows-exe-flagged-by-proxy.md.",
+	"schema": 1,
+	"script": {
+		"forbidden": {
+			"inline_csharp_compile": "Add-Type",
+			"pinvoke_declaration": "DllImport",
+			"pinvoke_type_definition": "TypeDefinition",
+			"powershell_screen_capture": "CopyFromScreen",
+			"powershell_unzip": "Expand-Archive",
+			"inline_expression_eval": "Invoke-Expression|\\bIEX\\s*[\\(\\$]",
+			"autorun_registry_key": "CurrentVersion\\\\Run\\b",
+			"scheduled_task": "schtasks",
+			"remote_thread_injection": "CreateRemoteThread|WriteProcessMemory|VirtualAllocEx",
+			"powershell_encoded_command": "-EncodedCommand",
+			"scriptblock_create": "\\[ScriptBlock\\]::Create",
+			"base64_decode": "FromBase64String",
+			"keylog_wording": "keylog",
+			"download_api": "URLDownloadToFile|DownloadFile|Invoke-WebRequest|Invoke-RestMethod"
+		},
+		"ceilings": {
+			"powershell_policy_bypass": { "pattern": "ExecutionPolicy[\"',\\s]+Bypass", "max": 0 },
+			"hidden_window_style": { "pattern": "WindowStyle[\"',\\s]+Hidden", "max": 0 },
+			"elevated_run": { "pattern": "\\*RunAs", "max": 3 },
+			"keyboard_hook_api": { "pattern": "SetWindowsHookEx", "max": 2 },
+			"clipboard_listener": {
+				"pattern": "AddClipboardFormatListener|SetClipboardViewer|OnClipboardChange",
+				"max": 3
+			},
+			"script_host": { "pattern": "WScript|cscript|mshta", "max": 2 },
+			"elevation_wording": {
+				"pattern": "RunAs|requireAdministrator|highestAvailable|\\bUAC\\b",
+				"max": 3
+			},
+			"screen_capture_api": { "pattern": "BitBlt|CopyFromScreen|PrintWindow", "max": 1 }
+		},
+		"reported": {
+			"key_state_polling": "GetAsyncKeyState|GetKeyState|GetKeyboardState",
+			"send_input_api": "SendInput",
+			"powershell_mentions": "powershell",
+			"injection_wording": "CreateRemoteThread|WriteProcessMemory|VirtualAllocEx|SetThreadContext|QueueUserAPC|NtCreateThreadEx|LoadLibrary"
+		}
+	},
+	"bundle": {
+		"forbidden": {
+			"powershell_encoded_command": "-EncodedCommand",
+			"keylog_wording": "keylog",
+			"keyboard_hook_api": "SetWindowsHookEx",
+			"key_state_polling": "GetAsyncKeyState|GetKeyState|GetKeyboardState",
+			"clipboard_listener": "AddClipboardFormatListener|SetClipboardViewer|OnClipboardChange",
+			"registry_run_key": "CurrentVersion\\\\Run",
+			"elevation_wording": "RunAs|requireAdministrator|highestAvailable|\\bUAC\\b",
+			"injection_wording": "CreateRemoteThread|WriteProcessMemory|VirtualAllocEx|SetThreadContext|QueueUserAPC|NtCreateThreadEx|LoadLibrary",
+			"screen_capture_api": "BitBlt|CopyFromScreen|PrintWindow"
+		},
+		"ceilings": {
+			"powershell_policy_bypass": { "pattern": "ExecutionPolicy[\"',\\s]+Bypass", "max": 0 },
+			"hidden_window_style": { "pattern": "WindowStyle[\"',\\s]+Hidden", "max": 0 },
+			"scriptblock_create": { "pattern": "\\[ScriptBlock\\]::Create", "max": 1 },
+			"inline_csharp_compile": { "pattern": "Add-Type", "max": 0 },
+			"pinvoke_declaration": { "pattern": "DllImport", "max": 0 },
+			"base64_decode": { "pattern": "FromBase64String", "max": 1 },
+			"download_api": {
+				"pattern": "URLDownloadToFile|DownloadFile|Invoke-WebRequest|Invoke-RestMethod",
+				"max": 0
+			},
+			"script_host": { "pattern": "WScript|cscript|mshta", "max": 1 }
+		},
+		"ledgered": {
+			"send_input_api": "SendInput",
+			"powershell_mentions": "powershell"
+		}
+	}
+}

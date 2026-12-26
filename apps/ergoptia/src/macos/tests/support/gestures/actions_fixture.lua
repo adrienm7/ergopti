@@ -72,6 +72,7 @@ local OWNERS = {
 	"core.text.engine.toml.reader",
 	"core.text.engine.json",
 	"ai.engine.settings.profile_selector",
+	"ai.engine.tables_data",
 	"ai.engine.prediction.prompt_action",
 	"ai.engine.prediction.tone",
 	"ai.engine.prediction.translate",

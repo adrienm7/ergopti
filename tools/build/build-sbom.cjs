@@ -39,7 +39,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

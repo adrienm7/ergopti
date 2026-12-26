@@ -13,7 +13,7 @@
 
 const assert = require('node:assert/strict');
 const { mount, read } = require('../lib/comparer-mount.cjs');
-const { name } = require('../../lib/products.cjs');
+const { name } = require('../../lib/product/products.cjs');
 
 // The house layout, first of the ranking among the five below.
 const HOUSE = name('layout', 'slug');

@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: CC BY-SA 4.0. Attribution: Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016).
+// License of these tables: CC BY-SA 4.0. Attribution: Hermit Dave, FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016).
 
 /**
  * One table: token → count, in the order of the tokens.

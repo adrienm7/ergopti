@@ -24,9 +24,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { pythonExecutable } = require('../lib/python.cjs');
-const { readExample } = require('../lib/package-example.cjs');
-const { stagePython } = require('../ci/pack-python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
+const { readExample } = require('../lib/modules/package-example.cjs');
+const { stagePython } = require('../ci/publishing/pack-python.cjs');
 
 const MODULE = repoPaths.abs('generator');
 const CONVERTER = path.join(MODULE, 'src', 'linux', 'xkb_generation', 'keylayout_to_xkb.py');
@@ -89,6 +89,32 @@ try {
 			fs.readFileSync(path.join(project, 'theirs', file)),
 			`${file} differs from the repository's converter`
 		);
+
+	// The command the publication workflow runs.
+	const script = repoPaths.abs('tools.ci', 'publishing/pack-python.cjs');
+	const pack = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+	const second = path.join(work, 'second');
+	const packed = pack(MODULE, second);
+	assert.equal(packed.status, 0, packed.stderr);
+	assert.match(packed.stdout, new RegExp(`^${name} \\S+ staged in `));
+	assert.ok(packed.stdout.endsWith(`staged in ${second}\n`), packed.stdout);
+	for (const args of [[], [MODULE], [MODULE, 'x', 'y']]) {
+		const usage = pack(...args);
+		assert.equal(usage.status, 2, args.join(' '));
+		assert.equal(usage.stderr, 'usage: pack-python.cjs <module folder> <empty output folder>\n');
+	}
+	const imported = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(script)})`], {
+		encoding: 'utf8'
+	});
+	assert.deepEqual([imported.status, imported.stdout, imported.stderr], [0, '', '']);
+	const bare = path.join(work, 'bare');
+	fs.mkdirSync(bare);
+	fs.writeFileSync(path.join(bare, 'pyproject.toml'), '[project]\nname = "a"\nversion = "1"\n');
+	assert.throws(
+		() => stagePython(bare, path.join(work, 'none')),
+		/pyproject\.toml has no \[tool\.ergopti\.files\]$/
+	);
+	assert.ok(!fs.existsSync(path.join(work, 'none')), 'a refused project stages nothing');
 
 	const refused = python(['-c', run, 'absent.keylayout']);
 	assert.equal(refused.status, 1);

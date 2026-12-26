@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 
 const tagger = require('../build/tag-hotstring-conflicts.cjs');
-const wordLists = require('../lib/hotstring-word-lists.cjs');
+const wordLists = require('../lib/hotstrings/hotstring-word-lists.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 

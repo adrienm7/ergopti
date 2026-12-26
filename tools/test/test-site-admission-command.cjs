@@ -21,13 +21,13 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const subject = require('../ci/site-deploy-admission.cjs');
+const subject = require('../ci/release/site-deploy-admission.cjs');
 const controls = require('./fixtures/site-deploy-admission-controls.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
 const { fixture, reader, producerPlan } = controls;
-const SCRIPT = path.join(__dirname, '..', 'ci', 'site-deploy-admission.cjs');
+const SCRIPT = path.join(__dirname, '..', 'ci', 'release/site-deploy-admission.cjs');
 const OTHER = 'd'.repeat(40);
 const RECEIPT_LIMIT = 65536;
 const CNAME_LIMIT = 4096;
@@ -153,7 +153,7 @@ function checkout(admitted, folder) {
 
 /** A verified download, its readers planted, says so; `current` says the branch. */
 async function verified(admitted, folder) {
-	const real = require('../ci/site-artifact.cjs');
+	const real = require('../ci/release/site-artifact.cjs');
 	const receipt = path.join(folder, 'admitted.json');
 	const artifact = {
 		...real,

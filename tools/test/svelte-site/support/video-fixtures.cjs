@@ -12,7 +12,7 @@
 'use strict';
 
 const repoPaths = require('../../../lib/repo-paths.cjs');
-const products = require('../../../lib/products.cjs');
+const products = require('../../../lib/product/products.cjs');
 const { load, host, specifier } = require('./video-harness.cjs');
 
 /** The folder of public/ and of the site media that the video scripts spell. */

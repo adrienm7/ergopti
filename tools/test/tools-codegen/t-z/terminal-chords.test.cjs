@@ -15,7 +15,7 @@ const { expand: repoPath } = require('#paths');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const toml = require('smol-toml');
-const { chordsOf } = require('../../../codegen/codegen-terminal-chords.cjs');
+const { chordsOf } = require('../../../codegen/actions/codegen-terminal-chords.cjs');
 const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 
 // ==========================================
@@ -24,7 +24,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-terminal-chords.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-terminal-chords.cjs`;
 const SOURCE = `${repoPath('{ergoptia.shared}')}/shortcuts/data/actions/terminal_chords.toml`;
 const LUA = `${repoPath('{ergoptia.linux}')}/_generated/terminal_chords.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/terminal_chords.ahk`;

@@ -9,7 +9,7 @@
 --- decides which layout each event selects; the input source adapter switches.
 ---
 --- FEATURES & RATIONALE:
---- 1. One owner, initialised once by the daemon. main() sits at LuaJIT's
+--- 1. One owner, initialized once by the daemon. main() sits at LuaJIT's
 ---    upvalue limit, so its callers reach this module through require.
 --- 2. A quit waits for the switch it started: the shutdown coordinator holds
 ---    the exit on is_settled()/when_settled() until the last command answers
@@ -37,7 +37,7 @@ local _event_applied = false
 --- @param deps table { switcher, preferences }: an input_source_switch switcher
 ---   and a reader exposing settings().
 function M.init(deps)
-	if _switcher ~= nil then error("the pause layout switch is already initialised", 2) end
+	if _switcher ~= nil then error("the pause layout switch is already initialized", 2) end
 	if type(deps) ~= "table" or type(deps.switcher) ~= "table" or type(deps.switcher.select) ~= "function"
 		or type(deps.switcher.is_settled) ~= "function" or type(deps.switcher.when_settled) ~= "function"
 		or type(deps.preferences) ~= "table" or type(deps.preferences.settings) ~= "function" then
@@ -48,7 +48,7 @@ function M.init(deps)
 end
 
 local function initialised()
-	if _switcher == nil then error("the pause layout switch is not initialised", 3) end
+	if _switcher == nil then error("the pause layout switch is not initialized", 3) end
 	return _switcher
 end
 
@@ -138,7 +138,7 @@ function M.when_settled(listener) initialised().when_settled(listener) end
 --- @return table switcher
 function M.switcher() return initialised() end
 
---- Test seam: forgets the owner so a test can initialise a fresh one.
+--- Test seam: forgets the owner so a test can initialize a fresh one.
 function M._reset_for_test()
 	_switcher, _preferences = nil, nil
 	_event_applied = false

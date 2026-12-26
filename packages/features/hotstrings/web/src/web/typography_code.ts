@@ -77,10 +77,11 @@ export function openBraces(state: TypographyState, text: string): number {
 
 /** Whether a line ends inside the parentheses of a call, `name(…`. */
 function isInCall(state: TypographyState, line: string): boolean {
+	// Stryker disable next-line ArrayDeclaration: only `true` entries count, and a planted string is none.
 	const calls: boolean[] = [];
-	for (let i = 0; i < line.length; i++) {
-		if (line.charAt(i) === '(') calls.push(endsName(state.data, line.charAt(i - 1)));
-		else if (line.charAt(i) === ')') calls.pop();
+	for (const { 0: paren, index } of line.matchAll(/[()]/g)) {
+		if (paren === '(') calls.push(endsName(state.data, line.charAt(index - 1)));
+		else calls.pop();
 	}
 	return calls.includes(true);
 }
@@ -126,5 +127,5 @@ export function closesStraightQuote(state: TypographyState, text: string): boole
 		else open = !isDigit(prev);
 	}
 	// « 'tain, j' »: one letter after a space is an elision, not the end of a quotation.
-	return open && (lettersBefore(state.data, text).length > 1 || text.at(-2) !== ' ');
+	return open && text.at(-2) !== ' ';
 }

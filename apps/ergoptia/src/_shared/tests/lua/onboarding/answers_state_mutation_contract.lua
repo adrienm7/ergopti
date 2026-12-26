@@ -171,6 +171,17 @@ local function register_report_and_loader_cases(helpers, t)
 		end)
 end
 
+--- The Tap-Holds switch belongs to the page that declares it.
+local function register_state_page_cases(helpers, t)
+	helpers.it("keeps the tap-hold switch when a later page with keys declares none", function()
+		local pages = t.full_pages()
+		pages[2] = { id = "second", groups = { { items = {
+			{ path = "keys.k2", tap_hold_key = "k2", customised_value = "mine", value = true, default = false },
+		} } } }
+		helpers.assert_eq(t.load_pages(pages).tap_hold_state, { path = "keys.enabled", default = false })
+	end)
+end
+
 return function(helpers)
 	local t = require("tests.lua.onboarding.answers_fixture")(helpers)
 	helpers.describe("onboarding commit", function()
@@ -180,5 +191,6 @@ return function(helpers)
 	helpers.describe("onboarding values in force", function()
 		register_current_value_cases(helpers, t)
 		register_report_and_loader_cases(helpers, t)
+		register_state_page_cases(helpers, t)
 	end)
 end

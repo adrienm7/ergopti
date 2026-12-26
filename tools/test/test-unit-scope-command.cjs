@@ -21,7 +21,7 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const UnitScope = require('../ci/unit-scope.cjs');
+const UnitScope = require('../ci/scope/unit-scope.cjs');
 
 let checks = 0;
 
@@ -72,7 +72,7 @@ let checks = 0;
 {
 	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'unit-scope-'));
 	const list = path.join(folder, 'files.txt');
-	const script = path.join(__dirname, '..', 'ci', 'unit-scope.cjs');
+	const script = path.join(__dirname, '..', 'ci', 'scope/unit-scope.cjs');
 	const run = (args, input) => {
 		const env = { ...process.env, UNIT_SCOPE: input };
 		if (input === undefined) delete env.UNIT_SCOPE;

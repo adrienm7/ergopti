@@ -6,10 +6,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const acorn = require('acorn');
-const { luaBlocks, memoizeBySource, scriptTokens } = require('../lib/script-source.cjs');
+const { luaBlocks, memoizeBySource, scriptTokens } = require('../lib/drivers/script-source.cjs');
 
 const source = fs.readFileSync(
-	path.join(__dirname, '../lib/menu-native-llm-parent-binding.cjs'),
+	path.join(__dirname, '../lib/menu/menu-native-llm-parent-binding.cjs'),
 	'utf8'
 );
 const tree = acorn.parse(source, { ecmaVersion: 'latest' });

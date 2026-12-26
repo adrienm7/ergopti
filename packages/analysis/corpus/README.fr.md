@@ -8,15 +8,15 @@ Le corpus que compte l’analyse des dispositions : des textes, des listes de fr
 
 ## Rôle
 
-<!-- translates: f0c099851c68 -->
+<!-- translates: b69c6604d438 -->
 
 Toute analyse de disposition compte les données de ce corpus. Le Comparateur, le Studio et
 l’Optimiseur du Lab y puisent, tout comme les bancs d’essai du site et le Lab de l’application.
 C’est aussi le cas des listes de mots de la couche des dictionnaires. Le corpus contient des textes, des
 listes de fréquences de mots et des tables de comptage, chacun avec sa source et sa licence. Le
 comptage et la notation reviennent au moteur d’analyse ; la liste des corpus intégrés proposés à
-l’utilisateur (`_shared/layouts/data/analysis/corpora.json`) et les tables générées
-(`tools/codegen/codegen-layout-analysis-data-js.cjs`) restent du côté du Lab.
+l’utilisateur (`packages/layout/layouts/src/common/data/analysis/corpora.json`) et les tables générées
+(`tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`) restent du côté du Lab.
 
 Le site publie ce dossier à l’URL `corpus/`, et les applications téléchargent un
 texte du corpus du Studio à partir du dossier parent, sur GitHub. Le chemin d’un

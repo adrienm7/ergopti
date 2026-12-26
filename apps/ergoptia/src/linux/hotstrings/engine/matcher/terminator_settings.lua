@@ -466,8 +466,9 @@ local function plan(document, current, synced)
 		else
 			-- An unusable record, or one added by hand since, stays as written.
 			list[#list + 1] = entry
-			-- An unusable same-key record cannot hide its admitted neighbor.
-			if type(key) == "string" and not was[key] then placed[key] = true end
+			-- Only a record the reader admits takes its key: a broken one must not
+			-- keep the menu from adding that delimiter again.
+			if admitted[index] and type(key) == "string" and not was[key] then placed[key] = true end
 		end
 	end
 	for _, record in ipairs(current.custom) do

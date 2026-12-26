@@ -23,15 +23,21 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const UPDATE_PROOF_BOX = repoPaths.rel('github.workflows', 'macos-update-proof.yml');
 
 /** What Publish needs, in the workflow's order. */
-const RELEASE_NEEDS = Object.freeze(['publication-plan', 'promo-film', 'macos-update']);
+const RELEASE_NEEDS = Object.freeze([
+	'publication-plan',
+	'promo-film',
+	'android-apk',
+	'macos-update'
+]);
 
 /** The jobs only a release runs. */
-const RELEASE_ONLY_JOBS = Object.freeze(['promo-film', 'macos-update', 'release']);
+const RELEASE_ONLY_JOBS = Object.freeze(['promo-film', 'android-apk', 'macos-update', 'release']);
 
 /** The display names, rendered as 'Release / <name>' under ci.yml's Release caller. */
 const RELEASE_JOB_NAMES = Object.freeze({
 	'publication-plan': 'Verify all lanes and original plan',
 	'promo-film': 'Render the promotional film',
+	'android-apk': 'Android APK',
 	'macos-update': 'Update the published applications',
 	release: 'Publish'
 });
@@ -60,6 +66,7 @@ function statusFunctionFixtures(releaseIf) {
 	const starts = {
 		release: `    needs: [${RELEASE_NEEDS.join(', ')}]\n`,
 		'promo-film': afterPreflight('promo-film'),
+		'android-apk': afterPreflight('android-apk'),
 		'macos-update': afterPreflight('macos-update')
 	};
 	return RELEASE_ONLY_JOBS.map((id) => [

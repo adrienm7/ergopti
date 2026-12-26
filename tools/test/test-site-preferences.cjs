@@ -20,7 +20,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const load = (file) => import(pathToFileURL(file).href);
 const siteModule = (file) => load(path.join(repoPaths.abs('site.lib'), 'js', file));

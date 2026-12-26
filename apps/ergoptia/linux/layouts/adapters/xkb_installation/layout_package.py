@@ -78,7 +78,7 @@ class InstallerRoots:
 
 
 def resolve_roots() -> InstallerRoots:
-    """Resolve the installer roots, honouring the sandbox overrides."""
+    """Resolve the installer roots, honoring the sandbox overrides."""
     extensions_root = os.environ.get(ENV_EXTENSIONS_ROOT)
     system_root = os.environ.get(ENV_SYSTEM_ROOT)
     cache_dir = os.environ.get(ENV_CACHE_DIR)
@@ -172,7 +172,7 @@ class LayoutSpec:
     method registers a variant of the system ``fr`` layout
     (``fr`` + ``Ergopti_v2_2_1``). Desktops spell that pair differently:
     GNOME joins it with ``+``, KDE keeps two aligned lists, ``setxkbmap`` and
-    every compositor take two separate settings. Modelling the pair once keeps
+    every compositor take two separate settings. Modeling the pair once keeps
     each spelling derivable and testable.
     """
 
@@ -680,14 +680,14 @@ def format_version(version: tuple[int, ...]) -> str:
 # ---------------------------------------------------------------------------
 #
 # Two generations of installers preceded the current one and both left
-# artefacts outside the extensions package directory:
+# artifacts outside the extensions package directory:
 #
 # - generation 1 (legacy): edited /usr/share/X11/xkb files in place, keeping
 #   numbered backups;
 # - generation 2 (clean v1): created per-file-stem symlinks inside the legacy
 #   X11 tree and appended "<stem> = +<stem>" lines to the system rules/evdev.
 #
-# An upgrade must neutralise those leftovers or two competing type mappings
+# An upgrade must neutralize those leftovers or two competing type mappings
 # can coexist for the same layout.
 
 
@@ -803,7 +803,7 @@ def find_stale_bridge_links(system_root: Path) -> list[Path]:
 
 
 def strip_legacy_evdev_patch(system_root: Path) -> int:
-    """Neutralise the generation-2 patch of the system rules file.
+    """Neutralize the generation-2 patch of the system rules file.
 
     Returns the number of removed lines. Failures are reported through the
     returned count only: callers decide whether the cleanup is fatal (it never

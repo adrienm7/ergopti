@@ -63,7 +63,7 @@ function M.register(helpers, registry_path)
 	local Reader = require("core.text.engine.toml_codec.reader")
 	local Personal = require("hotstrings.engine.catalogue.personal_model")
 	local Entry = require("hotstrings.engine.template.entry")
-	local engine = Entry.load_engine(registry_path)
+	local engine = Entry.load_engine(registry_path, require("core.fs.engine.file_head").read)
 
 	local SOURCE = table.concat({
 		"[_meta]",

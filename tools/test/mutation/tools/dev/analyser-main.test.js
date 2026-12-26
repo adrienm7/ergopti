@@ -255,3 +255,13 @@ test('a layout the library lacks and a gap that is no number fail', async () => 
 		'verify-analyser-scores: overall: not a number (ours NaN, theirs 10)'
 	]);
 });
+
+test('the first redirect status is followed too', async () => {
+	const moved = respond(300, '', { location: '/elsewhere/x.txt' });
+	const world = klanext(
+		['--analyser=klanext'],
+		[moved, respond(200, 'some text'), respond(200, 'other')]
+	);
+	await world.run();
+	assert.deepEqual(world.out, REPORT);
+});

@@ -61,8 +61,7 @@ LLM_Translate_IsLanguageText(Value) {
 	while (Offset <= StrLen(Value)) {
 		ScalarUnit := Ord(SubStr(Value, Offset, 1))
 		if (ScalarUnit >= 0xD800 && ScalarUnit <= 0xDBFF) {
-			if (Offset == StrLen(Value))
-				return false
+			; After the last unit there is nothing, which is no low one either
 			Following := Ord(SubStr(Value, Offset + 1, 1))
 			if (Following < 0xDC00 || Following > 0xDFFF)
 				return false

@@ -198,6 +198,7 @@ function readTrace(stdout, expected) {
 		assert(ahkRows.length <= 256, 'AHK evidence overflow.');
 	}
 	const page = rows.shift();
+	assert(page, 'The trace ends before the native page.');
 	keys(page, [
 		'type',
 		'owner',

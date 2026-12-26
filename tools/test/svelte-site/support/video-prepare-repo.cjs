@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../../lib/repo-paths.cjs');
-const products = require('../../../lib/products.cjs');
+const products = require('../../../lib/product/products.cjs');
 const h = require('./video-harness.cjs');
 
 const SHARED = '/repo/apps/e/shared';
@@ -325,7 +325,7 @@ function memoryFs(files, log, { links, folders, others }) {
 					.filter((file) => file.startsWith(`${p}/`))
 					.map((file) => file.slice(p.length + 1).split('/')[0])
 			);
-			if (!o) return [...names];
+			if (!o?.withFileTypes) return [...names];
 			const extra = others
 				.filter((file) => path.dirname(file) === p)
 				.map((file) => path.basename(file));

@@ -270,7 +270,7 @@ helpers.describe("one-shot settlement: an owned frame", function()
 	end)
 
 	helpers.it("ends the capture when the engine does not agree that it was written", function()
-		assert_eq(heard({ down(S) }, { agrees = false }), { { true }, { "31:1", "31:0" }, "owned input delivery acknowledgement refused" })
+		assert_eq(heard({ down(S) }, { agrees = false }), { { true }, { "31:1", "31:0" }, "owned input delivery acknowledgment refused" })
 	end)
 end)
 

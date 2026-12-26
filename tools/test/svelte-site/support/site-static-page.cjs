@@ -80,6 +80,11 @@ class Element {
 		this.append(...nodes);
 	}
 
+	appendChild(node) {
+		this.append(node);
+		return node;
+	}
+
 	replaceWith(node) {
 		const siblings = this.parentNode.children;
 		siblings[siblings.indexOf(this)] = node;

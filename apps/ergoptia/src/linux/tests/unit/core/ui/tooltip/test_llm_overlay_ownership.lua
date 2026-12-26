@@ -181,6 +181,14 @@ helpers.describe("AI overlay: a draw without its owner", function()
 			end)
 	end)
 
+	helpers.it("hides nothing of the module that replaced it", function()
+		with_shared(nil, function(overlay, scene)
+			scene.on_show = function() package.loaded[OVERLAY] = {}; return false end
+			helpers.assert_eq(overlay.show(offer("a")), false)
+			helpers.assert_eq(scene.hides, 0)
+		end)
+	end)
+
 	helpers.it("a renderer lost under an offer leaves nothing to settle", function()
 		with_shared(nil, function(overlay, scene)
 			overlay.show(offer("a", "b"))
@@ -243,6 +251,19 @@ helpers.describe("AI overlay: a half-drawn window", function()
 		end)
 	end)
 
+	helpers.it("is not hidden by a dismissal that could not settle it", function()
+		with_shared(nil, function(overlay, scene)
+			scene.on_show = function() return false end
+			scene.on_hide = function(count) return count > 2 end
+			helpers.assert_eq(overlay.show(offer("a")), false)
+			helpers.assert_eq(overlay.hide(), false)
+			helpers.assert_eq(scene.hides, 2, "the refused settlement is not followed by another call")
+			helpers.assert_eq(overlay.hide(), true)
+		end)
+	end)
+end)
+
+helpers.describe("AI overlay: a half-drawn window that will not settle", function()
 	helpers.it("stays unsettled while its renderer cannot hide it", function()
 		for name, hide in pairs({ missing = false, throwing = function() error("gtk") end,
 			vague = function() return "hidden" end }) do
@@ -274,6 +295,17 @@ helpers.describe("AI overlay: a half-drawn window", function()
 			answers = { true, true }
 			helpers.assert_eq(overlay.show(offer("c")), true)
 			helpers.assert_eq({ #scene.draws, scene.hides }, { 2, 1 })
+		end)
+	end)
+
+	helpers.it("is not hidden before the preview settled its own draw", function()
+		local settled = true
+		with_shared({ prepare = function() return settled end, showing = function() return false end }, function(overlay, scene)
+			helpers.assert_eq(overlay.show(offer("a")), true)
+			settled = false
+			helpers.assert_eq({ overlay.hide(), scene.hides }, { false, 0 })
+			settled = true
+			helpers.assert_eq({ overlay.hide(), scene.hides }, { true, 1 })
 		end)
 	end)
 
@@ -312,6 +344,18 @@ helpers.describe("AI overlay: the hotstring rows above the offer", function()
 			end)
 	end)
 
+	helpers.it("is an offer already when the preview learns it is covered", function()
+		local overlay_ref, seen
+		with_shared({ showing = function() return true end, covered = function() seen = overlay_ref.is_showing() end },
+			function(overlay)
+				overlay_ref = overlay
+				helpers.assert_eq(overlay.show(offer("a")), true)
+				helpers.assert_eq(seen, true)
+			end)
+	end)
+end)
+
+helpers.describe("AI overlay: a preview it covers or ends with", function()
 	helpers.it("covers a preview that shows without rows to share", function()
 		for name, case in pairs({
 			shown = { showing = function() return true end, covered = 1 },

@@ -17,7 +17,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 // The AHK suite (test_uninstall.ahk) waits on this process for its own
 // TEST_NATIVE_SETTLE_TIMEOUT_MS (60 s): stay under it so a slow hosted runner

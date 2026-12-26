@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('yaml');
 const pipeline = require('../ci-pipeline.cjs');
-const { loadPlan } = require('../../ci/linux-install-matrix.cjs');
+const { loadPlan } = require('../../ci/scope/linux-install-matrix.cjs');
 
 /** Require one genuine producer/consumer before exposing any canonical metadata row. */
 function admit(source, plan) {
@@ -37,7 +37,7 @@ function admit(source, plan) {
 		name: 'Plan the authored installation lots of this run',
 		id: 'install-plan',
 		env: { COMPLETE: '${{ inputs.complete }}' },
-		run: 'node tools/ci/linux-install-matrix.cjs'
+		run: 'node tools/ci/scope/linux-install-matrix.cjs'
 	});
 	const writer = pipeline.step(buildBody, producers[0].name);
 	assert.equal(build.steps.filter((value) => value.uses === 'actions/checkout@v4').length, 1);

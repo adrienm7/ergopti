@@ -235,7 +235,7 @@ async function main() {
 		'site-artifact-integrity: received files and producer context stay exact',
 		async () => {
 			const os = require('node:os');
-			const artifact = require('../ci/site-artifact.cjs');
+			const artifact = require('../ci/release/site-artifact.cjs');
 			const owned = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-site-artifact-test-'));
 			const cname = Buffer.from('fixture.example\n');
 			let assertions = 0;
@@ -431,7 +431,7 @@ async function main() {
 	);
 
 	await check('site-artifact-limits: exact limits accept and successors refuse', async () => {
-		const artifact = require('../ci/site-artifact.cjs');
+		const artifact = require('../ci/release/site-artifact.cjs');
 		const os = require('node:os');
 		const owned = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-site-artifact-limits-'));
 		const limits = artifact.LIMITS;
@@ -515,7 +515,7 @@ async function main() {
 		async () => {
 			const acorn = require('acorn');
 			const os = require('node:os');
-			const actual = fs.readFileSync(path.join(ROOT, 'tools/ci/site-artifact.cjs'), 'utf8');
+			const actual = fs.readFileSync(path.join(ROOT, 'tools/ci/release/site-artifact.cjs'), 'utf8');
 			const parsed = acorn.parse(actual, { ecmaVersion: 'latest' });
 			const declarations = parsed.body
 				.flatMap((node) => (node.type === 'VariableDeclaration' ? node.declarations : []))
@@ -568,10 +568,10 @@ async function main() {
 								throw new Error('unexpected Git actor');
 							}
 						};
-					if (name === '../dev/site/site-context.cjs')
+					if (name.endsWith('/dev/site/site-context.cjs'))
 						return require('../dev/site/site-context.cjs');
-					if (name === '../lib/repo-paths.cjs') return require('../lib/repo-paths.cjs');
-					if (name === '../lib/products.cjs') return require('../lib/products.cjs');
+					if (name.endsWith('/lib/repo-paths.cjs')) return require('../lib/repo-paths.cjs');
+					if (name.endsWith('/product/products.cjs')) return require('../lib/product/products.cjs');
 					if (PAGE_LISTS.includes(name)) return require(name);
 					assert.ok(['node:path', 'node:crypto', 'node:assert/strict'].includes(name));
 					return require(name);
@@ -592,7 +592,7 @@ async function main() {
 	await check(
 		'site-testbuild: complete browser proof binds exact build context and bytes',
 		async () => {
-			const artifact = require('../ci/site-artifact.cjs');
+			const artifact = require('../ci/release/site-artifact.cjs');
 			const os = require('node:os');
 			const owned = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-site-testbuild-'));
 			const context = {
@@ -789,7 +789,7 @@ async function main() {
 		}
 	});
 	await check('both production build legs forward the same complete admitted map', () => {
-		const { planSiteLots } = require('../ci/site-matrix.cjs');
+		const { planSiteLots } = require('../ci/scope/site-matrix.cjs');
 		const expected = planSiteLots('plan', {});
 		assert.deepEqual(expected.matrix, { lot: ['Stable site', 'Development site'] });
 		// Every lot is scanned in every shard of the accessibility scan.
@@ -809,7 +809,7 @@ async function main() {
 			);
 	});
 	await check('foreign, partial, duplicated and reassigned site lot transports refuse', () => {
-		const { planSiteLots } = require('../ci/site-matrix.cjs');
+		const { planSiteLots } = require('../ci/scope/site-matrix.cjs');
 		const expected = planSiteLots('plan', {});
 		const env = {
 			SITE_LOT: 'Stable site',

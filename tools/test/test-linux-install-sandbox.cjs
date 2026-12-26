@@ -44,8 +44,8 @@
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 // The command and its systemd unit bear the application's name.
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
-const { fillCatalogue } = require('../lib/products.cjs');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -57,14 +57,14 @@ const os = require('os');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { openShare } = require('./lib/check-shares.cjs');
 const { upgradesFormerNames } = require('./lib/linux-former-names-upgrade.cjs');
 const { bashPath, stub } = require('./lib/linux-install-sandbox-tools.cjs');
 const { checkoutWithPythonCaches, installedPayload } = require('./lib/python-cache-checkout.cjs');
 const { isLocalWindowsHost, reportNotExecuted } = require('./lib/host-capabilities.cjs');
 // The application's XDG folder, which install.sh seeds under the config root.
-const APP_FOLDER = require('../lib/products.cjs').name('app', 'folder');
+const APP_FOLDER = require('../lib/product/products.cjs').name('app', 'folder');
 
 // A checkout install compiles the Linux native archive helper before it copies
 // anything; Git Bash has no Linux C toolchain, so no scenario can complete.

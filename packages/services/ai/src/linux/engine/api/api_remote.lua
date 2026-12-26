@@ -380,6 +380,7 @@ end
 -- slots. In memory only, and never logged.
 local _access = AccessTokens.new({
 	now = function() return Monotonic.now_sec() end,
+	epoch = os.time,
 	decode = function(text) return Json.decode(text) end,
 	post = function(...) return HttpClient.post(...) end,
 	-- One slice of a signed assertion per tick of the event loop
@@ -732,7 +733,7 @@ end
 function M.thinking_refusal(provider_id, model, result, added, body)
 	if type(result) ~= "table" then return false end
 	return ThinkingOff.handle_refusal(thinking_refused, save_thinking_refused, Logger, LOG, provider_id, model,
-		result.status, M.server_message(result.error_body), added, body)
+		result.status, M.server_message(result.error_body), added, body, os.time())
 end
 
 --- Builds one chat completion request for an entry (openai, anthropic and

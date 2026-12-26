@@ -28,7 +28,7 @@
 
 const fs = require('fs');
 // The command and its systemd unit bear the application's name.
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -361,7 +361,7 @@ if (daemonExecStartsFound === 0) {
 // Desktop launchers are a second user-facing entrypoint. Unlike the AppImage,
 // whose AppRun injects --tray for an argument-free launch, these wrappers pass
 // their arguments through verbatim and therefore need the flag in the entry.
-// Every package writes its entry through tools/lib/app-metadata.cjs: the shell
+// Every package writes its entry through tools/lib/product/app-metadata.cjs: the shell
 // packagers pass the command as --exec, the Arch renderer as exec.
 const EXPLICIT_TRAY_DESKTOP_SOURCES = [
 	// The standalone installer emits through desktop_entry.sh; its real output

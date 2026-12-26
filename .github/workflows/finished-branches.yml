@@ -1,0 +1,48 @@
+# .github/workflows/finished-branches.yml
+#
+# Removes the branches whose work is on dev, a day after their last push
+# (tools/ci/runner/finished-branches.cjs). A branch that holds anything dev does
+# not have is only listed in the run's log, whatever its age.
+#
+# GitHub starts a schedule only from the default branch, so until a release brings
+# this file to main the pushes to dev and the button do the work.
+
+name: Finished branches
+
+on:
+  schedule:
+    - cron: '37 3 * * *'
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finished-branches
+  cancel-in-progress: false
+
+jobs:
+  remove:
+    name: Remove the finished branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Every branch with its history: the proofs compare commits and files.
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Remove the branches whose work is on dev
+        run: node tools/ci/runner/finished-branches.cjs remove

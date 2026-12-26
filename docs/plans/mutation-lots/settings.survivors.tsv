@@ -1,0 +1,293 @@
+file	line	state	operator	original	replacement
+{ergoptia.linux}/settings/engine/migration/legacy_folder_migration.lua	185	survived	number	1	2
+{ergoptia.linux}/settings/engine/migration/legacy_folder_migration.lua	185	survived	number	1	2
+{ergoptia.linux}/settings/engine/paths.lua	138	survived	number	1	2
+{ergoptia.linux}/settings/engine/paths.lua	138	survived	boolean	true	false
+{ergoptia.linux}/settings/engine/paths.lua	143	survived	string	""	"mutated"
+{ergoptia.linux}/settings/engine/paths.lua	150	survived	number	1	2
+{ergoptia.linux}/settings/engine/paths.lua	150	survived	boolean	true	false
+{ergoptia.linux}/settings/engine/paths.lua	304	survived	boolean	true	false
+{ergoptia.linux}/settings/engine/paths.lua	373	survived	condition	logs_dir ~= nil	true
+{ergoptia.linux}/settings/engine/preferences/owned_programs.lua	50	survived	number	1	2
+{ergoptia.linux}/settings/engine/preferences/owned_programs.lua	50	survived	boolean	true	false
+{ergoptia.linux}/settings/engine/preferences/program_binding_transaction.lua	173	survived	statement	transaction.release()	do end
+{ergoptia.linux}/settings/engine/scope/global_scope.lua	103	survived	condition	not owner.pending()	false
+{ergoptia.linux}/settings/engine/scope/script_scope.lua	140	survived	logic	or	and
+{ergoptia.linux}/settings/ui/dir_picker.lua	21	survived	string	""	"mutated"
+{ergoptia.linux}/settings/ui/dir_picker.lua	27	survived	condition	normalized == ""	false
+{ergoptia.linux}/settings/ui/dir_picker.lua	27	survived	string	""	"mutated"
+{ergoptia.linux}/settings/ui/dir_picker.lua	27	survived	return	config_paths.default_config_dir()	nil
+{ergoptia.linux}/settings/ui/menu/configuration.lua	17	survived	assignment	ManifestMenu = nil	do end
+{ergoptia.linux}/settings/ui/paths_editor/bridge.lua	247	survived	condition	_save_owner == owner	true
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	145	survived	string	"cleared"	""
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	168	survived	assignment	left, right = copy_entries(left), copy_entries(right)	do end
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	169	survived	condition	#left ~= #right	false
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	169	survived	boolean	false	true
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	172	survived	condition	entry.path ~= other.path or entry.backup ~= other.backup\n\t\t\t\tor entry.existed ~= other.existed	false
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	172	survived	logic	or	and
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	173	survived	logic	or	and
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	174	survived	condition	entry.existed == true and (entry.identity.dev ~= other.identity.dev\n\t\t\t\tor entry.identity.ino ~= other.identity.ino)	false
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	174	survived	comparison	==	~=
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	174	survived	boolean	true	false
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	175	survived	logic	or	and
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	175	survived	boolean	false	true
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	194	survived	statement	Logger.error(LOG, "Factory-reset journal was replaced by another writer; it is kept.")	do end
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	195	survived	return	nil, "error", "journal replaced by another writer"	nil
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	195	survived	string	"error"	""
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	195	survived	string	"journal replaced by another writer"	""
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	204	survived	condition	owner.limit	false
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	206	survived	condition	status ~= "ok"	false
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	206	survived	logic	or	and
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	229	survived	condition	status == "ok" and observed.phase == next_phase\n\t\t\tand same_entries(observed.entries, next_entries)	false
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	229	survived	string	"ok"	""
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	229	survived	comparison	==	~=
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	231	survived	assignment	owner.current_record = observed	do end
+{ergoptia.macos}/settings/engine/factory_reset_journal.lua	405	survived	assignment	owner.limit = { phase = "prepared", entries = validated }	do end
+{ergoptia.macos}/settings/engine/paths.lua	87	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	101	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	101	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	162	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	170	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	209	survived	boolean	true	false
+{ergoptia.macos}/settings/engine/paths.lua	257	survived	boolean	true	false
+{ergoptia.macos}/settings/engine/paths.lua	274	survived	condition	parsed[LOGS_DIR_KEY] ~= nil	true
+{ergoptia.macos}/settings/engine/paths.lua	277	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	322	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	339	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	349	survived	condition	_ensured_dirs[path]	true
+{ergoptia.macos}/settings/engine/paths.lua	352	survived	assignment	_ensured_dirs[path] = nil	do end
+{ergoptia.macos}/settings/engine/paths.lua	358	survived	condition	hs.fs and type(hs.fs.mkdir) == "function"	true
+{ergoptia.macos}/settings/engine/paths.lua	358	survived	logic	and	or
+{ergoptia.macos}/settings/engine/paths.lua	404	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	424	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	439	survived	boolean	false	true
+{ergoptia.macos}/settings/engine/paths.lua	463	survived	assignment	_bootstrap_status = "ok"	do end
+{ergoptia.macos}/settings/engine/paths.lua	463	survived	string	"ok"	""
+{ergoptia.macos}/settings/engine/paths.lua	475	survived	boolean	false	true
+{ergoptia.macos}/settings/engine/paths.lua	477	survived	boolean	false	true
+{ergoptia.macos}/settings/engine/paths.lua	480	survived	boolean	false	true
+{ergoptia.macos}/settings/engine/paths.lua	483	survived	assignment	_bootstrap_status = "ok"	do end
+{ergoptia.macos}/settings/engine/paths.lua	483	survived	string	"ok"	""
+{ergoptia.macos}/settings/engine/paths.lua	487	survived	assignment	_bootstrap_status = "absent"	do end
+{ergoptia.macos}/settings/engine/paths.lua	487	survived	string	"absent"	""
+{ergoptia.macos}/settings/engine/paths.lua	491	survived	boolean	true	false
+{ergoptia.macos}/settings/engine/paths.lua	599	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	608	survived	assignment	_bootstrap_snapshot = nil	do end
+{ergoptia.macos}/settings/engine/paths.lua	632	survived	string	"ok"	""
+{ergoptia.macos}/settings/engine/paths.lua	635	survived	string	"ok"	""
+{ergoptia.macos}/settings/engine/paths.lua	741	survived	condition	expanded == nil	false
+{ergoptia.macos}/settings/engine/paths.lua	743	survived	condition	normalized == nil	false
+{ergoptia.macos}/settings/engine/paths.lua	752	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	802	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	814	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	824	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/paths.lua	824	survived	string	""	"mutated"
+{ergoptia.macos}/settings/engine/preferences/preferences.lua	60	survived	condition	type(check) ~= "function"	false
+{ergoptia.macos}/settings/engine/preferences/preferences.lua	60	survived	boolean	false	true
+{ergoptia.macos}/settings/engine/registry_cache.lua	233	survived-earlier-run	number	0	1
+{ergoptia.macos}/settings/engine/registry_cache.lua	320	survived-earlier-run	condition	name ~= "." and name ~= ".."	true
+{ergoptia.macos}/settings/engine/registry_cache.lua	320	survived-earlier-run	string	"."	""
+{ergoptia.macos}/settings/engine/registry_cache.lua	320	survived-earlier-run	logic	and	or
+{ergoptia.macos}/settings/engine/registry_cache.lua	320	survived-earlier-run	string	".."	""
+{ergoptia.macos}/settings/engine/scope/preferences_scope.lua	21	survived-earlier-run	number	1	2
+{ergoptia.macos}/settings/engine/scope/preferences_scope.lua	21	survived-earlier-run	boolean	true	false
+{ergoptia.macos}/settings/engine/scope/preferences_scope.lua	76	survived-earlier-run	statement	assert(type(runtime_parameters) == "table", "scope parameter inventory is unavailable")	do end
+{ergoptia.macos}/settings/engine/scope/preferences_scope.lua	79	survived-earlier-run	statement	assert(type(parameters) == "table", "scope parameter inventory is unavailable")	do end
+{ergoptia.macos}/settings/engine/scope/preferences_scope.lua	79	survived-earlier-run	string	"scope parameter inventory is unavailable"	""
+{ergoptia.macos}/settings/ui/cleanup.lua	19	survived-earlier-run	boolean	false	true
+{ergoptia.macos}/settings/ui/cleanup.lua	26	survived-earlier-run	boolean	false	true
+{ergoptia.macos}/settings/ui/cleanup.lua	30	survived-earlier-run	boolean	true	false
+{ergoptia.macos}/settings/ui/cleanup.lua	50	survived-earlier-run	boolean	false	true
+{ergoptia.macos}/settings/ui/cleanup.lua	55	survived-earlier-run	boolean	false	true
+{ergoptia.macos}/settings/ui/cleanup.lua	60	survived-earlier-run	boolean	false	true
+{ergoptia.macos}/settings/ui/cleanup.lua	77	survived-earlier-run	boolean	false	true
+{ergoptia.macos}/settings/ui/cleanup.lua	79	survived-earlier-run	return	active == owner and owner.view == view	nil
+{ergoptia.macos}/settings/ui/cleanup.lua	79	survived-earlier-run	comparison	==	~=
+{ergoptia.macos}/settings/ui/cleanup.lua	79	survived-earlier-run	logic	and	or
+{ergoptia.macos}/settings/ui/cleanup.lua	79	survived-earlier-run	comparison	==	~=
+{ergoptia.macos}/settings/ui/cleanup.lua	135	survived-earlier-run	condition	active == owner	true
+{ergoptia.macos}/settings/ui/cleanup.lua	139	survived-earlier-run	condition	active == owner	true
+{ergoptia.macos}/settings/ui/menu/preferences_transaction.lua	146	survived-earlier-run	number	2	3
+{ergoptia.shared}/settings/engine/keys.lua	73	survived	string	"hotstrings.dynamic.ssn_prefixes.enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	74	survived	string	"hotstrings.dynamic.ssn_prefixes.time_activation_seconds"	""
+{ergoptia.shared}/settings/engine/keys.lua	75	survived	string	"hotstrings.dynamic.text_expansion_personal_information"	""
+{ergoptia.shared}/settings/engine/keys.lua	76	survived	string	"hotstrings.dynamic.text_expansion_personal_information.enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	77	survived	string	"hotstrings.dynamic.text_expansion_personal_information.time_activation_seconds"	""
+{ergoptia.shared}/settings/engine/keys.lua	78	survived	string	"hotstrings.dynamic.user_code"	""
+{ergoptia.shared}/settings/engine/keys.lua	79	survived	string	"hotstrings.dynamic.user_code.enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	81	survived	string	"hotstrings.enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	84	survived	string	"hotstrings.magic_key"	""
+{ergoptia.shared}/settings/engine/keys.lua	85	survived	string	"hotstrings.personal"	""
+{ergoptia.shared}/settings/engine/keys.lua	86	survived	string	"hotstrings.personal_only_apps"	""
+{ergoptia.shared}/settings/engine/keys.lua	95	survived	string	"hotstrings.rolls"	""
+{ergoptia.shared}/settings/engine/keys.lua	96	survived	string	"hotstrings.sfbs_reduction"	""
+{ergoptia.shared}/settings/engine/keys.lua	102	survived	string	"hotstrings.typography"	""
+{ergoptia.shared}/settings/engine/keys.lua	103	survived	string	"hotstrings.typography.active"	""
+{ergoptia.shared}/settings/engine/keys.lua	104	survived	string	"hotstrings.typography.apostrophe"	""
+{ergoptia.shared}/settings/engine/keys.lua	105	survived	string	"hotstrings.typography.dashes"	""
+{ergoptia.shared}/settings/engine/keys.lua	106	survived	string	"hotstrings.typography.ellipsis"	""
+{ergoptia.shared}/settings/engine/keys.lua	107	survived	string	"hotstrings.typography.language"	""
+{ergoptia.shared}/settings/engine/keys.lua	108	survived	string	"hotstrings.typography.quotes"	""
+{ergoptia.shared}/settings/engine/keys.lua	109	survived	string	"hotstrings.typography.spaces"	""
+{ergoptia.shared}/settings/engine/keys.lua	110	survived	string	"layout"	""
+{ergoptia.shared}/settings/engine/keys.lua	121	survived	string	"layout.game_chat_default_keys"	""
+{ergoptia.shared}/settings/engine/keys.lua	122	survived	string	"layout.game_chat_keys"	""
+{ergoptia.shared}/settings/engine/keys.lua	123	survived	string	"layout.game_chat_resync_key"	""
+{ergoptia.shared}/settings/engine/keys.lua	124	survived	string	"layout.game_chat_vision"	""
+{ergoptia.shared}/settings/engine/keys.lua	125	survived	string	"layout.game_chat_vision_interval_ms"	""
+{ergoptia.shared}/settings/engine/keys.lua	127	survived	string	"layout.game_keys_apps"	""
+{ergoptia.shared}/settings/engine/keys.lua	129	survived	string	"layout.on_pause"	""
+{ergoptia.shared}/settings/engine/keys.lua	130	survived	string	"layout.on_resume"	""
+{ergoptia.shared}/settings/engine/keys.lua	131	survived	string	"layout.pause_switch_enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	132	survived	string	"layout.shortcut_layout"	""
+{ergoptia.shared}/settings/engine/keys.lua	133	survived	string	"layout.virtual_keyboard"	""
+{ergoptia.shared}/settings/engine/keys.lua	134	survived	string	"llm"	""
+{ergoptia.shared}/settings/engine/keys.lua	135	survived	string	"llm.agent_disabled_apps"	""
+{ergoptia.shared}/settings/engine/keys.lua	136	survived	string	"llm.agent_mode"	""
+{ergoptia.shared}/settings/engine/keys.lua	137	survived	string	"llm.agent_system1"	""
+{ergoptia.shared}/settings/engine/keys.lua	138	survived	string	"llm.agent_system2"	""
+{ergoptia.shared}/settings/engine/keys.lua	139	survived	string	"llm.app_profile_overrides"	""
+{ergoptia.shared}/settings/engine/keys.lua	140	survived	string	"llm.display"	""
+{ergoptia.shared}/settings/engine/keys.lua	146	survived	string	"llm.generation"	""
+{ergoptia.shared}/settings/engine/keys.lua	147	survived	string	"llm.generation.auto_raise_temp"	""
+{ergoptia.shared}/settings/engine/keys.lua	148	survived	string	"llm.generation.context_length"	""
+{ergoptia.shared}/settings/engine/keys.lua	149	survived	string	"llm.generation.max_words"	""
+{ergoptia.shared}/settings/engine/keys.lua	150	survived	string	"llm.generation.min_words"	""
+{ergoptia.shared}/settings/engine/keys.lua	151	survived	string	"llm.generation.reset_on_nav"	""
+{ergoptia.shared}/settings/engine/keys.lua	152	survived	string	"llm.generation.sequential_mode"	""
+{ergoptia.shared}/settings/engine/keys.lua	153	survived	string	"llm.generation.temperature"	""
+{ergoptia.shared}/settings/engine/keys.lua	154	survived	string	"llm.models"	""
+{ergoptia.shared}/settings/engine/keys.lua	155	survived	string	"llm.models.mlx"	""
+{ergoptia.shared}/settings/engine/keys.lua	156	survived	string	"llm.models.ollama"	""
+{ergoptia.shared}/settings/engine/keys.lua	157	survived	string	"llm.models.selected"	""
+{ergoptia.shared}/settings/engine/keys.lua	158	survived	string	"llm.models.user_models"	""
+{ergoptia.shared}/settings/engine/keys.lua	159	survived	string	"llm.navigation"	""
+{ergoptia.shared}/settings/engine/keys.lua	160	survived	string	"llm.navigation.arrow_nav_enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	161	survived	string	"llm.navigation.nav_modifiers"	""
+{ergoptia.shared}/settings/engine/keys.lua	162	survived	string	"llm.navigation.val_modifiers"	""
+{ergoptia.shared}/settings/engine/keys.lua	163	survived	string	"llm.onboarding_seen"	""
+{ergoptia.shared}/settings/engine/keys.lua	164	survived	string	"llm.profiles"	""
+{ergoptia.shared}/settings/engine/keys.lua	165	survived	string	"llm.profiles.active"	""
+{ergoptia.shared}/settings/engine/keys.lua	166	survived	string	"llm.profiles.auto_profile_for_model"	""
+{ergoptia.shared}/settings/engine/keys.lua	168	survived	string	"llm.profiles.shortcuts"	""
+{ergoptia.shared}/settings/engine/keys.lua	169	survived	string	"llm.trigger"	""
+{ergoptia.shared}/settings/engine/keys.lua	170	survived	string	"llm.trigger.after_hotstring"	""
+{ergoptia.shared}/settings/engine/keys.lua	172	survived	string	"llm.trigger.disabled_apps"	""
+{ergoptia.shared}/settings/engine/keys.lua	173	survived	string	"llm.trigger.inline_autotype"	""
+{ergoptia.shared}/settings/engine/keys.lua	174	survived	string	"llm.trigger.instant_on_word_end"	""
+{ergoptia.shared}/settings/engine/keys.lua	176	survived	string	"llm.trigger.secure_filter_enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	177	survived	string	"llm.trigger.shortcut"	""
+{ergoptia.shared}/settings/engine/keys.lua	178	survived	string	"llm.trigger.url_bar_filter_enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	179	survived	string	"llm.trigger.while_hotstring_tooltip"	""
+{ergoptia.shared}/settings/engine/keys.lua	180	survived	string	"llm.user_profiles"	""
+{ergoptia.shared}/settings/engine/keys.lua	181	survived	string	"metrics"	""
+{ergoptia.shared}/settings/engine/keys.lua	182	survived	string	"metrics.disabled_apps"	""
+{ergoptia.shared}/settings/engine/keys.lua	183	survived	string	"metrics.enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	184	survived	string	"metrics.never_clear"	""
+{ergoptia.shared}/settings/engine/keys.lua	185	survived	string	"metrics.private_filter_enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	186	survived	string	"metrics.secure_filter_enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	187	survived	string	"metrics.system_auth_filter_enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	188	survived	string	"metrics.wpm_menubar_colors"	""
+{ergoptia.shared}/settings/engine/keys.lua	189	survived	string	"metrics.wpm_menubar_visible"	""
+{ergoptia.shared}/settings/engine/keys.lua	190	survived	string	"metrics.wpm_widget_colors"	""
+{ergoptia.shared}/settings/engine/keys.lua	191	survived	string	"metrics.wpm_widget_graph"	""
+{ergoptia.shared}/settings/engine/keys.lua	192	survived	string	"metrics.wpm_widget_visible"	""
+{ergoptia.shared}/settings/engine/keys.lua	193	survived	string	"mod_combos"	""
+{ergoptia.shared}/settings/engine/keys.lua	194	survived	string	"mod_combos.config"	""
+{ergoptia.shared}/settings/engine/keys.lua	195	survived	string	"mod_combos.enabled"	""
+{ergoptia.shared}/settings/engine/keys.lua	196	survived	string	"mod_combos.simultaneous_threshold_ms"	""
+{ergoptia.shared}/settings/engine/keys.lua	197	survived	string	"mod_combos.symmetric"	""
+{ergoptia.shared}/settings/engine/keys.lua	198	survived	string	"network"	""
+{ergoptia.shared}/settings/engine/keys.lua	199	survived	string	"network.proxy_override"	""
+{ergoptia.shared}/settings/engine/keys.lua	200	survived	string	"script"	""
+{ergoptia.shared}/settings/engine/keys.lua	201	survived	string	"script.alt_gr_is_kana_remap"	""
+{ergoptia.shared}/settings/engine/keys.lua	203	survived	string	"script.dock_icon_with_windows"	""
+{ergoptia.shared}/settings/engine/keys.lua	204	survived	string	"script.locale"	""
+{ergoptia.shared}/settings/engine/keys.lua	206	survived	string	"script.prepared_reload"	""
+{ergoptia.shared}/settings/engine/keys.lua	207	survived	string	"script.reading_font"	""
+{ergoptia.shared}/settings/engine/keys.lua	208	survived	string	"script.reading_spacing"	""
+{ergoptia.shared}/settings/engine/keys.lua	210	survived	string	"shortcuts"	""
+{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua	48	survived-earlier-run	comparison	<=	<
+{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua	48	survived-earlier-run	arithmetic	+	-
+{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua	90	survived-earlier-run	condition	M.same_folder(removed, dir) or M.below(dir, removed)	true
+{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua	93	survived-earlier-run	assignment	standing[#standing + 1] = removed	do end
+{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua	93	survived-earlier-run	arithmetic	+	-
+{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua	93	survived-earlier-run	number	1	2
+{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua	112	survived-earlier-run	assignment	report.restored = report.restored or {}	do end
+{ergoptia.shared}/settings/engine/migration/legacy_folder_rows.lua	122	survived-earlier-run	condition	moved == entry	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	62	survived-earlier-run	condition	type(published) ~= "table"	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	62	survived-earlier-run	string	"table"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	75	survived-earlier-run	condition	type(ports) ~= "function"	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	88	survived-earlier-run	condition	Records == nil	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	125	survived-earlier-run	number	1	2
+{ergoptia.shared}/settings/engine/migration/migrate.lua	215	survived-earlier-run	string	"k"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	250	survived-earlier-run	condition	type(source) ~= "table"	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	250	survived-earlier-run	boolean	false	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	254	survived-earlier-run	condition	memo.content == source.content and memo.version == version and memo.stampless == stampless_current	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	269	survived-earlier-run	assignment	_current_memo = { content = source.content, version = version, stampless = stampless_current, answer = answer }	do end
+{ergoptia.shared}/settings/engine/migration/migrate.lua	332	survived-earlier-run	assignment	record.reading = nil	do end
+{ergoptia.shared}/settings/engine/migration/migrate.lua	403	survived-earlier-run	string	""	"mutated"
+{ergoptia.shared}/settings/engine/migration/migrate.lua	675	survived-earlier-run	condition	type(node) ~= "table"	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	816	survived-earlier-run	condition	type(parts) ~= "table" or #parts < #prefix	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	816	survived-earlier-run	logic	or	and
+{ergoptia.shared}/settings/engine/migration/migrate.lua	816	survived-earlier-run	comparison	<	<=
+{ergoptia.shared}/settings/engine/migration/migrate.lua	863	survived-earlier-run	assignment	copy[key] = entry	do end
+{ergoptia.shared}/settings/engine/migration/migrate.lua	945	survived-earlier-run	condition	child	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	962	survived-earlier-run	boolean	false	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1168	survived-earlier-run	statement	drop_if_empty(sections, op.section)	do end
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1361	survived-earlier-run	string	""	"mutated"
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1401	survived-earlier-run	condition	#pending > 0	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1401	survived-earlier-run	comparison	>	>=
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1406	survived-earlier-run	condition	#pending > 0 or next(after.sections[name]) == nil	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1406	survived-earlier-run	comparison	>	>=
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1406	survived-earlier-run	comparison	==	~=
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1420	survived-earlier-run	comparison	>	>=
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1420	survived-earlier-run	number	0	1
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1438	survived-earlier-run	number	0	1
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	condition	#out > 0 and out[#out] == "" and source:sub(-1) == "\\n"	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	comparison	>	>=
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	comparison	>	<=
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	number	0	1
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	string	""	"mutated"
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	sign	-	
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	number	1	2
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	string	"\\n"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1441	survived-earlier-run	assignment	out[#out] = eol	do end
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1466	survived-earlier-run	condition	not before	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1466	survived-earlier-run	return	{ outcome = "failed", version = version, detail = scan }	nil
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1466	survived-earlier-run	string	"failed"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1517	survived-earlier-run	condition	op.op == "move_ergopti_variant" or op.op == "rename_prefix"	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1584	survived-earlier-run	string	""	"mutated"
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1603	survived-earlier-run	logic	or	and
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1603	survived-earlier-run	string	""	"mutated"
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1773	survived-earlier-run	assignment	record.adapter_publisher = rawget(record.adapter, "write_if_unchanged_admitted")	do end
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1773	survived-earlier-run	string	"write_if_unchanged_admitted"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1778	survived-earlier-run	string	"failed"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1851	survived-earlier-run	condition	not rawequal(rawget(writer(), "read_classified"), native_read)	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1851	survived-earlier-run	return	nil, "error", "migration reader changed"	nil
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1851	survived-earlier-run	string	"migration reader changed"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1854	survived-earlier-run	assignment	record.reading = nil	do end
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1855	survived-earlier-run	condition	not called	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1855	survived-earlier-run	return	nil, "error", tostring(content)	nil
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1914	survived-earlier-run	condition	plan.outcome == "newer"	false
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1914	survived-earlier-run	string	"newer"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1915	survived-earlier-run	return	refuse("newer", "the file declares schema v" .. version_text(plan.version)\n\t\t\t.. ", newer than this build's v" .. version_text(registry.current))	nil
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1915	survived-earlier-run	string	"newer"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1915	survived-earlier-run	string	"the file declares schema v"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1916	survived-earlier-run	string	", newer than this build's v"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1920	survived-earlier-run	condition	type(plan.detail) == "string" and is_refusal(plan.detail)	true
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1920	survived-earlier-run	logic	and	or
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1923	survived-earlier-run	return	refuse("invalid", "[_meta] schema_version is not a positive integer")	nil
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1923	survived-earlier-run	string	"invalid"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1923	survived-earlier-run	string	"[_meta] schema_version is not a positive integer"	""
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1956	survived-earlier-run	assignment	record.publication = nil	do end
+{ergoptia.shared}/settings/engine/migration/migrate.lua	1957	survived-earlier-run	condition	not called	false
+{ergoptia.shared}/settings/engine/migration/obsolete_parents.lua	15	survived-earlier-run	statement	assert(type(key) == "number" and key >= 1 and key % 1 == 0,\n\t\t\tdescription .. " must be a dense array")	do end
+{ergoptia.shared}/settings/engine/migration/obsolete_parents.lua	24	survived-earlier-run	condition	#path < #prefix	false
+{ergoptia.shared}/settings/engine/migration/obsolete_parents.lua	56	survived-earlier-run	logic	and	or
+{ergoptia.shared}/settings/engine/migration/outdated.lua	199	survived-earlier-run	number	1	2
+{ergoptia.shared}/settings/engine/migration/respell.lua	165	survived-earlier-run	condition	not shapes.arrays[value]	true
+{ergoptia.shared}/settings/engine/migration/respell.lua	182	survived-earlier-run	comparison	>	>=
+{ergoptia.shared}/settings/engine/migration/respell.lua	187	survived-earlier-run	condition	is_map(value)	true
+{ergoptia.shared}/settings/engine/migration/respell.lua	274	survived-earlier-run	logic	or	and
+{ergoptia.shared}/onboarding/engine/answers.lua	100	killed-by-later-test	condition	type(page.state) == "table"	true

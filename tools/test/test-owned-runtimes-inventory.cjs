@@ -19,7 +19,7 @@
  *    `programs` list. Rows are read from the JSON, not parsed from Markdown.
  *    A Windows name compares without its `.exe` and without case.
  * 3. The registry load rejects a row whose decision is outside its closed
- *    vocabulary (tools/lib/owned-runtimes.cjs).
+ *    vocabulary (tools/lib/product/owned-runtimes.cjs).
  * ==============================================================================
  */
 
@@ -29,7 +29,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { costRatio } = require('./lib/cost-ratio.cjs');
 const Spawned = require('./lib/spawned-tools.cjs');
-const Registry = require('../lib/owned-runtimes.cjs');
+const Registry = require('../lib/product/owned-runtimes.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const DATA = path.relative(ROOT, Registry.DATA_PATH);
@@ -211,7 +211,7 @@ for (const driver of DRIVERS) {
 			missing,
 			[],
 			`add each program to the "programs" of a ${driver} row of ${DATA}, with its decision, ` +
-				'then run node tools/codegen/codegen-owned-runtimes.cjs:\n' +
+				'then run node tools/codegen/network/codegen-owned-runtimes.cjs:\n' +
 				missing.join('\n')
 		);
 	});

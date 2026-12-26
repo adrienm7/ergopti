@@ -27,7 +27,7 @@ section 9.12).
 
 ## API publique
 
-<!-- translates: 1fb1fd5b8524 -->
+<!-- translates: 1d2c34c65ded -->
 
 Le point d’entrée public est `src/common/index.js`. Il exporte :
 
@@ -40,7 +40,7 @@ Le point d’entrée public est `src/common/index.js`. Il exporte :
 npm reçoit `src/node/index.js`, qui l’appelle avec des copies du modèle, du codec et des tables.
 
 Ce point d’entrée ne lit aucun fichier et ne connaît aucun chemin du dépôt. Dans ce dépôt, c’est
-`tools/lib/layout-source.cjs` qui charge les scripts, le codec et les tables, puis l’appelle.
+`tools/lib/layouts/layout-source.cjs` qui charge les scripts, le codec et les tables, puis l’appelle.
 
 ## Données
 

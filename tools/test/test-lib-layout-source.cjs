@@ -29,7 +29,7 @@ const plant = (file, exports) => {
 	require.cache[id] = { id, loaded: true, exports };
 };
 const fresh = (name) => {
-	const id = require.resolve(`../lib/${name}.cjs`);
+	const id = require.resolve(`../lib/layouts/${name}.cjs`);
 	planted.push(id);
 	delete require.cache[id];
 	return require(id);
@@ -108,7 +108,7 @@ try {
 			}
 		}
 	};
-	plant('../lib/layout-source.cjs', { loadLayoutSource: () => source });
+	plant('../lib/layouts/layout-source.cjs', { loadLayoutSource: () => source });
 	const lua = (result) => {
 		spawn = (command, args, options) => {
 			calls.push([command, args.at(-1), JSON.parse(options.input)]);
@@ -203,7 +203,7 @@ try {
 
 	const TARGETS = ['macos', 'linux', 'windows', 'driver_macos', 'driver_linux', 'web'];
 	let answers;
-	plant('../lib/layout-source.cjs', {
+	plant('../lib/layouts/layout-source.cjs', {
 		loadLayoutSource: () => ({
 			capabilities: () => TARGETS.map((target) => ({ target, status: 'pure' })),
 			exportMacos: (document, options, icons) => answers.macos(document, options, icons),
@@ -211,8 +211,12 @@ try {
 			driverOmissions: (document, platform, omitted) => answers.driver(document, platform, omitted)
 		})
 	});
-	plant('../lib/layout-source-xkb.cjs', { exportXkb: (document) => answers.linux(document) });
-	plant('../lib/layout-source-klc.cjs', { exportKlc: (document) => answers.windows(document) });
+	plant('../lib/layouts/layout-source-xkb.cjs', {
+		exportXkb: (document) => answers.linux(document)
+	});
+	plant('../lib/layouts/layout-source-klc.cjs', {
+		exportKlc: (document) => answers.windows(document)
+	});
 	const { targetReport } = fresh('layout-source-report');
 	const omission = (reason) => ({ reason });
 	const good = {

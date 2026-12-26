@@ -44,7 +44,7 @@ archival: no releases, and no commits after January 2022 were visible [2].
 - **Iteration.** Commits in 2021 show a long run of single swaps: `k`-`q`,
   `q`-`w`, `b`-`g`, `c`-`g`, "Rotate punctuation out of center", and a split
   into "symmetric vs traditional" forms [2]. Layouts Wiki's APT v1 has the same
-  right-hand vowel block as CTGAP 2.0 and puts `'` and `/` in the left centre
+  right-hand vowel block as CTGAP 2.0 and puts `'` and `/` in the left center
   column [4].
 
 ## Goals and design principles
@@ -85,8 +85,8 @@ The README gives no list of goals. Its sections show its priorities [1]:
   `x` with the index finger [1]. The README credits Colemak users with
   popularizing the idea [1].
 
-- **Punctuation out of the centre.** A July 2021 commit moved punctuation out of
-  the centre columns. In v3, `,` `.` `'` `/` sit on the right bottom row [1][2].
+- **Punctuation out of the center.** A July 2021 commit moved punctuation out of
+  the center columns. In v3, `,` `.` `'` `/` sit on the right bottom row [1][2].
 - **Version history** (Layouts Wiki transcriptions; secondary) [4]:
 
   ```text

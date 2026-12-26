@@ -186,7 +186,7 @@ var LayoutSourceIO = (function () {
 
 	/**
 	 * Per-target support: the format owner's report, with the compiler's own
-	 * macOS and driver rows for a structured source, as tools/lib/layout-source-report.cjs
+	 * macOS and driver rows for a structured source, as tools/lib/layouts/layout-source-report.cjs
 	 * builds them. The Linux XKB and Windows KLC rows stay the format owner's
 	 * until a download runs their converters (xkbArchive, klcFile).
 	 * @param {object} doc @returns {object[]}

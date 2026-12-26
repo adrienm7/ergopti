@@ -31,7 +31,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { app } = require('../lib/identifiers.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
 const { createDriver } = require('../dev/ahk/bench-ahk-reload.cjs');
 const { benchmarkFixturePaths } = require('../dev/ahk/bench-ahk-startup.cjs');
 const {

@@ -18,7 +18,7 @@
 const assert = require('node:assert/strict');
 
 const audit = require('../lint/audit-gui-titles.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 // The brands the composers add, as the product manifest spells them.
 const APP = products.name('app', 'display');

@@ -22,7 +22,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const toml = require('smol-toml');
-const Formats = require('../lib/format-versions.cjs');
+const Formats = require('../lib/modules/format-versions.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

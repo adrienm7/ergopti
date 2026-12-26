@@ -1,0 +1,109 @@
+// tools/lib/android-app.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android App Scope
+ * DESCRIPTION:
+ * Says which changes reach the Android keyboard and whether this host can build
+ * it. CI's planner and the local gate ask here, so that both test the app for the
+ * same files.
+ *
+ * FEATURES & RATIONALE:
+ * 1. The app reads shared data at build time: layouts, hotstrings, words, boards.
+ *    INPUTS names them; run-tests.cjs watches the build and fails on a file read
+ *    outside them, so the list cannot fall behind.
+ * 2. A host without the tools defers the gate with the command that installs them.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { expand, rel } = require('./repo-paths.cjs');
+
+/** The app's own folder. */
+const APP = `${rel('ergoptia.android')}/`;
+
+/** The exit code of a download the network refused (EX_TEMPFAIL): nothing was tested. */
+const NETWORK_EXIT = 75;
+
+/** The Ubuntu packages that build the app; its build-apk.cjs says what each does. */
+const PACKAGES = Object.freeze([
+	'aapt',
+	'apksigner',
+	'dalvik-exchange',
+	'libandroid-23-java',
+	'zipalign'
+]);
+/** The programs they and a JDK put on PATH. */
+const PROGRAMS = Object.freeze([
+	'aapt',
+	'apksigner',
+	'dalvik-exchange',
+	'zipalign',
+	'java',
+	'javac'
+]);
+
+/** What the build reads outside its folder: a folder ends with a slash. */
+const INPUTS = Object.freeze(
+	[
+		'manifest/paths.json',
+		'manifest/platforms.json',
+		'manifest/products.json',
+		'{github}/actions/build-android/',
+		'{site_img}/logo/logo_simple_square.svg',
+		'{tools.build}/android.cjs',
+		'{tools.build}/site-library-ranking.cjs',
+		'{tools.lib}/android-app.cjs',
+		'{tools.lib}/paths.cjs',
+		'{tools.lib}/platform-stages.cjs',
+		'{tools.lib}/product/products.cjs',
+		'{tools.lib}/repo-paths.cjs',
+		// EngineCheck imports the layouts' own files, beside their analyzed form.
+		'{layouts.registry}/',
+		'{ergoptia.shared}/ui/layout_analysis/',
+		'{packages}/features/dictionary/catalog/common/',
+		'{packages}/features/dictionary/src/android/engine/',
+		'{packages}/features/hotstrings/_generated/web/catalogue/',
+		'{packages}/features/hotstrings/src/web/',
+		'{packages}/features/hotstrings/web/'
+	].map(expand)
+);
+
+/**
+ * Whether a changed file can reach the app.
+ * @param {string} file Repo-relative POSIX path.
+ * @returns {boolean}
+ */
+function reaches(file) {
+	if (/\.md$/.test(file)) return false;
+	return (
+		file.startsWith(APP) ||
+		INPUTS.some((input) => (input.endsWith('/') ? file.startsWith(input) : file === input))
+	);
+}
+
+/**
+ * Why this host cannot build the app.
+ * @param {string} [search] The folders of programs, PATH by default.
+ * @returns {string} The reason with the command to run, or an empty text.
+ */
+function unavailable(search = process.env.PATH || '') {
+	const folders = search.split(path.delimiter);
+	const missing = PROGRAMS.filter(
+		(name) => !folders.some((folder) => fs.existsSync(path.join(folder, name)))
+	);
+	return missing.length === 0
+		? ''
+		: `${missing.join(', ')} not installed; on Ubuntu: apt-get install ${PACKAGES.join(' ')} openjdk-17-jdk-headless`;
+}
+
+module.exports = Object.freeze({ APP, INPUTS, NETWORK_EXIT, PACKAGES, reaches, unavailable });
+
+if (require.main === module) {
+	if (process.argv.length !== 3 || process.argv[2] !== 'packages')
+		throw new Error('usage: android-app.cjs packages');
+	console.log(PACKAGES.join(' '));
+}

@@ -21,7 +21,7 @@ the page draws since 21 December 2026 (keyviz's classic look, keycaps).
 | `04-home-row-drill.png`            | Home row drill: only words typed on Ergopti's home row                                                               |
 | `05-finger-drill-left-middle.png`  | One finger drill (left middle finger)                                                                                |
 | `06-bigrams.png`                   | Frequent bigrams drill                                                                                               |
-| `07-whole-text-with-source.png`    | Whole text drill: a public-domain passage with its source and licence; Shift marked for a capital                    |
+| `07-whole-text-with-source.png`    | Whole text drill: a public-domain passage with its source and license; Shift marked for a capital                    |
 | `08-bepo-dark.png`                 | `?layout=bepo` in the dark theme                                                                                     |
 | `09-phone-width.png`               | 390 px wide: one column, the keyboard scrolls inside its own frame                                                   |
 | `10-options-keyboard-above.png`    | « Plus d’options » open: equivalences, error mode, keyboard position (here above the text), key sound, live measures |

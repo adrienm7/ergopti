@@ -15,7 +15,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const engine = require('../../../src/common/index.js');
+const engine = require('../../../src/node/index.js');
 
 const { session, stats, drills, keys, board } = engine.load();
 // The metrics canon's shape: words of five characters over minutes.

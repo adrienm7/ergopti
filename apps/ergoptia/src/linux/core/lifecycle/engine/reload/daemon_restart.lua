@@ -17,7 +17,7 @@ local Logger = require("core.logger.engine.shim")
 
 local LOG = "core.lifecycle.engine.reload.daemon_restart"
 
---- How the restart this process requested is carried out ("systemd" or "relay"), until cancelled.
+--- How the restart this process requested is carried out ("systemd" or "relay"), until canceled.
 local _pending = nil
 
 --- Requests a restart.
@@ -79,19 +79,19 @@ end
 
 --- Cancels the restart this process requested, for a Quit that wins over a reload.
 --- @param opts table|nil `{ restarter?, run?, pid? }`, restarter defaults to updater.engine.restarter.
---- @return boolean cancelled
---- @return string|nil detail Why it could not be cancelled.
+--- @return boolean canceled
+--- @return string|nil detail Why it could not be canceled.
 function M.cancel(opts)
 	opts = opts or {}
 	if _pending == nil then return false, "no restart is pending" end
 	local Restarter = opts.restarter or require("updater.engine.restarter")
 	local cancelled, detail = Restarter.cancel(_pending, { run = opts.run, pid = opts.pid })
 	if cancelled then
-		Logger.info(LOG, "The pending %s restart was cancelled.", _pending)
+		Logger.info(LOG, "The pending %s restart was canceled.", _pending)
 		_pending = nil
 		return true
 	end
-	Logger.error(LOG, "The pending %s restart could not be cancelled: %s.", _pending, tostring(detail))
+	Logger.error(LOG, "The pending %s restart could not be canceled: %s.", _pending, tostring(detail))
 	return false, detail
 end
 

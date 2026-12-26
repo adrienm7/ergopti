@@ -24,7 +24,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { repositoryFiles } = require('../lib/modules.cjs');
+const { repositoryFiles } = require('../lib/modules/modules.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

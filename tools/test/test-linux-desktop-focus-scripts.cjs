@@ -27,7 +27,7 @@ const path = require('node:path');
 const test = require('node:test');
 const { pathToFileURL } = require('node:url');
 const vm = require('node:vm');
-const { linux_desktop: desktop } = require('../lib/identifiers.cjs');
+const { linux_desktop: desktop } = require('../lib/product/identifiers.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 
 const DRIVER = path.join(REPO_ROOT, rel('ergoptia.linux'));

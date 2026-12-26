@@ -21,7 +21,7 @@ const sharp = require('sharp');
 const { makeTree, REPO } = require('../helpers/script-tree-site.cjs');
 
 const repoPaths = require(path.join(REPO, `${repoPath('{tools.lib}')}/repo-paths.cjs`));
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-linux-menu-icons.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/menu/codegen-linux-menu-icons.cjs`;
 const FLAGS = repoPaths.rel('site_img', 'flags');
 const LOCALES = `${repoPath('{i18n}')}/data/locales`;
 const OUT = `${repoPath('{ergoptia.shared}')}/menu/data/row_icons`;
@@ -41,14 +41,14 @@ const APPS_STUB = `'use strict';
 const path = require('node:path');
 exports.appIcons = () => ['app-one', 'app-two'].map((id) => ({
 	id,
-	svg: path.join(__dirname, '..', '..', 'svg', id + '.svg'),
+	svg: path.join(__dirname, '..', '..', '..', 'svg', id + '.svg'),
 	output: 'unused'
 }));
 `;
 
 function tree(t) {
 	const repo = makeTree(t, [SCRIPT, `${repoPath('{tools.lib}')}/repo-paths.cjs`], {
-		[`${repoPath('{tools.codegen}')}/codegen-windows-app-icons.cjs`]: APPS_STUB,
+		[`${repoPath('{tools.codegen}')}/app/codegen-windows-app-icons.cjs`]: APPS_STUB,
 		'svg/app-one.svg': SVG,
 		'svg/app-two.svg': SVG,
 		[`${LOCALES}/fr.json`]: {},
@@ -203,7 +203,7 @@ test('--check names every stale, missing and stray file and changes nothing', (t
 	const before = written(repo);
 	const result = repo.run(SCRIPT, ['--check']);
 	assert.equal(result.status, 1);
-	const hint = `; run node ${repoPath('{tools.codegen}')}/codegen-linux-menu-icons.cjs`;
+	const hint = `; run node ${repoPath('{tools.codegen}')}/menu/codegen-linux-menu-icons.cjs`;
 	assert.deepEqual(result.stderr.trim().split('\n'), [
 		`[ERROR] ${OUT}/flags/fr.png is stale${hint}`,
 		`[ERROR] ${OUT}/apps/app-two.png is stale${hint}`,

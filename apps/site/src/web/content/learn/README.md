@@ -99,7 +99,7 @@ are in the layouts package, `docs/research`.
 
 No page types a date of publication (`published`, `date` and the like are
 refused). At build, the site's history generator
-(`tools/codegen/codegen-site-history.cjs`) dates each post by the first commit
+(`tools/codegen/site/codegen-site-history.cjs`) dates each post by the first commit
 that added each `history` phrase to its file (`git log --follow -S <text> --
 <path>`) and by the release date of each `changelog` version, and takes the
 earliest. Like the rest of that generator, it refuses a shallow clone, whose
@@ -119,7 +119,7 @@ dates would be the graft's. An article's and a term's `dateModified` is its
   original after its own words, « … »{en: …}, listed at the end of the page.
 - Generated values: `{{data:<key>}}`, a key of `data-keys.json`. A share prints
   its « % » itself; any other unit is written after it. Never type a
-  measured number of Ergopti or of another layout by hand: the analyser's
+  measured number of Ergopti or of another layout by hand: the analyzer's
   output changes with the corpus and the layout version.
 - Demos: a line `::demo{name="<id>"}` alone, with an id of `demos.json`.
 - Figures: a line `::figure{name="<id>" <option>="<value>"}` alone, with an id and the

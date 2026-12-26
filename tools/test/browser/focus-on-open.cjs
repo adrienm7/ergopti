@@ -14,7 +14,7 @@
 
 'use strict';
 
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const TRAINER_ROUTE = `/lab/${products.name('trainer', 'route')}`;
 /** The trainer's page in each language. */

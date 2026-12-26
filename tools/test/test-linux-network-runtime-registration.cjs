@@ -354,7 +354,7 @@ function validateRuntimeCI(workflow, coverage) {
 	const install = Pipeline.runOf(steps[at - 1].body);
 	assert.ok(
 		install.includes(
-			'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
+			'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends luajit lua-luv glib-networking gsettings-desktop-schemas'
 		)
 	);
 	const record = Pipeline.runOf(Pipeline.step(e2e[0].body, 'Record mandatory E2E evidence'));

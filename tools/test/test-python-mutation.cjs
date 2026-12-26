@@ -25,6 +25,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 const { openPythonLane } = require('../mutation/python-lane.cjs');
+const { checkCommand } = require('./lib/mutation-command-cases.cjs');
 
 /** The mutated sources of one text, as « original -> replacement ». */
 const swaps = (source) =>
@@ -226,6 +227,7 @@ async function main() {
 		lane?.dispose();
 		fs.rmSync(base, { recursive: true, force: true });
 	}
+	checkCommand();
 	console.log('[OK] Python mutation: operators pinned, verdicts of every kind of test exact.');
 }
 

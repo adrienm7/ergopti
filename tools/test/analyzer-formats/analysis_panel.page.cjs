@@ -23,7 +23,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
 const { createDocument } = require('./dom.cjs');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 
 const UI = shared('ui');
 const EDITOR = path.join(UI, 'layout_editor');

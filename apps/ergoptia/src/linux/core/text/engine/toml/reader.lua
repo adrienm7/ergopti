@@ -12,7 +12,7 @@
 local PhaseStats = require("metrics.engine.perf.phase_stats")
 
 -- The shared reader is resolved at every use, not captured: a caller that
--- replaces it (a test, a reload) is honoured, as when it was required directly.
+-- replaces it (a test, a reload) is honored, as when it was required directly.
 local M = setmetatable({}, { __index = function(_, key) return require("core.text.engine.toml_codec.reader")[key] end })
 
 --- Parses one TOML file through the shared reader, recording the `toml.parse`

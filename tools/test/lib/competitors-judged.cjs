@@ -13,8 +13,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const competitors = require('../../lib/competitors.cjs');
-const { translate } = require('../../lib/competitors-translation.cjs');
+const competitors = require('../../lib/site/competitors/competitors.cjs');
+const { translate } = require('../../lib/site/competitors/competitors-translation.cjs');
 
 /**
  * Plants a described product, whole then broken.

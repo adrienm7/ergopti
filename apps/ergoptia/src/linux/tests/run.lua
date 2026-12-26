@@ -68,16 +68,6 @@ do
 	entropy:close()
 	math.randomseed(((a % 128) * 256 + b) * 65536 + c * 256 + d)
 end
--- LuaJIT's compiled code holds the objects it met as constants, so a dead one
--- survived a full collection whenever its lines had been compiled, on some hosts
--- and in some orders only. A test that collects everything drops that code first.
-if type(jit) == "table" then
-	local collect = collectgarbage
-	_G.collectgarbage = function(option, ...)
-		if option == nil or option == "collect" then jit.flush() end
-		return collect(option or "collect", ...)
-	end
-end
 -- Production spawns run with poisoned fakes first on PATH: a command that
 -- names a program without its absolute path fails the run
 -- (_shared/tests/lua/core/runner_poisoned_path.lua).
@@ -95,6 +85,9 @@ require("tests.support.menu.part_reload").install()
 -- A replaced upvalue is read even by a function compiled before
 -- (tests/support/core/upvalue_writes.lua).
 require("tests.support.core.upvalue_writes").install()
+-- A case that asks what is still held must not find what only compiled code names
+-- (tests/support/core/full_collection.lua).
+require("tests.support.core.full_collection").install()
 
 -- Install the pure-Lua UTF-8 compatibility shim BEFORE any test module is
 -- loaded. LuaJIT 2.x does not bundle Lua 5.3's built-in utf8 library, and
@@ -234,6 +227,13 @@ for _, dir in ipairs(TEST_DIRS) do
 		os.exit(1)
 	end
 	for _, module_name in ipairs(modules) do discovered_modules[#discovered_modules + 1] = module_name end
+end
+
+-- The tests a module keeps in its own folder, under the same names.
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
+DriverTests.install(driver_root)
+for _, module_name in ipairs(DriverTests.kept_names(driver_root)) do
+	discovered_modules[#discovered_modules + 1] = module_name
 end
 
 table.sort(discovered_modules)

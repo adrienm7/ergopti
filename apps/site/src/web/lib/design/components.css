@@ -531,7 +531,7 @@
 		position: relative;
 	}
 
-	.language :is(summary, a) {
+	.language :is(summary, a, [aria-current]) {
 		align-items: center;
 		border-radius: var(--round);
 		color: var(--ink);
@@ -541,6 +541,10 @@
 		min-block-size: var(--target);
 		padding-inline: 0.75rem;
 		text-decoration: none;
+	}
+
+	.language li > [aria-current] {
+		cursor: default;
 	}
 
 	.language > summary::-webkit-details-marker {
@@ -587,11 +591,17 @@
 		outline: var(--hairline) solid var(--line);
 	}
 
-	/* The flag alone stands on the button where the header is full; its name stays read aloud. */
+	/* The flag alone stands on the button where the header is full; its name stays read aloud.
+	   It is hidden as .spoken is: left at its full width, the unseen name let a phone with
+	   enlarged text scroll sideways. */
 	@media (max-width: 29.99rem), (min-width: 80rem) and (max-width: 87.99rem) {
 		.language summary bdi {
+			block-size: 0.0625rem;
 			clip-path: inset(50%);
+			inline-size: 0.0625rem;
+			overflow: hidden;
 			position: absolute;
+			white-space: nowrap;
 		}
 	}
 

@@ -12,6 +12,8 @@ import org.json.JSONObject;
 final class Layout {
 
 	String id, name;
+	/** The language it writes, as the library names it, or nothing. */
+	String lang;
 	final Map<String, String[]> rows = new LinkedHashMap<String, String[]>();
 	final Map<String, Map<String, String>> dead = new HashMap<String, Map<String, String>>();
 	boolean altgr;
@@ -28,6 +30,7 @@ final class Layout {
 		Layout l = new Layout();
 		l.id = id;
 		l.name = o.getString("name");
+		l.lang = o.optString("language");
 		for (Iterator<String> i = r.keys(); i.hasNext(); ) {
 			String k = i.next();
 			JSONArray a = r.getJSONArray(k);
@@ -108,6 +111,9 @@ final class Layout {
 		return marks.size() >= SEVERAL;
 	}
 
+	/** Stands for a space no line may break at. */
+	static final char NO_BREAK = '⍽';
+
 	/** How a value is drawn. */
 	String show(String v) {
 		if (v == null) return "";
@@ -118,8 +124,8 @@ final class Layout {
 			return s == null || s.trim().isEmpty() || isDead(s) ? "◌" : s.trim();
 		}
 		if (v.equals(" ")) return "␣";
-		String s = v.replace('\u00a0', ' ').replace('\u202f', ' ').trim();
-		return s.isEmpty() ? "⍽" : s;
+		// A space no line may break at is drawn, with the sign the shared keyboards use: « ⍽? » writes both.
+		return v.trim().replace('\u00a0', NO_BREAK).replace('\u202f', NO_BREAK);
 	}
 
 	/** What a value becomes after a dead key, or null when the dead key says nothing about it. */

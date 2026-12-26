@@ -157,3 +157,36 @@ test('the traces of every driver of one ledger are read together, and no other f
 	});
 	assert.equal(api.readTrace(path.join(root, 'ledger')), 'a\nb\n');
 });
+
+test('padded report and trace lines are read like the others', () => {
+	assert.deepEqual([...api.lostPresses('  p 10\n  p 30')], [10, 30]);
+	const [shown] = api.describeLosses('  p 2000\np 3000\n  c 3010 233', '  1750 7 hooks go');
+	assert.equal(shown, '-250 ms  driver 7 hooks go\n0 ms  typist p');
+});
+
+test('a character in the same millisecond as its press belongs to it', () => {
+	assert.deepEqual(lost('p10 c10'), []);
+});
+
+test('the fields of a typist line stay apart', () => {
+	const [shown] = api.describeLosses(report('p2000 p3000 c3010'), '');
+	assert.equal(shown, '0 ms  typist p');
+	const [next] = api.describeLosses(report('p2000 c2001 p2100 p9000 c9010'), '');
+	assert.match(next, /^-99 ms {2}typist c 233$/m);
+});
+
+test('more lost presses than a pairing can follow are refused', () => {
+	assert.throws(() => api.lostPresses(report(Array(41).fill('p5').join(' '))), {
+		message: 'The presses and the characters of this report do not match.'
+	});
+});
+
+test('a character worth as much as two unpaired events stays paired', () => {
+	assert.deepEqual(lost('p0 c1600'), []);
+	assert.deepEqual(lost('p0 c1601'), [0]);
+});
+
+test('a long report with every press answered loses none', () => {
+	const words = Array.from({ length: 21 }, (_, index) => `p${index * 1000} c${index * 1000 + 5}`);
+	assert.deepEqual(lost(words.join(' ')), []);
+});

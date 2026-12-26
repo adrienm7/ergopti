@@ -41,7 +41,7 @@ const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { KINDS, checkFile, splitFrontMatter } = require('./lib/learn-content-check.cjs');
 const { ROOT, collect, knownFor, plannedSets, readJson } = require('./lib/learn-content-files.cjs');
-const { addressedWords } = require('../lib/french-voice.cjs');
+const { addressedWords } = require('../lib/text/french-voice.cjs');
 const { WRITTEN_ALONE, checkTranslation, printOf } = require('./lib/learn-translation-check.cjs');
 
 /** The locale the others are translated from. */

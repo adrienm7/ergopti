@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Gives this process's GTK windows the light or dark appearance chosen in the
 --- desktop's settings: their title bars, the pages WebKit draws in them and the
---- colour shown before a page is drawn. It follows a change while a window is
+--- color shown before a page is drawn. It follows a change while a window is
 --- open.
 ---
 --- FEATURES & RATIONALE:
@@ -192,7 +192,7 @@ function M.ensure_started(lgi, loop, timings)
 	return true
 end
 
---- The colour a window shows until its page is drawn: the page's own canvas.
+--- The color a window shows until its page is drawn: the page's own canvas.
 --- @return string "#rrggbb"
 function M.canvas()
 	local dark = _state ~= nil and _state.settings.gtk_application_prefer_dark_theme == true
@@ -205,10 +205,10 @@ end
 function M.paint_canvas(lgi, webview)
 	local painted, refusal = pcall(function()
 		local canvas = lgi.Gdk.RGBA()
-		assert(canvas:parse(M.canvas()), "GDK refused the colour")
+		assert(canvas:parse(M.canvas()), "GDK refused the color")
 		webview:set_background_color(canvas)
 	end)
-	if not painted then Logger.warn(LOG, "A window waits in WebKit's own colour: %s.", tostring(refusal)) end
+	if not painted then Logger.warn(LOG, "A window waits in WebKit's own color: %s.", tostring(refusal)) end
 end
 
 return M

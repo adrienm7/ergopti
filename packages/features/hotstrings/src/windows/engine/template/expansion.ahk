@@ -251,7 +251,7 @@ class HsTplExpansion {
 	Cancel() {
 		this.Done := true
 		this.Outcome := "cancelled"
-		LoggerWarn("HsTemplate", "A template hotstring was cancelled: the input or the focus changed before its output.")
+		LoggerWarn("HsTemplate", "A template hotstring was canceled: the input or the focus changed before its output.")
 	}
 }
 

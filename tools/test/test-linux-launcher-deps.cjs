@@ -56,9 +56,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
-const nativeRuntimeGenerator = require('../codegen/codegen-linux-native-runtime.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
+const nativeRuntimeGenerator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
@@ -680,7 +680,7 @@ try {
 	const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 	const generated = nativeRuntimeGenerator.render(data, read);
 	const registry = require('../build/generators.cjs').GENERATORS.find(
-		(entry) => entry.script === 'codegen/codegen-linux-native-runtime.cjs'
+		(entry) => entry.script === 'codegen/network/codegen-linux-native-runtime.cjs'
 	);
 	if (!registry || registry.outputs.length !== Object.keys(generated).length)
 		errors.push('the generator registry does not own every native runtime projection');

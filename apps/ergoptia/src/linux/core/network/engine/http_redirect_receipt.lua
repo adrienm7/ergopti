@@ -62,9 +62,7 @@ function M.attach(request, result)
 	if packet.http_code ~= result.status
 		or (packet.response_code ~= nil and packet.response_code ~= result.status)
 		or packet.exitcode ~= (request.native_exit_code or request.exit_code) or packet.num_redirects ~= 0
-		or type(packet.url_effective) ~= "string" or type(redirect_url) ~= "string"
-		or packet.url_effective ~= effective or redirect_url ~= redirected
-		or #packet.url_effective > request.single_hop_url_bytes or #redirect_url > request.single_hop_url_bytes then
+		or packet.url_effective ~= effective or redirect_url ~= redirected then
 		return result
 	end
 	if request.resumed_location then
@@ -85,26 +83,18 @@ function M.response_etag(bytes, status, validate)
 	if type(bytes) ~= "string" or type(validate) ~= "function" then return nil end
 	local position, final = 1, nil
 	while position <= #bytes do
-		local boundary = bytes:find("\r\n\r\n", position, true)
+		local boundary = bytes:find("\r\n\r\n", position)
 		if not boundary then return nil end
-		local block = bytes:sub(position, boundary - 1)
-		local code, rest = block:match("^HTTP/%d[%.%d]* (%d%d%d)[^\r\n]*\r\n(.*)$")
-		if not code then
-			code = block:match("^HTTP/%d[%.%d]* (%d%d%d)[^\r\n]*$")
-			rest = ""
-		end
+		-- Every line of the frame, the last one included, keeps its own CRLF.
+		local code, rest = bytes:sub(position, boundary + 1):match("^HTTP/%d[%.%d]* (%d%d%d)[^\r\n]*\r\n(.*)$")
 		if not code then return nil end
 		local observed = { status = tonumber(code), present = false }
-		for line in (rest .. "\r\n"):gmatch("([^\r\n]*)\r\n") do
-			if line ~= "" then
-				local name, value = line:match("^([^: \t]+):[ \t]*(.*)$")
-				if not name then return nil end
-				if name:lower() == "etag" then
-					if observed.present then return nil end
-					value = value:gsub("[ \t]+$", "")
-					if value == "" or validate("ETag", value) ~= true then return nil end
-					observed.present, observed.value = true, value
-				end
+		for line in rest:gmatch("([^\r\n]*)\r\n") do
+			local name, value = line:match("^([^: \t]+):[ \t]*(.-)[ \t]*$")
+			if not name then return nil end
+			if name:lower() == "etag" then
+				if observed.present or value == "" or validate("ETag", value) ~= true then return nil end
+				observed.present, observed.value = true, value
 			end
 		end
 		final, position = observed, boundary + 4
@@ -122,13 +112,13 @@ function M.response_rate_limit(bytes, status)
 	if type(bytes) ~= "string" then return nil end
 	local position, final = 1, nil
 	while position <= #bytes do
-		local boundary = bytes:find("\r\n\r\n", position, true)
+		local boundary = bytes:find("\r\n\r\n", position)
 		if not boundary then return nil end
-		local block = bytes:sub(position, boundary - 1)
+		local block = bytes:sub(position, boundary + 1)
 		local code = block:match("^HTTP/%d[%.%d]* (%d%d%d)")
 		if not code then return nil end
 		local observed = { status = tonumber(code) }
-		for line in (block .. "\r\n"):gmatch("([^\r\n]*)\r\n") do
+		for line in block:gmatch("([^\r\n]*)\r\n") do
 			local name, value = line:match("^([^: \t]+):[ \t]*(.-)[ \t]*$")
 			if name and name:lower() == "x-ratelimit-remaining" then observed.remaining = value end
 			if name and name:lower() == "x-ratelimit-reset" then observed.reset = value end

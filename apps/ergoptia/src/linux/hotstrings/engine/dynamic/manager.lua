@@ -48,6 +48,10 @@ local DYNAMIC_GROUP = "dynamichotstrings"
 -- are, which is everything that is not one of these three.
 local DATE_RULE_COUNT = 3
 
+--- The local day the date rules write, one reading for all its components.
+--- @return table day
+local function local_day() return os.date("*t") end
+
 -- U+21E5 RIGHTWARDS ARROW TO BAR, between two fields of a multi-field preview
 -- row. The expansion types a real Tab keystroke there (the values land in
 -- consecutive form fields) and a literal tab is invisible in a bubble, so the
@@ -86,6 +90,7 @@ local _enabled      = false        -- builtin availability and desired master
 local _rules_count  = 0            -- how many rules were registered
 local _info         = {}           -- parsed [info] table
 local _letters      = {}           -- parsed [letters] map
+local _tag_fields   = {}           -- registered "@x" suffix -> field, one per typed case
 local _info_path    = nil          -- active personal_info.toml owner
 local _info_generation = 0
 local _info_edits = setmetatable({}, { __mode = "k" })
@@ -274,11 +279,11 @@ function M.init(opts)
 	local staged_info, staged_letters = _parse_personal_info_toml(info_path)
 
 	-- Register @-tag letter shortcuts (e.g. "@p" → first_name).
+	local staged_tag_fields = {}
 	for letter, field in pairs(staged_letters) do
 		local alias_length = strict_codepoint_length(letter)
-		-- Alias keys are exact codepoints. Precomposed aliases such as NFC "é"
-		-- are accepted; decomposed multi-codepoint spellings are rejected rather
-		-- than normalized, which avoids silently merging two user-owned mappings.
+		-- Alias keys are exact codepoints: a decomposed spelling is rejected rather than
+		-- normalized, which would silently merge two user-owned mappings.
 		if alias_length == 1 and staged_info[field] then
 			-- One rule per typed case, the letter's case setting the value's
 			-- (HCD-5): « @n » types the field as stored, « @N » in capitals. A
@@ -291,6 +296,7 @@ function M.init(opts)
 				local twin = staged_letters[typed]
 				if strict_codepoint_length(typed) == 1 and (typed == letter or twin == nil) then
 					local cased = NamedTags.cased_value(typed, value)
+					staged_tag_fields["@" .. typed] = field
 					Engine.add_rule(
 						"@" .. typed,                        -- suffix: "@p" / "@P"
 						PERSONAL_SECTION,                     -- section
@@ -308,7 +314,7 @@ function M.init(opts)
 	end
 
 	-- Register date rules (td, dt, date).
-	Engine.register_date_rules(_trigger_char)
+	Engine.register_date_rules(_trigger_char, local_day)
 	local registered_rules = Engine.get_rules()
 	if type(registered_rules) ~= "table" then
 		Logger.error(LOG, "Dynamic rule registration returned no readable rule set.")
@@ -322,6 +328,7 @@ function M.init(opts)
 	-- change instead of accumulating the previous initialisation's total.
 	_info = staged_info
 	_letters = staged_letters
+	_tag_fields = staged_tag_fields
 	_rules_count = staged_rules_count
 	_info_path = info_path
 
@@ -763,18 +770,15 @@ function M.preview_candidates(buffer, start_is_boundary)
 	local rows = {}
 	if not M.is_enabled() then return rows end
 	-- A registered rule (a single-letter @-tag or a date) wins at fire time over
-	-- the combo and the programmable source, so it is the one row offered. The
-	-- static matcher never holds these rules: without this row "@p" and "td"
-	-- expanded on the magic key with no bubble at all.
+	-- the combo and the programmable source, so it is the one row offered: the static
+	-- matcher never holds these rules, and "@p" or "td" would expand with no bubble.
 	local match = require("hotstrings.engine.dynamic.core").match_buffer(buffer, DYNAMIC_GROUP, rule_runs,
 		start_is_boundary)
 	if match then
 		local suffix = match.rule.suffix
 		if match.rule.section == PERSONAL_SECTION then
-			-- `field` is what the preview masks the value against; the alias letter
-			-- follows the "@" of the registered suffix. A row without it would be
-			-- shown unmasked, so none is offered.
-			local field = _letters[suffix:sub(2)]
+			-- `field` masks the value in the preview: without it, no row is offered.
+			local field = _tag_fields[suffix]
 			if type(field) ~= "string" then
 				Logger.error(LOG, "Personal preview withheld: a registered @-tag names no field.")
 				return rows
@@ -974,7 +978,7 @@ function M.save_info(values, receipt, admission)
 		return false
 	end
 	if type(_info_path) ~= "string" or _info_path == "" then
-		Logger.error(LOG, "Personal-info save refused before its source path was initialised.")
+		Logger.error(LOG, "Personal-info save refused before its source path was initialized.")
 		return false
 	end
 
@@ -1094,7 +1098,7 @@ local function _family_label(family)
 
 	local ok_eng, Engine = pcall(require, "hotstrings.engine.dynamic.core")
 	if not ok_eng or not Engine then return label end
-	local today = Engine.today_date_strings()
+	local today = Engine.today_date_strings(local_day)
 	local value = today and today[field]
 	if type(value) ~= "string" then return label end
 

@@ -32,7 +32,7 @@
 					"row_kind": "monitor_focus_change"
 				}
 			],
-			"gesture": "Under X11 with Metrics on: move a window, resize it, maximise it and back, then move it to another monitor (one monitor: press s).",
+			"gesture": "Under X11 with Metrics on: move a window, resize it, maximize it and back, then move it to another monitor (one monitor: press s).",
 			"gesture_seconds": 180,
 			"proves": "Each window gesture adds its events_window_topo row (move, resize, state change, monitor change) from the libxcb and RandR reads."
 		},

@@ -10,7 +10,7 @@
 # A driver's view is those tables, each with its shared keys and its own
 # platform.<driver>. keys (prefix removed), in file order. That view is
 # <driver dir>/_generated/config_template.toml, rendered by
-# tools/lib/config-template-projection.cjs.
+# tools/lib/features/config-template-projection.cjs.
 
 [script]
 locale = ""

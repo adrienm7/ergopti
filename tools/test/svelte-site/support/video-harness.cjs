@@ -50,9 +50,35 @@ process.on('unhandledRejection', (error) => {
 const specifier = (from, target) =>
 	path.posix.relative(path.posix.dirname(`${rootOf(from)}/${from}`), target);
 
+/**
+ * Keeps the options of a dynamic import, which CommonJS output would drop, by
+ * turning `import(spec, options)` into a call of `__importWith`.
+ */
+const keepImportOptions = (context) => {
+	const visit = (node) =>
+		ts.isCallExpression(node) &&
+		node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+		node.arguments.length === 2
+			? context.factory.createCallExpression(
+					context.factory.createIdentifier('__importWith'),
+					undefined,
+					node.arguments.map((a) => ts.visitNode(a, visit))
+				)
+			: ts.visitEachChild(node, visit, context);
+	return (source) => ts.visitNode(source, visit);
+};
+
+/** `import(spec, options)` under Node's rule: a JSON module names its type. */
+const importWith = (need) => async (spec, options) => {
+	if (spec.endsWith('.json') && options?.with?.type !== 'json')
+		throw new TypeError(`Module "${spec}" needs an import attribute of "type: json"`);
+	return need(spec);
+};
+
 /** Compiles one source file to CommonJS, keeping `import.meta.url` usable. */
 function compile(file) {
 	const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+		transformers: { before: [keepImportOptions] },
 		fileName: file.replace(/\.mjs$/, '.ts'),
 		compilerOptions: {
 			module: ts.ModuleKind.CommonJS,
@@ -94,13 +120,21 @@ function load(rel, { stubs = {}, globals = {}, script = false } = {}) {
 			}
 			throw new Error(`${path.relative(ROOT, file)} imports "${spec}", which no stub provides`);
 		};
-		const names = ['require', 'exports', 'module', '__importMetaUrl', ...Object.keys(globals)];
+		const names = [
+			'require',
+			'exports',
+			'module',
+			'__importMetaUrl',
+			'__importWith',
+			...Object.keys(globals)
+		];
 		const body = new (asScript ? AsyncFunction : Function)(...names, compile(file));
 		const done = body(
 			need,
 			module.exports,
 			module,
 			require('node:url').pathToFileURL(file).href,
+			importWith(need),
 			...Object.values(globals)
 		);
 		return asScript ? done.then(() => module.exports) : module.exports;

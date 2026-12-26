@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const gitPaths = require('../lib/git-paths.cjs');
+const gitPaths = require('../lib/host/git-paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-ratchet-'));
@@ -30,7 +30,7 @@ gitPaths.gitPaths = (root, args) => {
 	assert.deepEqual([root, args], [REPO, ['ls-files', '-z']]);
 	return tracked;
 };
-const ratchet = require('../lib/literal-ratchet.cjs');
+const ratchet = require('../lib/quality/literal-ratchet.cjs');
 gitPaths.gitPaths = realGitPaths;
 const rel = (name) => path.relative(REPO, path.join(folder, name)).split(path.sep).join('/');
 const plant = (name, text) => {

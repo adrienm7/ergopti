@@ -1228,6 +1228,46 @@
 			"commits": []
 		},
 		{
+			"name": "calc-large-half",
+			"template": "{calc:100000000000000.5}",
+			"ops": [
+				{
+					"text": "100000000000001"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-large-negative-half",
+			"template": "{calc:0-100000000000000.5}",
+			"ops": [
+				{
+					"text": "-100000000000001"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-fourteen-digits-keep-a-decimal",
+			"template": "{calc:10000000000000.25}",
+			"ops": [
+				{
+					"text": "10000000000000.3"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-past-the-halves",
+			"template": "{calc:4503599627370496+1}",
+			"ops": [
+				{
+					"text": "4503599627370497"
+				}
+			],
+			"commits": []
+		},
+		{
 			"name": "calc-power-and-modulo",
 			"template": "{calc:2^10%1000}",
 			"ops": [
@@ -1243,6 +1283,96 @@
 			"ops": [
 				{
 					"text": "-1"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-large-decimal",
+			"template": "{calc:1234567.89}",
+			"ops": [
+				{
+					"text": "1234567.89"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-power-21",
+			"template": "{calc:10^21}",
+			"ops": [
+				{
+					"text": "1000000000000000000000"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-power-30",
+			"template": "{calc:10^30}",
+			"ops": [
+				{
+					"text": "1000000000000000019884624838656"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-rounded-product",
+			"template": "{calc:floor(4000000000)*floor(4000000000)}",
+			"ops": [
+				{
+					"text": "16000000000000000000"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-half-up-tenth-decimal",
+			"template": "{calc:1/2048}",
+			"ops": [
+				{
+					"text": "0.0004882813"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-half-up-negative",
+			"template": "{calc:0-1/2048}",
+			"ops": [
+				{
+					"text": "-0.0004882812"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-round-negative-half",
+			"template": "{calc:round(0-2.5)}",
+			"ops": [
+				{
+					"text": "-2"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-half-of-a-whole-number",
+			"template": "{calc:5843141*57346412.5}",
+			"ops": [
+				{
+					"text": "335083174081663"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-negative-half-of-a-whole-number",
+			"template": "{calc:0-5843141*57346412.5}",
+			"ops": [
+				{
+					"text": "-335083174081663"
 				}
 			],
 			"commits": []
@@ -2803,6 +2933,32 @@
 				"values": {
 					"clipboard:": {
 						"value": "/w=="
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-base-decode-padding-group",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "YWJj===="
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-base-decode-extra-padding",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "YQ======"
 					}
 				}
 			},

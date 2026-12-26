@@ -111,12 +111,12 @@ function M.pick(shell, title, opts)
 	-- Native cancellation or failure can leave partial stdout; only a confirmed
 	-- dialog result may become a stored application binding.
 	if completed ~= true or type(output) ~= "string" then
-		return nil, "application selection was cancelled or refused"
+		return nil, "application selection was canceled or refused"
 	end
 	-- Remove the chooser's single LF delimiter before validating the full id.
 	-- A line break in a selected filename must never select another desktop file.
 	local chosen = output:gsub("\n$", "")
-	if not chosen or chosen == "" then return nil, "application selection was cancelled" end
+	if not chosen or chosen == "" then return nil, "application selection was canceled" end
 	local id = M.desktop_id(chosen)
 	if not id then
 		tell_refusal(shell, title, opts)
@@ -167,11 +167,11 @@ function M.pick_path(shell, title, folder, start, modal, options)
 	end
 	local command = M.path_picker_command(shell, WindowTitles.compose(title), folder == true, start, options)
 	local completed, output = (modal or require("core.ui.ui.modal").run)(function() return shell.exec_checked(command) end)
-	if completed ~= true or type(output) ~= "string" then return nil, "path selection was cancelled or refused" end
+	if completed ~= true or type(output) ~= "string" then return nil, "path selection was canceled or refused" end
 	-- Remove the picker's single LF delimiter; a line break inside a chosen
 	-- name stays and the open_path validator refuses it.
 	local chosen = output:gsub("\n$", "")
-	if chosen == "" then return nil, "path selection was cancelled" end
+	if chosen == "" then return nil, "path selection was canceled" end
 	return chosen
 end
 

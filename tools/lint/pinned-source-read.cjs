@@ -38,7 +38,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 // A quoted path naming a file inside one of a driver's source trees, or the
 // driver-root init.lua. Deliberately unanchored to any concatenation syntax.

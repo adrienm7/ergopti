@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const { publish } = require('../lib/generated-outputs.cjs');
+const { publish } = require('../lib/host/generated-outputs.cjs');
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-outputs-'));
 const rel = (name) => path.relative(REPO_ROOT, path.join(folder, name));

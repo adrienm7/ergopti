@@ -14,7 +14,7 @@
 
 const assert = require('node:assert/strict');
 const { loadEditorPackage } = require('../lib/layout-editor-package.cjs');
-const { manifest } = require('../../lib/products.cjs');
+const { manifest } = require('../../lib/product/products.cjs');
 const {
 	test,
 	runChecks,

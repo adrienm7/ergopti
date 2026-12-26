@@ -81,6 +81,12 @@ function M.address_bar(find)
 		children = function(node) return probe(function() return node:attributeValue("AXChildren") end) end,
 		role = function(node) return probe(function() return node:attributeValue("AXRole") end) end,
 		value = function(node) return probe(function() return node:attributeValue("AXValue") end) end,
+		-- AXURL arrives as an NSURL table from hs.axuielement.
+		url = function(node) return probe(function()
+			local url = node:attributeValue("AXURL")
+			if type(url) == "table" then return url.url end
+			return url
+		end) end,
 	})
 end
 

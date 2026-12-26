@@ -318,7 +318,6 @@ _KLE_DigitsOwnKey(Sc, Shift, ForegroundFn := 0) {
 		Code := Integer("0x" . SubStr(Sc, 3))
 		return _SHIFT_DIGIT_SCS.Has(Sc) && _DigitRowSwapResolution(Code, Hkl)["swap"]
 	}
-	Code := Integer("0x" . SubStr(Sc, 3))
 	; Only the ten digit keys: the edge keys keep the emulation's own level.
 	return _SHIFT_DIGIT_SCS.Has(Sc)
 }

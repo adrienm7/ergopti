@@ -678,7 +678,7 @@ class HookDispatcher {
 		; `_started`.  Never use readiness as the cleanup predicate: release every
 		; concrete resource that exists so partial startup cannot leak a hook.
 		if (!HookDispatcher._started and !(HookDispatcher._ih is InputHook)
-			and !(HookDispatcher.HasOwnProp("_wheel_msg_cb") and HookDispatcher._wheel_msg_cb is Func))
+			and !(HookDispatcher._wheel_msg_cb is Func))
 			return
 		LoggerStart("HookDispatcher", "Stopping unified hook dispatcher…")
 
@@ -689,7 +689,7 @@ class HookDispatcher {
 		}
 
 		; Disable mouse Hotkeys
-		if HookDispatcher.HasOwnProp("_hk_ldown") && HookDispatcher._hk_ldown is Func {
+		if HookDispatcher._hk_ldown is Func {
 			try Hotkey("~*LButton",    HookDispatcher._hk_ldown,  "Off")
 			try Hotkey("~*LButton Up", HookDispatcher._hk_lup,    "Off")
 			try Hotkey("~*RButton",    HookDispatcher._hk_rdown,  "Off")
@@ -706,7 +706,7 @@ class HookDispatcher {
 			try Hotkey("~*WheelLeft",  HookDispatcher._hk_wleft,  "Off")
 		}
 
-		if HookDispatcher.HasOwnProp("_wheel_msg_cb") && HookDispatcher._wheel_msg_cb is Func {
+		if HookDispatcher._wheel_msg_cb is Func {
 			try OnMessage(HookDispatcherConst.WM_MOUSEWHEEL, HookDispatcher._wheel_msg_cb, 0)
 			try OnMessage(HookDispatcherConst.WM_MOUSEHWHEEL, HookDispatcher._wheel_msg_cb, 0)
 		}

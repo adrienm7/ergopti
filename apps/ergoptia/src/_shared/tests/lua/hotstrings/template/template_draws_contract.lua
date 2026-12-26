@@ -65,7 +65,7 @@ local function choice_cases(helpers, registry_path)
 	local Entry = require("hotstrings.engine.template.entry")
 
 	helpers.it("(template-draws) the list shows each result, and its own text when a value is missing", function()
-		local engine = Entry.load_engine(registry_path)
+		local engine = Entry.load_engine(registry_path, require("core.fs.engine.file_head").read)
 		local admitted = assert(Entry.admit(engine, { template = true, output = "Hi", alternatives = { "{password}", "see {clipboard}" } },
 			{ os = "linux", executor = true }))
 		local lines = Draws.lines(engine, admitted.template, function()

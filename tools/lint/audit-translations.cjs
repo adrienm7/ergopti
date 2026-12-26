@@ -29,7 +29,7 @@
  *    cannot be traced statically, so any literal ending in "." protects the keys
  *    below it; that errs towards keeping a key, never towards deleting one.
  * 4. A manifest row's label key is used. The drivers derive it from the row's
- *    description_key and path (tools/lib/manifest-label-keys.cjs ports that
+ *    description_key and path (tools/lib/menu/manifest-label-keys.cjs ports that
  *    chain), so it appears in no source; only a coincidental prefix literal
  *    used to keep the folded French autocorrection labels alive.
  *
@@ -46,7 +46,7 @@ const fs = require('fs');
 const path = require('path');
 const { shared, sharedRel, appPath } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { readManifestLabelRows, resolvedLabelKey } = require('../lib/manifest-label-keys.cjs');
+const { readManifestLabelRows, resolvedLabelKey } = require('../lib/menu/manifest-label-keys.cjs');
 
 const { REPO_ROOT } = repoPaths;
 /** The path, in this checkout or another, of a file named here. */
@@ -62,7 +62,7 @@ const BASELINE_PATH = repoPaths.abs(
 const NOT_READERS = [
 	BASELINE_PATH,
 	repoPaths.abs('tools.lint', 'baselines/locale-identical-to-english-allowlist.json'),
-	repoPaths.abs('tools.ci', 'windows-exe-av-sites.json')
+	repoPaths.abs('tools.ci', 'security/windows-exe-av-sites.json')
 ];
 // A file this large is data, not a source that names keys.
 const LARGEST_SOURCE_BYTES = 3e6;

@@ -14,7 +14,7 @@
 # modifier one of [_meta].modifier_order or `primary` — the modifier each OS
 # uses for its own shortcuts ([primary_modifier]). Several chords separated by
 # commas are sent in order. A key absent from a layer keeps its normal
-# behaviour while the layer is held.
+# behavior while the layer is held.
 #
 # File format. A layer file is line-oriented TOML 1.0: blank lines, comments,
 # `[a.b.c]` headers of bare keys, and one `key = value` per line whose key is
@@ -41,7 +41,7 @@
 #
 # A key of a drawn keyboard shows an action's sign over the short words of
 # layer_short.<action id>. `sign` replaces the sign its label starts with, where
-# that one is an emoji: a drawn key has one ink, and an emoji its own colours.
+# that one is an emoji: a drawn key has one ink, and an emoji its own colors.
 #
 # `repeatable = true` means the repeat count set by repeat_count:<N> applies:
 # the LAST chord of the resolution is sent N times. `catalogue = true` means the
@@ -387,8 +387,8 @@ all = "none"
 # ==========================
 # ==========================
 
-# Windows maximises through its own API: Win+Up on a window snapped to one half
-# of the screen moves it to a quarter instead of maximising it, so the layer
+# Windows maximizes through its own API: Win+Up on a window snapped to one half
+# of the screen moves it to a quarter instead of maximizing it, so the layer
 # does not send the catalogue's Win+Up there.
 [actions.maximize]
 group = "window"

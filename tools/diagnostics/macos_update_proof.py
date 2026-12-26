@@ -22,7 +22,9 @@ Verdict, for each published release:
 2. one application remains, under the current name, with an intact signature;
 3. the launcher and its engine of the new build run from there;
 4. a preference of the former application is still there;
-5. an older `.previous` copy left beside the application went to the Trash.
+5. an older `.previous` copy left beside the application went to the Trash;
+6. the new application kept the Accessibility permission or asks for it: a
+   hosted Mac grants none, and a silent application would look broken.
 
 Usage:
     macos_update_proof.py releases [--except <tag>]
@@ -81,6 +83,15 @@ UPDATE_SECONDS = 300
 # reads the whole copy's signature.
 RETIREMENT_SECONDS = 150
 POLL_SECONDS = 1
+
+# What the new application writes in its log about the Accessibility permission.
+PERMISSION_GRANTED = "The accessibility permission reads granted."
+# The setup assistant holds the permission page; a configured user gets the steps.
+PERMISSION_ASKED = (
+    "Onboarding wizard opened.",
+    "Waiting for the Accessibility permission",
+)
+PERMISSION_SECONDS = 60
 
 
 # ==========================================
@@ -384,6 +395,8 @@ def judge(facts):
         failures.append("the new engine does not run")
     if facts["preference"] != facts["expected_preference"]:
         failures.append("a preference of the former application was lost")
+    if facts["permission"] == "silent":
+        failures.append("the new application neither has the Accessibility permission nor asks")
     if not facts["previous_retired"]:
         failures.append("the older copy left beside the application did not go to the Trash")
     return failures
@@ -407,6 +420,49 @@ def launcher_logs():
 def log_text():
     """Return the text of every launcher log."""
     return "\n".join(path.read_text(encoding="utf-8", errors="replace") for path in launcher_logs())
+
+
+def permission_state(log):
+    """Say what the new application did about the Accessibility permission.
+
+    Args:
+        log: Its driver log.
+
+    Returns:
+        "granted", "asked", or "silent".
+    """
+    if PERMISSION_GRANTED in log:
+        return "granted"
+    return "asked" if any(line in log for line in PERMISSION_ASKED) else "silent"
+
+
+def lines_since(log, started):
+    """Keep the driver log lines written at or after a time.
+
+    Args:
+        log: The driver log; each line starts with its local date and time.
+        started: The time, spelled `YYYY-MM-DD HH:MM:SS`.
+    """
+    return "\n".join(line for line in log.splitlines() if line[: len(started)] >= started)
+
+
+def new_driver_log(engine):
+    """Return what the new application's running engine wrote in the driver log.
+
+    A published application of the current name writes in the same file, so only
+    the lines since this engine started are its own.
+    """
+    processes = running(engine)
+    if not processes:
+        return ""
+    began = command(
+        "ps", "-o", "lstart=", "-p", str(processes[0]), environment={**os.environ, "LC_ALL": "C"}
+    )
+    started = time.strftime("%Y-%m-%d %H:%M:%S", time.strptime(began.strip()))
+    name = IDENTIFIERS["app"]["name"]
+    logs = sorted((Path.home() / "Library/Logs" / name).glob(f"{name}_[0-9]*.log"))
+    text = "\n".join(path.read_text(encoding="utf-8", errors="replace") for path in logs)
+    return lines_since(text, started)
 
 
 def build_button_library(folder):
@@ -500,6 +556,10 @@ def update(archive, new_app, identity, sign_update, output):
         wait_for(updated, UPDATE_SECONDS)
         retired = f"moved {previous} to the Trash"
         wait_for(lambda: retired in log_text(), RETIREMENT_SECONDS if updated() else 0)
+    wait_for(
+        lambda: permission_state(new_driver_log(new_engine)) != "silent",
+        PERMISSION_SECONDS if updated() else 0,
+    )
     buttons = output / "buttons.log"
     lines = buttons.read_text(encoding="utf-8").splitlines() if buttons.exists() else []
     checked = subprocess.run(
@@ -535,6 +595,8 @@ def update(archive, new_app, identity, sign_update, output):
         "engine_runs": bool(running(new_engine)),
         "expected_preference": preference,
         "preference": kept.stdout.strip(),
+        "permission": permission_state(new_driver_log(new_engine)),
+        "engine": macos_engine.BUNDLE_RELATIVE,
         "previous_retired": retired in log_text() and not previous.exists(),
     }
     server.shutdown()

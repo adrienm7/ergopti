@@ -28,7 +28,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -36,6 +36,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath } = require('../lib/drivers/driver-tests.cjs');
 
 const SHARED_UI = appPath('_shared/ui');
 
@@ -1078,7 +1079,7 @@ for (const replay of [
 	'windows/tests/unit/ai/menu/test_backend_model_labels.ahk'
 ]) {
 	assert.ok(
-		fs.readFileSync(appPath(replay), 'utf8').includes('api_model_listing_vectors.json'),
+		fs.readFileSync(testPath(replay), 'utf8').includes('api_model_listing_vectors.json'),
 		`${replay} replays the API listing corpus`
 	);
 }

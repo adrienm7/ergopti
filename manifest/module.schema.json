@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$comment": "The format of every module.json (restructure plan section 9.9). tools/lib/modules.cjs validates each file against this schema and derives the module registry from them; there is no hand-kept module list. Editors read it through the $schema key of each module.json.",
+	"$comment": "The format of every module.json (restructure plan section 9.9). tools/lib/modules/modules.cjs validates each file against this schema and derives the module registry from them; there is no hand-kept module list. Editors read it through the $schema key of each module.json.",
 	"title": "Module manifest",
 	"type": "object",
 	"additionalProperties": false,

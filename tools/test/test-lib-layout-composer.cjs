@@ -18,7 +18,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadComposer, REGISTRY_DIR } = require('../lib/layout-composer.cjs');
+const { loadComposer, REGISTRY_DIR } = require('../lib/layouts/layout-composer.cjs');
 
 const loaded = loadComposer();
 const { Composer, REFERENCE, TABLE, SOURCES, INDEX, registryText } = loaded;

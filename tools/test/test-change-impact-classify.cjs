@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
 const { rel, expand } = require('#paths');
 const { sharedRel } = require('../lib/paths.cjs');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
-const Impact = require('../ci/change-impact.cjs');
+const Impact = require('../ci/scope/change-impact.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
 const SHARED = sharedRel() + '/';

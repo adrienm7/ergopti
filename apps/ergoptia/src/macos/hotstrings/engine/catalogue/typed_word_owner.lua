@@ -71,6 +71,16 @@ function M.leave(state, caret)
 	state.typed_word_withheld = false
 end
 
+--- Says the caret left the last word while the buffer keeps its text: what was
+--- withheld is still in it, so it stays withheld.
+--- @param state table CoreState.
+--- @param caret string As for leave().
+function M.leave_in_place(state, caret)
+	local withheld = state.typed_word_withheld
+	M.leave(state, caret)
+	state.typed_word_withheld = withheld
+end
+
 --- Empties the hotstring buffer, once the last word is out of it.
 --- @param state table CoreState.
 --- @param caret string As for leave().

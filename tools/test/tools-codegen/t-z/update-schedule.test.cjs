@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, repoPaths, withTree, runScript, read, put } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-update-schedule.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-update-schedule.cjs`;
 const { renderOutputs } = require(path.join(REPO, SCRIPT));
 const APP = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
 const SOURCE = `${APP}/_shared/updater/data/defaults.json`;

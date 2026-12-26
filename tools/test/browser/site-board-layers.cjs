@@ -17,7 +17,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const ROUTE = `/${products.name('layout', 'route')}`;
 const LAYOUT_FILE = ['layouts.registry', 'ergopti', 'ergopti.keylayout'];

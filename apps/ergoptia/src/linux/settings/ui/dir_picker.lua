@@ -53,12 +53,12 @@ function M.pick(shell, config_paths, i18n, current)
 		.. shell.quote(title) .. " --filename=" .. shell.quote(seed .. "/") .. " 2>/dev/null"
 	local completed, output = require("core.ui.ui.modal").run(function() return shell.exec_checked(command) end)
 	-- Partial stdout cannot turn native cancellation or command failure into a selection.
-	if completed ~= true or type(output) ~= "string" then return nil, "folder selection was cancelled or refused" end
+	if completed ~= true or type(output) ~= "string" then return nil, "folder selection was canceled or refused" end
 	-- The dialog appends one LF to the raw filename. A CR or another LF
 	-- before that delimiter belongs to the selected directory itself.
 	local chosen = output:gsub("\n$", "")
 	local normalized = chosen ~= "" and M.normalize(config_paths, chosen) or nil
-	if not normalized then return nil, "folder selection was cancelled" end
+	if not normalized then return nil, "folder selection was canceled" end
 	return normalized
 end
 

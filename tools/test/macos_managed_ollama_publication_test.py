@@ -28,7 +28,7 @@ def module(name, path):
 
 
 STAGE = module("managed_inputs", ROOT / "tools/build/stage-macos-managed-ollama-inputs.py")
-HOST = module("host_capabilities", ROOT / "tools/lib/host_capabilities.py")
+HOST = module("host_capabilities", ROOT / "tools/lib/host/host_capabilities.py")
 PUBLICATION = module(
     "managed_publication", ROOT / "tools/build/verify-macos-managed-ollama-publication.py"
 )

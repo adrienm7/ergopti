@@ -160,6 +160,18 @@ helpers.describe("storage unsettled write: the modules it was made with", functi
 		end
 	end)
 
+	helpers.it("must still be them once the file is read back", function()
+		with_store('{"a":1}', function(storage, _, path, _, _, read)
+			without_readback(function() return storage.set("a", 2) end)
+			local writer, open = require(WRITER), Reader.open
+			local original = writer.publish_if_unchanged
+			Reader.open = function(...) writer.publish_if_unchanged = function() return true end; return open(...) end
+			local ok, answer = pcall(storage.set, "a", 2)
+			Reader.open, writer.publish_if_unchanged = open, original
+			helpers.assert_eq({ ok, answer, storage.set("a", 2), read(path) }, { true, false, true, '{"a":2}' })
+		end)
+	end)
+
 	helpers.it("must still have the same methods", function()
 		for _, method in ipairs({ "publish_if_unchanged", "retry_publication_cleanup" }) do
 			with_store('{"a":1,"free":1}', function(storage, _, path, _, _, read)

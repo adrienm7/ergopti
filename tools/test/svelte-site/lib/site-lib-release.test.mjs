@@ -50,6 +50,8 @@ async function releases(site) {
 			message: `manifest/products.json has no ${what} for ${id}`
 		});
 	assert.throws(() => releaseAsset(paths, {}, 'setup'), /no app\.name for setup/);
+	const bare = { products: { app: {} } };
+	assert.throws(() => releaseAsset(paths, bare, 'setup'), /no app\.name for setup/);
 	assert.equal(
 		releaseMediaUrl(paths, PRODUCTS, 'setup', 'v 1'),
 		'https://x.test/v%201/Ergo-setup.exe'

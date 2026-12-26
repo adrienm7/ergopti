@@ -11,7 +11,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

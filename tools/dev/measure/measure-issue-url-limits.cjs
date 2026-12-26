@@ -29,7 +29,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { hosts } = require('../../lib/identifiers.cjs');
+const { hosts } = require('../../lib/product/identifiers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 // The repository the bug link opens, from its single source

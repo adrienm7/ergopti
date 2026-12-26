@@ -126,6 +126,23 @@ helpers.describe("application identity migration run", function()
 		helpers.assert_eq(outcome.records, { { "start" }, { "success", 1 } }, "one list was converted")
 	end)
 
+	helpers.it("asks each shipped list of the owner of its settings when the daemon starts it", function()
+		local STORAGE = "core.fs.adapters.storage"
+		local migration = load_migration(data_with())
+		local asked, marked = {}, {}
+		local function ask(owner, answer, status)
+			return function(path) asked[#asked + 1] = owner .. " " .. path:match("^[^.]+"); return answer, status end
+		end
+		local restore = helpers.keep_loaded({ METRICS, AI, STORAGE })
+		package.loaded[METRICS] = { get_list = ask("metrics", {}) }
+		package.loaded[AI] = { get_with_status = ask("ai", nil, "absent") }
+		package.loaded[STORAGE] = { get = function() end, set = function(key, value) marked[key] = value; return true end }
+		local ok, done = pcall(migration.run)
+		restore()
+		helpers.assert_eq({ ok, done, marked }, { true, true, { [MARKER] = 1 } })
+		helpers.assert_eq(asked, { "metrics metrics", "ai llm", "ai llm" })
+	end)
+
 	helpers.it("does nothing once a previous start marked it", function()
 		local done, outcome = run({ metrics = { "chrome" }, ai = { { "chrome" }, "ok" }, store = { [MARKER] = 1 } })
 		helpers.assert_eq(done, true)

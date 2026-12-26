@@ -41,3 +41,20 @@ TestAwaitChildReceiptUtf8(Path, ChildEnded) {
 	}
 	return false
 }
+
+; Reads a file whose name a child just published, once the rename has let go of it: the
+; name appears first, and a read is refused meanwhile (sharing violation).
+; @param {String} Path - The file, whose name exists.
+; @param {String} Encoding - FileRead's options.
+; @returns {String} The text. The last refusal is thrown when the file never opens.
+TestReadPublished(Path, Encoding) {
+	global TEST_NATIVE_SETTLE_TIMEOUT_MS
+	Started := A_TickCount
+	loop {
+		try return FileRead(Path, Encoding)
+		catch OSError as Refusal
+			if TickElapsed(Started) >= TEST_NATIVE_SETTLE_TIMEOUT_MS
+				throw Refusal
+		Sleep(10)
+	}
+}

@@ -19,8 +19,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const File = require('../lib/hotstring-import-file.cjs');
-const products = require('../lib/products.cjs');
+const File = require('../lib/hotstrings/hotstring-import-file.cjs');
+const products = require('../lib/product/products.cjs');
 const { folderName } = require('./lib/app-dirs.cjs');
 
 const Import = {

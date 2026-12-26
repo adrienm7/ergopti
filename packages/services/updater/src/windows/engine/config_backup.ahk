@@ -39,12 +39,12 @@ global CONFIG_BACKUP_SCHEMA_VERSION := 1
 ; ==================================
 
 ; Reads and validates the config_backup block of the shared updater defaults.
-; @param Defaults {Map|Integer} Decoded defaults.json; read from the shared tree when 0.
+; @param Defaults {Map} Decoded defaults.json; read from the shared tree when omitted.
 ; @returns {Map} folder, manifest, kinds (Map), extensions (Array), excluded (Map).
 ; @throws {Error} When the block is missing or invalid.
-ConfigBackup_Rules(Defaults := 0) {
+ConfigBackup_Rules(Defaults?) {
 	global _SharedDir
-	if !IsObject(Defaults)
+	if !IsSet(Defaults)
 		Defaults := JsonParse(FSReadStrict(_SharedDir . "\updater\data\defaults.json"))
 	if !(Defaults is Map) || !Defaults.Has("config_backup") || !(Defaults["config_backup"] is Map)
 		throw Error("updater defaults declare no config_backup block")
@@ -53,8 +53,10 @@ ConfigBackup_Rules(Defaults := 0) {
 		if !Block.Has(Key) || !_ConfigBackup_IsName(Block[Key])
 			throw Error("config_backup needs a folder and a manifest name")
 	}
-	Kinds := Block.Has("kinds") ? Block["kinds"] : 0
-	if !(Kinds is Map) || !Kinds.Has("pre_install") || !Kinds.Has("pre_restore")
+	if !Block.Has("kinds") || !(Block["kinds"] is Map)
+		throw Error("config_backup needs two distinct kind prefixes")
+	Kinds := Block["kinds"]
+	if !Kinds.Has("pre_install") || !Kinds.Has("pre_restore")
 			|| !_ConfigBackup_IsName(Kinds["pre_install"]) || !_ConfigBackup_IsName(Kinds["pre_restore"])
 			|| Kinds["pre_install"] == Kinds["pre_restore"]
 		throw Error("config_backup needs two distinct kind prefixes")
@@ -209,17 +211,16 @@ _ConfigBackup_NextId(Folder, Base) {
 ; @param Kind {String} "pre_install" or "pre_restore".
 ; @param Tag {String} Release installed after the backup ("" for a restore).
 ; @param FromVersion {String} The running build.
-; @param Rules {Map|Integer} ConfigBackup_Rules() result, read when 0.
-; @param ClockFn {Func|Integer} Test seam replacing ConfigBackup_Clock.
+; @param Rules {Map} ConfigBackup_Rules() result.
+; @param ClockFn {Func} Test seam replacing ConfigBackup_Clock.
 ; @returns {Map} id, path, kind, created_at, tag, from_version, files.
 ; @throws {Error} When any file cannot be read or copied: nothing is complete.
-ConfigBackup_Create(ConfigDir, Kind, Tag := "", FromVersion := "", Rules := 0, ClockFn := 0) {
-	if !IsObject(Rules)
-		Rules := ConfigBackup_Rules()
+ConfigBackup_Create(ConfigDir, Kind, Tag := "", FromVersion := "", Rules := ConfigBackup_Rules(),
+		ClockFn := ConfigBackup_Clock) {
 	if !Rules["kinds"].Has(Kind)
 		throw ValueError("Unknown configuration backup kind '" . Kind . "'.")
 	try LoggerStart("ConfigBackup", "Backing up the configuration ({1})…", Kind)
-	Time := IsObject(ClockFn) ? ClockFn.Call() : ConfigBackup_Clock()
+	Time := ClockFn.Call()
 	Files := _ConfigBackup_Walk(ConfigDir, Rules)
 	Folder := _ConfigBackup_Join(ConfigDir, Rules["folder"])
 	FSEnsureDirectoryStrict(Folder)
@@ -354,9 +355,7 @@ _ConfigBackup_CompareOrder(Left, Right) {
 
 ; The newest complete backup of one kind.
 ; @returns {Map|Integer} The record, or 0 when there is none.
-ConfigBackup_Latest(ConfigDir, Kind, Rules := 0) {
-	if !IsObject(Rules)
-		Rules := ConfigBackup_Rules()
+ConfigBackup_Latest(ConfigDir, Kind, Rules := ConfigBackup_Rules()) {
 	Folder := _ConfigBackup_Join(ConfigDir, Rules["folder"])
 	Prefix := Rules["kinds"][Kind] . "-"
 	Candidates := []
@@ -395,9 +394,7 @@ ConfigBackup_Latest(ConfigDir, Kind, Rules := 0) {
 ; borrows its caller's terminal restore/reload authority; it never settles RAM.
 ; @returns {Map} ok (Boolean), reason ("missing", "backup", "write" or ""),
 ;   pre (the pre-restore record, or 0).
-ConfigBackup_Restore(ConfigDir, Id, Rules := 0, ClockFn := 0) {
-	if !IsObject(Rules)
-		Rules := ConfigBackup_Rules()
+ConfigBackup_Restore(ConfigDir, Id, Rules := ConfigBackup_Rules(), ClockFn := ConfigBackup_Clock) {
 	try LoggerStart("ConfigBackup", "Restoring the configuration backup {1}…", Id)
 	Record := _ConfigBackup_Load(ConfigDir, Id, Rules)
 	if !IsObject(Record) {

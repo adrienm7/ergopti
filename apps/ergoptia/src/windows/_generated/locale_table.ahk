@@ -17,7 +17,7 @@
 ; carries no data of its own and cannot drift from one.
 ; ==============================================================================
 
-; A function, not a global initialiser, so include order cannot matter.
+; A function, not a global initializer, so include order cannot matter.
 LocaleTableData() {
 	return [
 		{ Code: "da", Tag: "[DA]", Name: "Dansk"        },

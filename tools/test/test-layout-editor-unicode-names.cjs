@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../lib/paths.cjs');
-const codegen = require('../codegen/codegen-unicode-names.cjs');
+const codegen = require('../codegen/hotstrings/codegen-unicode-names.cjs');
 
 const UI = shared('ui');
 const TABLE = path.join(UI, 'layout_editor', '_generated', 'unicode_names.js');

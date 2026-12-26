@@ -22,7 +22,7 @@
 'use strict';
 
 const { exerciseFrame, exerciseLaunch, exerciseResize, launch } = require('./optimizer-frame.cjs');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

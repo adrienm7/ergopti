@@ -38,7 +38,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { parseManifest } = require('../lib/feature-requirements.cjs');
+const { parseManifest } = require('../lib/features/feature-requirements.cjs');
 
 const MANIFEST = repoPaths.abs('ergoptia.shared', 'settings', 'data', 'features', 'manifest.toml');
 const DRIVERS = ['ahk', 'hs', 'linux'];

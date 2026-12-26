@@ -9,9 +9,9 @@ acceptance or registration that the repository does not show.
 
 ## 1. What the build now measures
 
-`node tools/ci/windows-exe-av-surface.cjs [--breakdown] [--sources apps/ergoptia/src/windows]
+`node tools/ci/security/windows-exe-av-surface.cjs [--breakdown] [--sources apps/ergoptia/src/windows]
 [--record counts.json] <ErgoptiPlus.exe>` reads the compiled script and the bundled files out of
-the exe. Policy: `tools/ci/windows-exe-av-surface.json` (test: `tools/test/test-windows-exe-av-surface.cjs`).
+the exe. Policy: `tools/ci/security/windows-exe-av-surface.json` (test: `tools/test/test-windows-exe-av-surface.cjs`).
 Every family is either forbidden (zero today) or held at a ceiling equal to its last measurement,
 so any growth fails the Windows build. CI writes the record (exe SHA-256, size, Authenticode
 state, every count) to the job summary and to the artifact `ergoptiplus-av-surface-<run>-<attempt>`
@@ -53,7 +53,7 @@ is 51 and `inline_csharp_compile` is 18.
 Done: the `KeylogConst` identifier is renamed `KeystatsConst` (shipped wording is now free of
 "keylog"; the gate forbids it); the families above are capped; a record of counts and hash per build.
 
-Left, as proposals with trade-offs. None of these hides behaviour, and none is implemented:
+Left, as proposals with trade-offs. None of these hides behavior, and none is implemented:
 
 1. **`input_probe.ahk` installs a real `WH_KEYBOARD_LL` hook (`SetWindowsHookExW`, id 13) inside the
    release exe** for the Debug input probe. Trade-off: it is the one place that spells the hook
@@ -109,7 +109,7 @@ Portal: https://www.microsoft.com/wdsi/filesubmission, signed in with a Microsof
 - Verdict wanted: "Incorrectly detected as malware/malicious".
 - Additional information (paste, replace `<tag>` and `<sha256>`):
 
-> ErgoptiPlus.exe is the Windows build of Ergopti+, a free open-source (MIT licence) keyboard
+> ErgoptiPlus.exe is the Windows build of Ergopti+, a free open-source (MIT license) keyboard
 > productivity tool: text expansion, key remapping and tap-hold keys, built with AutoHotkey v2.
 > It is compiled by GitHub Actions from https://github.com/adrienm7/ergopti (workflow
 > .github/workflows/ci-windows.yml) and published at
@@ -150,7 +150,7 @@ an allow-list or re-scan).
 
 | Item                                       | Evidence in the repository                                                                       | Status                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| OSI licence                                | `LICENSE` (MIT); README "License"                                                                | Ready                                            |
+| OSI license                                | `LICENSE` (MIT); README "License"                                                                | Ready                                            |
 | Code signing policy page with roles        | README "Code signing policy": built-by-workflow rule, committers, approver, MFA statement        | Ready; the MFA sentence is the maintainer's word |
 | Privacy policy                             | README "Privacy"                                                                                 | Ready                                            |
 | Artifact configuration                     | `.signpath/artifact-configuration.xml`, slug `ergoptiplus-exe`, one `ErgoptiPlus.exe`            | Ready, to paste into SignPath                    |

@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { makeTree } = require('../helpers/script-tree-glossary.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-owned-runtimes.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-owned-runtimes.cjs`;
 const tree = makeTree([SCRIPT]);
 test.after(() => tree.remove());
 const repoPaths = tree.require(`${repoPath('{tools.lib}')}/repo-paths.cjs`);

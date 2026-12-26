@@ -8,7 +8,7 @@
 ; DESCRIPTION:
 ; The application file names, bundle ids, service labels, external hosts and
 ; field report names, and the catalogue shown for a system language without
-; one. A misspelt name fails at the first access. Hosts are bare names: build a
+; one. A misspelled name fails at the first access. Hosts are bare names: build a
 ; URL as "https://" . Identifiers.Hosts.GITHUB . "/...".
 ; ==============================================================================
 
@@ -18,9 +18,9 @@ class Identifiers {
 		static AHK := "Ergoptia.ahk"
 		static EXE := "Ergoptia.exe"
 		static BUNDLE := "Ergoptia.app"
+		static ENGINE_BUNDLE := "ErgoptiaEngine.app"
+		static ENGINE_EXECUTABLE := "ErgoptiaEngine"
 		static DISPLAY_NAME := "Ergoptia"
-		static ENGINE_BUNDLE := "Hammerspoon.app"
-		static ENGINE_EXECUTABLE := "Hammerspoon"
 	}
 	class BundleIds {
 		static LAUNCHER := "fr.ergopti.ergoptia"

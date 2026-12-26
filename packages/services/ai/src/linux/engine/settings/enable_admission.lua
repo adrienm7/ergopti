@@ -53,25 +53,25 @@ function M.new(context)
 	end
 
 	local function settle(request, receipt)
-		local observed, retired = false, false
-		if not request.acquiring and request.operation and request.started == true then
+		local observed, retired
+		-- A receipt delivered before the operation is held waits for it.
+		if request.operation and request.started == true then
 			observed, retired = pcall(request.settled, request.operation)
 		end
-		if not observed or retired ~= true then request.receipt = receipt; return false end
-		request.receipt = nil
+		if not observed or retired ~= true then request.receipt = receipt; return end
 		if not current(request) then
 			if active == request then active = nil end
-			return false
+			return
 		end
 		local admitted, reason = Policy.receipt(receipt)
 		active = nil
 		if admitted then
 			local committed = context.commit(request.snapshot.source) == true
 			if committed and type(context.changed) == "function" then context.changed() end
-			return committed
+			return
 		end
 		Logger.warn(LOG, "Local AI enable admission refused: %s.", reason)
-		return reject(request, reason, receipt)
+		reject(request, reason, receipt)
 	end
 
 	--- Cancels only this probe; refusal retains its exact identity for retry.
@@ -80,7 +80,7 @@ function M.new(context)
 		local request = active
 		if not request then return true end
 		request.cancelled = true
-		if request.creating or request.acquiring or not request.operation then return false end
+		if not request.operation then return false end
 		local called = pcall(request.retire, request.operation)
 		local observed, settled = pcall(request.settled, request.operation)
 		if not called or not observed or settled ~= true then return false end
@@ -93,41 +93,35 @@ function M.new(context)
 	function owner.enable()
 		if active then return false end
 		-- Reserve the source/constructor frame before even the snapshot can reenter.
-		local request = { creating = true, dispatching = true }
+		local request = {}
 		active = request
 		local ok, snapshot = pcall(context.snapshot)
-		request.creating = false
 		if not ok or type(snapshot) ~= "table" or request.cancelled then
-			if active == request then active = nil end
+			active = nil
 			Logger.warn(LOG, "Local AI enable admission refused an unreadable configuration.")
 			return false
 		end
 		request.snapshot = snapshot
 		if not Policy.requires_probe(snapshot.backend) then
-			request.creating = true
 			local committed = snapshot.backend == "api" and snapshot.enabled == false
 				and snapshot.paused == false and snapshot.blocked == false
 				and context.commit(snapshot.source) == true
-			request.creating = false
-			committed = committed and not request.cancelled and active == request
-			if active == request then active = nil end
+			committed = committed and not request.cancelled
+			active = nil
 			if committed and type(context.changed) == "function" then context.changed() end
 			return committed
 		end
 		if not Policy.current(snapshot, snapshot) then
-			if active == request then active = nil end
+			active = nil
 			return false
 		end
-		request.acquiring = true
 		local called, operation = pcall(Http.get_owned, snapshot.origin:gsub("/$", "") .. Policy.VERSION_PATH, {}, {
 			owner = OWNER, timeout_ms = Timings.ms("llm", "local_server_probe_timeout_ms"),
 			follow_redirects = false, authorized = function() return current(request) end,
 		}, function(receipt)
 			if active ~= request or request.cancelled then return end
-			if request.dispatching then request.receipt = receipt
-			else settle(request, receipt) end
+			settle(request, receipt)
 		end)
-		request.dispatching, request.acquiring = false, false
 		if not called or type(operation) ~= "table" or type(operation.cancel) ~= "function"
 			or type(operation.is_settled) ~= "function" or type(operation.on_settled) ~= "function"
 			or type(operation.started) ~= "boolean" then

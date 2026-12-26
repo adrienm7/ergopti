@@ -26,7 +26,7 @@
 'use strict';
 
 const fs = require('node:fs');
-const commitScopes = require('../lib/commit-scopes.cjs');
+const commitScopes = require('../lib/modules/commit-scopes.cjs');
 
 /**
  * Reads the subject of a pending commit message, skipping comment lines.

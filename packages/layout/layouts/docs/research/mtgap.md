@@ -96,7 +96,7 @@ through community ports and analyzers [2][10][12].
   and 18.0 % (pinky to inner index), with a penalty only above these limits. The
   aim was to stop the pinky and ring finger from tiring [3][4].
 - **Per-key costs** for the 30-key board, from `values.c`. Lower is better, and
-  the home row is free except for the centre column [4]:
+  the home row is free except for the center column [4]:
 
   ```text
   40 40 30 40 70   80 40 30 40 40
@@ -105,7 +105,7 @@ through community ports and analyzers [2][10][12].
   ```
 
   Dickens said they "didn't have any rigorous method" for these efforts. They set
-  them by practising different keys (comment, June 2013) [1].
+  them by practicing different keys (comment, June 2013) [1].
 
 - **Result (2012, "main 30 keys").** As published (shifted row first, then
   unshifted) [1]:
@@ -135,7 +135,7 @@ through community ports and analyzers [2][10][12].
 - **Metric definitions** (`doc/Fitness.md`): distance, finger work, inward and
   outward rolls (adjacent keys in the same row), row change (with "hand smooth"
   and "hand warp" subtypes), home jump (with double-jump and index exceptions),
-  ring jump, and moves to the centre or outside columns [3].
+  ring jump, and moves to the center or outside columns [3].
 - **Weights** (`values.c`, `initCosts`): distance 1, inRoll -40, outRoll 5,
   sameHand 5, sameFinger pinky 150, ring 140, middle 110, index 90, thumb 100,
   rowChangeDown 10, rowChangeUp 15, handWarp 25, handSmooth -5, homeJump 100,

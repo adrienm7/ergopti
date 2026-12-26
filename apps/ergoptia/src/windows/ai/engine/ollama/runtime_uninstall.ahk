@@ -112,7 +112,6 @@ class _LLM_OllamaUninstallSequence {
 		if this.Finished
 			return false
 		this.Finished := true
-		this.Index := this.Steps.Length + 1
 		Key := Ok ? (this.RemoveModels ? "done_models" : "done") : Step
 		this.OnDone.Call(Map("ok", Ok, "step", Step, "message", LLM_OLLAMA_UNINSTALL_MESSAGES[Key],
 			"steps", this.Ran))
@@ -202,6 +201,9 @@ _LLM_OllamaUninstallStop(Done) {
 	return Done.Call(Stopped is Integer && Stopped == true)
 }
 
+/** @returns {Boolean} Whether attributes are those of a link, which a recursive delete follows. */
+_LLM_OllamaUninstallIsLink(Attributes) => InStr(Attributes, "L") > 0
+
 /**
  * Removes the managed root, its models folder kept unless the user removes
  * them. A link anywhere below it is refused before anything is removed: a
@@ -217,13 +219,15 @@ _LLM_OllamaUninstallRemoveFiles(RemoveModels, Done, Root := "") {
 		LoggerInfo("LLM.managed", "Ergopti's Ollama folder is already absent.")
 		return Done.Call(true)
 	}
-	if InStr(FileGetAttrib(Root), "L") {
+	if _LLM_OllamaUninstallIsLink(FileGetAttrib(Root)) {
 		LoggerError("LLM.managed", "Ergopti's Ollama folder is a link; nothing is removed.")
 		return Done.Call(false)
 	}
 	Entries := []
 	Loop Files Root . "\*", "FDR" {
-		if InStr(A_LoopFileAttrib, "L") {
+		; The attributes read with the name: asked for again, those of a log or a partial
+		; download gone meanwhile are an error, and nothing would be removed.
+		if _LLM_OllamaUninstallIsLink(A_LoopFileAttrib) {
 			LoggerError("LLM.managed", "A link sits in Ergopti's Ollama folder ({1}); nothing is removed.",
 				A_LoopFileFullPath)
 			return Done.Call(false)

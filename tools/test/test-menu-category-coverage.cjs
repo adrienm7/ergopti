@@ -36,27 +36,27 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+const { fillCatalogue } = require('../lib/product/products.cjs');
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const assert = require('node:assert/strict');
 const {
 	delegatedMenuSources,
 	menuTemplatePublicationReader,
 	publishesMenuTemplate
-} = require('../lib/menu-shared-delegation.cjs');
+} = require('../lib/menu/menu-shared-delegation.cjs');
 
-const { publicationReaders } = require('../lib/menu-publication-readers.cjs');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { publicationReaders } = require('../lib/menu/menu-publication-readers.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 
 const {
 	validateChildTemplates,
 	shortcutConstructionReaderEvidence
-} = require('../lib/menu-row-availability.cjs');
+} = require('../lib/menu/menu-row-availability.cjs');
 
 // Independent native count-format controls call the genuine exported compiler validator.
 {
@@ -96,10 +96,10 @@ const {
 	console.log('[OK] 9 independent native count-format validator controls.');
 }
 
-const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 
-const { nativeLayoutRowOwnership } = require('../lib/menu-native-layout-binding.cjs');
-const { namesCommandConstant } = require('../lib/menu-command-constant.cjs');
+const { nativeLayoutRowOwnership } = require('../lib/menu/menu-native-layout-binding.cjs');
+const { namesCommandConstant } = require('../lib/menu/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -1064,7 +1064,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 
 // Genuine current native Layout row owners, with independent non-vacuity controls.
 {
-	const { nativeLayoutRowOwnership } = require('../lib/menu-native-layout-binding.cjs');
+	const { nativeLayoutRowOwnership } = require('../lib/menu/menu-native-layout-binding.cjs');
 	const source = fs.readFileSync(appPath('macos/layouts/ui/menu/keyboard_layout.lua'), 'utf8');
 	const english = fillCatalogue(
 		JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))
@@ -1252,11 +1252,14 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 
 // Additive source-only fragment for existing test-menu-parity.cjs and
 // test-menu-category-coverage.cjs; UNRUN. Original controls remain unchanged.
-// Loader belongs in tools/lib/menu-native-startup-binding.cjs, exported there.
+// Loader belongs in tools/lib/menu/menu-native-startup-binding.cjs, exported there.
 // It reads actual installed sources/artifact; no generated expected artifact.
 {
 	const assert = require('node:assert/strict');
-	const { nativeStartupRows, startupInputs } = require('../lib/menu-native-startup-binding.cjs');
+	const {
+		nativeStartupRows,
+		startupInputs
+	} = require('../lib/menu/menu-native-startup-binding.cjs');
 	const startup = startupInputs(ROOT, manifest);
 	const expected = [
 		manifest.tray_startup_suspend[0],
@@ -1390,8 +1393,8 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 	const generatorControls = [
 		[
 			'withdraw actual import',
-			"import startupProjection from '../lib/codegen-startup-tray.cjs';",
-			"// import startupProjection from '../lib/codegen-startup-tray.cjs';"
+			"import startupProjection from '../lib/menu/codegen-startup-tray.cjs';",
+			"// import startupProjection from '../lib/menu/codegen-startup-tray.cjs';"
 		],
 		[
 			'dead generator statement',
@@ -1427,7 +1430,7 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 		);
 		controls.push([name, { ...startup, generator: startup.generator.replace(before, after) }]);
 	}
-	const capabilities = require('../lib/codegen-startup-tray.cjs');
+	const capabilities = require('../lib/menu/codegen-startup-tray.cjs');
 	assert.doesNotThrow(() =>
 		capabilities.validateCommandCapabilities(
 			capabilities.resolveRows(startup.manifest, startup.policy.commands, 'command')
@@ -1480,8 +1483,8 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 	);
 }
 
-const startupOwnedRows = require('../lib/menu-native-startup-binding.cjs').nativeStartupRows(
-	require('../lib/menu-native-startup-binding.cjs').startupInputs(ROOT, manifest),
+const startupOwnedRows = require('../lib/menu/menu-native-startup-binding.cjs').nativeStartupRows(
+	require('../lib/menu/menu-native-startup-binding.cjs').startupInputs(ROOT, manifest),
 	'ahk'
 );
 
@@ -1631,17 +1634,20 @@ for (const [key, list] of Object.entries(manifest)) {
 	let producerParses = 0;
 	let producerSource = producer;
 	const isolated = { exports: {} };
-	const helper = fs.readFileSync(path.join(ROOT, 'tools/lib/menu-shared-delegation.cjs'), 'utf8');
+	const helper = fs.readFileSync(
+		path.join(ROOT, 'tools/lib/menu/menu-shared-delegation.cjs'),
+		'utf8'
+	);
 	new Function('require', 'module', helper)((name) => {
-		if (name === './script-source.cjs')
+		if (name === '../drivers/script-source.cjs')
 			return {
-				...require('../lib/script-source.cjs'),
+				...require('../lib/drivers/script-source.cjs'),
 				scriptTokens(source, extension) {
 					if (source === producerSource) producerParses++;
 					return scriptTokens(source, extension);
 				}
 			};
-		return name.startsWith('.') ? require(path.join(ROOT, 'tools/lib', name)) : require(name);
+		return name.startsWith('.') ? require(path.join(ROOT, 'tools/lib/menu', name)) : require(name);
 	}, isolated);
 	const makeReader = isolated.exports.menuTemplatePublicationReader;
 	assert.equal(typeof makeReader, 'function', 'The genuine invocation-owned publisher must exist');

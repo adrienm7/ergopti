@@ -23,12 +23,12 @@
 
 'use strict';
 
-const { fillCatalogue, fillText } = require('../lib/products.cjs');
+const { fillCatalogue, fillText } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 // The application's folder names (manifest/products.json via app_dirs).
 const { folderName } = require('./lib/app-dirs.cjs');
 const XDG_FOLDER = folderName('linux');

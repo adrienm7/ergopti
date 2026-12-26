@@ -3,7 +3,7 @@
 --- Private discovery choices lower to the existing literal executable/argv contract.
 local Json = require("core.text.engine.json")
 local Unicode = require("core.lifecycle.engine.compat.utf8")
-local Parameter = require("settings.engine.program_parameter")
+local TableUtil = require("core.text.engine.table_util")
 local Timings = require("core.timing.engine.timings")
 local M = { MAX_SCAN = 256, MAX_CHOICES = 64, MAX_NAME_BYTES = 4096, MAX_ARGUMENT_BYTES = 1048576,
 	MAX_CATALOGUE_BYTES = Timings.count("limits", "program_catalogue_bytes"), MAX_PATH_BYTES = 16384, MAX_PATH_DIRECTORIES = 128, MAX_SAFE_INTEGER = 9007199254740991 }
@@ -13,26 +13,22 @@ local function clean(value)
 end
 local function dense(values)
 	if type(values) ~= "table" or Json.is_null(values) then return false end
-	local count = 0
-	for index in pairs(values) do
-		if type(index) ~= "number" or index % 1 ~= 0 or index < 1 then return false end
-		count = count + 1
-	end
-	for index = 1, count do if rawget(values, index) == nil then return false end end
+	-- As many keys as filled positions leaves room for no other key.
+	for index = 1, TableUtil.count(values) do if rawget(values, index) == nil then return false end end
 	return true
 end
-local function fields(value, allowed, expected)
+-- Every admitted field is required and checked by the caller, so an unknown key
+-- either raises the count or takes the place of a field that check then refuses.
+local function fields(value, expected)
 	if type(value) ~= "table" or Json.is_null(value) then return false end
-	local count = 0
-	for key in pairs(value) do if not allowed[key] then return false end; count = count + 1 end
-	return count == expected
+	return TableUtil.count(value) == expected
 end
 local function absolute(value)
 	return clean(value) and value:sub(1, 1) == "/"
 end
 local function basename(value)
 	return clean(value) and value ~= "" and #value <= M.MAX_NAME_BYTES and value ~= "." and value ~= ".."
-		and not value:find("/", 1, true)
+		and not value:find("/")
 end
 local function receipt(value)
 	return type(value) == "table" and clean(value.token) and value.token ~= ""
@@ -47,11 +43,11 @@ end
 function M.catalogue(raw, platform)
 	if platform ~= "linux" and platform ~= "hs" then return nil, "unsupported_platform" end
 	local ok, data = pcall(Json.decode_lossless, raw)
-	if not ok or not fields(data, { version = true, providers = true }, 2) or data.version ~= 1
+	if not ok or not fields(data, 2) or data.version ~= 1
 		or not Json.is_array(data.providers) or #data.providers == 0 then return nil, "invalid_catalogue" end
 	local providers, ids, extensions = {}, {}, {}
 	for _, source in ipairs(data.providers) do
-		if not fields(source, { id = true, mode = true, extensions = true, commands = true, prefix = true }, 5)
+		if not fields(source, 5)
 			or not clean(source.id) or not source.id:match("^[a-z_]+$") or ids[source.id]
 			or (source.mode ~= "script" and source.mode ~= "executable")
 			or not Json.is_array(source.extensions) or not Json.is_array(source.prefix)
@@ -99,11 +95,15 @@ function M.new(platform, raw, ports)
 		if not ok or not receipt(value) then return nil, "identity_refused" end
 		return { kind = value.kind, token = value.token, readable = value.readable, executable = value.executable }
 	end
+	-- Ends the published discovery: its snapshot and keys are never current again.
+	local function supersede()
+		generation, current = generation + 1, nil
+	end
 	local function guard(snapshot)
-		if current ~= snapshot or generation ~= snapshot.generation or route() ~= snapshot.route then return false end
+		if current ~= snapshot or route() ~= snapshot.route then return false end
 		local value = identity(snapshot.route)
 		return value and value.kind == "directory" and value.token == snapshot.directory_token
-			and current == snapshot and generation == snapshot.generation and route() == snapshot.route or false
+			and current == snapshot and route() == snapshot.route or false
 	end
 	local function guarded(callback)
 		if busy then return nil, "busy" end
@@ -114,14 +114,14 @@ function M.new(platform, raw, ports)
 		return value, reason
 	end
 	function owner.invalidate()
-		generation, current = generation + 1, nil
+		supersede()
 		if ports.retire == nil then return true end
 		local ok, settled = pcall(ports.retire)
 		return ok and settled == true
 	end
 	function owner.discover()
 		return guarded(function()
-			generation, current = generation + 1, nil
+			supersede()
 			local epoch = generation
 			local directory = route()
 			if not directory then return nil, "route_unavailable" end
@@ -132,8 +132,7 @@ function M.new(platform, raw, ports)
 					local ready, target, reason = pcall(ports.interpreter, provider.commands[platform])
 					if not ready or target == nil and reason ~= "unavailable" then return nil, "interpreter_refused" end
 					if target ~= nil then
-						if type(target) ~= "table" or not absolute(target.executable) or not clean(target.token)
-							or target.token == "" then return nil, "interpreter_refused" end
+						if type(target) ~= "table" or not absolute(target.executable) or not clean(target.token) then return nil, "interpreter_refused" end
 						local observed = identity(target.executable)
 						if not observed or observed.kind ~= "file" or not observed.executable
 							or observed.token ~= target.token then return nil, "interpreter_refused" end
@@ -152,14 +151,13 @@ function M.new(platform, raw, ports)
 				return nil, reason
 			end
 			if prior.kind ~= "directory" then return nil, "route_unavailable" end
-			local snapshot = { generation = epoch, route = directory, directory_token = prior.token, entries = {} }
-			current = snapshot
+			local snapshot = { route = directory, directory_token = prior.token, entries = {} }
 			local ok, listed = pcall(ports.list, directory, M.MAX_SCAN)
 			if not ok or type(listed) ~= "table" or dense(listed.names) == false or #listed.names > M.MAX_SCAN
-				or type(listed.truncated) ~= "boolean" then current = nil; return nil, "discovery_refused" end
+				or type(listed.truncated) ~= "boolean" then return nil, "discovery_refused" end
 			local seen, names = {}, {}
 			for _, name in ipairs(listed.names) do
-				if not basename(name) or seen[name] then current = nil; return nil, "invalid_discovery" end
+				if not basename(name) or seen[name] then return nil, "invalid_discovery" end
 				seen[name], names[#names + 1] = true, name
 			end
 			table.sort(names)
@@ -167,7 +165,7 @@ function M.new(platform, raw, ports)
 			for _, name in ipairs(names) do
 				local path = directory .. "/" .. name
 				local info, why = identity(path)
-				if not info and why ~= "missing" then current = nil; return nil, "identity_refused" end
+				if not info and why ~= "missing" then return nil, "identity_refused" end
 				if info and info.kind == "file" then
 					local extension = name:match("%.([^%.]+)$")
 					extension = extension and extension:lower()
@@ -189,6 +187,9 @@ function M.new(platform, raw, ports)
 					end
 				end
 			end
+			-- Published only once complete, so a refused or crashed discovery leaves no choice behind.
+			if generation ~= epoch then return nil, "stale_discovery" end
+			current = snapshot
 			if not guard(snapshot) then current = nil; return nil, "stale_discovery" end
 			return { choices = choices, providers = states, truncated = truncated }
 		end)
@@ -222,8 +223,6 @@ function M.new(platform, raw, ports)
 			elseif not info.executable then return nil, "stale_discovery" end
 			for _, value in ipairs(arguments) do argv[#argv + 1] = value end
 			local scalar = Json.encode({ version = 1, executable = executable, arguments = Json.array(argv) })
-			-- Both Lua drivers launch a POSIX executable.
-			if not Parameter.parse(scalar, "posix") then return nil, "invalid_program" end
 			if not guard(snapshot) then return nil, "stale_discovery" end
 			return scalar
 		end)

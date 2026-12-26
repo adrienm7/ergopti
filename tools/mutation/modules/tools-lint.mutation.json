@@ -70,7 +70,19 @@
 				"{tools.test}/test-structure-shell-paths.cjs",
 				"{tools.test}/test-structure-tool-lua-roots.cjs",
 				"{tools.test}/test-structure-widened-join.cjs",
-				"{tools.test}/test-structure-windows-tool-paths.cjs"
+				"{tools.test}/test-structure-windows-tool-paths.cjs",
+				"{tools.test}/test-literal-inventory-scan.cjs",
+				"{tools.test}/test-literal-inventory-report.cjs",
+				"{tools.test}/test-keystats-sql-extraction.cjs",
+				"{tools.test}/test-keystats-sql-report.cjs",
+				"{tools.test}/test-product-name-rules.cjs",
+				"{tools.test}/test-product-name-command.cjs",
+				"{tools.test}/test-audit-workflow.cjs",
+				"{tools.test}/test-audit-workflow-reports.cjs",
+				"{tools.test}/test-audit-workflow-worktrees.cjs",
+				"{tools.test}/test-accent-gap-census.cjs",
+				"{tools.test}/test-log-vocabulary-census.cjs",
+				"{tools.test}/test-parity-census.cjs"
 			]
 		}
 	],
@@ -228,6 +240,342 @@
 			"original": "-",
 			"replacement": "+",
 			"reason": "Two or more rule lines separate the next title: a later restart of the walk still reaches it."
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 10) n++;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a declaration never starts on a newline, so counting up to it or one further is the same line"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "if (end < 0) continue;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a closing end at offset 0 or 1 leaves an empty body, which is too short to be listed anyway"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "if (end < 0) continue;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a closing end at offset 0 or 1 leaves an empty body, which is too short to be listed anyway"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "let i = m.index + m[0].length - 1;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no brace stands between the table name and its opening brace, so the scan starting a little earlier counts the same"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "let i = m.index + m[0].length - 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no brace stands between the table name and its opening brace, so the scan starting a little earlier counts the same"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "for (; i < text.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character there is no brace to count"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "logic.sort((a, b) => b.similarity - a.similarity || (b.macos.lines || 0) - (a.macos.lines || 0));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "two pairs without a line count then compare as 1, which keeps their reading order as 0 does"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": ".map((f) => fs.readFileSync(f, 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "the bytes are only searched for substrings or parsed as JSON, which read a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "const pkg = fs.readFileSync(path.join(root, 'package.json'), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "the bytes are only searched for substrings or parsed as JSON, which read a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "the bytes are only searched for substrings or parsed as JSON, which read a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/shared-literal-inventory.cjs",
+			"source": ".join('\\n');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "a suite file is searched for a whole test path, which cannot straddle two files"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end + close.length;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end + close.length;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "while (i < text.length && text[i] !== '\\n') i++;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "while (i < text.length && text[i] !== '\\n') i++;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end + 2;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end + 2;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "const stop = end < 0 ? text.length : end;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "past the last character nothing is found, and a marker cannot close at offset 0 or 1 of the source that opens it"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "if (!lua && ch === '.' && /\\s/.test(text[i - 1] || ' ') && /\\s/.test(text[i + 1] || ' ')) {",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "at either end of a file a concatenation and a stray code character end the chain the same way"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "if (!lua && ch === '.' && /\\s/.test(text[i - 1] || ' ') && /\\s/.test(text[i + 1] || ' ')) {",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "at either end of a file a concatenation and a stray code character end the chain the same way"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "push('code', line, ch);",
+			"original": "'code'",
+			"replacement": "''",
+			"reason": "only the newline, concatenation and string kinds are tested for, so any other name reads as code"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "for (let i = 0; i < sql.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "past the last character there is no statement separator to split on"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "for (const [, rs] of shared.sort((a, b) => a[1][0].family.localeCompare(b[1][0].family))) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "for (const [, rs] of shared.sort((a, b) => a[1][0].family.localeCompare(b[1][0].family))) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
+		},
+		{
+			"file": "{tools}/audit/keystats-sql-census.cjs",
+			"source": "lines.push(`| \\`${rs[0].family}\\` | ${ds} | ${exact} | ${sites} |`);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a shape shared by two drivers names one statement family, so its second row says the same as its first"
+		},
+		{
+			"file": "{tools}/audit/product-name-occurrences.cjs",
+			"source": "nl !== -1 && nl < m.index;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "an occurrence starts on a letter, so no line break stands at its own offset"
+		},
+		{
+			"file": "{tools}/audit/product-name-occurrences.cjs",
+			"source": "return compileRules(JSON.parse(fs.readFileSync(path.join(root, RULES_REL), 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/product-name-occurrences.cjs",
+			"source": "const TOOL_FILE = repoPaths.rel('tools', 'x.cjs');",
+			"original": "'x.cjs'",
+			"replacement": "''",
+			"reason": "the self-test classifies a file under the tools folder, and no rule tells that folder from a file in it"
+		},
+		{
+			"file": "{tools}/audit/workflow.cjs",
+			"source": "const scope = SCOPE_ALIASES.get(String(value || '').toLowerCase());",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a missing value and the planted text are refused alike"
+		},
+		{
+			"file": "{tools}/audit/workflow.cjs",
+			"source": "if (!/^[0-9a-f]{40}$/.test(manifest.audited_sha || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a missing value and the planted text are refused alike"
+		},
+		{
+			"file": "{tools}/audit/workflow.cjs",
+			"source": "if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(manifest.created_at || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a missing value and the planted text are refused alike"
+		},
+		{
+			"file": "{tools}/audit/workflow.cjs",
+			"source": "manifest = JSON.parse(fs.readFileSync(reportFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/hotstring-accent-gaps.cjs",
+			"source": "terminator: 'echo',",
+			"original": "'echo'",
+			"replacement": "''",
+			"reason": "the engine only tells the consuming terminator from every other value"
+		},
+		{
+			"file": "{tools}/audit/hotstring-accent-gaps.cjs",
+			"source": "else if ((french.get(typed) ?? 0) >= Math.max(100, Math.floor(count / 5)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing count of 0 or 1 stays far under either threshold"
+		},
+		{
+			"file": "{tools}/audit/hotstring-accent-gaps.cjs",
+			"source": "else if ((english.get(typed) ?? 0) >= ENGLISH_WORD_COUNT)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing count of 0 or 1 stays far under either threshold"
+		},
+		{
+			"file": "{tools}/audit/census-log-vocabulary.cjs",
+			"source": "const vocabulary = JSON.parse(fs.readFileSync(path.join(root, VOCABULARY), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a buffer as UTF-8"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "const PARALLEL_DIFFS = 4;",
+			"original": "4",
+			"replacement": "5",
+			"reason": "the number of diffs run at once changes only how long the census takes"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "const match = PIN_LINE.exec(fs.readFileSync(path.join(dir, name), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "a buffer is read as UTF-8 by the pattern and by JSON.parse alike"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "const census = JSON.parse(fs.readFileSync(options.census, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "a buffer is read as UTF-8 by the pattern and by JSON.parse alike"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "const previous = options.previous ? JSON.parse(fs.readFileSync(options.previous, 'utf8')) : null;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "a buffer is read as UTF-8 by the pattern and by JSON.parse alike"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "child.kill();",
+			"original": "child.kill()",
+			"replacement": "void 0",
+			"reason": "the first error already settles the run, so a child left running only finishes its output"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "child.on('error', reject);",
+			"original": "child.on('error', reject)",
+			"replacement": "void 0",
+			"reason": "git has just run in the same process when the diff is spawned, so no test can make only that start fail"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "child.on('error', reject);",
+			"original": "'error'",
+			"replacement": "''",
+			"reason": "git has just run in the same process when the diff is spawned, so no test can make only that start fail"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "input: members.map((member) => member.git_blob).join('\\n') + '\\n',",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "cat-file reads the last object name with or without a final newline"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "let offset = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "each header is read for its size field only, so starting one character into it reads the same number"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "offset = headerEnd + 1 + size + 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "each header is read for its size field only, so starting one character into it reads the same number"
+		},
+		{
+			"file": "{tools}/audit/parity-census.cjs",
+			"source": "offset = headerEnd + 1 + size + 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "each header is read for its size field only, so starting one character into it reads the same number"
 		}
 	]
 }

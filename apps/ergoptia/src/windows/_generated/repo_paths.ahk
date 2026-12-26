@@ -1,6 +1,6 @@
 ﻿; _generated/repo_paths.ahk
 ; AUTO-GENERATED from manifest/paths.json and manifest/products.json.
-; DO NOT EDIT BY HAND — run `node tools/codegen/codegen-repo-paths.cjs` to refresh.
+; DO NOT EDIT BY HAND — run `node tools/codegen/repository/codegen-repo-paths.cjs` to refresh.
 #Requires AutoHotkey v2.0
 
 ; ==============================================================================

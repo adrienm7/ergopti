@@ -38,7 +38,7 @@ const os = require('os');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const payload = require('../build/macos-bundle-payload.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');

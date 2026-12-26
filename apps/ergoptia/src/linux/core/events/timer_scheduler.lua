@@ -17,7 +17,7 @@
 ---    Callers can hold the handle; cancelAll() drains the scheduler's registry.
 --- 3. Exception isolation: the user callback is wrapped in pcall so a crash
 ---    inside fn never propagates to the libuv event loop.
---- 4. Idempotent cancel: cancel() on a nil, already-fired, or already-cancelled
+--- 4. Idempotent cancel: cancel() on a nil, already-fired, or already-canceled
 ---    handle is a silent no-op, matching the contract's "ignore" error behavior.
 --- ==============================================================================
 

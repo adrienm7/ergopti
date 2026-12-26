@@ -30,7 +30,16 @@ _PNCO_Wait(Name) {
 	while !FileExist(_PNCO.Root . "\" . Name) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
 		Sleep(10)
 	_PNCO_Require(FileExist(_PNCO.Root . "\" . Name), "The actual owned role must acknowledge: " . Name)
-	return FileRead(_PNCO.Root . "\" . Name, "UTF-8")
+	; The name appears before its publisher has let the file go: a read at that
+	; instant is refused as shared. Only that refusal is asked again.
+	loop {
+		try return FileRead(_PNCO.Root . "\" . Name, "UTF-8")
+		catch OSError as Refused {
+			if Refused.Number != 32 || TickElapsed(Started) >= EnvGet("ERGOPTI_TEST_SETTLE_MS")
+				throw Refused
+		}
+		Sleep(10)
+	}
 }
 
 _PNCO_OnError(Failure, *) {

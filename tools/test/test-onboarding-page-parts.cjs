@@ -18,11 +18,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const TOML = require('smol-toml');
 const { shared, FEATURES_MANIFEST_REL } = require('../lib/paths.cjs');
-const { listTickGroups, answerKind } = require('../lib/onboarding-list-ticks.cjs');
-const pageOptions = require('../lib/onboarding-page-options.cjs');
-const { attachPractice } = require('../lib/onboarding-practice.cjs');
-const tapHolds = require('../lib/onboarding-tap-holds.cjs');
-const { tapActions, tapSegments, load } = require('../lib/tap-dance-fields.cjs');
+const { listTickGroups, answerKind } = require('../lib/features/onboarding-list-ticks.cjs');
+const pageOptions = require('../lib/features/onboarding-page-options.cjs');
+const { attachPractice } = require('../lib/features/onboarding-practice.cjs');
+const tapHolds = require('../lib/features/onboarding-tap-holds.cjs');
+const { tapActions, tapSegments, load } = require('../lib/features/tap-dance-fields.cjs');
 
 /** Label helpers that know every key but « absent » and note where each was asked. */
 function labelHelpers(known = (key) => key !== 'absent') {
@@ -303,7 +303,7 @@ assert.deepEqual(
 );
 {
 	const { readFileSync } = fs;
-	const spec = require('../lib/tap-dance-fields.cjs').SPEC_FILE;
+	const spec = require('../lib/features/tap-dance-fields.cjs').SPEC_FILE;
 	try {
 		for (const [max, usable] of [
 			['1', false],
@@ -353,7 +353,7 @@ for (const preset of [{}, { tap_action: '', hold_layer: '', hold_modifier: '' },
 		tap: [{ key: 'tap_hold.tap.none' }],
 		hold: [{ key: 'tap_hold.hold.none' }]
 	});
-const { i18n } = require('../lib/key-names.cjs');
+const { i18n } = require('../lib/layouts/key-names.cjs');
 assert.deepEqual(assignment({ hold_modifier: 'ctrl' }, 'linux').hold, [
 	{ key: i18n('ctrl', 'linux') }
 ]);

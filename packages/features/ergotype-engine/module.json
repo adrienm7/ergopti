@@ -3,7 +3,7 @@
 	"name": "ergotype-engine",
 	"kind": "package",
 	"description": "The typing trainer's engine: strokes of a layout, exercise drills on corpus frequencies, the strict or insert typing session and its measures.",
-	"entry": "src/common/index.js",
+	"entry": "src/node/index.js",
 	"test": "npm test --workspace @ergopti/ergotype-engine",
 	"platforms": {
 		"windows": true,

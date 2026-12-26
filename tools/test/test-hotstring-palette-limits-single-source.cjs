@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const { loadPaletteSearch } = require('./lib/hotstring-palette-search.cjs');
-const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const TOML = loadCjsModule(repoPaths.abs('ergoptia.shared', 'ui', 'vendor', 'smol-toml.js'));
 const ROOTS = {

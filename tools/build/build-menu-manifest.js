@@ -34,9 +34,9 @@ import { dirname, resolve } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { runInNewContext } from 'vm';
 import sharedPaths from '../lib/paths.cjs';
-import products from '../lib/products.cjs';
-import menuAvailability from '../lib/menu-row-availability.cjs';
-import startupProjection from '../lib/codegen-startup-tray.cjs';
+import products from '../lib/product/products.cjs';
+import menuAvailability from '../lib/menu/menu-row-availability.cjs';
+import startupProjection from '../lib/menu/codegen-startup-tray.cjs';
 import configKeys from '../lib/_generated/config_keys.cjs';
 import repoPaths from '../lib/repo-paths.cjs';
 

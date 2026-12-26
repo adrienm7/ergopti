@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { MAX_ENTRIES, derived } = require('../lib/derived-cache.cjs');
+const { MAX_ENTRIES, derived } = require('../lib/host/derived-cache.cjs');
 
 const dependencies = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-derived-'));
 const folder = path.join(dependencies, '.cache', 'ergopti', 'probe');

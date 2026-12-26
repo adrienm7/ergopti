@@ -155,7 +155,7 @@ function M.new(ports)
 	--- Sends one phase to the page, never letting a page failure unwind here.
 	--- @param message table
 	local function report(message, operation)
-		if operation and (retired or last_operation ~= operation) then return false end
+		if operation and (retired or last_operation ~= operation) then return end
 		local retained = operation or running or terminal
 		local native_owner = retained and retained.native_owner or nil
 		local ok, err = pcall(ports.report, message, native_owner)
@@ -167,7 +167,7 @@ function M.new(ports)
 	--- @param reason string Locale key.
 	--- @param backup table|nil The backup made before the failure.
 	local function fail(tag, reason, backup, receipt, current)
-		local operation = current or running
+		local operation = current
 		if not operation or running ~= operation or last_operation ~= operation then return end
 		if not KNOWN_REASON[reason] then reason = M.REASON.unexpected end
 		running = nil
@@ -490,7 +490,9 @@ function M.new(ports)
 				constructing = false
 				if not execution_current() then return end
 				if not admitted then
-					installed_done(called, false, M.REASON.install, called and "refused" or dispatched)
+					-- A raised admission carries its error where installed would be.
+					if called then installed_done(true, false, M.REASON.install, "refused")
+					else installed_done(false, dispatched) end
 				elseif early then
 					installed_done(true, early[1], early[2], early[3], early[4])
 				end

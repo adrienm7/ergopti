@@ -108,7 +108,8 @@ end
 function M.constants(overrides)
 	local constants = {
 		correction = { min_word_length = 3, min_edit_word_length = 4, min_candidate_zipf10 = 30, edit_margin_zipf10 = 10,
-			cost_adjacent_substitution = 3, cost_transposition = 5, cost_doubled_letter = 2, cost_other_edit = 11 },
+			cost_adjacent_substitution = 3, cost_transposition = 5, cost_doubled_letter = 2, cost_other_edit = 11,
+			cost_unfinished = 20 },
 		completion = { min_prefix_length = 3, min_extra_letters = 2, min_zipf10 = 30 },
 		ledger = { category = "test_category", correction_section = "test_correction",
 			completion_section = "test_completion", accept_label_key = "test.accept" },

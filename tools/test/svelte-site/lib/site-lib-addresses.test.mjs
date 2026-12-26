@@ -86,6 +86,8 @@ async function visitors(site) {
 	assert.equal(system.DISTRIBUTION_STORAGE_KEY, 'ergopti-distribution');
 	const of = (userAgent, extra = {}) => system.visitorSystem({ userAgent, ...extra });
 	assert.equal(of('x Android y'), 'android');
+	// Chrome on Android asking for the desktop site names no Android in its agent.
+	assert.equal(of('X11; Linux x86_64', { userAgentData: { platform: 'Android' } }), 'android');
 	for (const agent of ['iPhone', 'iPad', 'iPod', 'Windows NT Mobile'])
 		assert.equal(of(agent), 'phone', agent);
 	assert.equal(of('Windows NT 10', { userAgentData: { mobile: true } }), 'phone');

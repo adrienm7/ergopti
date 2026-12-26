@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: Public domain. Attribution: Franz Kafka.
+// License of these tables: Public domain. Attribution: Franz Kafka.
 
 /**
  * One table: token → count, in the order of the tokens.

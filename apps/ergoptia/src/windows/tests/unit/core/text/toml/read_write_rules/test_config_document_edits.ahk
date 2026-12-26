@@ -37,7 +37,7 @@ _TCWR_Mismatches(Cases) {
 
 _TCWR_PlainRows() {
 	AssertEqual("", _TCWR_Mismatches([
-		["[s]`na = 2`nb = 1`n", "[s]`na = 1 # c`nb = 1`n", _TCWR_Set("s", "a", 2)],
+		["[s]`na = 2 # c`nb = 1`n", "[s]`na = 1 # c`nb = 1`n", _TCWR_Set("s", "a", 2)],
 		['[s]`na = "x"', '[s]`n"a" = 1', _TCWR_Set("s", "a", "x")], ["[s]`na = [1]`n", "[s]`na = 1`n", _TCWR_Set("s", "a", [1])],
 		["[s]`r`na = 2`r`n", "[s]`r`na = 1`r`n", _TCWR_Set("s", "a", 2)],
 		["unchanged", "[s]`na = 1 # c`n", _TCWR_Set("s", "a", 1)], ["unchanged", "[s]`na = 1.0`n", _TCWR_Set("s", "a", 1)],
@@ -222,3 +222,12 @@ _TCWR_PathNames() {
 		["i:0", ["A"], ["a"]], ["i:0", ["b", "a"], ["a"]], ["i:0", ["a", "c"], ["a", "b"]]])
 }
 Test("toml config edit: paths render, resolve and nest by exact segments", _TCWR_PathNames)
+
+_TCWR_NoOps() {
+	Tree := Map("a", Map("k", 2), "A", Map("k", 3))
+	NoOp := (Section, Key, Value, Record) => _TOML_DocumentUpdatesAreNoOp(Tree, Tree, [Record], 0, 0, [{ Section: Section, Key: Key, Value: Value }], [])
+	Row := (Section, Key, Value) => { NativeSection: Section, NativeKey: Key, Value: Value }
+	_TLSB_Rows(NoOp, [["i:1", "a", "k", 2, Row("a", "k", 2)], ["i:0", "a", "k", 2, Row("a", "k", 3)], ["i:1", "a", "k", 2, Row("A", "k", 3)],
+		["i:1", "a", "k", 2, Row("a", "K", 3)], ["i:0", "a", "k", 9, Row("A", "k", 9)]])
+}
+Test("toml config edit: an update that is there already is told by the exact case of its table and key", _TCWR_NoOps)

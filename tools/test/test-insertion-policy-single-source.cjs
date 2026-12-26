@@ -32,7 +32,7 @@ const {
 	SOURCE,
 	LUA_OUTPUT,
 	AHK_OUTPUT
-} = require('../codegen/codegen-insertion-policy.cjs');
+} = require('../codegen/hotstrings/codegen-insertion-policy.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');

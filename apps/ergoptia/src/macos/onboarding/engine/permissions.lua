@@ -274,6 +274,12 @@ function M.new(ports)
 		return true
 	end
 
+	--- Without the poll a grant made in System Settings is never noticed, so every
+	--- entry of a guiding assistant arms one that could not be armed before.
+	local function ensure_poll()
+		if s.phase == M.phase_name.guiding then start_poll() end
+	end
+
 	--- Ends the guiding phase once every wanted grant is there.
 	local function settle_if_complete()
 		if s.phase ~= M.phase_name.guiding or not complete() then return end
@@ -325,8 +331,8 @@ function M.new(ports)
 		if s.phase ~= M.phase_name.guiding then
 			s.phase = M.phase_name.guiding
 			if s.close_timer ~= nil then call(ports, "cancel", s.close_timer); s.close_timer = nil end
-			start_poll()
 		end
+		ensure_poll()
 		local generation = s.generation
 		local waiting = false
 		if def.prompt and s.statuses[id] ~= M.status.granted then
@@ -368,6 +374,7 @@ function M.new(ports)
 		s.statuses[id] = nil
 		s.inflight[id] = nil
 		render()
+		ensure_poll()
 		poll()
 		arm_check_timeout()
 		return true
@@ -445,6 +452,7 @@ function M.new(ports)
 			poll()
 			arm_check_timeout()
 		else
+			ensure_poll()
 			call(ports, "raise_window")
 		end
 		local focus = opts.focus

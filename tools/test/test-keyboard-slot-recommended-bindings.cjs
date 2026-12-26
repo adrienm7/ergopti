@@ -14,12 +14,12 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
-const { stripComments } = require('../lib/script-source.cjs');
+const { stripComments } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 // The ★ key's slots, which open the hotstrings editor by default (2026-11-21).
 const STAR_SLOTS = ['meta_star', 'secondary_star'];

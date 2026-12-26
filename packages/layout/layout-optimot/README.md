@@ -56,7 +56,7 @@ download on Windows, macOS and Linux: [ergopti.fr](https://ergopti.fr). The auth
 ## Data
 
 None here. The file, its `LICENSE` and its `NOTICE` belong to the layout registry, in the `catalog/common/optimot` folder of
-`@ergopti/layouts`; `publishConfig.include` names them and `tools/ci/pack-package.cjs` copies them into the package. The
+`@ergopti/layouts`; `publishConfig.include` names them and `tools/ci/publishing/pack-package.cjs` copies them into the package. The
 `@ergopti/layouts` package on npm leaves that folder out.
 
 ## Tests

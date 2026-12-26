@@ -165,7 +165,7 @@ function M.scrub_text(text)
 	end
 	-- The split adds one empty line after a final newline; drop only that one.
 	if text:sub(-1) == "\n" and out[#out] == "" then out[#out] = nil end
-	return #out > 0 and (table.concat(out, "\n") .. "\n") or ""
+	return table.concat(out, "\n") .. "\n"
 end
 
 return M

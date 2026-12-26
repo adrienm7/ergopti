@@ -108,6 +108,8 @@ local function context(env)
 			env.settings_reads = env.settings_reads + 1
 			return env.settings_value, env.settings_error
 		end,
+		shared_root = function() return env.shared_root end,
+		getenv = function(name) return name end,
 		default_deps = function(settings) env.defaults_settings = settings; return env.defaults end,
 		scope = function(deps) deps.scoped = true; return deps end,
 		config_dir = function() return "/ctx-config/" end,
@@ -128,7 +130,6 @@ function M.with_entries(body)
 			env.extension_calls[#env.extension_calls + 1] = { local_dir, record }
 			return { "/root-1" }
 		end },
-		["core.fs.engine.paths"] = { shared_root = function() return env.shared_root end },
 		["metrics.engine.maintenance"] = { downloads_dir = function(getenv) return "downloads:" .. type(getenv) end },
 	}
 	doubles["layouts.engine.composer.composer"].read_emulation = function(...)

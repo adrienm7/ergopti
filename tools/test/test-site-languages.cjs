@@ -44,7 +44,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
+const { stripHtmlBlocks } = require('../lib/text/html-strip.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const repoPaths = require('../lib/repo-paths.cjs');

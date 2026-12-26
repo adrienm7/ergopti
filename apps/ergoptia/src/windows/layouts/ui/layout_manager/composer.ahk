@@ -807,7 +807,7 @@ _LayoutComposer_Register(Deps, Words, Staging, Failure) {
 		return Map("ok", false, "code", LayoutComposer_Failure("elevation"), "detail", Err.Message, "klid", "")
 	}
 	if ExitCode == KbdRegister_Constant("elevation_cancelled")
-		return Map("ok", false, "code", LayoutComposer_Failure("elevation"), "detail", "the prompt was cancelled", "klid", "")
+		return Map("ok", false, "code", LayoutComposer_Failure("elevation"), "detail", "the prompt was canceled", "klid", "")
 	Text := FileExist(ResultPath) ? Deps["read_text"].Call(ResultPath) : false
 	try Result := (Text is String) ? JsonParse(Text) : 0
 	catch

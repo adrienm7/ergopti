@@ -450,7 +450,7 @@ local function ensure_webview(title)
 		if owner.loaded then flush() end
 
 		-- Safety: didFinishNavigation may never fire, or fire long after a busy boot.
-		JavaScript.when_loaded(owner.view, "setKind", _javascript_context,
+		JavaScript.when_loaded(owner.view, _javascript_context,
 				function() return current() and owner.active and not _ready end, flush)
 		return true
 end

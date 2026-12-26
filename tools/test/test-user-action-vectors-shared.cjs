@@ -25,6 +25,7 @@ const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CORPUS = appPath(
@@ -158,7 +159,7 @@ const CONSUMERS = {
 	ahk: 'windows/tests/unit/gestures/engine/test_user_actions.ahk'
 };
 for (const [platform, file] of Object.entries(CONSUMERS)) {
-	const abs = appPath(file);
+	const abs = testPath(file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
 	const corpusPath =
 		platform === 'ahk'
@@ -172,7 +173,7 @@ for (const [platform, file] of Object.entries(CONSUMERS)) {
 		`${file} must replay it through the gesture validator`
 	);
 }
-const ahkRunner = fs.readFileSync(appPath('windows', 'tests', 'run_all.ahk'), 'utf8');
+const ahkRunner = windowsSuite();
 check(
 	ahkRunner.includes('unit/gestures/engine/test_user_actions.ahk'),
 	'the AHK runner must include test_user_actions.ahk'

@@ -1,0 +1,131 @@
+# Mutation lot tap-hold: handover
+
+Branch `mutation/tap-hold`, from `origin/dev` with 94b0bf23eb merged. Scope: the
+Lua of `packages/features/tap-hold/src` (`common`, `linux`, `macos`). Lanes
+`linux` and `macos`, configuration
+`tools/mutation/modules/tap-hold.mutation.json`.
+
+## Command
+
+```sh
+node tools/mutation/run.cjs tools/mutation/modules/tap-hold.mutation.json --workers=2
+node tools/mutation/run.cjs tools/mutation/modules/tap-hold.mutation.json --workers=2 --file='**/linux/engine/loader.lua'
+```
+
+## State
+
+- 30 of 43 files have no open survivor on their last run; 1 never measured.
+- 1955 survivors open on the measured files. Figures of the rows marked as
+  older runs are upper bounds: the later tests were not re-run through the tool.
+- `tap-hold.survivors.tsv` lists every survivor of each file's last run:
+  `survived` (open on the current source and tests), `older-run` (open, but the
+  source or the tests changed since), `equivalent-recorded` (proof in the
+  configuration).
+- The last re-run of `linux/engine/loader.lua` was stopped before its end.
+
+## Scores
+
+| File (under `src/`)                     | Score at its last run | Open survivors | Measure                                                                           |
+| --------------------------------------- | --------------------- | -------------- | --------------------------------------------------------------------------------- |
+| `common/engine/combination_labels.lua`  | 100.00 % of 80        | 0              | current run                                                                       |
+| `common/engine/copy_check.lua`          | 96.79 % of 249        | 0              | current run                                                                       |
+| `common/engine/hold_options.lua`        | 100.00 % of 275       | 0              | current run                                                                       |
+| `common/engine/home_row.lua`            | 100.00 % of 511       | 0              | current run                                                                       |
+| `common/engine/home_row_editor.lua`     | 97.89 % of 142        | 0              | current run                                                                       |
+| `common/engine/home_row_settings.lua`   | 98.36 % of 183        | 0              | current run                                                                       |
+| `common/engine/key_catalog.lua`         | 100.00 % of 303       | 0              | current run                                                                       |
+| `common/engine/key_combinations.lua`    | 100.00 % of 474       | 0              | current run                                                                       |
+| `common/engine/keyboards.lua`           | 100.00 % of 186       | 0              | current run                                                                       |
+| `common/engine/keyboards_editor.lua`    | 100.00 % of 264       | 0              | current run                                                                       |
+| `common/engine/lone_tap.lua`            | 100.00 % of 23        | 0              | current run                                                                       |
+| `common/engine/migrate.lua`             | 100.00 % of 386       | 0              | current run                                                                       |
+| `common/engine/one_shot_shift_core.lua` | 100.00 % of 22        | 0              | current run                                                                       |
+| `common/engine/one_shot_timeout.lua`    | 100.00 % of 33        | 0              | current run                                                                       |
+| `common/engine/shared_file.lua`         | 100.00 % of 1112      | 0              | current run                                                                       |
+| `common/engine/tap_dance.lua`           | 100.00 % of 365       | 0              | current run                                                                       |
+| `common/engine/tap_dance_fields.lua`    | 100.00 % of 160       | 0              | current run                                                                       |
+| `common/engine/tap_dance_notice.lua`    | 100.00 % of 30        | 0              | current run                                                                       |
+| `common/engine/unknown_hold_notice.lua` | 100.00 % of 23        | 0              | current run                                                                       |
+| `linux/engine/catalog_check.lua`        | 100.00 % of 42        | 0              | current run                                                                       |
+| `linux/engine/dance_config.lua`         | 93.59 % of 78         | 0              | current run                                                                       |
+| `linux/engine/dance_keys.lua`           | 97.77 % of 404        | 3              | current run                                                                       |
+| `linux/engine/engine.lua`               | 64.67 % of 2165       | 765            | run before most engine tests; far out of date                                     |
+| `linux/engine/home_row_keys.lua`        | 100.00 % of 16        | 0              | current run                                                                       |
+| `linux/engine/key_table.lua`            | 97.23 % of 325        | 1              | current run                                                                       |
+| `linux/engine/keyboards_apart.lua`      | 99.39 % of 164        | 0              | current run                                                                       |
+| `linux/engine/loader.lua`               | 93.63 % of 471        | 30             | run before the later loader report tests                                          |
+| `linux/engine/manager.lua`              | 69.94 % of 1886       | 567            | run before five later test files                                                  |
+| `linux/engine/migration.lua`            | 100.00 % of 14        | 0              | current run                                                                       |
+| `linux/engine/release_partners.lua`     | 100.00 % of 20        | 0              | current run                                                                       |
+| `linux/engine/scope.lua`                | 99.39 % of 328        | 1              | current run                                                                       |
+| `linux/engine/shapes.lua`               | 100.00 % of 18        | 0              | current run                                                                       |
+| `linux/engine/writer.lua`               | 78.04 % of 1102       | 242            | run before the writer outcome tests                                               |
+| `linux/engine/writer_start.lua`         | 100.00 % of 1         | 0              | current run                                                                       |
+| `macos/engine/dance_notices.lua`        | 100.00 % of 29        | 0              | current run                                                                       |
+| `macos/engine/deployed_tap.lua`         | 87.50 % of 9          | 0              | current run                                                                       |
+| `macos/engine/file.lua`                 | 65.23 % of 417        | 145            | run before the file outcome tests                                                 |
+| `macos/engine/home_row_events.lua`      | 94.81 % of 77         | 4              | run before later generator tests                                                  |
+| `macos/engine/home_row_keys.lua`        | 97.56 % of 41         | 1              | current run                                                                       |
+| `macos/engine/home_row_rules.lua`       | 63.96 % of 541        | 195            | run before the four macOS fixes and the split: line numbers are of the old source |
+| `macos/engine/home_row_waiting.lua`     | -                     | -              | not measured (split off home_row_rules)                                           |
+| `macos/engine/keyboards_apart.lua`      | 99.24 % of 132        | 1              | current run                                                                       |
+| `macos/engine/one_shot_shift.lua`       | 100.00 % of 122       | 0              | current run                                                                       |
+
+## Behavior fixed, as the user saw it
+
+- Tap dance, all systems: a second press just past the delay lost the first tap.
+- macOS home row, opposite hand rule off: holding a modifier key and tapping
+  another home key of the same hand typed nothing.
+- macOS home row, default rule: four letters rolled on one hand came out in the
+  wrong order (A6).
+- macOS, rule off: a modifier let go before its key lost the shortcut (C1).
+- macOS, rule off: three or four fingers rolled off typed letters instead of the
+  shortcut (A1 to A4).
+
+Each has a corpus case or a test. For the macOS ones the Windows port already
+behaved (checked under Wine).
+
+## Decisions taken
+
+- A1 to A4, A6 and C1: repaired on macOS.
+- A5 (a third key under a waiting letter makes all three letters), B1 and B2 (of
+  two layer one-shots held together only the last arms): kept as known macOS
+  limits, with their `macos` cases in the home row corpus and the memory entry
+  `project-home-row-macos-holds-one-key-under`.
+- No shipped check leaves the code because no test reaches it.
+
+## Scenarios played
+
+- Release while a decision waits, two holds overlapping, a clock running after
+  the release: tests on Linux, and the generated rules on macOS.
+- A keyboard removed with a key down: the Linux keyboard hook releases what the
+  departed source held (its own multi-source tests); not a tap-hold module.
+- Lock or sleep during a hold: not played. No module of this lot reacts to it
+  (the Linux daemon forgets the typed word); only a real suspend could show a
+  key stuck.
+
+## Traps
+
+- `src/` is mounted into both drivers: edit the package, then `npm run gen`.
+- New Linux tests go in `tests/manifests/tap_hold.lua`; `test_manifest.lua` is
+  at its line limit.
+- The site generators count tracked files: `git add` a new test before
+  `npm run gen`, then commit the two JSON files.
+- The tap-hold fixture's preset drops a key delay equal to a retired default
+  (0.35 s is one): use another value in a test.
+- Run a red check in a throwaway worktree: an uncommitted red corpus case in the
+  tree of a measure makes that file "red without any mutant".
+- A large Linux file takes hours (`manager.lua`: about 2 h 30 for 1886 mutants
+  on two workers); the verdict cache lets a rerun carry on.
+- Two Linux end-to-end runs at once fail on the single instance lock: give each
+  gate run its own `XDG_RUNTIME_DIR`.
+
+## Work left
+
+- Measure `macos/engine/home_row_waiting.lua`; re-run every row marked older.
+- Kill or record the survivors, `linux/engine/engine.lua`, `manager.lua`,
+  `writer.lua` and `macos/engine/file.lua` first. Much of the manager's rest is
+  the equality chains of its capture and publication guards.
+- Product: arming both layer one-shots on macOS (B1, B2) if the limit is ever
+  lifted; decide whether a lock or a sleep should release the home row holds, as
+  the comment of `common/engine/home_row.lua` says of its release.

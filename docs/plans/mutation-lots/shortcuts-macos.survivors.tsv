@@ -1,0 +1,688 @@
+file	line	state	operator	original	replacement
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	43	survived	string	"action_picker"	""
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	95	survived	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	108	survived	condition	_active_session == session	true
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	131	survived	condition	getmetatable(opts) ~= nil or type(presentation_id) ~= "string" or not presentation_id:match("^[a-z][a-z0-9_]*$") or rawget(opts, "title") ~= nil or rawget(opts, "label") ~= nil	false
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	133	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	136	survived	string	"label"	""
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	143	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	149	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	159	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	163	survived	condition	not presentation_live()	false
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	166	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	175	survived	statement	Logger.warn(LOG, "Action picker replacement refused; prior native owner retained.")	do end
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	181	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	193	survived	number	1	2
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	223	survived	string	"dialog.action_picker.disabled"	""
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	234	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	259	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	268	survived	condition	_active_session == session	true
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	299	survived	condition	body.action == "new_workflow"	false
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	353	survived	condition	_active_session ~= session or session.retired or session.closing or not session.webview	false
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	381	survived	condition	not geo	false
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	388	survived	string	"utility"	""
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	410	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	423	survived	condition	presentation_live	false
+{ergoptia.macos}/shortcuts/ui/action_picker/init.lua	429	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	47	survived	string	"a keyboard group scope needs its slots and their binding identity"	""
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	77	survived	statement	assert(type(value) == "boolean", "shortcut native ownership is ambiguous")	do end
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	85	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	93	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	99	survived	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	101	survived	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	123	survived	arithmetic	+	-
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	162	survived	statement	taps.ensure_loaded(gestures.is_assignable)	do end
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	167	survived	string	"shortcut preference posture is unavailable"	""
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	181	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	200	survived	statement	assert(native.keys[row.key] ~= nil, "scope key has no native binding owner: " .. row.key)	do end
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	207	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	212	survived	condition	row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCE_SETTINGS or row.section == require("settings.engine.keys").KEY.SHORTCUTS_SEQUENCES	true
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	216	survived	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	223	survived	string	"shortcut scope has no runtime owner: "	""
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	231	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/scope.lua	246	survived	condition	reload_sequences	false
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	93	survived	string	"[^_]+"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	97	survived	condition	key == "period"	false
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	98	survived	string	"quote"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	99	survived	string	"CapsLock"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	104	survived	string	"Shift"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	107	survived	comparison	>	<=
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	118	survived	condition	type(shortcuts.is_enabled) ~= "function"	false
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	122	survived	condition	ok and type(enabled) == "boolean"	true
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	168	survived	string	"rollback"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	192	survived	string	""	"mutated"
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	198	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	206	survived	string	"toggle"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	234	survived	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	249	survived	number	0	1
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	253	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	257	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	258	survived	number	1	2
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	260	survived	arithmetic	+	-
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	263	survived	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	269	survived	assignment	chord_id = owner.id	do end
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	299	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	305	survived	string	"table"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	363	survived	assignment	group_all_on = false	do end
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	384	survived	return	{}	nil
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	410	survived	string	"menu.shortcuts.wrap_symbols_title"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	415	survived	string	"menu.shortcuts.wrap_symbols_title"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	426	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	456	survived	string	"button.ok"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	475	survived	string	"dialog.shortcuts.wrap_symbol_close_prompt"	""
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	525	survived	statement	Logger.error(LOG, "Shortcuts toggle refused because its lifecycle contract is incomplete.")	do end
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	531	survived	statement	Logger.error(LOG, "Shortcuts runtime %s did not commit: %s.", tostring(label), tostring(result_or_err))	do end
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	566	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	567	survived	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	590	survived	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	632	survived	condition	type(s) == "table" and s.id	true
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	650	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	650	survived	string	""	"mutated"
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	659	survived	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	662	survived	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	782	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	791	survived	condition	#collected > 0	true
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	820	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	880	survived	statement	Logger.error(LOG, "Shortcuts menu: ctx.keep_awake_rows is absent — the Anti-veille submenu is not drawn.")	do end
+{ergoptia.macos}/shortcuts/ui/menu/shortcuts.lua	1005	survived	number	1	2
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	26	uncovered	string	"ui.menu.user_workflows"	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	30	uncovered	string	"ui/"	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	30	uncovered	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	30	uncovered	string	""	"mutated"
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	30	uncovered	string	"/"	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	condition	id:sub(1, 1) ~= "#"	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	condition	id:sub(1, 1) ~= "#"	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	number	1	2
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	number	1	2
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	string	"#"	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	assignment	ids[#ids + 1] = id	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	arithmetic	+	-
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	40	uncovered	number	1	2
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	42	uncovered	return	ids	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	50	uncovered	condition	view == nil or view ~= _webview	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	50	uncovered	condition	view == nil or view ~= _webview	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	50	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	50	uncovered	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	50	uncovered	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	52	uncovered	condition	not ok	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	52	uncovered	condition	not ok	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	52	uncovered	negation	not	
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	53	uncovered	statement	Logger.error(LOG, "Could not encode the %s workflow-editor payload.", function_name)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	56	uncovered	statement	view:evaluateJavaScript("if(window." .. function_name .. ") window." .. function_name .. "(" .. encoded .. ")")	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	56	uncovered	string	"if(window."	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	56	uncovered	string	") window."	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	56	uncovered	string	"("	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	56	uncovered	string	")"	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	62	uncovered	assignment	_webview, _channel, _host = nil, nil, nil	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	63	uncovered	condition	view	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	63	uncovered	condition	view	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	63	uncovered	statement	pcall(function() view:delete() end)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	64	uncovered	condition	channel	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	64	uncovered	condition	channel	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	64	uncovered	statement	pcall(function() channel:setCallback(nil) end)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	74	uncovered	return	require("shortcuts.engine.workflows.editor_host").new({ workflows = require("shortcuts.engine.workflows"), push = function(function_name, payload) push(view, function_name, payload) end, translate = function(key) return i18n.get(key) end, action_ids = action_ids, parameter_kind = function(id) return require("gestures.engine.actions").get_action_parameter_spec(id) end, pick_parameter = function(id, value, done) require("shortcuts.ui.step_value_prompt").ask(require("gestures.engine"), id, value, done) end, menu_items = function() return require("gestures.engine.actions").menu_item_rows() end, save_path = function(default_name) return Panel.save_file(i18n.get("workflows.editor.export"), default_name) end, open_path = function(kind) return Panel.choose_file(i18n.get(kind == "png" and "workflows.editor.add_image" or "workflows.editor.import"), kind == "png" and "png" or "workflows") end, read_file = function(path) local body, status = FileSystem.read_with_status(path) if status ~= "ok" then return nil end return body end, write_file = function(path, text) return FileSystem.write(path, text) == true end, close = close, })	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	77	uncovered	return	i18n.get(key)	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	79	uncovered	return	require("gestures.engine.actions").get_action_parameter_spec(id)	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	81	uncovered	statement	require("shortcuts.ui.step_value_prompt").ask(require("gestures.engine"), id, value, done)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	83	uncovered	return	require("gestures.engine.actions").menu_item_rows()	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	84	uncovered	return	Panel.save_file(i18n.get("workflows.editor.export"), default_name)	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	86	uncovered	return	Panel.choose_file(i18n.get(kind == "png" and "workflows.editor.add_image" or "workflows.editor.import"), kind == "png" and "png" or "workflows")	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	86	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	86	uncovered	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	86	uncovered	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	87	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	87	uncovered	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	87	uncovered	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	91	uncovered	condition	status ~= "ok"	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	91	uncovered	condition	status ~= "ok"	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	91	uncovered	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	92	uncovered	return	body	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	94	uncovered	return	FileSystem.write(path, text) == true	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	94	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	94	uncovered	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	106	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	106	uncovered	string	"table"	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	106	uncovered	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	106	uncovered	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	107	uncovered	condition	_webview	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	107	uncovered	condition	_webview	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	108	uncovered	statement	ui_builder.force_focus(_webview, false, { is_current = function() return _webview ~= nil end })	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	108	uncovered	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	108	uncovered	return	_webview ~= nil	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	108	uncovered	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	109	uncovered	condition	on_created and _host	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	109	uncovered	condition	on_created and _host	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	109	uncovered	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	109	uncovered	statement	_host.watch_creation(on_created)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	110	uncovered	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	114	uncovered	condition	not channel	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	114	uncovered	condition	not channel	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	114	uncovered	negation	not	
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	115	uncovered	statement	Logger.error(LOG, "The workflow editor channel could not be created: %s.", tostring(refusal))	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	116	uncovered	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	118	uncovered	string	"user_workflows"	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	119	uncovered	condition	not geo	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	119	uncovered	condition	not geo	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	119	uncovered	negation	not	
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	119	uncovered	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	121	uncovered	statement	channel:setCallback(function(message) if candidate == nil or candidate ~= _webview or _host == nil then return end if message and type(message.body) == "table" then _host.on_message(message.body) end end)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	122	uncovered	condition	candidate == nil or candidate ~= _webview or _host == nil	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	122	uncovered	condition	candidate == nil or candidate ~= _webview or _host == nil	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	122	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	122	uncovered	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	122	uncovered	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	122	uncovered	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	122	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	123	uncovered	condition	message and type(message.body) == "table"	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	123	uncovered	condition	message and type(message.body) == "table"	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	123	uncovered	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	123	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	123	uncovered	string	"table"	""
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	123	uncovered	statement	_host.on_message(message.body)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	125	uncovered	assignment	_channel = channel	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	127	uncovered	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	134	uncovered	condition	_webview == candidate	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	134	uncovered	condition	_webview == candidate	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	134	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	135	uncovered	statement	require("shortcuts.engine.workflows").abort_all()	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	136	uncovered	assignment	_webview, _channel, _host = nil, nil, nil	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	139	uncovered	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	141	uncovered	condition	_webview ~= nil	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	141	uncovered	condition	_webview ~= nil	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	141	uncovered	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	141	uncovered	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	142	uncovered	assignment	candidate = owned	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	143	uncovered	assignment	_webview = owned	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	144	uncovered	assignment	_host = host_for(owned)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	145	uncovered	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	147	uncovered	return	candidate ~= nil and _webview == candidate	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	147	uncovered	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	147	uncovered	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	147	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	149	uncovered	condition	view == nil or view ~= candidate	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	149	uncovered	condition	view == nil or view ~= candidate	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	149	uncovered	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	149	uncovered	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	149	uncovered	comparison	~=	==
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	150	uncovered	statement	Logger.error(LOG, "The workflow editor window could not be created.")	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	151	uncovered	statement	close()	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	152	uncovered	boolean	false	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	154	uncovered	condition	on_created	true
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	154	uncovered	condition	on_created	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	154	uncovered	statement	_host.watch_creation(on_created)	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	155	uncovered	statement	Logger.info(LOG, "Workflow editor opened.")	do end
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	156	uncovered	boolean	true	false
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	161	uncovered	return	_webview	nil
+{ergoptia.macos}/shortcuts/ui/menu/user_workflows.lua	163	uncovered	return	M	nil
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	20	survived	string	"menu.shortcut_utils"	""
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	71	survived	logic	and	or
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	81	survived	assignment	seen[m] = true	do end
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	99	survived	string	""	"mutated"
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	146	survived	condition	key ~= ""	true
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	250	survived	condition	type(opts) ~= "table" or type(opts.on_apply) ~= "function"	false
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	277	survived	string	""	"mutated"
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	333	survived	string	"dialog.action_picker.vision_provider_label"	""
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	383	survived	string	"button.save"	""
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	435	survived	string	"apple_shortcut"	""
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	449	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	457	survived	condition	choice.value == prior	true
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	461	survived	string	"button.cancel"	""
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	477	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	481	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	486	survived	assignment	labels[index] = row.label	do end
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	491	survived	negation	not	
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	495	survived	string	"{1}"	""
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	496	survived	number	3	4
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	499	survived	string	":"	""
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	524	survived	return	M.ask_workflow_parameter(gestures, action, title, prior)	nil
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	534	survived	string	"dialog.gestures.param_error_title"	""
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	563	survived	logic	or	and
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	628	survived	condition	token == "ai:on"	true
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	688	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/menu/utils.lua	704	survived	string	"dialog.action_picker.capture_key"	""
+{ergoptia.macos}/shortcuts/ui/script_action_picker.lua	34	survived	comparison	==	~=
+{ergoptia.macos}/shortcuts/ui/script_action_picker.lua	48	survived	condition	type(a) ~= "string"	false
+{ergoptia.macos}/shortcuts/ui/script_action_picker.lua	95	survived	string	"menu_shortcuts.action_parameter"	""
+{ergoptia.macos}/shortcuts/ui/sequences_editor.lua	47	survived	condition	not called or committed ~= true	false
+{ergoptia.macos}/shortcuts/ui/sequences_editor.lua	75	survived	string	"none"	""
+{shortcuts}/src/macos/adapters/auto_click_native.lua	26	survived	logic	and	or
+{shortcuts}/src/macos/adapters/auto_click_native.lua	57	survived	return	hs.host.locale.preferredLanguages()	nil
+{shortcuts}/src/macos/adapters/modifier_flag_masks.lua	26	survived	condition	type(masks) ~= "table"	false
+{shortcuts}/src/macos/adapters/physical_context_probe.lua	21	survived	string	"Physical native context API unavailable"	""
+{shortcuts}/src/macos/adapters/physical_context_probe.lua	25	survived	boolean	false	true
+{shortcuts}/src/macos/adapters/physical_history_context.lua	12	survived	comparison	<	<=
+{shortcuts}/src/macos/adapters/physical_history_context.lua	20	survived	number	4294967295	4294967296
+{shortcuts}/src/macos/adapters/physical_history_context.lua	48	survived	string	"Missing accepted native context owner"	""
+{shortcuts}/src/macos/adapters/physical_history_context.lua	63	survived	logic	or	and
+{shortcuts}/src/macos/adapters/physical_history_context.lua	69	survived	statement	policy.stop(capture_token)	do end
+{shortcuts}/src/macos/adapters/physical_history_context.lua	81	survived	logic	or	and
+{shortcuts}/src/macos/adapters/physical_history_context.lua	94	survived	string	"version"	""
+{shortcuts}/src/macos/adapters/physical_history_context.lua	106	survived	statement	assert(current(), "Accepted native context was revoked before reading")	do end
+{shortcuts}/src/macos/adapters/physical_history_context.lua	108	survived	number	0	1
+{shortcuts}/src/macos/adapters/physical_history_context.lua	116	survived	statement	assert(finite(epoch) and epoch >= 0, "Invalid accepted native wall sample")	do end
+{shortcuts}/src/macos/adapters/physical_history_context.lua	123	survived	string	"Accepted native calendar binding changed"	""
+{shortcuts}/src/macos/adapters/physical_history_context.lua	131	survived	logic	and	or
+{shortcuts}/src/macos/adapters/physical_history_context.lua	138	survived	boolean	false	true
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	15	survived	statement	assert(native and native.timer and type(native.timer.absoluteTime) == "function", "Missing native observation clock")	do end
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	30	survived	condition	observed_ns == nil	false
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	35	survived	assignment	getter_frames = getter_frames - 1	do end
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	58	survived	condition	type(getter) ~= "function"	false
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	95	survived	condition	not authority.current(candidate_owner, candidate_token)	false
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	107	survived	return	nil, refusal()	nil
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	109	survived	return	nil, "clock_reentrant_read"	nil
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	118	survived	string	"clock_binding_changed"	""
+{shortcuts}/src/macos/adapters/physical_observation_clock.lua	122	survived	assignment	ok = false	do end
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	52	survived	string	"physical shortcut hook requires its shared physical-slot owner"	""
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	61	survived	logic	or	and
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	74	survived	condition	record.installing	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	89	survived	logic	and	or
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	105	survived	boolean	true	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	112	survived	condition	not native or not descriptor or not live(current, epoch, record)	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	114	survived	condition	not conflict_called or conflict ~= false or not live(current, epoch, record)	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	116	survived	boolean	true	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	131	survived	logic	and	or
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	132	survived	logic	or	and
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	138	survived	logic	and	or
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	165	survived	string	"alt"	""
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	166	survived	string	"boolean"	""
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	168	survived	boolean	true	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	174	survived	string	"none"	""
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	199	survived	assignment	settled = false	do end
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	209	survived	logic	or	and
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	212	survived	return	false, "invalid_collaborators"	nil
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	223	survived	boolean	true	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	226	survived	boolean	false	true
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	232	survived	condition	not started or result ~= candidate or enabled() ~= true or generation ~= epoch	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	239	survived	boolean	true	false
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	244	survived	logic	or	and
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	255	survived	logic	and	or
+{shortcuts}/src/macos/adapters/physical_shortcut_hook.lua	259	survived	logic	or	and
+{shortcuts}/src/macos/engine/bindings.lua	63	survived	boolean	false	true
+{shortcuts}/src/macos/engine/bindings.lua	90	survived	arithmetic	+	-
+{shortcuts}/src/macos/engine/bindings.lua	204	survived	logic	and	or
+{shortcuts}/src/macos/engine/bindings.lua	236	survived	assignment	hotkey_labels.tap_keys = i18n.get("menu.shortcuts.header_tap_keys")	do end
+{shortcuts}/src/macos/engine/bindings.lua	248	survived	assignment	hotkey_labels.wrap_text_if_selected = i18n.get("shortcuts.label_wrap_text")	do end
+{shortcuts}/src/macos/engine/bindings.lua	284	survived	string	"function"	""
+{shortcuts}/src/macos/engine/bindings.lua	287	survived	negation	not	
+{shortcuts}/src/macos/engine/bindings.lua	327	survived	assignment	child_cleanup_debt[owner.id] = true	do end
+{shortcuts}/src/macos/engine/bindings.lua	338	survived	statement	Logger.error(LOG, "Shortcut child '%s' %s did not settle: %s.", owner.id, boundary, tostring(result))	do end
+{shortcuts}/src/macos/engine/bindings.lua	354	survived	assignment	child_cleanup_debt[owner.id] = true	do end
+{shortcuts}/src/macos/engine/bindings.lua	364	survived	boolean	true	false
+{shortcuts}/src/macos/engine/bindings.lua	407	survived	number	1	2
+{shortcuts}/src/macos/engine/bindings.lua	442	survived	boolean	true	false
+{shortcuts}/src/macos/engine/bindings.lua	446	survived	assignment	child_cleanup_debt[owner.id] = nil	do end
+{shortcuts}/src/macos/engine/bindings.lua	473	survived	logic	or	and
+{shortcuts}/src/macos/engine/bindings.lua	478	survived	string	"startup cleanup"	""
+{shortcuts}/src/macos/engine/bindings.lua	481	survived	statement	rollback_reopened_children(reopened, "startup cleanup rollback")	do end
+{shortcuts}/src/macos/engine/bindings.lua	527	survived	logic	and	or
+{shortcuts}/src/macos/engine/bindings.lua	530	survived	statement	Logger.debug(LOG, "Hotkey '%s' bound.", name)	do end
+{shortcuts}/src/macos/engine/bindings.lua	537	survived	boolean	false	true
+{shortcuts}/src/macos/engine/bindings.lua	563	survived	comparison	~=	==
+{shortcuts}/src/macos/engine/bindings.lua	567	survived	boolean	true	false
+{shortcuts}/src/macos/engine/bindings.lua	580	survived	statement	Logger.debug(LOG, "M.start() already active — ignoring duplicate start (boot reconciliation).")	do end
+{shortcuts}/src/macos/engine/bindings.lua	583	survived	statement	finish_attempt()	do end
+{shortcuts}/src/macos/engine/bindings.lua	590	survived	boolean	false	true
+{shortcuts}/src/macos/engine/bindings.lua	594	survived	statement	finish_attempt()	do end
+{shortcuts}/src/macos/engine/bindings.lua	602	survived	condition	hotkeys_only ~= true	true
+{shortcuts}/src/macos/engine/bindings.lua	612	survived	string	"lifecycle changed during child admission"	""
+{shortcuts}/src/macos/engine/bindings.lua	647	survived	statement	Logger.success(LOG, "Shortcuts bindings started (%d hotkey(s), %d waiting for a retry).", count, TableUtil.count(pending_refusals))	do end
+{shortcuts}/src/macos/engine/bindings.lua	658	survived	assignment	rebind_recovery_intent = false	do end
+{shortcuts}/src/macos/engine/bindings.lua	676	survived	boolean	false	true
+{shortcuts}/src/macos/engine/bindings.lua	700	survived	logic	and	or
+{shortcuts}/src/macos/engine/bindings.lua	702	survived	condition	not awake_settled	false
+{shortcuts}/src/macos/engine/bindings.lua	712	survived	statement	Logger.error(LOG, "Shortcuts bindings stop is incomplete and remains retryable.")	do end
+{shortcuts}/src/macos/engine/bindings.lua	731	survived	assignment	pause_restore_intent = false	do end
+{shortcuts}/src/macos/engine/bindings.lua	767	survived	boolean	true	false
+{shortcuts}/src/macos/engine/bindings.lua	777	survived	assignment	rebind_recovery_intent = true	do end
+{shortcuts}/src/macos/engine/bindings.lua	796	survived	boolean	false	true
+{shortcuts}/src/macos/engine/bindings.lua	803	survived	boolean	false	true
+{shortcuts}/src/macos/engine/bindings.lua	814	survived	statement	Logger.error(LOG, "Keep-awake resume did not commit: %s.", tostring(awake_result))	do end
+{shortcuts}/src/macos/engine/bindings.lua	818	survived	logic	or	and
+{shortcuts}/src/macos/engine/bindings.lua	822	survived	boolean	true	false
+{shortcuts}/src/macos/engine/bindings.lua	826	survived	statement	Logger.error(LOG, "Hotkey resume rollback is incomplete.")	do end
+{shortcuts}/src/macos/engine/bindings.lua	861	survived	boolean	false	true
+{shortcuts}/src/macos/engine/bindings.lua	878	survived	logic	or	and
+{shortcuts}/src/macos/engine/bindings.lua	884	survived	logic	or	and
+{shortcuts}/src/macos/engine/bindings.lua	951	survived	statement	Logger.debug(LOG, "Hotkey '%s' already enabled — skipping.", name)	do end
+{shortcuts}/src/macos/engine/bindings.lua	1006	survived	statement	Logger.debug(LOG, "Hotkey '%s' disabled.", name)	do end
+{shortcuts}/src/macos/engine/bindings.lua	1017	survived	assignment	_disabled_set.tap_keys = nil	do end
+{shortcuts}/src/macos/engine/bindings.lua	1050	survived	condition	id:match("^ctrl_")	false
+{shortcuts}/src/macos/engine/bindings.lua	1051	survived	string	"3_"	""
+{shortcuts}/src/macos/engine/bindings.lua	1062	survived	statement	Logger.debug(LOG, "wrap_pairs_getter updated.")	do end
+{shortcuts}/src/macos/engine/init.lua	43	survived	assignment	binding_lifecycle_epoch = binding_lifecycle_epoch + 1	do end
+{shortcuts}/src/macos/engine/init.lua	147	survived	assignment	M.is_enabled = Bindings.is_enabled	do end
+{shortcuts}/src/macos/engine/init.lua	160	survived	assignment	M.ACTIONS = ScriptControl.ACTIONS	do end
+{shortcuts}/src/macos/engine/init.lua	168	survived	assignment	M.PAUSE_OWNER_IDS = ScriptControl.PAUSE_OWNER_IDS	do end
+{shortcuts}/src/macos/engine/init.lua	206	survived	logic	or	and
+{shortcuts}/src/macos/engine/init.lua	222	survived	condition	binding_pause_claimed() or binding_start_attempt ~= nil	false
+{shortcuts}/src/macos/engine/init.lua	242	survived	condition	not attempt_is_current()	false
+{shortcuts}/src/macos/engine/init.lua	259	survived	logic	or	and
+{shortcuts}/src/macos/engine/init.lua	273	survived	boolean	false	true
+{shortcuts}/src/macos/engine/init.lua	276	survived	boolean	false	true
+{shortcuts}/src/macos/engine/init.lua	285	survived	boolean	false	true
+{shortcuts}/src/macos/engine/init.lua	302	survived	logic	or	and
+{shortcuts}/src/macos/engine/init.lua	317	survived	statement	Sequences.stop()	do end
+{shortcuts}/src/macos/engine/init.lua	327	survived	return	require("gestures.engine.actions").get_label(action)	nil
+{shortcuts}/src/macos/engine/init.lua	368	survived	statement	add_binding_pause_claim(REBIND_RECOVERY_CLAIM)	do end
+{shortcuts}/src/macos/engine/init.lua	383	survived	string	"shortcut_sequences"	""
+{shortcuts}/src/macos/engine/init.lua	416	survived	statement	invalidate_binding_lifecycle()	do end
+{shortcuts}/src/macos/engine/init.lua	495	survived	logic	or	and
+{shortcuts}/src/macos/engine/init.lua	513	survived	condition	committed ~= true and recovering_rebind	false
+{shortcuts}/src/macos/engine/init.lua	551	survived	logic	or	and
+{shortcuts}/src/macos/engine/init.lua	560	survived	logic	and	or
+{shortcuts}/src/macos/engine/init.lua	578	survived	condition	type(Bindings.has_pause_debt) ~= "function"	true
+{shortcuts}/src/macos/engine/input_source_conflict.lua	46	survived	number	1048576	1048577
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	83	survived	number	0	1
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	129	survived	string	"menu.shortcuts.alt_add"	""
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	186	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	194	survived	statement	Logger.error(LOG, "Shared key catalogue unreadable at %s — no slots can be offered.", tostring(KEY_CATALOGUE_PATH))	do end
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	200	survived	string	"keyboard modifier catalogue lacks the native modifiers"	""
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	241	survived	string	"keyboard configuration unavailable: "	""
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	250	survived	string	"keyboard key catalogue unavailable"	""
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	293	survived	number	1	2
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	336	survived	string	"action '"	""
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	348	survived	arithmetic	+	-
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	375	survived	boolean	true	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	422	survived	number	1	2
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	430	survived	string	" ("	""
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	461	survived	condition	native	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	475	survived	logic	or	and
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	477	survived	logic	or	and
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	484	survived	logic	and	or
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	486	survived	logic	and	or
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	534	survived	condition	context.paused() ~= false or not physical_receipt_current(receipt) or _star_context ~= context	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	535	survived	condition	context.inhibited() ~= false or not physical_receipt_current(receipt) or _star_context ~= context	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	535	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	547	survived	condition	not PhysicalSlots.is_namespace(existing) and existing ~= STAR_SLOT_ID	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	550	survived	comparison	==	~=
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	559	survived	logic	or	and
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	569	survived	condition	_physical_owner.stop() ~= true	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	579	survived	condition	AiActions.blocked(action)	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	585	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	595	survived	arithmetic	-	+
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	596	survived	logic	or	and
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	609	survived	comparison	==	~=
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	616	survived	boolean	true	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	655	survived	condition	action_id == "none"	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	667	survived	condition	_lifecycle_paused == true or _lifecycle_epoch ~= acquisition_epoch	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	670	survived	logic	and	or
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	696	survived	string	"none"	""
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	720	survived	statement	Logger.error(LOG, "Slot '%s' could not be left unarmed while the AI is off: %s.", slot_id, tostring(off))	do end
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	727	survived	condition	ok_release and released == true	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	766	survived	condition	not handle	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	866	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	870	survived	condition	not known	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	877	survived	logic	or	and
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	880	survived	number	1	2
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	915	survived	logic	or	and
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	920	survived	return	_started and _delivery_enabled and not _editing and not _lifecycle_paused	nil
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	921	survived	logic	and	or
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	938	survived	condition	type(slot_id) ~= "string" or type(action_id) ~= "string"	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	951	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	953	survived	comparison	~=	==
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	978	survived	assignment	_configuration_generation = _configuration_generation + 1	do end
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	983	survived	arithmetic	+	-
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	986	survived	statement	Logger.error(LOG, "Conditional shortcut publication rollback has native cleanup debt.")	do end
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	995	survived	boolean	true	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1026	survived	condition	not called	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1035	survived	logic	or	and
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1058	survived	condition	type(context[key]) ~= "function"	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1077	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1084	survived	condition	(next(_hotkeys) ~= nil or _physical_owner and _physical_owner.has_debt()) and M.stop() ~= true	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1086	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1091	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1097	survived	comparison	==	~=
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1122	survived	condition	not start_is_current(attempt)	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1155	survived	boolean	false	true
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1160	survived	boolean	true	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1175	survived	statement	Logger.error(LOG, "Keyboard shortcuts stop is incomplete and remains retryable.")	do end
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1198	survived	assignment	_pending_slots[slot] = nil	do end
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1204	survived	assignment	_layout_fallback_admitted = false	do end
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1221	survived	assignment	_full_rebind_retry_index = nil	do end
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1281	survived	boolean	true	false
+{shortcuts}/src/macos/engine/keyboard_shortcuts.lua	1286	survived	boolean	true	false
+{shortcuts}/src/macos/engine/layer_wheel.lua	112	survived	boolean	true	false
+{shortcuts}/src/macos/engine/layer_wheel.lua	119	survived	comparison	==	~=
+{shortcuts}/src/macos/engine/layer_wheel.lua	162	survived	logic	or	and
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	35	uncovered	string	"personal_shortcuts"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	50	uncovered	string	[[ --- personal_shortcuts.lua --- --- ============================================================================== --- MODULE: Personal Shortcuts (User) --- DESCRIPTION: --- User-defined Hammerspoon hotkeys layered on top of the Ergopti driver. --- This file is loaded at boot via dofile() and lives at: --- <config_dir>/personal_shortcuts.lua --- It survives Ergopti updates because it is *not* part of the repo. --- --- Add your own hs.hotkey.bind / hs.urlevent / hs.application bindings --- below. Any error here is logged in the Hammerspoon console — the --- driver will keep booting even if your file does not parse. --- --- Toggle-gated parts: register a part with a name and a description, then --- run it only while personal.enabled(name) is true. Each registered part --- appears as a switch in the menu under « Raccourcis » → « Raccourcis --- personnels », saved in config.toml, as on Windows and Linux. Every --- personal part starts off: tick it there to run it. --- ============================================================================== -- local personal = require("shortcuts.engine.personal_features") -- ==================================================== -- ===== Example: ⌥⌘H opens Hammerspoon's console ===== -- ==================================================== -- personal.register("open_console", "Open the Hammerspoon console with ⌥⌘H") -- hs.hotkey.bind({ "alt", "cmd" }, "H", function() -- if personal.enabled("open_console") then hs.openConsole() end -- end) ]]	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	100	uncovered	return	MenuPaths.get("PersonalShortcutsLuaPath")	nil
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	100	uncovered	string	"PersonalShortcutsLuaPath"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	121	uncovered	condition	not read_ok or status == "error"	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	121	uncovered	condition	not read_ok or status == "error"	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	121	uncovered	negation	not	
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	121	uncovered	logic	or	and
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	121	uncovered	comparison	==	~=
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	121	uncovered	string	"error"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	122	uncovered	statement	Logger.error(LOG, "Personal shortcuts ownership could not be established; operation refused " .. "(failure content withheld; terminal type: %s).", type(read_ok and detail or status))	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	123	uncovered	logic	and	or
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	123	uncovered	logic	or	and
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	124	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	126	uncovered	condition	status == "ok"	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	126	uncovered	condition	status == "ok"	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	126	uncovered	comparison	==	~=
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	126	uncovered	string	"ok"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	126	uncovered	boolean	true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	127	uncovered	condition	status ~= "absent"	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	127	uncovered	condition	status ~= "absent"	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	127	uncovered	comparison	~=	==
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	127	uncovered	string	"absent"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	128	uncovered	statement	Logger.error(LOG, "Personal shortcuts reader returned an unknown status; operation refused.")	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	129	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	137	uncovered	condition	not create_ok or create_status == "error"	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	137	uncovered	condition	not create_ok or create_status == "error"	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	137	uncovered	negation	not	
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	137	uncovered	logic	or	and
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	137	uncovered	comparison	==	~=
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	137	uncovered	string	"error"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	138	uncovered	statement	Logger.error(LOG, "Personal shortcuts template publication failed " .. "(failure content withheld; terminal type: %s).", type(create_ok and create_detail or created))	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	140	uncovered	logic	and	or
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	140	uncovered	logic	or	and
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	141	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	143	uncovered	condition	created == true and create_status == "created"	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	143	uncovered	condition	created == true and create_status == "created"	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	143	uncovered	comparison	==	~=
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	143	uncovered	boolean	true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	143	uncovered	logic	and	or
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	143	uncovered	comparison	==	~=
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	143	uncovered	string	"created"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	144	uncovered	statement	Logger.info(LOG, "Personal shortcuts template created at '%s'.", path)	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	145	uncovered	boolean	true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	149	uncovered	condition	created == false and create_status == "exists"	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	149	uncovered	condition	created == false and create_status == "exists"	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	149	uncovered	comparison	==	~=
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	149	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	149	uncovered	logic	and	or
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	149	uncovered	comparison	==	~=
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	149	uncovered	string	"exists"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	149	uncovered	boolean	true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	150	uncovered	statement	Logger.error(LOG, "Personal shortcuts create transaction returned an unknown status; operation refused.")	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	151	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	158	uncovered	condition	not ensure_file(path)	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	158	uncovered	condition	not ensure_file(path)	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	158	uncovered	negation	not	
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	158	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	160	uncovered	condition	ok	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	160	uncovered	condition	ok	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	161	uncovered	statement	Logger.success(LOG, "Loaded personal_shortcuts.lua.")	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	162	uncovered	boolean	true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	164	uncovered	statement	Logger.error(LOG, "Error in personal_shortcuts.lua: %s.", tostring(err))	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	165	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	182	uncovered	condition	not ensure_file(path)	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	182	uncovered	condition	not ensure_file(path)	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	182	uncovered	negation	not	
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	182	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	183	uncovered	number	0	1
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	186	uncovered	string	"/usr/bin/open "	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	188	uncovered	condition	not call_ok or launched ~= true	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	188	uncovered	condition	not call_ok or launched ~= true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	188	uncovered	negation	not	
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	188	uncovered	logic	or	and
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	188	uncovered	comparison	~=	==
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	188	uncovered	boolean	true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	189	uncovered	statement	Logger.error(LOG, "Personal shortcuts editor launch failed (exit type: %s).", type(call_ok and exit_code or launched))	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	190	uncovered	logic	and	or
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	190	uncovered	logic	or	and
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	192	uncovered	string	"personal_shortcuts.open"	""
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	193	uncovered	condition	scheduled ~= true	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	193	uncovered	condition	scheduled ~= true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	193	uncovered	comparison	~=	==
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	193	uncovered	boolean	true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	194	uncovered	statement	Logger.error(LOG, "Personal shortcuts editor launch could not be scheduled.")	do end
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	195	uncovered	boolean	false	true
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	197	uncovered	boolean	true	false
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	202	uncovered	return	resolve_path()	nil
+{shortcuts}/src/macos/engine/personal_shortcuts.lua	206	uncovered	return	M	nil
+{shortcuts}/src/macos/engine/refusal_retry.lua	47	survived	string	"refusal retry needs a log tag"	""
+{shortcuts}/src/macos/engine/refusal_retry.lua	65	survived	statement	Logger.warn(log_tag, "Some shortcuts are still unregistered after %d retries; the next keyboard-layout change retries them.", #M.DELAYS_SEC)	do end
+{shortcuts}/src/macos/engine/refusal_retry.lua	80	survived	boolean	true	false
+{shortcuts}/src/macos/engine/refusal_retry.lua	91	survived	condition	final	false
+{shortcuts}/src/macos/engine/refusal_retry.lua	98	survived	logic	and	or
+{shortcuts}/src/macos/engine/refusal_retry.lua	120	survived	condition	handle == live	false
+{shortcuts}/src/macos/engine/script_control.lua	99	survived	string	"script control: no sentinel for "	""
+{shortcuts}/src/macos/engine/script_control.lua	203	survived	logic	and	or
+{shortcuts}/src/macos/engine/script_control.lua	204	survived	comparison	==	~=
+{shortcuts}/src/macos/engine/script_control.lua	304	survived	comparison	~=	==
+{shortcuts}/src/macos/engine/script_control.lua	359	survived	string	" rollback"	""
+{shortcuts}/src/macos/engine/script_control.lua	420	survived	comparison	~=	==
+{shortcuts}/src/macos/engine/script_control.lua	459	survived	condition	not ok_require or type(module_or_err) ~= "table"	false
+{shortcuts}/src/macos/engine/script_control.lua	462	survived	string	"require(%s) raised: %s"	""
+{shortcuts}/src/macos/engine/script_control.lua	470	survived	condition	enforce_dependencies and not _keymap	false
+{shortcuts}/src/macos/engine/script_control.lua	482	survived	string	".resume"	""
+{shortcuts}/src/macos/engine/script_control.lua	492	survived	return	false, dependency_reason	nil
+{shortcuts}/src/macos/engine/script_control.lua	511	survived	condition	_gestures and type(_gestures.suspend) ~= "function"	true
+{shortcuts}/src/macos/engine/script_control.lua	553	survived	assignment	shortcut_resume_label = "shortcuts.release_bindings_pause_claim"	do end
+{shortcuts}/src/macos/engine/script_control.lua	571	survived	condition	not ok_step	true
+{shortcuts}/src/macos/engine/script_control.lua	572	survived	negation	not	
+{shortcuts}/src/macos/engine/script_control.lua	578	survived	string	"shortcuts.cleanup_bindings_debt"	""
+{shortcuts}/src/macos/engine/script_control.lua	596	survived	condition	not ok_step	false
+{shortcuts}/src/macos/engine/script_control.lua	622	survived	return	false, api_reason	nil
+{shortcuts}/src/macos/engine/script_control.lua	638	survived	return	false, wc_reason	nil
+{shortcuts}/src/macos/engine/script_control.lua	674	survived	string	"legacy generation invalidation has no restart contract"	""
+{shortcuts}/src/macos/engine/script_control.lua	688	survived	comparison	==	~=
+{shortcuts}/src/macos/engine/script_control.lua	693	survived	string	"legacy generation invalidation has no restart contract"	""
+{shortcuts}/src/macos/engine/script_control.lua	707	survived	condition	not ok_step	false
+{shortcuts}/src/macos/engine/script_control.lua	720	survived	condition	not ok_running	false
+{shortcuts}/src/macos/engine/script_control.lua	727	survived	return	false, step_reason	nil
+{shortcuts}/src/macos/engine/script_control.lua	741	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	767	survived	string	"watchers.end_capsword_for_pause"	""
+{shortcuts}/src/macos/engine/script_control.lua	781	survived	string	"keystats.close_app_interval_for_pause"	""
+{shortcuts}/src/macos/engine/script_control.lua	796	survived	string	"reopening stale visual output after rollback would lie"	""
+{shortcuts}/src/macos/engine/script_control.lua	818	survived	assignment	unsettled_by_label[debt_step.label] = debt_step	do end
+{shortcuts}/src/macos/engine/script_control.lua	842	survived	assignment	visited_labels[step.label] = true	do end
+{shortcuts}/src/macos/engine/script_control.lua	868	survived	condition	type(step) ~= "table" or type(step.rollback) ~= "function"	false
+{shortcuts}/src/macos/engine/script_control.lua	945	survived	assignment	reason = reason .. "; rollback failures: " .. rollback_reason	do end
+{shortcuts}/src/macos/engine/script_control.lua	961	survived	logic	or	and
+{shortcuts}/src/macos/engine/script_control.lua	970	survived	comparison	>	>=
+{shortcuts}/src/macos/engine/script_control.lua	987	survived	statement	Logger.warn(LOG, "Optional resume operation failed without blocking activation: %s.", "require(metrics.engine) raised: " .. tostring(kl))	do end
+{shortcuts}/src/macos/engine/script_control.lua	1016	survived	return	_is_paused	nil
+{shortcuts}/src/macos/engine/script_control.lua	1047	survived	statement	Logger.info(LOG, "Pausing all script operations after PAUSED acknowledgement.")	do end
+{shortcuts}/src/macos/engine/script_control.lua	1052	survived	statement	Logger.info(LOG, "Resuming all script operations after Karabiner regeneration committed.")	do end
+{shortcuts}/src/macos/engine/script_control.lua	1073	survived	return	false, reason	nil
+{shortcuts}/src/macos/engine/script_control.lua	1105	survived	statement	Logger.error(LOG, "Synthetic-input admission fence release failed: %s.", tostring(released_or_error))	do end
+{shortcuts}/src/macos/engine/script_control.lua	1118	survived	condition	_pause_transition ~= transaction	false
+{shortcuts}/src/macos/engine/script_control.lua	1135	survived	logic	and	or
+{shortcuts}/src/macos/engine/script_control.lua	1141	survived	logic	and	or
+{shortcuts}/src/macos/engine/script_control.lua	1176	survived	string	"%s; native re-pause settled fail-closed: %s"	""
+{shortcuts}/src/macos/engine/script_control.lua	1187	survived	condition	accepted_or_err ~= true and not callback_fired	false
+{shortcuts}/src/macos/engine/script_control.lua	1223	survived	string	"%s; native resume rollback settled fail-closed: %s"	""
+{shortcuts}/src/macos/engine/script_control.lua	1234	survived	condition	accepted_or_err ~= true and not callback_fired	false
+{shortcuts}/src/macos/engine/script_control.lua	1272	survived	string	"Karabiner transition API unavailable"	""
+{shortcuts}/src/macos/engine/script_control.lua	1308	survived	statement	Logger.debug(LOG, "Queued script pause target: %s.", tostring(target_paused))	do end
+{shortcuts}/src/macos/engine/script_control.lua	1322	survived	boolean	true	false
+{shortcuts}/src/macos/engine/script_control.lua	1332	survived	logic	or	and
+{shortcuts}/src/macos/engine/script_control.lua	1350	survived	string	"synthetic-input-drain"	""
+{shortcuts}/src/macos/engine/script_control.lua	1369	survived	string	"synthetic input admission fence was not committed: "	""
+{shortcuts}/src/macos/engine/script_control.lua	1380	survived	string	"synthetic input drain was not committed: "	""
+{shortcuts}/src/macos/engine/script_control.lua	1387	survived	condition	admission_fence == nil	true
+{shortcuts}/src/macos/engine/script_control.lua	1390	survived	comparison	==	~=
+{shortcuts}/src/macos/engine/script_control.lua	1400	survived	assignment	_pause_admission_fence = admission_fence	do end
+{shortcuts}/src/macos/engine/script_control.lua	1414	survived	logic	or	and
+{shortcuts}/src/macos/engine/script_control.lua	1417	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1426	survived	string	"Karabiner enabled-state API returned "	""
+{shortcuts}/src/macos/engine/script_control.lua	1429	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1439	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1464	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1484	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1511	survived	condition	chord_change_deferred()	false
+{shortcuts}/src/macos/engine/script_control.lua	1516	survived	statement	Logger.info(LOG, "Script chord changes made while paused applied on resume.")	do end
+{shortcuts}/src/macos/engine/script_control.lua	1525	survived	comparison	~=	==
+{shortcuts}/src/macos/engine/script_control.lua	1531	survived	return	_key_actions == assignments and _chords_on == true and assignments[slot] == action	nil
+{shortcuts}/src/macos/engine/script_control.lua	1532	survived	negation	not	
+{shortcuts}/src/macos/engine/script_control.lua	1537	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1541	survived	logic	or	and
+{shortcuts}/src/macos/engine/script_control.lua	1547	survived	statement	Logger.debug(LOG, "Ignoring non-lifecycle script-control action while paused: %s.", action)	do end
+{shortcuts}/src/macos/engine/script_control.lua	1571	survived	string	"function"	""
+{shortcuts}/src/macos/engine/script_control.lua	1617	survived	comparison	==	~=
+{shortcuts}/src/macos/engine/script_control.lua	1644	survived	statement	Logger.info(LOG, "%s sentinel (%s) seen without an authoritative Ergopti modifier — passing through (%s).", slot_id, keycode, KeyState.describe_held_modifiers())	do end
+{shortcuts}/src/macos/engine/script_control.lua	1664	survived	string	") — dispatching '%s'."	""
+{shortcuts}/src/macos/engine/script_control.lua	1757	survived	string	"--"	""
+{shortcuts}/src/macos/engine/script_control.lua	1769	survived	condition	GestActions and type(GestActions.get_label) == "function"	true
+{shortcuts}/src/macos/engine/script_control.lua	1804	survived	assignment	_right_option_sequence = false	do end
+{shortcuts}/src/macos/engine/script_control.lua	1811	survived	condition	generation ~= _tap_generation or _tap ~= tap_candidate or not _tap_committed	false
+{shortcuts}/src/macos/engine/script_control.lua	1834	survived	arithmetic	+	-
+{shortcuts}/src/macos/engine/script_control.lua	1841	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1858	survived	statement	Logger.warn(LOG, "Script-control eventtap was disabled by macOS — re-enabling.")	do end
+{shortcuts}/src/macos/engine/script_control.lua	1867	survived	logic	or	and
+{shortcuts}/src/macos/engine/script_control.lua	1868	survived	number	1	2
+{shortcuts}/src/macos/engine/script_control.lua	1893	survived	arithmetic	+	-
+{shortcuts}/src/macos/engine/script_control.lua	1902	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1989	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	1995	survived	boolean	false	true
+{shortcuts}/src/macos/engine/script_control.lua	2036	survived	assignment	_paused_owner_steps = _paused_owner_steps or {}	do end
+{shortcuts}/src/macos/engine/script_control.lua	2055	survived	string	"1"	""
+{shortcuts}/src/macos/engine/script_control.lua	2092	survived	condition	not ok_call	true
+{shortcuts}/src/macos/engine/script_control.lua	2118	survived	statement	Logger.debug(LOG, "Script chord slot '%s' → '%s', applied on resume.", slot_id, action)	do end
+{shortcuts}/src/macos/engine/script_control.lua	2139	survived	statement	Logger.debug(LOG, "Script chords switched %s, applied on resume.", on and "on" or "off")	do end
+{shortcuts}/src/macos/engine/script_control.lua	2144	survived	statement	sync_karabiner_chords()	do end
+{shortcuts}/src/macos/engine/script_control.lua	2170	survived	return	ScriptChords.hint_slot(ChordCatalogue.get(), actions, chords_on, action)	nil
+{shortcuts}/src/macos/engine/script_control.lua	2216	survived	statement	Logger.debug(LOG, "Extras table registered (%d handler(s)).", count)	do end
+{shortcuts}/src/macos/engine/script_control.lua	2230	survived	statement	Logger.info(LOG, "Programmatic pause transaction requested.")	do end
+{shortcuts}/src/macos/engine/script_control.lua	2271	survived	boolean	false	true
+{shortcuts}/src/macos/engine/sequences.lua	43	survived	string	"shortcuts.engine.sequences"	""
+{shortcuts}/src/macos/engine/sequences.lua	50	survived	string	"primary"	""
+{shortcuts}/src/macos/engine/sequences.lua	52	survived	string	"alt"	""
+{shortcuts}/src/macos/engine/sequences.lua	56	survived	string	"right_command"	""
+{shortcuts}/src/macos/engine/sequences.lua	63	survived	string	"ctrl"	""
+{shortcuts}/src/macos/engine/sequences.lua	65	survived	string	"left_command"	""
+{shortcuts}/src/macos/engine/sequences.lua	68	survived	string	"alt"	""
+{shortcuts}/src/macos/engine/sequences.lua	70	survived	string	"shift"	""
+{shortcuts}/src/macos/engine/sequences.lua	73	survived	string	","	""
+{shortcuts}/src/macos/engine/sequences.lua	75	survived	string	"ctrl"	""
+{shortcuts}/src/macos/engine/sequences.lua	76	survived	string	","	""
+{shortcuts}/src/macos/engine/sequences.lua	93	survived	string	"absent"	""
+{shortcuts}/src/macos/engine/sequences.lua	94	survived	number	0	1
+{shortcuts}/src/macos/engine/sequences.lua	96	survived	string	"shortcut sequences: malformed configuration"	""
+{shortcuts}/src/macos/engine/sequences.lua	108	survived	string	"escape"	""
+{shortcuts}/src/macos/engine/sequences.lua	160	survived	number	0	1
+{shortcuts}/src/macos/engine/sequences.lua	282	survived	boolean	false	true
+{shortcuts}/src/macos/engine/sequences.lua	337	survived	condition	session ~= nil	true
+{shortcuts}/src/macos/engine/star_slot.lua	34	survived	assignment	M.SLOT = SLOT	do end
+{shortcuts}/src/macos/engine/star_slot.lua	61	survived	string	"physical keyboard registry unavailable: "	""
+{shortcuts}/src/macos/engine/star_slot.lua	124	survived	condition	not owned()	false
+{shortcuts}/src/macos/engine/star_slot.lua	166	survived	string	"unavailable"	""
+{shortcuts}/src/macos/engine/star_slot.lua	186	survived	logic	or	and
+{shortcuts}/src/macos/engine/star_slot.lua	199	survived	logic	or	and
+{shortcuts}/src/macos/engine/star_slot.lua	202	survived	condition	context[name] ~= ports[name]	false
+{shortcuts}/src/macos/engine/star_slot.lua	209	survived	condition	not owner_current()	false
+{shortcuts}/src/macos/engine/star_slot.lua	215	survived	logic	or	and
+{shortcuts}/src/macos/engine/star_slot.lua	233	survived	assignment	_generation = _generation + 1	do end
+{shortcuts}/src/macos/engine/star_slot.lua	276	survived	logic	or	and
+{shortcuts}/src/macos/engine/star_slot.lua	297	survived	assignment	_attempt = nil	do end
+{shortcuts}/src/macos/engine/star_slot.lua	307	survived	return	cancel_attempt()	nil
+{shortcuts}/src/macos/engine/star_slot.lua	320	survived	comparison	~=	==
+{shortcuts}/src/macos/engine/star_slot.lua	333	survived	condition	admission.inhibited	false
+{shortcuts}/src/macos/engine/star_slot.lua	343	survived	number	1	2
+{shortcuts}/src/macos/engine/tap_keys.lua	69	survived	string	"lacks its id or keycodes"	""
+{shortcuts}/src/macos/engine/tap_keys.lua	127	survived	string	"tap_keys"	""
+{shortcuts}/src/macos/engine/tap_keys.lua	164	survived	comparison	~=	==
+{shortcuts}/src/macos/engine/tap_keys.lua	210	survived	string	"tap_keys.get_action() before load()"	""
+{shortcuts}/src/macos/engine/tap_keys.lua	219	survived	logic	or	and
+{shortcuts}/src/macos/engine/tap_keys.lua	221	survived	negation	not	
+{shortcuts}/src/macos/engine/tap_keys.lua	228	survived	condition	not _assignments	false
+{shortcuts}/src/macos/engine/tap_keys.lua	289	survived	return	nil, nil	nil
+{shortcuts}/src/macos/engine/timed_pause_owner.lua	29	survived	assignment	_script_control = script_control	do end
+{shortcuts}/src/macos/engine/timed_pause_owner.lua	36	survived	statement	error("the timed pause is not installed", 3)	do end
+{shortcuts}/src/macos/engine/timed_pause_owner.lua	56	survived	statement	Logger.success(LOG, "Paused for %d min.", minutes)	do end
+{shortcuts}/src/macos/engine/timed_pause_owner.lua	69	survived	condition	_pause ~= nil	false

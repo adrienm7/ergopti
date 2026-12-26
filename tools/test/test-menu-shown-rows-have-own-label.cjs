@@ -39,11 +39,11 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
-const { candidateKeys } = require('../lib/manifest-label-keys.cjs');
+const { candidateKeys } = require('../lib/menu/manifest-label-keys.cjs');
 const { RAW_KEY_SPELLINGS, rowTextDefect } = require('./lib/menu-row-text.cjs');
 const { appPath } = require('../lib/paths.cjs');
 

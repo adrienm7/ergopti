@@ -20,8 +20,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const products = require('../lib/product/products.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 const VIDEO_REL = repoPaths.rel('video');
 

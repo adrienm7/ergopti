@@ -18,13 +18,13 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { createHash } = require('crypto');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 const { LOST_STATUS } = require('./lib/bash-lost-status.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 // The application folder under XDG_CONFIG_HOME, where the user's data stays.
 const FOLDER = AppDirs.folderName('linux');
@@ -299,7 +299,11 @@ try {
 	fs.writeFileSync(ownershipPath, validOwnership);
 	if (process.platform === 'linux') {
 		// The session lock folder is the application's XDG folder name.
-		const lockDir = path.join(home, '.cache', require('../lib/products.cjs').name('app', 'folder'));
+		const lockDir = path.join(
+			home,
+			'.cache',
+			require('../lib/product/products.cjs').name('app', 'folder')
+		);
 		fs.mkdirSync(lockDir, { recursive: true });
 		const lockedRemoval = spawnSync(
 			pythonExecutable(),

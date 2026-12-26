@@ -19,6 +19,7 @@ local WebviewResult = require("core.ui.adapters.webview_result")
 local hs            = hs
 local toml_reader   = require("core.text.engine.toml.reader")
 local toml_writer   = require("core.text.engine.toml.writer")
+local ReadableSource = require("hotstrings.engine.catalogue.readable_source")
 local ui_builder    = require("core.ui.ui.builder")
 local Logger        = require("core.logger.engine.logger")
 local notifications = require("core.ui.engine.notifications")
@@ -294,7 +295,7 @@ local function load_js_data(open_mode)
 				Logger.error(LOG, "Personal hotstrings changed while the editor snapshot was loading.")
 			end
 		else
-			_file_ready = false
+			raw, _file_ready = ReadableSource.parse(FileSystem.read_with_status(_toml_path)) or raw, false
 			_source_snapshot = nil
 			Logger.error(LOG, "Personal hotstrings parse failed; editor remains read-only "
 				.. "(failure content withheld).")
@@ -497,7 +498,7 @@ local function handle_message(msg, owner)
 		if type(_toml_path) ~= "string" or _toml_path == "" then return end
 		if not _file_ready then
 			Logger.error(LOG, "Personal hotstrings save refused because the source is not readable.")
-			pcall(notifications.notify, i18n.get("editor.hotstrings.save_error"), nil, "error")
+			pcall(notifications.notify, i18n.get("editor.hotstrings.save_error"), i18n.get("editor.hotstrings.err_write"), "error")
 			return
 		end
 		

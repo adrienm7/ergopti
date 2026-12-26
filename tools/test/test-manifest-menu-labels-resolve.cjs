@@ -124,7 +124,7 @@ function t(key) {
 }
 
 // The driver's candidate chain, shared with the onboarding catalogue generator.
-const { candidateKeys, readManifestLabelRows } = require('../lib/manifest-label-keys.cjs');
+const { candidateKeys, readManifestLabelRows } = require('../lib/menu/manifest-label-keys.cjs');
 
 // Port of TryMenuLabelFromDescriptionKey: first candidate that resolves wins.
 function resolvesToALabel(descKey, entryPath) {

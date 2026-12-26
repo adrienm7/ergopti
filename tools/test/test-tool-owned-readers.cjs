@@ -16,13 +16,16 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { readOwnedDescriptor, runWithOwnedCleanup } = require('../lib/owned-descriptor-read.cjs');
-const { pythonExecutable } = require('../lib/python.cjs');
-const menuSource = require('../lib/menu-source.cjs');
-const { expandIdentifiers } = require('../lib/shell-identifiers.cjs');
-const commands = require('../lib/menu-command-constant.cjs');
-const { publicationReaders } = require('../lib/menu-publication-readers.cjs');
-const ConfigKeys = require('../codegen/codegen-config-keys.cjs');
+const {
+	readOwnedDescriptor,
+	runWithOwnedCleanup
+} = require('../lib/host/owned-descriptor-read.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
+const menuSource = require('../lib/menu/menu-source.cjs');
+const { expandIdentifiers } = require('../lib/product/shell-identifiers.cjs');
+const commands = require('../lib/menu/menu-command-constant.cjs');
+const { publicationReaders } = require('../lib/menu/menu-publication-readers.cjs');
+const ConfigKeys = require('../codegen/settings/codegen-config-keys.cjs');
 const { shared, MENU_SOURCE_REL } = require('../lib/paths.cjs');
 
 // =================================

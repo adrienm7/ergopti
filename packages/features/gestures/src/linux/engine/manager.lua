@@ -110,7 +110,7 @@ local _writer_ok, TomlWriter = pcall(require, "core.text.engine.toml_codec.write
 if not _writer_ok then TomlWriter = nil end
 
 -- The Linux action catalogue, generated from _shared/shortcuts/data/actions/actions.toml
--- by tools/codegen/codegen-action-catalogue.cjs and already filtered to this
+-- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: the slot key-space, the picker order with heading levels and locale
 -- keys, and per-action metadata (label key, parameter kind, requirements).
 --

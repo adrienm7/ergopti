@@ -86,7 +86,7 @@ every native helper path, read in `origin/dev` at `bde408f3a6`.
 | Config (`paths.toml`, `~/.config/hammerspoon`)                         | works: the launcher exports the same managed `paths.toml`                                                                                                                                          |
 | Ollama and MLX runtimes                                                | works: resolved from the user's Application Support, not the bundle                                                                                                                                |
 | Updater, channel switch, in-app installs, Sparkle                      | differs (by design): a source run has no release to update from; the About rows say why                                                                                                            |
-| Uninstall                                                              | differs (by design): nothing is installed; the row is greyed with its reason                                                                                                                       |
+| Uninstall                                                              | differs (by design): nothing is installed; the row is grayed with its reason                                                                                                                       |
 | Layout catalogue                                                       | works like the release: the published registry, unless the clone's registry folder differs from HEAD, then the clone's (see [Layout catalogue in a source run](#layout-catalogue-in-a-source-run)) |
 | Accessibility and Input Monitoring                                     | differs: each ad hoc rebuild is a new code identity and asks again, unless signed with the stable certificate                                                                                      |
 | A stock Hammerspoon running the clone                                  | refused (by design, `core/lifecycle/engine/reload/instance_admission.lua`)                                                                                                                         |
@@ -136,10 +136,10 @@ catalogue shows the clone's folder without HTTP, so a layout under development
 is the one listed and installed. Untracked files count as changes.
 
 The check is `git status --porcelain --untracked-files=all` on that folder
-(`Catalogue.registry_changes_args`, `_shared/layouts/engine/composer/catalogue.lua`),
+(`Catalogue.registry_changes_args`, `packages/layout/layouts/src/common/engine/composer/catalogue.lua`),
 started asynchronously by each driver (`ShellRunner.run` on macOS,
 `ProcessRunner.run` on Linux, `ShellRunner_SpawnTreeOwned` on Windows) so the keyboard loop never waits; the shared
-store (`_shared/layouts/engine/registry/store.lua`) applies
+store (`packages/layout/layouts/src/common/engine/registry/store.lua`) applies
 `Catalogue.registry_source`. When git is missing or fails, the catalogue shows
 the clone's folder and logs an ERROR naming the git failure: the clone is the
 code being run, and reading the published registry instead would hide a local

@@ -3,12 +3,12 @@
 /** Exercises the real sharing projection with synthetic canaries on all drivers. */
 'use strict';
 
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 exports.run = function run(root) {
 	const shared = path.join(root, 'apps/ergoptia/src/_shared');

@@ -7,10 +7,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
-const generator = require('../codegen/codegen-linux-native-runtime.cjs');
+const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const root = path.resolve(__dirname, '../..');
 const driver = path.join(root, 'apps/ergoptia/src/linux');
@@ -304,7 +304,7 @@ function sourceTransportControls(source, selectedPlan) {
 		['missing producer', '        id: install-plan\n', ''],
 		[
 			'foreign producer',
-			'run: node tools/ci/linux-install-matrix.cjs',
+			'run: node tools/ci/scope/linux-install-matrix.cjs',
 			'run: node tools/ci/foreign.cjs'
 		],
 		[

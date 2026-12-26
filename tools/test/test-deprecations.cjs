@@ -19,8 +19,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const deprecations = require('../lib/deprecations.cjs');
-const modules = require('../lib/modules.cjs');
+const deprecations = require('../lib/product/deprecations.cjs');
+const modules = require('../lib/modules/modules.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

@@ -128,10 +128,10 @@ local function _manifest_metrics_rows(ctx, k)
 		metrics_filter_private = privacy(require("settings.engine.keys").LEAF.PRIVATE_FILTER_ENABLED),
 		metrics_filter_secure  = privacy(require("settings.engine.keys").LEAF.SECURE_FILTER_ENABLED),
 		metrics_filter_sysauth = privacy(require("settings.engine.keys").LEAF.SYSTEM_AUTH_FILTER_ENABLED),
-		-- The manifest gates the colour row on the widget being visible: choosing
-		-- how to colour something that is not on screen is a control with no
+		-- The manifest gates the color row on the widget being visible: choosing
+		-- how to color something that is not on screen is a control with no
 		-- subject. Without this getter the resolver logs an error and falls back to
-		-- the safe answer, so the row would be permanently greyed — right by
+		-- the safe answer, so the row would be permanently grayed — right by
 		-- accident, and wrong the moment the widget is shown.
 		wpm_widget_visible     = function()
 			local widget = wpm_widget()
@@ -236,7 +236,7 @@ local function _manifest_metrics_rows(ctx, k)
 
 	local handlers = {}
 
-	-- The declarative rows read their state and their behaviour off the context:
+	-- The declarative rows read their state and their behavior off the context:
 	-- `state_getters` answers the manifest's checked_when / disabled_when keys,
 	-- `commands` answers its `command` (defaulting to the row id). Passing them
 	-- on a COPY of ctx keeps the caller's table untouched — the same ctx is
@@ -322,7 +322,7 @@ local function _manifest_metrics_rows(ctx, k)
 
 	-- This driver's ports; the command ids they answer are wired once, in
 	-- _shared/metrics/engine/view/menu_commands.lua. `command` rows since
-	-- 2026-08-07: the label and the greying are the manifest's, so this driver
+	-- 2026-08-07: the label and the graying are the manifest's, so this driver
 	-- supplies only the window each one opens; the `check` rows' label and tick
 	-- are the manifest's too, so this supplies only the toggle.
 	local Leaf = require("settings.engine.keys").LEAF
@@ -364,12 +364,12 @@ local function _manifest_metrics_rows(ctx, k)
 		["exclude_apps"] = function()
 			local AppRows = require("apps.ui.menu.exclusion_rows")
 			local count = #k.get_disabled_apps()
-			local on = type(k.is_enabled) == "function" and k.is_enabled() == true
 			-- The add-application prompt's caption, not a row label.
 			local prompt_title = i18n_safe("menu.metrics.exclude_apps")
 			return { {
 				label = AppRows.caption(count),
-				disabled = on,
+				-- The manifest's own rule, as on macOS and Windows
+				disabled = ManifestMenu.resolve_disabled_when("metrics_menu", "exclude_apps", getters),
 				items = AppRows.rows({
 					get = k.get_disabled_apps,
 					set = k.set_disabled_apps,

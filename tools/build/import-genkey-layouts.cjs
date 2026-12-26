@@ -39,7 +39,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const identifiers = require('../lib/identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
 const { signature, loadReaders } = require('./import-kla-layouts.cjs');
 
 const LIBRARY_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');

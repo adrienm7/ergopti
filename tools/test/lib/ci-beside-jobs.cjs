@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * What ci.yml runs beside its lanes and the release, written apart from the
  * workflow: the checks and the watch a complete run adds, and the site a dev push
- * sends. The tests of the run's graph read it.
+ * sends, and the Android app. The tests of the run's graph read it.
  * ==============================================================================
  */
 
@@ -21,6 +21,13 @@ const BESIDE = Object.freeze({
 	complete: { name: 'Complete checks', needs: ['validate'], when: COMPLETE, awaited: true },
 	// A test red in some rounds only is no fault of the commit.
 	unstable: { name: 'Unstable tests', needs: ['validate'], when: COMPLETE, awaited: false },
+	// Its red is the run's, and the next push carries it; the other systems still publish.
+	android: {
+		name: 'Android',
+		needs: ['validate'],
+		when: "needs.validate.outputs.android == 'true'",
+		awaited: false
+	},
 	// It starts a watch that outlives the run, and must not hold it.
 	follow: {
 		name: 'Watch for jobs GitHub never starts',

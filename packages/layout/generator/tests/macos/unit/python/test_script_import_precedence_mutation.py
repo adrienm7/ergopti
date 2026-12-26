@@ -15,13 +15,13 @@ OWN_MODULES = {
     "macos/keylayout_generation/keylayout_ansi_creation": ("create_keylayout_ansi",),
     "macos/keylayout_generation/keylayout_correction": ("correct_keylayout",),
     "macos/keylayout_generation/keylayout_plus_creation": ("create_keylayout_plus",),
-    "common/utilities/keylayout_extraction": ("extract_version_from_file",),
+    "common/utilities/keylayout_extraction": ("extract_version",),
     "common/utilities/logger": ("get_error_count", "logger", "reset_error_count"),
 }
 # Namesakes: one folder first on the import path, one inside the generator.
 NAMESAKES = {
     "decoy/bundle_creation": ("create_bundle",),
-    "macos/keylayout_generation/utilities/keylayout_extraction": ("extract_version_from_file",),
+    "macos/keylayout_generation/utilities/keylayout_extraction": ("extract_version",),
     "macos/keylayout_generation/utilities/logger": (
         "get_error_count",
         "logger",
@@ -31,7 +31,7 @@ NAMESAKES = {
 RUN = (
     "import runpy, sys; sys.path.insert(0, sys.argv[1]); "
     "found = runpy.run_path(sys.argv[2]); "
-    "print(found['create_bundle'], found['extract_version_from_file'], found['logger'])"
+    "print(found['create_bundle'], found['extract_version'], found['logger'])"
 )
 
 

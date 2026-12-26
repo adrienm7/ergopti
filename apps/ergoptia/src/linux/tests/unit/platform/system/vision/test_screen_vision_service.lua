@@ -36,7 +36,7 @@ helpers.describe("screen vision service: its start", function()
 			helpers.assert_eq({ log[2].text, log[3].text, log[3].tag }, { "Display scale: 1.5 (source scripted).",
 				"Screen vision service started (capture ready).", "platform.system.vision.screen_vision" })
 			local refusal = helpers.assert_throws(function() Service.init(Vision.session(X11)) end, "a second start")
-			helpers.assert_contains(tostring(refusal), "already initialised")
+			helpers.assert_contains(tostring(refusal), "already initialized")
 			helpers.assert_eq(#seen.binds, 1)
 		end)
 	end)
@@ -118,7 +118,7 @@ helpers.describe("screen vision service: its stop", function()
 						call[#call + 1] = function() answered = true end
 						Service[name](unpack(call))
 					end, name .. " " .. state)
-					helpers.assert_contains(tostring(refusal), "the screen vision service is not initialised", name)
+					helpers.assert_contains(tostring(refusal), "the screen vision service is not initialized", name)
 					helpers.assert_eq(answered, false, name .. " never says « unavailable » for it")
 				end
 				if state == "before" then Service.init(Vision.session(X11)); Service.stop() end

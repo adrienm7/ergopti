@@ -1,0 +1,39 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.build}/import-count-tables.cjs",
+				"{tools.build}/build-word-context.cjs",
+				"{tools.build}/check-appimage-update.cjs",
+				"{tools.build}/generators.cjs",
+				"{tools.build}/import-kla-layouts.cjs",
+				"{tools.build}/import-corpus-texts.cjs",
+				"{tools.build}/gen-tap-hold-web-data.cjs",
+				"{tools.build}/bench-hotstring.cjs",
+				"{tools.build}/update-asset-signature.cjs",
+				"{tools.build}/build-domain.cjs",
+				"{tools.build}/compact-lua-payload.cjs",
+				"{tools.build}/macos-update-identity.cjs",
+				"{tools.build}/gen-hotstrings-web-catalogue.cjs",
+				"{tools.build}/import-keycraft-layouts.cjs",
+				"{tools.build}/web-generators.cjs",
+				"{tools.build}/release-minimum-system.cjs",
+				"{tools.build}/render-arch-pkgbuild.cjs",
+				"{tools.build}/compact-bundle-sources.cjs",
+				"{tools.build}/gen-all.cjs",
+				"{tools.build}/build-remote-mirrors.cjs",
+				"{tools.build}/site-library-ranking.cjs",
+				"{tools.build}/build-site-islands.cjs",
+				"{tools.build}/site-layout-library.cjs",
+				"{tools.build}/hotstring-generators.cjs",
+				"{tools.build}/run-generator.cjs",
+				"{tools.build}/shortcut-generators.cjs",
+				"{tools.build}/build-generated-mounts.cjs"
+			],
+			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
+		}
+	],
+	"equivalents": []
+}

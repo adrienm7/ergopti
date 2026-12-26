@@ -141,8 +141,6 @@ HotkeyRegistrarNativeKey(key) {
 	global HOTKEY_KEY_NATIVE
 
 	PhysicalKey := HotkeyRegistrarPhysicalKey(key)
-	if (PhysicalKey = "")
-		return ""
 	if HOTKEY_KEY_NATIVE.Has(PhysicalKey)
 		return HOTKEY_KEY_NATIVE[PhysicalKey]
 	if RegExMatch(PhysicalKey, "^sc[0-9a-f]{3,}$")
@@ -503,8 +501,7 @@ HotkeyRegistrarResolvedDescriptorIsValid(Descriptor) {
 	LogicalVariantPrefix := (LogicalParsed["tilde"] ? "~" : "")
 		. (LogicalParsed["dollar"] ? "$" : "")
 	ExpectedNativeKey := Kind == "character"
-		? (Axis == "vk" ? "vk" . Format("{:02X}", Code)
-			: "sc" . Format("{:03X}", Code))
+		? "vk" . Format("{:02X}", Code)
 		: LogicalParsed["key"]
 	ExpectedNativeSpec := NativeVariantPrefix . NativePrefix
 		. ExpectedNativeKey
@@ -528,22 +525,10 @@ HotkeyRegistrarResolvedDescriptorIsValid(Descriptor) {
 			|| NativeParsed["tilde"] != LogicalParsed["tilde"]
 			|| NativeParsed["dollar"] != LogicalParsed["dollar"]
 		return false
-	if Kind == "named" {
-		if StrLen(LogicalParsed["key"]) <= 1
-				|| ImplicitModifiers != "" || NativeSpec != LogicalSpec
-			return false
-		return true
-	}
-	if StrLen(LogicalParsed["key"]) != 1
-		return false
-	if Axis != "vk"
-		return false
-	if !RegExMatch(NativeParsed["key"],
-			"^(vk)([0-9a-f]{2})$", &NativeKeyMatch)
-		return false
-	NativeCode := Integer("0x" . NativeKeyMatch[2])
-	return NativeKeyMatch[1] == Axis && NativeCode == Code
-		&& StrLen(NativeKeyMatch[2]) == 2
+	; NativeSpec already matches the expected spelling; only the kind remains
+	if Kind == "named"
+		return StrLen(LogicalParsed["key"]) > 1 && ImplicitModifiers == ""
+	return StrLen(LogicalParsed["key"]) == 1 && Axis == "vk"
 }
 
 
@@ -643,12 +628,7 @@ _HotkeyRegistrarReserveOwned(chordString, callback, Owner := "anonymous",
 	} else if !((ResolvedDescriptor is Integer) && ResolvedDescriptor == 0) {
 		return ""
 	}
-	Formatted := ChordFormat(parsed["mods"], PhysicalKey)
-	if !Formatted["ok"] {
-		LoggerError("adapters.hotkey_registrar", "bind(): refusing '" . chordString . "' — " . Formatted["err"] . ".")
-		return ""
-	}
-	canonical := Formatted["label"]
+	canonical := ChordFormat(parsed["mods"], PhysicalKey)["label"]
 	OwnerText := String(Owner)
 	HasConflict := false
 	ConflictOwner := ""
@@ -1265,12 +1245,8 @@ HotkeyRegistrarPhysicalIdentityOf(handle) {
 	Identity := ""
 	PreviousCritical := Critical("On")
 	try {
-		if HOTKEY_REGISTRAR_BINDINGS.Has(handle) {
-			Entry := HOTKEY_REGISTRAR_BINDINGS[handle]
-			Candidate := Entry.Get("physical_identity", "")
-			if Candidate is String
-				Identity := Candidate
-		}
+		if HOTKEY_REGISTRAR_BINDINGS.Has(handle)
+			Identity := HOTKEY_REGISTRAR_BINDINGS[handle]["physical_identity"]
 	} finally Critical(PreviousCritical)
 	return Identity
 }

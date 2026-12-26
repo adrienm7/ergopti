@@ -401,13 +401,16 @@ helpers.describe("curl client: a conditional request that replaces or ends", fun
 		helpers.assert_contains(state.config, 'If-None-Match: \\"old\\"')
 	end)
 
-	helpers.it("curl-conditional-late: headers that fail after the end signal nothing", function()
-		local operation, state, results = start({})
-		local reader = state.handles[READER].read_callback
-		operation:cancel(); state.exit(0, 15)
-		local signals = #state.kills
-		reader("EIO", nil); reader(nil, "HTTP/1.1 200 OK\r\n\r\n"); reader(nil, nil)
-		helpers.assert_eq({ #state.kills, #results }, { signals, 0 })
+	helpers.it("curl-conditional-late: headers that fail after the end signal nothing, whether the process still runs or not", function()
+		for _, exited in ipairs({ true, false }) do
+			local _, state, results = start({})
+			local reader = state.handles[READER].read_callback
+			state.timer.callback()
+			if exited then state.exit(0, 15) end
+			local signals, told = #state.kills, #results
+			reader("EIO", nil); reader(nil, "HTTP/1.1 200 OK\r\n\r\n"); reader(nil, nil)
+			helpers.assert_eq({ #state.kills, #results }, { signals, told }, tostring(exited))
+		end
 	end)
 end)
 

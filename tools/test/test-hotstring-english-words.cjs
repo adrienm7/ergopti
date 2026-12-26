@@ -35,9 +35,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Replay = require('../lib/hotstring-web-replay.cjs');
+const Replay = require('../lib/hotstrings/hotstring-web-replay.cjs');
 const tagger = require('../build/tag-hotstring-conflicts.cjs');
-const wordLists = require('../lib/hotstring-word-lists.cjs');
+const wordLists = require('../lib/hotstrings/hotstring-word-lists.cjs');
 const rollMasks = require('../build/build-english-roll-masks.cjs');
 
 const LANGUAGE = 'en';

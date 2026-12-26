@@ -91,7 +91,7 @@ helpers.describe("crash reporter owners", function()
 		helpers.assert_eq(answer, false)
 		helpers.assert_eq(world.captured, 0)
 		helpers.assert_eq(world.stderr,
-			{ "[crash_reporter] Crash dump refused; privacy or output acknowledgement unavailable.\n" })
+			{ "[crash_reporter] Crash dump refused; privacy or output acknowledgment unavailable.\n" })
 	end)
 
 	helpers.it("resolves no folder for a redactor or a currency check that is missing", function()

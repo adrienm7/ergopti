@@ -23,7 +23,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const vm = require('vm');
-const Codegen = require('../codegen/codegen-key-legend-js.cjs');
+const Codegen = require('../codegen/layouts/codegen-key-legend-js.cjs');
 
 // 1/ The generated copy is current.
 const generated = fs.readFileSync(Codegen.OUT_PATH, 'utf8');

@@ -608,8 +608,6 @@ JsonStringLiteral(value, escapeHtml := false) {
  * @returns {string} Escaped contents, without the surrounding quotes.
  */
 _JsonEscapeNulFreeRun(text, escapeHtml) {
-	if (text == "")
-		return ""
 	; Native passes, not a per-character script loop: the Versions window hands
 	; the page a release list of about 2 MB, which the loop took 3 s to escape on
 	; the thread that also runs the keyboard hook. Backslash goes first so the

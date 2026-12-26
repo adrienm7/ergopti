@@ -17,8 +17,8 @@ const path = require('path');
 const { spawn, spawnSync } = require('child_process');
 const crypto = require('node:crypto');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { app } = require('../lib/identifiers.cjs');
-const { formerFolders } = require('../lib/products.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
+const { formerFolders } = require('../lib/product/products.cjs');
 const AppDirs = require('../test/lib/app-dirs.cjs');
 const {
 	createStartupCodeFixture,

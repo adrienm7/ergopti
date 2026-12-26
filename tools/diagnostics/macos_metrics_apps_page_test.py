@@ -610,7 +610,7 @@ class MetricsAppsPageControls(unittest.TestCase):
         scratch.mkdir()
         repo = Path(__file__).resolve().parents[2]
         with (
-            patch.dict(sys.modules, {"PIL": SimpleNamespace(__version__="11.3.0")}),
+            patch.dict(sys.modules, {"PIL": SimpleNamespace(__version__="13.0.0")}),
             patch.object(supervisor.sys, "platform", "darwin"),
             patch.object(supervisor.sys, "version_info", (3, 13)),
             patch.object(supervisor.tempfile, "mkdtemp", return_value=str(scratch)),

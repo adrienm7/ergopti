@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\support\long_temp.ahk
 #Include %A_LineFile%\..\isolated_locale.ahk
 
 
@@ -306,3 +307,21 @@ _I18nLd_ProductNames() {
 	}
 }
 Test("locale texts: each product placeholder is filled, an unknown one refused", _I18nLd_ProductNames)
+
+_LLR_Counted() {
+	Before := _PerfCountersOwner().Counts.Get("i18n.locale_map_loads", 0)
+	_I18nLoadLocaleMap(TestLongTemp() . "\absent_locale_" . A_TickCount . ".json", "x")
+	AssertEqual(Before + 1, _PerfCountersOwner().Counts.Get("i18n.locale_map_loads", 0),
+		"each catalogue load is counted for the build probes")
+}
+Test("locale loading: every catalogue load is counted", _LLR_Counted)
+
+_LLR_BeforeCaches() {
+	global _I18nCache
+	Saved := _I18nCache
+	try {
+		_I18nCache := unset
+		AssertEqual("", I18nLookup("common.ok"), "nothing is translated before the caches exist")
+	} finally _I18nCache := Saved
+}
+Test("locale loading: a lookup before the caches exist answers empty", _LLR_BeforeCaches)

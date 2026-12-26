@@ -20,10 +20,10 @@ const {
 	render,
 	rewrite,
 	OUTPUTS
-} = require('../../../codegen/codegen-native-http-failure-stages.cjs');
+} = require('../../../codegen/network/codegen-native-http-failure-stages.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-native-http-failure-stages.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-native-http-failure-stages.cjs`;
 const SOURCE = `${repoPath('{ergoptia.shared}')}/core/network/data/native_http_failure_stages.json`;
 
 // =================================

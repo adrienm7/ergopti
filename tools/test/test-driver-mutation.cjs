@@ -17,7 +17,8 @@
  * 3. A batch weaves many mutants into one script: what it weaves, what it leaves
  *    apart and which line holds which mutant are pinned.
  * 4. Every configuration of the repository is read, so a typo in one fails now
- *    rather than in the next mutation run.
+ *    rather than in the next mutation run. A pattern or an equivalent of a file
+ *    that moved away would silently measure less: each must still name a file.
  * ==============================================================================
  */
 
@@ -27,13 +28,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
 const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
 const { LuaLane } = require('../mutation/lua-lane.cjs');
-const { holds } = require('../mutation/verdicts.cjs');
+const { cappedByFile, holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
+const { checkEquivalents } = require('./lib/equivalents-cases.cjs');
 const { checkKillOrder } = require('./lib/kill-order-cases.cjs');
 const { checkMutationCache } = require('./lib/mutation-cache-cases.cjs');
 const { instrument } = require('../mutation/ahk-coverage.cjs');
@@ -189,6 +191,11 @@ try {
 		() => read({ schema: 1, targets: [target], equivalents: [equivalent] }),
 		/explains nothing/
 	);
+	const explained = { ...equivalent, reason: 'Nothing reads this value again.', occurrence: 0 };
+	assert.throws(
+		() => read({ schema: 1, targets: [target], equivalents: [explained] }),
+		/counts from 1/
+	);
 } finally {
 	fs.rmSync(directory, { recursive: true, force: true });
 }
@@ -255,17 +262,54 @@ for (const [known, tests, expected] of [
 		expected
 	);
 
+const unjudged = (file, left, capped = true) => ({ file, left, capped });
+assert.deepEqual(cappedByFile([unjudged('a.ahk', 3, false)]), [], 'another reason is not named');
+assert.deepEqual(
+	cappedByFile([unjudged('a.ahk', 3), unjudged('b.ahk', 5), unjudged('b.ahk', 40)]).slice(1),
+	['  2 mutant(s), up to 40 tests not run: b.ahk', '  1 mutant(s), up to 3 tests not run: a.ahk']
+);
+
 checkMutationCache();
+checkEquivalents();
 
 // A child script may answer the native calls itself: its report must not make one.
 const reporting = instrument('F() {\n}', [{ body: 5, end: 7, arrow: false }], [1]);
 assert.match(reporting, /MutationChild1\.Reach\(1\)/);
 assert.doesNotMatch(reporting, /DllCall/);
 
-const configs = gitPaths(REPO_ROOT, ['ls-files', '-z']).filter((file) =>
-	file.endsWith(CONFIG_SUFFIX)
+const tracked = gitPaths(REPO_ROOT, ['ls-files', '-z']);
+
+/** The patterns and equivalents of one raw configuration that name none of the files. */
+function namesNothing({ targets, equivalents = [] }, files) {
+	const patterns = targets.flatMap(({ mutate, tests = [] }) => [...mutate, ...tests]);
+	const named = (pattern) => {
+		const glob = expand(pattern.replace(/^!/, ''));
+		const [stem] = glob.split(/[*?[{]/);
+		return files.some((file) => file.startsWith(stem) && path.posix.matchesGlob(file, glob));
+	};
+	return [
+		...patterns.filter((pattern) => !named(pattern)),
+		...equivalents.map(({ file }) => file).filter((file) => !files.includes(expand(file)))
+	];
+}
+
+assert.deepEqual(
+	namesNothing(
+		{
+			targets: [{ mutate: ['kept/**/*.lua', 'moved/*.lua'], tests: ['!kept/a.lua', '!gone.lua'] }],
+			equivalents: [{ file: 'kept/a.lua' }, { file: 'moved/a.lua' }]
+		},
+		['kept/a.lua', 'moved/deeper/a.lua']
+	),
+	['moved/*.lua', '!gone.lua', 'moved/a.lua']
 );
-for (const file of configs) readConfig(path.join(REPO_ROOT, file));
+
+const configs = tracked.filter((file) => file.endsWith(CONFIG_SUFFIX));
+for (const file of configs) {
+	readConfig(path.join(REPO_ROOT, file));
+	const raw = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, file), 'utf8'));
+	assert.deepEqual(namesNothing(raw, tracked), [], `${file} names files that are not there`);
+}
 
 Promise.all([checkVerdictLife(), checkKillOrder(), checkLuaCoverage()]).then(
 	() =>

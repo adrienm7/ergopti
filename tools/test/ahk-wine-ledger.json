@@ -537,10 +537,6 @@
 		"unit/metrics/engine": {
 			"test_arrival_fifo.ahk": {
 				"Keystats native omitted-unit history: two-highs preserves both successive Backspaces (keystats-native-revoked-high-backspace)": "edit-surrogates"
-			},
-			"test_full_id_recovery.ahk": {
-				"keystats: reject noncanonical date case 3 (state-calendar-validation)": "win32-details",
-				"keystats: reject noncanonical date case 4 (state-calendar-validation)": "win32-details"
 			}
 		},
 		"unit/metrics/engine/capture": {
@@ -580,10 +576,6 @@
 			"test_native_sender_identity.ahk": {
 				"Metrics native sender: the current COM core reaches the real refresh host (metrics-native-sender-identity)": "webview2",
 				"Metrics native sender: another COM core at the same URL is refused before the current core succeeds (metrics-native-other-core)": "webview2"
-			},
-			"test_range_date_types.ahk": {
-				"metrics range: calendar case 4 (metrics-range-calendar)": "win32-details",
-				"metrics range: calendar case 5 (metrics-range-calendar)": "win32-details"
 			}
 		},
 		"unit/metrics/engine/privacy": {

@@ -71,7 +71,8 @@ function M.with_world(Prompt, body)
 	for _, level in ipairs({ "info", "warn", "error", "debug" }) do
 		held[level] = Logger[level]
 		world.logs[level] = 0
-		Logger[level] = function()
+		Logger[level] = function(source)
+			if source ~= "bridge.numeric_prompt" then return end -- Another module's report.
 			world.logs[level] = world.logs[level] + 1
 			if world.on[level] then world.on[level]() end
 		end

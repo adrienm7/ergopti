@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { sandbox, runLua } = require('../helpers/script-tree-lua.cjs');
 
-const SCRIPT = 'codegen-value-schema.cjs';
+const SCRIPT = 'settings/codegen-value-schema.cjs';
 const DATA = `${repoPath('{ergoptia.shared}')}/settings/data/value_schema`;
 const SOURCE = `${DATA}/value_schema.json`;
 const CHECK = `${DATA}/value_check.js`;

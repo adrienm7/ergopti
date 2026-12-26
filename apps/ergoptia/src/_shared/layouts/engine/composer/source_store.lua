@@ -33,7 +33,7 @@
 ---    source under its own name the next time it opens (saved) and emulates the
 ---    chosen one through the composer's store (saved_payload), checked there
 ---    again. A source saved without it has its stale compiled file removed and
----    is listed greyed, never left out.
+---    is listed grayed, never left out.
 --- ==============================================================================
 
 local M = {}

@@ -368,7 +368,7 @@ test('every read goes through the server retry', (t) => {
 	const loaded = load('publish-verified-release.cjs', {
 		main: false,
 		fakes: {
-			'../ci/github-api-read.cjs': {
+			'../ci/runner/github-api-read.cjs': {
 				readWithServerRetry: (read) => (reads++, read())
 			}
 		}

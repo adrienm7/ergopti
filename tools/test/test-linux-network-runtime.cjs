@@ -9,8 +9,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
-const generator = require('../codegen/codegen-linux-native-runtime.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const DRIVER = 'apps/ergoptia/src/linux';
 // The installer's functions print through its message reader; a harness that

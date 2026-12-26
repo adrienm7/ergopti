@@ -160,3 +160,19 @@ _MCG_RegistryRefusesASecondProbe() {
 }
 Test("menu: a capability takes one owner and a Boolean answer (menu-capability-gating)",
 	_MCG_RegistryRefusesASecondProbe)
+
+; A registration refused for its owner or probe says which capability it was.
+_MCG_RefusalsNameTheCapability() {
+	MenuCapability_ResetForTest()
+	try {
+		for Case_ in [["", (*) => 1, "owner"], ["probing_module", "probe", "probe function"]] {
+			Message := ""
+			try MenuCapability_Register(_MCG_ENGINE(), Case_[1], Case_[2])
+			catch Error as Failure
+				Message := Failure.Message
+			AssertContains(Message, _MCG_ENGINE())
+			AssertContains(Message, Case_[3])
+		}
+	} finally MenuCapability_ResetForTest()
+}
+Test("capability gate: a refused registration names its capability", _MCG_RefusalsNameTheCapability)

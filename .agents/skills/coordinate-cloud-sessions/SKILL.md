@@ -76,6 +76,10 @@ restart that discards a child's context.
    | a module mount (the `mounts` of `manifest/paths.json`, `apps/ergoptia/src/_shared/core/i18n/data/locales/` for one) | take the incoming side, then back-port it (below)                                                                                   |
    | `.claude/skills/**`                                                                                                 | resolve `.agents/skills/**`, then `node tools/agents/sync-skills.cjs write`                                                         |
 
+   Over a range that moved folders, replay with `git -c merge.directoryRenames=true
+-c merge.renameLimit=0 …`: Git then also moves the files a branch added in a
+   folder the range emptied, such as a test now kept beside its module.
+
    Order matters for the locales: the package first, then `npm run gen`, so
    the mount and every generator that reads it see the merged catalogue;
    regenerate before `--continue`, so each replayed commit stays atomic.

@@ -38,8 +38,10 @@ const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
 const readline = require('node:readline');
 const { TREES_REL } = require('../lib/paths.cjs');
+const { patchParser } = require('./parity-patch.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = REPO_ROOT;
 const BASE = `${TREES_REL}/`;
 const CAMPAIGNS_DIR = 'docs/audits/platform-parity';
 // One name per driver plus _shared: a bare name past that is a common file
@@ -50,7 +52,11 @@ const MAX_BARE_MATCHES = 4;
 const PARALLEL_DIFFS = 4;
 const SOURCE_SUFFIX =
 	'ahk|applescript|c|cpp|cs|css|go|h|hpp|html|js|cjs|lua|m|mm|ps1|py|sh|sql|swift|toml|json|plist|keylayout|rules|service|conf|xml';
-const PATH_TOKEN = new RegExp(`[A-Za-z0-9_./{},\\-]*[A-Za-z0-9_}]\\.(?:${SOURCE_SUFFIX})\\b`, 'g');
+// The suffix may itself be a brace list, as in `x.{lua,sh}`.
+const PATH_TOKEN = new RegExp(
+	`[A-Za-z0-9_./{},\\-]*[A-Za-z0-9_}]\\.(?:(?:${SOURCE_SUFFIX})\\b|\\{(?:${SOURCE_SUFFIX})(?:,(?:${SOURCE_SUFFIX}))*\\})`,
+	'g'
+);
 // A folder may hold a space (`App Cloner.app`) or a `*` wildcard (`windows/updater/ui/*_editor/`).
 const FOLDER_TOKEN =
 	/`(?:apps\/ergoptia\/)?((?:windows|macos|linux|_shared)(?:\/[A-Za-z0-9_. *-]+)+)\/?`/g;
@@ -58,7 +64,7 @@ const FOLDER_TOKEN =
 const PIN_LINE =
 	/(?:Audited (?:source|SHA|revision)|Revision inspected|Reviewed [^\n]*? at)[^`\n]*`([0-9a-f]{7,40})`/;
 // Rename-aware patches from the oldest pins reach tens of megabytes.
-const MAX_BUFFER = 1024 * 1024 * 1024;
+const MAX_BUFFER = Infinity;
 // Scope of reports that name no file, as census-commit paths. Each entry is
 // read from the report's own Scope section.
 const DECLARED_SCOPE = {
@@ -70,9 +76,9 @@ const DECLARED_SCOPE = {
 	]
 };
 
-/** Runs git in the repository and returns stdout as a string. */
-function git(args) {
-	return execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', maxBuffer: MAX_BUFFER });
+/** Runs git in a checkout; its stdout. */
+function git(root, args) {
+	return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: MAX_BUFFER });
 }
 
 /** Expands {a,b} braces: `x.{lua,sh}` gives `x.lua` and `x.sh`. */
@@ -99,10 +105,10 @@ function campaignTokens(dir) {
 				for (const raw of text.match(PATH_TOKEN) || [])
 					for (const token of expandBraces(raw)) {
 						const clean = token.replace(/^\.?\/+/, '').replace(/^apps\/ergoptia\//, '');
-						if (clean && !clean.includes('{') && !clean.includes(',')) files.add(clean);
+						files.add(clean);
 					}
-				for (const match of text.matchAll(FOLDER_TOKEN))
-					if (!new RegExp(`\\.(?:${SOURCE_SUFFIX})$`).test(match[1])) folders.add(match[1]);
+				// A file path in backticks names no folder: nothing lies below it.
+				for (const match of text.matchAll(FOLDER_TOKEN)) folders.add(match[1]);
 			}
 		}
 	};
@@ -111,21 +117,20 @@ function campaignTokens(dir) {
 }
 
 /** The commit a campaign pinned: its report's pin line, else the commit that added the report. */
-function campaignPin(dir) {
-	const files = fs
-		.readdirSync(dir)
-		.filter((name) => name.endsWith('.md'))
-		.sort((a, b) => (a === 'report.md' ? -1 : b === 'report.md' ? 1 : a.localeCompare(b)));
+function campaignPin(root, dir) {
+	// The report speaks for its campaign, before any note beside it.
+	const notes = fs.readdirSync(dir).filter((name) => name.endsWith('.md'));
+	const files = notes.includes('report.md') ? ['report.md', ...notes] : notes;
 	for (const name of files) {
 		const match = PIN_LINE.exec(fs.readFileSync(path.join(dir, name), 'utf8'));
 		if (match)
 			return {
-				sha: git(['rev-parse', '--verify', `${match[1]}^{commit}`]).trim(),
+				sha: git(root, ['rev-parse', '--verify', `${match[1]}^{commit}`]).trim(),
 				source: 'pin line'
 			};
 	}
-	const report = path.relative(ROOT, path.join(dir, files[0])).replace(/\\/g, '/');
-	const added = git(['log', '--diff-filter=A', '--format=%H', '--', report])
+	const report = path.relative(root, path.join(dir, files[0])).split(path.sep).join('/');
+	const added = git(root, ['log', '--diff-filter=A', '--format=%H', '--', report])
 		.trim()
 		.split('\n')
 		.pop();
@@ -133,83 +138,11 @@ function campaignPin(dir) {
 	return { sha: added, source: 'commit that added the report' };
 }
 
-/** True when a token reads as a path, include or dotted module name. */
-function pathLike(token) {
-	return /[/\\]/.test(token) || /^[a-z0-9_]+(?:\.[a-z0-9_]+){2,}$/.test(token);
-}
-
-/** A removed/added pair that differs only in path-like tokens. */
-function pathOnlyPair(before, after) {
-	const split = (line) => line.split(/["'`\s()[\],;=]+/).filter(Boolean);
-	const a = split(before);
-	const b = split(after);
-	if (a.length !== b.length) return false;
-	return a.every((token, index) => token === b[index] || (pathLike(token) && pathLike(b[index])));
-}
-
-/** Strips the a/ or b/ prefix git puts on a patch header path. */
-function headerPath(text) {
-	return text.replace(/^"|"$/g, '').slice(2);
-}
-
-/**
- * Reads a rename-aware `-U0` patch, line by line, into, per file at the census
- * commit: its pin path, changed lines, behavioural lines and whether it is new.
- * The patch streams because the oldest pins produce hundreds of megabytes.
- */
-function patchParser() {
-	const files = [];
-	let file = null;
-	let removed = [];
-	let added = [];
-	let inHunk = false;
-	const flush = () => {
-		if (file === null || (removed.length === 0 && added.length === 0)) return;
-		file.lines += removed.length + added.length;
-		const mechanical =
-			removed.length === added.length &&
-			removed.every((line, index) => pathOnlyPair(line, added[index]));
-		if (!mechanical) file.behaviour += removed.length + added.length;
-		removed = [];
-		added = [];
-	};
-	const line = (text) => {
-		if (text.startsWith('diff --git ')) {
-			flush();
-			const match = /^diff --git (a\/.+) (b\/.+)$/.exec(text);
-			if (!match) throw new Error(`unparsed patch header: ${text}`);
-			file = {
-				from: headerPath(match[1]),
-				to: headerPath(match[2]),
-				lines: 0,
-				behaviour: 0,
-				added: false,
-				deleted: false
-			};
-			files.push(file);
-			inHunk = false;
-		} else if (!inHunk && text.startsWith('rename from ')) file.from = text.slice(12);
-		else if (!inHunk && text.startsWith('rename to ')) file.to = text.slice(10);
-		else if (!inHunk && text.startsWith('new file mode')) file.added = true;
-		else if (!inHunk && text.startsWith('deleted file mode')) file.deleted = true;
-		else if (text.startsWith('@@')) {
-			flush();
-			inHunk = true;
-		} else if (inHunk && text.startsWith('-')) removed.push(text.slice(1));
-		else if (inHunk && text.startsWith('+')) added.push(text.slice(1));
-	};
-	const end = () => {
-		flush();
-		return files;
-	};
-	return { line, end };
-}
-
 /** Diff between a pin and the census commit: rename map and drift per census path. */
-function driftSince(sha, head) {
+function driftSince(root, sha, head) {
 	const args = [
 		'-C',
-		ROOT,
+		root,
 		'-c',
 		'diff.renameLimit=0',
 		'-c',
@@ -244,22 +177,22 @@ function driftSince(sha, head) {
 			const toHead = new Map();
 			const byNew = new Map();
 			for (const file of parser.end()) {
-				toHead.set(file.from, file.deleted ? null : file.to);
-				if (!file.deleted) byNew.set(file.to, file);
+				toHead.set(file.from, file.to);
+				byNew.set(file.to, file);
 			}
 			resolve({ toHead, byNew });
 		});
 	});
 }
 
-/** Where a pin path lives at the census commit (null when deleted). */
+/** Where a pin path lives at the census commit; a deleted one is in no census. */
 function headPath(drift, oldPath) {
 	return drift.toHead.has(oldPath) ? drift.toHead.get(oldPath) : oldPath;
 }
 
 /** Line count of every census member, read in one cat-file batch. */
-function memberLines(members) {
-	const raw = execFileSync('git', ['-C', ROOT, 'cat-file', '--batch'], {
+function memberLines(root, members) {
+	const raw = execFileSync('git', ['-C', root, 'cat-file', '--batch'], {
 		input: members.map((member) => member.git_blob).join('\n') + '\n',
 		maxBuffer: MAX_BUFFER
 	});
@@ -400,12 +333,15 @@ function parseArguments(argv) {
 	return options;
 }
 
-/** Builds the reconciliation and writes it with a one-line summary. */
-async function main() {
-	const options = parseArguments(process.argv.slice(2));
+/** Builds the reconciliation of the checkout at `root` and writes it with a one-line summary. */
+async function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
+	const options = parseArguments(argv);
 	const census = JSON.parse(fs.readFileSync(options.census, 'utf8'));
 	const head = census.audited_sha;
-	const lines = memberLines(census.areas.flatMap((area) => area.members));
+	const lines = memberLines(
+		root,
+		census.areas.flatMap((area) => area.members)
+	);
 	const memberIndex = new Map();
 	for (const area of census.areas)
 		for (const member of area.members)
@@ -413,15 +349,15 @@ async function main() {
 
 	const own = path.basename(path.dirname(path.resolve(options.census)));
 	const campaigns = fs
-		.readdirSync(path.join(ROOT, CAMPAIGNS_DIR), { withFileTypes: true })
+		.readdirSync(path.join(root, CAMPAIGNS_DIR), { withFileTypes: true })
 		.filter(
 			(entry) => entry.isDirectory() && /^\d{4}-\d{2}-\d{2}/.test(entry.name) && entry.name !== own
 		)
 		.map((entry) => entry.name)
 		.sort()
 		.map((name) => {
-			const dir = path.join(ROOT, CAMPAIGNS_DIR, name);
-			return { name, dir, pin: campaignPin(dir) };
+			const dir = path.join(root, CAMPAIGNS_DIR, name);
+			return { name, dir, pin: campaignPin(root, dir) };
 		});
 	const previous = options.previous ? JSON.parse(fs.readFileSync(options.previous, 'utf8')) : null;
 	const shas = [
@@ -431,14 +367,22 @@ async function main() {
 		])
 	];
 	const drifts = new Map(
-		await pool(shas, PARALLEL_DIFFS, async (sha) => [sha, await driftSince(sha, head)])
+		await pool(shas, PARALLEL_DIFFS, async (sha) => [sha, await driftSince(root, sha, head)])
 	);
 
 	const coverage = new Map();
 	const campaignRows = [];
 	for (const campaign of campaigns) {
 		const { sha, source } = campaign.pin;
-		const tree = git(['ls-tree', '-r', '--name-only', '--full-tree', sha, '--', BASE.slice(0, -1)])
+		const tree = git(root, [
+			'ls-tree',
+			'-r',
+			'--name-only',
+			'--full-tree',
+			sha,
+			'--',
+			BASE.slice(0, -1)
+		])
 			.split('\n')
 			.filter(Boolean)
 			.map((file) => file.slice(BASE.length));
@@ -493,7 +437,10 @@ async function main() {
 	);
 }
 
-main().catch((error) => {
-	process.stderr.write(`parity-census: ${error.stack || error}\n`);
-	process.exitCode = 1;
-});
+if (require.main === module)
+	main().catch((error) => {
+		process.stderr.write(`parity-census: ${error.stack || error}\n`);
+		process.exitCode = 1;
+	});
+
+module.exports = { main, expandBraces };

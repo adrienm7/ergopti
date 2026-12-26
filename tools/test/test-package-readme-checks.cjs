@@ -17,8 +17,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { MARKER, readExample } = require('../lib/package-example.cjs');
-const Links = require('../lib/package-links.cjs');
+const { MARKER, readExample } = require('../lib/modules/package-example.cjs');
+const Links = require('../lib/modules/package-links.cjs');
 
 // ==============================
 // ======= 1/ The example =======

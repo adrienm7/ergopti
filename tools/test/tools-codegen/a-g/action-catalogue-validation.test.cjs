@@ -16,7 +16,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const toml = require('smol-toml');
-const { parseRegistry } = require('../../../codegen/codegen-action-catalogue.cjs');
+const { parseRegistry } = require('../../../codegen/actions/codegen-action-catalogue.cjs');
 
 // ==========================================
 // ==========================================

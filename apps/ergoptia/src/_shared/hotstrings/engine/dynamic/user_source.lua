@@ -72,13 +72,8 @@ function M.load(read, path, api)
 	local receipt, problem = M.read(read, path)
 	if not receipt then return nil, nil, problem end
 	if not receipt.present then return {}, receipt end
-	local chunk
-	if _VERSION == "Lua 5.1" then
-		chunk = loadstring(receipt.content, "@" .. path)
-		if chunk then setfenv(chunk, _G) end
-	else
-		chunk = load(receipt.content, "@" .. path, "t", _G)
-	end
+	-- LuaJIT's load takes a string, a mode and an environment too.
+	local chunk = load(receipt.content, "@" .. path, "t", _G)
 	if not chunk then return nil, receipt, "source-syntax" end
 	local ok_chunk, factory = pcall(chunk)
 	if not ok_chunk or type(factory) ~= "function" then return nil, receipt, "source-factory" end

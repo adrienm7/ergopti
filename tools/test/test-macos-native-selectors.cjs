@@ -279,7 +279,7 @@ function admitItem36Selector(mac) {
 		pipeline.field(job, 'outputs') !== null
 	)
 		return null;
-	const roles = require('../ci/macos-stage-roles.cjs').applePlan('e2e', {
+	const roles = require('../ci/verdicts/macos-stage-roles.cjs').applePlan('e2e', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
 		event_name: 'workflow_dispatch',
@@ -500,7 +500,7 @@ function sourceProblems(pkg, mac, rootCaller) {
 	if (
 		releaseJobs.length !== 1 ||
 		JSON.stringify(pipeline.needsOf(releaseJobs[0].body)) !==
-			JSON.stringify(['publication-plan', 'promo-film', 'macos-update'])
+			JSON.stringify(['publication-plan', 'promo-film', 'android-apk', 'macos-update'])
 	)
 		errors.push('release-preflight');
 	return errors;

@@ -29,7 +29,7 @@ const {
 	put
 } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-unicode-names.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-unicode-names.cjs`;
 const FILES = ['UnicodeNames-17.0.0.txt', 'NameAliases-17.0.0.txt', 'Blocks-17.0.0.txt'];
 const OUTPUT = repoPaths.rel('editor', '_generated', 'layout_editor', 'unicode_names.js');
 const DECODER = path.join(

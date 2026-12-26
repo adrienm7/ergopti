@@ -124,3 +124,11 @@ _CFW_AccountSeal() {
 		["base64 of nothing", "<<> CryptBinaryToStringW>"], ["bytes of no base64", "<bytes 0>"]])
 }
 Test("crypto seal: opened bytes are wiped from Windows' copy before it is freed (crypto-failing-windows)", _CFW_AccountSeal)
+
+_CFW_Decoding() {
+	_CFW_Expect([["bytes of an empty base64", "<bytes 0 CryptStringToBinaryW>"],
+		["bytes of a base64", "<bytes 1 CryptStringToBinaryW CryptStringToBinaryW>"],
+		["bytes Windows refuses to write", "<bytes 0 CryptStringToBinaryW CryptStringToBinaryW>"],
+		["signature check of its point only", "<64>"]])
+}
+Test("crypto encoding: bytes Windows did not write are never handed over (crypto-failing-windows)", _CFW_Decoding)

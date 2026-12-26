@@ -11,7 +11,7 @@ provably wrong today, in the Linux driver. Paths are relative to
 `apps/ergoptia/src/linux/`. A skill is read as current, so verify a claim before
 acting on it and correct this file when it is wrong; the stale-reference gate
 (`npm run test:agent-skills-references`) catches moved paths, not changed
-behaviour.
+behavior.
 
 ## What still holds
 
@@ -133,7 +133,7 @@ runner cannot answer.
 - **`loader.lua`** lays the user's `tap_hold.toml` over
   `packages/features/tap-hold/catalog/common/defaults.toml` key by key and field by field, but only
   when the file says `inherit_defaults = true`; otherwise it starts from no
-  keys, so an empty file is the keyboard's own behaviour.
+  keys, so an empty file is the keyboard's own behavior.
   A hold modifier drops the default layer and the reverse; `tap_action = ""`
   is the native key and `"none"` swallows it; a malformed user file is
   reported, never half-applied.

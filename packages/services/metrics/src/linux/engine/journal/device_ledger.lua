@@ -59,7 +59,7 @@ local _on_purge = nil
 --- @param on_purge fun():boolean|nil Removes the saved copies after a purge.
 function M.reset(store, on_purge)
 	_store, _on_purge = store, on_purge
-	_state.exporter, _state.refusal, _state.retry_at = nil, nil, nil
+	_state.exporter, _state.refusal, _state.retry_at, _state.erased, _state.rewritten = nil, nil, nil, nil, nil
 	VaultPass.reset()
 end
 
@@ -158,6 +158,8 @@ function M.start(identity, metrics_dir)
 		fs = Ledger.native_ports(), digest_stream = require("core.network.engine.openssl_digest").stream,
 		now_ts = function() return os.date("%Y-%m-%d %H:%M:%S") .. ".000" end,
 		logger = Logger,
+		-- The safety copy still holds what was erased until it gets this file
+		after_purge = function() return TransferHost.service().backup.purged(identity.device_id) end,
 	})
 	local prepared, reason = ledger:prepare()
 	if not prepared then
@@ -207,6 +209,29 @@ local function export_step()
 	elseif status ~= "failed" and _state.refusal ~= nil then
 		_state.refusal = nil
 	end
+	return status
+end
+
+--- Erases from data.sql what a purge removed from the store: the file is
+--- regenerated, then replaced, over the erase_step() calls that follow.
+--- @param done fun(erased:boolean) Called once, when the file holds none of it or
+---   its replacement was refused (it is tried again, at the latest at the next start).
+function M.erase(done)
+	if not _state.exporter then return done(_state.refusal == nil) end
+	_state.exporter:retry()
+	_state.exporter:request_rebuild()
+	_state.retry_at, _state.pending, _state.erased = nil, true, done
+	M.erase_step()
+end
+
+--- Takes the erasure a purge waits for one step further. It does not wait for a
+--- quiet keyboard: the user asked for it.
+function M.erase_step()
+	if not _state.erased or TextMigration.is_running() then return end
+	local status, done = export_step(), _state.erased
+	if status == "more" then return end
+	_state.erased = nil
+	done(status == "idle")
 end
 
 --- Purge rows in the store; nil when it cannot be read.
@@ -233,6 +258,11 @@ local function forget_purged()
 	if not _on_purge then return end
 	local count = purge_rows()
 	if not count or count == 0 or _store.get_meta("purges_swept") == tostring(count) then return end
+	-- This device's own file holds the erased text too
+	if _state.rewritten ~= count then
+		_state.exporter:request_rebuild()
+		_state.pending, _state.rewritten = true, count
+	end
 	if _on_purge() then M.purge_swept(count) end
 end
 
@@ -259,6 +289,7 @@ end
 function M.pump()
 	if not _state.exporter then return end
 	if TextMigration.is_running() then _state.saw_migration = true; return end
+	if _state.erased then return M.erase_step() end
 	-- After the migration check, so a migration that ends while keys arrive
 	-- still requests its rebuild at the first quiet tick.
 	if not InputActivity.config_folder_quiet() then return end

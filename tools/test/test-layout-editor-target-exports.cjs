@@ -21,18 +21,18 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const { generator } = require('../lib/generator.cjs');
+const { generator } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
-const { exportXkb } = require('../lib/layout-source-xkb.cjs');
-const { exportKlc } = require('../lib/layout-source-klc.cjs');
-const klcCodegen = require('../codegen/codegen-layout-editor-klc-js.cjs');
-const assetsCodegen = require('../codegen/codegen-layout-editor-export-assets-js.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
+const { exportXkb } = require('../lib/layouts/layout-source-xkb.cjs');
+const { exportKlc } = require('../lib/layouts/layout-source-klc.cjs');
+const klcCodegen = require('../codegen/layouts/codegen-layout-editor-klc-js.cjs');
+const assetsCodegen = require('../codegen/layouts/codegen-layout-editor-export-assets-js.cjs');
 
 const UI = shared('ui');
 const XKB_DATA = path.join(
@@ -175,7 +175,7 @@ async function sameKlc(document, label) {
 function hostStep(step, input) {
 	const result = spawnSync(
 		'lua',
-		[path.join(REPO_ROOT, 'tools', 'lib', 'layout_export_host_step.lua'), shared(), step],
+		[path.join(REPO_ROOT, 'tools', 'lib', 'layouts/layout_export_host_step.lua'), shared(), step],
 		{
 			encoding: 'utf8',
 			input: JSON.stringify(input),

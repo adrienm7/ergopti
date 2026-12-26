@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const test = require('node:test');
 const { makeTree } = require('../helpers/script-tree-glossary.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-tap-dance-schema.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-tap-dance-schema.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const SPEC = `${SHARED}/tap_hold/data/shared_file.toml`;
 const SCHEMA = `${SHARED}/settings/data/config_schema/tap_hold.schema.json`;

@@ -28,8 +28,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const identifiers = require('../lib/identifiers.cjs');
-const { expandIdentifiers } = require('../lib/shell-identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
+const { expandIdentifiers } = require('../lib/product/shell-identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -139,7 +139,7 @@ if (
 // boot, a literal no gate pinned. The delay now comes from the shared schedule.
 const AHK_SELF_UPDATE = repoPaths.abs('ergoptia.windows', 'updater/engine/self_update.ahk');
 const selfUpdateSrc = fs.readFileSync(AHK_SELF_UPDATE, 'utf8');
-const startBody = selfUpdateSrc.match(/\nUpdater_StartBackgroundChecks\([^)]*\) \{([\s\S]*?)\n\}/);
+const startBody = selfUpdateSrc.match(/\nUpdater_StartBackgroundChecks\([^\n]*\) \{([\s\S]*?)\n\}/);
 if (!startBody) {
 	fail('self_update.ahk: could not find Updater_StartBackgroundChecks');
 } else if (

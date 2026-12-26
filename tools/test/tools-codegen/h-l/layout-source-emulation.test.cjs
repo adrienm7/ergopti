@@ -13,7 +13,7 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const PRODUCTS = require('../../../lib/products.cjs').manifest;
+const PRODUCTS = require('../../../lib/product/products.cjs').manifest;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
@@ -24,7 +24,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-source-emulation.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs`;
 const CORPUS = `${repoPath('{ergoptia.shared}')}/tests/corpus/layouts/source`;
 const CATALOG = repoPath('{layouts.registry}');
 const SOURCE = `${CATALOG}/ergopti/sources/ergopti.toml`;
@@ -75,7 +75,7 @@ function expected() {
 
 function load(t, committed = {}) {
 	const files = {
-		[`${repoPath('{tools.lib}')}/layout-source.cjs`]: COMPILER,
+		[`${repoPath('{tools.lib}')}/layouts/layout-source.cjs`]: COMPILER,
 		[SOURCE]: 'ergopti source'
 	};
 	for (const [input] of INPUTS) files[`${CORPUS}/${input}`] = `text of ${input}`;
@@ -96,7 +96,7 @@ const DONE = '[OK] Layout source emulation tables match the compiler.\n';
 test('one source is compiled for macOS, Linux and Windows', (t) => {
 	const repo = load(t);
 	const { render } = require(repo.path(SCRIPT));
-	const { compiler } = require(repo.path(`${repoPath('{tools.lib}')}/layout-source.cjs`));
+	const { compiler } = require(repo.path(`${repoPath('{tools.lib}')}/layouts/layout-source.cjs`));
 	assert.equal(render(compiler, 'abc'), json(tables({ read: 'abc' })));
 	// Importing the module must not regenerate the committed tables.
 	for (const [, output] of INPUTS) assert.ok(!repo.exists(`${CORPUS}/${output}`), output);
@@ -105,7 +105,7 @@ test('one source is compiled for macOS, Linux and Windows', (t) => {
 test('the Ergopti tables are keyed by the file each is read from', (t) => {
 	const repo = load(t);
 	const { renderErgopti } = require(repo.path(SCRIPT));
-	const { compiler } = require(repo.path(`${repoPath('{tools.lib}')}/layout-source.cjs`));
+	const { compiler } = require(repo.path(`${repoPath('{tools.lib}')}/layouts/layout-source.cjs`));
 	assert.equal(renderErgopti(compiler), expected()['ergopti_emulation.json']);
 });
 
@@ -137,7 +137,7 @@ test('--check names a stale table and writes nothing', (t) => {
 		assert.equal(run.status, 1, name);
 		assert.ok(
 			run.stderr.includes(
-				`${name} is stale: run node ${repoPath('{tools.codegen}')}/codegen-layout-source-emulation.cjs.`
+				`${name} is stale: run node ${repoPath('{tools.codegen}')}/layouts/codegen-layout-source-emulation.cjs.`
 			),
 			run.stderr
 		);

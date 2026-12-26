@@ -1,0 +1,132 @@
+file	line	state	operator	original	replacement	source
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	111	survived	sign	-		throw OSError(A_LastError, -1, "IsWow64Process2")
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	111	survived	number	1	2	throw OSError(A_LastError, -1, "IsWow64Process2")
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	111	survived	string	"IsWow64Process2"	""	throw OSError(A_LastError, -1, "IsWow64Process2")
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	117	survived	assignment	Old := 0		Old := 0
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	117	survived	number	0	1	Old := 0
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	118	survived	condition	RedirectOff && Wow && !DllCall("Kernel32\Wow64DisableWow64FsRedirection", "Ptr*", &Old)	(false)	if RedirectOff && Wow && !DllCall("Kernel32\Wow64DisableWow64FsRedirection", "Ptr*", &Old)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	118	survived	negation	!		if RedirectOff && Wow && !DllCall("Kernel32\Wow64DisableWow64FsRedirection", "Ptr*", &Old)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	118	survived	string	"Kernel32\Wow64DisableWow64FsRedirection"	""	if RedirectOff && Wow && !DllCall("Kernel32\Wow64DisableWow64FsRedirection", "Ptr*", &Old)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	118	survived	string	"Ptr*"	""	if RedirectOff && Wow && !DllCall("Kernel32\Wow64DisableWow64FsRedirection", "Ptr*", &Old)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	119	survived	sign	-		throw OSError(A_LastError, -1, "Wow64DisableWow64FsRedirection")
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	119	survived	number	1	2	throw OSError(A_LastError, -1, "Wow64DisableWow64FsRedirection")
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	119	survived	string	"Wow64DisableWow64FsRedirection"	""	throw OSError(A_LastError, -1, "Wow64DisableWow64FsRedirection")
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	122	survived	condition	RedirectOff && Wow	(true)	if RedirectOff && Wow
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	122	survived	condition	RedirectOff && Wow	(false)	if RedirectOff && Wow
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	122	survived	comparison	&&	||	if RedirectOff && Wow
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	123	survived	string	"Kernel32\Wow64RevertWow64FsRedirection"	""	DllCall("Kernel32\Wow64RevertWow64FsRedirection", "Ptr", Old)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	123	survived	string	"Ptr"	""	DllCall("Kernel32\Wow64RevertWow64FsRedirection", "Ptr", Old)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	168	survived	string	"install_tip"	""	"install_tip", (Text, Flags) => DllCall("Input\InstallLayoutOrTip", "WStr", Text, "UInt", Flags, "Int"),
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	168	survived	string	"Input\InstallLayoutOrTip"	""	"install_tip", (Text, Flags) => DllCall("Input\InstallLayoutOrTip", "WStr", Text, "UInt", Flags, "Int"),
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	168	survived	string	"WStr"	""	"install_tip", (Text, Flags) => DllCall("Input\InstallLayoutOrTip", "WStr", Text, "UInt", Flags, "Int"),
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	168	survived	string	"UInt"	""	"install_tip", (Text, Flags) => DllCall("Input\InstallLayoutOrTip", "WStr", Text, "UInt", Flags, "Int"),
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	168	survived	string	"Int"	""	"install_tip", (Text, Flags) => DllCall("Input\InstallLayoutOrTip", "WStr", Text, "UInt", Flags, "Int"),
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	192	survived	number	0x4	5	if !DllCall("Kernel32\MoveFileExW", "WStr", Path, "Ptr", 0, "UInt", 0x4)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	193	survived	sign	-		throw OSError(A_LastError, -1, "MoveFileExW " . Path)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	193	survived	number	1	2	throw OSError(A_LastError, -1, "MoveFileExW " . Path)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk	193	survived	string	"MoveFileExW "	""	throw OSError(A_LastError, -1, "MoveFileExW " . Path)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk	146	survived	condition	!HasMethod(RunFn, "Call")	(false)	if !HasMethod(RunFn, "Call")
+{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk	194	survived	number	0	1	Hkl := DllCall("LoadKeyboardLayoutW", "Str", Klid, "UInt", 0, "Ptr")
+{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk	195	survived	condition	!Hkl	(false)	if !Hkl
+{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk	196	survived	sign	-		throw OSError(A_LastError, -1, "LoadKeyboardLayoutW refused " . Klid)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk	196	survived	number	1	2	throw OSError(A_LastError, -1, "LoadKeyboardLayoutW refused " . Klid)
+{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk	196	survived	string	"LoadKeyboardLayoutW refused "	""	throw OSError(A_LastError, -1, "LoadKeyboardLayoutW refused " . Klid)
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	673	uncovered	condition	!IsObject(KLE_Model)	(true)	if !IsObject(KLE_Model)
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	673	uncovered	condition	!IsObject(KLE_Model)	(false)	if !IsObject(KLE_Model)
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	673	uncovered	negation	!		if !IsObject(KLE_Model)
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	674	uncovered	string	""	"mutated"	return ""
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	675	uncovered	assignment	Level := KLE_LevelIndex[_KLE_ComboKey(false, false, false)]		Level := KLE_LevelIndex[_KLE_ComboKey(false, false, false)]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	675	uncovered	boolean	false	true	Level := KLE_LevelIndex[_KLE_ComboKey(false, false, false)]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	675	uncovered	boolean	false	true	Level := KLE_LevelIndex[_KLE_ComboKey(false, false, false)]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	675	uncovered	boolean	false	true	Level := KLE_LevelIndex[_KLE_ComboKey(false, false, false)]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	677	uncovered	assignment	Base := Keylayout_Resolve(KLE_Model, Level, Code)		Base := Keylayout_Resolve(KLE_Model, Level, Code)
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	678	uncovered	condition	Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]	(true)	if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	678	uncovered	condition	Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]	(false)	if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	678	uncovered	string	"Kind"	""	if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	678	uncovered	comparison	==	!==	if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	678	uncovered	string	"text"	""	if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	678	uncovered	comparison	&&	||	if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	678	uncovered	string	"Text"	""	if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	678	uncovered	comparison	==	!==	if Base["Kind"] == "text" && Base["Text"] == ACCENTED_SHORTCUT_LETTERS[Id]
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	679	uncovered	return	Sc	""	return Sc
+{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk	681	uncovered	string	""	"mutated"	return ""
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	420	uncovered	return	IsObject(_GCM) && _GCM["machine"]["state"] != GameKeysName.ChatState.NONE   && GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && KS_IsDown("SC138")	""	return IsObject(_GCM) && _GCM["machine"]["state"] != GameKeysName.ChatState.NONE
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	420	uncovered	comparison	&&	||	return IsObject(_GCM) && _GCM["machine"]["state"] != GameKeysName.ChatState.NONE
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	420	uncovered	string	"machine"	""	return IsObject(_GCM) && _GCM["machine"]["state"] != GameKeysName.ChatState.NONE
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	420	uncovered	string	"state"	""	return IsObject(_GCM) && _GCM["machine"]["state"] != GameKeysName.ChatState.NONE
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	420	uncovered	comparison	!=	=	return IsObject(_GCM) && _GCM["machine"]["state"] != GameKeysName.ChatState.NONE
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	421	uncovered	comparison	&&	||	&& GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && KS_IsDown("SC138")
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	421	uncovered	string	"chat"	""	&& GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && KS_IsDown("SC138")
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	421	uncovered	string	"resync_key"	""	&& GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && KS_IsDown("SC138")
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	421	uncovered	comparison	==	!==	&& GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && KS_IsDown("SC138")
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	421	uncovered	comparison	&&	||	&& GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && KS_IsDown("SC138")
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	421	uncovered	string	"SC138"	""	&& GameKeysName.ChatScans[_GCM["chat"]["resync_key"]] == Sc && KS_IsDown("SC138")
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	425	uncovered	statement	GameChatPorts_BindAltGrChord(Sc, _GCM_ResyncCriterion.Bind(Sc), (*) => GameChatMode_Resync())		GameChatPorts_BindAltGrChord(Sc, _GCM_ResyncCriterion.Bind(Sc), (*) => GameChatMode_Resync())
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	524	uncovered	statement	GameChatPorts_Badge(Visible, Visible ? t("menu.layout.game_chat_indicator") : "", Hwnd)		GameChatPorts_Badge(Visible, Visible ? t("menu.layout.game_chat_indicator") : "", Hwnd)
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	524	uncovered	string	"menu.layout.game_chat_indicator"	""	GameChatPorts_Badge(Visible, Visible ? t("menu.layout.game_chat_indicator") : "", Hwnd)
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_mode.ahk	524	uncovered	string	""	"mutated"	GameChatPorts_Badge(Visible, Visible ? t("menu.layout.game_chat_indicator") : "", Hwnd)
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_vision_loop.ahk	97	uncovered	return	RTrim(_ConfigDir, "\") . "\game_chat"	""	return RTrim(_ConfigDir, "\") . "\game_chat"
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_vision_loop.ahk	97	uncovered	string	"\"	""	return RTrim(_ConfigDir, "\") . "\game_chat"
+{ergoptia.windows}/layouts/engine/keylayout/game_chat_vision_loop.ahk	97	uncovered	string	"\game_chat"	""	return RTrim(_ConfigDir, "\") . "\game_chat"
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	426	uncovered	statement	GameKeys_OnForeground()		try GameKeys_OnForeground()
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	428	uncovered	statement	LoggerError("Layout", "The window in front could not be decided for the game keys: {1}.", Err.Message)		try LoggerError("Layout", "The window in front could not be decided for the game keys: {1}.", Err.Message)
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	540	uncovered	assignment	AltGr := KS_IsDown("SC138")		AltGr := KS_IsDown("SC138")
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	540	uncovered	string	"SC138"	""	AltGr := KS_IsDown("SC138")
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	assignment	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))		Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	string	"LWin"	""	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	comparison	||	&&	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	string	"RWin"	""	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	comparison	||	&&	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	negation	!		Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	comparison	&&	||	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	string	"Ctrl"	""	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	comparison	||	&&	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	541	uncovered	string	"Alt"	""	Other := KS_IsDown("LWin") || KS_IsDown("RWin") || (!AltGr && (KS_IsDown("Ctrl") || KS_IsDown("Alt")))
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	542	uncovered	return	Map("shift", KS_ShiftIsHeld() ? true : false, "altgr", AltGr ? true : false,   "caps_lock", KS_CapsLockToggleState(), "virtual", Other ? true : false)	""	return Map("shift", KS_ShiftIsHeld() ? true : false, "altgr", AltGr ? true : false,
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	542	uncovered	string	"shift"	""	return Map("shift", KS_ShiftIsHeld() ? true : false, "altgr", AltGr ? true : false,
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	542	uncovered	string	"altgr"	""	return Map("shift", KS_ShiftIsHeld() ? true : false, "altgr", AltGr ? true : false,
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	543	uncovered	string	"caps_lock"	""	"caps_lock", KS_CapsLockToggleState(), "virtual", Other ? true : false)
+{ergoptia.windows}/layouts/engine/keylayout/game_keys.ahk	543	uncovered	string	"virtual"	""	"caps_lock", KS_CapsLockToggleState(), "virtual", Other ? true : false)
+{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk	83	survived	number	8	9	LengthOffset := A_PtrSize == 8 ? 16 : 8
+{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk	85	survived	arithmetic	-	+	NameBytes := StrPut(Destination, "UTF-16") - 2
+{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk	86	survived	arithmetic	+	-	Info := Buffer(NameOffset + NameBytes + 2, 0)
+{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk	88	survived	statement	NumPut("UInt", NameBytes, Info, LengthOffset)		NumPut("UInt", NameBytes, Info, LengthOffset)
+{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk	144	survived	number	0	1	"UInt", Sharing, "Ptr", 0, "UInt", Disposition, "UInt", 0x00200080, "Ptr", 0, "Ptr")
+{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk	200	survived	number	0x00200000	2097153	"UInt", 0, "Ptr", 0, "UInt", 3, "UInt", 0x00200000, "Ptr", 0, "Ptr")
+{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk	200	survived	number	0	1	"UInt", 0, "Ptr", 0, "UInt", 3, "UInt", 0x00200000, "Ptr", 0, "Ptr")
+{ergoptia.windows}/layouts/engine/registry/poll_helper.ahk	162	uncovered	statement	LoggerWarn("ErgoptiPlus", "Layout reload stage '{1}' refused for '{2}'.", Stage, Path)		try LoggerWarn("ErgoptiPlus", "Layout reload stage '{1}' refused for '{2}'.", Stage, Path)
+{ergoptia.windows}/layouts/engine/registry/shift_caps.ahk	357	uncovered	condition	IsSet(_DriverBootPhase) && _DriverBootPhase == "ready"	(true)	if IsSet(_DriverBootPhase) && _DriverBootPhase == "ready"
+{ergoptia.windows}/layouts/engine/registry/shift_caps.ahk	357	uncovered	condition	IsSet(_DriverBootPhase) && _DriverBootPhase == "ready"	(false)	if IsSet(_DriverBootPhase) && _DriverBootPhase == "ready"
+{ergoptia.windows}/layouts/engine/registry/shift_caps.ahk	357	uncovered	comparison	&&	||	if IsSet(_DriverBootPhase) && _DriverBootPhase == "ready"
+{ergoptia.windows}/layouts/engine/registry/shift_caps.ahk	357	uncovered	comparison	==	!==	if IsSet(_DriverBootPhase) && _DriverBootPhase == "ready"
+{ergoptia.windows}/layouts/engine/registry/shift_caps.ahk	357	uncovered	string	"ready"	""	if IsSet(_DriverBootPhase) && _DriverBootPhase == "ready"
+{ergoptia.windows}/layouts/engine/registry/shift_caps.ahk	358	uncovered	statement	LoggerError("NumberRow", "The {1} could not be read; the row stays native: {2}", What, Err.Message)		try LoggerError("NumberRow", "The {1} could not be read; the row stays native: {2}", What, Err.Message)
+{ergoptia.windows}/layouts/engine/registry/watch.ahk	265	uncovered	statement	TimerSetCallback(Tick, PeriodMs)		TimerSetCallback(Tick, PeriodMs)
+{ergoptia.windows}/layouts/engine/shortcut_layout.ahk	144	uncovered	return	_ShortcutLayout_Criterion(Sc) && _ShortcutLayout_ChordHeld()	""	return _ShortcutLayout_Criterion(Sc) && _ShortcutLayout_ChordHeld()
+{ergoptia.windows}/layouts/engine/shortcut_layout.ahk	144	uncovered	comparison	&&	||	return _ShortcutLayout_Criterion(Sc) && _ShortcutLayout_ChordHeld()
+{ergoptia.windows}/layouts/engine/shortcut_layout.ahk	265	uncovered	condition	ShortcutLayout_Cells()	(true)	if ShortcutLayout_Cells()
+{ergoptia.windows}/layouts/engine/shortcut_layout.ahk	265	uncovered	condition	ShortcutLayout_Cells()	(false)	if ShortcutLayout_Cells()
+{ergoptia.windows}/layouts/engine/shortcut_layout.ahk	266	uncovered	statement	ShortcutLayout_FillRemapped(Remapped)		ShortcutLayout_FillRemapped(Remapped)
+{ergoptia.windows}/layouts/engine/system_layout_install.ahk	53	survived	number	4	5	_SystemLayout_System32() => A_WinDir . ((A_Is64bitOS && A_PtrSize == 4) ? "\Sysnative" : "\System32")
+{ergoptia.windows}/layouts/engine/system_layout_install.ahk	53	survived	string	"\Sysnative"	""	_SystemLayout_System32() => A_WinDir . ((A_Is64bitOS && A_PtrSize == 4) ? "\Sysnative" : "\System32")
+{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk	383	survived	string	""	"mutated"	if Table.Get("layout", "") !== _LayoutComposer_TomlField(Document, "layout.id")
+{ergoptia.windows}/layouts/ui/layout_manager/editor_window.ahk	761	uncovered	return	FSWritePrivateRetained(A_Temp, "ergopti_lua_export_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF),   "input.json", Text)	""	return FSWritePrivateRetained(A_Temp, "ergopti_lua_export_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF),
+{ergoptia.windows}/layouts/ui/layout_manager/editor_window.ahk	761	uncovered	string	"ergopti_lua_export_"	""	return FSWritePrivateRetained(A_Temp, "ergopti_lua_export_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF),
+{ergoptia.windows}/layouts/ui/layout_manager/editor_window.ahk	761	uncovered	string	"_"	""	return FSWritePrivateRetained(A_Temp, "ergopti_lua_export_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF),
+{ergoptia.windows}/layouts/ui/layout_manager/editor_window.ahk	761	uncovered	number	1	2	return FSWritePrivateRetained(A_Temp, "ergopti_lua_export_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF),
+{ergoptia.windows}/layouts/ui/layout_manager/editor_window.ahk	761	uncovered	number	0x7FFFFFFF	2147483648	return FSWritePrivateRetained(A_Temp, "ergopti_lua_export_" . A_TickCount . "_" . Random(1, 0x7FFFFFFF),
+{ergoptia.windows}/layouts/ui/layout_manager/editor_window.ahk	762	uncovered	string	"input.json"	""	"input.json", Text)
+{ergoptia.windows}/layouts/ui/layout_manager/init.ahk	1024	uncovered	return	HotstringExtensions_ApplyLive(Packs,   () => (_HS_InvalidatePersonalCache(), _HS_InvalidateCaches(), RebuildHotstringsLive()))	""	return HotstringExtensions_ApplyLive(Packs,
+{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk	442	survived	string	""	"mutated"	"entry", A_IsCompiled ? "" : Folder . "\kbd_register.ahk")
+{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk	450	survived	condition	!IsSet(Args)	(true)	if !IsSet(Args)
+{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk	454	survived	number	1	2	if Index > 1 || Word != KbdRegister_Constant("invocation_flag")
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	360	uncovered	assignment	Names := []		Names := []
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	361	uncovered	condition	!InStr(FileExist(Folder), "D")	(true)	if !InStr(FileExist(Folder), "D")
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	361	uncovered	condition	!InStr(FileExist(Folder), "D")	(false)	if !InStr(FileExist(Folder), "D")
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	361	uncovered	negation	!		if !InStr(FileExist(Folder), "D")
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	361	uncovered	string	"D"	""	if !InStr(FileExist(Folder), "D")
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	362	uncovered	return	Names	""	return Names
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	363	uncovered	string	"*.toml"	""	loop files Folder . "*.toml", "F"
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	363	uncovered	string	"F"	""	loop files Folder . "*.toml", "F"
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	364	uncovered	statement	Names.Push(A_LoopFileName)		Names.Push(A_LoopFileName)
+{ergoptia.windows}/layouts/ui/layout_manager/source_store.ahk	365	uncovered	return	Names	""	return Names

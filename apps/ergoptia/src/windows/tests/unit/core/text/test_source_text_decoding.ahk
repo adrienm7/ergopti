@@ -47,3 +47,25 @@ _StDe_Refuses() {
 	AssertEqual("TypeError: A text source must be raw bytes.", _StDe_Read("A"), "decoded text is no byte image")
 }
 Test("source text: a malformed, truncated or NUL-bearing image is refused with its reason", _StDe_Refuses)
+
+; The decoder answers one unit less for its second pass than for its first. It is known by
+; its code page: AutoHotkey hands over the address of a system function, not its name.
+_StDe_ShortSecondPass(Calls, Self, Name, Args*) {
+	Units := Func.Prototype.Call.Call(Self, Name, Args*)
+	if Args.Length > 1 && Args[2] == 65001
+		Calls.Push(Name)
+	return Calls.Length == 2 ? Units - 1 : Units
+}
+
+_StDe_RefusesTheDecoder() {
+	Huge := Buffer(4, 0x41), Huge.DefineProp("Size", { Value: 0x80000004 })
+	AssertEqual("ValueError: The text UTF-8 source exceeds the native decoder domain.", _StDe_Read(Huge))
+	Calls := []
+	try {
+		DllCall.DefineProp("Call", { Call: _StDe_ShortSecondPass.Bind(Calls) })
+		Answer := _StDe_Read(_StDe_Bytes("41 42"))
+	} finally DllCall.DeleteProp("Call")
+	AssertEqual("ValueError: The text UTF-8 source could not be decoded completely.", Answer)
+	AssertEqual(2, Calls.Length)
+}
+Test("source text: an image the native decoder cannot take whole is refused", _StDe_RefusesTheDecoder)

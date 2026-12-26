@@ -29,7 +29,7 @@ const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
 const LABEL = 'published macOS swap scripts';

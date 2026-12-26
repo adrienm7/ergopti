@@ -146,8 +146,8 @@ bool nonblocking(int descriptor) {
   auto publisher = ergoptiplus::installed_publisher::owner::acquire();
   if (!publisher) return refuse_with("runtime");
   NSBundle *embedded = [NSBundle mainBundle];
-  if (![embedded.bundleIdentifier isEqualToString:@"fr.ergopti.ergoptia.hammerspoon"]) return refuse_with("embedded_identifier");
-  NSString *suffix = @"/Contents/Frameworks/Hammerspoon.app";
+  if (![embedded.bundleIdentifier isEqualToString:[app_identifier stringByAppendingString:@".hammerspoon"]]) return refuse_with("embedded_identifier");
+  NSString *suffix = @"/Contents/Frameworks/ErgoptiaEngine.app";
   NSString *embeddedPath = embedded.bundlePath;
   if (![embeddedPath hasSuffix:suffix]) return refuse_with("embedded_path");
   NSString *outerPath = [embeddedPath substringToIndex:embeddedPath.length - suffix.length];

@@ -6,7 +6,7 @@ Moved from the root README (2026-12-20).
 
 ## The Ergopti layout
 
-An open-source keyboard layout designed to minimise finger travel and same-finger
+An open-source keyboard layout designed to minimize finger travel and same-finger
 bigrams while remaining immediately usable — numbers stay on the top row, and the
 most common shortcuts (<kbd>Ctrl</kbd>+<kbd>A/C/V/X/Z</kbd>) stay on the left hand.
 

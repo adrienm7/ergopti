@@ -21,8 +21,8 @@
 --- 5. Without libuv there is no asynchronous child, no HTTP client and no
 ---    timer: the probes then answer "unsupported" instead of blocking the
 ---    loop with a synchronous fallback.
---- 6. A run is cancelled as a whole when the page refreshes or closes, and a
----    late answer of a cancelled run publishes nothing.
+--- 6. A run is canceled as a whole when the page refreshes or closes, and a
+---    late answer of a canceled run publishes nothing.
 --- 7. configuration reads and reduces the user's configuration files on a
 ---    timer after phase A. It reads only local files, so it also runs without
 ---    the extensive opt-in (local_only), and an answer past its timeout_ms is a
@@ -408,7 +408,7 @@ function M.start(schema, paths, state, publish, options)
 		run.cancelled = true
 		for index = #run.cancellers, 1, -1 do
 			local ok, err = pcall(run.cancellers[index])
-			if not ok then Logger.error(LOG, "A diagnostics probe could not be cancelled: %s.", tostring(err)) end
+			if not ok then Logger.error(LOG, "A diagnostics probe could not be canceled: %s.", tostring(err)) end
 		end
 	end
 	run.cancel = stop

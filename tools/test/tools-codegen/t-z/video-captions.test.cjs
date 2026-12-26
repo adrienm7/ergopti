@@ -18,9 +18,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, repoPaths, withTree, runScript, read, put } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-video-captions.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/site/codegen-video-captions.cjs`;
 const { cues, timestamp } = require(path.join(REPO, SCRIPT));
-const products = require(path.join(REPO, `${repoPath('{tools.lib}')}/products.cjs`));
+const products = require(path.join(REPO, `${repoPath('{tools.lib}')}/product/products.cjs`));
 
 const TIMELINE = repoPaths.rel('video', 'catalog', 'common', 'timeline.json');
 const captionsOf = (folder) =>
@@ -89,7 +89,7 @@ const english = { intro: 'Meet {@app}.', end: 'Bye' };
 const french = { end: 'Salut', intro: 'Voici {@app}.' };
 
 const tree = (en = english, fr = french) => ({
-	copy: [SCRIPT, `${repoPath('{tools.lib}')}/products.cjs`, 'manifest/products.json'],
+	copy: [SCRIPT, `${repoPath('{tools.lib}')}/product/products.cjs`, 'manifest/products.json'],
 	files: {
 		[TIMELINE]: JSON.stringify(timeline),
 		[captionsOf('english')]: JSON.stringify({ captions: en }),
@@ -174,7 +174,7 @@ for (const [name, en, fr, message] of [
 
 test('requiring the module reads and writes nothing', () => {
 	withTree(
-		{ copy: [SCRIPT, `${repoPath('{tools.lib}')}/products.cjs`, 'manifest/products.json'] },
+		{ copy: [SCRIPT, `${repoPath('{tools.lib}')}/product/products.cjs`, 'manifest/products.json'] },
 		(root) => {
 			put(root, 'load.cjs', `require('./${SCRIPT}');\n`);
 			const run = runScript(root, 'load.cjs');

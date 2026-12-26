@@ -564,7 +564,7 @@ function M.new(deps)
 	--- @return table|nil row
 	local function greyed_stand_in(manifest_key, item)
 		if type(item.i18n) ~= "string" or type(item.reason_key) ~= "string" then
-			Logger.error(LOG, "Greyed row '%s' in '%s' lacks its label or reason — not drawn.",
+			Logger.error(LOG, "Grayed row '%s' in '%s' lacks its label or reason — not drawn.",
 				tostring(item.id or item.i18n), manifest_key)
 			return nil
 		end

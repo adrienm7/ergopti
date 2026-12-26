@@ -56,6 +56,15 @@ describe('the examples of the first-run wizard', () => {
 	);
 });
 
+describe('the value of a command option', () => {
+	it.each(['git commit -m  "', 'run --msg   "'])(
+		'keeps its quote straight after several spaces: %j',
+		(typed) => {
+			expect(typeText(typed, { language: 'fr' })).toBe(typed);
+		}
+	);
+});
+
 describe('the engine', () => {
 	it('refuses an unknown language', () => {
 		expect(() => new TypographyEngine(DATA, { ...DEFAULTS, language: 'klingon' })).toThrow(

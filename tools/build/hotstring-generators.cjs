@@ -19,28 +19,28 @@
  */
 const HOTSTRING_GENERATORS = [
 	{
-		script: 'codegen/codegen-personal-file-descriptors.cjs',
+		script: 'codegen/hotstrings/codegen-personal-file-descriptors.cjs',
 		outputs: [
 			'{hotstrings}/_generated/engine/catalogue/personal_files.lua',
 			'{ergoptia.windows}/_generated/personal_file_descriptors.ahk'
 		]
 	},
 	{
-		script: 'codegen/codegen-personal-info-defaults.cjs',
+		script: 'codegen/hotstrings/codegen-personal-info-defaults.cjs',
 		outputs: [
 			'{hotstrings}/_generated/engine/personal_info/defaults.lua',
 			'{ergoptia.windows}/_generated/personal_info_defaults.ahk'
 		]
 	},
 	{
-		script: 'codegen/codegen-insertion-policy.cjs',
+		script: 'codegen/hotstrings/codegen-insertion-policy.cjs',
 		outputs: [
 			'{hotstrings}/_generated/engine/matcher/insertion_policy_data.lua',
 			'{ergoptia.windows}/_generated/insertion_policy_data.ahk'
 		]
 	},
 	{
-		script: 'codegen/codegen-function-words.cjs',
+		script: 'codegen/hotstrings/codegen-function-words.cjs',
 		outputs: [
 			'{hotstrings}/_generated/engine/matcher/function_words_data.lua',
 			'{ergoptia.windows}/_generated/function_words_data.ahk'

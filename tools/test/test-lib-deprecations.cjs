@@ -17,7 +17,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { SCRIPT_WARNING, check, compare } = require('../lib/deprecations.cjs');
+const { SCRIPT_WARNING, check, compare } = require('../lib/product/deprecations.cjs');
 
 const entry = {
 	id: 'old-name',

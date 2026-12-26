@@ -217,7 +217,7 @@ assert.deepEqual(
 
 // The scheduler and the verdict still treat e2e-linux as one mandatory job.
 assert.deepEqual(
-	require('../ci/ci-stage-status.cjs').JOBS.linux,
+	require('../ci/verdicts/ci-stage-status.cjs').JOBS.linux,
 	[
 		'test-linux',
 		'integration-linux',

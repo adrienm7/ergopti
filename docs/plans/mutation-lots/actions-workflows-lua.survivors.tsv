@@ -1,0 +1,362 @@
+file	line	state	operator	original	replacement
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	18	survived	string	"platform_reason.action_shortcut_is_a_modifier_chord_here"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	21	survived	string	"undo"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	23	survived	string	"redo"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	26	survived	string	"platform_reason.action_word_deletion_modifier_differs"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	29	survived	string	"always_on_top_toggle"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	31	survived	string	"desktop_prev"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	34	survived	string	"platform_reason.action_spaces_are_edited_in_mission_control"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	37	survived	string	"track_stop"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	39	survived	string	"notification_center"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	42	survived	string	"platform_reason.action_do_not_disturb_is_not_public"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	45	survived	string	"one_shot_shift"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	47	survived	string	"space"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	50	survived	string	"platform_reason.debug_surface_is_each_drivers_own"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	55	survived	string	"app_previous"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	57	survived	string	"app_window_previous"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	60	survived	string	"platform_reason.action_word_deletion_modifier_differs"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	63	survived	string	"win_app_prev"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	65	survived	string	"desktop_prev"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	68	survived	string	"platform_reason.action_spaces_and_desktops_are_one_thing"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	71	survived	string	"desktop_new"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	73	survived	string	"desktop_close"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	76	survived	string	"platform_reason.layer_spotlight_is_macos"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	79	survived	string	"unblock_file_selection"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	81	survived	string	"caps_lock"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	84	survived	string	"platform_reason.action_same_action_under_another_name"	""
+{ergoptia.shared}/shortcuts/engine/actions/refused_actions.lua	87	survived	string	"open_list_vars"	""
+{packages}/features/actions/src/common/engine/actions/catalogue.lua	30	survived	boolean	true	false
+{packages}/features/actions/src/common/engine/actions/catalogue.lua	105	survived	statement	error("shortcuts.engine.actions.catalogue: a driver extra may not replace " .. tostring(field), 2)	do end
+{packages}/features/actions/src/common/engine/actions/every_action.lua	30	survived	string	"action"	""
+{packages}/features/actions/src/common/engine/actions/every_action.lua	58	survived	statement	table.insert(places[anchor], refused)	do end
+{packages}/features/actions/src/common/engine/actions/every_action.lua	64	survived	assignment	complete[#complete + 1] = item	do end
+{packages}/features/actions/src/common/engine/actions/every_action.lua	69	survived	arithmetic	+	-
+{packages}/features/actions/src/common/engine/actions/parameter_label.lua	38	survived	condition	action == "none" or binding == nil or type(registry.get_action_parameter) ~= "function"	false
+{packages}/features/actions/src/common/engine/actions/sticky_label.lua	33	survived	number	2	3
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	64	survived	string	"dialog.gestures.param_err_path"	""
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	141	survived	logic	and	or
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	173	survived	logic	or	and
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	175	survived	condition	not M.SHORTCUT_INPUTS[data.input] or not M.OUTPUTS[data.output]	false
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	210	survived	condition	type(field) ~= "string"	false
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	215	survived	return	encode_object(SHORTCUT_KEYS, fields)	nil
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	217	survived	comparison	==	~=
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	227	survived	condition	not M.parse(kind, value)	false
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	257	survived	number	0	1
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	258	survived	string	"…"	""
+{packages}/features/actions/src/common/engine/actions/user_action_parameter.lua	285	survived	string	"user_actions.command_failed"	""
+{packages}/features/actions/src/common/engine/brightness_actions.lua	38	survived	statement	assert(type(before) == "number" and before % 1 == 0 and before >= 0 and before <= 100, "a screen brightness percentage must be an integer between zero and one hundred")	do end
+{packages}/features/actions/src/common/engine/brightness_actions.lua	38	survived	logic	and	or
+{packages}/features/actions/src/common/engine/brightness_actions.lua	39	survived	string	"a screen brightness percentage must be an integer between zero and one hundred"	""
+{packages}/features/actions/src/common/engine/brightness_actions.lua	55	survived	logic	or	and
+{packages}/features/actions/src/common/engine/ocr_capture.lua	40	survived	string	"info"	""
+{packages}/features/actions/src/common/engine/ocr_capture.lua	88	survived	comparison	==	~=
+{packages}/features/actions/src/common/engine/ocr_capture.lua	102	survived	condition	not words	false
+{packages}/features/actions/src/common/engine/ocr_capture.lua	107	survived	statement	ports.log("info", "OCR capture recognised nothing; the clipboard is unchanged.")	do end
+{packages}/features/actions/src/common/engine/ocr_capture.lua	126	survived	boolean	false	true
+{packages}/features/actions/src/common/engine/ocr_capture.lua	143	survived	statement	log("error", "OCR capture raised: %s.", tostring(err))	do end
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"xls"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"csv"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"ini"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"php"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"cmd"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"go"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"epub"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"heic"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"m4a"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"7z"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"dmg"	""
+{packages}/features/actions/src/common/engine/open_target.lua	47	survived	string	"keylayout"	""
+{packages}/features/actions/src/common/engine/open_target.lua	54	survived	string	"HKEY_USERS"	""
+{packages}/features/actions/src/common/engine/open_target.lua	70	survived	string	"'"	""
+{packages}/features/actions/src/common/engine/open_target.lua	70	survived	string	"["	""
+{packages}/features/actions/src/common/engine/open_target.lua	76	survived	string	"\226\128\166"	""
+{packages}/features/actions/src/common/engine/open_target.lua	147	survived	comparison	==	~=
+{packages}/features/actions/src/common/engine/open_target.lua	149	survived	arithmetic	-	+
+{packages}/features/actions/src/common/engine/open_target.lua	153	survived	return	depth == 0	nil
+{packages}/features/actions/src/common/engine/open_target.lua	168	survived	string	"("	""
+{packages}/features/actions/src/common/engine/open_target.lua	169	survived	boolean	true	false
+{packages}/features/actions/src/common/engine/open_target.lua	171	survived	boolean	true	false
+{packages}/features/actions/src/common/engine/open_target.lua	223	survived	number	1	2
+{packages}/features/actions/src/common/engine/open_target.lua	250	survived	condition	(starts_with(text, ":") and not starts_with(text, "::")) or (ends_with(text, ":") and not ends_with(text, "::"))	false
+{packages}/features/actions/src/common/engine/open_target.lua	266	survived	logic	and	or
+{packages}/features/actions/src/common/engine/open_target.lua	267	survived	string	"-"	""
+{packages}/features/actions/src/common/engine/open_target.lua	281	survived	string	"^%a+$"	""
+{packages}/features/actions/src/common/engine/open_target.lua	334	survived	return	result("url", text)	nil
+{packages}/features/actions/src/common/engine/open_target.lua	367	survived	condition	has_control(text)	false
+{packages}/features/actions/src/common/engine/open_target.lua	392	survived	string	""	"mutated"
+{packages}/features/actions/src/common/engine/open_target.lua	396	survived	comparison	>	>=
+{packages}/features/actions/src/common/engine/open_target.lua	462	survived	condition	type(text) ~= "string"	false
+{packages}/features/actions/src/linux/adapters/window_switch.lua	15	survived	string	"xdotool"	""
+{packages}/features/actions/src/linux/adapters/window_switch.lua	49	survived	number	0	1
+{packages}/features/actions/src/linux/adapters/window_switch.lua	91	survived	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch.lua	100	survived	logic	and	or
+{packages}/features/actions/src/linux/adapters/window_switch.lua	103	survived	condition	not read_flags or not close_owned(file, "read_fd") or not owned_regular(file)	false
+{packages}/features/actions/src/linux/adapters/window_switch.lua	111	survived	assignment	file.read_fd.dev, file.read_fd.ino, file.read_fd.type = stat.dev, stat.ino, stat.type	do end
+{packages}/features/actions/src/linux/adapters/window_switch.lua	113	survived	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch.lua	114	survived	number	0	1
+{packages}/features/actions/src/linux/adapters/window_switch.lua	124	survived	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch.lua	126	survived	condition	not fd	false
+{packages}/features/actions/src/linux/adapters/window_switch.lua	130	survived	assignment	file.write_fd.dev, file.write_fd.ino, file.write_fd.type = stat.dev, stat.ino, stat.type	do end
+{packages}/features/actions/src/linux/adapters/window_switch.lua	132	survived	comparison	==	~=
+{packages}/features/actions/src/linux/adapters/window_switch.lua	141	survived	assignment	paused = false	do end
+{packages}/features/actions/src/linux/adapters/window_switch.lua	172	survived	boolean	false	true
+{packages}/features/actions/src/linux/adapters/window_switch.lua	178	survived	negation	not	
+{packages}/features/actions/src/linux/adapters/window_switch.lua	186	survived	condition	stage.name == "focus" and status == 0 and not cancelled and live(operation) and not operation.ack_checked	true
+{packages}/features/actions/src/linux/adapters/window_switch.lua	196	survived	condition	status ~= 0	false
+{packages}/features/actions/src/linux/adapters/window_switch.lua	201	survived	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch.lua	211	survived	condition	type(callback) ~= "function"	false
+{packages}/features/actions/src/linux/adapters/window_switch.lua	212	survived	arithmetic	+	-
+{packages}/features/actions/src/linux/adapters/window_switch.lua	217	survived	boolean	true	false
+{packages}/features/actions/src/linux/adapters/window_switch.lua	221	survived	logic	and	or
+{packages}/features/actions/src/linux/adapters/window_switch.lua	223	survived	boolean	false	true
+{packages}/features/actions/src/linux/adapters/window_switch.lua	229	survived	condition	value	true
+{packages}/features/actions/src/linux/adapters/window_switch.lua	232	survived	comparison	~=	==
+{packages}/features/actions/src/linux/adapters/window_switch.lua	234	survived	arithmetic	+	-
+{packages}/features/actions/src/linux/adapters/window_switch.lua	240	survived	boolean	false	true
+{packages}/features/actions/src/linux/adapters/window_switch.lua	250	survived	condition	not captured or type(admission) ~= "function" or type(operation.source) ~= "string" or operation.source == "" or operation.source:find("%z") or (config_path ~= nil and (type(config_path) ~= "string" or config_path:find("%z"))) or not live(operation)	false
+{packages}/features/actions/src/linux/adapters/window_switch.lua	251	survived	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch.lua	252	survived	comparison	~=	==
+{packages}/features/actions/src/linux/adapters/window_switch.lua	253	survived	boolean	false	true
+{packages}/features/actions/src/linux/adapters/window_switch.lua	267	survived	assignment	file.fd.dev, file.fd.ino = stat.dev, stat.ino	do end
+{packages}/features/actions/src/linux/adapters/window_switch.lua	272	survived	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch.lua	275	survived	condition	accepted ~= true	false
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	4	uncovered	condition	literal_driver and literal_driver ~= ""	true
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	6	uncovered	string	"/core/lifecycle/engine/literal_module_loader.lua"	""
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	6	uncovered	string	"ERGOPTI_LITERAL_DAEMON"	""
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	19	uncovered	number	65536	65537
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	85	uncovered	arithmetic	+	-
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	91	uncovered	string	" --foreground 1 /bin/sh -c "	""
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	92	uncovered	comparison	>	<=
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	99	uncovered	comparison	==	~=
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	100	uncovered	logic	and	or
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	104	uncovered	negation	not	
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	106	uncovered	number	384	385
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	113	uncovered	string	"file"	""
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	120	uncovered	condition	not exact(acquired, identity, "file", 384) or not exact(Native.fs_lstat(path), identity, "file", 384)	false
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	122	uncovered	return	operation(fd, acquired)	nil
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	128	uncovered	logic	and	or
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	130	uncovered	logic	and	or
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	135	uncovered	number	0	1
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	136	uncovered	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	142	uncovered	condition	type(packet) ~= "string" or #packet > LIMIT	false
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	144	uncovered	return	Native.fs_write(fd, packet, 0) == #packet and Native.fs_ftruncate(fd, #packet) == true	nil
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	149	uncovered	condition	type(packet) ~= "string" or type(path) ~= "string" or path == "" or path:find("%z")	true
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	149	uncovered	comparison	==	~=
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	153	uncovered	assignment	dev, ino = tonumber(dev), tonumber(ino)	do end
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	154	uncovered	comparison	>	<=
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	155	uncovered	arithmetic	+	-
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	158	uncovered	assignment	directory = identities[1]	do end
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	164	uncovered	condition	path == ""	true
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	165	uncovered	string	"sha256sum"	""
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	167	uncovered	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	172	uncovered	condition	not write(request, "READY " .. phase .. "\n")	true
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	176	uncovered	condition	receipt == "REVOKED\n"	true
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	177	uncovered	string	"PERMIT "	""
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	184	uncovered	number	2	3
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	186	uncovered	condition	not acquire_transport(arg[9], arg[10]) or os.getenv("DISPLAY") ~= source	false
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	187	uncovered	condition	reference ~= directory.path .. "/initial" or request ~= directory.path .. "/request" or permit ~= directory.path .. "/permit" or digest_path ~= directory.path .. "/digest" or output ~= directory.path .. "/" .. (stage == "snapshot" and "initial" or "acknowledged")	true
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	188	uncovered	comparison	~=	==
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	189	uncovered	comparison	==	~=
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	190	uncovered	condition	stage == "snapshot"	false
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	195	uncovered	condition	stage ~= "focus"	true
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	199	uncovered	negation	not	
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	202	uncovered	condition	not request_permit(request, permit, 1)	false
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	204	uncovered	logic	or	and
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	206	uncovered	comparison	~=	==
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	207	uncovered	negation	not	
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	212	uncovered	condition	accepted ~= true	false
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	214	uncovered	logic	and	or
+{packages}/features/actions/src/linux/adapters/window_switch_worker.lua	219	uncovered	number	1	2
+{packages}/features/actions/src/linux/engine/action_handlers.lua	35	survived	string	"the shortcuts manager"	""
+{packages}/features/actions/src/linux/engine/action_handlers.lua	44	survived	string	"' has two daemon handlers"	""
+{packages}/features/actions/src/linux/engine/background_commands.lua	61	survived	condition	_folder	false
+{packages}/features/actions/src/linux/engine/background_commands.lua	63	survived	string	""	"mutated"
+{packages}/features/actions/src/linux/engine/background_commands.lua	69	survived	string	"/"	""
+{packages}/features/actions/src/linux/engine/background_commands.lua	120	survived	string	""	"mutated"
+{packages}/features/actions/src/linux/engine/background_commands.lua	133	survived	statement	arm()	do end
+{packages}/features/actions/src/linux/engine/background_commands.lua	160	survived	statement	assert(type(cmd) == "string" and cmd ~= "", "a background command needs a command")	do end
+{packages}/features/actions/src/linux/engine/chatgpt.lua	51	survived	string	"' is not an HTTP(S) URL."	""
+{packages}/features/actions/src/linux/engine/chatgpt.lua	64	survived	string	"shortcuts"	""
+{packages}/features/actions/src/linux/engine/chatgpt.lua	85	survived	string	"ChatGPT configuration is malformed"	""
+{packages}/features/actions/src/linux/engine/chatgpt.lua	106	survived	boolean	false	true
+{packages}/features/actions/src/linux/engine/chatgpt.lua	117	survived	logic	or	and
+{packages}/features/actions/src/linux/engine/chatgpt.lua	152	survived	condition	type(owner) ~= "table" or _configuration_owner ~= owner	false
+{packages}/features/actions/src/linux/engine/chatgpt.lua	163	survived	condition	written	true
+{packages}/features/actions/src/linux/engine/desktop_state_actions.lua	69	survived	string	"Budgie"	""
+{packages}/features/actions/src/linux/engine/desktop_state_actions.lua	76	survived	string	"KDE"	""
+{packages}/features/actions/src/linux/engine/media_actions.lua	50	survived	string	" "	""
+{packages}/features/actions/src/linux/engine/open_selection.lua	50	survived	return	require("apps.adapters.desktop_opener").open(target, on_done)	nil
+{packages}/features/actions/src/linux/engine/open_selection.lua	62	survived	condition	conclusive == true and snapshot and type(snapshot.window_bus_name) == "string" and type(snapshot.window_object_path) == "string"	true
+{packages}/features/actions/src/linux/engine/open_selection.lua	63	survived	logic	and	or
+{packages}/features/actions/src/linux/engine/open_selection.lua	106	survived	statement	Logger.error(LOG, "Could not open the selected target (%s).", reason)	do end
+{packages}/features/actions/src/linux/engine/open_selection.lua	121	survived	statement	Logger.start(LOG, "Opening the selected %s…", kind)	do end
+{packages}/features/actions/src/linux/engine/open_selection.lua	171	survived	statement	Logger.error(LOG, "copy_selected_path: the file manager's selection could not be read (%s).", tostring(reason))	do end
+{packages}/features/actions/src/linux/engine/open_selection.lua	179	survived	condition	#paths == 0	false
+{packages}/features/actions/src/linux/engine/open_selection.lua	182	survived	statement	Logger.error(LOG, "copy_selected_path: the %d selected path(s) could not be written to the clipboard.", #paths)	do end
+{packages}/features/actions/src/linux/engine/open_selection.lua	188	survived	comparison	~=	==
+{packages}/features/actions/src/linux/engine/open_selection.lua	210	survived	statement	Logger.warn(LOG, "copy_selected_path: no primary selection to open — nothing opened.")	do end
+{packages}/features/actions/src/linux/engine/open_selection.lua	220	survived	string	"failed"	""
+{packages}/features/actions/src/linux/engine/open_selection.lua	238	survived	boolean	false	true
+{packages}/features/actions/src/linux/engine/open_selection.lua	254	survived	condition	app ~= nil	true
+{packages}/features/actions/src/linux/engine/script_actions.lua	51	survived	condition	type(opts) ~= "table"	false
+{packages}/features/actions/src/linux/engine/script_actions.lua	57	survived	string	"notify"	""
+{packages}/features/actions/src/linux/engine/script_actions.lua	59	survived	string	"script actions "	""
+{packages}/features/actions/src/linux/engine/script_actions.lua	71	survived	number	1	2
+{packages}/features/actions/src/linux/engine/script_actions.lua	82	survived	statement	Logger.error(LOG, "Pause change listener failed: %s.", tostring(err))	do end
+{packages}/features/actions/src/linux/engine/session_actions.lua	31	survived	string	" --method org.kde.Shutdown."	""
+{packages}/features/actions/src/linux/engine/session_actions.lua	42	survived	string	"logoutAndReboot"	""
+{packages}/features/actions/src/linux/engine/session_actions.lua	66	survived	string	"@{plasma-emojier}"	""
+{packages}/features/actions/src/linux/engine/session_actions.lua	72	survived	string	"@{plasma-systemmonitor}"	""
+{packages}/features/actions/src/linux/engine/session_actions.lua	76	survived	string	"@{lxtask}"	""
+{packages}/features/actions/src/linux/engine/session_actions.lua	82	survived	string	"@{cinnamon-settings}"	""
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	52	survived	boolean	false	true
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	94	survived	return	{}	nil
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	149	survived	comparison	==	~=
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	155	survived	condition	is_wayland()	true
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	156	survived	boolean	true	false
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	165	survived	string	"/bin/sh"	""
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	169	survived	logic	and	or
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	170	survived	comparison	~=	==
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	194	survived	assignment	_unreadable[template.id] = nil	do end
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	198	survived	boolean	true	false
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	216	survived	statement	probe_lock()	do end
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	222	survived	logic	or	and
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	227	survived	string	"restore"	""
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	232	survived	string	"core.logger.engine.monotonic"	""
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	246	survived	assignment	_library, _ports, _clicks_total, _locked = nil, nil, 0, true	do end
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	273	survived	condition	_session	false
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	275	survived	condition	not _ports	true
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	291	survived	condition	base_click	true
+{packages}/features/actions/src/linux/engine/shortcuts/auto_click.lua	298	survived	string	"sparse"	""
+{packages}/features/actions/src/linux/engine/shortcuts/ocr_capture.lua	43	survived	condition	not handle	true
+{packages}/features/actions/src/linux/engine/shortcuts/ocr_capture.lua	73	survived	condition	folder and folder:match("/ergopti%-ocr%.[^/]+$")	true
+{packages}/features/actions/src/linux/engine/shortcuts/ocr_capture.lua	85	survived	condition	reason == "ocr_engine_missing"	false
+{packages}/features/actions/src/linux/engine/shortcuts/ocr_capture.lua	94	survived	condition	lines	false
+{packages}/features/actions/src/linux/engine/system_actions.lua	52	survived	string	"gestures.engine.system_actions"	""
+{packages}/features/actions/src/linux/engine/system_actions.lua	185	survived	string	"button.cancel"	""
+{packages}/features/actions/src/linux/engine/system_actions.lua	287	survived	string	"system_actions.no_folder"	""
+{packages}/features/actions/src/linux/engine/system_actions.lua	303	survived	condition	not available	false
+{packages}/features/actions/src/linux/engine/system_actions.lua	312	survived	logic	or	and
+{packages}/features/actions/src/linux/engine/system_actions.lua	327	survived	number	1	2
+{packages}/features/actions/src/linux/engine/system_actions.lua	347	survived	return	require("gestures.adapters.window_placement").run(action, { shell = ShellRunner, screens = require("gestures.adapters.pointer_warp"), settle_ms = Timings.ms("gestures", "window_unmaximize_settle_ms"), after = require("core.events.timer_scheduler").after, })	nil
+{packages}/features/actions/src/linux/engine/system_actions.lua	422	survived	statement	Logger.info(LOG, "make_executable_selection: no file is selected.")	do end
+{packages}/features/actions/src/linux/engine/system_actions.lua	464	survived	string	"new_text_file_here"	""
+{packages}/features/actions/src/linux/engine/system_actions.lua	486	survived	statement	Logger.info(LOG, "Running %s.", action)	do end
+{packages}/features/actions/src/linux/engine/take_note.lua	43	survived	statement	Logger.warn(LOG, "Daily note refused: the desktop has no registered text/plain handler.")	do end
+{packages}/features/actions/src/linux/engine/take_note.lua	62	survived	statement	Logger.info(LOG, "Opening the daily note in the desktop text editor.")	do end
+{packages}/features/actions/src/linux/engine/user_actions.lua	50	survived	string	"--"	""
+{packages}/features/actions/src/linux/engine/user_actions.lua	54	survived	string	"-x"	""
+{packages}/features/actions/src/linux/engine/user_actions.lua	59	survived	string	"xterm"	""
+{packages}/features/actions/src/linux/engine/user_actions.lua	85	survived	statement	Logger.error(LOG, "User command settlement listener failed.")	do end
+{packages}/features/actions/src/linux/engine/user_actions.lua	102	survived	boolean	true	false
+{packages}/features/actions/src/linux/engine/user_actions.lua	126	survived	string	""	"mutated"
+{packages}/features/actions/src/linux/engine/user_actions.lua	129	survived	boolean	false	true
+{packages}/features/actions/src/linux/engine/user_actions.lua	139	survived	negation	not	
+{packages}/features/actions/src/linux/engine/user_actions.lua	149	survived	logic	or	and
+{packages}/features/actions/src/linux/engine/user_actions.lua	155	survived	condition	not typed	false
+{packages}/features/actions/src/linux/engine/user_actions.lua	266	survived	string	"user_actions.terminal_unavailable"	""
+{packages}/features/actions/src/linux/engine/user_actions.lua	336	survived	condition	type(listener) ~= "function"	false
+{packages}/features/actions/src/linux/engine/user_actions.lua	339	survived	condition	not ok	false
+{packages}/features/actions/src/linux/engine/user_actions.lua	376	survived	statement	Logger.warn(LOG, "open_path refused: its stored path no longer exists.")	do end
+{packages}/features/workflows/src/common/engine/approval.lua	28	survived	condition	step.kind ~= "run_action"	false
+{packages}/features/workflows/src/common/engine/editor_host.lua	37	survived	string	"window_title"	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	45	survived	string	"export"	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	53	survived	string	"reorder_hint"	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	61	survived	string	"move_down"	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	69	survived	string	"no_value"	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	77	uncovered	string	"new_name"	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	85	uncovered	string	"saved"	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	101	survived	string	"workflows.value."	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	110	survived	statement	add("workflows.field.type")	do end
+{packages}/features/workflows/src/common/engine/editor_host.lua	118	survived	assignment	M.APP_ID = "user_workflows"	do end
+{packages}/features/workflows/src/common/engine/editor_host.lua	209	survived	statement	ports.push("onSaved", { ok = false, reason = refusal.reason, path = refusal.path })	do end
+{packages}/features/workflows/src/common/engine/editor_host.lua	234	survived	statement	Logger.warn(LOG, "The editor's workflows were refused (%s at %s).", refusal.reason, tostring(refusal.path))	do end
+{packages}/features/workflows/src/common/engine/editor_host.lua	253	survived	string	"onRunEnd"	""
+{packages}/features/workflows/src/common/engine/editor_host.lua	265	survived	boolean	true	false
+{packages}/features/workflows/src/common/engine/editor_host.lua	272	survived	condition	not path	false
+{packages}/features/workflows/src/common/engine/editor_host.lua	275	survived	boolean	false	true
+{packages}/features/workflows/src/common/engine/editor_host.lua	284	survived	string	""	"mutated"
+{packages}/features/workflows/src/common/engine/editor_host.lua	285	survived	boolean	false	true
+{packages}/features/workflows/src/common/engine/editor_host.lua	297	survived	condition	not path	false
+{packages}/features/workflows/src/common/engine/editor_host.lua	304	survived	condition	#encoded > owner.catalogue().limits.image_base64_bytes	false
+{packages}/features/workflows/src/common/engine/editor_host.lua	340	survived	condition	type(message) ~= "table" or type(message.action) ~= "string"	false
+{packages}/features/workflows/src/common/engine/editor_host.lua	355	survived	statement	Logger.warn(LOG, "The workflow editor sent an unknown action '%s'.", action)	do end
+{packages}/features/workflows/src/common/engine/effects.lua	32	survived	boolean	true	false
+{packages}/features/workflows/src/common/engine/effects.lua	77	survived	statement	assert(type(ports) == "table", "workflow effects need their ports")	do end
+{packages}/features/workflows/src/common/engine/effects.lua	133	survived	boolean	false	true
+{packages}/features/workflows/src/common/engine/effects.lua	141	survived	comparison	==	~=
+{packages}/features/workflows/src/common/engine/effects.lua	143	survived	comparison	==	~=
+{packages}/features/workflows/src/common/engine/effects.lua	146	survived	comparison	==	~=
+{packages}/features/workflows/src/common/engine/effects.lua	147	survived	string	"equals"	""
+{packages}/features/workflows/src/common/engine/effects.lua	148	survived	number	1	2
+{packages}/features/workflows/src/common/engine/effects.lua	154	survived	statement	error("workflow effects: no performer for effect " .. tostring(op), 2)	do end
+{packages}/features/workflows/src/common/engine/interpreter.lua	60	survived	logic	and	or
+{packages}/features/workflows/src/common/engine/interpreter.lua	83	survived	statement	error("undeclared workflow run reason " .. tostring(reason), 2)	do end
+{packages}/features/workflows/src/common/engine/interpreter.lua	111	survived	string	"table"	""
+{packages}/features/workflows/src/common/engine/interpreter.lua	113	survived	return	nil, ended	nil
+{packages}/features/workflows/src/common/engine/interpreter.lua	142	survived	string	"a workflow effect is still pending"	""
+{packages}/features/workflows/src/common/engine/interpreter.lua	160	survived	condition	#step.steps > 0	true
+{packages}/features/workflows/src/common/engine/interpreter.lua	214	survived	string	"no workflow effect is pending"	""
+{packages}/features/workflows/src/common/engine/model.lua	77	survived	condition	index <= size	false
+{packages}/features/workflows/src/common/engine/model.lua	81	survived	logic	and	or
+{packages}/features/workflows/src/common/engine/model.lua	82	survived	condition	byte >= 0xE0 and byte <= 0xEF	false
+{packages}/features/workflows/src/common/engine/model.lua	82	survived	assignment	extra, minimum = 2, 0x800	do end
+{packages}/features/workflows/src/common/engine/model.lua	83	survived	logic	and	or
+{packages}/features/workflows/src/common/engine/model.lua	89	survived	number	0xBF	192
+{packages}/features/workflows/src/common/engine/model.lua	92	survived	logic	or	and
+{packages}/features/workflows/src/common/engine/model.lua	92	survived	boolean	false	true
+{packages}/features/workflows/src/common/engine/model.lua	163	survived	logic	or	and
+{packages}/features/workflows/src/common/engine/model.lua	180	survived	statement	error("workflows.model: a check needs the send_keys vocabulary and the timings", 3)	do end
+{packages}/features/workflows/src/common/engine/model.lua	187	survived	number	2	3
+{packages}/features/workflows/src/common/engine/model.lua	193	survived	condition	context.timings[name] ~= nil	true
+{packages}/features/workflows/src/common/engine/model.lua	263	survived	string	"bad_type"	""
+{packages}/features/workflows/src/common/engine/model.lua	361	survived	comparison	>	>=
+{packages}/features/workflows/src/common/engine/model.lua	462	survived	number	2	3
+{packages}/features/workflows/src/common/engine/owner.lua	72	survived	string	": "	""
+{packages}/features/workflows/src/common/engine/owner.lua	94	survived	statement	assert(type(ports) == "table" and type(ports.store) == "table" and type(ports.effects) == "table", "a workflow owner needs its store and effect ports")	do end
+{packages}/features/workflows/src/common/engine/owner.lua	97	survived	logic	and	or
+{packages}/features/workflows/src/common/engine/owner.lua	164	survived	assignment	children[effect] = nil	do end
+{packages}/features/workflows/src/common/engine/owner.lua	197	survived	string	""	"mutated"
+{packages}/features/workflows/src/common/engine/owner.lua	201	survived	statement	Logger.warn(LOG, "Workflow %s is assigned but no longer exists.", tostring(id))	do end
+{packages}/features/workflows/src/common/engine/owner.lua	227	survived	condition	not started	false
+{packages}/features/workflows/src/common/engine/owner.lua	268	survived	string	"workflows.refusal."	""
+{packages}/features/workflows/src/common/engine/owner.lua	323	survived	return	module.init()	nil
+{packages}/features/workflows/src/common/engine/owner.lua	329	survived	comparison	>	>=
+{packages}/features/workflows/src/common/engine/runner.lua	56	survived	string	"a workflow runner needs its ports"	""
+{packages}/features/workflows/src/common/engine/runner.lua	60	survived	statement	assert(type(ports.catalogue) == "table", "a workflow runner needs the step catalogue")	do end
+{packages}/features/workflows/src/common/engine/runner.lua	70	survived	condition	outcome.op == "done"	true
+{packages}/features/workflows/src/common/engine/runner.lua	72	survived	string	"aborted"	""
+{packages}/features/workflows/src/common/engine/runner.lua	83	survived	assignment	state.driving = true	do end
+{packages}/features/workflows/src/common/engine/runner.lua	93	survived	arithmetic	+	-
+{packages}/features/workflows/src/common/engine/runner.lua	101	survived	arithmetic	+	-
+{packages}/features/workflows/src/common/engine/runner.lua	109	survived	arithmetic	+	-
+{packages}/features/workflows/src/common/engine/runner.lua	125	survived	statement	Logger.info(LOG, "Workflow %s is already running; the new trigger is ignored.", workflow.id)	do end
+{packages}/features/workflows/src/common/engine/runner.lua	146	survived	condition	ports.cancel and state.effect	true
+{packages}/features/workflows/src/common/engine/runner.lua	150	survived	boolean	true	false
+{packages}/features/workflows/src/common/engine/screen.lua	38	survived	string	"workflow_text"	""
+{packages}/features/workflows/src/common/engine/screen.lua	85	survived	string	"workflow screen steps need a vision adapter"	""
+{packages}/features/workflows/src/common/engine/screen.lua	90	survived	statement	assert(type(options) == "table" and type(options.catalogue) == "table", "workflow screen steps need the catalogue")	do end
+{packages}/features/workflows/src/common/engine/screen.lua	108	survived	condition	pending_cancel	true
+{packages}/features/workflows/src/common/engine/screen.lua	133	survived	assignment	template.id = IMAGE_TARGET_ID	do end
+{packages}/features/workflows/src/common/engine/screen.lua	150	survived	condition	words == nil	false
+{packages}/features/workflows/src/common/engine/screen.lua	199	survived	boolean	false	true
+{packages}/features/workflows/src/common/engine/step_value.lua	52	survived	condition	not ok	false
+{packages}/features/workflows/src/common/engine/store.lua	45	survived	condition	key ~= "schema_version" and key ~= "approvals"	false
+{packages}/features/workflows/src/common/engine/store.lua	47	survived	condition	doc.schema_version ~= M.APPROVALS_VERSION or type(doc.approvals) ~= "table" or Json.is_array(doc.approvals)	false
+{packages}/features/workflows/src/common/engine/store.lua	51	survived	condition	type(id) ~= "string" or not id:match("^[A-Za-z0-9_%-]+$") or #id > 64 or type(digest) ~= "string" or #digest ~= DIGEST_HEX_LENGTH or not digest:match("^%x+$")	false
+{packages}/features/workflows/src/common/engine/store.lua	129	survived	logic	or	and
+{packages}/features/workflows/src/linux/engine/workflows.lua	65	survived	return	require("platform.system.vision.session").service()	nil
+{packages}/features/workflows/src/linux/engine/workflows.lua	82	survived	statement	done(false, answer.timed_out and "timeout" or "step_failed")	do end
+{packages}/features/workflows/src/linux/engine/workflows.lua	84	survived	negation	not	
+{packages}/features/workflows/src/linux/engine/workflows.lua	89	survived	string	"function"	""
+{packages}/features/workflows/src/linux/engine/workflows.lua	115	survived	condition	kind == "app"	true
+{packages}/features/workflows/src/linux/engine/workflows.lua	116	survived	string	"xdg-open"	""
+{packages}/features/workflows/src/linux/engine/workflows.lua	124	survived	condition	ok	true
+{packages}/features/workflows/src/linux/engine/workflows.lua	128	survived	negation	not	
+{packages}/features/workflows/src/linux/engine/workflows.lua	148	survived	comparison	==	~=
+{packages}/features/workflows/src/linux/engine/workflows.lua	191	survived	condition	image	false
+{packages}/features/workflows/src/linux/engine/workflows.lua	204	survived	string	"'"	""
+{packages}/features/workflows/src/linux/engine/workflows.lua	225	survived	return	done(capture.path)	nil
+{packages}/features/workflows/src/linux/engine/workflows.lua	229	survived	number	1	2
+{packages}/features/workflows/src/linux/engine/workflows.lua	259	survived	string	".tmp"	""
+{packages}/features/workflows/src/linux/engine/workflows.lua	283	survived	string	"error"	""

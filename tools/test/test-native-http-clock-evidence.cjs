@@ -17,9 +17,10 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('node:os');
 const crypto = require('node:crypto');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const childProcess = require('node:child_process');
-const evidence = require('../ci/native_http_clock_evidence.cjs');
+const evidence = require('../ci/verdicts/native_http_clock_evidence.cjs');
+const { commandFact } = require('./fixtures/planted-clock-evidence.cjs');
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SWIFT = [
 	'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift',
@@ -197,27 +198,7 @@ function modeledPayload() {
 		architecture: 'arm64',
 		signature: 'existing_build_codesign_strict_verified_same_image'
 	};
-	const fact = {
-		version: 1,
-		command: { phase: 'complete', status: 0 },
-		exit_status: 0,
-		original_failed: false,
-		literal_true_settlement: true,
-		stdin_closed: true,
-		stderr_closed: true,
-		stdout_closed: true,
-		command_group_debt: false,
-		command_file_debt: false,
-		owner: {
-			worker_pid: 321,
-			group_id: 321,
-			closed: true,
-			reservation_lost: false,
-			signals: [],
-			live_group_members: [],
-			escaped_sessions_managed: false
-		}
-	};
+	const fact = commandFact();
 	const write = (name, value) =>
 		fs.writeFileSync(
 			path.join(root, name),
@@ -451,7 +432,7 @@ function runWorkflowStep(body, commandStatus = 0, captureStatus = 0) {
 	fs.writeFileSync(
 		node,
 		`#!/bin/sh
-if [ "$1" = tools/ci/native_http_clock_evidence.cjs ]; then exit 0; fi
+if [ "$1" = tools/ci/verdicts/native_http_clock_evidence.cjs ]; then exit 0; fi
 exec ${shellQuote(process.execPath)} "$@"
 `,
 		{ mode: 0o700 }
@@ -1356,7 +1337,7 @@ try {
 			'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py'
 		);
 		execFileSync(
-			require('../lib/python.cjs').pythonExecutable(),
+			require('../lib/host/python.cjs').pythonExecutable(),
 			['-I', '-c', 'import py_compile,sys; py_compile.compile(sys.argv[1],doraise=True)', source],
 			{ stdio: 'pipe' }
 		);

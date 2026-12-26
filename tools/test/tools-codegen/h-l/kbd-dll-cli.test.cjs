@@ -70,6 +70,7 @@ const modules = {
 module.exports = {
 	state,
 	kbdDll: (name) => modules[name],
+	windowsBuild: (name) => modules[name],
 	kbdSource: { fromSource: (document) => ({ model: { ...MODEL, from: document }, omitted: ['k'] }) }
 };
 const MODEL = {
@@ -90,15 +91,15 @@ const MODEL = {
 
 function plant(t) {
 	const tree = makeTree(t, [SCRIPT]);
-	tree.write(`${repoPath('{tools.lib}')}/generator.cjs`, STUB_GENERATOR);
-	tree.write(`${repoPath('{tools.lib}')}/layout-source.cjs`, STUB_SOURCE);
+	tree.write(`${repoPath('{tools.lib}')}/layouts/generator.cjs`, STUB_GENERATOR);
+	tree.write(`${repoPath('{tools.lib}')}/layouts/layout-source.cjs`, STUB_SOURCE);
 	tree.write('in/model.json', JSON.stringify(MODEL));
 	tree.write('in/layout.toml', 'toml-text');
 	tree.write('in/layout.klc', 'klc-text');
 	return {
 		tree,
 		cli: require(path.join(tree.root, SCRIPT)),
-		stub: require(path.join(tree.root, `${repoPath('{tools.lib}')}/generator.cjs`)),
+		stub: require(path.join(tree.root, `${repoPath('{tools.lib}')}/layouts/generator.cjs`)),
 		at: (rel) => path.join(tree.root, rel)
 	};
 }
@@ -127,7 +128,7 @@ test('the input kind follows the extension, whatever its case', (t) => {
 test('only a layout source can hold what Windows has no key for', (t) => {
 	const { tree, at } = plant(t);
 	tree.write(
-		`${repoPath('{tools.lib}')}/generator.cjs`,
+		`${repoPath('{tools.lib}')}/layouts/generator.cjs`,
 		STUB_GENERATOR.replace("from: 'klc', text: bytes.toString()", "...MODEL, from: 'klc'")
 	);
 	for (const [rel, from, omitted] of [
@@ -299,7 +300,7 @@ test('build refuses an existing directory and leaves no directory on a bad write
 test('a read-back difference prints at most twenty details and writes nothing', (t) => {
 	const { tree, at } = plant(t);
 	tree.write(
-		`${repoPath('{tools.lib}')}/generator.cjs`,
+		`${repoPath('{tools.lib}')}/layouts/generator.cjs`,
 		STUB_GENERATOR.replace(
 			'diffs: () => []',
 			'diffs: () => Array.from({ length: 25 }, (_, i) => i)'

@@ -165,6 +165,18 @@ h.describe("dialog host: running a request", function()
 		end)
 	end)
 
+	h.it("closes the private text file it read", function()
+		local open, closed = io.open, 0
+		io.open = function(path, ...)
+			if path ~= "/private/text" then return open(path, ...) end
+			return { read = function() return "a secret" end, close = function() closed = closed + 1; return true end }
+		end
+		local ok, failure = pcall(main, { "--question", "--text-file=/private/text" }, function() return nil, "stop" end)
+		io.open = open
+		if not ok then error(failure, 0) end
+		h.assert_eq(closed, 1)
+	end)
+
 	h.it("fails rather than show a text it cannot read and remove", function()
 		local function refused(path)
 			local bound = 0
@@ -240,7 +252,7 @@ h.describe("dialog host: guarded run", function()
 		end)
 		local err = sink()
 		h.assert_eq(Host.refuse_guarded({ "--info" }, "/nonexistent/record", nil, err), 74)
-		h.assert_contains(err.text, "/nonexistent/record")
+		h.assert_eq(err.text, "ergopti dialog: the test runner's dialog record cannot be written: /nonexistent/record\n")
 		h.assert_eq(Host.refuse_guarded({ "--info" }, "/dev/full", nil, sink()), 74, "a full disk is no record")
 	end)
 end)

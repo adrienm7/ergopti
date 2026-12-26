@@ -507,7 +507,7 @@ function M.cancel(expected)
 	if _active == request then _active = nil end
 	if _retry_request == request then _retry_request = nil end
 	if _retained == request then _retained = nil end
-	Logger.info(LOG, "Ollama model pull cancelled for '%s'.", request.tag)
+	Logger.info(LOG, "Ollama model pull canceled for '%s'.", request.tag)
 	if type(request.on_retired) == "function" and not request.retirement_notified then
 		request.retirement_notified = true
 		local called, err = pcall(request.on_retired)

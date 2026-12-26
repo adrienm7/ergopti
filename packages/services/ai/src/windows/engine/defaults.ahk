@@ -205,7 +205,8 @@ LLM_Defaults_Load() {
 
 	; Numbers
 	for key in ["llm_num_predictions", "llm_debounce_ms", "llm_context_length",
-		"llm_min_words", "llm_max_words", "llm_pred_indent", "llm_ollama_port", "llm_ollama_owned_port"] {
+		"llm_min_words", "llm_max_words", "llm_pred_indent", "llm_ollama_port", "llm_ollama_owned_port",
+		"llm_min_request_interval_ms"] {
 		if !_LLMD_HasKey(raw, key)
 			missing.Push(key)
 		else

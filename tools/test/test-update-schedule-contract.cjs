@@ -39,6 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const UPDATER = appPath('_shared', 'updater', 'data');
@@ -46,7 +47,7 @@ const DEFAULTS_PATH = path.join(UPDATER, 'defaults.json');
 const VECTORS_PATH = path.join(UPDATER, 'schedule_vectors.json');
 const SCHEDULE_PATH = path.join(UPDATER, 'schedule.js');
 const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
-const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'codegen-update-schedule.cjs');
+const GENERATOR_PATH = path.join(ROOT, 'tools', 'codegen', 'network/codegen-update-schedule.cjs');
 const LOCALE_COUNT = 21;
 const MIN_VECTORS = {
 	due: 15,
@@ -361,7 +362,10 @@ function checkLocales(timing) {
 // ==========================================
 
 function checkGeneratedData(defaults) {
-	expect(fs.existsSync(GENERATOR_PATH), 'tools/codegen/codegen-update-schedule.cjs must exist');
+	expect(
+		fs.existsSync(GENERATOR_PATH),
+		'tools/codegen/network/codegen-update-schedule.cjs must exist'
+	);
 	if (!fs.existsSync(GENERATOR_PATH)) return;
 	// eslint-disable-next-line global-require
 	const generator = require(GENERATOR_PATH);
@@ -404,10 +408,10 @@ function checkModeRow() {
 function checkPorts() {
 	for (const entry of PORTS) {
 		expect(fs.existsSync(appPath(entry.port)), `${entry.port} must exist`);
-		const testPath = appPath(entry.test);
-		expect(fs.existsSync(testPath), `${entry.test} must exist`);
-		if (fs.existsSync(testPath)) {
-			let source = fs.readFileSync(testPath, 'utf8');
+		const replay = testPath(entry.test);
+		expect(fs.existsSync(replay), `${entry.test} must exist`);
+		if (fs.existsSync(replay)) {
+			let source = fs.readFileSync(replay, 'utf8');
 			// Both Lua drivers register one shared contract, which replays the file.
 			if (source.includes(`"${LUA_CONTRACT}"`))
 				source += fs.readFileSync(appPath('_shared', ...LUA_CONTRACT.split('.')) + '.lua', 'utf8');
@@ -417,7 +421,9 @@ function checkPorts() {
 			);
 		}
 		if (entry.wiring) {
-			const wiring = fs.readFileSync(appPath(entry.wiring.file), 'utf8');
+			const wiring = entry.wiring.file.endsWith('.ahk')
+				? windowsSuite()
+				: fs.readFileSync(appPath(entry.wiring.file), 'utf8');
 			expect(wiring.includes(entry.wiring.needle), `${entry.wiring.file} must run ${entry.test}`);
 		}
 	}

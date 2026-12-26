@@ -893,7 +893,7 @@ _GestureConfirmThenInvoke(ActionName, BindingId, Target, Sys) {
 		try {
 			global GESTURE_ACTIONS_ON_ACTIVE_WINDOW
 			if A_IsSuspended {
-					LoggerInfo("gestures", "'{1}' was cancelled before its confirmation: the script is suspended.", ActionName)
+					LoggerInfo("gestures", "'{1}' was canceled before its confirmation: the script is suspended.", ActionName)
 					return false
 			}
 			if GESTURE_ACTIONS_ON_ACTIVE_WINDOW.Has(ActionName) && !_GestureConfirmedTargetIsLive(Target, Sys) {
@@ -1105,7 +1105,7 @@ _GestureRestartAbortReservation(Epoch) {
 
 ; The one elevated launch of the touchpad restart worker, shared by the gesture
 ; menu and the onboarding wizard: each elevation site adds to the antivirus
-; surface of the compiled exe (tools/ci/windows-exe-av-surface.json).
+; surface of the compiled exe (tools/ci/security/windows-exe-av-surface.json).
 ; ShellExecute's "Hide" show command reaches the elevated console, so no window
 ; flashes. The script is the file this driver just wrote, with no
 ; Mark-of-the-Web, so the RemoteSigned policy runs it.

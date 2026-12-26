@@ -13,7 +13,9 @@
  * 1. Only whole expressions and whole statements inside a function body are
  *    woven. What runs once or as the script loads (static values, defaults,
  *    top-level code) is left to a process of its own.
- * 2. The number also comes from a file the script includes (ahk-child.cjs), so a
+ * 2. Each woven place also notes that it was evaluated: a test that does not
+ *    evaluate it cannot kill its mutants.
+ * 3. The number also comes from a file the script includes (ahk-child.cjs), so a
  *    child process a test starts from the same source runs the same mutant.
  * ==============================================================================
  */
@@ -195,22 +197,23 @@ function cutsStatement(slot, mutant, source) {
 	return mutant.operator === 'arithmetic' && /^\s*[)\],]/.test(source.slice(mutant.end));
 }
 
-/** The text of one slot holding its original and every variant. */
-function slotText({ kind }, original, variants) {
+/** The text of one slot holding its original and every variant, and noting that it runs. */
+function slotText({ kind, place }, original, variants) {
+	const met = `${SWITCH}.Met[${place}] := true`;
 	const on = (number) => `${SWITCH}.On = ${number}`;
 	// A line starting with « ( » would open a continuation section.
 	if (kind === 'expression') {
 		const choices = variants.map(({ number, text }) => `${on(number)} ? (${text}\n)\n: `);
-		return ` (${choices.join('')}(${original}\n))`;
+		return ` (${met}, ${choices.join('')}(${original}\n))`;
 	}
 	const branches = variants.map(({ number, text }) => `if (${on(number)}) {\n${text}\n}\nelse `);
 	// A bare block after a line « Fn(A, B) » would make it the definition of a function.
-	return `\nswitch 1 {\ncase 1:\n${branches.join('')}{\n${original}\n}\n}\n`;
+	return `\nswitch 1 {\ncase 1:\n${met}\n${branches.join('')}{\n${original}\n}\n}\n`;
 }
 
 /** Gives each mutant its slot, and sorts out those no slot takes. */
 function placeMutants(source, mutants, slots) {
-	const placed = { woven: [], full: [], apart: [] };
+	const placed = { woven: [], full: [], apart: [], places: new Map() };
 	mutants.forEach((mutant, index) => {
 		const slot = slots.find(({ start, end }) => start <= mutant.start && mutant.end <= end);
 		if (!slot) return placed.apart.push(index);
@@ -225,6 +228,7 @@ function placeMutants(source, mutants, slots) {
 		if (slot.size + text.length > LONGEST) return placed.full.push(index);
 		slot.size += text.length + CHOICE;
 		slot.variants.push({ number: index + 1, text });
+		placed.places.set(index, slot.place);
 		return placed.woven.push(index);
 	});
 	return placed;
@@ -235,13 +239,21 @@ function placeMutants(source, mutants, slots) {
  * @param {string} source File text.
  * @param {object[]} mutants Its mutants; the number of each is its index plus one.
  * @param {string} include The line that brings what a child script is told.
- * @returns {{text: string, woven: number[], full: number[], apart: number[], owners: number[][]}}
- *   The script, and the indexes it holds, those a further script may hold, and
+ * @param {boolean} [probe] Whether the script only notes the places it evaluates.
+ * @param {Set<number>} [noted] Places to note although none of these mutants is there.
+ * @returns {{text: string, woven: number[], full: number[], apart: number[], places: Map<number, number>, owners: number[][]}}
+ *   places gives the place of each woven mutant, the same for every script of a
+ *   source. The script, and the indexes it holds, those a further script may hold, and
  *   those only a process of their own can judge. owners[i] lists the mutants
  *   on line i + 1 of the script, to find the one it refuses to load for.
  */
-function weave(source, mutants, include) {
-	const slots = listSlots(source).map((slot) => ({ ...slot, variants: [], size: 0 }));
+function weave(source, mutants, include, probe = false, noted = new Set()) {
+	const slots = listSlots(source).map((slot, index) => ({
+		...slot,
+		place: index + 1,
+		variants: [],
+		size: 0
+	}));
 	const placed = placeMutants(source, mutants, slots);
 	const pieces = [];
 	const owners = [];
@@ -251,17 +263,46 @@ function weave(source, mutants, include) {
 		pieces.push(piece);
 		line += piece.split('\n').length - 1;
 	};
-	for (const slot of slots.filter(({ variants }) => variants.length > 0)) {
+	const used = ({ variants, place }) => variants.length > 0 || noted.has(place);
+	for (const slot of slots.filter(used)) {
 		if (slot.start < at) throw new Error(`two slots overlap at offset ${slot.start}`);
 		push(source.slice(at, slot.start));
 		const first = line;
-		push(slotText(slot, source.slice(slot.start, slot.end), slot.variants));
+		push(slotText(slot, source.slice(slot.start, slot.end), probe ? [] : slot.variants));
 		for (let owned = first; owned <= line; owned += 1)
 			owners[owned] = [...(owners[owned] || []), ...slot.variants.map(({ number }) => number - 1)];
 		at = slot.end;
 	}
-	const own = `${include}\nclass ${SWITCH} {\n\tstatic On := ${TOLD}.Mutant\n}\n`;
+	const told = [
+		'static __New() {',
+		`\t\tif ${TOLD}.Log == ""`,
+		'\t\t\treturn',
+		// A fixture may answer these itself, and would then hide that it loads the source.
+		'\t\tAppend := FileAppend, Open := FileOpen',
+		'\t\tif Append.IsBuiltIn',
+		`\t\t\tAppend("x", ${TOLD}.Log)`,
+		'\t\telse if Open.IsBuiltIn',
+		`\t\t\tOpen(${TOLD}.Log, "a").Write("x")`,
+		'\t\telse',
+		'\t\t\tthrow Error("A fixture that replaces both FileAppend and FileOpen hides what it loads.")',
+		'\t}'
+	].join('\n');
+	const own = `${include}\nclass ${SWITCH} {\n\tstatic On := ${TOLD}.Mutant, Met := Map()\n\t${told}\n}\n`;
 	return { text: `${pieces.join('')}${source.slice(at)}\n${own}`, ...placed, owners };
 }
 
-module.exports = { listSlots, SWITCH, weave };
+/**
+ * Finds the place of a mutant without weaving it.
+ * @param {string} source File text.
+ * @returns {(mutant: {start: number, end: number}) => number|undefined} The number « weave »
+ *   gives its place, or nothing for a mutant outside every one.
+ */
+function placeFinder(source) {
+	const slots = listSlots(source);
+	return (mutant) => {
+		const at = slots.findIndex(({ start, end }) => start <= mutant.start && mutant.end <= end);
+		return at === -1 ? undefined : at + 1;
+	};
+}
+
+module.exports = { listSlots, placeFinder, SWITCH, weave };

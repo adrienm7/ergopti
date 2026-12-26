@@ -73,7 +73,7 @@ const WEB_GENERATORS = [
 		outputs: ['{layouts}/_generated/web/emulation_data.js']
 	},
 	{
-		script: 'codegen/codegen-layout-analysis-data-js.cjs',
+		script: 'codegen/layouts/codegen-layout-analysis-data-js.cjs',
 		// 13 s of the 19 s the registry takes: the pre-commit regeneration runs it
 		// only when one of its sources is staged.
 		precommitInputs: [
@@ -84,7 +84,7 @@ const WEB_GENERATORS = [
 			'{analyzer}/src/common/analyser_scores.js',
 			// sourceText() reads each corpus file as the engine counts it.
 			'{analyzer}/src/common/shortcut_typing/shortcut_typing.js',
-			'{tools}/codegen/codegen-layout-analysis-data-js.cjs'
+			'{tools}/codegen/layouts/codegen-layout-analysis-data-js.cjs'
 		],
 		outputs: [
 			'{analyzer}/_generated/analysis_data.js',
@@ -153,11 +153,11 @@ const WEB_GENERATORS = [
 	},
 	{
 		// The usual layouts the site draws beside Ergopti, from the editor's own table.
-		script: 'codegen/codegen-reference-keylayouts.cjs',
+		script: 'codegen/layouts/codegen-reference-keylayouts.cjs',
 		precommitInputs: [
 			'{editor}/src/common/layout_composer/',
 			'{editor}/_generated/layout_composer/',
-			'{tools}/codegen/codegen-reference-keylayouts.cjs'
+			'{tools}/codegen/layouts/codegen-reference-keylayouts.cjs'
 		],
 		outputs: ['{layouts.reference}/azerty.keylayout']
 	}

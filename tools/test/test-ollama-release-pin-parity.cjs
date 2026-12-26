@@ -34,7 +34,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const zlib = require('node:zlib');
 const generators = require('../build/generators.cjs');
 const PinTool = require('../build/pin-ollama-release.cjs');
-const { trackedUnder } = require('../lib/driver-files.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SELF = 'tools/test/test-ollama-release-pin-parity.cjs';

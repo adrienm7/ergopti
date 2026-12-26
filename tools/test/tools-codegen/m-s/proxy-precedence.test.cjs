@@ -13,14 +13,14 @@
 
 const { expand: repoPath } = require('#paths');
 const test = require('node:test');
-const { bashExecutable } = require('../../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { REPO, withTree, runScript, read, put } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-proxy-precedence.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/network/codegen-proxy-precedence.cjs`;
 const { project, generate, nested, flat, SOURCE, SCRIPTS } = require(path.join(REPO, SCRIPT));
 
 // ==========================================

@@ -8,7 +8,7 @@ on:
     paths:
       - .github/workflows/windows-test-replay.yml
       - .github/ci/ahk-replay/**
-      - tools/ci/windows-test-replay.cjs
+      - tools/ci/windows/windows-test-replay.cjs
   workflow_dispatch:
     inputs:
       selection:
@@ -40,7 +40,7 @@ jobs:
           node-version-file: '.node-version'
 
       - name: Verify replay receipt validation
-        run: node tools/ci/windows-test-replay.cjs --self-test
+        run: node tools/ci/windows/windows-test-replay.cjs --self-test
 
       - uses: actions/setup-python@v5
         id: python
@@ -206,7 +206,7 @@ jobs:
               foreach ($file in @($plan, $tap, $discoveryTap, $manifest, $discoveryManifest)) { if (Test-Path -LiteralPath $file) { throw 'A prior E2E artifact could not be retired.' } }
               node tools/test/test-ahk-runner-arguments.cjs
               if ($LASTEXITCODE -ne 0) { throw 'The native runner argument controls failed.' }
-              . ./tools/ci/ahk-tap-follower.ps1
+              . ./tools/ci/windows/ahk-tap-follower.ps1
               foreach ($phase in @('discovery', 'execution')) {
                   if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA -or (Get-FileHash -LiteralPath $runner -Algorithm SHA256).Hash -cne $runnerHash) { throw 'The native E2E runner changed after admission.' }
                   $phaseTap = if ($phase -ceq 'discovery') { $discoveryTap } else { $tap }
@@ -344,7 +344,7 @@ jobs:
         run: |
           $output = Join-Path $env:RUNNER_TEMP 'ahk-replay-evidence'
           Write-Host "Replay child timeout (ms): $env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS"
-          node tools/ci/windows-test-replay.cjs --ahk "$env:ERGOPTI_REPLAY_AHK" --selection "$env:ERGOPTI_REPLAY_SELECTION" --timeout-ms "$env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS" --output "$output"
+          node tools/ci/windows/windows-test-replay.cjs --ahk "$env:ERGOPTI_REPLAY_AHK" --selection "$env:ERGOPTI_REPLAY_SELECTION" --timeout-ms "$env:ERGOPTI_REPLAY_CHILD_TIMEOUT_MS" --output "$output"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Retain exact native execution evidence

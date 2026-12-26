@@ -22,7 +22,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { CATALOGUE, loadBehaviors, projectBehaviors } = require('../lib/behavior-capabilities.cjs');
+const {
+	CATALOGUE,
+	loadBehaviors,
+	projectBehaviors
+} = require('../lib/features/behavior-capabilities.cjs');
 
 const FOLDERS = {
 	windows: repoPaths.rel('ergoptia.windows'),

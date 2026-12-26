@@ -1,0 +1,740 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.linux}/ergopti_hotstrings.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/lifecycle/**/*.lua"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "keystats.cancel_hold_intervals()",
+			"original": "keystats.cancel_hold_intervals()",
+			"replacement": "do end",
+			"reason": "the pause listener, run right after this reset, cancels the hold intervals again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if paused then keystats.cancel_hold_intervals() end",
+			"original": "paused",
+			"replacement": "false",
+			"reason": "the reset callback already canceled the hold intervals on the same pause"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if paused then keystats.cancel_hold_intervals() end",
+			"original": "keystats.cancel_hold_intervals()",
+			"replacement": "do end",
+			"reason": "the reset callback already canceled the hold intervals on the same pause"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if keystats.is_context_protected(app, _polled_window.title or \"\") ~= false then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the title of a window with no title matches no private-window marker either way"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if secure_focus_guard.blocks_text() then keystats.discard_roi(); return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "no caller reads publish_admitted_focus()'s result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "or keystats.is_unrecorded_app(context.app_id) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "no caller reads publish_admitted_focus()'s result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "no caller reads publish_admitted_focus()'s result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return admitted",
+			"original": "admitted",
+			"replacement": "nil",
+			"reason": "no caller reads refresh_admitted_focus()'s result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
+			"original": "input_capture_gate ~= nil",
+			"replacement": "false",
+			"reason": "main() runs once per process and input_capture_gate is nil until it assigns it: the guard is unreachable"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
+			"original": "error(\"input capture gate already initialised\")",
+			"replacement": "do end",
+			"reason": "unreachable guard: main() runs once per process"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
+			"original": "\"input capture gate already initialised\"",
+			"replacement": "\"\"",
+			"reason": "message of an unreachable guard"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "{ trigger = MagicKey.get(), expander_gap_ms = (engine:tail_timing_receipt(2) or {}).expander_gap_ms,",
+			"original": "2",
+			"replacement": "3",
+			"reason": "a repeat needs two word characters before the magic key, so both counts are within the buffer and give the same expander gap"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local queued_input, expansion_committed = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every path with a result assigns expansion_committed; without one there is no queued input to replay"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "utf8.len(result.trigger or \"\") or #(result.trigger or \"\"),",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the '#' fallback runs only on invalid UTF-8, which the catalogue decoder refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "utf8.len(result.replacement or \"\") or #(result.replacement or \"\"),",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the '#' fallback runs only on invalid UTF-8, which the catalogue decoder refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "expansion_committed = ok_run and outcome.ok == true",
+			"original": "expansion_committed = ok_run and outcome.ok == true",
+			"replacement": "do end",
+			"reason": "a template result's follow-up and the not-committed branch both reset the engine as 'gone', and the queued replay also runs for result.template"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not expansion_committed",
+			"replacement": "true",
+			"reason": "_undoable was cleared at the top of this keystroke and keys typed during the template are queued, so it is already nil"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not expansion_committed",
+			"replacement": "false",
+			"reason": "same: _undoable is already nil on this path"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not",
+			"replacement": "",
+			"reason": "same: _undoable is already nil on this path"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "_undoable = nil",
+			"replacement": "do end",
+			"reason": "same: _undoable is already nil on this path"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "backspace_count is always a number (the debug line just above formats it with %d), so the fallback is never read"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "_undoable = nil",
+			"original": "_undoable = nil",
+			"replacement": "do end",
+			"reason": "only the committed branch sets _undoable after the keystroke cleared it, so it is already nil here"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local candidates, over = {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "'over' is read only after rows exist; with hotstrings off the list is empty and the function returns first"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local magic_next = over > 0 and candidates[1].by_magic",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "with over == 0 the first row is an own or dynamic row, which never carries by_magic"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if prediction_engine or (dyn_hotstrings and dyn_hotstrings.is_enabled()) then",
+			"original": "prediction_engine or (dyn_hotstrings and dyn_hotstrings.is_enabled())",
+			"replacement": "true",
+			"reason": "the widened block only reads the buffer; both consumers are guarded again inside it"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "engine:reset(nil, nil, \"keep\", \"gone\")",
+			"original": "\"keep\"",
+			"replacement": "\"\"",
+			"reason": "the reset is followed by forget_ai_context, which resets the AI context again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local src = debug.getinfo(1, \"S\").source",
+			"original": "1",
+			"replacement": "2",
+			"reason": "real children started by bare name, ./ and absolute path: level 1 and level 2 are the same chunk of this file"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local path = src:match(\"^@(.+)$\") or \".\"",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "started the entry by bare, dot and absolute path: a file's source always begins with @, so the fallback is never taken"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local entry = assert(debug.getinfo(1, \"S\").source:match(\"^@(.+)$\"), \"the entry point has no file\")",
+			"original": "\"the entry point has no file\"",
+			"replacement": "\"\"",
+			"reason": "every file start has an @ source, so the assertion message is never raised"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if jit then jit.opt.start(\"maxtrace=8000\", \"maxmcode=16384\") end",
+			"original": "jit",
+			"replacement": "true",
+			"reason": "a boot under LuaJIT: the jit global always exists there"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if loaded then pcall(BootstrapLog.append, \"boot_failed\") end",
+			"original": "loaded",
+			"replacement": "true",
+			"reason": "bootstrap_log failing to load leaves an error string; pcall(string.append) is nil and fails silently"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.setenv(\"ERGOPTI_LITERAL_DAEMON\", \"1\", 1) == 0, \"cannot export daemon search order\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a launcher that already exported ERGOPTI_LITERAL_DAEMON: any non-zero overwrite flag overwrites"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.setenv(\"ERGOPTI_LITERAL_DAEMON\", \"1\", 1) == 0, \"cannot export daemon search order\")",
+			"original": "\"cannot export daemon search order\"",
+			"replacement": "\"\"",
+			"reason": "setenv of a fixed valid name only fails out of memory: the message is not reachable"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return not privacy_owners.driver_control or privacy_owners.driver_control:stop() == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "quit with the owner answering true and false: the coordinator discards the result of an owner with no wait_for_ack or when_settled"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return not privacy_owners.driver_control or privacy_owners.driver_control:stop() == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quit with the owner answering true and false: the coordinator discards the result of an owner with no wait_for_ack or when_settled"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return not privacy_owners.field_run or privacy_owners.field_run:stop() == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "quit with the owner answering true and false: the coordinator discards the result of an owner with no wait_for_ack or when_settled"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return not privacy_owners.field_run or privacy_owners.field_run:stop() == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quit with the owner answering true and false: the coordinator discards the result of an owner with no wait_for_ack or when_settled"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return not privacy_owners.menu_rebuild or privacy_owners.menu_rebuild.stop() == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "quit with the owner answering true and false: the coordinator discards the result of an owner with no wait_for_ack or when_settled"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return not privacy_owners.menu_rebuild or privacy_owners.menu_rebuild.stop() == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quit with the owner answering true and false: the coordinator discards the result of an owner with no wait_for_ack or when_settled"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not switch or not switch.is_initialised() then callback(); return true end",
+			"original": "not switch or not switch.is_initialised()",
+			"replacement": "false",
+			"reason": "quit with the switch never started and without gestures: when_settled only runs after stop refused, so the owner exists, and its return is discarded"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not switch or not switch.is_initialised() then callback(); return true end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "quit with the switch never started and without gestures: when_settled only runs after stop refused, so the owner exists, and its return is discarded"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not switch or not switch.is_initialised() then callback(); return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quit with the switch never started and without gestures: when_settled only runs after stop refused, so the owner exists, and its return is discarded"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not gestures then callback(); return true end",
+			"original": "not gestures",
+			"replacement": "false",
+			"reason": "quit with the switch never started and without gestures: when_settled only runs after stop refused, so the owner exists, and its return is discarded"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not gestures then callback(); return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quit with the switch never started and without gestures: when_settled only runs after stop refused, so the owner exists, and its return is discarded"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quit with a slow layout switch: the coordinator discards when_settled's return"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return not migration or migration.shutdown() == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "quit with a slow key migration: the coordinator discards this owner's result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return not migration or migration.shutdown() == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quit with a slow key migration: the coordinator discards this owner's result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "quit with a slow key migration: the coordinator discards this owner's result"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return sequences == nil or sequences.stop() ~= false",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "quit with sequences loaded and absent: stop() is still called and its owner's result is discarded"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return sequences == nil or sequences.stop() ~= false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "quit with sequences loaded and absent: stop() is still called and its owner's result is discarded"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local default_layout = (os.getenv(\"XKBLAYOUT\") or \"\"):lower()",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "XKBLAYOUT unset: the fallback and its mutation are both not azerty, so qwerty"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a present and an absent catalogue folder: is_directory's result is never read, only its errors"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if code == \"ENOENT\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a present and an absent catalogue folder: is_directory's result is never read, only its errors"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return false, \"postponed\"",
+			"original": "false, \"postponed\"",
+			"replacement": "nil",
+			"reason": "a reload postponed by a window operation and by a program, from the magic key and the layout manager: both callers only compare with true"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return false, \"postponed\"",
+			"original": "\"postponed\"",
+			"replacement": "\"\"",
+			"reason": "a reload postponed by a window operation and by a program, from the magic key and the layout manager: both callers only compare with true"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "now = function() return require(\"luv\").hrtime() / 1e9 end,",
+			"original": "1e9",
+			"replacement": "1000000001",
+			"reason": "the quit deadline: a clock scaled by 1e9/(1e9+1) differs by one nanosecond per second"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local _metrics_admitted = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a character delivered with no physical press: handle_char assigns _metrics_admitted on every path before reading it"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local _previous_key_complex = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Shift held on the very first key: the previous-key flag only widens a delay between two typed keys"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "keystats.cancel_hold_intervals()",
+			"original": "keystats.cancel_hold_intervals()",
+			"replacement": "do end",
+			"reason": "pause by gesture: the pause listener, run right after this reset, cancels the hold intervals again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if paused then keystats.cancel_hold_intervals() end",
+			"original": "paused",
+			"replacement": "false",
+			"reason": "pause and resume: the reset callback already canceled the hold intervals on the same pause"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if paused then keystats.cancel_hold_intervals() end",
+			"original": "keystats.cancel_hold_intervals()",
+			"replacement": "do end",
+			"reason": "pause and resume: the reset callback already canceled the hold intervals on the same pause"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if keystats.is_context_protected(app, _polled_window.title or \"\") ~= false then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a window with no title: it matches no private-window marker either way"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if secure_focus_guard.blocks_text() then keystats.discard_roi(); return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a blocked, unrecorded and admitted focus: no caller reads the result of publish/refresh_admitted_focus"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "or keystats.is_unrecorded_app(context.app_id) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a blocked, unrecorded and admitted focus: no caller reads the result of publish/refresh_admitted_focus"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a blocked, unrecorded and admitted focus: no caller reads the result of publish/refresh_admitted_focus"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "return admitted",
+			"original": "admitted",
+			"replacement": "nil",
+			"reason": "a blocked, unrecorded and admitted focus: no caller reads the result of publish/refresh_admitted_focus"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
+			"original": "error(\"input capture gate already initialised\")",
+			"replacement": "do end",
+			"reason": "main() runs once per process and input_capture_gate is nil until it assigns it: the guard is unreachable"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialised\") end",
+			"original": "\"input capture gate already initialised\"",
+			"replacement": "\"\"",
+			"reason": "main() runs once per process and input_capture_gate is nil until it assigns it: the guard is unreachable"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "_undoable = nil",
+			"original": "_undoable = nil",
+			"replacement": "do end",
+			"reason": "a window acquiring the capture gate after 'ab': guard.invalidate() then runs reset_text, which clears the same undo, offer and buffer"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "_last_offered = nil",
+			"original": "_last_offered = nil",
+			"replacement": "do end",
+			"reason": "a window acquiring the capture gate after 'ab': guard.invalidate() then runs reset_text, which clears the same undo, offer and buffer"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "engine:reset(false)",
+			"original": "engine:reset(false)",
+			"replacement": "do end",
+			"reason": "a window acquiring the capture gate after 'ab': guard.invalidate() then runs reset_text, which clears the same undo, offer and buffer"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "engine:reset(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a window acquiring the capture gate after 'ab': guard.invalidate() then runs reset_text, which clears the same undo, offer and buffer"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if tooltip_preview then tooltip_preview.hide() end",
+			"original": "tooltip_preview",
+			"replacement": "false",
+			"reason": "a window acquiring the capture gate with a bubble up: reset_text, run by guard.invalidate(), hides the same bubble and overlay again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if tooltip_preview then tooltip_preview.hide() end",
+			"original": "tooltip_preview.hide()",
+			"replacement": "do end",
+			"reason": "a window acquiring the capture gate with a bubble up: reset_text, run by guard.invalidate(), hides the same bubble and overlay again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if llm_overlay then llm_overlay.hide() end",
+			"original": "llm_overlay",
+			"replacement": "false",
+			"reason": "a window acquiring the capture gate with a bubble up: reset_text, run by guard.invalidate(), hides the same bubble and overlay again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if llm_overlay then llm_overlay.hide() end",
+			"original": "llm_overlay.hide()",
+			"replacement": "do end",
+			"reason": "a window acquiring the capture gate with a bubble up: reset_text, run by guard.invalidate(), hides the same bubble and overlay again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "{ trigger = MagicKey.get(), expander_gap_ms = (engine:tail_timing_receipt(2) or {}).expander_gap_ms,",
+			"original": "2",
+			"replacement": "3",
+			"reason": "input p★/po★ with a delay: a repeat needs two word characters before the magic key, so tail 2 and 3 both exist and give the same expander gap"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local queued_input, expansion_committed = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "input ordinary keys and a dry-run match: with no result the queue is nil and nothing else reads the flag; with one it is reassigned"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "utf8.len(result.trigger or \"\") or #(result.trigger or \"\"),",
+			"original": "or",
+			"replacement": "and",
+			"reason": "input a trigger that is not valid UTF-8 (a\\255): the catalogue refuses it at load, so this byte-length fallback of the trigger is never taken"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "expansion_committed = ok_run and outcome.ok == true",
+			"original": "expansion_committed = ok_run and outcome.ok == true",
+			"replacement": "do end",
+			"reason": "input a template that succeeds, then a word-start trigger: committed or not, the line is reset as gone and the queue replayed (template with action is refused at load)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not expansion_committed",
+			"replacement": "true",
+			"reason": "input a template that fails or succeeds, then Backspace: _undoable is already nil since the key began"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not expansion_committed",
+			"replacement": "false",
+			"reason": "input a template that fails or succeeds, then Backspace: _undoable is already nil since the key began"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "not",
+			"replacement": "",
+			"reason": "input a template that fails or succeeds, then Backspace: _undoable is already nil since the key began"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not expansion_committed then _undoable = nil end",
+			"original": "_undoable = nil",
+			"replacement": "do end",
+			"reason": "input a template that fails or succeeds, then Backspace: _undoable is already nil since the key began"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "input an expansion then Backspace: every matcher, repeat and dictionary result carries a numeric backspace_count, so the fallback is never read"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "_undoable = nil",
+			"original": "_undoable = nil",
+			"replacement": "do end",
+			"reason": "input a failed output then Backspace: _undoable was already cleared when this key began"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local candidates, over = {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "input a disabled application with the preview: over is read only after candidates exist, and then it was reassigned"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "local magic_next = over > 0 and candidates[1].by_magic",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "input dynamic @ rows with over 0: by_magic is only set on rows counted in over"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if prediction_engine or (dyn_hotstrings and dyn_hotstrings.is_enabled()) then",
+			"original": "prediction_engine or (dyn_hotstrings and dyn_hotstrings.is_enabled())",
+			"replacement": "true",
+			"reason": "input typing with neither AI nor dynamic rules: the branch only reads the buffer and both uses re-check their owner"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "engine:reset(nil, nil, \"keep\", \"gone\")",
+			"original": "\"keep\"",
+			"replacement": "\"\"",
+			"reason": "input a private dynamic expansion: forget_ai_context resets the AI context right after, whatever effect the reset named"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "shutdown.request(\"signal handler startup refused\", \"signal handler startup refused\")",
+			"original": "\"signal handler startup refused\"",
+			"replacement": "\"\"",
+			"reason": "input refused signal handlers: the hook is not running yet, so the emergency reason is never used"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not privacy_owners.startup_checkpoint() then return end",
+			"original": "not privacy_owners.startup_checkpoint()",
+			"replacement": "false",
+			"reason": "input a Quit at signal install or output open: begin_preparation asserts none is pending just before and no port runs between"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if rebuild_tray_menu then rebuild_tray_menu() end",
+			"original": "rebuild_tray_menu",
+			"replacement": "true",
+			"reason": "input the tray callback: the menu context exists only once rebuild_tray_menu is assigned"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "tray_menu.setFallbackMenu(\"Ergopti \" .. (opts.layout or \"qwerty\"), quit_label,",
+			"original": "\"qwerty\"",
+			"replacement": "\"\"",
+			"reason": "input --tray with no --layout: the argument parser always sets opts.layout"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if tray_menu and menu_builder then",
+			"original": "tray_menu and menu_builder",
+			"replacement": "true",
+			"reason": "input an update found without a tray, and after a tray pump failure: without both owners the inner redraw is nil or its owner publishes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if tray_menu and menu_builder then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "input an update found with a tray adapter and no menu builder: rebuild_tray_menu is nil there, so nothing differs"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if rebuild_tray_menu then rebuild_tray_menu() end",
+			"original": "rebuild_tray_menu",
+			"replacement": "true",
+			"reason": "input an update found: inside tray_menu and menu_builder the rebuild request is always assigned"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "file_watchers, file_watchers_retiring = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "input a watcher that fails then retires: file_watchers is nil afterwards, so the retiring flag is never read again"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if reported and rebuild_tray_menu then rebuild_tray_menu() end",
+			"original": "reported and rebuild_tray_menu",
+			"replacement": "false",
+			"reason": "input an unresolved layout with a tray: the redraw asked at the tray stage is still pending and coalesces this one"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if reported and rebuild_tray_menu then rebuild_tray_menu() end",
+			"original": "rebuild_tray_menu()",
+			"replacement": "do end",
+			"reason": "input an unresolved layout with a tray: the redraw asked at the tray stage is still pending and coalesces this one"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not current() or type(capture_publish) ~= \"function\" or type(capture_ready) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "input a replaced publisher or readiness: startup already refuses a publisher that is not a function"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "privacy_owners.startup.snapshot = nil",
+			"original": "privacy_owners.startup.snapshot = nil",
+			"replacement": "do end",
+			"reason": "input a ready boot: nothing reads privacy_owners.startup.snapshot after it was emitted"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if not privacy_owners.startup_checkpoint() then return end",
+			"original": "not privacy_owners.startup_checkpoint()",
+			"replacement": "false",
+			"reason": "input a Quit at each startup port: between the previous checkpoint and this one only finish_startup runs, with nothing requested"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if tray_companion then count = count + 1; idle_companions[count] = tray_companion end",
+			"original": "tray_companion",
+			"replacement": "true",
+			"reason": "input idleWait with no tray descriptor: the slot is set to nil and the same companions are passed"
+		}
+	]
+}

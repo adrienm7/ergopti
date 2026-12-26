@@ -7,6 +7,14 @@
 # What a word loses each time the longer context says nothing about it.
 fallback_cost = 4
 
+[detection]
+# Several languages: the last words typed tell which one this text is in. The
+# words of another one then lose what separates the two, up to this. A word a
+# language lacks counts as one this frequent.
+words = 6
+max_cost = 30
+unknown = 15
+
 [suggestion]
 # How many suggestions a bar shows.
 count = 3
@@ -23,23 +31,37 @@ min_word_length = 3
 min_score = 15
 # How far the best correction must be ahead of the second, by strength.
 margin = { quiet = 10, normal = 6, eager = 3 }
+# A word written without its accents (« regle », « concu ») is given them, from
+# this many letters. The best accented word has to be this far ahead only when
+# the letters typed are a word themselves (« marche », « marché »), by strength.
+min_length_accent = 3
+accent_margin = { quiet = 28, normal = 20, eager = 9 }
+# Half of that is enough when the bare word is this much rarer (« voila »).
+accent_seldom = 13
+# When they are a word of another language, the accented word only has to be as
+# likely in the text; when that language is off, less likely by this at most
+# (« cafe » is « café », « the » is not « thé »).
+accent_foreign = 5
 # What each mistake costs: a letter of a key beside, a letter typed twice or
 # once instead of twice, two letters swapped, a missing letter, another letter.
 cost_neighbour = 4
 cost_doubled = 4
 cost_swapped = 5
 cost_missing = 9
-cost_other = 18
+cost_other = 40
+# A word stopped before its end (« bonj »): the longer word it starts competes
+# at this cost, and wins by leaving it alone.
+cost_unfinished = 15
 # An apostrophe left out: « jai », « quil », « dont » in English.
 cost_apostrophe = 2
 # Where the finger fell, when it is known: a letter costs this for each square
 # of a key width its centre is further from the touch than the typed one is.
 cost_touch_square = 9
-# A missing space, or a key beside the space bar typed instead of it. Each part
+# A missing space, or a key beside the space bar typed instead of it: each part
 # has at least this many letters and this score.
 cost_space = 10
-min_part_length = 2
 min_part_score = 45
+min_part_length = 2
 
 [learning]
 # A word or a pair is used once it was typed this many times.
@@ -49,7 +71,7 @@ min_times = 2
 gain = 6
 new_word_score = 55
 # The least a word scores after the word it was learned to follow.
-pair_score = 76
+pair_score = 84
 # The most words and pairs remembered; the least used go first.
 max_entries = 5000
 # Longer than this is no word.
@@ -63,9 +85,19 @@ min_count_unlisted = 20
 # Written with a capital this often inside a sentence, a word is shown with it.
 capital_share = 0.7
 
+# The part a table of real messages (context_sources.json) takes in how frequent
+# a word is alone. The table has the most frequent words only, which make about
+# this share (coverage) of all the words typed.
+message_share = 0.5
+message_coverage = 0.8
+
+[chatty]
+# A sentence of an input marked chatty counts this many times when it reads like
+# a message: no more words than this, with one of the language's chatty words.
+max_words = 12
+weight = 1.5
+
 [pairs]
-min_context = 5
-min_count = 3
 max_words = 40
 # What the context must bring over the score without it.
 min_gain = 3
@@ -73,8 +105,6 @@ discount = 0.5
 doubt = 5
 
 [triples]
-min_context = 20
-min_count = 4
 max_words = 6
 min_gain = 3
 discount = 0.5
@@ -88,11 +118,29 @@ sentences = 2000
 key_word_min_length = 4
 
 [languages.fr]
+# When no other mistake explains the letters: what a missing space costs then,
+# and the least each of the two words scores alone. French seldom writes two
+# words as one, so such letters are parted even when the pair is seldom seen
+# (« desbananes »); English joins them freely (« earthlike »).
+glued = { cost_space = -12, min_part_score = 38 }
+# How often a context, and a word after it, must have been seen to be kept.
+# Occurrences count with the weight of their text (context_sources.json).
+pairs = { min_context = 5, min_count = 7 }
+triples = { min_context = 40, min_count = 9 }
+vocabulary = { max_words = 25000, min_count_unlisted = 60 }
+# The first and the second person, greetings and answers.
+chatty = ["je", "j’", "tu", "t’", "moi", "toi", "on", "vous", "mon", "ma", "mes", "ton", "ta", "tes", "oui", "non", "merci", "salut", "bonjour"]
+ligature = true
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
 # in one sentence out of ten.
 stock_names = ["boston", "john", "ken", "marie", "mary", "sami", "tom", "yanni", "ziri"]
 
 [languages.en]
+glued = { cost_space = 10, min_part_score = 45 }
+pairs = { min_context = 5, min_count = 3 }
+triples = { min_context = 20, min_count = 4 }
+chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your", "yes", "no", "thanks", "ok", "okay", "hi", "hello"]
+ligature = false
 elisions = []
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]

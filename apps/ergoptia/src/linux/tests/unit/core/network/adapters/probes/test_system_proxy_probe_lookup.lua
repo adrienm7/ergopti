@@ -82,7 +82,10 @@ local function native_calls(config, world, NULL)
 	return {
 		ffi = {
 			C = { unsetenv = function(name) world.unset[#world.unset + 1] = name; return config.unset_status or 0 end },
-			new = function() return { [0] = config.native_error or NULL } end,
+			new = function(ctype)
+				helpers.assert_eq(ctype, "ErgoptiProxyError *[1]")
+				return { [0] = config.native_error or NULL }
+			end,
 			string = function(value) return value end,
 		},
 		gio = { g_proxy_resolver_lookup = function(resolver, url, cancellable, slot)

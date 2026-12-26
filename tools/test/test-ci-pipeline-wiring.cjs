@@ -92,7 +92,7 @@ const {
 } = require('./fixtures/ci-scoped-commands.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
-const StageStatus = require('../ci/ci-stage-status.cjs');
+const StageStatus = require('../ci/verdicts/ci-stage-status.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
 const YAML = require('yaml');
 // Initialized before early matrix admission invokes the Mac source guard.
@@ -195,8 +195,8 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const manual = require('../ci/manual-ci-lanes.cjs');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const manual = require('../ci/scope/manual-ci-lanes.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ENTRY = pipeline.ENTRY_REL;
 const COMMON_BOX = '.github/workflows/ci-common.yml';
@@ -258,7 +258,7 @@ const LANE_JOB_NAMES = Object.freeze({
 	// The macOS Build states the macOS version HOSTS assigns its runner.
 	'package-macos': [
 		'build',
-		`Ergoptia.app, ${require('../ci/macos-stage-roles.cjs').macosName('host')}`
+		`Ergoptia.app, ${require('../ci/verdicts/macos-stage-roles.cjs').macosName('host')}`
 	],
 	launch: ['install', null],
 	'apple-ollama-build': ['e2e', null],
@@ -296,7 +296,7 @@ const WINDOWS_NATIVE_LOT = "matrix.lot == 'Native cohorts and contracts'";
 // The Linux bundle contract script, shared by ci.yml and the fast prerelease.
 const LINUX_BUNDLE_SCRIPT = require('../lib/repo-paths.cjs').rel(
 	'tools.ci',
-	'linux-bundle-asset.sh'
+	'release/linux-bundle-asset.sh'
 );
 const SIGNPATH_STABLE_RELEASE =
 	"inputs.release == 'true' && inputs.prerelease != 'true' && inputs.signpath_project_slug != ''";
@@ -569,7 +569,25 @@ const WINDOWS_FILE_RETENTION = [
 	}
 ];
 
+// The shared build-android action signs and uploads for a release alone; its report is
+// kept whatever the tests say, and its last step names the failure of a release.
+const ANDROID_STEP_CONDITIONS = [
+	[ENTRY, 'android'],
+	[RELEASE_BOX, 'android-apk']
+].flatMap(([rel, job]) =>
+	[
+		['Require the signing key of a release', "inputs.release == 'true'"],
+		['Keep the coverage report and the pictures of the screens', 'always()'],
+		['Sign the APK of the release', "inputs.release == 'true'"],
+		['Upload the APK as a release asset', "inputs.release == 'true'"],
+		[
+			'Say that the release goes on without the APK',
+			"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"
+		]
+	].map(([name, condition]) => [rel, job, name, condition])
+);
 const STEP_CONDITIONS = [
+	...ANDROID_STEP_CONDITIONS,
 	[
 		LINUX_BOX,
 		'test-linux',
@@ -1493,6 +1511,7 @@ for (const [key, value] of planOutputs) {
 				...['lane', 'unit_scope', 'tail'].flatMap((name) =>
 					['windows', 'macos', 'linux'].map((os) => name + '_' + os)
 				),
+				'android',
 				'common_site',
 				'common_scope',
 				'complete'
@@ -1561,7 +1580,7 @@ function commonPlanProblems(files) {
 					{
 						name: 'Plan every canonical feature and additional suite',
 						id: 'plan',
-						run: 'set -euo pipefail\nnode tools/ci/js-feature-matrix.cjs plan\n'
+						run: 'set -euo pipefail\nnode tools/ci/scope/js-feature-matrix.cjs plan\n'
 					}
 				]
 			},
@@ -1596,7 +1615,7 @@ function commonPlanProblems(files) {
 				{
 					name: 'Admit the complete Common lot map',
 					id: 'common-lot',
-					run: 'node tools/ci/js-feature-matrix.cjs select unit'
+					run: 'node tools/ci/scope/js-feature-matrix.cjs select unit'
 				}
 			]
 		);
@@ -1619,7 +1638,7 @@ function commonPlanProblems(files) {
 				{
 					name: 'Admit the complete Common integration lot map',
 					id: 'common-lot',
-					run: 'node tools/ci/js-feature-matrix.cjs select integration'
+					run: 'node tools/ci/scope/js-feature-matrix.cjs select integration'
 				}
 			]
 		);
@@ -1710,7 +1729,7 @@ function lotTransport(source, rel) {
 							matrix,
 							'e2e_metadata',
 							'Resolve exact E2E stage roles',
-							'node tools/ci/macos-stage-roles.cjs plan e2e'
+							'node tools/ci/verdicts/macos-stage-roles.cjs plan e2e'
 						]),
 						...[
 							['launch', 'testbuild_matrix'],
@@ -1722,7 +1741,7 @@ function lotTransport(source, rel) {
 							matrix,
 							'testbuild_metadata',
 							'Resolve exact test-build stage roles',
-							'node tools/ci/macos-stage-roles.cjs plan testbuild'
+							'node tools/ci/verdicts/macos-stage-roles.cjs plan testbuild'
 						])
 					]
 				: rel === COMMON_BOX
@@ -1734,7 +1753,7 @@ function lotTransport(source, rel) {
 								'site_matrix',
 								'site_metadata',
 								'Plan both production site targets',
-								'node tools/ci/site-matrix.cjs plan'
+								'node tools/ci/scope/site-matrix.cjs plan'
 							],
 							[
 								'common-build',
@@ -1743,7 +1762,7 @@ function lotTransport(source, rel) {
 								'site_a11y_matrix',
 								'site_metadata',
 								'Admit the complete production site map',
-								'node tools/ci/site-matrix.cjs admit'
+								'node tools/ci/scope/site-matrix.cjs admit'
 							],
 							[
 								'common-build',
@@ -1752,7 +1771,7 @@ function lotTransport(source, rel) {
 								'site_matrix',
 								'site_metadata',
 								'Admit the complete production site map',
-								'node tools/ci/site-matrix.cjs admit'
+								'node tools/ci/scope/site-matrix.cjs admit'
 							]
 						]
 					: rel === LINUX_BOX
@@ -1764,7 +1783,7 @@ function lotTransport(source, rel) {
 									'install_matrix',
 									'install_metadata',
 									'Plan the authored installation lots of this run',
-									'node tools/ci/linux-install-matrix.cjs'
+									'node tools/ci/scope/linux-install-matrix.cjs'
 								]
 							]
 						: [];
@@ -1837,7 +1856,7 @@ function lotTransport(source, rel) {
 						{
 							name: 'Admit the complete production site map',
 							id: 'site-plan',
-							run: 'node tools/ci/site-matrix.cjs admit'
+							run: 'node tools/ci/scope/site-matrix.cjs admit'
 						}
 					]
 				);
@@ -1978,7 +1997,7 @@ for (const [producer, consumer, stage, roleStep, role] of [
 		['wrong consumer', '  ' + consumer + ':\n', '  foreign-consumer:\n'],
 		[
 			'changed producer command',
-			'run: node tools/ci/macos-stage-roles.cjs plan ' + stage + '\n',
+			'run: node tools/ci/verdicts/macos-stage-roles.cjs plan ' + stage + '\n',
 			'run: echo foreign-plan\n'
 		],
 		[
@@ -2071,7 +2090,7 @@ function rootProblems(files) {
 		upload = after.at(-1);
 	if (
 		pipeline.stepField(producer.body, 'run') !==
-		'node tools/ci/publication-plan.cjs create ci-publication-plan.json'
+		'node tools/ci/release/publication-plan.cjs create ci-publication-plan.json'
 	)
 		problems.push('Validate must persist its final source/run-bound plan.');
 	const uploadValue = YAML.parse('steps:\n' + upload.body).steps[0];
@@ -2298,6 +2317,8 @@ const PUBLICATION_INPUTS = [
 const PUBLICATION_SECRETS = [
 	'PAT_ERGOPTI',
 	'HOMEBREW_TAP_TOKEN',
+	'ANDROID_KEYSTORE_BASE64',
+	'ANDROID_KEYSTORE_PASS',
 	'WINDOWS_SIGNING_CERTIFICATE_BASE64',
 	'WINDOWS_SIGNING_CERTIFICATE_PASSWORD',
 	'WINDOWS_SIGNER_SUBJECT',
@@ -2448,7 +2469,7 @@ const COMMON_INPUTS = ['release', 'version', 'tag', 'prerelease', 'channel'];
 /** Keep production output custody separate from the existing source-rendering E2Es. */
 /** Pin the actual receipt pair consumer; a display-only final job cannot pass. */
 /** The union of every lot's timings: a declared check missing or run twice refuses. */
-const FEATURE_UNION = 'node tools/ci/validate-js-feature-results.cjs feature-timings';
+const FEATURE_UNION = 'node tools/ci/verdicts/validate-js-feature-results.cjs feature-timings';
 function commonVerdictProblems(source) {
 	const problems = [];
 	try {
@@ -2506,7 +2527,7 @@ function commonVerdictProblems(source) {
 				{
 					name: 'Require the site chain the plan decided',
 					env: { NEEDS: '${{ toJSON(needs) }}', CI_SITE: '${{ inputs.site }}' },
-					run: 'node tools/ci/common-site-verdict.cjs publication-plan/ci-publication-plan.json'
+					run: 'node tools/ci/verdicts/common-site-verdict.cjs publication-plan/ci-publication-plan.json'
 				},
 				{
 					name: 'Receive stable production browser proof',
@@ -2523,7 +2544,7 @@ function commonVerdictProblems(source) {
 				{
 					name: 'Require both exact Build and browser receipts',
 					if: site,
-					run: 'node tools/ci/site-verdict.cjs verify site-proof'
+					run: 'node tools/ci/verdicts/site-verdict.cjs verify site-proof'
 				}
 			]
 		});
@@ -2544,7 +2565,7 @@ function commonGeneratorToolProblems(source) {
 	const jobs = YAML.parse(source, { uniqueKeys: true }).jobs;
 	for (const id of GENERATOR_JOBS) {
 		const installs = (jobs[id]?.steps || []).filter(
-			(step) => typeof step.run === 'string' && step.run.includes('tools/ci/ubuntu_apt.py')
+			(step) => typeof step.run === 'string' && step.run.includes('tools/ci/runner/ubuntu_apt.py')
 		);
 		if (installs.length !== 1)
 			problems.push(`Common ${id} must install its native tools through one ubuntu_apt.py step`);
@@ -2637,7 +2658,7 @@ function commonSiteProblems(source) {
 				{
 					name: 'Admit the complete production site map',
 					id: 'site-plan',
-					run: 'node tools/ci/site-matrix.cjs admit'
+					run: 'node tools/ci/scope/site-matrix.cjs admit'
 				},
 				'admit the whole source map before production'
 			);
@@ -2664,7 +2685,7 @@ function commonSiteProblems(source) {
 		command(
 			build,
 			'Build and seal production site — ${{ matrix.lot }}',
-			'set -euo pipefail\nbundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"\nmkdir "$bundle"\nnpm run build\ncmp -- apps/site/src/web/static/CNAME build/CNAME\nmv build "$bundle/site"\nnode tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n'
+			'set -euo pipefail\nbundle="$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET"\nmkdir "$bundle"\nnpm run build\ncmp -- apps/site/src/web/static/CNAME build/CNAME\nmv build "$bundle/site"\nnode tools/ci/release/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n'
 		);
 		same(
 			build.steps[5],
@@ -2687,7 +2708,7 @@ function commonSiteProblems(source) {
 			{
 				name: 'Install the accessibility scan browser',
 				'timeout-minutes': 30,
-				run: 'node tools/ci/install-playwright.cjs chromium'
+				run: 'node tools/ci/runner/install-playwright.cjs chromium'
 			},
 			'the scan browser engine'
 		);
@@ -2728,7 +2749,7 @@ function commonSiteProblems(source) {
 			{
 				name: 'Install production site browsers',
 				'timeout-minutes': 30,
-				run: 'node tools/ci/install-playwright.cjs chromium webkit'
+				run: 'node tools/ci/runner/install-playwright.cjs chromium webkit'
 			},
 			'both production browser engines'
 		);
@@ -2957,7 +2978,7 @@ function siteDeploymentProblems(source) {
 				name: 'Admit exact completed producer',
 				id: 'admit',
 				env: { GH_TOKEN: '${{ github.token }}' },
-				run: 'node tools/ci/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"'
+				run: 'node tools/ci/release/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"'
 			},
 			'actual metadata admission'
 		);
@@ -3010,7 +3031,7 @@ function siteDeploymentProblems(source) {
 			'preflight exact proof ID'
 		);
 		const verify = (admission) =>
-			'node tools/ci/site-deploy-admission.cjs verify "$RUNNER_TEMP/' +
+			'node tools/ci/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/' +
 			admission +
 			'/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"';
 		same(
@@ -3104,7 +3125,7 @@ function siteDeploymentProblems(source) {
 			'cmp -- apps/site/src/web/static/CNAME "$SITE/CNAME"',
 			'if [[ "$SITE_TARGET" == main ]]; then',
 			'test ! -e "$SITE/dev"',
-			'node "$GITHUB_WORKSPACE/tools/ci/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"',
+			'node "$GITHUB_WORKSPACE/tools/ci/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"',
 			'GHP="$RUNNER_TEMP/gh-pages"',
 			'test ! -e "$GHP"',
 			'git worktree add -b gh-pages "$GHP" FETCH_HEAD',
@@ -3140,7 +3161,7 @@ function siteDeploymentProblems(source) {
 			errors.push('received main cannot overwrite dev');
 		if (
 			!publish.run.includes(
-				'node "$GITHUB_WORKSPACE/tools/ci/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"\ngit -C "$GHP" push origin gh-pages'
+				'node "$GITHUB_WORKSPACE/tools/ci/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"\ngit -C "$GHP" push origin gh-pages'
 			)
 		)
 			errors.push('current target tip immediately before push');
@@ -3223,7 +3244,7 @@ const SITE_BUILD_REFUSALS = [
 	['unverified domain', '          cmp -- apps/site/src/web/static/CNAME build/CNAME\n', ''],
 	[
 		'unsealed output',
-		'          node tools/ci/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n',
+		'          node tools/ci/release/site-artifact.cjs seal "$bundle/site" "$bundle/build.json"\n',
 		''
 	],
 	[
@@ -3276,7 +3297,7 @@ const SITE_DEPLOY_REFUSALS = [
 	['main artifact overwrites dev', '              test ! -e "$SITE/dev"\n', ''],
 	[
 		'missing final source freshness',
-		'          node "$GITHUB_WORKSPACE/tools/ci/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"\n',
+		'          node "$GITHUB_WORKSPACE/tools/ci/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"\n',
 		''
 	],
 	[
@@ -3529,21 +3550,21 @@ function commonProblems(files) {
 	const plan = exactStep(
 		prepare,
 		'Plan every canonical feature and additional suite',
-		'set -euo pipefail\nnode tools/ci/js-feature-matrix.cjs plan'
+		'set -euo pipefail\nnode tools/ci/scope/js-feature-matrix.cjs plan'
 	);
 	if (!plan || pipeline.stepField(plan, 'id') !== 'plan')
 		problems.push('Common matrix output must come from its actual plan step');
 	const selected = exactStep(
 		child,
 		'Admit the complete Common lot map',
-		'node tools/ci/js-feature-matrix.cjs select unit'
+		'node tools/ci/scope/js-feature-matrix.cjs select unit'
 	);
 	if (!selected || pipeline.stepField(selected, 'id') !== 'common-lot')
 		problems.push('Common must admit the whole source-owned lot map before dispatch.');
 	const integrationSelected = exactStep(
 		integration,
 		'Admit the complete Common integration lot map',
-		'node tools/ci/js-feature-matrix.cjs select integration'
+		'node tools/ci/scope/js-feature-matrix.cjs select integration'
 	);
 	if (!integrationSelected || pipeline.stepField(integrationSelected, 'id') !== 'common-lot')
 		problems.push('Common Integration must admit the whole source-owned lot map before dispatch.');
@@ -3583,7 +3604,7 @@ function commonProblems(files) {
 			problems.push(name + ' must acquire its exact source-bound evidence');
 	}
 	for (const [name, command] of [
-		['Install shared UI browsers', 'node tools/ci/install-playwright.cjs chromium webkit'],
+		['Install shared UI browsers', 'node tools/ci/runner/install-playwright.cjs chromium webkit'],
 		['Test shared hotstring editor rendering', 'npm run test:browser:hotstring-editor'],
 		['Test shared Versions installation rendering', 'npm run test:browser:changelog-install'],
 		['Test shared layout optimizer page', 'npm run test:browser:layout-optimizer'],
@@ -3602,7 +3623,7 @@ function commonProblems(files) {
 		exactStep(browser, name, command);
 	// The layout editor walk runs in its own job of the E2E column, once.
 	for (const [name, command] of [
-		['Install the layout editor browser', 'node tools/ci/install-playwright.cjs chromium'],
+		['Install the layout editor browser', 'node tools/ci/runner/install-playwright.cjs chromium'],
 		['Test shared layout editor page', 'npm run test:browser:layout-editor']
 	])
 		exactStep(studioBrowser, name, command);
@@ -3667,7 +3688,7 @@ for (const [label, from, to] of [
 	],
 	[
 		'Verdict omits actual receipt receiving',
-		'run: node tools/ci/site-verdict.cjs verify site-proof',
+		'run: node tools/ci/verdicts/site-verdict.cjs verify site-proof',
 		'run: echo passed'
 	],
 	[
@@ -3821,7 +3842,7 @@ for (const [what, file, from, to] of [
 	[
 		'Common substitutes matrix planner',
 		ENTRY,
-		'node tools/ci/js-feature-matrix.cjs plan',
+		'node tools/ci/scope/js-feature-matrix.cjs plan',
 		'node tools/ci/foreign-matrix.cjs'
 	],
 	[
@@ -3861,8 +3882,8 @@ for (const [what, file, from, to] of [
 	[
 		'Common Integration admits a unit lot',
 		COMMON_BOX,
-		'        run: node tools/ci/js-feature-matrix.cjs select integration\n',
-		'        run: node tools/ci/js-feature-matrix.cjs select unit\n'
+		'        run: node tools/ci/scope/js-feature-matrix.cjs select integration\n',
+		'        run: node tools/ci/scope/js-feature-matrix.cjs select unit\n'
 	],
 	[
 		'Common E2E waits for the unit lots again',
@@ -3903,7 +3924,7 @@ for (const [what, file, from, to] of [
 	[
 		'Common omits qualified union consumer',
 		COMMON_BOX,
-		'node tools/ci/validate-js-feature-results.cjs feature-timings',
+		'node tools/ci/verdicts/validate-js-feature-results.cjs feature-timings',
 		'echo skipped-union'
 	],
 	[
@@ -6494,7 +6515,7 @@ function reporterLifecycleProblems(files) {
 			if (
 				admission.name !== 'Admit complete successful predecessor stage' ||
 				(pipeline.runOf(admission.body) ?? []).join('\n').trim() !==
-					'node tools/ci/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"' ||
+					'node tools/ci/verdicts/macos-stage-roles.cjs admit e2e "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"' ||
 				!/^        env:\n          MACOS_STAGE_NEEDS: \$\{\{ toJSON\(needs\) \}\}\n        run:/m.test(
 					admission.body
 				) ||
@@ -6548,7 +6569,7 @@ const REPORTER_STEP = 'Run reporter lifecycle self-tests';
 const REPORTER_COMMAND = 'node tools/test/test-report.cjs';
 // The macOS reporter self-test belongs to the launcher cell on the build host.
 const MAC_REPORTER_ROLE = "env.MACOS_STAGE_ROLE == 'launcher-native'";
-const MAC_REPORTER_CELLS = require('../ci/macos-stage-roles.cjs')
+const MAC_REPORTER_CELLS = require('../ci/verdicts/macos-stage-roles.cjs')
 	.applePlan('e2e', {
 		source_sha: 'a'.repeat(40),
 		run_id: '1',
@@ -6967,7 +6988,7 @@ function manualLaneProblems(files) {
 		selects.length !== 1 ||
 		pipeline.stepField(selects[0].body, 'id') !== 'lanes' ||
 		pipeline.stepField(selects[0].body, 'run') !==
-			'node tools/ci/manual-ci-lanes.cjs select >> "$GITHUB_OUTPUT"' ||
+			'node tools/ci/scope/manual-ci-lanes.cjs select >> "$GITHUB_OUTPUT"' ||
 		pipeline.stepField(selects[0].body, 'env') !==
 			'CI_EVENT: ${{ github.event_name }} CI_OS_SELECTION: ${{ inputs.os_lanes }}'
 	) {
@@ -7001,7 +7022,7 @@ function manualLaneProblems(files) {
 	if (
 		scopes.length !== 1 ||
 		pipeline.stepField(scopes[0].body, 'run') !==
-			'node tools/ci/change-impact.cjs ci >> "$GITHUB_OUTPUT"' ||
+			'node tools/ci/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"' ||
 		pipeline.stepField(scopes[0].body, 'env') !== scopeEnv ||
 		pipeline.stepField(scopes[0].body, 'if') !== null ||
 		!(metaAt >= 0 && scopeAt > metaAt)
@@ -7029,7 +7050,7 @@ function manualLaneProblems(files) {
 		!check ||
 		check.length !== 1 ||
 		pipeline.stepField(check[0].body, 'run') !==
-			'node tools/ci/publication-plan.cjs receive publication-plan/ci-publication-plan.json' ||
+			'node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json' ||
 		pipeline.stepField(check[0].body, 'env') !==
 			'CI_OS_SELECTION: ${{ inputs.os_lanes }} CI_JOB_RESULTS: ${{ inputs.lane_results }}'
 	) {
@@ -7054,8 +7075,8 @@ errors.push(...manualLaneProblems(pipeline.files()));
 for (const [from, to] of [
 	['        default: all\n', '        default: linux\n'],
 	['          - windows+linux\n', '          - windows+macos+linux\n'],
-	['node tools/ci/manual-ci-lanes.cjs select', 'echo lane_windows=true'],
-	['node tools/ci/change-impact.cjs ci >> "$GITHUB_OUTPUT"', 'echo lane_windows=false'],
+	['node tools/ci/scope/manual-ci-lanes.cjs select', 'echo lane_windows=true'],
+	['node tools/ci/scope/change-impact.cjs ci >> "$GITHUB_OUTPUT"', 'echo lane_windows=false'],
 	['CI_PR_BASE: ${{ github.event.pull_request.base.sha }}', 'CI_PR_BASE: HEAD~1'],
 	['CI_RELEASE: ${{ steps.meta.outputs.release }}', "CI_RELEASE: 'false'"],
 	[
@@ -7137,7 +7158,7 @@ for (const [choice, mask] of choices) {
 	};
 	const selected = spawnSync(
 		process.execPath,
-		[require.resolve('../ci/manual-ci-lanes.cjs'), 'select'],
+		[require.resolve('../ci/scope/manual-ci-lanes.cjs'), 'select'],
 		{ env, encoding: 'utf8', ...BOUND }
 	);
 	assert.equal(selected.error, undefined);
@@ -7150,7 +7171,7 @@ for (const [choice, mask] of choices) {
 	);
 	const verified = spawnSync(
 		process.execPath,
-		[require.resolve('../ci/manual-ci-lanes.cjs'), 'verdict'],
+		[require.resolve('../ci/scope/manual-ci-lanes.cjs'), 'verdict'],
 		{ env, encoding: 'utf8', ...BOUND }
 	);
 	assert.equal(verified.error, undefined);
@@ -7192,7 +7213,7 @@ for (const event of ['push', 'pull_request'])
 for (const input of ['{', 'null', '[]', '{}']) {
 	const result = spawnSync(
 		process.execPath,
-		[require.resolve('../ci/manual-ci-lanes.cjs'), 'verdict'],
+		[require.resolve('../ci/scope/manual-ci-lanes.cjs'), 'verdict'],
 		{
 			env: {
 				...process.env,
@@ -7373,8 +7394,8 @@ const DISTRO_UNIT_RUNNER_CODE = [
 	"\t*) echo 'Unknown distribution suite: unit or integration.' >&2; exit 64 ;;",
 	'esac',
 	'repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"',
-	'image="$(node "$repo_root/tools/ci/linux-install-matrix.cjs" distro "$distro" image)"',
-	'prep="$(node "$repo_root/tools/ci/linux-install-matrix.cjs" distro "$distro" prep)"',
+	'image="$(node "$repo_root/tools/ci/scope/linux-install-matrix.cjs" distro "$distro" image)"',
+	'prep="$(node "$repo_root/tools/ci/scope/linux-install-matrix.cjs" distro "$distro" prep)"',
 	'exec docker run --rm --network host \\',
 	'\t-v "$repo_root:/src:ro" \\',
 	'\t${ERGOPTI_UNIT_DOCKER_ARGS:-} \\',
@@ -8304,7 +8325,7 @@ try {
 const LINUX_AUDIO_SETUP = 'Install native virtual audio locale prerequisites';
 const LINUX_AUDIO_NATIVE = 'Parse native virtual audio state independently of user locale';
 const LINUX_AUDIO_INSTALL =
-	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends pulseaudio pulseaudio-utils locales language-pack-fr language-pack-de';
+	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends pulseaudio pulseaudio-utils locales language-pack-fr language-pack-de';
 const LINUX_AUDIO_LOCALES = 'sudo locale-gen fr_FR.UTF-8 de_DE.UTF-8';
 const LINUX_AUDIO_COMMANDS = [
 	'python3 tests/hardware/core/run_system_audio_locale_receipts.py',
@@ -8719,7 +8740,7 @@ const LINUX_SIMULTANEOUS_ENTRY = `bash ${LINUX_SIMULTANEOUS_HARNESS}`;
 const LINUX_SIMULTANEOUS_INSTALL_STEP = `Install prerequisites for ${LINUX_SIMULTANEOUS_STEP}`;
 const LINUX_SIMULTANEOUS_INSTALL_WORKFLOW = [
 	'set -euo pipefail',
-	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends at-spi2-core openbox python3-gi gir1.2-gtk-3.0 \\',
+	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends at-spi2-core openbox python3-gi gir1.2-gtk-3.0 \\',
 	'  dbus-x11 xvfb x11-xkb-utils libayatana-appindicator3-1 lua-luv lua-lgi xclip'
 ];
 const LINUX_SIMULTANEOUS_NATIVE_WORKFLOW = [

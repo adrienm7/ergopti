@@ -74,7 +74,7 @@ that never existed — instead of `<ConfigDir>/autohotkey/logs/`
 `%LOCALAPPDATA%\Ergoptia\paths.toml`. A real 2.5-second stall on the typing path was
 dismissed as unmeasured and stayed open an extra cycle.
 
-Consequences to internalise:
+Consequences to internalize:
 
 - **Hold refutations to the same standard as findings.** "This evidence does not
   exist" is a positive claim about the world and needs proof of where you looked.

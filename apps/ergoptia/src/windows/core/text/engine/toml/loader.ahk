@@ -429,7 +429,6 @@ ReadTomlFile(FilePath, ReadOwner := 0) {
 	if OwnsRead
 		ReadOwner := _TomlLoaderBeginCacheRead(FilePath)
 	try {
-		Content := ""
 		try Content := FileRead(FilePath, "UTF-8")
 		catch as Err {
 			; Existing missing files remain an admitted empty first-use source.

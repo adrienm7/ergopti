@@ -17,7 +17,7 @@ its file, type (`integer`, `decimal`, `boolean`, `enum`, `string`, `path`), `min
 `max` (inclusive), whether decimals are allowed (`integer` refuses them), allowed
 values of an enum, `max_length` of a string, and its special values (such as the
 one-shot `0` = no time limit), each with the i18n key of its label. The checker
-exists three times with one behaviour, pinned by
+exists three times with one behavior, pinned by
 `S/settings/data/value_schema/value_check_vectors.json`:
 
 | Runtime            | Checker                                                                      | Vector replay                                               |
@@ -30,7 +30,7 @@ It is applied at three places:
 
 1. **Entry** (`parse_entry`): the typed text is refused with the localized
    `dialog.value_check.<reason>` message, which names the allowed range and the special
-   values, and the prompt is asked again or cancelled; nothing is written.
+   values, and the prompt is asked again or canceled; nothing is written.
 2. **Load** (`check_value`): a bad stored value is reported once (the shared outdated
    entry report on the Lua drivers, the loader warning on Windows), logged, and the
    default applies; never silently.

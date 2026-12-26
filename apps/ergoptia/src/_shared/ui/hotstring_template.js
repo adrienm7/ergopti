@@ -40,7 +40,12 @@ var HOTSTRING_TEMPLATE = (function () {
 	const NAME_PATTERN = /^[A-Za-z0-9_]+$/;
 	const WORKFLOW_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 	const MILLISECONDS_PER_SECOND = 1000;
-	const DECIMALS_SCALE = 1e10;
+	const DECIMALS = 10;
+	// A double holds this many digits faithfully: past them the decimals are noise.
+	const SIGNIFICANT_DIGITS = 15;
+	// From this magnitude on, a double holds no half to round with.
+	const ROUNDING_CEILING = 2 ** 52;
+	const EXPONENT_FLOOR = 1e21;
 	const FILTERABLE_FAMILY = new Set(['text', 'time', 'generators']);
 	const ACTIONS = new Set([
 		'key',
@@ -650,12 +655,26 @@ var HOTSTRING_TEMPLATE = (function () {
 		return left % right;
 	}
 
+	// From 1e21 on toFixed answers an exponent; a double that large is integral.
+	const fixed = (value, decimals) =>
+		Math.abs(value) < EXPONENT_FLOOR ? value.toFixed(decimals) : BigInt(value).toString();
+
+	function roundAt(value, decimals) {
+		if (decimals === 0) return Math.sign(value) * Math.floor(Math.abs(value) + 0.5);
+		const scale = 10 ** decimals;
+		return Math.floor(value * scale + 0.5) / scale;
+	}
+
 	function formatNumber(value, integerMax) {
-		const rounded = Math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE;
+		const digits = fixed(Math.floor(Math.abs(value)), 0).length;
+		const decimals = Math.max(0, Math.min(DECIMALS, SIGNIFICANT_DIGITS - digits));
+		// Half up at a decimal, half away from zero on the whole number, the same
+		// text as AutoHotkey and Lua.
+		const rounded = Math.abs(value) < ROUNDING_CEILING ? roundAt(value, decimals) : value;
 		if (rounded === 0) return '0';
-		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax)
-			return rounded.toFixed(0);
-		return rounded.toFixed(10).replace(/0+$/, '').replace(/\.$/, '');
+		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax) return fixed(rounded, 0);
+		const text = fixed(rounded, decimals);
+		return text.includes('.') ? text.replace(/0+$/, '').replace(/\.$/, '') : text;
 	}
 
 	function runCalc(tree, integerMax) {

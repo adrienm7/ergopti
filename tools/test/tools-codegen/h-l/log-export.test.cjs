@@ -52,7 +52,7 @@ function toml({ archive = {}, withheld = q('<withheld>'), rules = RULES, head = 
 }
 
 const generate = (options) =>
-	load('codegen-log-export.cjs', { files: { [SOURCE]: toml(options) } });
+	load('metrics/codegen-log-export.cjs', { files: { [SOURCE]: toml(options) } });
 
 test('the Lua data is a table of the archive settings and rules in order', () => {
 	const { writes, exit, logs } = generate();

@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const modules = require('../lib/modules.cjs');
+const modules = require('../lib/modules/modules.cjs');
 
 const schema = JSON.parse(
 	fs.readFileSync(path.join(repoPaths.REPO_ROOT, modules.SCHEMA_REL), 'utf8')

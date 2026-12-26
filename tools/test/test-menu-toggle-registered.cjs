@@ -28,14 +28,14 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
-const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
-const { delegatedMenuSources } = require('../lib/menu-shared-delegation.cjs');
-const { commandConstantId } = require('../lib/menu-command-constant.cjs');
+const { stripComments, scriptTokens } = require('../lib/drivers/script-source.cjs');
+const { delegatedMenuSources } = require('../lib/menu/menu-shared-delegation.cjs');
+const { commandConstantId } = require('../lib/menu/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

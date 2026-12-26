@@ -32,7 +32,7 @@
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const path = require('node:path');
-const { md4 } = require('../lib/md4.cjs');
+const { md4 } = require('../lib/host/md4.cjs');
 
 /** The release asset names, shared with the release assembly and the site. */
 const APPIMAGE_ASSET = require('../../apps/ergoptia/src/_shared/updater/data/defaults.json')

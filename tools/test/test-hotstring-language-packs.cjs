@@ -29,7 +29,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -89,7 +89,7 @@ for (const element of [].concat(manifest.features?.hotstrings ?? [])) {
 }
 // The menu rows live in the tray-menu source, beside the generated manifest.
 const gateKeys =
-	require('../lib/menu-source.cjs').readMenuTables((source) => tomlOwnData(parse(source)))
+	require('../lib/menu/menu-source.cjs').readMenuTables((source) => tomlOwnData(parse(source)))
 		.hotstring_category_keys ?? {};
 
 /** Sections a hotstring file declares, in its [_meta] order, without separators. */
@@ -350,7 +350,10 @@ for (const lang of languages) {
 // that keep « !! » free of a no-break space. The distance, SFB and magic-key
 // rows still keep shorter locale labels, so they are not compared yet.
 {
-	const { readManifestLabelRows, resolvedLabelKey } = require('../lib/manifest-label-keys.cjs');
+	const {
+		readManifestLabelRows,
+		resolvedLabelKey
+	} = require('../lib/menu/manifest-label-keys.cjs');
 	const localeDir = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 	const catalogues = Object.fromEntries(
 		Object.keys(locales).map((code) => [

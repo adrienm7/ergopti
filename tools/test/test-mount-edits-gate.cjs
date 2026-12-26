@@ -249,9 +249,10 @@ assert.deepEqual(said(['--range=HEAD'], '.'), {
 });
 assert.throws(() => stagedMismatches(path.join(__dirname, 'zz-no-such-folder'), MOUNTS), /ENOENT/);
 withScratchRepository(({ root }) => {
+	// Git translates its words: only the frame and the refused object are fixed.
 	assert.throws(
 		() => rangeMismatches(root, 'zz..HEAD'),
-		/^Error: git show failed: fatal: .*[^\n]$/
+		/^Error: git show failed: [^\n]*'HEAD'[^\n]*$/
 	);
 });
 const cli = spawnSync(process.execPath, [require.resolve('../lint/check-mount-edits.cjs')], {

@@ -12,7 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { name } = require('../../lib/products.cjs');
+const { name } = require('../../lib/product/products.cjs');
 const { HOUSE, page$, t, copy, partial, awful, openEight, run } = require('./duel-helpers.cjs');
 
 /** Every layout the page lists: the library and the three added. */

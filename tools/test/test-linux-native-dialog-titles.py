@@ -294,7 +294,7 @@ try:
                     "node",
                     "-e",
                     "require(process.argv[1]).main(process.argv[2])",
-                    str(root / "tools/codegen/codegen-window-titles.cjs"),
+                    str(root / "tools/codegen/menu/codegen-window-titles.cjs"),
                     str(policy_root),
                 ],
                 check=True,

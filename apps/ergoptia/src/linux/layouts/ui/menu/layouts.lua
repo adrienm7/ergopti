@@ -35,7 +35,7 @@ local LOG = "layouts.ui.menu.layouts"
 --- @param chat_settings table game_chat.lua's resolve result.
 --- @param changed function (committed) Called after a write.
 --- @param ports table|nil Test seam: { ask = prompt_text_async(title, prompt, initial,
----   on_answer), show_error, write }; on_answer returns the outcome (nil when cancelled).
+---   on_answer), show_error, write }; on_answer returns the outcome (nil when canceled).
 --- @return boolean opened
 local function edit_chat_keys(app, chat_settings, changed, ports)
 	ports = ports or {}
@@ -268,7 +268,7 @@ local function _build_layouts(ctx)
 		available = available or emulating
 		local stored = NumberRowLive.stored()
 		-- The choice is stored first; a refusal after that is told, except the two the
-		-- greyed row already explains.
+		-- grayed row already explains.
 		local function applied(ok, code)
 			if emulating then require("layouts.engine.registry.emulation").reload_if_started() end
 			if not ok and code ~= "session_unsupported" and code ~= "no_source_layout" then
@@ -287,7 +287,7 @@ local function _build_layouts(ctx)
 		})
 	end
 	-- « Touches de jeu »: the global choice and the focused application's own,
-	-- greyed with why where this session cannot honour one
+	-- grayed with why where this session cannot honor one
 	-- (layouts/engine/game_keys_focus.lua decides the switch on a focus change).
 	providers["layout_game_keys"] = function()
 		local Preferences = require("layouts.engine.registry.emulation_preferences")

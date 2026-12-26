@@ -164,6 +164,8 @@ _MetaRunDomainCoverageTests() {
 	DomainSpecs  := _MetaPACListFiles(DomainDir, "js")
 	AllAhkTests  := _MetaPACListFiles(AhkTests,  "ahk")
 	AllHsTests   := _MetaPACListFiles(HsTests,   "lua")
+	AllAhkTests.Push(ModuleTestFiles("windows", "ahk")*)
+	AllHsTests.Push(ModuleTestFiles("macos", "lua")*)
 
 	Uncovered := 0
 	SpecCount := 0

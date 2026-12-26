@@ -22,7 +22,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { appPath } = require('../lib/paths.cjs');
 const { abs } = require('../lib/repo-paths.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 
@@ -91,6 +92,29 @@ try {
 		assert.notEqual(unreadable.status, 0);
 		assert.match(unreadable.stderr, /code=invalid_checksum path=.*ergopti_hotstrings\.lua/);
 	}
+
+	// The updater reads the writer's install/ownership_schema.sh; a constant it cannot
+	// find refuses every receipt, so no installation could ever be updated.
+	const verifier = spawnSync(
+		'luajit',
+		[
+			'-e',
+			[
+				'local driver, shared, source = arg[1], arg[2], arg[3]',
+				"package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path",
+				"local schema, failure = require('updater.engine.ownership_receipt').read_schema(source)",
+				"io.write(schema and 'read' or tostring(failure))"
+			].join('\n'),
+			'-',
+			DRIVER,
+			appPath('_shared'),
+			path.dirname(DRIVER)
+		],
+		{ encoding: 'utf8', input: '' }
+	);
+	if (verifier.error?.code === 'ENOENT')
+		reportNotExecuted('updater schema reading', 'no luajit on this host');
+	else assert.equal(verifier.stdout, 'read', verifier.stderr);
 
 	for (const script of BATCHED)
 		assert.doesNotMatch(

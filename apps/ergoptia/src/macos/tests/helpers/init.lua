@@ -856,7 +856,11 @@ end
 --- @return string|nil body, string|nil err Body, or nil plus why the module is not found.
 function M.read_module_source(module_name)
 	local path, missing = package.searchpath(module_name, package.path)
-	if not path then return nil, missing end
+	if not path then
+		-- Loaded here: the end-to-end bootstrap reads these helpers without the native SDK
+		path = require("tests.lua.core_lifecycle.driver_tests").path((M.driver_root():gsub("/$", "")), module_name)
+		if not require("luv").fs_stat(path) then return nil, missing end
+	end
 	return SourceFile.read(path)
 end
 

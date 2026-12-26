@@ -183,7 +183,7 @@ test('an unknown status, or a shipped text without its licence, is refused', () 
 	for (const field of ['licence', 'attribution', 'source'])
 		assert.throws(
 			() => run(registerEntry({ [field]: '' })),
-			/ships without licence, attribution or source/,
+			/ships without license, attribution or source/,
 			field
 		);
 });
@@ -243,7 +243,7 @@ test('a corpus is counted again when its file, entry, constants or code change',
 	const api = codegen({
 		files: FILES,
 		modules: {
-			'../lib/derived-cache.cjs': {
+			'../../lib/host/derived-cache.cjs': {
 				derived: (name, inputs, compute) => {
 					calls.push({ name, inputs: inputs.map(String) });
 					return compute();
@@ -401,7 +401,7 @@ test('a corpus file rebuilds its tables and spells no scanned word', () => {
 		words: { powershell: 2, ab: 1 }
 	};
 	const source = api.corpusSource('fr_x', table, { licence: 'CC0', attribution: 'Someone' });
-	assert.match(source, /Licence of these tables: CC0\. Attribution: Someone\./);
+	assert.match(source, /License of these tables: CC0\. Attribution: Someone\./);
 	assert.ok(source.endsWith('};\n'));
 	assert.doesNotMatch(source, /\buac\b|powershell|DllCall/i);
 	assert.deepEqual(evaluate(source), { fr_x: table });

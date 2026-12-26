@@ -23,7 +23,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isAppWindowFile } = require('../lib/quality/app-window-files.cjs');
 const { scanEngineFloor, scanPage, scanSheet } = require('../lib/quality/engine-floor.cjs');

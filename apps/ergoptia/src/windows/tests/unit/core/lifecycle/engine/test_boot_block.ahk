@@ -47,10 +47,11 @@ _BootBlock_Boots() {
 	]
 }
 
+_BootBlock_Case(Words, Left, Calls) {
+	AssertChildReport(["left", Left, "calls", Calls], TestReportOfChild("fixtures\core\lifecycle\boot_body.ahk", '"' . Words . '"'))
+}
 _BootBlock_All() {
-	for Row in _BootBlock_Boots() {
-		Report := TestReportOfChild("fixtures\core\lifecycle\boot_body.ahk", '"' . Row[1] . '"')
-		AssertChildReport(["left", Row[2], "calls", Row[3]], Report)
-	}
+	for Row in _BootBlock_Boots()
+		_BootBlock_Case(Row*)
 }
 Test("boot: the folders are named and recovered before the first file is read (boot-block)", _BootBlock_All)

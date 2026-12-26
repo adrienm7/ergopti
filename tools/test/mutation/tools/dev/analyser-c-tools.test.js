@@ -311,3 +311,70 @@ test('carpalx refuses a missing tool, folder, keyboard or output', async () => {
 		assert.equal(world.of('rm').length, 1);
 	}
 });
+
+test('every listed carpalx keyboard with our fingering is compared', async () => {
+	const ids = [
+		'qwerty',
+		'dvorak',
+		'colemak',
+		'workman',
+		'qgmlwy',
+		'norman',
+		'klausler',
+		'arensito',
+		'tnwmlc',
+		'qwkrfy'
+	];
+	const files = { ...CARPALX_FILES };
+	for (const id of ids) files[`/c/etc/keyboards/${id}.conf`] = GOOD;
+	const world = await carpalx({ files });
+	assert.deepEqual(world.err, []);
+	assert.match(world.out[0], /^carpalx: 50 points \(10 of its keyboards\)/);
+});
+
+test('a carpalx row is read however it is spaced, and only with all its keys', async () => {
+	const tight =
+		'<row 1>\nkeys=q  w\nfingers=0  1\n</row>\n<row 2>\nkeys=a b\nfingers=0 1\n</row>\n';
+	const world = await carpalx({
+		files: {
+			...CARPALX_FILES,
+			'/c/etc/keyboards/qwerty.conf': tight,
+			'/c/etc/keyboards/dvorak.conf': conf([
+				[1, 'x', '0'],
+				[2, 'z w', '0 1']
+			])
+		}
+	});
+	assert.deepEqual(world.err, []);
+	assert.match(world.out[0], /\(1 of its keyboards\)/);
+	assert.deepEqual(Object.keys(world.of('score')[0][1].rows), ['KeyQ', 'KeyW', 'KeyA', 'KeyS']);
+});
+
+test('a folder without bin/carpalx is refused, whatever else bin holds', async () => {
+	const files = { ...CARPALX_FILES, '/c/bin/other': '' };
+	delete files['/c/bin/carpalx'];
+	const world = await carpalx({ files });
+	assert.deepEqual(world.err, [
+		"verify-analyser-scores: /c is not carpalx's folder (no bin/carpalx)"
+	]);
+});
+
+test('keygen reads a positive score and cuts its text at non-ASCII characters', async () => {
+	const text = '/repo/corpus.languages/english/original/carroll_alice_in_wonderland.txt';
+	const world = await keygen({
+		files: { ...KEYGEN_FILES, [text]: 'aé b' },
+		refine: () => child(['total: 1; scaled: 5.5'])
+	});
+	assert.deepEqual(world.err, []);
+	const written = world.world.of('write').find((write) => write[0].endsWith('/alice.txt'));
+	assert.equal(written[1], 'a# b');
+});
+
+test('keygen reads a score without a sign', async () => {
+	const world = await keygen({ refine: () => child(['total: 1; scaled: 5.5']) });
+	assert.deepEqual(world.err, []);
+	assert.ok(
+		world.out.some((line) => line.startsWith('keygen')),
+		world.out.join('\n')
+	);
+});

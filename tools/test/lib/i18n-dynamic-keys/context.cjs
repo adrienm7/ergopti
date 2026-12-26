@@ -21,7 +21,7 @@ const { TREES_REL } = require('../../../lib/paths.cjs');
 const vm = require('node:vm');
 const { parse: parseToml } = require('smol-toml');
 const { blankComments, REPO_ROOT } = require('../i18n-key-sites.cjs');
-const { escapeRegExp } = require('../../../lib/text-escape.cjs');
+const { escapeRegExp } = require('../../../lib/text/text-escape.cjs');
 
 const LOCALES = path.join(repoPaths.rel('i18n'), 'data', 'locales');
 const cache = new Map();

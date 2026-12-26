@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const view = require('../lib/config-key-source-view.cjs');
+const view = require('../lib/drivers/config-key-source-view.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const TOOLS = repoPaths.rel('tools');
 

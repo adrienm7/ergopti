@@ -77,7 +77,7 @@ console.log('[OK] openSUSE CI package installs use the coherent download origin.
 // must exist uniquely, so this controlled fixture cannot mutate the host.
 const os = require('os');
 const { spawnSync } = require('child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const toolingHarness = fs.readFileSync(
 	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh'),
 	'utf8'

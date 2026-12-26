@@ -165,7 +165,7 @@ Both need an open vault, and both are refused while a stored row still waits to 
 | Secure field flag checked before any `buffer_events.Push`    | ✅ `init.lua:391`                    | ✅ `keystats_hook.ahk:197,270`                        |
 | System-auth app blocked before any buffer mutation           | ✅ `init.lua:394`                    | ✅ `metrics_filters.ahk:183`                          |
 | Private window blocked before any buffer mutation            | ✅ `init.lua:391`                    | ✅ `metrics_filters.ahk:191`                          |
-| Password filter also checked in `KL_AppendLog` hot path      | N/A (filter is in handle_key)        | ✅ `keystats.ahk:605` (redundant defence-in-depth)    |
+| Password filter also checked in `KL_AppendLog` hot path      | N/A (filter is in handle_key)        | ✅ `keystats.ahk:605` (redundant defense-in-depth)    |
 | Secure field transitions flush normal buffer before blocking | ✅ `context_tracker.lua`             | ✅ buffer reset on new `is_secure_field=true` context |
 | Filter toggle state exposed as user-configurable defaults    | ✅ `DEFAULT_STATE` in `init.lua:132` | ✅ `MetricsFilters` class in `metrics_filters.ahk`    |
 
@@ -180,7 +180,7 @@ The header comment in `keystats.ahk` section 13 referenced a `TODO_UIA` note tha
 ## 6. Test Coverage
 
 - **Corpus:** `apps/ergoptia/src/_shared/tests/corpus/security/keystats_no_persist_vectors.json` — 10 vectors covering SEC-001 to SEC-010.
-- **HS unit tests:** `apps/ergoptia/src/macos/tests/unit/metrics/engine/lifecycle/test_privacy.lua` — 12 test cases directly derived from the corpus vectors, covering: secure field guard (3 cases), system auth guard (2 cases), private browsing guard (1 case), normal-field baseline (1 case), buffer flush on field transition (1 case), and filter toggle integrity (3 cases).
+- **HS unit tests:** `packages/services/metrics/tests/macos/unit/engine/lifecycle/test_privacy.lua` — 12 test cases directly derived from the corpus vectors, covering: secure field guard (3 cases), system auth guard (2 cases), private browsing guard (1 case), normal-field baseline (1 case), buffer flush on field transition (1 case), and filter toggle integrity (3 cases).
 
 ---
 

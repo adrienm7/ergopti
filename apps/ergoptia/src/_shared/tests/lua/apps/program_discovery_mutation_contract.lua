@@ -54,6 +54,14 @@ local function listing_cases(helpers, F)
 		helpers.assert_eq(labels(packet), { "y.sh:shell" })
 	end)
 
+	helpers.it("gives an unmatched program to the executable provider, wherever it is declared", function()
+		local list = F.descriptors()
+		table.insert(list, 1, table.remove(list, 3))
+		local f = session({ providers = list })
+		f.file("tool", true, true)
+		helpers.assert_eq(labels(f.packet()), { "tool:native" })
+	end)
+
 	helpers.it("keeps the listing's own truncation", function()
 		local f = session()
 		f.file("a.sh", true, false)
@@ -188,6 +196,16 @@ local function staleness_cases(helpers, F)
 		end
 	end)
 
+	helpers.it("does not probe a script directory the session has already left", function()
+		for _, change in ipairs({ function(s) s.root = "/other" end, function(s) s.owner.invalidate() end }) do
+			local f = session()
+			f.on_interpreter = function() change(f) end
+			local packet, reason = f.owner.discover()
+			failed(packet, reason, "stale_discovery")
+			helpers.assert_eq(f.calls.identity, { "/bin/sh", "/bin/px" })
+		end
+	end)
+
 	helpers.it("goes stale when anything moved during the listing", function()
 		local changes = {
 			function(f) f.root = "/other" end,
@@ -303,6 +321,32 @@ local function refused_session_cases(helpers, F)
 			helpers.assert_nil(value)
 			helpers.assert_eq(reason, "stale_discovery", "case " .. index)
 		end
+	end)
+
+	helpers.it("keeps no choice of a discovery refused or crashed after its first file", function()
+		local hostile = setmetatable({}, { __index = function() error("native") end })
+		for reason_expected, second in pairs({ identity_refused = { kind = "file", token = "t" },
+			native_refused = hostile }) do
+			local f = session()
+			f.file("a.sh", true, false)
+			f.file("b.sh", true, false)
+			f.identities[ROOT .. "/b.sh"] = second
+			local packet, reason = f.owner.discover()
+			failed(packet, reason, reason_expected)
+			local value, why = f.owner.resolve("1:1", {})
+			failed(value, why, "stale_discovery")
+		end
+	end)
+
+	helpers.it("keeps no choice of a stale discovery once its directory is back", function()
+		local f = session()
+		f.file("a.sh", true, false)
+		f.on_list = function() f.identities[ROOT].token = "moved" end
+		local packet, reason = f.owner.discover()
+		failed(packet, reason, "stale_discovery")
+		f.on_list, f.identities[ROOT].token = nil, "dir"
+		local value, why = f.owner.resolve("1:1", {})
+		failed(value, why, "stale_discovery")
 	end)
 
 	helpers.it("never reissues a key after the picker was retired", function()

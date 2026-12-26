@@ -90,6 +90,9 @@ end
 -- =========================================
 -- =========================================
 
+-- The place of a locale the shared order does not name yet: after every other.
+local UNRANKED = 9999
+
 --- Reads the canonical language order shared with the other drivers and the
 --- site (_shared/core/i18n/data/locale_order.json) and returns a {code -> rank} map, or
 --- nil if it can't be read/decoded — the caller then falls back to code order.
@@ -103,8 +106,8 @@ local function _load_order(order_path)
 	local f = RegularFileReader.open_source(order_path)
 	if not f then return nil end
 	local read, raw = pcall(f.read, f, "*a")
-	local closed, accepted = pcall(f.close, f)
-	if not read or type(raw) ~= "string" or not closed or accepted ~= true then return nil end
+	local _, accepted = pcall(f.close, f)
+	if not read or type(raw) ~= "string" or accepted ~= true then return nil end
 	local ok, doc = pcall(json_mod.decode, raw)
 	if not ok or type(doc) ~= "table" or type(doc.order) ~= "table" then return nil end
 	local rank = {}
@@ -154,16 +157,11 @@ local function _scan_locales()
 	-- Same resolver: this line carried the same wrong depth, so the canonical
 	-- display order never loaded either and the two surviving locales sorted
 	-- alphabetically instead.
-	local rank = _load_order(Paths.shared("core/i18n/data/locale_order.json"))
-	if rank then
-		table.sort(codes, function(a, b)
-			local ra, rb = rank[a] or math.huge, rank[b] or math.huge
-			if ra ~= rb then return ra < rb end
-			return a < b
-		end)
-	else
-		table.sort(codes)
-	end
+	local rank = _load_order(Paths.shared("core/i18n/data/locale_order.json")) or {}
+	local places = {}
+	for index, code in ipairs(codes) do places[index] = string.format("%04d %s", rank[code] or UNRANKED, code) end
+	table.sort(places)
+	for index, place in ipairs(places) do codes[index] = place:match("%S+$") end
 	return codes
 end
 
@@ -178,7 +176,7 @@ end
 --- Must be called once at daemon startup. Idempotent.
 function M.init()
 	if not _scope.admit_change() then return false end
-	if _available and #_available > 0 then
+	if #_available > 0 then
 		-- Already initialised — skip.
 		return
 	end
@@ -284,9 +282,7 @@ end
 --- Lazily calls init() on first access so callers don't need to remember.
 --- @return table Array of code strings (e.g. {"de", "en", "fr", "es"}).
 function M.list_locales()
-	if not _available or #_available == 0 then
-		M.init()
-	end
+	if #_available == 0 then M.init() end
 	return _available
 end
 
@@ -357,14 +353,12 @@ end
 local LocaleScope = require("core.i18n.engine.scope")
 
 local function scope_known(value)
-	if type(value) ~= "string" then return false end
-	for _, code in ipairs(_available or {}) do if code == value then return true end end
+	for _, code in ipairs(_available) do if code == value then return true end end
 	return false
 end
 
 local function scope_ready()
-	return LocaleScope.ready(locale_mod, _locale,
-		type(_available) == "table" and #_available > 0 and scope_known(_locale))
+	return LocaleScope.ready(locale_mod, _locale, scope_known(_locale))
 end
 
 --- Reads only the declared locale state this module owns; no persistence occurs here.
@@ -390,7 +384,7 @@ _scope.install({
 	accept = function(value)
 		-- "" is the locale's neutral value: the system language, else English.
 		if value == "" then value = M.detect_system_locale(M.list_locales()) end
-		if type(value) ~= "string" or not scope_known(value) then return nil end
+		if not scope_known(value) then return nil end
 		return { locale = value, backend = value }
 	end,
 	publish = scope_publish,

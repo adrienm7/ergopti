@@ -17,7 +17,7 @@
 Privacy(Root := "V:\shared", Again := "") {
 	global _SharedDir := Root
 	State := _LoggerPrivacyState(), State["config"] := 0, State["root"] := ""
-	Config := _LoggerPrivacyConfig(), Answer := Config is Map ? Shown(Config["context"]) . LoggerMaskUserName("me") : Told(Config)
+	Config := _LoggerPrivacyConfig(), Answer := Config is Map ? StrReplace(Shown(Config["context"]), "user=" . A_UserName, "user=runner") . LoggerMaskUserName("me") : Told(Config)
 	if Again != ""
 		_SharedDir := Again, Config := _LoggerPrivacyConfig()
 	return Answer . (IsObject(Config) ? " " . State["root"] : "")
@@ -38,6 +38,12 @@ Queue(Lines, Errors := []) {
 Main := "2026-01-02 10:00:00 [INFO] [a] one", Bad := "2026-01-02 10:00:00:001 [ERROR] [a] two", Old := "2026-01-01 23:59:59 [WARNING] [b] three"
 Run("flush", () => (Queue([Main]), _LoggerFlush()), , true), Run("flush to the disk", () => (Queue([Main], [Bad]), Sizes["L:\all_2026-01-02.log"] := 5, _LoggerFlush(true)), , true)
 Run("flush of nothing", () => _LoggerFlush()), Run("flush of two days", () => (Queue(["", "===== x", Old, "tail", Main, "end"], [Old]), _LoggerFlush())), Run("flush of a day refused", () => (Queue([Old, Main]), _LoggerFlush()), Map("open1", 0)), Run("flush of a day that is not open", () => (Queue([Old, "tail"]), _LoggerFlush()))
+PutOff(Force) {
+	LoggerDeferStableFlush(true), Queue([Main], [Bad]), _LoggerFlush(Force), Owed := _LOGGER_UNSTABLE_PATHS.Count, Story.Say("then")
+	LoggerDeferStableFlush(false)
+	return Owed . " owed, then " . _LOGGER_UNSTABLE_PATHS.Count . " deferred " . _LOGGER_STABLE_DEFERRED
+}
+Run("flush to the disk put off", () => PutOff(true), , true), Run("flush put off", () => PutOff(false))
 Rolled(Days) {
 	global Today := "2026-01-03", LOGGER_RETENTION_DAYS := Days
 	Queue([Main, "2026-01-03 00:00:00 [INFO] [a] new"])

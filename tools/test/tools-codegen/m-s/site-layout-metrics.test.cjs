@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { makeTree } = require('../helpers/script-tree-glossary.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-site-layout-metrics.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/site/codegen-site-layout-metrics.cjs`;
 const tree = makeTree([SCRIPT]);
 test.after(() => tree.remove());
 

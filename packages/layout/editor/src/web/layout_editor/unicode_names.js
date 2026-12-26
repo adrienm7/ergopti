@@ -5,7 +5,7 @@
  * MODULE: Unicode Names
  * DESCRIPTION:
  * Decodes the generated Unicode names table (_generated/unicode_names.js,
- * from tools/codegen/codegen-unicode-names.cjs) and answers the layout
+ * from tools/codegen/hotstrings/codegen-unicode-names.cjs) and answers the layout
  * editor's name search and character magnifier: the name, aliases and block
  * of a code point, and the characters whose name, alias, glyph or code point
  * matches a query with `*` and `?` wildcards.

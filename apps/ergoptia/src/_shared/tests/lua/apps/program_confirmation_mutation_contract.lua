@@ -57,6 +57,15 @@ local function argument_cases(helpers, F)
 		stale(session(), "1:1")
 	end)
 
+	helpers.it("builds a program the saved-action parser reads from any accepted bytes", function()
+		local f, key = discovered("é \"\\\n.sh", true, false)
+		local bytes = {}
+		for code = 1, 127 do bytes[#bytes + 1] = string.char(code) end
+		local arguments = { table.concat(bytes), "é \226\128\168 \240\159\153\130 \239\191\191", "" }
+		helpers.assert_eq(program(f, key, arguments),
+			{ executable = "/bin/sh", arguments = { ROOT .. "/é \"\\\n.sh", arguments[1], arguments[2], "" } })
+	end)
+
 	helpers.it("counts argument bytes across the whole list", function()
 		local f, key = discovered("a.sh", true, false)
 		local half = string.rep("x", 524288)
@@ -73,7 +82,7 @@ end
 
 --- Files and sessions that changed since.
 local function changed_target_cases(helpers, F)
-	local ROOT = F.ROOT
+	local ROOT, failed = F.ROOT, F.failed
 	local discovered, _, stale = confirmation_steps(helpers, F)
 	helpers.it("refuses a changed script", function()
 		for _, change in ipairs({ { "token", "new" }, { "kind", "other" }, { "readable", false } }) do
@@ -112,6 +121,23 @@ local function changed_target_cases(helpers, F)
 		end
 		local f, key = discovered("a.sh", true, false)
 		f.identities["/bin/sh"] = nil
+		stale(f, key)
+	end)
+
+	helpers.it("refuses a moved route without probing the filesystem", function()
+		local f, key = discovered("a.sh", true, false)
+		f.root, f.calls.identity = "/other", {}
+		stale(f, key)
+		helpers.assert_eq(f.calls.identity, {})
+	end)
+
+	helpers.it("forgets the discovery after a native crash while resolving", function()
+		local f, key = discovered("a.sh", true, false)
+		local script = f.identities[ROOT .. "/a.sh"]
+		f.identities[ROOT .. "/a.sh"] = setmetatable({}, { __index = function() error("native") end })
+		local value, reason = f.owner.resolve(key, {})
+		failed(value, reason, "native_refused")
+		f.identities[ROOT .. "/a.sh"] = script
 		stale(f, key)
 	end)
 

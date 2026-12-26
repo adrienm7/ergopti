@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const YAML = require('yaml');
 const { abs, rel } = require('../lib/repo-paths.cjs');
-const { admitProducer } = require('../ci/site-deploy-admission.cjs');
+const { admitProducer } = require('../ci/release/site-deploy-admission.cjs');
 const { fixture, reader, producerPlan } = require('./fixtures/site-deploy-admission-controls.cjs');
 
 const VERDICT = 'Common / Verdict (All mandatory results)';

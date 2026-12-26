@@ -49,10 +49,9 @@ const DRIVERS_REL = path.posix.dirname(SHARED_REL);
 const KEYVIZ_COPIES = [
 	`${repoPaths.rel('lab.ui')}/keyviz.css`,
 	// A bundle without a stylesheet names none: no file is the undefined it lists.
-	...require('../codegen/codegen-keyviz-bundle.cjs').BUNDLES.flatMap(({ output, style }) => [
-		output,
-		style
-	])
+	...require('../codegen/layouts/codegen-keyviz-bundle.cjs').BUNDLES.flatMap(
+		({ output, style }) => [output, style]
+	)
 ];
 
 // A path matching one of these never counts: test fixtures (`tests/`, and the

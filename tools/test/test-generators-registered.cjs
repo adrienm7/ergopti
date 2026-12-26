@@ -28,15 +28,15 @@ const ROOT = path.resolve(__dirname, '..', '..');
 /** Scripts under tools/codegen/ that write files but are not generators of committed outputs. */
 const NOT_GENERATORS = {
 	'codegen/new-driver.js': 'scaffolds a new driver tree once, on request',
-	'codegen/codegen-competitors-readme.cjs':
+	'codegen/repository/codegen-competitors-readme.cjs':
 		'rewrites one marked section of hand-written READMEs; test-competitors.cjs fails when a section is stale',
 	'codegen/codegen-platform-stages.cjs':
 		'fills the stage marks of hand-written READMEs; test-platform-stages.cjs fails when one is stale',
-	'codegen/codegen-site-history.cjs':
+	'codegen/site/codegen-site-history.cjs':
 		'writes the ignored site history from the Git log, which changes with every commit, at build time only',
-	'codegen/codegen-config-schema-metrics.cjs':
+	'codegen/metrics/codegen-config-schema-metrics.cjs':
 		'patches one block of the hand-written config.schema.json, which Prettier keeps formatting; test-config-schema.cjs fails when that block is stale',
-	'codegen/codegen-tap-dance-schema.cjs':
+	'codegen/actions/codegen-tap-dance-schema.cjs':
 		'patches one block of the hand-written tap_hold.schema.json; test-tap-dance-fields-single-source.cjs fails when that block is stale'
 };
 
@@ -103,7 +103,7 @@ assert.ok(format !== -1 && regen < format, 'the hook regenerates before it forma
 // The article data keys are drawn from the site content, a generated file: a
 // commit that changes the second must regenerate the first.
 const { mustRun } = require('../dev/regen-staged.cjs');
-const byName = (name) => GENERATORS.find((g) => g.script === `codegen/${name}.cjs`);
+const byName = (name) => GENERATORS.find((g) => g.script === `codegen/site/${name}.cjs`);
 const dataKeys = byName('codegen-site-data-keys');
 const siteContent = byName('codegen-site-content').outputs;
 const staged = [path.posix.join('tools', byName('codegen-site-content').script)];

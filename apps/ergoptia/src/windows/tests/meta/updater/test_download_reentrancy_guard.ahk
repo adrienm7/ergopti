@@ -75,10 +75,14 @@ Test("updater: Updater_DownloadAndInstall restores Critical before staging dispa
 ; download's request stays the owner.
 _UDRG_SecondDownloadIsRefused() {
 	global _UpdaterDownloadInProgress, _UpdaterDownloadRequest, UPDATER_REQUEST_ORIGIN_MANUAL
+	global _UpdaterRecoveryPublishTarget, _UpdaterCurlCaptureDebt
 	SavedFlag := _UpdaterDownloadInProgress, SavedRequest := _UpdaterDownloadRequest
+	SavedTarget := _UpdaterRecoveryPublishTarget, SavedDebt := _UpdaterCurlCaptureDebt
 	Owner := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
 	Second := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
 	_UpdaterDownloadInProgress := true, _UpdaterDownloadRequest := Owner
+	; A recovery or a file still held, left by another test, would be refused first.
+	_UpdaterRecoveryPublishTarget := "", _UpdaterCurlCaptureDebt := Map()
 	try {
 		Outcome := _Updater_TryReserveDownloadTransaction(Second, false)
 		Assert(Outcome.DuplicateDownload, "the second download is named a duplicate")
@@ -86,6 +90,7 @@ _UDRG_SecondDownloadIsRefused() {
 		Assert(_UpdaterDownloadRequest == Owner, "the running download keeps its request")
 	} finally {
 		_UpdaterDownloadInProgress := SavedFlag, _UpdaterDownloadRequest := SavedRequest
+		_UpdaterRecoveryPublishTarget := SavedTarget, _UpdaterCurlCaptureDebt := SavedDebt
 	}
 }
 Test("updater: a second download while one runs is refused and owns nothing (updater-download-reentrancy)", _UDRG_SecondDownloadIsRefused)

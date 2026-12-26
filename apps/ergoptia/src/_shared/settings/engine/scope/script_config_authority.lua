@@ -278,12 +278,17 @@ local function restore_created(receipt)
 	return removed_status == "absent"
 end
 
+--- Whether a receipt holds both sides of its rewrite.
+local function receipt_is_whole(receipt)
+	if type(receipt) ~= "table" or type(receipt.after) ~= "string" then return false end
+	return receipt.before_absent == true or type(receipt.before) == "string"
+end
+
 --- Restores only the exact bytes this rewrite published, never a later writer.
 function M.restore_rewrite(receipt)
 	if receipt == nil then return true end
 	if type(receipt) == "table" and receipt.noop == true then return true end
-	if type(receipt) ~= "table" or type(receipt.after) ~= "string" then return false end
-	if receipt.before_absent ~= true and type(receipt.before) ~= "string" then return false end
+	if not receipt_is_whole(receipt) then return false end
 	if receipt.publication_cleanup ~= nil and Writer.retry_publication_cleanup(receipt) ~= true then return false end
 	if receipt.before_absent == true then return restore_created(receipt) end
 	local current, status = Writer.read_classified(receipt.path, receipt.file_adapter)

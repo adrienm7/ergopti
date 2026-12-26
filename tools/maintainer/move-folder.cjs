@@ -34,8 +34,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { BASELINES, globToRegExp, readText } = require('../lib/literal-ratchet.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { BASELINES, globToRegExp, readText } = require('../lib/quality/literal-ratchet.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const MANIFEST_ABS = path.join(ROOT, repoPaths.MANIFEST_REL);

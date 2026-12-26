@@ -96,7 +96,10 @@ local function with_world(body)
 		{ Paths, "home", function() return "/home/fixture" end },
 	}
 	for _, level in ipairs({ "info", "warn", "error" }) do
-		swaps[#swaps + 1] = { Logger, level, function() world.logs[#world.logs + 1] = level end }
+		swaps[#swaps + 1] = { Logger, level, function(source)
+			assert(source == "bridge.hsKeepAwake", "the log names its module")
+			world.logs[#world.logs + 1] = level
+		end }
 	end
 	Bridge.reset()
 	swapped(swaps, function() body(world) end)
@@ -276,6 +279,9 @@ h.describe("anti-sleep library bridge: host ports (2)", function()
 			for field, name in pairs(names) do swaps[#swaps + 1] = { package.loaded, name, world[field]
 				or world.state[field] } end
 			swapped(swaps, function()
+				world.epoch = 4
+				Bridge.on_message({ action = "edit" }, nil, { epoch = 3 })
+				h.assert_eq(#world.hosts, 0, "an older page of the driver's own manager")
 				Bridge.on_message({ action = "edit" })
 				local ports = world.hosts[1].ports
 				h.assert_true(ports.library == world.library)

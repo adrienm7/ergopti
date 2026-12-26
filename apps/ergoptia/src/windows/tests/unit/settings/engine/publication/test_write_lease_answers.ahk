@@ -221,3 +221,20 @@ _WLA_LifecycleBundle() {
 }
 Test("config lease answers: the lifecycle barrier covers the config and its targets (write-lease-lifecycle)",
 	_WLA_LifecycleBundle)
+
+; A bundle whose token list was emptied names no file it could prove it owns.
+_WLA_EmptiedBundle() {
+	Bundle := _ConfigWriteTerminalTryAcquire([_WLA_Path("emptied")])
+	AssertTrue(Bundle is Object)
+	Tokens := Bundle.tokens
+	try {
+		Bundle.tokens := []
+		AssertFalse(_ConfigWriteTerminalAuthorize(Bundle), "an emptied bundle authorizes no shutdown")
+		AssertEqual(0, Bundle.authorized)
+	} finally {
+		Bundle.tokens := Tokens
+		_ConfigWriteTerminalRelease(Bundle)
+	}
+}
+Test("config lease answers: an altered bundle authorizes nothing (write-lease-altered)",
+	_WLA_EmptiedBundle)

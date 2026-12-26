@@ -42,15 +42,15 @@ local function retry_policy()
 	return assert(DownloadRetry.admit(decoded and data or nil), "the shipped download retry policy is unreadable")
 end
 
---- Initializes the one native coordinator without starting any subprocess.
+--- Initializes the one native coordinator without starting any subprocess. A stop
+--- made meanwhile leaves none: every caller then refuses by itself.
 --- @return table|nil
 --- @return string|nil
 local function initialize()
-	if stopping then return nil, "HTTP client stopped" end
 	if initialized then return coordinator, initialization_error end
 	initialized = true
 	local policy, err = PolicyBinding.load()
-	if stopping then return nil, "HTTP client stopped" end
+	if stopping then return nil end
 	if not policy then initialization_error = err; return nil, err end
 	coordinator, initialization_error = Managed.new({
 		policy = policy, proxy = Proxy, curl = Curl.dispatch_owned, redirect = RedirectBinding.load, output = OutputTarget,
@@ -63,7 +63,7 @@ local function initialize()
 	})
 	if stopping then
 		if coordinator then coordinator.shutdown() end
-		return nil, "HTTP client stopped"
+		return nil
 	end
 	return coordinator, initialization_error
 end
@@ -138,9 +138,9 @@ end
 --- @return table
 local function dispatch(url, headers, body, options, method, buffered, owned_api, on_chunk, callback)
 	if stopping then return rejected("HTTP client stopped", nil) end
+	headers = type(headers) == "table" and headers or {}
 	local request = {}
 	for key, value in pairs(type(options) == "table" and options or {}) do request[key] = value end
-	if stopping then return rejected("HTTP client stopped", nil) end
 	request.single_hop_redirect, request.single_hop_receipt_bytes, request.single_hop_url_bytes = nil, nil, nil
 	request.prepared_headers = nil
 	request.owner = owner_name(request.owner)
@@ -167,6 +167,7 @@ end
 --- The lazy preparation port runs only under the coordinator's exact reservation.
 local function dispatch_owned(url, headers, body, options, method, buffered, on_chunk, callback, native_override)
 	if stopping then return rejected("HTTP client stopped", nil) end
+	headers = type(headers) == "table" and headers or {}
 	local authorized
 	if type(options) == "table" then authorized = rawget(options, "authorized") end
 	if authorized ~= nil and type(authorized) ~= "function" then
@@ -233,6 +234,13 @@ end
 -- =========================================
 -- =========================================
 
+--- A POST always has a body, empty when the caller gave no text.
+--- @param body any
+--- @return string
+local function text_of(body)
+	return type(body) == "string" and body or ""
+end
+
 --- Sends a buffered POST through actual managed network admission.
 --- @param url string
 --- @param headers table
@@ -241,7 +249,7 @@ end
 --- @param options table|nil
 --- @return boolean Logical dispatch acceptance.
 function M.post(url, headers, body, callback, options)
-	return dispatch(url, type(headers) == "table" and headers or {}, type(body) == "string" and body or "",
+	return dispatch(url, headers, text_of(body),
 		options, "POST", true, false, nil, callback).started
 end
 
@@ -255,7 +263,7 @@ end
 --- The second return is additive and observable; logical callback timing and
 --- existing zero-argument on_settled listeners retain their original contracts.
 function M.get(url, headers, options, callback)
-	local operation = dispatch(url, type(headers) == "table" and headers or {}, nil,
+	local operation = dispatch(url, headers, nil,
 		options, "GET", true, false, nil, callback)
 	return operation.started, operation
 end
@@ -273,14 +281,14 @@ end
 --- @param callback function
 --- @return table Operation with the existing colon cancellation/settlement API.
 function M.get_owned(url, headers, options, callback)
-	return dispatch_owned(url, type(headers) == "table" and headers or {}, nil,
+	return dispatch_owned(url, headers, nil,
 		options, "GET", true, nil, callback)
 end
 
 --- Streams a POST under the same managed route and captured source reservation.
 --- @return table Retained colon-API operation; cancellation remains physical.
 function M.post_stream_owned(url, headers, body, options, on_chunk, on_done)
-	return dispatch_owned(url, type(headers) == "table" and headers or {}, type(body) == "string" and body or "",
+	return dispatch_owned(url, headers, text_of(body),
 		options, "POST", false, on_chunk, on_done)
 end
 
@@ -300,7 +308,7 @@ function M.delete_owned(url, headers, body, options, callback)
 		return rejected("owned DELETE authorization unavailable", nil)
 	end
 	if body ~= nil and type(body) ~= "string" then return rejected("HTTP DELETE body is invalid", nil) end
-	return dispatch_owned(url, type(headers) == "table" and headers or {}, body,
+	return dispatch_owned(url, headers, body,
 		options, "DELETE", true, nil, callback)
 end
 
@@ -314,7 +322,7 @@ function M.download_output_owned(url, headers, target, options, callback)
 	if type(authorized) ~= "function" then
 		return rejected("owned archive authorization unavailable", nil)
 	end
-	return dispatch_owned(url, type(headers) == "table" and headers or {}, nil,
+	return dispatch_owned(url, headers, nil,
 		options, "GET", false, nil, callback, function(captured)
 			if captured.output_target ~= nil and not rawequal(captured.output_target, target) then
 				return "archive output target mismatch"
@@ -344,12 +352,8 @@ function M.download(url, headers, destination, options, callback)
 	end
 	local request = {}
 	for key, value in pairs(type(options) == "table" and options or {}) do request[key] = value end
-	if stopping then
-		local operation = rejected("HTTP client stopped", nil)
-		return false, operation
-	end
 	request.output_path, request.follow_redirects = destination, true
-	local operation = dispatch(url, type(headers) == "table" and headers or {}, nil,
+	local operation = dispatch(url, headers, nil,
 		request, "GET", true, false, nil, callback)
 	return operation.started, operation
 end
@@ -363,7 +367,7 @@ end
 --- @param on_done function
 --- @return boolean
 function M.postStream(url, headers, body, options, on_chunk, on_done)
-	return dispatch(url, type(headers) == "table" and headers or {}, type(body) == "string" and body or "",
+	return dispatch(url, headers, text_of(body),
 		options, "POST", false, false, on_chunk, on_done).started
 end
 

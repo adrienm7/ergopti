@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Managed HTTP Deadline Ownership
 --- DESCRIPTION:
---- Owns one deadline timer and its actual close acknowledgement. Relative arming
+--- Owns one deadline timer and its actual close acknowledgment. Relative arming
 --- belongs to the existing native timer helper; this ledger never resets the
 --- caller's absolute budget or mistakes a scheduled close for retirement.
 --- ==============================================================================

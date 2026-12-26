@@ -192,7 +192,7 @@ local DEFAULT_ACTIONS = {
 
 --- The degraded menu: what is wrong, how to read more, and the ways out.
 ---
---- The shared renderer is not initialised in this state, so the tray adapter's
+--- The shared renderer is not initialized in this state, so the tray adapter's
 --- fallback builder draws it; every label still comes from the shared catalogue.
 --- @param deps table tray; i18n optional; actions overrides.
 --- @param texts table { label, title, body }.

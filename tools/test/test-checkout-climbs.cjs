@@ -25,7 +25,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { REPO_ROOT, APP_REL, TREES_REL } = require('../lib/paths.cjs');
 
 // Path(__file__) or a name, then its steps up, then the rest of the line.

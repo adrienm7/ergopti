@@ -59,10 +59,10 @@
 
 const assert = require('node:assert/strict');
 // The command and its systemd unit bear the application's name.
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 const fs = require('node:fs');
 const path = require('node:path');
-const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
+const { stripHtmlBlocks } = require('../lib/text/html-strip.cjs');
 const { parse } = require('acorn');
 const { argumentsAt, tokens } = require('../lint/audit-gui-titles.cjs');
 
@@ -74,7 +74,7 @@ const SKIPPED_DIRECTORIES = new Set(['tests', 'vendor', '_generated', 'node_modu
 // The product name and the names of the runtimes it drives read the same in
 // every language.
 const PROPER_NOUNS = new RegExp(
-	String.raw`${require('../lib/products.cjs').brandSource()}|\b(?:Ollama|MLX|HuggingFace|GitHub)\b`,
+	String.raw`${require('../lib/product/products.cjs').brandSource()}|\b(?:Ollama|MLX|HuggingFace|GitHub)\b`,
 	'g'
 );
 

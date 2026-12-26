@@ -19,6 +19,8 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
+local SharedPaths = require("core.fs.engine.paths")
 local StudioHotstrings = require("hotstrings.engine.studio_hotstrings")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PERSONAL_CATEGORY = require("hotstrings.engine.catalogue.files").PERSONAL_CATEGORY
@@ -42,6 +44,10 @@ function M.ports(deps)
 	local terminators = deps.terminators or require("layouts.engine.layers.terminators")
 	local word_reset = deps.word_reset or require("hotstrings.engine.word_reset")
 	return {
+		read_shared = function(relative)
+			local path = SharedPaths.shared(relative)
+			return FileHead.read(path), path
+		end,
 		section_enabled = function(group, section) return config.is_section_enabled(group, section) == true end,
 		personal_sources = function()
 			local sources = {}

@@ -43,10 +43,10 @@ global _TypographyLayer := 0
 TypographyLayer_Init() {
 	global _TypographyLayer
 	if IsObject(_TypographyLayer)
-		throw Error("The typography layer is already initialised.")
+		throw Error("The typography layer is already initialized.")
 	_TypographyLayer := { Data: 0, Engine: 0, IsOwnExcluded: 0, IsEditor: 0,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp }
-	LoggerDebug("Typography", "Typography layer initialised.")
+	LoggerDebug("Typography", "Typography layer initialized.")
 }
 
 /**

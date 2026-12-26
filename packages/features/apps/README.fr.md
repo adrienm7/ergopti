@@ -38,7 +38,7 @@ propre App Cloner et son propre Encryptor : deux petites applications sur macOS 
 
 ## Données
 
-<!-- translates: e1e327ddc09e -->
+<!-- translates: bf2f53e14f08 -->
 
 `catalog/common/` contient les fichiers écrits à la main :
 
@@ -48,7 +48,7 @@ propre App Cloner et son propre Encryptor : deux petites applications sur macOS 
 - `linux_app_identities.json`, les autres noms d’une application Linux.
 
 `_generated/engine/` contient la forme Lua des deux derniers. La commande
-`node tools/codegen/codegen-secure-apps.cjs` l’écrit ; elle ne se modifie jamais à la main.
+`node tools/codegen/app/codegen-secure-apps.cjs` l’écrit ; elle ne se modifie jamais à la main.
 
 ## Tests
 
@@ -68,10 +68,10 @@ chaque pilote se trouvent encore dans son dossier `tests/`.
 
 ## Comment ajouter…
 
-<!-- translates: 98bae8d6fd44 -->
+<!-- translates: 377bda22cf9b -->
 
 - Une famille d’applications : ajouter ses exécutables et ses arguments à
   `catalog/common/app_cloner/families.json`, et apprendre les mêmes noms à
   `src/macos/App Cloner.app/Contents/Resources/clone_app.sh`.
 - Une application protégée : l’ajouter à `catalog/common/secure_apps.json`, puis lancer
-  `node tools/codegen/codegen-secure-apps.cjs`.
+  `node tools/codegen/app/codegen-secure-apps.cjs`.

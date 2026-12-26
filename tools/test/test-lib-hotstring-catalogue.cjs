@@ -23,7 +23,7 @@ const {
 	LANGUAGES_DIR,
 	packDir,
 	catalogueFile
-} = require('../lib/hotstring-catalogue.cjs');
+} = require('../lib/hotstrings/hotstring-catalogue.cjs');
 
 assert.ok(fs.statSync(path.join(COMMON_DIR, '_index.toml')).isFile());
 const french = path.join(LANGUAGES_DIR, 'french');

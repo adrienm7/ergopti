@@ -1,5 +1,5 @@
 {
-	"_comment": "The source of the generated block at the top of docs/glossary.md (tools/codegen/codegen-glossary.cjs). Product names are never typed here: each product's name, slug and former names come from manifest/products.json, and a definition names a product through the {@layout}, {@app} or {@lab} placeholder, expanded at generation time like the locale placeholders.",
+	"_comment": "The source of the generated block at the top of docs/glossary.md (tools/codegen/repository/codegen-glossary.cjs). Product names are never typed here: each product's name, slug and former names come from manifest/products.json, and a definition names a product through the {@layout}, {@app} or {@lab} placeholder, expanded at generation time like the locale placeholders.",
 	"schema": 1,
 	"products": {
 		"layout": "The keyboard layout: an optimized layout for French and English, published for Windows, macOS and Linux.",

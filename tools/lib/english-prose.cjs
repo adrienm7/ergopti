@@ -411,8 +411,11 @@ const isEnglishCatalog = (file) => /(?:^|\/)locales\/en\.json$|\/learn\/en\//.te
 /** The notes of a comparison: too short for their language to be recognized. */
 const isComparison = (file) => /(?:^|\/)competitors\.json$/.test(file);
 
-// The catalog of another language: Norwegian « modeller » are models.
-const OTHER_LANGUAGE = /(?:^|\/)locales\/(?!en\.)[a-z]{2}(?:-[A-Za-z]+)?\.\w+$/;
+// A catalog or a page in another language: Norwegian « modeller » are models.
+const OTHER_LANGUAGE = new RegExp(
+	String.raw`(?:^|/)(?:locales/(?!en\.)[a-z]{2}(?:-[A-Za-z]+)?\.\w+$|(?:learn|legal)/(?!en/)[a-z]{2}/)` +
+		String.raw`|\.(?!en\.)[a-z]{2}\.(?:md|json)$`
+);
 
 const JAVASCRIPT = /\.(?:js|cjs|mjs|jsx)$/;
 

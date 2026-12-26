@@ -487,7 +487,7 @@ for (const label of Object.values(
 // of their layers (LAYOUT_FORMATS.contextFromSource, the editor's reading), and
 // the source validator's bounds are the analysis's.
 {
-	const { loadLayoutSource } = require('../lib/layout-source.cjs');
+	const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
 	const Source = loadLayoutSource();
 	const model = JSON.parse(fs.readFileSync(MODEL_PATH, 'utf8'));
 	check(

@@ -19,9 +19,13 @@ final class Backup {
 		"back",
 		"backAt",
 		"captureSeen",
-		"lastEmoji",
+		EmojiUses.COUNTS,
 		Mails.KNOWN,
-		Clavier.LEARNED
+		Clavier.LEARNED,
+		PerApp.SEEN,
+		// The keys of the sites are secrets.
+		Web.KEY + "klipy",
+		Web.KEY + "giphy"
 	);
 
 	private Backup() {}

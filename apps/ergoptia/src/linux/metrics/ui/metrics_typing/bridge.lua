@@ -360,7 +360,8 @@ local function request_maintenance(payload, state, context)
 		return
 	end
 	local function answer(success, path, recorded)
-		Flush.call(APP_NAME, "complete_metrics_maintenance", { id, success == true, path }, state, context)
+		Flush.call(APP_NAME, "complete_metrics_maintenance",
+			{ id, success == true, path, recorded == true and success ~= true and "recorded" or nil }, state, context)
 		-- The page resets its cache itself after a success. A purge that is recorded
 		-- but left a file answers "failed", and its figures are deleted all the same.
 		if recorded == true and success ~= true then

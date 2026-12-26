@@ -207,3 +207,49 @@ test('a missing evaluate, template or a failed run is reported', async () => {
 		`verify-analyser-scores: evaluate qwerty on alice: exit 4\n${'e'.repeat(400)}`
 	]);
 });
+
+test('only a key line of the base layout is rewritten', async () => {
+	const kept = ['  # - ["x"]', '  - ["y"] # note', '  - ["z"]#'];
+	const template = TEMPLATE.replace('  # comment', kept.join('\r\n'));
+	const world = await klo({
+		files: { ...KLO_FILES, '/d/config/keyboard/standard_qwerty_iso.yml': template }
+	});
+	assert.deepEqual(world.err, []);
+	const [, written] = world.of('write')[0];
+	for (const line of kept)
+		assert.ok(
+			written.split('\n').some((l) => l.trimEnd() === line),
+			line
+		);
+});
+
+test('the last row may hold more keys than our layouts have', async () => {
+	const template = TEMPLATE.replace('    - ["m"]', '    - ["m"]\r\n    - ["extra"]');
+	const world = await klo({
+		files: { ...KLO_FILES, '/d/config/keyboard/standard_qwerty_iso.yml': template }
+	});
+	assert.deepEqual(world.err, []);
+});
+
+test('a metric is matched by its name whatever separates its words', async () => {
+	const metrics = JSON.stringify([
+		{
+			total_cost: 8,
+			details: {
+				individual_results: [
+					{ metric_costs: [{ core: { name: 'Oxey - SFBs' }, weighted_cost: 4 }] }
+				]
+			}
+		}
+	]);
+	const run = (parts) =>
+		klo({
+			spawnSync: () => ({ status: 0, stdout: metrics, stderr: '' }),
+			parts: () => parts
+		});
+	const matched = await run({ oxey_sfbs: 6 });
+	assert.ok(matched.out.some((line) => line.startsWith('  oxey_sfbs ')));
+	assert.ok(!matched.out.some((line) => line.includes('no metric of its name')));
+	const unmatched = await run({ oxey_sfbs: 6, one: 1, two: 2 });
+	assert.equal(unmatched.out.at(-1), '  parts with no metric of its name: one, two');
+});

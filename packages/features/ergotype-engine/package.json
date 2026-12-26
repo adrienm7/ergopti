@@ -21,9 +21,9 @@
 		"directory": "packages/features/ergotype-engine"
 	},
 	"license": "MIT",
-	"main": "src/common/index.js",
+	"main": "src/node/index.js",
 	"exports": {
-		".": "./src/common/index.js",
+		".": "./src/node/index.js",
 		"./package.json": "./package.json"
 	},
 	"files": [

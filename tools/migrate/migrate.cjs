@@ -31,8 +31,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const Loader = require('../lib/hotstring-import.cjs');
-const File = require('../lib/hotstring-import-file.cjs');
+const Loader = require('../lib/hotstrings/hotstring-import.cjs');
+const File = require('../lib/hotstrings/hotstring-import-file.cjs');
 const { shared } = require('../lib/paths.cjs');
 
 const DEFAULT_CATEGORY = 'Imported';

@@ -205,6 +205,23 @@ tools/data/check-scans.json
 **/windows/tap_hold/engine/
 **/macos/tap_hold/engine/
 **/linux/tap_hold/engine/
+**/_shared/layouts/data/
+**/_shared/layouts/engine/
+**/windows/layouts/adapters/
+**/windows/layouts/engine/
+**/macos/layouts/adapters/
+**/macos/layouts/engine/
+**/linux/layouts/adapters/input_source_group_worker.lua
+**/linux/layouts/adapters/input_source_switch.lua
+**/linux/layouts/adapters/keyboard_layout.lua
+**/linux/layouts/adapters/x11_keymap_watch_worker.lua
+**/linux/layouts/adapters/xkb_capture.lua
+**/linux/layouts/adapters/xkb_source_probe.lua
+**/linux/layouts/engine/
+**/_shared/layouts/data/composer_check/
+**/_shared/layouts/engine/emulation/
+**/_shared/layouts/engine/layers/
+**/windows/layouts/native/
 # The mounted copy of packages/features/actions/catalog (manifest/paths.json).
 **/_shared/shortcuts/data/actions/
 **/_shared/tests/corpus/hotstrings/

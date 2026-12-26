@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const paths = require('#paths');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { publicUrl } = require(paths.abs('tools.build', 'build-site-static.cjs'));
 
 const source = (file) => require(paths.abs('tools', 'social-preview', file));

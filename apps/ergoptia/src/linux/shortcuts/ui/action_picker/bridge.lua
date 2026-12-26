@@ -367,7 +367,7 @@ local function _push_init()
 	if not title_current() then return superseded() end
 	local pushed = Manager.eval_js("action_picker", "init(" .. encoded .. ")")
 	if pushed then
-		Logger.success(LOG, "Action picker initialised (%d byte(s) of payload).", #encoded)
+		Logger.success(LOG, "Action picker initialized (%d byte(s) of payload).", #encoded)
 	else
 		-- The page said "ready", so a missing webview here means the window went
 		-- away between the two trips. Warn rather than error: nothing is broken,
@@ -450,7 +450,7 @@ local function _handle_table(data, state, context)
 	end
 
 	if action == "cancel" then
-		Logger.info(LOG, "Action picker cancelled.")
+		Logger.info(LOG, "Action picker canceled.")
 		local session = _active_session
 		if session then
 			if session.settling then return nil end

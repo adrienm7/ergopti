@@ -14,7 +14,7 @@ import { repoPaths } from './driver-files.server.js';
 const load = createRequire(repoPaths.abs('tools.lib', 'package.json'));
 
 /** The engine, its data, and the n-gram tables of the texts the pages count. */
-export const analyzer = load('./site-analyzer-data.cjs').loadAnalyzer([
+export const analyzer = load('./site/site-analyzer-data.cjs').loadAnalyzer([
 	'fr_wikipedia_1m',
 	'en_wikipedia_1m'
 ]);

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Draws the shapes of `spotlight_mouse`: undecorated, click-through GTK popup
 --- windows painted with cairo, a yellow ring around the pointer and a red ×
---- at the centre of every other monitor, as the Windows (GDI+) and macOS
+--- at the center of every other monitor, as the Windows (GDI+) and macOS
 --- (hs.canvas) overlays draw them.
 ---
 --- FEATURES & RATIONALE:
@@ -107,7 +107,7 @@ local function paint(cr, shape)
 	if shape.kind == "ring" then
 		cr:arc(centre, centre, style.ring_radius, 0, 2 * math.pi)
 	else
-		-- Two bars rotated by 45°, each arm_half long on both sides of the centre.
+		-- Two bars rotated by 45°, each arm_half long on both sides of the center.
 		cr:translate(centre, centre)
 		cr:rotate(math.pi / 4)
 		local half, width = style.cross_arm_half, style.cross_arm_width / 2
@@ -121,7 +121,7 @@ local function paint(cr, shape)
 	cr:stroke()
 end
 
---- Opens one shape's window centred on a point.
+--- Opens one shape's window centered on a point.
 --- @param g table Binding.
 --- @param shape table
 --- @return userdata|nil window

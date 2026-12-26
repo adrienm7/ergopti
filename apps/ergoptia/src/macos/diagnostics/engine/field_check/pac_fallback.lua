@@ -62,7 +62,7 @@ END {
 ---   totals line is missing.
 function M.parse_summary(text)
 	local summary = { stages = {} }
-	for line in tostring(text or ""):gmatch("[^\n]+") do
+	for line in tostring(text):gmatch("[^\n]+") do
 		local kind, stage = line:match("^(%a+) (%S+) %d+$")
 		if kind == "warning" or kind == "worked" or kind == "failed" then summary.stages[stage] = true end
 		local warnings, worked, failed = line:match("^totals (%d+) (%d+) (%d+)$")

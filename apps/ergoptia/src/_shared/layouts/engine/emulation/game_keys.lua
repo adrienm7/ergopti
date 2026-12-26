@@ -20,7 +20,7 @@
 ---    the tap-hold delays (M.is_game).
 --- 2. One route table: per OS, Ergopti mode (emulated, installed system
 ---    layout, or neither) and choice, which strategy a driver applies, and the
----    locale key of the reason when the choice cannot be honoured there, with
+---    locale key of the reason when the choice cannot be honored there, with
 ---    the route the driver takes instead (M.route).
 --- 3. One rule for the held key: an emulated character goes out as a real key
 ---    held for as long as the physical key is held only when the system layout
@@ -76,7 +76,7 @@ M.CHOICES = CHOICES
 
 local PLATFORMS = { windows = true, macos = true, linux = true }
 
--- The reason keys (platform_reason.*), each shown on the row it greys.
+-- The reason keys (platform_reason.*), each shown on the row it grays.
 M.REASON = {
 	physical_needs_installed_layout = name_of("reasons", "physical_needs_installed_layout"),
 	letters_needs_base_layout = name_of("reasons", "letters_needs_base_layout"),
@@ -237,7 +237,7 @@ function M.write_values(settings, platform, app, choice)
 	return nil
 end
 
---- How a driver honours a choice.
+--- How a driver honors a choice.
 --- @param platform string "windows", "macos" or "linux".
 --- @param mode string M.MODE_EMULATION, M.MODE_INSTALLED or M.MODE_SYSTEM.
 --- @param choice string M.PHYSICAL or M.LETTERS.
@@ -246,9 +246,9 @@ end
 ---   emulation), game = boolean (the application has its own choice: only a game
 ---   switches the system layout) }
 --- @return table route { available, identity, strategy, reason_key, note_key }:
----   available false means the choice cannot be honoured, reason_key says why and
+---   available false means the choice cannot be honored, reason_key says why and
 ---   identity and strategy are what the driver does instead; note_key names a
----   limit of the choice that greys nothing (some games read the other identity).
+---   limit of the choice that grays nothing (some games read the other identity).
 function M.route(platform, mode, choice, caps)
 	if not PLATFORMS[platform] then error("Unknown platform for the game keys: " .. tostring(platform)) end
 	if not M.valid_choice(choice) then error("Not a game-key choice: " .. tostring(choice)) end

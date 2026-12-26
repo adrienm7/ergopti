@@ -13,11 +13,11 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
-const PRODUCTS = require('../../../lib/products.cjs').manifest;
+const { name: productName } = require('../../../lib/product/products.cjs');
+const PRODUCTS = require('../../../lib/product/products.cjs').manifest;
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const generator = require('../../../codegen/codegen-window-titles.cjs');
+const generator = require('../../../codegen/menu/codegen-window-titles.cjs');
 const { makeTree, runLua } = require('../helpers/script-tree-theme.cjs');
 const {
 	POLICY,
@@ -445,15 +445,15 @@ table.concat(M.native_presentation("n", "dialog", "hs").platforms, ","), M.compo
 test('the command regenerates from the repository that holds it', (t) => {
 	const tree = makeTree(t, {
 		copy: [
-			`${repoPath('{tools.codegen}')}/codegen-window-titles.cjs`,
+			`${repoPath('{tools.codegen}')}/menu/codegen-window-titles.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-			`${repoPath('{tools.lib}')}/products.cjs`,
+			`${repoPath('{tools.lib}')}/product/products.cjs`,
 			'manifest/paths.json',
 			'manifest/products.json'
 		],
 		files: { [generator.SOURCE]: { window_title: POLICY, apps: { app: { title_key: 'k' } } } }
 	});
-	const run = tree.run(`${repoPath('{tools.codegen}')}/codegen-window-titles.cjs`);
+	const run = tree.run(`${repoPath('{tools.codegen}')}/menu/codegen-window-titles.cjs`);
 	assert.equal(run.status, 0, run.stderr);
 	assert.ok(tree.read(generator.LUA_OUTPUT).includes('["app"] = "k",'));
 });

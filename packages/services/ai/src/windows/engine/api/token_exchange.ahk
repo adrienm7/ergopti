@@ -204,11 +204,9 @@ LLM_TokenExchange_Parse(Raw, &Refusal := "") {
 
 ; The stored key read as a JSON object, 0 when it is none.
 _LLM_TokenExchange_KeyFields(Key) {
-	if !RegExMatch(Key, "^\s*\{")
-		return 0
+	Decoded := 0
+	; Most keys are plain text, which is no error here
 	try Decoded := JsonParse(Key)
-	catch
-		return 0
 	return (Decoded is Map) ? Decoded : 0
 }
 
@@ -347,8 +345,6 @@ _LLM_TokenExchange_ServiceMessage(Decoded) {
 		if (Line == "")
 			continue
 		Limit := _LLM_Common_Cfg("token_exchange", "max_service_message_bytes")
-		if (StrPut(Line, "UTF-8") - 1 <= Limit)
-			return Line
 		; The longest prefix within the bound that does not split a surrogate pair.
 		Low := 0, High := StrLen(Line)
 		while (Low < High) {
@@ -358,7 +354,7 @@ _LLM_TokenExchange_ServiceMessage(Decoded) {
 			else
 				High := Middle - 1
 		}
-		if (Low > 0 && Ord(SubStr(Line, Low, 1)) >= 0xD800 && Ord(SubStr(Line, Low, 1)) <= 0xDBFF)
+		if (Ord(SubStr(Line, Low, 1)) >= 0xD800 && Ord(SubStr(Line, Low, 1)) <= 0xDBFF)
 			Low -= 1
 		return SubStr(Line, 1, Low)
 	}
@@ -539,14 +535,14 @@ _LLM_TokenExchange_Begin(Slot, ProviderId, Auth, Key) {
 ; Reads the token service's answer into the slot.
 ; @param {Map} Answer "status", "body"[, "network_report"].
 _LLM_TokenExchange_OnAnswer(Slot, ProviderId, Auth, Answer) {
-	if Answer.Get("pause_revoked", false) is Integer && Answer.Get("pause_revoked", false) == true {
-		LoggerInfo("LLM.remote", "Access token of provider '{1}' cancelled because the driver was paused.", ProviderId)
+	PauseRevoked := Answer.Get("pause_revoked", false)
+	if PauseRevoked is Integer && PauseRevoked == true {
+		LoggerInfo("LLM.remote", "Access token of provider '{1}' canceled because the driver was paused.", ProviderId)
 		_LLM_TokenExchange_Settle(Slot,
 			Map("refusal", "the driver is paused", "status", 0, "key_refused", false), false)
 		return
 	}
 	Status := Answer.Get("status", 0)
-	Decoded := 0
 	try Decoded := JsonParse(Answer.Get("body", ""))
 	catch
 		Decoded := 0

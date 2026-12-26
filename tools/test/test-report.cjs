@@ -1386,7 +1386,7 @@ testTimingFixtureRetirement();
 
 /** The run timing tool shares this file: it is the other reader of CI duration evidence. */
 function testRunTiming() {
-	const timing = require('../ci/run-timing.cjs');
+	const timing = require('../ci/verdicts/run-timing.cjs');
 	const job = (name, attempt, start, end, steps = []) => ({
 		name,
 		run_attempt: attempt,

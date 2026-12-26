@@ -96,6 +96,7 @@ _SqlWra_Scripts(Db) {
 		"a script of several statements")
 	AssertEqual(2, _SqlWra_Value(Db, "SELECT COUNT(*) FROM t"))
 	AssertEqual(1, SQLite_Exec(Db, ""), "an empty script")
+	AssertEqual(0, SQLite_Exec(Db, "SELECT 1;x"), "a last statement of one character is read too")
 	AssertEqual(1, SQLite_Exec(Db, "INSERT INTO t VALUES(3)", 1), "with a yield")
 	AssertEqual(3, _SqlWra_Value(Db, "SELECT COUNT(*) FROM t"))
 	Refused := SQLite_Exec(0, "SELECT 1")

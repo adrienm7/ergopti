@@ -305,7 +305,7 @@ def run(repo, app, output):
     )
     from PIL import __version__ as pillow_version
 
-    require(pillow_version == "11.3.0", "Requires Pillow 11.3.0 for the independent pixel observer")
+    require(pillow_version == "13.0.0", "Requires Pillow 13.0.0 for the independent pixel observer")
     repo, app = repo.resolve(strict=True), app.resolve(strict=True)
     output = output.absolute()
     output.mkdir(parents=True, exist_ok=False)

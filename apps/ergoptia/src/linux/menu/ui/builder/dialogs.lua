@@ -4,7 +4,7 @@
 --- MODULE: Linux Menu Dialogs
 --- DESCRIPTION:
 --- The native dialogs (Ergopti's own, core/ui/ui/native_dialog.lua), prompts and
---- binding helpers the tray's section builders share: placeholder filling, shell quoting, exit-status normalisation, text
+--- binding helpers the tray's section builders share: placeholder filling, shell quoting, exit-status normalization, text
 --- prompts, error and information messages, the yes/no question, and the action
 --- picker and slot-binding rows.
 --- ==============================================================================
@@ -41,7 +41,7 @@ local function shell_quote(value)
 	return require("core.text.engine.utils_core").shell_quote(value or "")
 end
 
---- Normalises a child-process exit status across interpreters.
+--- Normalizes a child-process exit status across interpreters.
 ---
 --- Production runs LuaJIT (Lua 5.1 semantics): os.execute and pipe:close
 --- return a NUMBER, 0 for success. From Lua 5.2 the same success reads as
@@ -59,15 +59,15 @@ end
 --- @param title string Window title.
 --- @param prompt string The question.
 --- @param initial string|nil Pre-filled value.
---- @param on_answer function Receives the entered text, or nil when cancelled.
+--- @param on_answer function Receives the entered text, or nil when canceled.
 --- @return boolean opened False when the dialog could not start (logged).
 local function prompt_text_async(title, prompt, initial, on_answer)
 	return TextPrompt.ask_async(title, prompt, initial, false, nil, on_answer)
 end
 
 --- Shows a message the user must acknowledge.
---- @param message string Already-localised text.
---- @param title string|nil Already-localised window title.
+--- @param message string Already-localized text.
+--- @param title string|nil Already-localized window title.
 --- @param fallback string|nil Safe diagnostic for a failed dialog.
 local function show_error(message, title, fallback)
 	local command = NativeDialog.command() .. " --error"
@@ -81,8 +81,8 @@ local function show_error(message, title, fallback)
 end
 
 --- Shows an informational message the user must acknowledge.
---- @param title string Already-localised window title.
---- @param message string Already-localised text.
+--- @param title string Already-localized window title.
+--- @param message string Already-localized text.
 --- @param fallback string|nil Safe diagnostic for a failed dialog.
 local function show_info(title, message, fallback)
 	local command = NativeDialog.command() .. " --info --title=" .. shell_quote(WindowTitles.compose(title))
@@ -165,7 +165,7 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 end
 
 --- Opens the shared searchable action catalogue for one current assignment.
---- @param title string Already-localised target label.
+--- @param title string Already-localized target label.
 --- @param current string Current action id.
 --- @param binding string The binding the pick is for: the picker's own editor
 ---   starts from the value it holds for a send_* action.
@@ -210,7 +210,7 @@ end
 --- each of the 39 gesture slots and every keyboard slot — which no tray menu
 --- can present usably and which the picker, with its headings and search,
 --- already offers.
---- @param slot_label string Already-localised target label.
+--- @param slot_label string Already-localized target label.
 --- @param bound string The action currently bound ("none" when unbound).
 --- @param binding string The binding the slot dispatches its action under.
 --- @param assign function(option, picked) Transactional assignment; true on commit.

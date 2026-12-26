@@ -13,7 +13,7 @@ keys [1][2][3]. Its site was officially launched with version 1.6 on
 ortholinear and split boards [2]. It is published under CC BY-NC-SA, so the
 Ergo-L authors classify it as non-free [1][5]. The brief's guess of "Pierre
 Cuvillier" as author is not supported: every page carries "Copyright ©
-2022-2026 Patrick Jamet" and the licence asks to credit "Patrick Jamet" [1]
+2022-2026 Patrick Jamet" and the license asks to credit "Patrick Jamet" [1]
 [6].
 
 ## Genesis
@@ -55,11 +55,11 @@ Stated goals relative to bépo, from the presentation page [2]:
   wrist comfort;
 - **adaptability**: keep efficiency on ortholinear (TypeMatrix, Planck) and
   split (Glove80, Moonlander) boards;
-- **specialist users**: easier programming symbols, a reorganised science
+- **specialist users**: easier programming symbols, a reorganized science
   set, an arrows dead key, the full IPA, Greek and Cyrillic, bullets and
   typographic spaces [2].
 
-The home page summarises these as comfort, flexibility and diversity [1].
+The home page summarizes these as comfort, flexibility and diversity [1].
 The bépo wiki entry adds that all programming and European characters are
 reachable directly, with Shift, or through the multifunction `^` dead key,
 "so AltGr is not needed" for them [8].
@@ -110,7 +110,7 @@ k y è . w ⌫ g c m h v
 
 ## Tools, corpus and metrics used to design it
 
-The Optimot pages fetched give no corpus, analyser or numeric metric [1][2]
+The Optimot pages fetched give no corpus, analyzer or numeric metric [1][2]
 [3][8]. A "Performances" page is referenced, but `optimot.fr/performances.html`
 returned 404 [2]. The author communicates through a Discord server [1]. The
 tool and corpus behind the author's own figures (for example the 10.3%
@@ -123,15 +123,15 @@ pages fetched; unverified.
 | ------------------------------------------ | ----------------------------------------- | --------------- | ------------------ | ------ |
 | Characters available                       | about 2,500                               | n/a             | n/a                | [1][8] |
 | Scientific signs / arrows                  | more than 180 / 100                       | n/a             | n/a                | [2]    |
-| Right-pinky load, literary French          | 11.2%                                     | Ergo-L analyser | Ergo-L `fr` corpus | [5]    |
+| Right-pinky load, literary French          | 11.2%                                     | Ergo-L analyzer | Ergo-L `fr` corpus | [5]    |
 | Right-pinky load, French (author's figure) | 10.3%                                     | unstated        | unstated           | [5]    |
-| SFB vs bépo, English                       | about half                                | Ergo-L analyser | Ergo-L `en` corpus | [5]    |
-| SFB vs bépo, French                        | about one third (cut by about two thirds) | Ergo-L analyser | Ergo-L `fr` corpus | [5]    |
-| Right-pinky load, French                   | over 11%                                  | Ergo-L analyser | unstated           | [12]   |
+| SFB vs bépo, English                       | about half                                | Ergo-L analyzer | Ergo-L `en` corpus | [5]    |
+| SFB vs bépo, French                        | about one third (cut by about two thirds) | Ergo-L analyzer | Ergo-L `fr` corpus | [5]    |
+| Right-pinky load, French                   | over 11%                                  | Ergo-L analyzer | unstated           | [12]   |
 
 Notes: the Ergo-L corpora are downloadable from the Ergo-L repository [13].
 No exact Optimot SFB percentage was found in a primary source. Ergopti's own
-analyser records Optimot (ISO KLA file) at SFB 1.088% on the
+analyzer records Optimot (ISO KLA file) at SFB 1.088% on the
 `fr_don_quichotte` corpus and 1.262% on `corpus_nemolivier`
 (`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`);
 these are in-repository values, not the author's claims.
@@ -141,7 +141,7 @@ these are in-repository values, not the author's claims.
 - **Right pinky** remains high (11.2% measured by the Ergo-L team for literary
   French, disputed by the author at 10.3%) [5].
 - **English is secondary** for the author, according to the Ergo-L team [14].
-- **Licence**: the non-commercial clause makes it non-free in the Ergo-L
+- **License**: the non-commercial clause makes it non-free in the Ergo-L
   team's classification [14][15].
 - **Digits not in direct access** (Ergopti's criticism) [9].
 - **Adoption**: a LinuxFr poll of 2,264 votes counted 4 Optimot users (0.2%)
@@ -155,7 +155,7 @@ Optimot is Ergopti's direct ancestor: it showed that bépo's SFBs and English
 could be improved substantially while keeping its alternation [9]. Its `^`
 multi-table dead key and the double-press convention are reusable ideas for
 reaching rare characters without AltGr, and its symbol-first number row is the
-decision Ergopti reversed in favour of direct digits [9].
+decision Ergopti reversed in favor of direct digits [9].
 
 ## Sources
 

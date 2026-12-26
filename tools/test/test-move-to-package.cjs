@@ -20,9 +20,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { readmeParts } = require('../lib/site-content.cjs');
-const { pairReadme, printOf, stampReadme } = require('../lib/readme-translation.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { readmeParts } = require('../lib/site/site-content.cjs');
+const { pairReadme, printOf, stampReadme } = require('../lib/modules/readme-translation.cjs');
 const { checkReady, isReady, readMove } = require('../maintainer/move-to-package.cjs');
 const {
 	assignFiles,
@@ -41,7 +41,7 @@ const {
 	offerModule,
 	registerFormats,
 	withoutMounted
-} = require('../lib/package-move.cjs');
+} = require('../lib/modules/package-move.cjs');
 
 const TRACKED = ['app/_shared/f/data/a.json', 'app/_shared/f/data/b.ahk', 'app/win/f/engine/x.ahk'];
 const SPLIT = [

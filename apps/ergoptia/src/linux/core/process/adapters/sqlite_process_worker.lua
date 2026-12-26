@@ -1,7 +1,8 @@
 --- core/process/adapters/sqlite_process_worker.lua
 -- The application-owned child is invoked directly, without a global Lua init.
 local literal_driver = os.getenv("ERGOPTI_LITERAL_DRIVER_ROOT")
-if literal_driver and literal_driver ~= "" then
+if literal_driver == "" then literal_driver = nil end
+if literal_driver then
 	local literal_shared = assert(os.getenv("ERGOPTI_LITERAL_SHARED_ROOT"), "literal shared root unavailable")
 	assert(loadfile(literal_driver .. "/core/lifecycle/engine/literal_module_loader.lua"))().install(literal_driver, literal_shared, os.getenv("ERGOPTI_RUNTIME_PREFIX"), os.getenv("ERGOPTI_LITERAL_DIRECT") == "1" and "child-direct" or (os.getenv("ERGOPTI_LITERAL_DAEMON") == "1" and "daemon" or nil))
 end
@@ -14,6 +15,9 @@ end
 --- ==============================================================================
 
 local M = {}
+
+-- Where this file was loaded from.
+local SOURCE = debug.getinfo(1, "S").source:gsub("^@", "")
 
 --- Replaces this directly owned LuaJIT child with the native SQLite CLI.
 --- @param parent_pid string Exact daemon PID captured before dispatch.
@@ -29,12 +33,11 @@ function M.run(parent_pid, database)
 	local PR_SET_PDEATHSIG, SIGKILL = 1, 9
 	local parent = tonumber(parent_pid)
 	assert(parent and parent > 0 and parent % 1 == 0, "SQLite parent identity unavailable")
-	assert(type(database) == "string" and database ~= "" and not database:find("\0", 1, true))
+	assert(type(database) == "string" and database ~= "" and not database:find("\0"))
 	assert(ffi.C.prctl(PR_SET_PDEATHSIG, ffi.cast("unsigned long", SIGKILL), 0, 0, 0) == 0,
 		"SQLite parent lifetime binding failed")
 	assert(tonumber(ffi.C.getppid()) == parent, "SQLite parent already exited")
-	local source = debug.getinfo(1, "S").source:gsub("^@", "")
-	local root = assert(source:match("^(.*)/core/process/adapters/sqlite_process_worker%.lua$"), "SQLite worker source unavailable")
+	local root = assert(SOURCE:match("^(.*)/core/process/adapters/sqlite_process_worker%.lua$"), "SQLite worker source unavailable")
 	if literal_driver then
 		assert(package.loaded["core.lifecycle.engine.literal_module_loader"]).prepend({ { root, ".lua" } })
 	else
@@ -54,7 +57,6 @@ function M.run(parent_pid, database)
 end
 
 -- Importing the launcher never binds or replaces its caller.
-local invoked_source = debug.getinfo(1, "S").source:gsub("^@", "")
-if type(arg) == "table" and arg[0] == invoked_source then M.run(arg[1], arg[2]) end
+if type(arg) == "table" and arg[0] == SOURCE then M.run(arg[1], arg[2]) end
 
 return M

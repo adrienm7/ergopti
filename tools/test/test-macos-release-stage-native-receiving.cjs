@@ -43,7 +43,7 @@ const scenarioNames = [
 	'late-after-close',
 	'outer-interruption'
 ];
-const expectedHash = 'd512f7f6eff75afed3eb63c49ebdac7edbddc465a80e254aa5718c2bd6afb46f';
+const expectedHash = '61c3c73657e951f124477d6ba8f35b48ae2829595349c4383ead78815f3b996c';
 
 /** Install explicit stand-ins only in a fresh controlled child process. */
 function controlledChild() {
@@ -278,7 +278,7 @@ function controlledChild() {
 	}
 	Module._load = function loadControlledBoundary(request, parent, isMain) {
 		if (request === 'node:child_process') return { spawn: spawnControlledGuardian };
-		if (request === '../lib/python.cjs' && parent && parent.filename === wrapper)
+		if (request === '../lib/host/python.cjs' && parent && parent.filename === wrapper)
 			return {
 				pythonExecutable: () => {
 					if (scenario === 'missing-interpreter')

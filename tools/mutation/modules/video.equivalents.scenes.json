@@ -1,0 +1,121 @@
+[
+	{
+		"file": "scenes/AiActions.tsx",
+		"source": "const current = index >= 0 ? STEPS[Math.min(index, STEPS.length - 1)] : null;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "Below 0 the index reads past the array: the step is undefined instead of null, and every use of it tests only its truthiness, so the same untouched sentence is shown."
+	},
+	{
+		"file": "scenes/AiActions.tsx",
+		"source": "const since = index >= 0 ? frame - FIRST - Math.min(index, STEPS.length - 1) * EVERY : 0;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "Before the first step `since` is only read to light an entry, which also needs a current step; there is none, so its value is never seen."
+	},
+	{
+		"file": "scenes/AiActions.tsx",
+		"source": "const since = index >= 0 ? frame - FIRST - Math.min(index, STEPS.length - 1) * EVERY : 0;",
+		"mutator": "EqualityOperator",
+		"replacement": "index > 0",
+		"reason": "The two differ only at index 0, where `since` is frame - FIRST (0 to 54) or 0; its only use is `since < EVERY` (55), true for both."
+	},
+	{
+		"file": "scenes/Gestures.tsx",
+		"source": "opacity: swipeIn > 0 || frame > SWIPE_AT ? 1 : 0",
+		"mutator": "EqualityOperator",
+		"replacement": "frame >= SWIPE_AT",
+		"reason": "The two differ only at frame SWIPE_AT, where the swiping fingers are fully in (swipeIn is 1), so the first operand already makes the whole test true."
+	},
+	{
+		"file": "scenes/Menu.tsx",
+		"source": "const children = row.children ?? [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "Submenu is rendered only for a row whose children are a non-empty list, so the fallback is never taken."
+	},
+	{
+		"file": "scenes/Menu.tsx",
+		"source": "const current = idx >= 0 ? path[idx] : null;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "At idx -1, path[-1] is undefined instead of null; current and previous are only ever tested for truthiness before a use."
+	},
+	{
+		"file": "scenes/Menu.tsx",
+		"source": "const bubbleY = current && previous ? previous.row.y + (current.row.y - previous.row.y) * s : 0;",
+		"mutator": "LogicalOperator",
+		"replacement": "current || previous",
+		"reason": "previous is path[idx - 1] when idx > 0 and current itself otherwise, so both rows are set or both are missing; either operator gives the same value."
+	},
+	{
+		"file": "scenes/Menu.tsx",
+		"source": "const speed = current && previous ? Math.abs((current.row.y - previous.row.y) * (s - sPrev)) : 0;",
+		"mutator": "LogicalOperator",
+		"replacement": "current || previous",
+		"reason": "previous is path[idx - 1] when idx > 0 and current itself otherwise, so both rows are set or both are missing; either operator gives the same value."
+	},
+	{
+		"file": "scenes/Menu.tsx",
+		"source": "const bubbleIn = idx >= 0 ? Math.min(1, (frame - (FIRST_VISIT - 8)) / 6) : 0;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "At idx -1 the frame is before FIRST_VISIT - 8 (or no row is visited), and bubbleIn is only read behind `bubbleIn > 0 && current`, where current is missing: no highlight is drawn."
+	},
+	{
+		"file": "scenes/Metrics.tsx",
+		"source": "}, []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A dependency list holding one constant string compares equal at every render, so the callback keeps the same identity, as with an empty list."
+	},
+	{
+		"file": "scenes/ScreenTime.tsx",
+		"source": "}, []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A dependency list holding one constant string compares equal at every render, so the callback keeps the same identity, as with an empty list."
+	},
+	{
+		"file": "scenes/PersonalHotstrings.tsx",
+		"source": "}, []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A dependency list holding one constant string compares equal at every render, so the callback keeps the same identity, as with an empty list."
+	},
+	{
+		"file": "scenes/PersonalHotstrings.tsx",
+		"source": "const script = useCallback((win: Window, f: number) => stage(win as EditorWindow, f), []);",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "A dependency list holding one constant string compares equal at every render, so the callback keeps the same identity, as with an empty list."
+	},
+	{
+		"file": "scenes/NavLayer.tsx",
+		"source": "for (const token of label.split(/\\s+/)) {",
+		"mutator": "Regex",
+		"replacement": "/\\s/",
+		"reason": "Splitting at each whitespace character only adds empty tokens between the same words; an empty token never ends the loop and adds nothing to the joined symbols."
+	},
+	{
+		"file": "scenes/PersonalHotstrings.tsx",
+		"source": "while (row && !row.textContent?.includes(OUTPUT.slice(0, 12))) row = row.parentElement;",
+		"mutator": "OptionalChaining",
+		"replacement": "row.textContent.includes",
+		"reason": "row is an element of the editor page or one of its ancestor elements, and the DOM gives an element a string textContent, never null (null is for documents and doctypes, which parentElement never returns)."
+	},
+	{
+		"file": "scenes/ShortcutActions.tsx",
+		"source": "interpolate(frame, [f, f + 12], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })",
+		"mutator": "ObjectLiteral",
+		"replacement": "{}",
+		"reason": "A ring is drawn only once its press frame is reached (jumps > i) and while f > 0: no left extrapolation happens there, and an extended right end is at most 0, hidden like a clamped one."
+	},
+	{
+		"file": "scenes/TapHolds.tsx",
+		"source": "color: lit > 0.5 ? '#fff' : 'var(--ink-soft)'",
+		"mutator": "EqualityOperator",
+		"replacement": "lit >= 0.5",
+		"reason": "No integer frame gives lit exactly 0.5: the hold card is 0.15 or 1, and the tap card goes 0, 1/3, 2/3, 1, then 1 - 0.8k/27 (0.5 would need k = 16.875), then 0.2."
+	}
+]

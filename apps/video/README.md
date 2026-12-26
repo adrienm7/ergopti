@@ -51,7 +51,7 @@ not imported by other modules; it is run through the npm scripts below.
 - `catalog/common/real/`: the unedited real-capture recordings and their
   `clips.json`, written by `npm run capture:screen`.
 - `catalog/languages/<language>/captions.json`: one caption per film scene,
-  `{@app}` for the application's name. `tools/codegen/codegen-video-captions.cjs`
+  `{@app}` for the application's name. `tools/codegen/site/codegen-video-captions.cjs`
   (`npm run gen`) times them on the timeline and writes the site's WebVTT files
   (`apps/site/src/web/static/media/film/captions.<code>.vtt`) and the page's
   transcript; `test-video-captions` checks them.
