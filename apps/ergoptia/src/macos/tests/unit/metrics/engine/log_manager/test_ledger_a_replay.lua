@@ -158,7 +158,6 @@ helpers.describe("a resume point and a ledger that cannot be trusted", function(
 	for _, case in ipairs({
 		{ "is missing", function() return nil end },
 		{ "has no size", function() return { mode = "file" } end },
-		{ "shrank below the replayed bytes", function() return { mode = "file", size = 1 } end, 9 },
 	}) do
 		helpers.it("refuses a ledger that " .. case[1], function()
 			direct(function(manager, world)
@@ -168,6 +167,17 @@ helpers.describe("a resume point and a ledger that cannot be trusted", function(
 			end, function(world) world.attributes = case[2] end)
 		end)
 	end
+
+	-- A purge or a repair can replace the ledger by a shorter one: refusing it
+	-- kept the replay pending for ever, and nothing typed was ingested any more
+	helpers.it("replays a ledger that shrank from its start", function()
+		direct(function(manager, world)
+			local state = { version = 1, offset = 9 }
+			local ok = manager._replay_local_data_sql(world.db, state)
+			helpers.assert_eq({ ok, state.offset <= 1 }, { true, true })
+			helpers.assert_eq(logged(world, CANNOT_VERIFY), nil)
+		end, function(world) world.attributes = function() return { mode = "file", size = 1 } end end)
+	end)
 
 	helpers.it("publishes a cursor at zero for an empty ledger", function()
 		World.with(function(world)

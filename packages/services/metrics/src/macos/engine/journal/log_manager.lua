@@ -1298,9 +1298,8 @@ local function _restore_replay_durability(db, job)
 end
 
 --- Replays the durable portion of this device's ledger into the cache in
---- bounded steps. Inside the recovery coroutine each step stops at the slice
---- budget and the coroutine yields, so the main thread never waits for more than
---- one step; outside it (tests) the steps run back to back.
+--- bounded steps. Inside the recovery coroutine each step stops at the slice budget
+--- and yields, so the main thread never waits for more than one step.
 ---@param db userdata
 ---@param state table Resumable replay state.
 ---@return boolean ok
@@ -1309,10 +1308,12 @@ local function _replay_local_data_sql(db, state)
 	local empty_cursor = { offset = 0, date = nil }
 	local attrs = fs.attributes(_paths.data_sql_path)
 	local size = type(attrs) == "table" and math.tointeger(attrs.size) or nil
-	if size == nil or size < 0 or not LedgerReplay.is_state(state) or state.offset > size then
+	if size == nil or size < 0 or not LedgerReplay.is_state(state) or (size == 0 and state.offset > 0) then
 		Logger.error(LOG, "Local data.sql size or replay state could not be verified.")
 		return false, empty_cursor
 	end
+	-- A shorter ledger replaced the replayed one: replayed whole, batches are idempotent
+	if state.offset > size then state.offset, state.first_batch, state.last_batch, state.rollover = 0 end
 	if size == 0 then return true, empty_cursor end
 	local started_ns, resumed_at = timer.absoluteTime(), state.offset or 0
 	local replay_job = _recovery
@@ -2417,8 +2418,7 @@ local function _forget_new_purge(db)
 	-- Nothing held in memory may complete or name what the purge deleted
 	PurgeRows.forget_memory(Aggregator, _state and _state.trigger_roi)
 	local removed = require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
-	-- The saved context holds the words being typed: a restart would bring the
-	-- purged ones back. Unrecorded until it is empty, so a refusal is tried again
+	-- A saved context would bring purged words back: unrecorded until it is empty
 	if db:exec("UPDATE meta SET value='{}' WHERE key='ngram_ctx_json';") ~= sqlite3.OK
 		or db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "
 		.. _sq(mark) .. ");") ~= sqlite3.OK then
