@@ -235,4 +235,266 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/macos/engine/runtime/keyboard_rules.lua	118	survived	string	"option"	""
 {keyboard.package}/src/macos/engine/runtime/keyboard_rules.lua	129	survived	boolean	true	false
 {keyboard.package}/src/macos/engine/runtime/keyboard_rules.lua	156	survived	string	"]"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	23	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	24	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	26	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	27	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	28	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	28	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	36	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	46	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	53	survived	string	"right_command"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	63	survived	string	"ctrl"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	71	survived	string	"ctrl_shift"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	88	survived	string	"v0.0.0-dev.44"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	109	survived	string	"right_command"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	130	survived	string	"v0.0.0-dev.66"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	138	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	158	survived	string	"v0.0.0-dev.71"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	168	survived	string	"v0.0.0-dev.72-v0.0.0-dev.74"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	184	survived	string	"v0.0.0-dev.107"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	193	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	228	survived	return	hold_id	nil
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	268	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	275	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	303	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	337	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	338	survived	comparison	>	>=
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	372	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	385	survived	comparison	>	>=
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	385	survived	negation	not	
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	391	survived	comparison	>	>=
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	400	survived	return	{   description = string.format(    "%s (%s→%s): %s (tap) / %s (hold) [var-based]",    combo_def.label,    first_key,    second_key,    tap_action.label,    hold_action.label   ),   manipulators = { manipulator },  }	nil
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	416	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	421	survived	condition	next(options)	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	429	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	434	survived	assignment	from.simultaneous_options = next(options) and options or nil	do end
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	440	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	448	survived	condition	not from.modifiers.mandatory and #mandatory > 0	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	453	survived	return	from	nil
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	461	survived	assignment	from = modifier_consuming_chord_from(combo_def, combo_symmetric)	do end
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	545	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	550	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	559	survived	condition	not combo_def.menu_hidden	true
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	565	survived	string	"none"	""
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	575	survived	condition	chord	true
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	584	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	597	survived	condition	timeout_ms and timeout_ms <= 0	true
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	651	survived	condition	not release	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	683	survived	assignment	matching_set = candidate	do end
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	709	survived	condition	action_id == base_id	false
+{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua	722	survived	condition	deep_equal(rule, release_rule)	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	57	survived	string	"karabiner.onboarding"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	77	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	85	survived	string	"/karabiner-elements/"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	121	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	132	survived	condition	not Notifications	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	151	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	156	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	158	survived	string	"string"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	159	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	172	survived	return	CACHE_DIR .. manifest.file_name	nil
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	189	survived	condition	listed ~= true	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	203	survived	condition	ok	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	219	survived	return	manifest.version == "TODO"	nil
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	221	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	266	survived	statement	Logger.debug(LOG, "is_sysext_activated: systemextensionsctl ok=%s — assuming inactive.", tostring(ok))	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	270	survived	string	"activated enabled"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	357	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	361	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	387	survived	condition	owner.terminal == true	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	389	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	393	survived	condition	not callback_ok	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	425	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	444	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	450	survived	statement	Logger.error(LOG, "Cannot allocate a unique installer partial from an invalid UUID.")	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	487	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	489	survived	assignment	owner.mount_point = nil	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	499	survived	assignment	owner.cleanup_debt.mount_point = mount_point	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	517	survived	condition	owner.mount_point	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	523	survived	condition	owner.mount_point	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	529	survived	statement	refresh_install_owner(owner)	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	582	survived	statement	refresh_install_owner(owner)	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	602	survived	condition	owner.cleanup_debt.cancel_requested == true and owner.terminal ~= true	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	618	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	669	survived	assignment	termination_refused = true	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	683	survived	condition	M._install_owner ~= owner	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	705	survived	string	" retry delivery"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	715	survived	statement	cancel_install_cleanup_retry(owner, context .. " acquisition rollback")	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	727	survived	statement	Logger.debug(LOG, "%s: installer cleanup retry %d/%d armed in %.2fs.",   context, owner.cleanup_debt.retry_attempts,   INSTALL_CLEANUP_MAX_RETRIES, INSTALL_CLEANUP_RETRY_DELAY_SEC)	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	744	survived	statement	callback(false, "Failed to create " .. stage .. " task.")	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	748	survived	condition	start_gate	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	754	survived	condition	start_gate	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	756	survived	condition	start_gate	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	760	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	782	survived	condition	gate.completed	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	792	survived	statement	Logger.error(LOG, "%s completion failed for installer epoch %s: %s.",     tostring(stage), tostring(owner.epoch), tostring(callback_result))	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	811	survived	condition	gate.completed	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	875	survived	string	"256"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	888	survived	condition	parent ~= ""	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	892	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	917	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	923	survived	string	"download"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	940	survived	condition	parsed	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	959	survived	string	"Karabiner installer DMG mount"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	973	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1011	survived	condition	rc ~= 0	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1037	survived	return	idle	nil
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1055	survived	condition	current()	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1061	survived	condition	bytes	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1073	survived	condition	ok	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1097	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1104	survived	condition	not partial_path	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1110	survived	statement	notify(i18n.get("karabiner.downloading"), "info")	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1135	survived	string	"SHA-256 verification failed: "	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1168	survived	statement	Logger.debug(LOG, "Cache hit, verifying SHA-256 before installer use.")	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1188	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1195	survived	string	"preparing"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1225	survived	statement	finish_install_owner(owner, callback, false,    i18n.get("karabiner.onboarding.error.manifest_unconfigured"))	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1263	survived	string	"No .pkg found in the DMG: "	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1272	survived	string	"karabiner.installing"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1284	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1312	survived	string	"/usr/bin/open "	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1344	survived	condition	type(owner) ~= "table"	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1349	survived	statement	complete_stop_waiters_if_settled()	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1356	survived	assignment	owner.handle = nil	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1384	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1396	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1415	survived	condition	type(scheduler) ~= "function"	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1433	survived	condition	owner.acquiring ~= true	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1443	survived	string	"after"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1455	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1512	survived	assignment	terminal = true	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1520	survived	string	"poll_until stale tick"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1534	survived	statement	Logger.warn(LOG, "poll_until: timeout after %ds.", POLL_TIMEOUT_SEC)	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1539	survived	assignment	terminal = true	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1556	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1562	survived	assignment	install_owner.cleanup_debt.cancel_detail = "Installer cancelled."	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1581	survived	string	"M.stop"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1585	survived	string	"onboarding-stop-incomplete"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1592	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1595	survived	string	"onboarding-stop-incomplete"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1615	survived	condition	not report.grabber_present	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1616	survived	statement	table.insert(lines, i18n.get("karabiner.onboarding.missing.sysext_not_activated"))	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1618	survived	string	"\n"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1628	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1649	survived	comparison	~=	==
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1656	survived	string	"button.ok"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1666	survived	statement	Logger.success(LOG, "Onboarding wizard step completed (install in flight).")	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1674	survived	string	"warning"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1696	survived	condition	not report.grabber_running	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1701	survived	statement	Logger.info(LOG, "Wizard step (accessibility): user chose '%s'.", tostring(choice))	do end
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1707	survived	string	"karabiner.onboarding.daemon_waiting"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1712	survived	string	"post-daemon wizard continuation"	""
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1723	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1735	survived	condition	cancel_timer_owner_bounded(owner, "run_first_run_wizard replacement") ~= true	true
+{keyboard.package}/src/macos/engine/runtime/onboarding.lua	1740	survived	condition	not ok	false
+{keyboard.package}/src/macos/engine/runtime/recommended_keys.lua	52	survived	string	"the shipped defaults recommend nothing for '"	""
+{keyboard.package}/src/macos/engine/runtime/recommended_keys.lua	55	survived	string	"' holds the user's own setting"	""
+{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua	126	survived	condition	type(value) == "string"	true
+{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua	175	survived	assignment	_handles = nil	do end
+{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua	186	survived	statement	Logger.trace(LOG, "Registering the keys that relay actions…")	do end
+{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua	192	survived	statement	Logger.error(LOG, "%s could not be bound: the actions relayed from Karabiner do not run.", symbol.chord)	do end
+{keyboard.package}/src/macos/engine/runtime/release_partner.lua	61	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/runtime_variables.lua	50	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/runtime_variables.lua	82	survived	string	"."	""
+{keyboard.package}/src/macos/engine/runtime/runtime_variables.lua	128	survived	string	"%s contains foreign or malformed Ergopti runtime variable '%s'"	""
+{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua	75	survived	comparison	>	>=
+{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua	118	survived	comparison	>	>=
+{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua	171	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/tap_dance_rules.lua	219	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/tap_dance_rules.lua	224	survived	condition	not press.has_hold and not press.waits	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	59	survived	string	"karabiner"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	136	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	181	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	232	survived	assignment	settled = false	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	269	survived	string	"CapsWord timer backlog"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	276	survived	statement	retain_cleanup_handle(_capsword_timer_cleanup_backlog, _capsword_led_timer)	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	294	survived	condition	watcher_gen ~= _capsword_watcher_gen	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	304	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	309	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	319	survived	negation	not	
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	347	survived	comparison	==	~=
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	349	survived	string	"running state was %s"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	371	survived	statement	Logger.error(LOG, "%s stop failed; retained for retry: %s.", label,   tostring(not stopped and stop_result    or (stop_result == false and "stop returned false")    or state_detail))	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	394	survived	statement	Logger.error(LOG, "CapsWord clear blocked by prior timer cleanup debt.")	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	400	survived	comparison	<	<=
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	408	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	473	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	480	survived	string	"table"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	502	survived	statement	cancel_capsword_idle_timer()	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	564	survived	string	"other_buttons"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	598	survived	condition	not owner_ok	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	642	survived	assignment	_capsword_watcher_gen = _capsword_watcher_gen + 1	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	650	survived	string	"Partial-start CapsWord eventtap"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	668	survived	assignment	_capsword_watcher_gen = _capsword_watcher_gen + 1	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	671	survived	negation	not	
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	687	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	710	survived	assignment	_capsword_watcher_gen = _capsword_watcher_gen + 1	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	715	survived	condition	not stop_native_watcher(watcher, "CapsWord listener acquisition rollback")	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	719	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	761	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	768	survived	statement	cancel_capsword_idle_timer()	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	771	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	784	survived	assignment	_capsword_last_check_ns = 0	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	790	survived	condition	_capsword_listener_owned	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	796	survived	statement	Logger.error(LOG, "CapsWord control listener removal failed: %s.", tostring(remove_err))	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	800	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	806	survived	assignment	all_stopped = false	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	813	survived	assignment	all_stopped = false	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	820	survived	assignment	all_stopped = false	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	825	survived	condition	cancel_scheduled_timer(_capsword_timer_cleanup_backlog[index],    "CapsWord timer backlog")	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	842	survived	assignment	_gestures_engine = nil	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	877	survived	condition	ok and type(layout) == "string" and layout ~= ""	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	909	survived	condition	_layout_poll_handle == handle	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	929	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	936	survived	assignment	_layout_read_generation = _layout_read_generation + 1	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	938	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	977	survived	string	"Superseded input-source debounce timer"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	991	survived	statement	Logger.error(LOG, "Input source change handler failed: %s.", tostring(err))	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1010	survived	number	0	1
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1052	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1055	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1092	survived	string	"Input-source watcher restart recovery"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1116	survived	assignment	_input_source_watcher_gen = _input_source_watcher_gen + 1	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1138	survived	condition	_last_known_layout == nil	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1142	survived	assignment	notification_before_refresh_ready = true	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1158	survived	statement	rollback_input_source_subscription("Input source watcher registration failed")	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1174	survived	string	"Layout poll retry"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1188	survived	assignment	_layout_poll_watchdog = nil	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1204	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1215	survived	statement	Logger.warn(LOG, "Layout poll read timed out — terminated the read and released the guard so the next tick can retry.")	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1240	survived	statement	Logger.error(LOG, "Layout poll watchdog could not be armed: %s.",     tostring(watchdog_ok and "timer unavailable" or watchdog_or_err))	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1267	survived	statement	Logger.debug(LOG, "Layout baseline adopted from HIToolbox: '%s'.", current)	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1295	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1314	survived	string	"userdata"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1328	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1332	survived	boolean	false	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1342	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1348	survived	condition	run_layout_refresh("notification") ~= true	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1361	survived	statement	Logger.trace(LOG, "Stopping input source watcher…")	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1370	survived	assignment	_input_source_callback_owned = false	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1377	survived	assignment	all_stopped = false	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1383	survived	statement	table.remove(_input_source_timer_cleanup_backlog, index)	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1406	survived	string	"Layout watchdog backlog"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1415	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1446	survived	condition	not app	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1451	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1460	survived	condition	w == focused	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1469	survived	condition	not ok_focus or focus_result == nil or focus_result == false	true
 {keyboard.package}/src/macos/engine/runtime/watchers.lua	1470	uncovered	statement	Logger.warn(LOG, "Window cycle focus was refused: %s.", tostring(focus_result))	do end
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1485	survived	number	1	2
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1495	survived	logic	or	and
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1514	survived	arithmetic	+	-
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1523	survived	condition	front	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1547	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1549	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1553	survived	logic	and	or
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1579	survived	condition	not screen_id	true
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1595	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1601	survived	string	""	"mutated"
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1639	survived	condition	not ok	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1661	survived	string	"Alt+Tab windows"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1679	survived	string	"+"	""
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1685	survived	boolean	true	false
+{keyboard.package}/src/macos/engine/runtime/watchers.lua	1689	survived	condition	_app_switch_watcher == watcher	true

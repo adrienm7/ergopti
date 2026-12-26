@@ -4,14 +4,13 @@ Key event runtime and the keyboard menus. Branch `mutation/keyboard-macos-runtim
 
 ## Work to do
 
-854 of 11546 mutants judged: 72.2 % killed, 236 survived, 1 unreached.
+1444 of 11546 mutants judged: 65.4 % killed, 498 survived, 1 unreached.
 
-Measured on a uniform 1/8 sample (`--shard=1/8`), cut by its time budget before
-`legacy_release_fixtures.lua`, `onboarding.lua`, `watchers.lua` and seven small
-files were reached: « not measured » below means no verdict, not a good score. A
-score is that of the sampled mutants; expect about eight times as many survivors
-in the whole file. The TSV lists the survivors seen; run your own files with
-`--file=` to get all of theirs. The configuration runs `tests/unit/keyboard/**`
+Measured on a uniform 1/8 sample (`--shard=1/8`), which reached every file, plus
+a full-file run of the files the table shows as fully judged. Elsewhere a score
+is that of the sampled mutants; expect about eight times as many survivors in the
+whole file. The TSV lists the survivors seen; run your own files with `--file=`
+to get all of theirs. The configuration runs `tests/unit/keyboard/**`
 and the unit tests elsewhere that name these modules. Paths below use the
 placeholders of `manifest/paths.json`.
 
@@ -56,12 +55,16 @@ Six agents, each with its own source files and new test files under
    - Progress refuses an unknown outcome and a bad hand-over; a failing observer does not stop the others.
    - The log lines: order, a step still running marked, elapsed time and size.
    - The legacy cleanup dialog: nothing without a conflict, the list cut with « and N more », each failure said.
+   - `onboarding.lua` is half unkilled: what the missing-dependency summary says (`summarize_missing`),
+     each failure of the download, mount and install, and every timer canceled by `M.stop`.
 6. **Events and small modules** (`watchers.lua`, `legacy_release_fixtures.lua`, `relayed_actions.lua`,
    `tap_dance_builder.lua`, `tap_dance_rules.lua`, `runtime_variables.lua`, `recommended_keys.lua`,
    `release_partner.lua`, `driver_signals.lua`, `key_binding.lua`, `ui/keyboard_map.lua`,
    `ui/menu_caps_word.lua`, `ui/typed_layout.lua`; imitate `watchers/test_capsword_events.lua`,
    `generator/test_tap_dance_rules.lua`, `test_keyboard_map.lua`).
-   - `watchers.lua` and `legacy_release_fixtures.lua` first: the sample has little on them, measure them by `--file=`.
+   - `watchers.lua` first (about half its sampled mutants survive: `start_input_source_watcher`,
+     `start_gesture_watcher`, `stop_gesture_watcher`), then `legacy_release_fixtures.lua` (its constants
+     and `build_normal_rules`: compare each replayed release with its expected rules).
    - CapsWord ends on a delimiter, the delay and each pointer kind; a layout change fires the callback once.
    - « My keyboard » lists each engine's holds, pairs and shortcuts, and opens the clicked setting's editor.
 
@@ -69,34 +72,34 @@ No bug is suspected from this measurement.
 
 ### Measured per file
 
-| File                                                                      | Listed | Judged |        Score | Survived | Unreached |
-| ------------------------------------------------------------------------- | -----: | -----: | -----------: | -------: | --------: |
-| `{keyboard.package}/src/macos/engine/runtime/generator.lua`               |   3767 |    471 |         70 % |      143 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/onboarding.lua`              |   1650 |      0 | not measured |        0 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/watchers.lua`                |   1602 |      1 |          0 % |        0 |         1 |
-| `{keyboard.package}/src/macos/engine/runtime/config.lua`                  |   1471 |    184 |         83 % |       32 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua` |    674 |      0 | not measured |        0 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/install_progress.lua`        |    248 |     31 |         71 % |        9 |         0 |
-| `{ergoptia.macos}/keyboard/ui/runtime_install_progress.lua`               |    227 |     28 |         50 % |       14 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/keyboard_rules.lua`          |    188 |     16 |         62 % |        6 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua`         |    184 |      0 | not measured |        0 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/install_step_log.lua`        |    178 |     22 |         73 % |        6 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua`       |    174 |      0 | not measured |        0 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/tap_dance_rules.lua`         |    167 |      0 | not measured |        0 |         0 |
-| `{ergoptia.macos}/keyboard/ui/legacy_rules_cleanup.lua`                   |    130 |     17 |         53 % |        8 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/runtime_variables.lua`       |    116 |      0 | not measured |        0 |         0 |
-| `{ergoptia.macos}/keyboard/ui/virtual_hid_update.lua`                     |    100 |     13 |         69 % |        4 |         0 |
-| `{ergoptia.macos}/keyboard/ui/menu_caps_word.lua`                         |     91 |     11 |         73 % |        3 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/defaults.lua`                |     85 |     10 |         70 % |        3 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/key_binding.lua`             |     79 |     10 |        100 % |        0 |         0 |
-| `{ergoptia.macos}/keyboard/ui/keyboard_map.lua`                           |     79 |     10 |         70 % |        3 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/component_update.lua`        |     69 |      9 |         56 % |        4 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/recommended_keys.lua`        |     65 |      0 | not measured |        0 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/capsword_rule.lua`           |     63 |      8 |        100 % |        0 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/action_catalogue.lua`        |     55 |      6 |         83 % |        1 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/driver_signals.lua`          |     38 |      5 |        100 % |        0 |         0 |
-| `{keyboard.package}/src/macos/engine/runtime/release_partner.lua`         |     32 |      0 | not measured |        0 |         0 |
-| `{ergoptia.macos}/keyboard/ui/typed_layout.lua`                           |     14 |      2 |        100 % |        0 |         0 |
+| File                                                                      | Listed | Judged | Score | Survived | Unreached |
+| ------------------------------------------------------------------------- | -----: | -----: | ----: | -------: | --------: |
+| `{keyboard.package}/src/macos/engine/runtime/generator.lua`               |   3767 |    471 |  70 % |      143 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/onboarding.lua`              |   1650 |    206 |  49 % |      105 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/watchers.lua`                |   1602 |    201 |  53 % |       93 |         1 |
+| `{keyboard.package}/src/macos/engine/runtime/config.lua`                  |   1471 |    184 |  83 % |       32 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/legacy_release_fixtures.lua` |    674 |     84 |  42 % |       49 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/install_progress.lua`        |    248 |     31 |  71 % |        9 |         0 |
+| `{ergoptia.macos}/keyboard/ui/runtime_install_progress.lua`               |    227 |     28 |  50 % |       14 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/keyboard_rules.lua`          |    188 |     24 |  75 % |        6 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/relayed_actions.lua`         |    184 |     23 |  83 % |        4 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/install_step_log.lua`        |    178 |     22 |  73 % |        6 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/tap_dance_builder.lua`       |    174 |     22 |  86 % |        3 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/tap_dance_rules.lua`         |    167 |     20 |  90 % |        2 |         0 |
+| `{ergoptia.macos}/keyboard/ui/legacy_rules_cleanup.lua`                   |    130 |     17 |  53 % |        8 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/runtime_variables.lua`       |    116 |     15 |  80 % |        3 |         0 |
+| `{ergoptia.macos}/keyboard/ui/virtual_hid_update.lua`                     |    100 |     13 |  69 % |        4 |         0 |
+| `{ergoptia.macos}/keyboard/ui/menu_caps_word.lua`                         |     91 |     11 |  73 % |        3 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/defaults.lua`                |     85 |     10 |  70 % |        3 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/key_binding.lua`             |     79 |     10 | 100 % |        0 |         0 |
+| `{ergoptia.macos}/keyboard/ui/keyboard_map.lua`                           |     79 |     10 |  70 % |        3 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/component_update.lua`        |     69 |      9 |  56 % |        4 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/recommended_keys.lua`        |     65 |      8 |  75 % |        2 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/capsword_rule.lua`           |     63 |      8 | 100 % |        0 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/action_catalogue.lua`        |     55 |      6 |  83 % |        1 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/driver_signals.lua`          |     38 |      5 | 100 % |        0 |         0 |
+| `{keyboard.package}/src/macos/engine/runtime/release_partner.lua`         |     32 |      4 |  75 % |        1 |         0 |
+| `{ergoptia.macos}/keyboard/ui/typed_layout.lua`                           |     14 |      2 | 100 % |        0 |         0 |
 
 ## Files and number of mutants
 
