@@ -15,7 +15,9 @@
 --- 3. Notation: `from [modifiers] if conditions -> to | alone: | up: | {rest}`,
 ---    where `a=1` sets or tests a variable, `@tab` is the held variable of Tab,
 ---    `log(a)` appends to the physical key ledger, `[shift?]` lets a modifier
----    through, `[shift!]` requires it, and `later:` is Karabiner's delayed action.
+---    through, `[shift!]` requires it, and `later:` is Karabiner's delayed action,
+---    `interrupted:` what it does when another key comes first.
+---    `BARE` marks a variable without this generation, as the older releases had.
 --- ==============================================================================
 
 local helpers       = require("tests.helpers")
@@ -30,13 +32,14 @@ M.DATA_DIR = "/keyboard/data/"
 local LEDGER = "/config/metrics/karabiner_kc.log"
 
 -- The Karabiner names of the codes the generator looks up.
-local KEY_NAMES = { [105] = "f13", [107] = "f14", [113] = "f15", [79] = "f18", [80] = "f19", [90] = "f20" }
+local KEY_NAMES = { [64] = "f17", [105] = "f13", [107] = "f14", [113] = "f15", [79] = "f18", [80] = "f19", [90] = "f20" }
 
 -- The modules the generator is loaded afresh with.
 local FRESH = {
 	"core.fs.adapters.file_system", "settings.engine.paths", "platform.input.keycodes",
 	"core.logger.engine.logger", "keyboard.engine.runtime.generator",
 	"keyboard.engine.layers.script_chord_rules", "keyboard.engine.runtime.config",
+	"keyboard.engine.runtime.relayed_actions",
 	"layouts.engine.registry.registry",
 }
 
@@ -246,13 +249,13 @@ local function from_line(from)
 	return text .. rest(from, { key_code = true, simultaneous = true, simultaneous_options = true, modifiers = true })
 end
 
---- A manipulator's own conditions, once its lease gate is checked and removed.
---- @param manipulator table
---- @param mode number The mode the gate must require; nil for a graph without gates.
+--- Conditions, once the lease gate they must end with is checked and removed.
+--- @param all table|nil
+--- @param mode number|nil The mode the gate must require; nil for a graph without gates.
 --- @return string
-local function own_conditions(manipulator, mode)
+local function own_conditions(all, mode)
 	local conditions = {}
-	for index, condition in ipairs(manipulator.conditions or {}) do conditions[index] = condition end
+	for index, condition in ipairs(all or {}) do conditions[index] = condition end
 	if mode == nil then return conditions_line(conditions) end
 	local revoked, active = table.remove(conditions), table.remove(conditions)
 	local gated = helpers.deep_equal(active, { type = "variable_if", name = "ergopti_mode_" .. M.TOKEN, value = mode })
@@ -260,19 +263,36 @@ local function own_conditions(manipulator, mode)
 	return conditions_line(conditions) .. (gated and "" or " UNGATED")
 end
 
+--- The hold a key's own delay starts, each event of which asks the lease again.
+--- @param events table
+--- @param mode number|nil
+--- @return string
+local function held_line(events, mode)
+	local parts = {}
+	for index, event in ipairs(events) do
+		local bare = {}
+		for field, value in pairs(event) do bare[field] = field ~= "conditions" and value or nil end
+		parts[index] = M.events_line({ bare }) .. own_conditions(event.conditions, mode)
+	end
+	return table.concat(parts, ", ")
+end
+
 --- One manipulator.
 --- @param manipulator table
 --- @param mode number|nil Its lease mode.
 --- @return string
 function M.manipulator_line(manipulator, mode)
-	local text = from_line(manipulator.from) .. own_conditions(manipulator, mode)
+	local text = from_line(manipulator.from) .. own_conditions(manipulator.conditions, mode)
 		.. " -> " .. M.events_line(manipulator.to or {})
 	if manipulator.to_if_alone then text = text .. " | alone: " .. M.events_line(manipulator.to_if_alone) end
 	if manipulator.to_after_key_up then text = text .. " | up: " .. M.events_line(manipulator.to_after_key_up) end
 	local delayed = manipulator.to_delayed_action
 	if delayed then
-		text = text .. " | later: " .. M.events_line(delayed.to_if_invoked or {}) .. rest(delayed, { to_if_invoked = true })
+		if delayed.to_if_invoked then text = text .. " | later: " .. M.events_line(delayed.to_if_invoked) end
+		if delayed.to_if_canceled then text = text .. " | interrupted: " .. M.events_line(delayed.to_if_canceled) end
+		text = text .. rest(delayed, { to_if_invoked = true, to_if_canceled = true })
 	end
+	if manipulator.to_if_held_down then text = text .. " | held: " .. held_line(manipulator.to_if_held_down, mode) end
 	local parameters = manipulator.parameters
 	if parameters then
 		local names = {}
@@ -281,12 +301,13 @@ function M.manipulator_line(manipulator, mode)
 		for _, name in ipairs(names) do
 			local short = name:gsub("^basic%.", ""):gsub("_milliseconds$", ""):gsub("^to_if_alone_timeout$", "tap")
 				:gsub("^simultaneous_threshold$", "together"):gsub("^to_delayed_action_delay$", "delay")
+				:gsub("^to_if_held_down_threshold$", "hold")
 			text = text .. " | " .. short .. "=" .. tostring(parameters[name])
 		end
 	end
 	return (manipulator.type == "basic" and "" or tostring(manipulator.type) .. " ") .. text
 		.. rest(manipulator, { type = true, from = true, conditions = true, to = true, to_if_alone = true,
-			to_after_key_up = true, to_delayed_action = true, parameters = true })
+			to_after_key_up = true, to_delayed_action = true, to_if_held_down = true, parameters = true })
 end
 
 --- The lines of a rule: its description, then its manipulators.
