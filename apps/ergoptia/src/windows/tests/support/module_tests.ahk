@@ -640,6 +640,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_microphone_endpoint_owner.ahk"] := true
 		Names["unit/gestures/engine/test_modifier_release_ownership.ahk"] := true
 		Names["unit/gestures/engine/test_parameter_pickers.ahk"] := true
+		Names["unit/gestures/engine/test_parameter_prompt_loop.ahk"] := true
 		Names["unit/gestures/engine/test_parameter_refusals.ahk"] := true
 		Names["unit/gestures/engine/test_pause_admission.ahk"] := true
 		Names["unit/gestures/engine/test_plain_clipboard_owner.ahk"] := true
@@ -2305,6 +2306,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_microphone_endpoint_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_modifier_release_ownership.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_parameter_pickers.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_parameter_prompt_loop.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_parameter_refusals.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_pause_admission.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_plain_clipboard_owner.ahk
