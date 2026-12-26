@@ -995,6 +995,30 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-speed.cjs"],
 			"repro": "node tools/test/test-mutation-metrics-data-speed.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-bigrams",
+			"ordinal": 1246,
+			"name": "Typing Metrics Ergonomic Bigram Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-bigrams.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-bigrams.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-trigrams",
+			"ordinal": 1247,
+			"name": "Typing Metrics Ergonomic Trigram Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-trigrams.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-trigrams.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-media",
+			"ordinal": 1248,
+			"name": "Typing Metrics Media Key List",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-media.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-media.cjs"
 		}
 	]
 }
