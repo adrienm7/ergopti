@@ -231,6 +231,69 @@
 			"original": "out.config = nil",
 			"replacement": "do end",
 			"reason": "The copied config is replaced just below whenever it exists, and is absent from the copy when it does not."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "local HOLD, ONE_SHOT, SWALLOWED = \"hold\", \"one_shot\", \"swallowed\"",
+			"original": "\"hold\"",
+			"replacement": "\"\"",
+			"reason": "The three role marks are only compared with one another, and stay distinct when one of them is the empty string."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "local HOLD, ONE_SHOT, SWALLOWED = \"hold\", \"one_shot\", \"swallowed\"",
+			"original": "\"one_shot\"",
+			"replacement": "\"\"",
+			"reason": "The three role marks are only compared with one another, and stay distinct when one of them is the empty string."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "local HOLD, ONE_SHOT, SWALLOWED = \"hold\", \"one_shot\", \"swallowed\"",
+			"original": "\"swallowed\"",
+			"replacement": "\"\"",
+			"reason": "The three role marks are only compared with one another, and stay distinct when one of them is the empty string."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "local refs = (self.refs[modifier] or 0) - 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "release is only called once for each press, so the count of the modifier is always there."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "if set.opposite_hand and hand and #self.holds > 0 then retire_hand(self, hand, event.at) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no hold the hand's retirement walks an empty list and leaves it empty."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "if self.set.keys[key] then self.last_tap[key] = event.at end",
+			"original": "self.set.keys[key]",
+			"replacement": "true",
+			"reason": "last_tap is only read for a home row key, so an entry for another key is never looked at."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "if self.queue[1] then settle(self, at_ms) end",
+			"original": "self.queue[1]",
+			"replacement": "true",
+			"reason": "Settling an empty queue does nothing."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "if self.queue[1] then settle(self, now_ms) end",
+			"original": "self.queue[1]",
+			"replacement": "true",
+			"reason": "Settling an empty queue does nothing."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row.lua",
+			"source": "if role == SWALLOWED then swallowed[#swallowed + 1] = key end",
+			"original": "role == SWALLOWED",
+			"replacement": "true",
+			"reason": "After release_all every role still set is SWALLOWED: it swallowed each held key, and a key that left a hold lost its role."
 		}
 	]
 }
