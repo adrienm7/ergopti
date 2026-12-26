@@ -83,17 +83,26 @@ local function remove_path(path)
 	return ok and (removed == true or code == ENOENT_ERROR_CODE)
 end
 
---- Removes the staging files an interrupted save of Studio's read left.
---- @param store_path string db.sqlite.
+--- Removes what an interrupted atomic write left beside its target: a lock
+--- folder holding the payload (core.fs.adapters.file_system).
+--- @param target string The file that was being replaced.
 --- @return boolean removed
-local function remove_studio_staging(store_path)
-	local target = require("metrics.engine.view.studio_ngrams").snapshot_path(store_path)
+local function remove_staging(target)
 	local directory, name = target:match("^(.*)/([^/]+)$")
 	local prefix = name .. ".tmp."
+	local Dir = require("core.fs.engine.dir")
 	local removed = true
-	local names, listed = require("core.fs.engine.dir").try_entries_quiet(directory)
+	local names, listed = Dir.try_entries_quiet(directory)
 	for _, entry in ipairs(names) do
-		if entry:sub(1, #prefix) == prefix then removed = remove_path(directory .. "/" .. entry) and removed end
+		if entry:sub(1, #prefix) == prefix then
+			local path = directory .. "/" .. entry
+			if hs.fs.attributes(path, "mode") == "directory" then
+				for _, held in ipairs((Dir.try_entries_quiet(path))) do
+					if held ~= "." and held ~= ".." then remove_path(path .. "/" .. held) end
+				end
+			end
+			removed = remove_path(path) and removed
+		end
 	end
 	-- A folder that is not there holds no staging file
 	return removed and (listed or hs.fs.attributes(directory, "mode") ~= "directory")
@@ -104,7 +113,9 @@ end
 --- @return boolean removed
 function M.remove_leftovers()
 	local removed = remove_path(M.typing_path() .. ".partial")
-	if _store ~= nil then removed = remove_studio_staging(_store) and removed end
+	if _store ~= nil then
+		removed = remove_staging(require("metrics.engine.view.studio_ngrams").snapshot_path(_store)) and removed
+	end
 	if not removed then Logger.error(LOG, "A half-written copy of the typing history could not be removed.") end
 	return removed
 end
@@ -135,12 +146,26 @@ function M.forget_purged(store_path, kept)
 	return removed
 end
 
+--- Removes what an interrupted write of one file left: for a file only this
+--- thread writes, at any time it is not being written.
+--- @param target string
+--- @return boolean removed
+function M.remove_interrupted_write(target) return remove_staging(target) end
+
 --- At a start: removes the leftovers, and what a purge could not remove.
 --- @param store_path string db.sqlite.
 --- @param kept table Paths of kept copies of an older cache.
-function M.start(store_path, kept)
+--- @param rewritten table Files of this computer whose interrupted writes hold
+---        typed text or usage and that nothing reads back. Only at a start,
+---        before the ledger begins: later the staging may be the one in use.
+function M.start(store_path, kept, rewritten)
 	Admission.set_off(false)
 	_store = store_path
+	for _, target in ipairs(rewritten or {}) do
+		if not remove_staging(target) then
+			Logger.error(LOG, "A half-written copy of the typing history could not be removed.")
+		end
+	end
 	local opened, marker = pcall(io.open, store_path .. PENDING_SUFFIX, "r")
 	if opened and marker then
 		marker:close()

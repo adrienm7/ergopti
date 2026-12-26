@@ -3084,7 +3084,8 @@ local function _init(core_state)
 	_device_id = device_id
 	_paths = paths
 	_adopt_legacy_cache(_paths)
-	require("metrics.adapters.private_copies").start(_paths.sqlite_path, M.kept_cache_copies())
+	require("metrics.adapters.private_copies").start(_paths.sqlite_path, M.kept_cache_copies(),
+		{ _paths.data_sql_path })
 	local cache_was_fresh = fs.attributes(_paths.sqlite_path) == nil
 	-- A rebuilt cache counts meta.rev from zero again: a saved Studio read of the
 	-- previous one could carry a revision the new one reaches with other counts.

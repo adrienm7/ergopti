@@ -1235,6 +1235,9 @@ function M.set_options(opts)
 	local Vault = require("metrics.engine.privacy.vault")
 	require("metrics.adapters.transfer_host").attach({ vault_opened = M.vault_opened,
 		is_enabled = function() return CoreState.is_enabled == true end })
+	-- A killed process leaves a half-written categories file with the apps used
+	require("metrics.adapters.private_copies").remove_interrupted_write(
+		require("settings.engine.paths").get_config_dir() .. require("metrics.engine.apps.category_store").FILE_NAME)
 	if not Vault.keyring() then
 		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher,
 			function(state) if state == "unlocked" then M.vault_opened() end end)

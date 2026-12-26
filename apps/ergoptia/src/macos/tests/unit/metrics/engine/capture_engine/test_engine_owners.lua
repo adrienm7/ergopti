@@ -101,6 +101,20 @@ helpers.describe("engine: recovery and stop", function()
 		end)
 	end)
 
+	helpers.it("removes what a killed app left of a categories write", function()
+		World.run(function(w)
+			local cleared = {}
+			package.loaded["metrics.engine.privacy.vault"] = {
+				keyring = function() return {} end, open = function() end }
+			package.loaded["metrics.adapters.transfer_host"] = { attach = function() end, maintain = function() end }
+			package.loaded["metrics.adapters.private_copies"] = {
+				remove_interrupted_write = function(path) cleared[#cleared + 1] = path; return true end }
+			w.engine.set_options({})
+			helpers.assert_eq(#cleared, 1)
+			helpers.assert_true(cleared[1]:find("app_categories.json", 1, true) ~= nil, cleared[1])
+		end)
+	end)
+
 	helpers.it("acknowledges an accepted suggestion and keeps only text in the buffer", function()
 		World.run(function(w)
 			w.start()

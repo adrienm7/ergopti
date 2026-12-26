@@ -14,6 +14,7 @@ local OWNERS = {
 	"menu.engine.manifest_reader", "settings.engine.paths", "core.ui.engine.dialog_util",
 	"core.logger.engine.logger", "keyboard.adapters.event_tap_gate", "metrics.engine.privacy.vault",
 	"metrics.adapters.transfer_host", "metrics.engine.privacy.trigger_roi",
+	"metrics.adapters.private_copies",
 }
 
 local function caffeinate_watcher(world)

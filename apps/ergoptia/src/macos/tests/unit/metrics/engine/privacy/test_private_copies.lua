@@ -42,7 +42,7 @@ local function with_copies(body)
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, message) errors[#errors + 1] = message end
 		package.loaded["core.logger.engine.logger"] = logger
-		-- The native listing, read from the real folder
+		-- The native listing and attributes, read from the real folder
 		package.loaded["core.fs.engine.dir"] = { try_entries_quiet = function(folder)
 			local names = {}
 			local listing = assert(io.popen("/bin/ls -a '" .. folder .. "'"))
@@ -50,6 +50,12 @@ local function with_copies(body)
 			listing:close()
 			return names, true
 		end }
+		_G.hs.fs.attributes = function(path, attribute)
+			local folder = os.execute("/bin/test -d '" .. path .. "'") and "directory" or nil
+			local mode = folder or (present(path) and "file") or nil
+			if attribute == "mode" then return mode end
+			return mode and { mode = mode } or nil
+		end
 		local base = os.tmpname()
 		os.remove(base)
 		assert(os.execute("/bin/mkdir -p '" .. base .. "/tmp' '" .. base .. "/store'"))
@@ -67,9 +73,16 @@ local function with_copies(body)
 			local copies = require("metrics.adapters.private_copies")
 			local store = base .. "/store/db.sqlite"
 			local studio = require("metrics.engine.view.studio_ngrams").snapshot_path(store)
+			local lock = studio .. ".tmp.9f.1.stage-lock"
 			local paths = { store = store, typing = copies.typing_path(), partial = copies.typing_path() .. ".partial",
-				apps = copies.apps_path(), studio = studio, staging = studio .. ".tmp.9f.1", kept = store .. ".bak" }
-			for _, name in ipairs({ "typing", "partial", "apps", "studio", "staging", "kept" }) do write(paths[name]) end
+				apps = copies.apps_path(), studio = studio, staging = lock .. "/payload", kept = store .. ".bak",
+				ledger = base .. "/store/data.sql" }
+			paths.ledger_staging = paths.ledger .. ".tmp.9f.2.stage-lock/payload"
+			-- An atomic write stages its payload inside a lock folder of its own
+			assert(os.execute("/bin/mkdir -p '" .. lock .. "' '" .. paths.ledger .. ".tmp.9f.2.stage-lock'"))
+			for _, name in ipairs({ "typing", "partial", "apps", "studio", "staging", "kept", "ledger", "ledger_staging" }) do
+				write(paths[name])
+			end
 			write(store)
 			body(copies, paths, errors)
 		end, debug.traceback)
@@ -88,6 +101,17 @@ helpers.describe("private copies of the history", function()
 			for _, name in ipairs({ "typing", "apps", "studio", "kept", "store" }) do
 				helpers.assert_eq(present(paths[name]), true, name .. " is still in use")
 			end
+		end)
+	end)
+
+	helpers.it("removes a half-written ledger at a start only", function()
+		with_copies(function(copies, paths, errors)
+			copies.forget_purged(paths.store, {})
+			helpers.assert_eq(present(paths.ledger_staging), true, "later on it may be the one being written")
+			copies.start(paths.store, {}, { paths.ledger })
+			helpers.assert_eq(present(paths.ledger_staging), false)
+			helpers.assert_eq(present(paths.ledger), true)
+			helpers.assert_eq(#errors, 0)
 		end)
 	end)
 
