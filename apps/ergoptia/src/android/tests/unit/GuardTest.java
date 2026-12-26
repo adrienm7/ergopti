@@ -628,4 +628,20 @@ public class GuardTest {
 			l.toggle("bonjour");
 			Assert.assertEquals(i, said.size());
 		}
-	}}
+	}
+
+	/** The engine is never told more words than it holds: it would drop them one by one at the first word typed. */
+	@Test
+	public void theEngineHoldsWhatItIsTold() throws Exception {
+		Learned l = new Learned(t.k);
+		for (int i = 0; i < 3000; i++) {
+			String w = "mot";
+			for (int k = i; k > 0; k /= 26) w += (char) ('a' + (k % 26));
+			l.typed("un " + w);
+			l.typed("deux trois " + w);
+		}
+		int told = l.memory().split("\n").length,
+			held = new ergopti.dictionary.Rules(Store.asset(t.k, "words/context.toml")).number("learning.max_entries");
+		Assert.assertTrue(told + " told, " + held + " held", told > 1000 && told < held);
+	}
+}
