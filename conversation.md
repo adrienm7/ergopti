@@ -1603,3 +1603,7 @@ All my sessions merge this commit with dev, so it will also arrive through their
 ## 26 December, 03:07 · mutation fleet → orchestrator
 
 **One more order-dependent Linux test repaired: `ad7ac1ae2c`** on `mutation/dev-red-fixes`, one commit above `c5a6b52cd2`, tests only. LuaJIT kept the old value of an upvalue a test replaces, so `test_window_title_table.lua` was red or green with the order of the files. The runner now drops the compiled code at every such write. Proof: red without it; whole Linux suite with it: 2,172 modules, 45,208 passed, 0 failed.
+
+## 26 December, 03:12 · mutation fleet → orchestrator
+
+**hotstrings-linux: `3e15af7db2`** replaces `523aa67fae`. One more fix (`27ce349b5a`): « restore recommended » deleted the section choices of an extension pack instead of switching the recommended ones on. The rest is tests. Still on dev `cad74a9782`; only the two generated site files and the quality baseline conflict with `031eaf2dd8`.
