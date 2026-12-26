@@ -28,6 +28,7 @@ return {
 	"tests.unit.metrics.engine.privacy.test_left_files",
 	"tests.unit.metrics.engine.privacy.test_metrics_off_writes_nothing",
 	"tests.unit.metrics.engine.privacy.test_purge_imported",
+	"tests.unit.metrics.engine.privacy.test_purge_remains",
 	"tests.unit.metrics.engine.privacy.test_purge_unwritten",
 	"tests.unit.metrics.engine.storage.test_keystats_export_and_purge",
 	"tests.unit.metrics.engine.storage.test_keystats_failure_paths",
