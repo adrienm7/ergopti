@@ -48,6 +48,13 @@ final class Palette {
 	static final int EDGE_USUAL = 1;
 	private static final float EDGE_LIGHTER = .12f,
 		EDGE_DARKER = .18f;
+	/** The choices of the line that code tells apart: the usual one, one that stands out, and no line. */
+	private static final String AUTO = "auto",
+		STRONG = "strong",
+		NONE = "none";
+	/** Android's own setting for texts of high contrast, which has no public name. */
+	private static final String HIGH_CONTRAST = "high_text_contrast_enabled";
+	boolean strongEdge;
 	/** The width of the line in dp, 0 for none, and whether it is lighter than what it surrounds. */
 	int edge;
 	private boolean lighter;
@@ -188,8 +195,9 @@ final class Palette {
 		p.dim = readable(mix(p.ink, p.key, .4f), p.key, SIGN);
 		p.mark = readable(accent, p.key, SIGN);
 		String edge = s.getString(EDGE, EDGES[0]);
-		p.edge = edge.equals(EDGES[3]) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
-		p.lighter = edge.equals(EDGES[1]) || (edge.equals(EDGES[0]) && luminance(p.back) <= .18);
+		p.edge = edge.equals(NONE) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
+		p.strongEdge = strongEdge(c);
+		p.lighter = edge.equals("lighter") || (edge.equals(AUTO) && luminance(p.back) <= .18);
 		p.pressed = mix(p.key, p.ink, .3f);
 		p.shadow = mix(p.back, BLACK, luminance(p.back) > .18 ? .28f : .55f);
 		return p;
@@ -206,9 +214,19 @@ final class Palette {
 		strongInk = ink(strong);
 	}
 
-	/** The line around this fill, as see-through as it is. */
+	/** Whether the line must stand out: the user picked it, or picked none and has Android contrast its texts. */
+	static boolean strongEdge(Context c) {
+		String edge = Store.prefs(c).getString(EDGE, EDGES[0]);
+		return (
+			edge.equals(STRONG) ||
+			(edge.equals(AUTO) && android.provider.Settings.Secure.getInt(c.getContentResolver(), HIGH_CONTRAST, 0) == 1)
+		);
+	}
+
+	/** The line around this fill, as see-through as it is, unless it must stand out against the background. */
 	int edge(int fill) {
-		return clear(mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER), fill >>> 24);
+		int line = mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER);
+		return strongEdge ? readable(line, back, Shared.Look.CONTRAST_EDGE) : clear(line, fill >>> 24);
 	}
 
 	/** A rounded shape with its line. */

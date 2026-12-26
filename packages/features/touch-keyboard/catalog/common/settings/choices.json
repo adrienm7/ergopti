@@ -32,6 +32,10 @@
 			"name": "Plus foncée"
 		},
 		{
+			"id": "strong",
+			"name": "Contrastée"
+		},
+		{
 			"id": "none",
 			"name": "Aucune"
 		}

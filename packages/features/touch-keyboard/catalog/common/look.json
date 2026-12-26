@@ -5,7 +5,8 @@
 	"neutral": "#14171a",
 	"contrast": {
 		"text": 7,
-		"sign": 4.5
+		"sign": 4.5,
+		"edge": 3
 	},
 	"accents": [
 		{

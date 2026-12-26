@@ -158,7 +158,7 @@
 						"type": "choice",
 						"id": "edge",
 						"label": "Bordure",
-						"help": "Des touches, des suggestions et des textes copiés",
+						"help": "Des touches, des suggestions et des textes copiés. Contrastée d’elle-même avec le texte à contraste élevé d’Android",
 						"choices": "choices.edge",
 						"default": "auto"
 					},
