@@ -717,7 +717,7 @@ final class KeyboardView extends View {
 			if (letter || !dress.bare || hit) key(
 				c,
 				r,
-				on || hit || strong ? fill : see(fill),
+				on || hit || k.kind == Board.STAR || k.kind == Board.ENTER ? fill : see(fill),
 				on || hit,
 				strong,
 				!letter && dress.pill
