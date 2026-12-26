@@ -138,6 +138,36 @@ helpers.describe("native selected length", function()
 	end)
 end)
 
+helpers.describe("native caret offset", function()
+	--- What the reader answers for a field, after some preparation.
+	local function offset(text, prepare)
+		return reading(text, function(reader, field, native)
+			if prepare then prepare(native) end
+			local answer = reader.caret_offset(field)
+			helpers.assert_nil(native.calls.atspi_text_get_text, "an offset only, never text")
+			return answer
+		end)
+	end
+
+	helpers.it("counts the characters before the caret", function()
+		helpers.assert_eq(offset({ content = "abc", caret = 0 }), { 0 })
+		helpers.assert_eq(offset({ content = "abc", caret = 3 }), { 3 })
+	end)
+
+	helpers.it("answers nothing without a text, a caret or a clean answer", function()
+		helpers.assert_eq(offset(nil), {}, "no text interface")
+		helpers.assert_eq(offset({ content = "abc", caret = -1 }), {})
+		for _, fault in ipairs({ { keep = true }, { nth = 1, keep = true } }) do
+			helpers.assert_eq(offset({ content = "abc", caret = 2 }, function(native)
+				native.faults.atspi_text_get_caret_offset = fault
+			end), {}, "an error came with it")
+		end
+		helpers.assert_eq(offset({ content = "abc", caret = 2 }, function(native)
+			native.before.atspi_text_get_caret_offset = function() error("wrong argument type") end
+		end), {}, "the call raised")
+	end)
+end)
+
 helpers.describe("native text at the caret", function()
 	--- The text around the caret of "abcdefghij".
 	local function around(caret, limit, prepare)

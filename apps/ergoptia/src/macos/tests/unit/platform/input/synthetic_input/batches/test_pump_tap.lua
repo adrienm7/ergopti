@@ -158,6 +158,21 @@ helpers.describe("synthetic input batches: a pump that does not prove it runs", 
 end)
 
 
+helpers.describe("synthetic input batches: a pump without the Accessibility permission", function()
+	helpers.it("fails the batch at once, and sends the next one after the grant", function()
+		Batches.run(function(world)
+			local gate = require("keyboard.adapters.event_tap_gate")
+			gate.close("test")
+			local withheld = send(world)
+			local posted = world.fixture.trigger_posts
+			gate.open("test")
+			helpers.assert_eq({ withheld, posted }, { "failed", 0 }, "macOS runs no tap to receive the trigger")
+			helpers.assert_eq(send(world), "complete")
+		end)
+	end)
+end)
+
+
 helpers.describe("synthetic input batches: a pump that dies between two batches", function()
 	helpers.it("opens one tap for many batches", function()
 		Batches.run(function(world)
