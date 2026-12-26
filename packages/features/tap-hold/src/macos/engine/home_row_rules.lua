@@ -95,6 +95,11 @@ local function withheld(ctx, key)
 	local keys, own, base = letters_over(ctx, key), is("under", key.index), key.index * (Events.COMBINATIONS + 1)
 	local manipulator = basic(key.code, { optional = { "any" } },
 		{ any_of("waiting"), is("under", 0), not_its_hand(ctx, key) })
+	-- Without the opposite hand rule, a home row key of the waiting hand joins it
+	-- (waiting), so the third and fourth finger of a hand still name modifiers.
+	if not ctx.opposite_hand and key.bit then
+		table.insert(manipulator.conditions, is_not("hand", HAND_NUMBER[key.hand]))
+	end
 	manipulator.to = { set("under", key.index), copy_of("chord", "wanted", "nested", base), copy_of("alone", "wanted", "nested") }
 	if not ctx.opposite_hand then end_pending(ctx, key, manipulator.to) end
 	local function shortcut()

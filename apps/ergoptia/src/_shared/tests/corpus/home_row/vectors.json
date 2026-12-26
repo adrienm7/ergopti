@@ -901,6 +901,68 @@
 				["up KeyJ", 360, ""],
 				["up KeyK", 380, "KeyK -ctrl -KeyK"]
 			]
+		},
+		{
+			"id": "three_fingers_rolled_off_newest_first_are_a_shortcut_left",
+			"description": "Without the opposite hand rule, three keys of a hand struck together and the last one let go first: the two others are its modifiers.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyA", 20, ""],
+				["down KeyS", 40, ""],
+				["down KeyD", 60, ""],
+				["up KeyD", 80, "+super +alt KeyD -KeyD"],
+				["up KeyS", 100, "-alt"],
+				["up KeyA", 120, "-super"]
+			]
+		},
+		{
+			"id": "four_fingers_rolled_off_newest_first_are_a_shortcut",
+			"description": "Without the opposite hand rule, four keys of a hand, the last one let go first, are its shortcut.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyA", 20, ""],
+				["down KeyS", 40, ""],
+				["down KeyD", 60, ""],
+				["down KeyF", 80, ""],
+				["up KeyF", 100, "+super +alt +shift KeyF -KeyF"],
+				["up KeyD", 120, "-shift"],
+				["up KeyS", 140, "-alt"],
+				["up KeyA", 160, "-super"]
+			]
+		},
+		{
+			"id": "three_fingers_from_the_index_are_a_shortcut",
+			"description": "Without the opposite hand rule, the order the three keys are struck in names the modifiers, whichever finger began.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 20, ""],
+				["down KeyD", 40, ""],
+				["down KeyS", 60, ""],
+				["up KeyS", 80, "+ctrl +shift KeyS -KeyS"],
+				["up KeyD", 100, "-shift"],
+				["up KeyF", 120, "-ctrl"]
+			]
+		},
+		{
+			"id": "two_of_a_hand_and_one_of_the_other_are_a_shortcut",
+			"description": "Without the opposite hand rule, two keys of one hand modify a key of the other struck and let go under them.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 20, ""],
+				["down KeyD", 40, ""],
+				["down KeyJ", 60, ""],
+				["up KeyJ", 80, "+ctrl +shift KeyJ -KeyJ"],
+				["up KeyD", 100, "-shift"],
+				["up KeyF", 120, "-ctrl"]
+			]
 		}
 	]
 }
