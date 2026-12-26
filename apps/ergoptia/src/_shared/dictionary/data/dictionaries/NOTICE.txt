@@ -30,5 +30,49 @@ german/words.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
   no text has and the less usual of two spellings left out, frequencies turned
   into Zipf values, accent restoration and completion indexes added.
 
+spanish/words.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  Inflected forms of UniMorph Spanish (https://github.com/unimorph/spa), taken
+  from Wiktionary and distributed under CC BY-SA 3.0, adapted under version
+  4.0. Words that several sentences of the Tatoeba contributors (https://tatoeba.org, CC BY
+  2.0 FR) and of Global Voices (https://globalvoices.org, CC BY 3.0) use. Words
+  and ranks of Hermit Dave's FrequencyWords (CC BY-SA 4.0), computed from
+  OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016). Changes: the forms
+  of verbs no text uses and words missing their accents left out,
+  frequencies turned into Zipf values, accent restoration and completion
+  indexes added.
+
+italian/words.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  Inflected forms of UniMorph Italian (https://github.com/unimorph/ita), taken
+  from Wiktionary and distributed under CC BY-SA 3.0, adapted under version
+  4.0. Words that several sentences of the Tatoeba contributors (https://tatoeba.org, CC BY
+  2.0 FR) and of Global Voices (https://globalvoices.org, CC BY 3.0) use. Words
+  and ranks of Hermit Dave's FrequencyWords (CC BY-SA 4.0), computed from
+  OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016). Changes: the forms
+  of verbs no text uses and words missing their accents left out,
+  frequencies turned into Zipf values, accent restoration and completion
+  indexes added.
+
+portuguese/words.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  Inflected forms of UniMorph Portuguese (https://github.com/unimorph/por), taken
+  from Wiktionary and distributed under CC BY-SA 3.0, adapted under version
+  4.0. Words that several sentences of the Tatoeba contributors (https://tatoeba.org, CC BY
+  2.0 FR) and of Global Voices (https://globalvoices.org, CC BY 3.0) use. Words
+  and ranks of Hermit Dave's FrequencyWords (CC BY-SA 4.0), computed from
+  OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016). Changes: the forms
+  of verbs no text uses and words missing their accents left out,
+  frequencies turned into Zipf values, accent restoration and completion
+  indexes added.
+
+dutch/words.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  Words of the OpenTaal word list, © OpenTaal, Simon Brouwer and others
+  (https://opentaal.org), distributed under CC BY 3.0. Words that
+  several sentences of the Tatoeba contributors (https://tatoeba.org, CC BY
+  2.0 FR) and of Global Voices (https://globalvoices.org, CC BY 3.0) use. Words
+  and ranks of Hermit Dave's FrequencyWords (CC BY-SA 4.0), computed from
+  OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016). Changes: words
+  missing their accents left out,
+  frequencies turned into Zipf values, accent restoration and completion
+  indexes added.
+
 You may share and adapt these files under the terms of CC BY-SA 4.0: give
 the attribution above and distribute adaptations under the same licence.

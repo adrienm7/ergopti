@@ -9,6 +9,7 @@
   conversations and from how often words come up in text messages.
 - A touch is measured from where the user's fingers fall for each key, when the keyboard has learned it, so a touch
   between two keys costs less to correct.
-- German words, predicted, completed and corrected in context: data for the Android keyboard.
+- German, Spanish, Italian, Portuguese and Dutch words, predicted, completed and corrected in
+  context: data for the Android keyboard.
 - Words written on purpose in messages (« mdr », « tkt », « lol ») are known, so never corrected.
 - Moved out of the application: the shared engine, the word lists and each driver's layer.
