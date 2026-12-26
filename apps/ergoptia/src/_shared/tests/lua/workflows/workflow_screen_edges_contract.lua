@@ -186,6 +186,18 @@ local function register_images(helpers, fixture)
 			helpers.assert_eq(state.world.count("template"), 0)
 		end)
 
+		helpers.it("workflows: an unreadable image takes the reason the catalogue gives it", function()
+			local catalogue = { screen_reasons = { template_unreadable = "ocr_unavailable" },
+				screen_reason_other = "step_failed" }
+			local vision, world = held_vision()
+			local screen = Screen.new(vision, { catalogue = catalogue, poll_ms = 1 })
+			local results = {}
+			screen.visible({ condition = { target = IMAGE } }, function(r) results[#results + 1] = r end,
+				{ id = "wf_1", images = { send = "!!!!" } })
+			world.window()
+			helpers.assert_eq(results, { { ok = false, reason = "ocr_unavailable" } })
+		end)
+
 		helpers.it("workflows: an image the workflow does not hold is an error", function()
 			for _, workflow in ipairs({ { id = "wf_1" }, { id = "wf_1", images = {} } }) do
 				local state = start("visible", { condition = { target = IMAGE } }, workflow)
@@ -333,6 +345,25 @@ end
 --- @param fixture table
 local function register_cancels(helpers, fixture)
 	local start = fixture.start
+
+	helpers.describe("workflow screen steps: cancels of a whole step", function()
+		helpers.it("workflows: a look answered after the cancel arms no new poll", function()
+			local state = start("wait_for", { target = IMAGE, timeout_ms = 5000 })
+			state.world.window(); state.world.answer("template", {})
+			state.cancel()
+			state.world.answer("match", {}, {})
+			helpers.assert_eq(#state.world.timers, 0)
+		end)
+
+		helpers.it("workflows: a canceled click step never clicks", function()
+			local state = start("click_target", { target = TEXT })
+			state.world.window()
+			state.cancel()
+			state.world.answer("recognize", { { x = 2, y = 4 } })
+			helpers.assert_eq(state.world.count("click"), 0)
+			helpers.assert_eq(#state.results, 0)
+		end)
+	end)
 
 	helpers.describe("workflow screen steps: cancels between stages", function()
 		--- Runs the stages before a cancel, then gives the late answer.

@@ -155,6 +155,9 @@ local function register_outcomes(helpers)
 			helpers.assert_eq(ok, false)
 			helpers.assert_true(err == failure, "the same error reaches the caller")
 			helpers.assert_eq(StepValue.read("open_url"), "")
+			driver.execute = function() error("no window to act on", 0) end
+			ok, err = pcall(StepValue.run, "open_url", "https://a.invalid", driver)
+			helpers.assert_eq(err, "no window to act on", "the text is not rewritten on the way")
 		end)
 	end)
 end
