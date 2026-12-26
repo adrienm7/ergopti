@@ -187,6 +187,8 @@ async function checkData() {
 /** How many positions of each held-out text are asked about, and how the draw starts: always the same questions. */
 const DRAWN = 600;
 const DRAW_SEED = 7;
+/** How many other words a drawn question asks for. */
+const ALTERNATIVES = 6;
 const STRENGTHS = ['quiet', 'normal', 'eager'];
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 /** The mistakes put in a drawn word, the last one being none. */
@@ -212,9 +214,9 @@ function drawnLines() {
 	const [keyboard] = Object.keys(vectors.keyboards);
 	const all = sources.map(({ language }) => language);
 	const out = [{ line: 'forget-all', where: 'drawn' }];
-	const ask = (kind, languages, before) => {
+	const ask = (kind, languages, before, count = '') => {
 		const fields = [kind, languages.join(','), all.join(','), keyboard, STRENGTHS[draw(3)], before];
-		out.push({ line: [...fields, '', ''].join('\t'), where: `drawn ${kind} « ${before} »` });
+		out.push({ line: [...fields, '', count].join('\t'), where: `drawn ${kind} « ${before} »` });
 	};
 	for (const source of sources) {
 		const others = all.filter((language) => language !== source.language);
@@ -235,6 +237,7 @@ function drawnLines() {
 				const at = word.length - 1 - draw(Math.min(4, word.length));
 				const typed = MISTAKES[draw(MISTAKES.length)](word, at, LETTERS[draw(LETTERS.length)]);
 				ask('correct', languages, typed);
+				ask('alternatives', languages, typed, ALTERNATIVES);
 				const last = /\p{L}+$/u.exec(typed)?.[0];
 				if (last && draw(4) === 0) {
 					const line = ['learn', source.language, typed.slice(0, -last.length), last].join('\t');

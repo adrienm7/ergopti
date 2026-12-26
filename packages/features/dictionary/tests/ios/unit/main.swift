@@ -65,6 +65,8 @@ final class Replay {
 			let n = Replay.numbers(f[6])
 			let touches = n.isEmpty ? nil : stride(from: 0, to: n.count, by: 2).map { WordEngine.Touch(x: n[$0], y: n[$0 + 1]) }
 			return engine.correct(context, strength, touches: touches).map { "\($0.kind.rawValue)|\($0.text)" } ?? ""
+		case "alternatives":
+			return engine.alternatives(context, count: Int(f[7])!).joined(separator: "|")
 		case "next-letters":
 			let shares = engine.nextLetters(context).filter { $0.value >= expectedShare }
 			let order = shares.keys.sorted { shares[$0] == shares[$1] ? $0 < $1 : shares[$0]! > shares[$1]! }
@@ -91,7 +93,7 @@ final class Replay {
 			let read = Context(before: f[2], elisions: try rules.elisions(f[1]), letters: letters)
 			return [read.first, read.second, read.typed].map { String(decoding: $0, as: UTF16.self) }.joined(separator: "|")
 		case "min-times": user.setMinTimes(Int(f[1])!)
-		case "suggest", "correct", "next-letters": return try ask(f)
+		case "suggest", "correct", "next-letters", "alternatives": return try ask(f)
 		default: fatalError("unknown operation \(f[0])")
 		}
 		return ""
