@@ -48,7 +48,7 @@ function shown(bigrams = BIGRAMS, { hs = true, llm = true, missing = [] } = {}) 
 	return page;
 }
 
-const t = (page, key) => page.context._t(`ui_typing.${key}`);
+const t = (page, key) => page.context._t(['ui_typing', key].join('.'));
 const first = (page) => page.rows('rep_doublings_container').map((row) => row[0]);
 const heads = (page) =>
 	[...page.html('rep_doublings_container').matchAll(/<th ([^>]*)>([\s\S]*?)<\/th>/g)].map(
