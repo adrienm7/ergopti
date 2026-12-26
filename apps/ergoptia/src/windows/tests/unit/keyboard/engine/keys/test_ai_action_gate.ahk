@@ -25,9 +25,13 @@ _AAG_WithAi(Body) {
 
 ; Runs Body with a function's Call replaced, the original put back after.
 _AAG_WithFn(Fn, Replacement, Body) {
+	TestTimersHold(Fn, true)
 	Fn.DefineProp("Call", { Call: Replacement })
 	try Body.Call()
-	finally Fn.DeleteProp("Call")
+	finally {
+		Fn.DeleteProp("Call")
+		TestTimersHold(Fn, false)
+	}
 }
 
 _AAG_Predicate() {

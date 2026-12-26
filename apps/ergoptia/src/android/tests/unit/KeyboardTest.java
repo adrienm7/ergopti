@@ -549,7 +549,7 @@ public class KeyboardTest {
 	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
 	public void words() throws Exception {
 		start(1838);
-		idle();
+		ready();
 		chars("bonj");
 		Assert.assertTrue(bar(), bar().contains(":bonjour;"));
 		v.tips.get(0).run();
@@ -966,7 +966,7 @@ public class KeyboardTest {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void aim() throws Exception {
 		start(1170);
-		idle();
+		ready();
 		Store.prefs(k).edit().putBoolean("caps", false).putString(Clavier.CORRECT, "off").commit();
 		ShadowLooper.idleMainLooper();
 		v.shift = 0;
@@ -1571,69 +1571,10 @@ public class KeyboardTest {
 		Assert.assertEquals(Gestes.IDS.length, Gestes.NAMES.length);
 	}
 
-	static String text(String file) throws Exception {
-		return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(file)), "UTF-8");
-	}
-
-	static Corrector corrector() throws Exception {
-		return new Corrector(
-			text("out/assets/words/charset.txt"),
-			new org.json.JSONObject(text("out/assets/words/correction.json"))
-		);
-	}
-
-	static Corrector.Book book(String l) throws Exception {
-		return new Corrector.Book(l, text("out/assets/words/" + l + ".txt"), text("out/assets/words/" + l + "-all.txt"));
-	}
-
-	/** The decisions of the computers, on the same words. */
-	@Test
-	public void correctionVectors() throws Exception {
-		String shared = "../../../../packages/features/dictionary/";
-		Corrector c = corrector();
-		java.util.Map<Character, String> near = new java.util.HashMap<Character, String>();
-		for (String line : text(shared + "catalog/common/keyboard_neighbours.txt").split("\n"))
-			if (!line.startsWith("#")) near.put(line.charAt(0), line.substring(2));
-		c.near = near;
-		java.util.Map<String, Corrector.Book> books = new java.util.HashMap<String, Corrector.Book>();
-		for (String l : new String[] { "fr", "en" }) books.put(l, book(l));
-		org.json.JSONObject all = new org.json.JSONObject(text(shared + "tests/common/unit/dictionary_vectors.json"));
-		org.json.JSONArray q = all.getJSONArray("correct");
-		int seen = 0;
-		for (int i = 0; i < q.length(); i++) {
-			org.json.JSONObject o = q.getJSONObject(i),
-				setup = all.getJSONObject("setups").getJSONObject(o.getString("setup"));
-			java.util.List<Corrector.Book> from = new java.util.ArrayList<Corrector.Book>(),
-				guards = new java.util.ArrayList<Corrector.Book>();
-			boolean whole = true;
-			for (String list : new String[] { "selected", "typed" })
-				for (int j = 0; j < setup.getJSONArray(list).length(); j++) {
-					Corrector.Book b = books.get(setup.getJSONArray(list).getString(j));
-					whole &= b != null;
-					if (list.equals("selected")) from.add(b);
-					guards.add(b);
-				}
-			// A language without a dictionary: the keyboard decides it from the layout, before asking.
-			if (!whole) continue;
-			seen++;
-			String typed = o.getString("typed");
-			Corrector.Answer a = c.correct(typed, from, guards);
-			Assert.assertEquals(typed, o.isNull("output") ? null : o.getString("output"), a.output);
-			Assert.assertEquals(typed, o.isNull("reason") ? null : o.getString("reason"), a.reason);
-		}
-		Assert.assertTrue(seen > 25);
-		long t = System.nanoTime();
-		for (int i = 0; i < 200; i++) c.near("developement", books(books), books(books), 3);
-		System.out.println("KeyboardTest correction " + (System.nanoTime() - t) / 200000 + " us");
-	}
-
-	private static java.util.List<Corrector.Book> books(java.util.Map<String, Corrector.Book> m) {
-		return new java.util.ArrayList<Corrector.Book>(m.values());
-	}
-
 	void ready() throws Exception {
-		for (int i = 0; i < 200 && f(k, "corrector") == null; i++) Thread.sleep(50);
-		Assert.assertNotNull(f(k, "corrector"));
+		Predictor p = (Predictor) f(k, "words");
+		for (int i = 0; i < 400 && !p.ready(); i++) Thread.sleep(50);
+		Assert.assertTrue(p.ready());
 		ShadowLooper.idleMainLooper();
 	}
 
@@ -1687,8 +1628,9 @@ public class KeyboardTest {
 		eq("un bonjuor ");
 		Assert.assertEquals("un bonjuor ", after("un bonjuor "));
 
-		// A doubt is only offered.
-		after("un chein");
+		// The words before settle a doubt; without them it is only offered.
+		Assert.assertEquals("un chien ", after("un chein "));
+		after("chein");
 		Assert.assertTrue(bar(), bar().contains(":chien;"));
 		Assert.assertFalse(v.tips.get(0).sure);
 
@@ -1714,8 +1656,9 @@ public class KeyboardTest {
 		Store.choose(k, "azerty");
 		ShadowLooper.idleMainLooper();
 		lay();
-		String a = v.neighbours().get('e');
-		Assert.assertTrue(a, a.indexOf('z') >= 0 && a.indexOf('r') >= 0 && a.indexOf('p') < 0);
+		ergopti.dictionary.KeyNeighbours n = new ergopti.dictionary.KeyNeighbours(v.neighbours());
+		Assert.assertTrue(n.touching('e', 'z') && n.touching('e', 'r') && !n.touching('e', 'p'));
+		Assert.assertTrue(n.besideSpace('b'));
 	}
 
 	/** The settings show a picture of the keyboard, except while the real one is open. */
@@ -1859,5 +1802,98 @@ public class KeyboardTest {
 			v.draw(new Canvas(b));
 			Assert.assertEquals(v.colors.pale, b.getPixel((int) p[0] - 50, (int) p[1] + 40));
 		}
+	}
+
+	/** The next words follow the sentence, and nothing takes the place of the buttons before the first word. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void nextWords() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		ready();
+		Assert.assertEquals("", bar());
+		after("je ne sais ");
+		Assert.assertTrue(bar(), bar().contains(":pas;"));
+		lay();
+		shot(fr, "next_words");
+		v.tips.get(0).run();
+		eq("je ne sais pas ");
+		after("j'ai mal au cœ");
+		Assert.assertFalse(bar(), bar().contains(":cours;") || bar().contains(":ce;"));
+		Store.prefs(k).edit().putBoolean(Learned.NEXT, false).commit();
+		after("je ne sais ");
+		Assert.assertEquals("", bar());
+	}
+
+	/** Sentences typed with fingers that miss the center of the keys: the areas follow the letters expected. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void missedTouches() throws Exception {
+		start(1170);
+		SharedPreferences p = Store.prefs(k);
+		String[] said = {
+			"je voudrais savoir si tu viens demain soir avec nous",
+			"nous avons pris le train pour aller voir la mer",
+			"il faut que je te parle de quelque chose",
+			"elle a perdu ses clés dans la rue hier matin",
+			"merci pour ton message je te rappelle plus tard",
+			"on se retrouve devant la gare vers midi",
+		};
+		float[] wrong = new float[3];
+		for (int way = 0; way < wrong.length; way++) {
+			p.edit()
+				.putBoolean("caps", false)
+				.putInt("reach", way == 0 ? 0 : KeyboardView.REACH)
+				.putString(Clavier.CORRECT, way == 2 ? "auto" : "off")
+				.commit();
+			ready();
+			java.util.Random random = new java.util.Random(7);
+			int all = 0,
+				bad = 0;
+			for (String s : said) {
+				k.f.e.clear();
+				k.onStartInput(k.i, false);
+				k.onStartInputView(k.i, false);
+				v.shift = 0;
+				float unit = (float) g("unit");
+				for (char x : (s + " ").toCharArray()) {
+					float[] at = letterAt(x);
+					float dx = x == ' ' ? 0 : (float) random.nextGaussian() * .3f * unit,
+						dy = x == ' ' ? 0 : (float) random.nextGaussian() * .3f * unit;
+					ev(0, at[0] + dx, at[1] + dy);
+					ev(1, at[0] + dx, at[1] + dy);
+				}
+				all += s.length();
+				bad += distance(s, k.f.e.toString().trim());
+			}
+			wrong[way] = (100f * bad) / all;
+		}
+		System.out.println("KeyboardTest letters wrong: " + java.util.Arrays.toString(wrong) + " %");
+		Assert.assertTrue(wrong[1] < wrong[0] / 2);
+		Assert.assertTrue(wrong[2] <= wrong[1]);
+	}
+
+	private float[] letterAt(char x) throws Exception {
+		if (x == ' ') return at(Board.SPACE, null);
+		Layout l = (Layout) g("layout");
+		for (Board.Key q : ((Board) g("board")).keys)
+			if (q.kind == Board.CHAR && String.valueOf(x).equals(l.at(q.code, 0))) return at(q.kind, q.code);
+		throw new IllegalArgumentException("no key for " + x);
+	}
+
+	/** The letters to add, remove or change between two texts. */
+	private static int distance(String a, String b) {
+		int[] row = new int[b.length() + 1];
+		for (int j = 0; j < row.length; j++) row[j] = j;
+		for (int i = 1; i <= a.length(); i++) {
+			int corner = row[0];
+			row[0] = i;
+			for (int j = 1; j < row.length; j++) {
+				int up = row[j];
+				row[j] = Math.min(Math.min(row[j], row[j - 1]) + 1, corner + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+				corner = up;
+			}
+		}
+		return row[b.length()];
 	}
 }

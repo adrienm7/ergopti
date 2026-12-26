@@ -47,7 +47,7 @@ public class Clavier
 	private Learned learned;
 	private Dictee dictee;
 	private Lecture lecture;
-	private volatile Words[] words = new Words[0];
+	private Predictor words;
 	private String notice = "";
 
 	@Override
@@ -59,6 +59,7 @@ public class Clavier
 		learned = new Learned(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
+		words = new Predictor(this);
 		words();
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
 	}
@@ -78,7 +79,10 @@ public class Clavier
 		if (!"last".equals(key) && !"lastEmoji".equals(key) && !"captureSeen".equals(key)) {
 			if (key != null && key.startsWith("words")) words();
 			if ("clipDays".equals(key)) clips.save();
-			if (LEARNED.equals(key)) learned = new Learned(this);
+			if (LEARNED.equals(key)) {
+				learned = new Learned(this);
+				words();
+			}
 			if (
 				key == null || key.equals("layout") || key.equals("mine") || key.startsWith("own_") || key.startsWith("family_")
 			) dirty = true;
@@ -102,7 +106,7 @@ public class Clavier
 		view.requestLayout();
 		view.rebuild();
 		fond.refresh(view.colors.back);
-		if (corrector != null) corrector.near = view.neighbours();
+		words.keys(view.neighbours());
 		auto();
 		tips();
 		view.invalidate();
@@ -184,7 +188,7 @@ public class Clavier
 	private void count(String before, String ch) {
 		if (!learns || before.isEmpty() || !Character.isLetter(before.codePointBefore(before.length()))) return;
 		int c = ch.codePointAt(0);
-		if (!Character.isLetterOrDigit(c) && "'’-_@★".indexOf(c) < 0) learned.typed(before);
+		if (!Character.isLetterOrDigit(c) && "'’-_@★".indexOf(c) < 0) learn(before);
 	}
 
 	/** Keeps the address just finished. */
@@ -291,6 +295,14 @@ public class Clavier
 	}
 
 	@Override
+	public void touched(String v, float x, float y) {
+		// After a dead key the letter written is not that of the key.
+		if (v.length() == 1 && view.dead == null) words.touch(v, x, y);
+		else words.lift();
+		value(v);
+	}
+
+	@Override
 	public void value(String v) {
 		if (view.dead != null) {
 			Map<String, String> t = layout.dead.get(view.dead);
@@ -356,10 +368,11 @@ public class Clavier
 			before().endsWith(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
 			put(last.insert.length(), last.restore);
-			if (last == corrected) refuse(Words.tail(last.restore.substring(0, last.restore.length() - 1)));
+			if (last == corrected) refuse(last.restore.substring(0, last.restore.length() - 1));
 			last = null;
 		} else {
 			last = null;
+			words.erase();
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
 		}
 		done();
@@ -554,7 +567,7 @@ public class Clavier
 		if (secret) return;
 		final String w = current();
 		token = w;
-		expect(Words.tail(w));
+		view.likely.putAll(words.next(before()));
 		final String copied = clips.fresh();
 		if (w.isEmpty() && copied != null) l.add(
 			new Tip(Icons.CLIPS, copied.trim().replaceAll("\\s+", " "), null) {
@@ -587,7 +600,6 @@ public class Clavier
 				}
 			);
 		}
-		final String t = Words.tail(w);
 		for (final String s : learned.suggest(Learned.last(w), most))
 			l.add(
 				new Tip("", s, null) {
@@ -604,20 +616,23 @@ public class Clavier
 					}
 				}
 			);
-		Words[] lists = words;
 		int first = l.size();
-		for (Words x : lists)
-			for (final String s : x.suggest(t, lists.length > 1 ? (most + 1) / 2 : most))
-				if (!offered(l, s)) l.add(
+		String b = before();
+		if (!w.isEmpty() || (!b.isEmpty() && Store.prefs(this).getBoolean(Learned.NEXT, true))) {
+			final int typed = words.word(b).length();
+			int left = most;
+			for (final String s : words.suggest(b))
+				if (!offered(l, s) && left-- > 0) l.add(
 					new Tip("", s, null) {
 						public void run() {
-							take(t.length(), s);
+							take(typed, s);
 						}
 					}
 				);
+		}
 		// The word that Space will write is always in sight, after the likeliest end of the one being typed.
 		List<Tip> fixed = new ArrayList<Tip>();
-		corrections(fixed, most);
+		corrections(fixed);
 		for (Tip x : l)
 			for (int i = fixed.size() - 1; i >= 0; i--) if (fixed.get(i).label.equals(x.label)) x.sure |= fixed
 				.remove(i)
@@ -626,7 +641,7 @@ public class Clavier
 	}
 
 	private static boolean offered(List<Tip> l, String s) {
-		for (Tip t : l) if (t.label.equals(s)) return true;
+		for (Tip t : l) if (t.label.equalsIgnoreCase(s)) return true;
 		return false;
 	}
 
@@ -638,10 +653,6 @@ public class Clavier
 		CORRECT_NAMES = { "Corriger à la fin du mot", "Proposer seulement", "Ne rien corriger" };
 	/** What ends a word to correct; an apostrophe joins it to the next one, and an at sign makes an address. */
 	private static final String ENDS = " .,;:!?…)»\u00a0\u202f";
-	private volatile Corrector corrector;
-	/** The books that correct, and those that say a word exists. */
-	private volatile List<Corrector.Book> books = new ArrayList<Corrector.Book>(),
-		guards = new ArrayList<Corrector.Book>();
 	/** The words given back by Backspace in this field: never corrected twice. */
 	private final java.util.Set<String> refused = new java.util.HashSet<String>();
 	private Hotstrings.Edit corrected;
@@ -649,8 +660,8 @@ public class Clavier
 
 	/** The end of the text that may be corrected, or an empty word. */
 	private String doubtful(String before) {
-		String w = Words.tail(before);
-		if (corrector == null || !knownWords || !plain || w.isEmpty() || refused.contains(w) || learned.owns(w)) return "";
+		String w = words.word(before);
+		if (!knownWords || !plain || w.isEmpty() || refused.contains(w) || learned.owns(w)) return "";
 		int at = before.length() - w.length();
 		// Part of a code, of an address or of a path: not a word.
 		if (
@@ -661,26 +672,11 @@ public class Clavier
 		return w;
 	}
 
-	/** Whether a capital inside a sentence makes it a name, that is offered but never changed. */
-	private static boolean name(String before, String w) {
-		if (!Character.isUpperCase(w.charAt(0)) || (w.length() > 1 && w.equals(Hotstrings.upper(w)))) return false;
-		String b = before.substring(0, before.length() - w.length()).trim();
-		return !b.isEmpty() && ".!?…:«".indexOf(b.charAt(b.length() - 1)) < 0;
-	}
-
 	/** What the end of the word will write instead of `w`, or null. */
 	private String correction(String before, String w) {
-		if (w.isEmpty() || name(before, w)) return null;
-		if (!Store.prefs(this).getString(CORRECT, CORRECTS[0]).equals(CORRECTS[0])) return null;
-		String good = corrector.correct(w, books, guards).output;
-		// A word left before its end is not a longer way to write a shorter one.
-		return good != null && good.length() < w.length() && begun(w) ? null : good;
-	}
-
-	/** Whether a frequent word begins this way. */
-	private boolean begun(String w) {
-		for (Words x : words) if (!x.suggest(w, 1).isEmpty()) return true;
-		return false;
+		return w.isEmpty() || !Store.prefs(this).getString(CORRECT, CORRECTS[0]).equals(CORRECTS[0])
+			? null
+			: words.correct(before);
 	}
 
 	private boolean correct(String before, String ch) {
@@ -692,33 +688,44 @@ public class Clavier
 		e.insert = good + ch;
 		e.restore = w + ch;
 		put(w.length(), e.insert);
-		if (learns) learned.typed(before.substring(0, before.length() - w.length()) + good);
+		if (learns) learn(before.substring(0, before.length() - w.length()) + good);
 		last = corrected = e;
 		lastAt = SystemClock.uptimeMillis();
 		return true;
 	}
 
+	/** Remembers the word that ends a text. */
+	private void learn(String before) {
+		learned.typed(before);
+		String w = Learned.last(before);
+		String start = before.substring(0, before.length() - w.length());
+		if (learned.takes(w) && (words.starts(start) || w.equals(Hotstrings.lower(w)))) words.learn(start, w);
+	}
+
 	/** Keeps a word as it was typed, and lets it be learned. */
 	private void refuse(String w) {
 		refused.add(w);
-		if (learns) learned.typed(w);
+		if (!learns) return;
+		learned.typed(w);
+		words.keep(w);
 	}
 
-	/** Offers what the word will become, what keeps it as typed, or the nearest words when none is sure. */
-	private void corrections(List<Tip> l, int most) {
-		if (Store.prefs(this).getString(CORRECT, CORRECTS[0]).equals(CORRECTS[2])) return;
-		String b = before();
-		final String w = doubtful(b);
-		if (w.isEmpty()) return;
-		final String good = correction(b, w);
-		if (good == null) {
-			for (final String s : corrector.near(w, books, guards, most)) l.add(replace(w, s));
-			return;
-		}
-		Tip t = replace(w, good);
-		t.sure = true;
+	/** Offers what the word will become, and what keeps it as typed; or only what it could be. */
+	private void corrections(List<Tip> l) {
+		String how = Store.prefs(this).getString(CORRECT, CORRECTS[0]),
+			b = before();
+		if (how.equals(CORRECTS[2])) return;
+		final String w = doubtful(b),
+			good = w.isEmpty() ? null : words.correct(b);
+		if (good == null) return;
+		Tip t = new Tip("", good, null) {
+			public void run() {
+				take(w.length(), good);
+			}
+		};
+		t.sure = how.equals(CORRECTS[0]);
 		l.add(t);
-		l.add(
+		if (t.sure) l.add(
 			new Tip("", "« " + w + " »", null) {
 				public void run() {
 					refuse(w);
@@ -726,24 +733,6 @@ public class Clavier
 				}
 			}
 		);
-	}
-
-	private Tip replace(final String w, final String by) {
-		return new Tip("", by, null) {
-			public void run() {
-				take(w.length(), by);
-			}
-		};
-	}
-
-	/** Tells the keys which letters the words of the user's languages expect. */
-	private void expect(String t) {
-		Words[] lists = words;
-		for (Words x : lists)
-			for (Map.Entry<Character, Float> e : x.next(t).entrySet()) {
-				Float had = view.likely.get(e.getKey());
-				view.likely.put(e.getKey(), (had == null ? 0 : had) + e.getValue() / lists.length);
-			}
 	}
 
 	/** Ends the word with the first learned suggestion, when the user chose this key for it. */
@@ -764,64 +753,31 @@ public class Clavier
 
 	/** Whether this is already a whole word, that Space must leave alone. */
 	private boolean known(String w) {
-		if (learned.known().contains(Hotstrings.lower(w)) || learned.known().contains(w)) return true;
-		for (Words x : words) if (x.has(w)) return true;
-		return false;
+		return words.knows(w);
 	}
 
 	private void take(int remove, String text) {
 		last = null;
 		String b = before();
-		if (learns && b.length() >= remove) learned.typed(b.substring(0, b.length() - remove) + text);
+		if (learns && b.length() >= remove) learn(b.substring(0, b.length() - remove) + text);
+		words.lift();
 		put(remove, Store.prefs(this).getBoolean("tipSpace", true) ? text + " " : text);
 		done();
 	}
 
+	/** Reads the dictionaries again, for the languages the user chose. */
 	private void words() {
-		new Thread("words") {
-			@Override
-			public void run() {
-				List<Words> l = new ArrayList<Words>();
-				List<Corrector.Book> from = new ArrayList<Corrector.Book>(),
-					every = new ArrayList<Corrector.Book>();
-				String[][] all = {
-					{ "fr", "1" },
-					{ "en", "" },
-				};
-				for (String[] g : all)
-					try {
-						String often = Store.asset(Clavier.this, "words/" + g[0] + ".txt");
-						boolean on = Store.prefs(Clavier.this).getBoolean("words_" + g[0], !g[1].isEmpty());
-						if (on) l.add(new Words(g[0], often));
-						Corrector.Book b = new Corrector.Book(g[0], often, Store.asset(Clavier.this, "words/" + g[0] + "-all.txt"));
-						every.add(b);
-						if (on) from.add(b);
-					} catch (java.io.IOException e) {
-						throw new IllegalStateException("words", e);
-					}
-				words = l.toArray(new Words[0]);
-				books = from;
-				guards = every;
-				try {
-					Corrector c = new Corrector(
-						Store.asset(Clavier.this, "words/charset.txt"),
-						new org.json.JSONObject(Store.asset(Clavier.this, "words/correction.json"))
-					);
-					corrector = c;
-					new android.os.Handler(getMainLooper()).post(
-						new Runnable() {
-							public void run() {
-								if (view != null) corrector.near = view.neighbours();
-							}
-						}
-					);
-				} catch (java.io.IOException e) {
-					throw new IllegalStateException("correction", e);
-				} catch (org.json.JSONException e) {
-					throw new IllegalStateException("correction", e);
+		words.load(
+			learned,
+			new Runnable() {
+				public void run() {
+					if (view == null) return;
+					words.keys(view.neighbours());
+					tips();
+					view.invalidate();
 				}
 			}
-		}.start();
+		);
 	}
 
 	// ----- Screenshots, copied texts and voice -----
