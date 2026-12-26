@@ -70,7 +70,7 @@ Most of their mutants are killed; the page lists what is left.
 | [diagnostics-windows](diagnostics-windows.md) | windows            | 85.2 % on one mutant in sixteen; the rest to measure                                        | `dev`          |
 | [layouts-windows](layouts-windows.md)         | windows            | 4,315 not run, 594 not judged, 45 open                                                      | `dev`          |
 | [updater-windows](updater-windows.md)         | windows            | about 190 open, `shell_runner.ahk` to finish                                                | `dev`          |
-| hotstrings-linux                              | linux              | the daemon entry; no page: judge its three configurations again                             | `dev`          |
+| [hotstrings-linux](hotstrings-linux.md)       | linux              | the daemon entry; never judged: the windows and the daemon entry                            | `dev`          |
 | [core-shared](core-shared.md)                 | JavaScript and Lua | `fs` and `lifecycle` to run again                                                           | `dev`          |
 | [metrics-linux](metrics-linux.md)             | linux and macos    | 1,142 open                                                                                  | `dev`          |
 | [hotstrings-windows](hotstrings-windows.md)   | windows            | 390 open, 1,022 not settled                                                                 | **its branch** |
