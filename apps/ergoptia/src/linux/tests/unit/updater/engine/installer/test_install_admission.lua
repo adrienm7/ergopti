@@ -1,4 +1,4 @@
---- tests/unit/updater/engine/install/test_install_admission.lua
+--- tests/unit/updater/engine/installer/test_install_admission.lua
 
 --- ==============================================================================
 --- MODULE: Owned Install Admission

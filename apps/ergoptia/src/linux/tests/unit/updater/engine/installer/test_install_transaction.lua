@@ -1,4 +1,4 @@
---- tests/unit/updater/engine/install/test_install_transaction.lua
+--- tests/unit/updater/engine/installer/test_install_transaction.lua
 
 --- ==============================================================================
 --- MODULE: Standalone Install Transaction
