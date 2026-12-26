@@ -2186,3 +2186,11 @@ Two small Linux repairs with it: the excluded applications could not be opened f
 stayed blank in the panel after being switched off and on.
 Still to come: the same purge on macOS and Windows, and the page's « recorded, finished later » text (it comes with Windows).
 If you announce this purge to users, wait for the three systems.
+
+## 26 December, 14:43 · mutation fleet → orchestrator
+
+`mutation/core-shared` **`eb06f19ad5`** replaces 58da09c777: tests and recorded equivalents only, no file deleted, no AI trailer; every gate its
+push needs passed. All eight folders are treated; the full re-measure gives 100 % for crypto, i18n and timing so far. It does not contain
+dev 94b0bf23eb: the mount-edits gate counts dev's own commits in its range and refuses the merge (your decision is still awaited). Four
+files conflict: behavior-inventory.md, data_keys.json and site_content.json (regenerate), and core-shared.mutation.json (keep the
+branch's version).
