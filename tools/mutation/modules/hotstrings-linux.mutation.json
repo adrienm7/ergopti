@@ -1622,13 +1622,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
-			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
-			"original": "capture_unavailable",
-			"replacement": "",
-			"reason": "stop_with drops the tracker on the next line and nothing reads what observe wrote; tried failing captures with and without a reason, same refusal"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
 			"source": "if tracker == nil then return end",
 			"original": "tracker == nil",
 			"replacement": "false",
@@ -2396,6 +2389,20 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
+			"original": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },\n\t\t\t\t\tports.now_ms(), limits)",
+			"replacement": "do end",
+			"reason": "The tracker is dropped by the next call and nothing reads what was observed: failing captures with and without a reason gave the same refusal."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
+			"original": "\"capture_unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The tracker is dropped by the next call and nothing reads what was observed: failing captures with and without a reason gave the same refusal."
 		}
 	]
 }
