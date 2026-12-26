@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-exe-av-limits.cjs",
 				"{tools.test}/test-ci-macos-stage-refusals.cjs",
 				"{tools.test}/test-ci-macos-stage-command.cjs",
 				"{tools.test}/test-ci-ollama-handoff-command.cjs",
@@ -1168,6 +1169,90 @@
 			"original": "'runtime'",
 			"replacement": "''",
 			"reason": "Both names the Intel role can take for this cell come out the same today; the argument follows the cell that uploads the inputs."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "if (target & 0x80000000) {",
+			"original": "0x80000000",
+			"replacement": "2147483649",
+			"reason": "A data entry or directory offset is 4-byte aligned, so bit 0 is never set."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "const key = trail.slice(0, 2).join('/');",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A leaf under the language level has exactly two names above it."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "let end = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative start value means no end record was found."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "(match[3] !== '' || /^\\s*\\{/.test(lines[index + 1] ?? ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The stand-in for a missing next line never starts with a brace."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "new RegExp(pattern, 'gi');",
+			"original": "'gi'",
+			"replacement": "''",
+			"reason": "The regular expression is only built to check its syntax, which these flags do not change."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "ledger = JSON.parse(fs.readFileSync(SITES_PATH, 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "JSON.parse(fs.readFileSync(sitesPath ?? SITES_PATH, 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "const policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "if (pe + 24 > image.length || image.readUInt32LE(pe) !== 0x00004550)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "An image that ends with its COFF header has no optional header and is refused either way."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "if (pe + 24 > image.length || image.readUInt32LE(pe) !== 0x00004550)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An image that ends with its COFF header has no optional header and is refused either way."
+		},
+		{
+			"file": "{tools}/ci/windows-exe-av-surface.cjs",
+			"source": "return image.toString('utf16le', at + 2, at + 2 + image.readUInt16LE(at) * 2);",
+			"original": "2",
+			"replacement": "3",
+			"reason": "UTF-16 decoding drops a trailing odd byte, so one more byte reads the same name."
 		}
 	]
 }

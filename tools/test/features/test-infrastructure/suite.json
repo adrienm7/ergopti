@@ -1874,6 +1874,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-macos-stage-refusals.cjs"],
 			"repro": "npm run test:ci-macos-stage-refusals"
+		},
+		{
+			"id": "tools-ci-ci-exe-av-limits",
+			"ordinal": 1141,
+			"name": "Executable surface refusals and command",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-exe-av-limits.cjs"],
+			"repro": "npm run test:ci-exe-av-limits"
 		}
 	]
 }
