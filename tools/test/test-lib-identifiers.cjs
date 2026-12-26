@@ -17,7 +17,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const SOURCE = shared('core', 'text', 'data', 'identifiers.json');
 const MODULE = require.resolve('../lib/product/identifiers.cjs');
