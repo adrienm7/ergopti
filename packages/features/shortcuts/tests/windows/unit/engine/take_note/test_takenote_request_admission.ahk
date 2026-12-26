@@ -156,7 +156,7 @@ _TNW_JobNamesTheNote() {
 	AssertEqual(2, Second, "another note gets its own job")
 	AssertEqual("C:\Other\Notes.txt", _TakeNotePending[Second]["file_path"])
 	AssertEqual(false, _TakeNotePending[Second]["append_on_launch"])
-	AssertEqual(Id, TakeNoteRequest(true = false, "c:\some\DIR", true, Ops), "the same note shares its job")
+	AssertEqual(Id, TakeNoteRequest(false, "c:\some\DIR", true, Ops), "the same note shares its job")
 	AssertEqual(2, _TakeNotePending.Count)
 	AssertEqual(2, Ops.Delays.Length, "a shared job arms no second timer")
 }
