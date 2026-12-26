@@ -93,6 +93,19 @@ test('a key lands after the last of its closest siblings, else last', () => {
 	]);
 });
 
+test('a locale without the closest sibling still gets the key, last', () => {
+	const made = lib.insertKey({ 'a.b': '1' }, ['a.b', 'c.d'], 'c.e', 'v');
+	assert.deepEqual(Object.entries(made), [
+		['a.b', '1'],
+		['c.e', 'v']
+	]);
+});
+
+test('a key of a new group goes after keys en.json does not have', () => {
+	const made = lib.insertKey({ 'a.b': '1', 'z.z': '2' }, ['a.b'], 'e.f', 'v');
+	assert.deepEqual(Object.keys(made), ['a.b', 'z.z', 'e.f']);
+});
+
 test('each locale gets the key, pending everywhere but English and French', () => {
 	const files = lib.planLocaleKeys(texts(), [
 		{ key: 'menu.a.new_1', en: 'New', fr: 'Neuf' },
