@@ -96,6 +96,8 @@ var HOTSTRING_TEMPLATE = (function () {
 		'cancelled'
 	]);
 	const SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//;
+	// The ASCII blanks alone, as in Lua and AutoHotkey: `\s` also takes Unicode ones.
+	const WEB_ADDRESS = /^https?:\/\/[^ \t\r\n\f\v]+$/;
 	const DIGIT = [[48, 57]];
 	const WORD = [
 		[48, 57],
@@ -121,6 +123,9 @@ var HOTSTRING_TEMPLATE = (function () {
 	const length = (text) => chars(text).length;
 	const codepoint = (character) => character.codePointAt(0);
 	const isWhitespace = (character) => WHITESPACE.includes(character);
+	// A name every object inherits (`constructor`) is not an entry of a table.
+	const own = (table, key) =>
+		Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined;
 
 	function trim(text) {
 		const list = chars(text);
@@ -524,7 +529,7 @@ var HOTSTRING_TEMPLATE = (function () {
 	const CALC_FUNCTIONS = { round: 1, floor: 1, ceil: 1, abs: 1, sqrt: 1, min: 0, max: 0 };
 
 	function parseCalc(source) {
-		const text = source.replace(/\s+/g, '');
+		const text = source.replace(/[ \t\r\n\f\v]+/g, '');
 		let index = 0;
 		const peek = () => text[index] || '';
 		let parseSum;
@@ -546,7 +551,11 @@ var HOTSTRING_TEMPLATE = (function () {
 				return { t: 'number', value: Number(number[0]) };
 			}
 			const name = /^[A-Za-z]+/.exec(rest);
-			if (name && CALC_FUNCTIONS[name[0]] !== undefined && text[index + name[0].length] === '(') {
+			if (
+				name &&
+				own(CALC_FUNCTIONS, name[0]) !== undefined &&
+				text[index + name[0].length] === '('
+			) {
 				index += name[0].length + 1;
 				const argumentsList = [];
 				let separator;
@@ -723,7 +732,7 @@ var HOTSTRING_TEMPLATE = (function () {
 			const match = /^(\d+\.?\d*)([A-Za-z]*)$/.exec(text);
 			if (!match || match[1].endsWith('.')) fail('bad_duration', pos);
 			const unit = match[2] === '' ? 'ms' : match[2];
-			if (!DURATION_UNITS[unit] || (unit === 'ms' && match[1].includes('.')))
+			if (!own(DURATION_UNITS, unit) || (unit === 'ms' && match[1].includes('.')))
 				fail('bad_duration', pos);
 			const value = Math.floor(Number(match[1]) * DURATION_UNITS[unit] + 0.5);
 			if (value < 1) fail('bad_duration', pos);
@@ -740,11 +749,11 @@ var HOTSTRING_TEMPLATE = (function () {
 			}
 			const parts = split(body, '+');
 			const last = parts[parts.length - 1];
-			const key = data.key_aliases[last.toLowerCase()] || last.toLowerCase();
+			const key = own(data.key_aliases, last.toLowerCase()) || last.toLowerCase();
 			if (!keySet.has(key)) fail('bad_key', pos, last);
 			const modifiers = new Set();
 			for (let index = 0; index < parts.length - 1; index++) {
-				const modifier = data.modifiers[parts[index].toLowerCase()];
+				const modifier = own(data.modifiers, parts[index].toLowerCase());
 				if (!modifier) fail('bad_key', pos, parts[index]);
 				modifiers.add(modifier);
 			}
@@ -848,7 +857,7 @@ var HOTSTRING_TEMPLATE = (function () {
 
 		function urlArgument(text, pos) {
 			const clean = literal(text);
-			if (!/^https?:\/\/[^\s]+$/.test(clean)) fail('bad_argument', pos);
+			if (!WEB_ADDRESS.test(clean)) fail('bad_argument', pos);
 			return clean;
 		}
 
@@ -1228,9 +1237,9 @@ var HOTSTRING_TEMPLATE = (function () {
 
 		function applyFilter(filter, value, context) {
 			const name = filter.name;
-			const own = texts.filters[name] || numbers.filters[name];
-			if (own) {
-				const result = own(filter, value, context);
+			const shared = texts.filters[name] || numbers.filters[name];
+			if (shared) {
+				const result = shared(filter, value, context);
 				return typeof result === 'string' ? { value: result } : result;
 			}
 			if (name === 'upper') return { value: value.toUpperCase() };
@@ -1484,7 +1493,7 @@ var HOTSTRING_TEMPLATE = (function () {
 					if (sink && sink.name === 'paste') {
 						if (value !== '') push({ paste: value });
 					} else if (sink) {
-						if (!/^https?:\/\/[^\s]+$/.test(value)) refuse('bad_url', node.name);
+						if (!WEB_ADDRESS.test(value)) refuse('bad_url', node.name);
 						push({ open: value });
 					} else emitText(value);
 				}
