@@ -10,15 +10,15 @@ struct SettingsPageView: View {
 
 	var body: some View {
 		List {
-			Section { PreviewView(settings: model.settings).listRowInsets(EdgeInsets()) }
 			ForEach(page.rows) { row in
 				Section {
 					control(row)
 				} footer: {
-					if let help = row.help { Text(help) }
+					if let help = row.help { Text(help).aroundRows() }
 				}
 			}
 		}
+		.pageFrame()
 		.navigationTitle(page.title)
 	}
 
@@ -33,7 +33,7 @@ struct SettingsPageView: View {
 			}
 		case .slider:
 			VStack(alignment: .leading) {
-				LabeledContent(row.label, value: "\(model.settings.number(row.id)) \(row.unit ?? "")")
+				ValueRow(title: row.label, value: "\(model.settings.number(row.id)) \(row.unit ?? "")")
 				Slider(value: number(row), in: Double(row.min ?? 0)...Double(row.max ?? 0), step: Double(row.step ?? 1)) {
 					Text(row.label)
 				}

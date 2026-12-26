@@ -30,7 +30,7 @@ struct HotstringsView: View {
 	var body: some View {
 		List {
 			Section {
-				ForEach(model.settings.hotstrings, id: \.self) { LabeledContent($0.trigger, value: $0.output) }
+				ForEach(model.settings.hotstrings, id: \.self) { ValueRow(title: $0.trigger, value: $0.output) }
 					.onDelete { model.settings.hotstrings.remove(atOffsets: $0) }
 				TextField("Abréviation, par exemple adr", text: $trigger).textInputAutocapitalization(.never)
 					.autocorrectionDisabled()
@@ -42,21 +42,24 @@ struct HotstringsView: View {
 				}
 				.disabled(!isSound)
 			} header: {
-				Text("Mes hotstrings")
+				Text("Mes hotstrings").aroundRows()
 			} footer: {
-				Text("Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie par ★, elle part tout de suite.")
+				Text("Une abréviation, puis Espace ou une ponctuation, écrit le texte complet. Finie par ★, elle part tout de suite.").aroundRows()
 			}
-			Section("Hotstrings fournies") {
+			Section {
 				ForEach(HotstringsView.families.filter { model.families[$0.0] != nil }, id: \.0) { id, name, hint in
 					Toggle(isOn: isOn(id)) {
 						VStack(alignment: .leading) {
 							Text(name)
-							Text(hint).font(.caption).foregroundStyle(.secondary)
+							Text(hint).font(.caption).foregroundStyle(Color.beside)
 						}
 					}
 				}
+			} header: {
+				Text("Hotstrings fournies").aroundRows()
 			}
 		}
+		.pageFrame()
 		.navigationTitle("Hotstrings")
 	}
 

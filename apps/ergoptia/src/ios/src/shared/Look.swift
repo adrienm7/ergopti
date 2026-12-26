@@ -35,9 +35,7 @@ enum KeySign {
 		case .shift: return isLocked ? "capslock.fill" : isActive ? "shift.fill" : "shift"
 		case .caps: return isActive ? "capslock.fill" : "capslock"
 		case .back: return "delete.left"
-		case .word: return "delete.left.fill"
 		case .delete: return "delete.right"
-		case .deleteWord: return "delete.right.fill"
 		case .enter: return "return.left"
 		case .emoji: return "face.smiling"
 		case .globe: return "globe"
@@ -57,7 +55,7 @@ enum KeySign {
 		case .paste: return "doc.on.clipboard.fill"
 		case .cut: return "scissors"
 		case .hands: return "rectangle.split.2x1"
-		case .character, .text, .space, .star, .alt, .page: return nil
+		case .character, .text, .space, .star, .alt, .page, .word, .deleteWord: return nil
 		}
 	}
 

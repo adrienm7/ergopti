@@ -28,6 +28,11 @@ final class LookTests: XCTestCase {
 		}
 	}
 
+	func testTheAccentOfThePagesIsReadable() {
+		XCTAssertGreaterThanOrEqual(Palette.pageAccent(isDark: false).contrast(with: .white), Palette.textContrast)
+		XCTAssertGreaterThanOrEqual(Palette.pageAccent(isDark: true).contrast(with: .black), Palette.textContrast)
+	}
+
 	/// Star and Enter have their own colors, which must read as well.
 	func testTheStarAndEnterAreReadable() {
 		for theme in Palette.Theme.allCases {

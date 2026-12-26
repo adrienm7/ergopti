@@ -13,38 +13,44 @@ struct HomeView: View {
 	var body: some View {
 		NavigationStack {
 			List {
-				Section("Essayer") {
+				Section {
 					TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
 						.accessibilityIdentifier("try")
 					TextField("Un nombre", text: $number).keyboardType(.decimalPad).accessibilityIdentifier("number")
+				} header: {
+					Text("Essayer").aroundRows()
 				}
 				Section {
 					Button("Ouvrir les réglages d’iOS") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
 				} header: {
-					Text("Activer le clavier")
+					Text("Activer le clavier").aroundRows()
 				} footer: {
 					Text("""
 						Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
 						sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
-						""")
+						""").aroundRows()
 				}
-				Section("Disposition") {
-					NavigationLink { LayoutsView() } label: { LabeledContent("Disposition utilisée", value: model.layoutName) }
+				Section {
+					NavigationLink { LayoutsView() } label: { ValueRow(title: "Disposition utilisée", value: model.layoutName) }
 						.accessibilityIdentifier("layouts")
-					PreviewView(settings: model.settings).listRowInsets(EdgeInsets())
+				} header: {
+					Text("Disposition").aroundRows()
 				}
-				Section("Réglages") {
+				Section {
 					ForEach(model.catalog.pages) { page in
 						NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
 							.accessibilityIdentifier("page-\(page.id)")
 					}
 					NavigationLink { HotstringsView() } label: { Label("Hotstrings", systemImage: "star") }
 						.accessibilityIdentifier("page-hotstrings")
+				} header: {
+					Text("Réglages").aroundRows()
 				}
 				Section {
 					Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
 				}
 			}
+			.pageFrame()
 			.navigationTitle(Bundle.appName)
 			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
 			} message: {

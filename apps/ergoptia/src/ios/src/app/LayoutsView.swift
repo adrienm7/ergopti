@@ -15,7 +15,13 @@ struct LayoutsView: View {
 		}
 		return search.isEmpty
 			? sorted
-			: sorted.filter { $0.name.localizedStandardContains(search) || $0.language.localizedStandardContains(search) }
+			: sorted.filter { $0.name.localizedStandardContains(search) || name(ofLanguage: $0.language).localizedStandardContains(search) }
+	}
+
+	/// « Français » for « fr »; a code iOS does not know stays as it is.
+	private func name(ofLanguage code: String) -> String {
+		let name = Locale.current.localizedString(forIdentifier: code) ?? code
+		return name.prefix(1).localizedUppercase + name.dropFirst()
 	}
 
 	/// The one in use, then those of the language of the phone, then the others.
@@ -32,8 +38,8 @@ struct LayoutsView: View {
 				HStack {
 					VStack(alignment: .leading) {
 						Text(item.name).foregroundStyle(Color.primary)
-						Text([item.language, item.source].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
-							.foregroundStyle(Color.secondary)
+						Text([name(ofLanguage: item.language), item.source].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
+							.foregroundStyle(Color.beside)
 					}
 					Spacer()
 					if item.id == model.settings.layout { Image(systemName: "checkmark").accessibilityLabel("Utilisée") }
@@ -41,7 +47,10 @@ struct LayoutsView: View {
 			}
 			.accessibilityIdentifier("layout-\(item.id)")
 		}
-		.searchable(text: $search, prompt: "Chercher parmi \(model.layouts.count) dispositions")
+		.pageFrame()
+		.searchable(
+			text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Chercher parmi \(model.layouts.count) dispositions"
+		)
 		.navigationTitle("Disposition")
 	}
 }

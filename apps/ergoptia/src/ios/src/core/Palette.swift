@@ -198,6 +198,11 @@ public struct Palette: Sendable {
 		pressed = key.mixed(with: ink, 0.3)
 	}
 
+	/// The accent of the app's own pages, as dark or as light as their text needs on white or on black.
+	public static func pageAccent(isDark: Bool) -> Tone {
+		usualAccent.readable(on: isDark ? neutral.mixed(with: .white, 0.15) : .white, textContrast)
+	}
+
 	/// The dark or the light text, whichever reads best on a color.
 	private static func ink(on ground: Tone) -> Tone {
 		neutral.contrast(with: ground) >= Tone.white.contrast(with: ground) ? neutral : .white

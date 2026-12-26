@@ -25,6 +25,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		static let corner: CGFloat = 0.22
 		static let cornerInset: CGFloat = 0.1
 		static let bubble: CGFloat = 1.35
+		static let line: CGFloat = 0.08
 	}
 
 	private static let widestText: CGFloat = 26
@@ -128,6 +129,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			drawSymbol(name, in: frame, ink)
 		} else if let text = KeySign.text(key.kind, model.page) {
 			drawText(text, in: frame, ratio: key.kind == .star ? Ratio.text : Ratio.command, ink)
+		} else if key.kind == .word || key.kind == .deleteWord {
+			drawWordEraser(in: frame, isForward: key.kind == .deleteWord, ink)
 		} else if key.kind == .space {
 			drawText(model.typist.layout.name, in: frame, ratio: Ratio.command, UIColor(look.palette.dim))
 		}
@@ -156,6 +159,28 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			preconditionFailure("no symbol \(name)")
 		}
 		image.draw(at: CGPoint(x: frame.midX - image.size.width / 2, y: frame.midY - image.size.height / 2))
+	}
+
+	/// The outline of the eraser with « ab » in it: a word goes, not a letter.
+	private func drawWordEraser(in frame: CGRect, isForward: Bool, _ ink: UIColor) {
+		let height = min(KeyboardView.widestText, min(frame.height, frame.width) * Ratio.symbol * 1.3)
+		let box = CGRect(x: -height * 0.8, y: -height / 2, width: height * 1.6, height: height)
+		let shape = UIBezierPath()
+		shape.move(to: CGPoint(x: box.minX, y: 0))
+		let shoulder = box.minX + height * 0.45
+		for point in [(shoulder, box.minY), (box.maxX, box.minY), (box.maxX, box.maxY), (shoulder, box.maxY)] {
+			shape.addLine(to: CGPoint(x: point.0, y: point.1))
+		}
+		shape.close()
+		if isForward { shape.apply(CGAffineTransform(scaleX: -1, y: 1)) }
+		shape.apply(CGAffineTransform(translationX: frame.midX, y: frame.midY))
+		shape.lineWidth = max(1, height * Ratio.line)
+		shape.lineJoinStyle = .round
+		ink.setStroke()
+		shape.stroke()
+		let text = attributed("ab", height * 0.6, ink)
+		let shift = height * (isForward ? -0.16 : 0.16)
+		text.draw(at: CGPoint(x: frame.midX + shift - text.size().width / 2, y: frame.midY - text.size().height / 2))
 	}
 
 	/// What the key writes on the other layers, small, unless a letter only gives its capital.

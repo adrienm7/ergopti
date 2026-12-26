@@ -91,6 +91,8 @@ final class KeyboardUITests: XCTestCase {
 		page.tap()
 		XCTAssertTrue(app.navigationBars["Thème et touches"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("look")
+		app.buttons["preview"].tap()
+		picture("preview")
 	}
 
 	func testChangesTheLayout() {
