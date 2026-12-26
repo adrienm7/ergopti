@@ -326,13 +326,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
-			"source": "if type(modules) ~= \"table\" or rawget(modules, \"menu.engine.manifest_menu\") ~= renderer",
-			"original": "or",
-			"replacement": "and",
-			"reason": "current() runs these checks again before anything is returned."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
 			"source": "or rawget(root, \"personal_info_editor_frame\") ~= source or rawget(source, 1) == nil then return nil end",
 			"original": "or",
 			"replacement": "and",
@@ -372,13 +365,6 @@
 			"original": "index ~= 1 and index ~= 2",
 			"replacement": "false",
 			"reason": "current() runs these checks again before anything is returned."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/frames/parent_source.lua",
-			"source": "if not ok then return nil end",
-			"original": "not ok",
-			"replacement": "false",
-			"reason": "A failed reader leaves an error text as root, which the next table check refuses alike."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
@@ -487,34 +473,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
-			"source": "if not source_ok or not owners_live() then return nil end",
-			"original": "not source_ok or not owners_live()",
-			"replacement": "false",
-			"reason": "A raising lookup leaves a text that is no declaration, and liveness is read again."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
-			"source": "if not source_ok or not owners_live() then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A raising lookup leaves a text that is no declaration, and liveness is read again."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
-			"source": "if not lookup_ok or not owners_live() then return false end",
-			"original": "not lookup_ok or not owners_live()",
-			"replacement": "false",
-			"reason": "A raising lookup leaves a text whose key differs from the captured one."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
-			"source": "if not lookup_ok or not owners_live() then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A raising lookup leaves a text whose key differs from the captured one."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
 			"source": "if type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current() then return nil end",
 			"original": "or",
 			"replacement": "and",
@@ -535,13 +493,6 @@
 			"reason": "The preparation runs protected and checks the same owners again."
 		},
 		{
-			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
-			"source": "local receipts = setmetatable({}, { __mode = \"k\" })",
-			"original": "\"k\"",
-			"replacement": "\"\"",
-			"reason": "The weak mode only lets the collector free receipts nobody holds."
-		},
-		{
 			"file": "{ergoptia.shared}/menu/engine/wrap_mutation.lua",
 			"source": "local claims = setmetatable({}, { __mode = \"k\" })",
 			"original": "\"k\"",
@@ -554,13 +505,6 @@
 			"original": "nil, false",
 			"replacement": "nil",
 			"reason": "the found flag is only tested for truth by every caller, so nil and false behave alike"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(format) ~= \"string\" or type(values) ~= \"table\" or getmetatable(values) ~= nil then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "every caller passes a plain table of values, so the non-table and metatable clauses never decide"
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -617,20 +561,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the replacement text holds no brace, so the following brace scan of the remainder is unchanged"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "or type(item.id) ~= \"string\" or item.id == \"\" or type(item.i18n) ~= \"string\" or item.i18n == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "every path reaching this function already refused an empty or non-string i18n key"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "or type(item.id) ~= \"string\" or item.id == \"\" or type(item.i18n) ~= \"string\" or item.i18n == \"\"",
-			"original": "or",
-			"replacement": "and",
-			"reason": "every path reaching this function already refused an empty or non-string i18n key"
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -739,13 +669,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "a non-positive or fractional index leaves a hole in 1..count, which is refused further down"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
 			"source": "if count ~= maximum then return nil end",
 			"original": "count ~= maximum",
 			"replacement": "false",
@@ -792,13 +715,6 @@
 			"original": "\",\"",
 			"replacement": "\"\"",
 			"reason": "platform tokens are prefix-free and unique, so joining them without a comma stays unambiguous"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if not current or current_source ~= source or #current ~= #policy or current_target ~= target then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "a changed length or target with the same source list is also caught by the row-by-row comparison"
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -939,13 +855,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "a getter that is not a function leaves value nil, which the boolean check refuses either way"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "and item.caption_getter ~= \"\" and type(item.id) == \"string\" and item.id ~= \"\"))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the identity was already required to be a non-empty string, so the second test is redundant"
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -1905,6 +1814,55 @@
 			"original": "+",
 			"replacement": "-",
 			"reason": "The generation is only compared for equality, so counting down stays unique."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(item.row_id) ~= \"string\" or item.row_id == \"\" then",
+			"original": "type(item.row_id) ~= \"string\" or item.row_id == \"\"",
+			"replacement": "false",
+			"reason": "the include's last clause re-checks the row id is a non-empty string, so this early branch cannot change the refusal"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(item.row_id) ~= \"string\" or item.row_id == \"\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the include's last clause re-checks the row id is a non-empty string, so this early branch cannot change the refusal"
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/item_ref.lua",
+			"source": "if type(text) ~= \"string\" or #text == 0 or #text > M.max_ref_bytes() or text:find(\"%c\") then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Empty and one-byte texts both fail the menu/row pattern below and answer the same syntax refusal."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/item_ref.lua",
+			"source": "local eq = rest:find(\"=\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A row text starting with \"=\" is refused as syntax whether the search sees that first \"=\" or not."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/item_ref.lua",
+			"source": "local eq = rest:find(\"=\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched character \"=\" is no pattern magic, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/item_ref.lua",
+			"source": "if tag:find(\"=\", 1, true) then return \"choice\" end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A row tag is menu_key/row with an optional =value, so its first byte is never \"=\"."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/item_ref.lua",
+			"source": "if tag:find(\"=\", 1, true) then return \"choice\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched character \"=\" is no pattern magic, so a plain and a pattern search answer alike."
 		}
 	]
 }

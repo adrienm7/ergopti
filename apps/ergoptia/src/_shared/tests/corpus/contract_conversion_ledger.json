@@ -2351,6 +2351,25 @@
 				}
 			],
 			"stays_in_lua": []
+		},
+		{
+			"contract": "apps/ergoptia/src/_shared/tests/lua/menu/native_title_refusals_contract.lua",
+			"lua_sites": 3,
+			"data_driven": [],
+			"stays_in_lua": [
+				{
+					"case": "when the first reading raises, even with a whole declaration",
+					"reason": "fault_injection"
+				},
+				{
+					"case": "once a later reading raises, even with a whole declaration",
+					"reason": "fault_injection"
+				},
+				{
+					"case": "and a receipt nobody holds is released by the receiver",
+					"reason": "lua_identity"
+				}
+			]
 		}
 	]
 }
