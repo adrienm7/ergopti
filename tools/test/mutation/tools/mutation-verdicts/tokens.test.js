@@ -190,3 +190,15 @@ test('a byte order mark and blanks give no token', () => {
 test('another language is refused', () => {
 	assert.throws(() => tokenize('a', 'python'), /no tokenizer for python/);
 });
+
+test('one escaped character is skipped, not the quote after it', () => {
+	assert.deepEqual(texts('"\\a" x "y"', 'lua'), ['"\\a"', 'x', '"y"']);
+});
+
+test('a block comment after a byte order mark starts its line', () => {
+	assert.deepEqual(texts('\uFEFF/* a */ x', 'ahk'), ['x']);
+});
+
+test('a first line that is empty is counted', () => {
+	assert.equal(tokenize('\na', 'lua')[0].line, 2);
+});

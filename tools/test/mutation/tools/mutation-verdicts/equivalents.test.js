@@ -162,3 +162,7 @@ test('a mutant the time budget cut short stays not judged, its entry is not stal
 	assert.deepEqual(acceptEquivalents([subject], [named], OPEN), []);
 	assert.equal(subject.state, 'not judged');
 });
+
+test('the state of a mutant left out says so in the counts of a run', () => {
+	assert.equal(NOT_RERUN, 'equivalent, not re-run');
+});

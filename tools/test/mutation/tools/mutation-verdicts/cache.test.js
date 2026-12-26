@@ -198,3 +198,41 @@ test('a cache path that cannot be read is an error, not an empty cache', () => {
 		assert.throws(() => openCache(folder, 'x'), /EISDIR/);
 	});
 });
+
+test('a test named by several verdicts is held once in memory', () => {
+	inFolder((folder) => {
+		openCache(folder, 'x').set('seed', 1);
+		const old = { state: 'survived', tests: [['a.lua', '1']] };
+		const rows = ['one', 'two'].map((key) => `${JSON.stringify({ key, value: old })}\n`);
+		fs.appendFileSync(onlyFile(folder), rows.join(''));
+		const cache = openCache(folder, 'x');
+		assert.strictEqual(cache.get('one').tests[0], cache.get('two').tests[0]);
+		cache.judged('three', 'killed', [['a.lua', '1']]);
+		assert.strictEqual(cache.get('three').tests[0], cache.get('one').tests[0]);
+	});
+});
+
+test('a file one byte past a piece is read to its last character', () => {
+	inFolder((folder) => {
+		openCache(folder, 'x').set('k', '');
+		const file = onlyFile(folder);
+		const missing = (1 << 20) + 1 - fs.statSync(file).size;
+		fs.rmSync(file);
+		openCache(folder, 'x').set('k', 'x'.repeat(missing));
+		assert.equal(fs.statSync(file).size, (1 << 20) + 1);
+		openCache(folder, 'x');
+		assert.equal(fs.statSync(file).size, (1 << 20) + 1, 'no line was taken for unfinished');
+	});
+});
+
+const noDescriptors = !fs.existsSync('/proc/self/fd') && 'open files are counted through /proc';
+
+test('reading a cache leaves no file open', { skip: noDescriptors }, () => {
+	inFolder((folder) => {
+		openCache(folder, 'x').set('k', 1);
+		const open = () => fs.readdirSync('/proc/self/fd').length;
+		const before = open();
+		for (let index = 0; index < 20; index++) openCache(folder, 'x');
+		assert.equal(open(), before);
+	});
+});

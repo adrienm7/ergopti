@@ -183,3 +183,8 @@ test('a file that is no JSON is refused', () => {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}
 });
+
+test('an exclusion is no pattern to include', () => {
+	const [{ mutate }] = read(config({ targets: [target({ mutate: ['a.cjs', '!b.cjs'] })] })).targets;
+	assert.equal(mutate('!b.cjs'), false);
+});

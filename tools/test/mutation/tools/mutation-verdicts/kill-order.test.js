@@ -74,3 +74,11 @@ test('the tests given are returned whatever they are described as', () => {
 	const out = order.sort('s', tests, ({ name }) => ({ file: name, ms: name === 'a' ? 1 : 2 }));
 	assert.deepEqual(out, [tests[1], tests[0]]);
 });
+
+test('the ninth killer back counts no more than a test that never killed', () => {
+	const order = new KillOrder();
+	const names = Array.from({ length: 9 }, (_, index) => `k${index}`);
+	const times = { ...Object.fromEntries(names.map((name) => [name, 5])), k0: 90, quick: 1 };
+	for (const name of names) order.record('s', name);
+	assert.deepEqual(sorted(order, 's', ['k0', 'quick'], times), ['quick', 'k0']);
+});

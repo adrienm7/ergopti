@@ -254,3 +254,31 @@ test('a mutant says its lines, its span and its range, in source order', () => {
 	);
 	for (const mutant of found) assert.equal(source.slice(mutant.start, mutant.end), mutant.original);
 });
+
+test('nested brackets inside $( ) close one at a time', () => {
+	assert.deepEqual(only('x="$( ( (a) ) ; b && c)"', 'logic'), ['&& -> ||']);
+});
+
+test('an empty quote or comment ends where it stands', () => {
+	assert.deepEqual(only("a '' && b 'c'", 'logic'), ['&& -> ||']);
+	assert.deepEqual(only('#\na && b\n', 'logic'), ['&& -> ||']);
+});
+
+test('a bracket or a variable inside a string opens no code', () => {
+	assert.deepEqual(only('echo "x (a && b)"', 'logic'), []);
+	assert.deepEqual(only('echo "$x && y"', 'logic'), []);
+});
+
+test('a here-document starts on the next line and ends with its delimiter', () => {
+	assert.deepEqual(only('cat <<F\na && b\nF\n', 'logic'), []);
+	assert.deepEqual(only('cat <<EOF\nEOF\na && b\n', 'logic'), ['&& -> ||']);
+	assert.deepEqual(only('cat <<EOF\nEOF', 'statement'), []);
+	assert.deepEqual(only('cat <<EOF\n\tEOF\na && b\nEOF\n', 'logic'), []);
+	assert.deepEqual(only('cat <<EOF\nrm -r x\nEOF\n', 'statement'), []);
+});
+
+test('lines are counted from the first character, and a strictness names its range', () => {
+	assert.equal(listShellMutants('\na && b').at(-1).line, 2);
+	const [relaxed] = listShellMutants('set -e').filter((m) => m.operator === 'strictness');
+	assert.deepEqual([relaxed.start, relaxed.end, relaxed.original], [4, 6, '-e']);
+});
