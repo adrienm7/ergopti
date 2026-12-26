@@ -17,20 +17,18 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const childProcess = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-// The stand-in runtime is answered in place of a process; every other command runs.
-const spawn = childProcess.spawnSync;
-let runtime = null;
-const answered = (command, args, options) =>
-	runtime && command === runtime.path
-		? runtime.answer(args, options)
-		: spawn(command, args, options);
-childProcess.spawnSync = answered;
+const {
+	printed,
+	plantedRuntime,
+	replayed,
+	setRuntime,
+	tap
+} = require('./fixtures/windows-replay-runtime.cjs');
 const {
 	failureDiagnostic,
 	failureManifest,
@@ -43,11 +41,8 @@ const {
 	selectTests,
 	validateExecution
 } = require('../ci/windows-test-replay.cjs');
-childProcess.spawnSync = spawn;
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const tap = (names) =>
-	`1..${names.length}\n${names.map((name, index) => `RUNNING ${index + 1}/${names.length} - ${name}\nok ${index + 1} - ${name}\n# duration_ms ${index + 1} 0.125\n`).join('')}# ${names.length} passed, 0 failed.\n`;
 const SELECTION = {
 	expected_count: 2,
 	filters: [
@@ -217,19 +212,6 @@ async function anInvocationNeedsItsOwnReceipt(directory) {
 	assert.equal(fs.readFileSync(context.stdout, 'utf8'), 'native child receipt');
 }
 
-/** Runs an action and returns the lines it printed. */
-async function printed(action) {
-	const lines = [];
-	const log = console.log;
-	console.log = (line) => lines.push(line);
-	try {
-		await action();
-	} finally {
-		console.log = log;
-	}
-	return lines;
-}
-
 async function aFailureReportIsBounded(directory) {
 	const names = Array.from({ length: 515 }, (_, index) => `case ${index + 1}`);
 	const failing = tap(names)
@@ -258,54 +240,6 @@ async function aFailureReportIsBounded(directory) {
 	assert.equal(parsed(lines[515], 'Native diagnostic unavailable: ').kind, 'stderr');
 	assert.equal(lines.length, 516);
 	assert.deepEqual(await printed(() => reportFailure(directory, 'absent')), []);
-}
-
-/** A runtime that answers the plan of the tracked selection, one name per match. */
-function plantedRuntime(directory, { fail = () => false, plan = (rows) => rows, answered } = {}) {
-	const tracked = repoPaths.rel('github', 'ci/ahk-replay/windows-fixes.json');
-	const selection = JSON.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, tracked), 'utf8'));
-	const names = selection.filters.flatMap(({ contains, expected_count }) =>
-		Array.from({ length: expected_count }, (_, index) => `${contains} #${index}`)
-	);
-	const calls = [];
-	const file = path.join(directory, 'ahk.exe');
-	fs.writeFileSync(file, 'runtime');
-	runtime = {
-		path: file,
-		answer(args, options) {
-			calls.push({ args, options });
-			const extra = args.slice(2);
-			const results = options.env.ERGOPTI_AHK_RESULTS_FILE;
-			if (extra[0] === '--dry-run') {
-				const rows = names.map((name) => `core\ta.ahk\t${name}`);
-				fs.writeFileSync(extra[1].slice('--dump-plan='.length), `${plan(rows).join('\n')}\n`);
-				fs.writeFileSync(results, `1..${names.length}\n# dry-run - skipping execution.\n`);
-			} else {
-				const list = fs.readFileSync(extra[0].slice('--list='.length), 'utf8').trim().split('\n');
-				if (extra[1] === '--reverse') list.reverse();
-				fs.writeFileSync(results, `# OBSERVATION sample units=${list.length}\n${tap(list)}`);
-			}
-			answered?.(calls.length);
-			return { status: fail(extra, calls.length) ? 1 : 0, signal: null, pid: 1 };
-		}
-	};
-	return { file, names, calls, tracked, selection };
-}
-
-/** Runs the command; returns its printed lines, its summary and its failure. */
-async function replayed(directory, ahk, more = []) {
-	const output = fs.mkdtempSync(path.join(directory, 'out-')) + '-evidence';
-	let error = null;
-	const lines = await printed(async () => {
-		try {
-			await main(['--ahk', ahk, '--output', output, ...more]);
-		} catch (caught) {
-			error = caught;
-		}
-	});
-	const file = path.join(output, 'summary.json');
-	const summary = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
-	return { lines, summary, error, output };
 }
 
 async function aWholeReplayIsReceived(directory) {
@@ -393,15 +327,15 @@ async function aBrokenReplayFailsWithItsEvidence(directory) {
 async function theSelfTestOptionRunsThisFile() {
 	const started = [];
 	for (const status of [0, 3]) {
-		runtime = {
+		setRuntime({
 			path: process.execPath,
-			answer: (args) => (started.push(path.basename(args[0])), { status })
-		};
+			answer: (args, options) => (started.push([args[0], options.stdio]), { status })
+		});
 		const running = main(['--self-test']);
 		if (status === 0) await running;
 		else await assert.rejects(running, /^Error: replay self-tests failed with status 3$/);
 	}
-	assert.deepEqual(started, Array(2).fill(path.basename(__filename)));
+	assert.deepEqual(started, Array(2).fill([__filename, 'inherit']));
 }
 
 async function theCommandRefusesBeforeItRuns(directory) {
@@ -475,7 +409,7 @@ async function run() {
 			await theEvidenceHasAHome(directory);
 			await theSelfTestOptionRunsThisFile();
 		} finally {
-			runtime = null;
+			setRuntime(null);
 			if (sha !== undefined) process.env.GITHUB_SHA = sha;
 		}
 		console.log(
