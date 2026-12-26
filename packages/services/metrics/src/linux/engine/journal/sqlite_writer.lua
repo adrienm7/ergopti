@@ -40,6 +40,10 @@ local TextUtils = require("core.text.engine.utils_core")
 local Logger        = require("core.logger.engine.shim")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
 local SqliteChild   = require("metrics.engine.journal.sqlite_child")
+-- Every write session, silenced, zeroes what it deletes: some SQLite builds
+-- leave deleted rows, typed words included, in the file's free pages.
+local WRITE_SETUP = ".output /dev/null\n"
+	.. require("metrics.engine.privacy.text_migration_core").SECURE_DELETE_SQL .. "\n"
 local TextCipher    = require("metrics.engine.privacy.text_cipher")
 local MigrationPlan = require("metrics.engine.privacy.text_migration_core")
 local EventIdPolicy = require("core.fs.engine.sqlite.event_id_policy")
@@ -144,7 +148,7 @@ end
 --- @return boolean True on success.
 local function _exec_child(sql, media_owned, strict_terminal)
 	local result = SqliteChild.run(require("settings.engine.preferences.owned_programs").path("sqlite3"), _db_path,
-		".output /dev/null\n" .. sql, require("core.timing.engine.timings").ms("keystats", "sqlite_child_deadline_ms"))
+		WRITE_SETUP .. sql, require("core.timing.engine.timings").ms("keystats", "sqlite_child_deadline_ms"))
 	if result.status == "unavailable" then
 		Logger.error(LOG, "Cannot spawn the sqlite3 CLI.")
 		return false
@@ -193,7 +197,7 @@ local function _exec(sql, media_owned, strict_terminal)
 	-- Results are discarded so that only errors reach the pipe: the schema's
 	-- "PRAGMA journal_mode = DELETE" prints "delete", which read as a failure
 	-- and put every first start on the JSON fallback.
-	local cmd, reason = SqliteCommand.build(_db_path, ".output /dev/null\n" .. sql,
+	local cmd, reason = SqliteCommand.build(_db_path, WRITE_SETUP .. sql,
 		{ capture_stderr = true, capture_exit = true })
 	if not cmd then
 		Logger.error(LOG, "Cannot compose the sqlite3 command: %s.", reason)
@@ -2191,7 +2195,7 @@ function M.start_flush(device_id, payload)
 		end
 		statements[#statements + 1] = Queries.render("meta.rev_bump", "cli_json")
 		statements[#statements + 1] = "INSERT INTO meta(key,value) VALUES ('" .. token .. "','committed');"
-		return ".output /dev/null\nBEGIN IMMEDIATE;\n" .. table.concat(statements, "\n")
+		return WRITE_SETUP .. "BEGIN IMMEDIATE;\n" .. table.concat(statements, "\n")
 			.. "\nCOMMIT;\n.output stdout\nSELECT 1;\n"
 	end
 

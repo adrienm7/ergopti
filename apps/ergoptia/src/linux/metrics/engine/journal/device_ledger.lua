@@ -216,12 +216,14 @@ local function purge_rows()
 	return rows and tonumber(rows[1])
 end
 
---- Records the purge rows as swept, once their copies are gone.
+--- Once the copies of a purge are gone: truncates a write-ahead log still holding
+--- the deleted pages (nothing to do in the canonical journal mode), then records
+--- the purge rows as swept.
 --- @param count integer|nil Purge rows, read now when absent.
 function M.purge_swept(count)
 	count = count or purge_rows()
 	if not count then return end
-	_store.set_meta("purges_swept", count)
+	if _store.exec_sql("PRAGMA wal_checkpoint(TRUNCATE);") then _store.set_meta("purges_swept", count) end
 end
 
 --- A purge asked on another computer reaches this store through its ledger,

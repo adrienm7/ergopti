@@ -62,19 +62,23 @@ local function purge_elsewhere(metrics_dir)
 end
 
 --- Records the two words, lets the ledger export them, then runs `purge`.
-local function after(purge)
+--- @param purge function
+--- @param journal string|nil A journal mode the store is switched to first.
+local function after(purge, journal)
 	local left
 	Native.with(function(collector)
 		local metrics_dir = Home.path("metrics")
 		assert(collector.init(Home.options({ sqlite_path = Home.fresh_db(), metrics_dir = metrics_dir })))
+		if journal then
+			assert(require("metrics.engine.journal.sqlite_writer").exec_sql("PRAGMA journal_mode = " .. journal .. ";"))
+		end
 		require("tests.support.metrics.consent_fixture").enable(collector)
 		type_now(collector, WHOLE .. " " .. HALF)
 		Native.flush(collector)
 		local root = Home.path("")
 		helpers.assert_true(#holders(root) > 0, "the words are stored before the purge")
 		require("core.events.input_activity")._reset()
-		purge(collector, metrics_dir, root)
-		Native.flush(collector)
+		purge(collector, metrics_dir)
 		left = holders(root)
 	end)
 	return left
@@ -93,22 +97,54 @@ local function tick(collector, done)
 	return done()
 end
 
-helpers.describe("what a purge leaves of the typed words (Linux)", function()
-	Home.it("leaves no character of them after a purge asked here (purge-remains-own)", function()
-		helpers.assert_eq(after(function(collector)
-			local answered
-			assert(collector.request_metrics_maintenance("purge", function(success) answered = success end))
-			helpers.assert_true(tick(collector, function() return answered ~= nil end), "the purge is answered")
-			helpers.assert_eq(answered, true)
-		end), {})
-	end)
+--- Purges as the dashboard does.
+local function purge_here(collector)
+	local answered
+	assert(collector.request_metrics_maintenance("purge", function(success) answered = success end))
+	helpers.assert_true(tick(collector, function() return answered ~= nil end), "the purge is answered")
+	helpers.assert_eq(answered, true)
+end
 
-	Home.it("leaves no character of them after a purge from another computer (purge-remains-synced)", function()
-		helpers.assert_eq(after(function(collector, metrics_dir)
-			local generation = collector.purge_generation()
-			purge_elsewhere(metrics_dir)
-			helpers.assert_true(tick(collector, function() return collector.purge_generation() > generation end),
-				"the purge arrives")
-		end), {})
-	end)
+--- Purges as another computer does, and waits for it to arrive.
+local function purge_there(collector, metrics_dir)
+	local generation = collector.purge_generation()
+	purge_elsewhere(metrics_dir)
+	helpers.assert_true(tick(collector, function() return collector.purge_generation() > generation end),
+		"the purge arrives")
+end
+
+--- Runs the body against a sqlite3 whose build leaves deleted rows in place: every
+--- connection starts with secure_delete off, as on a system compiled without it.
+local function without_secure_delete(body)
+	local Owned = require("settings.engine.preferences.owned_programs")
+	local real_path = Owned.path
+	local wrapper = os.tmpname()
+	local file = assert(io.open(wrapper, "w"))
+	assert(file:write("#!/bin/sh\nexec '" .. real_path("sqlite3") .. "' -cmd '.output /dev/null' "
+		.. "-cmd 'PRAGMA secure_delete = OFF;' -cmd '.output stdout' \"$@\"\n") and file:close())
+	assert(os.execute("chmod 700 '" .. wrapper .. "'"))
+	Owned.path = function(name)
+		if name == "sqlite3" then return wrapper end
+		return real_path(name)
+	end
+	local ok, reason = xpcall(body, debug.traceback)
+	Owned.path = real_path
+	os.remove(wrapper)
+	if not ok then error(reason, 0) end
+end
+
+local BUILDS = {
+	{ "as installed", function(body) body() end },
+	{ "built without secure_delete", without_secure_delete },
+	{ "built without it, behind a write-ahead log", without_secure_delete, "WAL" },
+}
+
+helpers.describe("what a purge leaves of the typed words (Linux)", function()
+	for _, build in ipairs(BUILDS) do
+		for _, asked in ipairs({ { "asked here", purge_here }, { "from another computer", purge_there } }) do
+			Home.it("leaves no character of them after a purge " .. asked[1] .. ", SQLite " .. build[1], function()
+				build[2](function() helpers.assert_eq(after(asked[2], build[3]), {}) end)
+			end)
+		end
+	end
 end)

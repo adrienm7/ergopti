@@ -50,6 +50,10 @@ end
 
 local function descriptors()
 	local uv, count = require("luv"), 0
+	-- A long run holds files and handles of earlier cases until they are collected.
+	collectgarbage("collect")
+	collectgarbage("collect")
+	uv.run("nowait")
 	local scan = assert(uv.fs_scandir("/proc/self/fd"))
 	while uv.fs_scandir_next(scan) do count = count + 1 end
 	return count
