@@ -44,8 +44,8 @@ _HomeRowModifierKeys() {
 
 ; "machine" is "" while nothing is on. "sent" is whether a key left since the
 ; last wait for the emulation. "released" is when each modifier last went up,
-; "due" when each event was taken whose hotkey has not started yet. "real" holds the
-; keys the native ledger saw pressed.
+; "due" when each event was taken whose hotkey has not started yet. "real" says of each
+; key pressed whether the native ledger held its last press.
 _HomeRowState() {
 	static State := Map("machine", "", "queue", [], "running", false, "timer", 0, "watch", 0,
 		"owners", Map(), "released", Map(), "due", Map(), "sent", false, "real", Map(), "trace", 0)
@@ -292,13 +292,12 @@ _HomeRowRun(Op, Sc, Struck, At) {
 		return
 	switch Op {
 		case "down":
-			if !Machine.IsDown(Sc) && KS_RealPressState(Format("SC{:03X}", Sc)) == 1
-				State["real"][Sc] := true
+			; Each press answers for itself: the release of the last one may never have come.
+			if !Machine.IsDown(Sc)
+				State["real"][Sc] := KS_RealPressState(Format("SC{:03X}", Sc)) == 1
 			if !Machine.Event(Sc, HomeRowMachine.DOWN, At, Struck)
 				_HomeRowSendKey(Sc, HomeRowMachine.DOWN, Struck)
 		case "up":
-			if State["real"].Has(Sc)
-				State["real"].Delete(Sc)
 			if !Machine.Event(Sc, HomeRowMachine.UP, At, Struck)
 				_HomeRowSendKey(Sc, HomeRowMachine.UP, Struck)
 		case "tick": Machine.Tick(At)
@@ -312,7 +311,7 @@ _HomeRowRun(Op, Sc, Struck, At) {
 
 ; Whether the hand holds a key, as far as can be known: only a key the ledger saw
 ; pressed can be found released there.
-_HomeRowStillHeld(Sc) => !_HomeRowState()["real"].Has(Sc) || KS_RealPressState(Format("SC{:03X}", Sc)) != 0
+_HomeRowStillHeld(Sc) => !_HomeRowState()["real"][Sc] || KS_RealPressState(Format("SC{:03X}", Sc)) != 0
 
 ; Arms the timer of the delay, and the watch while a key is down.
 _HomeRowArmTimers() {
