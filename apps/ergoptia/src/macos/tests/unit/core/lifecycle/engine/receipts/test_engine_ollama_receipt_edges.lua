@@ -1,4 +1,4 @@
--- tests/unit/core/lifecycle/engine/test_engine_ollama_receipt_edges.lua
+-- tests/unit/core/lifecycle/engine/receipts/test_engine_ollama_receipt_edges.lua
 
 --- ==============================================================================
 --- MODULE: Managed Ollama Receipt Edge Contract
@@ -63,8 +63,12 @@ helpers.describe("cleanup receipt bytes (engine-receipt-edges)", function()
 	helpers.it("refuses a key that lost its opening quote or its colon", function()
 		for name, reader in pairs(READERS) do
 			helpers.assert_true(reader.read(reader.raw) ~= nil, name)
-			local seen = {}
-			for field in reader.raw:gmatch('"([%w_]+)":') do seen[field] = true end
+			local seen, keys = {}, 0
+			for field in reader.raw:gmatch('"([%w_]+)":') do
+				if not seen[field] then keys = keys + 1 end
+				seen[field] = true
+			end
+			helpers.assert_true(keys >= 6, name .. " has its keys scanned")
 			for field in pairs(seen) do
 				local key = '"' .. field .. '":'
 				local unquoted = reader.raw:gsub(key, 'x_' .. field .. '":', 1)
