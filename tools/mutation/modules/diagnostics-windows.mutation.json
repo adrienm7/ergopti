@@ -66,6 +66,41 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "throw OSError(A_LastError, -1, \"GlobalMemoryStatusEx\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the argument only picks the stack frame an OSError names; its number and message are the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Hkl := IsSet(KS_ResolveKeyboardLayout) ? KS_ResolveKeyboardLayout() : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the branch is for a build without the keyboard adapter; every driver build defines it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "_HealthCheck_Features(LlmSnapshotFn := 0, KeystatsSnapshotFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "any default without a Call method means no owner was handed in"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "throw OSError(A_LastError, -1, \"GetRawInputDeviceList\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the argument only picks the stack frame an OSError names; its number and message are the same"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
+			"source": "Current := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the value is only compared with 0: every negative means the entry is not listed"
 		}
 	]
 }

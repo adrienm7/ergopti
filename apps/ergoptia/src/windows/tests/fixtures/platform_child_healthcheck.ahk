@@ -15,6 +15,7 @@ global Registry := Map()
 global Devices := []
 global Product := Map()
 global Layout := 0
+global _SharedDir := ""
 
 LoggerWarn(*) => 0
 LoggerDebug(*) => 0
@@ -40,6 +41,16 @@ MonitorGet(Index, &Left, &Top, &Right, &Bottom) {
 WIGetAll() => [Map("windowTitle", "b", "appId", "beta.exe"), Map("windowTitle", "", "appId", "hidden.exe"),
 	Map("windowTitle", "a", "appId", "alpha.exe"), Map("windowTitle", "b2", "appId", "beta.exe")]
 
+; The driver's parser makes native calls of its own; the two bounds are all the
+; scenarios need of it.
+JsonParse(Text) {
+	Data := Map()
+	for Key in ["errors_tail_max_bytes", "max_entries"]
+		if RegExMatch(Text, Chr(34) . Key . Chr(34) . ": (\d+)", &Found)
+			Data[Key] := Integer(Found[1])
+	return Data
+}
+
 DllCall(Name, Args*) {
 	global Devices, Product
 	switch Name {
@@ -63,7 +74,11 @@ DllCall(Name, Args*) {
 			StrPut(Path, Args[6], "UTF-16")
 			return StrLen(Path)
 		case "CreateFileW":
-			Out("open " . Args[3] . " " . Args[4] . " " . Args[5] . " " . Args[6] . " " . Args[9] . " " . Args[10])
+			; Everything after the path: access, sharing, security, creation, flags, template.
+			Text := "open"
+			Loop Args.Length - 2
+				Text .= " " . Args[A_Index + 2]
+			Out(Text)
 			return Product.Has(Args[2]) ? 7 : -1
 		case "hid\HidD_GetProductString":
 			Out("product " . Args[1] . " " . Args[2] . " " . Args[6])
@@ -165,5 +180,26 @@ Locale() {
 	Out(_HealthCheck_LocaleName())
 }
 
-ChildMain(Map("peripherals", Peripherals, "names", ProductNames, "named", NamedDevices, "webview", WebView,
+; Reads the recent-issue bounds from a shared tree of the scenario's own.
+_Limits(Content) {
+	global _SharedDir, CHILD_OUT
+	_SharedDir := CHILD_OUT . ".shared"
+	DirCreate(_SharedDir . "\diagnostics\data")
+	FileAppend(Content, _SharedDir . "\diagnostics\data\recent_issues.json", "UTF-8-RAW")
+	try {
+		Limits := _HealthCheck_RecentIssueLimits()
+		Out(Limits["tail_max_bytes"] . " " . Limits["max_entries"])
+	} catch ValueError as Err
+		Out(StrReplace(Err.Message, _SharedDir, "SHARED"))
+}
+
+SmallestLimits() {
+	_Limits('{"errors_tail_max_bytes": 1, "max_entries": 1}')
+}
+
+ZeroLimit() {
+	_Limits('{"errors_tail_max_bytes": 1, "max_entries": 0}')
+}
+
+ChildMain(Map("smallest", SmallestLimits, "zero", ZeroLimit, "peripherals", Peripherals, "names", ProductNames, "named", NamedDevices, "webview", WebView,
 	"machine", Machine, "apps", Apps, "locale", Locale))

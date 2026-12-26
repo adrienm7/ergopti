@@ -20,8 +20,13 @@ _HCM_Peripherals() {
 Test("diagnostics machine: only named keyboards and mice are listed, by bus and ids (healthcheck-machine-devices)",
 	_HCM_Peripherals)
 
+; No access rights, shared reading and writing, no security, open existing, no flags, no template.
+_HCM_OpenLine() {
+	return "open UInt 0 UInt 3 Ptr 0 UInt 3 UInt 0 Ptr 0 Ptr"
+}
+
 _HCM_ProductNames() {
-	Open := "open UInt 0 UInt 3 UInt 3"
+	Open := _HCM_OpenLine()
 	PlatformChildExpect("healthcheck.ahk", "names",
 		Open, "product Ptr 7 512", "close Ptr 7", "<Board>",
 		Open, "product Ptr 7 512", "close Ptr 7", "<>",
@@ -32,7 +37,7 @@ Test("diagnostics machine: a product name is read without access to the device (
 	_HCM_ProductNames)
 
 _HCM_Named() {
-	PlatformChildExpect("healthcheck.ahk", "named", "open UInt 0 UInt 3 UInt 3", "product Ptr 7 512",
+	PlatformChildExpect("healthcheck.ahk", "named", _HCM_OpenLine(), "product Ptr 7 512",
 		"close Ptr 7", "items 1", "bus=usb kind=keyboard vendor_id=046d product_id=c31c name=Board")
 }
 Test("diagnostics machine: the details opt-in adds the product name (healthcheck-machine-names)", _HCM_Named)
@@ -60,3 +65,21 @@ _HCM_Locale() {
 }
 Test("diagnostics machine: the locale name is read into its documented length (healthcheck-machine-locale)",
 	_HCM_Locale)
+
+_HCM_Limits() {
+	PlatformChildExpect("healthcheck.ahk", "smallest", "1 1")
+	PlatformChildExpect("healthcheck.ahk", "zero", "Recent issue limit 'max_entries' must be a positive integer in "
+		. "SHARED\diagnostics\data\recent_issues.json.")
+}
+Test("diagnostics machine: a recent-issue bound of one is accepted, zero is refused by name (healthcheck-machine-limits)",
+	_HCM_Limits)
+
+; The driver's own readers, on the machine that runs the test.
+_HCM_Resident() {
+	Hkl := KS_ResolveKeyboardLayout()
+	System := _HealthCheck_System(false, 60)
+	AssertEqual(Hkl ? Format("0x{:08X}", Hkl & 0xFFFFFFFF) : "", System.Get("keyboard_layout", ""))
+	AssertTrue(_HealthCheck_Input().Has("hook_installed"), "the navigation hook is asked without being handed in")
+}
+Test("diagnostics machine: the layout and the navigation hook come from the running driver (healthcheck-machine-resident)",
+	_HCM_Resident)
