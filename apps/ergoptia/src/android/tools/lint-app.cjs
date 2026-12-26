@@ -38,11 +38,10 @@ const OFF = ['ViewConstructor', 'UseRequiresApi'];
 
 /** What the lint reads, in its own project format: every source file by name. */
 function project(api) {
-	const folder = path.join(ANDROID, 'src', 'keyboard');
 	const sources = [
-		...fs.readdirSync(folder).map((name) => path.join(folder, name)),
-		path.join(OUT, 'gen', 'keyboard', 'R.java')
-	];
+		path.join(ANDROID, 'src', 'keyboard'),
+		path.join(OUT, 'gen', 'keyboard')
+	].flatMap((folder) => fs.readdirSync(folder).map((name) => path.join(folder, name)));
 	return [
 		`<project><sdk dir="${UBUNTU_SDK}"/><root dir="${ANDROID}"/>`,
 		`<module name="app" android="true" library="false" compile-sdk-version="${COMPILE_SDK}">`,

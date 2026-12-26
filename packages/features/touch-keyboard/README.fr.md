@@ -2,10 +2,14 @@
 
 # @ergopti/touch-keyboard
 
+<!-- translates: 41f0364990e8 -->
+
 Ce que les claviers de téléphone partagent : les emojis et les mots qui les trouvent, les formes du clavier, ses
 couleurs et ses thèmes, et les réglages proposés.
 
 ## Rôle
+
+<!-- translates: 7b7adfd77e2c -->
 
 Un clavier de téléphone sur Android et un autre sur iOS sont deux programmes, dans deux langages, qui doivent
 proposer la même chose. Ce que chacun écrirait de son côté, ce sont des données, et elles sont ici une seule fois. Le
@@ -15,18 +19,28 @@ Aucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces appli
 
 ## API publique
 
+<!-- translates: 3925ec8170b7 -->
+
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
 n’est téléchargé ni modifié sur le téléphone.
 
 ## Données
+
+<!-- translates: ec6751e5e34f -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
 - `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les
   autres mots qui le trouvent, sans accents ni majuscules.
 - `emoji/license.txt` : la licence des deux, que chaque application emporte.
+- `shapes.json` : les claviers au choix, les touches de chaque rangée par leur place (`KeyboardEvent.code`), les
+  signes de la page ?123, et où un clavier de lettres seules met les touches de ses bords.
+- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres : les touches qui ont une action, les
+  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
 
 ## Tests
+
+<!-- translates: 2471a345caac -->
 
 Le test du module se lance depuis la racine du dépôt :
 
@@ -38,5 +52,9 @@ Il tient les fichiers entre eux et avec les catalogues qu’ils nomment.
 
 ## Comment ajouter…
 
+<!-- translates: c8ba229a492a -->
+
 - Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de
   l’application Android, puis le lancer. Il écrit les deux fichiers.
+- Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la
+  construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite.

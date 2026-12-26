@@ -77,22 +77,11 @@ final class Board {
 		return deep > 0 ? deep : rows;
 	}
 
-	private static final String[] R0 =
-		"Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal".split(" ");
-	private static final String[] R1 = "KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight".split(
-		" "
-	);
-	private static final String[] R2 = "KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash".split(
-		" "
-	);
-	private static final String[] R3 = "IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash".split(" ");
-	private static final String[][] SYM = {
-		"1 2 3 4 5 6 7 8 9 0".split(" "),
-		"@ # € % & - + ( ) /".split(" "),
-		"* \" ' : ; ! ? « » …".split(" "),
-		"_ = < > [ ] { } \\ |".split(" "),
-		"~ ° ^ ` $ £ § · – —".split(" "),
-	};
+	private static final String[] R0 = Shared.Shapes.ROWS_DIGITS;
+	private static final String[] R1 = Shared.Shapes.ROWS_UPPER;
+	private static final String[] R2 = Shared.Shapes.ROWS_HOME;
+	private static final String[] R3 = Shared.Shapes.ROWS_LOWER;
+	private static final String[][] SYM = Shared.Shapes.SIGNS;
 
 	/** How far the letters stand from the left when a column of other keys comes before them. */
 	private float shifted;
@@ -276,27 +265,9 @@ final class Board {
 	}
 
 	/** What becomes of the rightmost column of letters, ^ and ¨ on many layouts. */
-	static final String[] LAST = {
-		"show",
-		"hide",
-		"third",
-		"third-swapped",
-		"left",
-		"left-swapped",
-		"sides",
-		"sides-swapped",
-	};
+	static final String[] LAST = Shared.Shapes.LAST_ID;
 	/** « A » is the key of the second row, « B » the one above it; `lastNames` writes what they type instead. */
-	private static final String[] LAST_NAMES = {
-		"Affichée",
-		"Masquée",
-		"3e rangée : à droite, A B",
-		"3e rangée : à droite, B A",
-		"3e rangée : à gauche, A B",
-		"3e rangée : à gauche, B A",
-		"3e rangée : A à gauche, B à droite",
-		"3e rangée : B à gauche, A à droite",
-	};
+	private static final String[] LAST_NAMES = Shared.Shapes.LAST_NAME;
 
 	/** The choices of LAST in words, with the signs of the layout. */
 	static String[] lastNames(Layout l) {
@@ -310,13 +281,8 @@ final class Board {
 	}
 
 	/** What becomes of the key between the two hands, on the layouts that use the key beside the left Shift. */
-	static final String[] MIDDLE = { "right", "center", "inline", "hide" };
-	static final String[] MIDDLE_NAMES = {
-		"À droite de la rangée, colonnes alignées",
-		"Au milieu, clavier centré dessus",
-		"À la suite, colonnes décalées",
-		"Masquée",
-	};
+	static final String[] MIDDLE = Shared.Shapes.MIDDLE_ID;
+	static final String[] MIDDLE_NAMES = Shared.Shapes.MIDDLE_NAME;
 
 	private static List<String> wanted(Layout l, String[] row, int from, int core, int to) {
 		List<String> k = new ArrayList<String>();
