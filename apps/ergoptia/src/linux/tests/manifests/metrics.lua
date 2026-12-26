@@ -34,6 +34,8 @@ return {
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_join",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_owners",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_ports",
+	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_retention",
+	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_targets",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_verdicts",
 	"tests.unit.metrics.engine.privacy.test_keystats_excluded_producers",
 	"tests.unit.metrics.engine.privacy.test_keystats_exclusion_edges",
