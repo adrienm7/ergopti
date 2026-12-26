@@ -444,4 +444,6 @@ function M.register(helpers)
 	construction_cases(helpers)
 end
 
+M.world = world
+
 return M

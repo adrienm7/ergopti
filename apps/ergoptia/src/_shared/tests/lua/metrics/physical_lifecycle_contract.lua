@@ -446,4 +446,6 @@ function M.register(helpers)
 	asynchronous_cases(helpers)
 end
 
+M.world, M.fields = world, fields
+
 return M
