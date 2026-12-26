@@ -112,15 +112,13 @@ local Outdated = {
 --- One shape receipt for a model merged from tap_hold.toml and config.toml.
 --- @param left table|nil
 --- @param right table|nil
---- @return table|nil
+--- @return table shapes Its arrays, the one receipt the model's readers ask for.
 local function merged_shapes(left, right)
-	if left == nil and right == nil then return nil end
 	local arrays = {}
 	for _, receipt in ipairs({ left or {}, right or {} }) do
 		for value, flag in pairs(receipt.arrays or {}) do arrays[value] = flag end
 	end
-	return { arrays = arrays, numbers = left and left.numbers or {}, strings = left and left.strings or {},
-		document = left and left.document or nil }
+	return { arrays = arrays }
 end
 
 --- Reads the config.toml beside tap_hold.toml for its tap-hold rows. A module
@@ -193,29 +191,21 @@ local OUTDATED_BINDING_REASON = "a binding is a table of actions; the neutral on
 local OUTDATED_ARRAY_REASON = "a remap dictionary is not an array; the neutral state is used"
 
 --- Reads one timing leaf without treating obsolete data as a file failure.
---- A leaf the shared value schema declares (`declaration`) is checked against
---- it; the model holds milliseconds, so `scale` converts to the declared unit
---- (0.001 for a delay the files store in seconds).
+--- The leaf is checked against its declaration in the shared value schema; the
+--- model holds milliseconds, so `scale` converts to the declared unit (0.001 for
+--- a delay the files store in seconds).
 --- @return number value The existing numeric policy or the canonical default.
 --- @return boolean outdated True when the raw leaf must survive ordinary saves.
 local function timing_leaf(section, key, default, path, section_name, declaration, scale)
 	if section[key] == nil then return default, false end
 	local raw = section[key]
-	if declaration ~= nil then
-		local declared = ValueCheck.declaration(declaration)
-		local checked = ValueCheck.check_value(declared, type(raw) == "number" and raw * (scale or 1) or raw)
-		-- The model is whole milliseconds: the generator writes integers.
-		if checked.ok and raw % 1 == 0 then return raw, false end
-		Outdated.report_in_file(path, { section_name, key }, string.format(
-			"%s is refused (%s, %s..%s); the canonical default is used", tostring(raw),
-			checked.ok and "not_integer" or checked.reason, tostring(declared.min), tostring(declared.max)), Logger)
-		return default, true
-	end
-	local called, value = pcall(tonumber, raw)
-	if called and require("core.text.engine.number_policy").within_timer_ceiling(value)
-		and value > 0 and value % 1 == 0 then return value, false end
-	Outdated.report_in_file(path, { section_name, key },
-		"a timing is a finite positive whole number of milliseconds; the canonical default is used", Logger)
+	local declared = ValueCheck.declaration(declaration)
+	local checked = ValueCheck.check_value(declared, type(raw) == "number" and raw * (scale or 1) or raw)
+	-- The model is whole milliseconds: the generator writes integers.
+	if checked.ok and raw % 1 == 0 then return raw, false end
+	Outdated.report_in_file(path, { section_name, key }, string.format(
+		"%s is refused (%s, %s..%s); the canonical default is used", tostring(raw),
+		checked.ok and "not_integer" or checked.reason, tostring(declared.min), tostring(declared.max)), Logger)
 	return default, true
 end
 
@@ -421,7 +411,6 @@ local _chord_catalogue = nil
 --- picker's layer label (name_held_layers). A sticky label is a template its
 --- modifiers fill from the same table (« 📌 {1} rémanents »).
 --- @param actions table The decoded action list, mutated in place.
---- @return number localised How many labels came from the registry.
 local function localise_action_labels(actions)
 	local ok_reg, Registry = pcall(require, "gestures.engine.actions")
 	local aliases = {}
@@ -450,7 +439,6 @@ local function localise_action_labels(actions)
 		end
 	end
 	Logger.debug(LOG, "Localised %d of %d action label(s) from the shared registry.", localised, #actions)
-	return localised
 end
 
 --- Names the bare modifier and modifier-combination holds (those declaring
@@ -835,13 +823,11 @@ end
 function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 	local data, err, source, shapes = M._load_toml_file(user_config_path)
 
-	if not data then
-		if err == "parse_error" or err == "read_error" then
-			-- File exists but is corrupt: _load_toml_file already logged the
-			-- error with the full path. Fall back to defaults so the driver can
-			-- run, but do NOT overwrite the corrupt file.
-			return nil, "error"
-		end
+	if err == "parse_error" or err == "read_error" then
+		-- File exists but is corrupt: _load_toml_file already logged the
+		-- error with the full path. Fall back to defaults so the driver can
+		-- run, but do NOT overwrite the corrupt file.
+		return nil, "error"
 	end
 	-- The manifest rows live in config.toml: an unsafe one refuses the state
 	-- like a corrupt tap_hold.toml, rather than read its rows as neutral.
@@ -998,19 +984,16 @@ function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 		end
 	end
 
-	-- Reads one optional number; absence is the canonical default.
-	local function timing(section, key, default, label, declaration, scale)
-		local section_name = assert(label:match("^([^.]+)%."), "a timing needs its owning section")
-		return timing_leaf(section, key, default, user_config_path, section_name, declaration, scale)
-	end
-	local timeout_ms = timing(tap_holds, "timeout_ms", TAP_HOLD_TIMEOUT_MS_DEFAULT, ConfigKeys.KEY.TAP_HOLDS_TIMEOUT_MS,
-		GLOBAL_DELAY_KEY, 0.001)
+	-- Each reads one optional number; absence is the canonical default.
+	local timeout_ms = timing_leaf(tap_holds, "timeout_ms", TAP_HOLD_TIMEOUT_MS_DEFAULT, user_config_path,
+		ConfigKeys.KEY.TAP_HOLDS, GLOBAL_DELAY_KEY, 0.001)
 	local sticky_ms = one_shot_timeout_leaf(tap_holds, ConfigKeys.LEAF.STICKY_TIMEOUT_MS, STICKY_TIMEOUT_MS_DEFAULT,
 		user_config_path, ConfigKeys.KEY.TAP_HOLDS)
 	local lone_tap_ms = lone_tap_leaf(tap_holds, ConfigKeys.LEAF.LONE_MODIFIER_TAP_MAX_MS,
 		M.LONE_MODIFIER_TAP_MAX_MS_DEFAULT, user_config_path, ConfigKeys.KEY.TAP_HOLDS)
-	local simultaneous_ms = timing(combos, ConfigKeys.LEAF.SIMULTANEOUS_THRESHOLD_MS, SIMULTANEOUS_THRESHOLD_MS_DEFAULT,
-		ConfigKeys.KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS, ConfigKeys.KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
+	local simultaneous_ms = timing_leaf(combos, ConfigKeys.LEAF.SIMULTANEOUS_THRESHOLD_MS,
+		SIMULTANEOUS_THRESHOLD_MS_DEFAULT, user_config_path, ConfigKeys.KEY.MOD_COMBOS,
+		ConfigKeys.KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
 
 	local combo_symmetric = combinations_symmetric(combos, user_config_path)
 
