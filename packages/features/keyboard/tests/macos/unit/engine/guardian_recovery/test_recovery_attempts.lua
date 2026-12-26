@@ -19,7 +19,7 @@ local TOKENS, count_logs = fixture.TOKENS, fixture.count_logs
 --- @param body function Called with (calls, probe, attempts, remap).
 local function with_lost_lease(options, body)
 	fixture.with_remap(options, function(remap, calls)
-		local probe = RecoveryProbe.attach(calls)
+		local probe = RecoveryProbe.attach()
 		local attempts = probe.hold_attempts(remap)
 		calls.publish_failed(TOKENS[1])
 		probe.expect("arm:1.0")
@@ -43,11 +43,11 @@ end
 
 
 
--- =======================================
--- =======================================
--- ======= 1/ The Bounded Series =========
--- =======================================
--- =======================================
+-- =====================================
+-- =====================================
+-- ======= 1/ The Bounded Series =======
+-- =====================================
+-- =====================================
 
 helpers.describe("the recovery series of a lost lease", function()
 	helpers.it("tries after 1, 10 and 30 seconds, then gives up and says so", function()
@@ -118,7 +118,9 @@ helpers.describe("the recovery series of a lost lease", function()
 			helpers.assert_eq(count_logs(calls, "warn", "failed: synthetic-loss"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("the recovery series of a lost lease", function()
 	for _, outcome in ipairs({ { true, "resumed" }, { false, "synthetic-loss" } }) do
 		helpers.it("ignores an answer that comes after the user paused (" .. outcome[2] .. ")", function()
 			with_lost_lease({}, function(calls, probe, attempts, remap)
@@ -174,11 +176,11 @@ end)
 
 
 
--- ============================================
--- ============================================
--- ======= 2/ What an Attempt Looks At ========
--- ============================================
--- ============================================
+-- ===========================================
+-- ===========================================
+-- ======= 2/ What an Attempt Looks At =======
+-- ===========================================
+-- ===========================================
 
 helpers.describe("a recovery attempt that is due", function()
 	for _, phase in ipairs({ "recovering", "fencing", "pausing", "resuming", "stopping" }) do
@@ -253,7 +255,9 @@ helpers.describe("a recovery attempt that is due", function()
 			assert_series_over(calls, probe, "script-paused")
 		end)
 	end)
+end)
 
+helpers.describe("a recovery attempt that is due", function()
 	for _, case in ipairs({
 		{ "pause state", "pause_query_failures_remaining", "warn", "pause state is unavailable", "pause-state-unavailable" },
 		{ "lease status", "status_failures_remaining", "error", "synthetic-lease-status-failure",
@@ -274,7 +278,7 @@ helpers.describe("a recovery attempt that is due", function()
 		fixture.with_remap({ initial_phase = "idle" }, function(remap, calls)
 			local inputs = LeaseProbe.attach(calls)
 			inputs.go_live(remap)
-			local probe = RecoveryProbe.attach(calls)
+			local probe = RecoveryProbe.attach()
 			probe.hold_attempts(remap)
 			calls.publish_failed(TOKENS[2])
 			inputs.state.enabled = false
@@ -300,11 +304,11 @@ end)
 
 
 
--- ==========================================
--- ==========================================
--- ======= 3/ Waiting for the Typist ========
--- ==========================================
--- ==========================================
+-- =========================================
+-- =========================================
+-- ======= 3/ Waiting for the Typist =======
+-- =========================================
+-- =========================================
 
 helpers.describe("a recovery attempt while someone types", function()
 	--- Fires every recheck until the attempt runs; returns how many it took.

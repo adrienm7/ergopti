@@ -129,11 +129,11 @@ end)
 
 
 
--- ===============================================
--- ===============================================
--- ======= 2/ A Step That Fails Before It ========
--- ===============================================
--- ===============================================
+-- ==============================================
+-- ==============================================
+-- ======= 2/ A Step That Fails Before It =======
+-- ==============================================
+-- ==============================================
 
 -- Each fault, the events after the mount, and the cause the log names.
 local STEPS = {
@@ -216,11 +216,11 @@ end)
 
 
 
--- ============================================
--- ============================================
--- ======= 3/ The Answer to a Resume ==========
--- ============================================
--- ============================================
+-- =========================================
+-- =========================================
+-- ======= 3/ The Answer to a Resume =======
+-- =========================================
+-- =========================================
 
 --- Answers the pending resume request once, in a chosen phase.
 local function answer_resume(calls, phase, ...)
@@ -330,7 +330,9 @@ helpers.describe("the answer to a lease's resume request", function()
 			helpers.assert_eq(count_logs(calls, "warn", "superseded token " .. TOKENS[2]), 1)
 		end)
 	end)
+end)
 
+helpers.describe("the answer to a lease's resume request", function()
 	helpers.it("is no error when the lease's own stop gave it", function()
 		Probe.with_started_lease("public", function(calls, probe, answers)
 			calls.deliver_ready()

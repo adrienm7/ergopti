@@ -49,16 +49,10 @@ M.ARM_FAULTS = { "raise", "nil", "text", "uncommitted", "unproven", "fired", "ea
 -- Those that hand back a native timer someone must stop.
 M.ARM_FAULTS_WITH_TIMER = { uncommitted = true, unproven = true, fired = true, early = true }
 
---- Wraps the doubles of one fixture scope.
---- @param calls table The fixture's record.
---- @return table probe
-function M.attach(calls)
-	local probe = {
-		events = {}, timers = {}, asked = {},
-		arm_faults = {}, ask_faults = {}, cancel_faults = {}, give_up_fault = nil,
-	}
-	local function note(event) probe.events[#probe.events + 1] = event end
-
+--- Records and breaks the timers armed and canceled.
+--- @param probe table The probe being built.
+--- @param note function Appends one event.
+local function wrap_scheduler(probe, note)
 	local scheduler = package.loaded[SCHEDULER]
 	local arm, cancel = scheduler.after, scheduler.cancel
 	function scheduler.after(delay, callback)
@@ -82,7 +76,12 @@ function M.attach(calls)
 		if fault == "false" then return false end
 		return cancel(timer)
 	end
+end
 
+--- Records and breaks the guardian questions.
+--- @param probe table The probe being built.
+--- @param note function Appends one event.
+local function wrap_guardian(probe, note)
 	local lease = package.loaded[LEASE]
 	for field, kind in pairs({ probe_guardian_status = "probe", register_guardian = "register" }) do
 		local ask = lease[field]
@@ -107,7 +106,12 @@ function M.attach(calls)
 			return handle, err
 		end
 	end
+end
 
+--- Gives a probe what a test asks of it.
+--- @param probe table The probe being built.
+--- @param note function Appends one event.
+local function add_questions(probe, note)
 	--- Returns what happened since the last call.
 	function probe.take()
 		local taken = probe.events
@@ -150,8 +154,20 @@ function M.attach(calls)
 		end
 		return attempts
 	end
+end
 
-	calls.recovery_probe = probe
+--- Wraps the doubles of one fixture scope.
+--- @return table probe
+function M.attach()
+	local probe = {
+		events = {}, timers = {}, asked = {},
+		arm_faults = {}, ask_faults = {}, cancel_faults = {}, give_up_fault = nil,
+	}
+	local function note(event) probe.events[#probe.events + 1] = event end
+
+	wrap_scheduler(probe, note)
+	wrap_guardian(probe, note)
+	add_questions(probe, note)
 	return probe
 end
 

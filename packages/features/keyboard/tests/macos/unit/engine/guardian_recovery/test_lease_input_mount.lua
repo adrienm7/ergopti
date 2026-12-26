@@ -61,11 +61,11 @@ end
 
 
 
--- ======================================
--- ======================================
--- ======= 1/ A Complete Mount ==========
--- ======================================
--- ======================================
+-- ===================================
+-- ===================================
+-- ======= 1/ A Complete Mount =======
+-- ===================================
+-- ===================================
 
 helpers.describe("the inputs of a lease that becomes ready", function()
 	helpers.it("are all bound, then classified, before the lease resumes", function()
@@ -104,6 +104,8 @@ helpers.describe("the inputs of a lease that becomes ready", function()
 			helpers.assert_eq(again[1].ok, true)
 			helpers.assert_eq(again[1].reason, "already-active")
 			probe.expect("classifier.refresh")
+			calls.publish_phase("idle", nil)
+			probe.expect("classifier.clear", Probe.RELEASE)
 		end)
 	end)
 
@@ -132,11 +134,11 @@ end)
 
 
 
--- ==================================================
--- ==================================================
--- ======= 2/ An Input That Refuses to Start ========
--- ==================================================
--- ==================================================
+-- =================================================
+-- =================================================
+-- ======= 2/ An Input That Refuses to Start =======
+-- =================================================
+-- =================================================
 
 local START_FAULTS = {
 	{ "gesture.start", "nil", "gesture watcher returned nil" },
@@ -168,6 +170,7 @@ helpers.describe("an input that refuses to start", function()
 					"a lease that never emitted needs no recovery after its fence")
 				assert_refused(answers, FAILED)
 				assert_cause(calls, cause)
+				helpers.assert_eq(count_logs(calls, "error", "rollback failed"), 0)
 			end)
 		end)
 
@@ -180,6 +183,7 @@ helpers.describe("an input that refuses to start", function()
 				helpers.assert_eq(calls.phase, "paused")
 				assert_refused(answers, FAILED)
 				assert_cause(calls, cause)
+				helpers.assert_eq(count_logs(calls, "error", "rollback failed"), 0)
 			end)
 		end)
 	end
@@ -205,9 +209,9 @@ local CHANGES = {
 	{ "another lease took over", function(calls) calls.current_token = TOKENS[5] end, STALE, false },
 	{ "the switch went off", function(_, probe) probe.state.enabled = false end, FAILED, true },
 	{ "the engine is shutting down", function(calls, _, remap)
-		local token = calls.current_token
+		local token, phase = calls.current_token, calls.phase
 		remap.revoke("synthetic-reload")
-		calls.current_token, calls.phase = token, "paused"
+		calls.current_token, calls.phase = token, phase
 	end, FAILED, true },
 }
 
@@ -249,7 +253,9 @@ helpers.describe("a lease that changes while its inputs start", function()
 				local logged = count_logs(calls, "error", "")
 				local answers = probe.regenerate(remap)
 				helpers.assert_eq(answers[1].ok, false)
-				helpers.assert_eq(probe.take()[1], "gesture.stop:gesture")
+				local seen = probe.take()
+				helpers.assert_eq(seen[1], "gesture.stop:gesture")
+				helpers.assert_true(seen[2] ~= "tracker.stop", "the mounted app tracker is not this repair's to stop")
 				helpers.assert_true(count_logs(calls, "error", "") > logged)
 				assert_cause(calls, "lease ownership changed during gesture watcher startup")
 			end)
@@ -268,6 +274,18 @@ helpers.describe("a lease that changes while its inputs start", function()
 		end)
 	end)
 
+	helpers.it("undoes its mount although no app tracker can be stopped", function()
+		Probe.with_started_lease("public", function(calls, probe, answers)
+			package.loaded["keyboard.engine.runtime.watchers"].stop_alt_tab_apps_tracker = nil
+			probe.faults["bind:cycle"] = "nil"
+			calls.deliver_ready()
+			assert_refused(answers, FAILED)
+			helpers.assert_eq(count_logs(calls, "error", "tracker"), 0)
+		end)
+	end)
+end)
+
+helpers.describe("a lease that changes while its inputs start", function()
 	helpers.it("only undoes the hotkeys when its gesture watcher already ran", function()
 		Probe.with_started_lease("public", function(calls, probe, answers)
 			calls.publish_phase("paused", calls.current_token)

@@ -37,7 +37,7 @@ local ASKERS = {
 local function with_question(asker, arrange, body)
 	local options = { guardian_status = "ready", guardian_probe_deferred = true }
 	fixture.with_remap(options, function(remap, calls)
-		local probe = RecoveryProbe.attach(calls)
+		local probe = RecoveryProbe.attach()
 		local answers = {}
 		if arrange then arrange(probe, calls) end
 		local original = { regenerate = remap.regenerate }
@@ -53,11 +53,11 @@ for _, asker in ipairs(ASKERS) do
 
 
 
--- ================================
--- ================================
--- ======= 1/ The Answer ==========
--- ================================
--- ================================
+-- =============================
+-- =============================
+-- ======= 1/ The Answer =======
+-- =============================
+-- =============================
 
 helpers.describe(asker.name .. " that asks the guardian", function()
 	helpers.it("goes on once it is ready, and only then", function()
@@ -134,7 +134,9 @@ helpers.describe(asker.name .. " that asks the guardian", function()
 			probe.expect("ask:probe", "arm:2.0")
 		end)
 	end)
+end)
 
+helpers.describe(asker.name .. " that asks the guardian", function()
 	for _, state in ipairs({ "raises", "nil", "text" }) do
 		helpers.it("asks nothing while the registration state is unknown (" .. state .. ")", function()
 			with_question(asker, function()
@@ -155,11 +157,11 @@ end)
 
 
 
--- =======================================
--- =======================================
--- ======= 2/ A Broken Question ==========
--- =======================================
--- =======================================
+-- ====================================
+-- ====================================
+-- ======= 2/ A Broken Question =======
+-- ====================================
+-- ====================================
 
 helpers.describe("the guardian question of " .. asker.name, function()
 	for _, case in ipairs({
@@ -209,7 +211,9 @@ helpers.describe("the guardian question of " .. asker.name, function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("the guardian question of " .. asker.name, function()
 	for _, fault in ipairs(RecoveryProbe.ARM_FAULTS) do
 		local held = RecoveryProbe.ARM_FAULTS_WITH_TIMER[fault]
 		local cause = fault == "raise" and "synthetic-arm-failure" or "invalid timer handle"
@@ -258,11 +262,11 @@ end)
 
 
 
--- ===========================================
--- ===========================================
--- ======= 3/ A Question That Lingers ========
--- ===========================================
--- ===========================================
+-- ==========================================
+-- ==========================================
+-- ======= 3/ A Question That Lingers =======
+-- ==========================================
+-- ==========================================
 
 helpers.describe("a guardian question " .. asker.name .. " no longer needs", function()
 	helpers.it("is given up with its deadline, and its answer is not heard", function()
@@ -324,7 +328,9 @@ helpers.describe("a guardian question " .. asker.name .. " no longer needs", fun
 			end)
 		end)
 	end
+end)
 
+helpers.describe("a guardian question " .. asker.name .. " no longer needs", function()
 	for _, fault in ipairs({ "false", "raise" }) do
 		for _, resource in ipairs({ "question", "deadline", "wait" }) do
 			helpers.it("keeps a teardown from succeeding while its " .. resource .. " stays (" .. fault .. ")", function()

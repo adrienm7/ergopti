@@ -55,53 +55,10 @@ function M.join(...)
 	return events
 end
 
---- Wraps the doubles of one fixture scope.
+--- Gives a probe what a test asks of it.
+--- @param probe table The probe being built.
 --- @param calls table The fixture's record.
---- @return table probe
-function M.attach(calls)
-	local probe = { events = {}, faults = {}, fences = {}, state = nil, watched = nil, classified = nil }
-
-	local function wrap(module_name, field, name_of)
-		local double = package.loaded[module_name]
-		local original = double[field]
-		double[field] = function(...)
-			local name = name_of(...)
-			probe.events[#probe.events + 1] = name
-			local fault = probe.faults[name]
-			if type(fault) == "function" then return fault(original, ...) end
-			if fault == "raise" then error("synthetic-" .. name) end
-			if fault == "false" then return false end
-			if fault == "nil" then return nil end
-			return original(...)
-		end
-	end
-	local function kind_of(handle) return type(handle) == "table" and tostring(handle.kind) or "none" end
-
-	for name, field in pairs(STARTS) do
-		wrap(WATCHERS, field, function(...)
-			if name == "gesture.start" then probe.watched = { engine = (...), token = select(2, ...) } end
-			return name
-		end)
-	end
-	wrap(WATCHERS, "stop_gesture_watcher", function(handle) return "gesture.stop:" .. kind_of(handle) end)
-	wrap(WATCHERS, "stop_alt_tab_apps_tracker", function() return "tracker.stop" end)
-	wrap(REGISTRAR, "unbind", function(handle) return "unbind:" .. kind_of(handle) end)
-	wrap(CLASSIFIER, "refresh_managed_set", function(bindings, actions)
-		probe.classified = { bindings = bindings, actions = actions }
-		return "classifier.refresh"
-	end)
-	wrap(CLASSIFIER, "clear_managed_set", function() return "classifier.clear" end)
-	wrap(LEASE, "resume_prepared", function() return "resume" end)
-	wrap(LEASE, "resume", function() return "resume" end)
-	wrap(LEASE, "stop_exact", function(token, reason, on_fenced)
-		probe.fences[#probe.fences + 1] = { token = token, reason = reason, on_fenced = on_fenced }
-		return "fence"
-	end)
-	wrap(GENERATOR, "build_karabiner_json", function(state)
-		probe.state = state
-		return "build"
-	end)
-
+local function add_questions(probe, calls)
 	--- Replaces the answer of the nth status question from now on, once.
 	--- @param nth integer 1 for the next question.
 	--- @param answer function Called with the double; what it returns is the answer.
@@ -151,7 +108,56 @@ function M.attach(calls)
 		helpers.assert_eq(answers[1].ok, true, tostring(answers[1].reason))
 		probe.take()
 	end
+end
 
+--- Wraps the doubles of one fixture scope.
+--- @param calls table The fixture's record.
+--- @return table probe
+function M.attach(calls)
+	local probe = { events = {}, faults = {}, fences = {}, state = nil, watched = nil, classified = nil }
+
+	local function wrap(module_name, field, name_of)
+		local double = package.loaded[module_name]
+		local original = double[field]
+		double[field] = function(...)
+			local name = name_of(...)
+			probe.events[#probe.events + 1] = name
+			local fault = probe.faults[name]
+			if type(fault) == "function" then return fault(original, ...) end
+			if fault == "raise" then error("synthetic-" .. name) end
+			if fault == "false" then return false end
+			if fault == "nil" then return nil end
+			return original(...)
+		end
+	end
+	local function kind_of(handle) return type(handle) == "table" and tostring(handle.kind) or "none" end
+
+	for name, field in pairs(STARTS) do
+		wrap(WATCHERS, field, function(...)
+			if name == "gesture.start" then probe.watched = { engine = (...), token = select(2, ...) } end
+			return name
+		end)
+	end
+	wrap(WATCHERS, "stop_gesture_watcher", function(handle) return "gesture.stop:" .. kind_of(handle) end)
+	wrap(WATCHERS, "stop_alt_tab_apps_tracker", function() return "tracker.stop" end)
+	wrap(REGISTRAR, "unbind", function(handle) return "unbind:" .. kind_of(handle) end)
+	wrap(CLASSIFIER, "refresh_managed_set", function(bindings, actions)
+		probe.classified = { bindings = bindings, actions = actions }
+		return "classifier.refresh"
+	end)
+	wrap(CLASSIFIER, "clear_managed_set", function() return "classifier.clear" end)
+	wrap(LEASE, "resume_prepared", function() return "resume" end)
+	wrap(LEASE, "resume", function() return "resume" end)
+	wrap(LEASE, "stop_exact", function(token, reason, on_fenced)
+		probe.fences[#probe.fences + 1] = { token = token, reason = reason, on_fenced = on_fenced }
+		return "fence"
+	end)
+	wrap(GENERATOR, "build_karabiner_json", function(state)
+		probe.state = state
+		return "build"
+	end)
+
+	add_questions(probe, calls)
 	return probe
 end
 

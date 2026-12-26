@@ -17,7 +17,7 @@ local TOKENS, count_logs = fixture.TOKENS, fixture.count_logs
 --- Runs a body over a live engine whose recovery attempts the test holds.
 local function with_engine(options, body)
 	fixture.with_remap(options, function(remap, calls)
-		local probe = RecoveryProbe.attach(calls)
+		local probe = RecoveryProbe.attach()
 		body(calls, probe, probe.hold_attempts(remap), remap)
 	end)
 end
@@ -76,7 +76,7 @@ helpers.describe("a lease loss", function()
 		fixture.with_remap({ initial_phase = "idle" }, function(remap, calls)
 			local inputs = LeaseProbe.attach(calls)
 			inputs.go_live(remap)
-			local probe = RecoveryProbe.attach(calls)
+			local probe = RecoveryProbe.attach()
 			calls.publish_failed(TOKENS[2])
 			inputs.state.enabled = false
 			calls.publish_failed(TOKENS[2])
@@ -116,7 +116,9 @@ helpers.describe("a lease loss", function()
 			helpers.assert_eq(count_logs(calls, "warn", "(recovery-fence-pending)"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("a lease loss", function()
 	helpers.it("announced before its fence is repaired by the failure too", function()
 		with_engine({}, function(calls, probe)
 			calls.ke_variables_recovery_observer(TOKENS[1], "writer-timeout")
@@ -204,7 +206,9 @@ helpers.describe("a series waiting for its next attempt", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("a series waiting for its next attempt", function()
 	helpers.it("lets a running attempt cross idle", function()
 		with_lost_lease(function(calls, probe, attempts)
 			probe.fire()
@@ -290,11 +294,11 @@ end)
 
 
 
--- ================================================
--- ================================================
--- ======= 4/ A Timer That Will Not Stop ==========
--- ================================================
--- ================================================
+-- =============================================
+-- =============================================
+-- ======= 4/ A Timer That Will Not Stop =======
+-- =============================================
+-- =============================================
 
 helpers.describe("a recovery timer that will not stop", function()
 	for _, fault in ipairs({ "false", "raise" }) do

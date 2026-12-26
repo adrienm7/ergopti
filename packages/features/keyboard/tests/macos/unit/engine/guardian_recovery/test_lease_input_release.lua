@@ -37,11 +37,11 @@ end
 
 
 
--- ==============================================
--- ==============================================
--- ======= 1/ Inputs a Lost Lease Held ==========
--- ==============================================
--- ==============================================
+-- ===========================================
+-- ===========================================
+-- ======= 1/ Inputs a Lost Lease Held =======
+-- ===========================================
+-- ===========================================
 
 helpers.describe("the inputs of a lease that ends", function()
 	helpers.it("are released once, then nothing is left to release", function()
@@ -163,31 +163,31 @@ end)
 
 
 
--- =========================================
--- =========================================
--- ======= 3/ A Bind That Fails ============
--- =========================================
--- =========================================
+-- ====================================
+-- ====================================
+-- ======= 3/ A Bind That Fails =======
+-- ====================================
+-- ====================================
+
+--- Prepares a lease whose last hotkey cannot be bound, and delivers it.
+--- @param refused table|nil Undo event -> fault, from that failure on.
+local function fail_last_bind(remap, calls, probe, refused)
+	probe.faults["bind:apps"] = function()
+		for event, fault in pairs(refused or {}) do probe.faults[event] = fault end
+		return nil
+	end
+	local answers = probe.regenerate(remap)
+	probe.take()
+	calls.publish_phase("paused", calls.current_token)
+	probe.take()
+	calls.deliver_ready()
+	return answers
+end
+
+-- What the mount bound, last first.
+local UNDO = { "unbind:monitor", "unbind:windows", "unbind:cycle", "gesture.stop:gesture", "tracker.stop" }
 
 helpers.describe("a mount that fails half-way", function()
-	--- Prepares a lease whose last hotkey cannot be bound, and delivers it.
-	--- @param refused table|nil Undo event -> fault, from that failure on.
-	local function fail_last_bind(remap, calls, probe, refused)
-		probe.faults["bind:apps"] = function()
-			for event, fault in pairs(refused or {}) do probe.faults[event] = fault end
-			return nil
-		end
-		local answers = probe.regenerate(remap)
-		probe.take()
-		calls.publish_phase("paused", calls.current_token)
-		probe.take()
-		calls.deliver_ready()
-		return answers
-	end
-
-	-- What the mount bound, last first.
-	local UNDO = { "unbind:monitor", "unbind:windows", "unbind:cycle", "gesture.stop:gesture", "tracker.stop" }
-
 	helpers.it("undoes what it had bound, last first, then fences the lease", function()
 		fixture.with_remap({ initial_phase = "idle" }, function(remap, calls)
 			local probe = Probe.attach(calls)
@@ -262,7 +262,9 @@ helpers.describe("a mount that fails half-way", function()
 			end)
 		end
 	end
+end)
 
+helpers.describe("a mount that fails half-way", function()
 	helpers.it("retries every held input, last first", function()
 		fixture.with_remap({ initial_phase = "idle" }, function(remap, calls)
 			local probe = Probe.attach(calls)
@@ -282,11 +284,11 @@ end)
 
 
 
--- ===============================================
--- ===============================================
--- ======= 4/ Watchers Without a Stop API ========
--- ===============================================
--- ===============================================
+-- ==============================================
+-- ==============================================
+-- ======= 4/ Watchers Without a Stop API =======
+-- ==============================================
+-- ==============================================
 
 helpers.describe("a watcher module without its stop functions", function()
 	helpers.it("still releases the watcher through the watcher itself", function()

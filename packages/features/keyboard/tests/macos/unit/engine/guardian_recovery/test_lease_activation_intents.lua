@@ -43,11 +43,11 @@ end
 
 
 
--- =====================================
--- =====================================
--- ======= 1/ A Pause Meanwhile ========
--- =====================================
--- =====================================
+-- ====================================
+-- ====================================
+-- ======= 1/ A Pause Meanwhile =======
+-- ====================================
+-- ====================================
 
 local PAUSES = {
 	{ "the script was paused", function(calls) calls.script_paused = true end },
@@ -138,11 +138,11 @@ end)
 
 
 
--- ================================================
--- ================================================
--- ======= 2/ Turning Karabiner On, Saved =========
--- ================================================
--- ================================================
+-- ==============================================
+-- ==============================================
+-- ======= 2/ Turning Karabiner On, Saved =======
+-- ==============================================
+-- ==============================================
 
 local SAVE_FAULTS = {
 	{ "refused", function() package.loaded[CONFIG].save_user_config = function() return false end end,
@@ -210,11 +210,11 @@ end)
 
 
 
--- ===========================================
--- ===========================================
--- ======= 3/ A New Layout Meanwhile =========
--- ===========================================
--- ===========================================
+-- =========================================
+-- =========================================
+-- ======= 3/ A New Layout Meanwhile =======
+-- =========================================
+-- =========================================
 
 helpers.describe("a layout change while a lease starts", function()
 	for _, opening in ipairs({ "public", "resume", "enable" }) do
@@ -268,31 +268,43 @@ end)
 
 
 
--- ===============================================
--- ===============================================
--- ======= 4/ The Fence of a Failed Mount ========
--- ===============================================
--- ===============================================
+-- ==============================================
+-- ==============================================
+-- ======= 4/ The Fence of a Failed Mount =======
+-- ==============================================
+-- ==============================================
+
+--- Rebuilds a lease that is live although no input was ever mounted.
+local function with_unheard_rules(arrange, check)
+	fixture.with_remap({ initial_phase = "active" }, function(remap, calls)
+		local probe = Probe.attach(calls)
+		arrange(calls, probe)
+		local answers = probe.regenerate(remap)
+		assert_answer(answers, false, FAILED)
+		helpers.assert_eq(count_logs(calls, "error",
+			"input startup failed: an active lease was observed before all f17 consumers existed"), 1)
+		check(calls, probe)
+	end)
+end
 
 helpers.describe("rules found live before their inputs", function()
-	--- Rebuilds a lease that is live although no input was ever mounted.
-	local function with_unheard_rules(arrange, check)
-		fixture.with_remap({ initial_phase = "active" }, function(remap, calls)
-			local probe = Probe.attach(calls)
-			arrange(calls, probe)
-			local answers = probe.regenerate(remap)
-			assert_answer(answers, false, FAILED)
-			helpers.assert_eq(count_logs(calls, "error",
-				"input startup failed: an active lease was observed before all f17 consumers existed"), 1)
-			check(calls, probe)
-		end)
-	end
-
 	helpers.it("are fenced, and recovered from once the fence is proven", function()
 		with_unheard_rules(function() end, function(_, probe)
 			probe.expect("fence", ENDED)
 			helpers.assert_eq(probe.fences[1].token, TOKENS[1])
 			helpers.assert_eq(type(probe.fences[1].on_fenced), "function")
+		end)
+	end)
+
+	helpers.it("are fenced although a pause just caught up with them", function()
+		with_unheard_rules(function(_, probe)
+			-- The look that decides whether the lease may stay paused.
+			probe.on_status(6, function(status)
+				local _, snapshot = status()
+				return "paused", snapshot
+			end)
+		end, function(_, probe)
+			helpers.assert_eq(probe.take()[1], "fence")
 		end)
 	end)
 
@@ -320,7 +332,9 @@ helpers.describe("rules found live before their inputs", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("rules found live before their inputs", function()
 	for _, field in ipairs({ "hotkey_cycle_windows", "hotkey_alt_tab_windows", "hotkey_alt_tab_apps",
 		"hotkey_alt_tab_monitor" }) do
 		helpers.it("are never mounted over a lone " .. field, function()
