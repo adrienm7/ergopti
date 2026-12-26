@@ -1481,8 +1481,8 @@ local function main()
 		-- cancels a reload in flight, waits for writes and tells a waiting update
 		-- watcher, so the update is not rolled back (LCY-003).
 		quit = function(reason) return privacy_owners.user_quit(reason) end,
-		hide_preview = tooltip_preview and function() tooltip_preview.hide() end or nil,
-		hide_prediction = llm_overlay and function() llm_overlay.hide() end or nil,
+		hide_preview = function() if tooltip_preview then tooltip_preview.hide() end end,
+		hide_prediction = function() if llm_overlay then llm_overlay.hide() end end,
 		cancel_prediction = prediction_engine and type(prediction_engine.cancel) == "function"
 			and function() prediction_engine.cancel() end or nil,
 		-- A pause and a resume are announced, as on macOS (shared keys and levels).

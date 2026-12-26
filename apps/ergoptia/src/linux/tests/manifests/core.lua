@@ -54,6 +54,7 @@ return {
 	"tests.unit.core.lifecycle.bytecode.test_bytecode_manifest",
 	"tests.unit.core.lifecycle.bytecode.test_bytecode_short_shared_path",
 	"tests.unit.core.lifecycle.bytecode.test_bytecode_tree",
+	"tests.unit.core.lifecycle.test_daemon_pause_without_tooltip",
 	"tests.unit.core.lifecycle.test_daemon_ai",
 	"tests.unit.core.lifecycle.test_daemon_boot",
 	"tests.unit.core.lifecycle.test_daemon_config",
