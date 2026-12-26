@@ -4,7 +4,8 @@
 // MODULE: Owned Log Directory Race Tests
 // DESCRIPTION:
 // Another process may create the log folder just after it was found missing. The
-// folder it made is used; it is not reported to the user as a dangling link.
+// folder it made is used; it is not reported to the user as a dangling link. One
+// that may not be created is refused with its reason.
 // ==============================================================================
 
 import Darwin
@@ -63,5 +64,20 @@ final class OwnedLogDirectoryRaceTests: XCTestCase {
 
 	func testAFileMadeMeanwhileIsNotAFolder() {
 		XCTAssertEqual(open { try Data().write(to: URL(fileURLWithPath: $0)) }, .failure(.notDirectory))
+	}
+
+	/// The folder above refuses a new one: the user is told access was refused, and nothing stays open.
+	func testAFolderThatMayNotBeCreatedSaysSo() throws {
+		let closed = root.appendingPathComponent("closed").path
+		XCTAssertEqual(mkdir(closed, 0o500), 0)
+		let files = openFileCount()
+		for path in [closed + "/logs", closed + "/deeper/logs"] {
+			guard case let .failure(failure) = OwnedLogDirectoryResolver.open(path) else { XCTFail(path); continue }
+			XCTAssertEqual(failure, LogDirectoryFailure(path: path, refusal: .accessDenied(errorCode: EACCES)))
+		}
+		// A folder of somebody else was opened to be looked at.
+		guard case let .failure(foreign) = OwnedLogDirectoryResolver.open("/usr") else { return XCTFail("/usr") }
+		XCTAssertEqual(foreign.refusal, .notOwned(resolvedPath: "/usr"))
+		XCTAssertEqual(openFileCount(), files)
 	}
 }
