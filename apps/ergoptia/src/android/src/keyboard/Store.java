@@ -178,6 +178,9 @@ final class Store {
 		return d;
 	}
 
+	/** A layout with fewer keys than this could not write a word. */
+	private static final int LEAST = 20;
+
 	/** The file of an imported layout: its name in plain letters, and a sign of its own when some are of another script. */
 	static String id(String name) {
 		String plain = Words.fold(name);
@@ -192,7 +195,7 @@ final class Store {
 		String s = new String(file, "UTF-8");
 		JSONObject o = s.trim().startsWith("{") ? json(s) : Keylayout.read(file);
 		String id = id(o.getString("name"));
-		Layout.parse(id, o.toString());
+		if (Layout.parse(id, o.toString()).rows.size() < LEAST) throw new IOException("Moins de " + LEAST + " touches lues");
 		write(new java.io.File(imported(c), id + ".json"), o.toString());
 		return id;
 	}

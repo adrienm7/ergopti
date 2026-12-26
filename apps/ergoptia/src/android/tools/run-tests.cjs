@@ -47,6 +47,8 @@ const SLACK = 0.2;
 const PERCENT = 100;
 /** The packages of the app: the keyboard, and the word engine of the dictionary module. */
 const OURS = 'keyboard.*:ergopti.dictionary.*';
+/** The quick compiler alone, and the files Android's own classes close through a private field of Java. */
+const QUICK = ['-XX:TieredStopAtLevel=1', '--add-opens=java.base/java.io=ALL-UNNAMED'];
 /** Installed packages, how Node resolves a module, and the watch itself. */
 const IGNORED = /(?:^|\/)(?:node_modules\/|package\.json$)|read-watch\.cjs$/;
 const classpath = (...entries) => entries.flat().join(path.delimiter);
@@ -254,7 +256,7 @@ async function runSuites(agent, engine, screens) {
 		{ length: Math.min(os.availableParallelism(), names.length) },
 		(_, i) =>
 			beside(`Worker ${i + 1}`, [
-				...[watch(`suites-${i + 1}`), '-XX:TieredStopAtLevel=1', '-Drobolectric.offline=true'],
+				...[watch(`suites-${i + 1}`), ...QUICK, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
 				...['keyboard.Suites', queue, ...names]
 			])
