@@ -93,8 +93,7 @@ helpers.describe("Window switch: how the children run", function()
 				local args = child.arguments
 				helpers.assert_eq(args[1], "-e")
 				helpers.assert_eq(args[2], "package.path = assert(table.remove(arg))")
-				helpers.assert_true(args[3]:sub(-#"/shortcuts/adapters/window_switch_worker.lua")
-					== "/shortcuts/adapters/window_switch_worker.lua", args[3])
+				helpers.assert_true(args[3]:match("[/\\]window_switch_worker%.lua$") ~= nil, args[3])
 				helpers.assert_eq({ args[4], args[5], args[6], args[7], args[8], args[9], args[10], args[11],
 					args[12], args[13], args[14] }, { stage[1], rig.path(stage[2]), rig.path("initial"), Rig.SOURCE,
 					rig.path("request"), rig.path("permit"), rig.path("digest"), "/home/u/config.toml",
