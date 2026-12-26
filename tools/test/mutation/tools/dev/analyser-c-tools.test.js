@@ -369,3 +369,12 @@ test('keygen reads a positive score and cuts its text at non-ASCII characters', 
 	const written = world.world.of('write').find((write) => write[0].endsWith('/alice.txt'));
 	assert.equal(written[1], 'a# b');
 });
+
+test('keygen reads a score without a sign', async () => {
+	const world = await keygen({ refine: () => child(['total: 1; scaled: 5.5']) });
+	assert.deepEqual(world.err, []);
+	assert.ok(
+		world.out.some((line) => line.startsWith('keygen')),
+		world.out.join('\n')
+	);
+});

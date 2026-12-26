@@ -233,3 +233,28 @@ test('only the single base character of a mapped cell is put on the optimiser gr
 	for (const value of [['long'], [7], [' ']])
 		assert.equal(await run({ KeyQ: value }), none, JSON.stringify(value));
 });
+
+test('the optimiser scores its words from the most frequent one', async () => {
+	const files = Object.fromEntries(Object.keys(TEXT_FILES).map((file) => [file, 'b aq aq\n']));
+	const body = `
+	var counts = Object.values(words);
+	if (counts.some(function (n, i) { return i && n > counts[i - 1]; })) throw new Error('unsorted');`;
+	const world = await cyanophage({
+		source: building(body),
+		files: { ...files, '/cy/optimiser.js': building(body), '/cy/worker.js': WORKER }
+	});
+	assert.deepEqual(world.err, []);
+});
+
+test('each cell of the grid takes the character of its own key', async () => {
+	const worker = `function calculateMetrics(letters, bigrams, trigrams, config) {
+		throw new Error('grid ' + config.map(function (k) { return k.char; }).join('|'));
+	}`;
+	const layouts = () =>
+		defaultLayouts().map((layout) => ({ ...layout, rows: { KeyQ: ['A'], KeyA: ['y'] } }));
+	// An indented list of the same name, before the real one, is not the grid.
+	for (const source of [optimiser(), `  var rcdata = [\n1\n]\n${optimiser()}`]) {
+		const world = await cyanophage({ source, worker, layouts });
+		assert.deepEqual(world.err, ['verify-analyser-scores: grid A|||y|z']);
+	}
+});

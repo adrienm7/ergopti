@@ -312,3 +312,9 @@ test('a key whose lower case only starts with an ASCII letter is refused', async
 		'verify-analyser-scores: keycraft: qwerty is not ASCII on its letter rows'
 	]);
 });
+
+test('two trigrams of the same ends add up in one skipgram', async () => {
+	const world = await keycraft({ raw: { trigrams: { abc: 2, axc: 3 } } });
+	const written = JSON.parse(world.files.get('/tmp/t1/data/corpus/list.txt.json'));
+	assert.deepEqual([written.Skipgrams, written.TotalSkipgramsCount], [{ ac: 5 }, 5]);
+});

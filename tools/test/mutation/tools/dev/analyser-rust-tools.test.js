@@ -379,3 +379,15 @@ test('a statistic line naming a score does not split a layout block', async () =
 	assert.deepEqual(noisy.err, []);
 	assert.deepEqual(noisy.out, plain.out);
 });
+
+test('genkey reads the same figures from spaced output and past lines that are no rank', async () => {
+	const plain = await genkey();
+	const noisy = await genkey({
+		answer: genkeyAnswer({
+			analyze: analysis('  1.5   2.5  '),
+			rank: '  Layout One      40.5\ntwo -8\nnoise\ntwo 99pts\n'
+		})
+	});
+	assert.deepEqual(noisy.err, []);
+	assert.deepEqual(noisy.out, plain.out);
+});

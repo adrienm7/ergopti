@@ -93,3 +93,12 @@ test('a verdict needs every started case to end, and keeps an unnamed error', ()
 	failed[5] = "Test Suite 'All tests' failed at x after Test Suite 'All tests' passed at y";
 	assert.equal(judge(failed).complete, false);
 });
+
+test('a single failure and ten unexpected ones are counted', () => {
+	const one = 'Executed 2 tests, with 1 failure (0 unexpected) in 1 s';
+	const lines = root([...ran(BREW, 'failed'), ...ran(SPARKLE)], one, 'failed');
+	assert.deepEqual(outcomes(lines, 1), ['FAIL', 'PASS']);
+	const many = OTHERS.flatMap((name) => ran(name, 'failed'));
+	const ten = 'Executed 12 tests, with 10 failures (10 unexpected) in 1 s';
+	assert.deepEqual(outcomes(root([...BOTH, ...many], ten, 'failed'), 1), PASS);
+});
