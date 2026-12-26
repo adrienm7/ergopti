@@ -628,6 +628,8 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_display_mirror_query_pause.ahk"] := true
 		Names["unit/gestures/engine/test_display_mirror_toggle.ahk"] := true
 		Names["unit/gestures/engine/test_foreground_order_pause.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_chord_sending.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_setup.ahk"] := true
 		Names["unit/gestures/engine/test_gestures.ahk"] := true
 		Names["unit/gestures/engine/test_incremental_direction_matrix.ahk"] := true
 		Names["unit/gestures/engine/test_incremental_rule.ahk"] := true
@@ -2290,6 +2292,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_display_mirror_query_pause.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_display_mirror_toggle.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_foreground_order_pause.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_chord_sending.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_setup.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gestures.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_incremental_direction_matrix.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_incremental_rule.ahk
