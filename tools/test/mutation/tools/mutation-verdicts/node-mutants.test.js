@@ -225,3 +225,20 @@ test('a source says whether it parses', () => {
 	assert.equal(parses('const a ='), false);
 	assert.throws(() => parses(undefined), TypeError);
 });
+
+test('a script may await at its top where a module could not be read', () => {
+	assert.equal(parses('with (a) b\nawait f()'), true);
+});
+
+test('a computed member is not the name of what is called', () => {
+	assert.deepEqual(only("a[log]('m')", 'string'), ["'m' -> ''"]);
+});
+
+test('a mutant at the start of a line is on that line', () => {
+	assert.equal(listNodeMutants('x\nf()')[0].line, 2);
+	assert.equal(listNodeMutants('\n\nf()')[0].line, 3);
+});
+
+test('a number too large to grow by one is left alone', () => {
+	assert.deepEqual(only('x = 9007199254740992', 'number'), []);
+});
