@@ -661,13 +661,13 @@ public class Clavier
 		int start = l.size();
 		for (Hotstrings.Entry e : hot.suggest(w, most)) {
 			final String text = Hotstrings.cased(e, w);
-			l.add(
-				new Tip(Hotstrings.shown(e, w), text, null) {
-					public void run() {
-						take(w.length(), text);
-					}
+			Tip t = new Tip(Hotstrings.shown(e, w), text, null) {
+				public void run() {
+					take(w.length(), text);
 				}
-			);
+			};
+			t.left = t.hint.substring(w.length());
+			l.add(t);
 		}
 		for (final String s : learned.suggest(Learned.last(w), most))
 			if (!words.lacksAccents(s)) l.add(

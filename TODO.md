@@ -19,19 +19,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       A red is fixed on `dev`; a job that ran and failed is never run again.
 - [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
       keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
-- [ ] **Land the phone keyboard 0.18.0**, then the emoji picker and the clipboard manager of `android-alpha`: emoji of the
+- [ ] **Land the phone keyboard 0.19.0**, then the emoji picker and the clipboard manager of `android-alpha`: emoji of the
       latest Unicode by category, most used first, searched in every language with synonyms; copied texts with several
       styles, pins, and a search by date, hour and app.
-- [ ] **Phone keyboard, suggestion bar** (maintainer, 2026-12-26): a lone suggestion stands in the middle by default, with
-      a setting for left or middle. The corners of the suggestions get their own setting (0, 1, 2, 3 and so on); by default
-      they follow the corners of the keys.
-- [ ] **Phone keyboard, what triggers each suggestion** (maintainer, 2026-12-26): keep hotstrings apart from corrections
-      and usual words. Typing « ct » offers « c’était », which only the star key gives, while Space applies a correction.
-      Proposal: hotstrings in a group of their own, with the drawing and colors of the star key (or of the key that
-      triggers them); the correction Space will apply marked with the sign of Space; other words plain. Never by color
-      alone, and said to screen readers.
-- [ ] **Phone keyboard, screenshots:** say when the access to the photos is refused or limited, with a button that grants
-      it, and keep the option on after a refusal.
 - [ ] **More languages in the word engine:** German first, then Spanish, Italian, Portuguese and Dutch. Afterwards, one
       learning core shared by the phone and the computers.
 - [ ] **Land `v2-reorg-tools-7`** (it holds ranges 5 and 7) after a complete CI run on the three systems, then split

@@ -23,6 +23,13 @@ import java.util.Set;
 /** Draws the keyboard and turns touches into keys. It never touches the text itself: Host does. */
 final class KeyboardView extends View {
 
+	/** Where a lone suggestion stands, and the corners of the suggestions: those of the keys, or their own. */
+	static final String TIP_PLACE = "tipPlace",
+		TIP_AS_KEYS = "tipAsKeys",
+		TIP_ROUND = "tipRound";
+	static final String[] TIP_PLACES = { "center", "left" },
+		TIP_PLACE_NAMES = { "Au milieu", "À gauche" };
+
 	/** What is drawn on the AltGr key: an icon by its name, else the text itself. */
 	static final String[] THIRDS = {
 			"signs",
@@ -248,7 +255,7 @@ final class KeyboardView extends View {
 		);
 		for (int i = 0; i < tipBoxes.size() && i < tips.size(); i++) {
 			final Tip t = tips.get(i);
-			l.add(part("Suggestion : " + t.label, tipBoxes.get(i), t));
+			l.add(part(spoken(t), tipBoxes.get(i), t));
 		}
 		for (int i = 0; i < toolBoxes.size(); i++) {
 			final int t = tools.get(i);
@@ -922,23 +929,36 @@ final class KeyboardView extends View {
 			text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.ink, true);
 		}
 		float x = named && all ? nameBox.right + 6 * dp : left;
+		boolean center = tips.size() == 1 && prefs().getString(TIP_PLACE, TIP_PLACES[0]).equals(TIP_PLACES[0]);
+		float corner = prefs().getBoolean(TIP_AS_KEYS, true) ? this.round : prefs().getInt(TIP_ROUND, ROUND) * dp;
+		Dress star = Dress.of(style, colors, Board.STAR, 0, false);
+		Tip prior = null;
 		if (!typing || !shownTools) for (Tip e : tips) {
 			p.setTypeface(face);
 			p.setTextSize(14 * dp);
 			float pic = e.picture == null ? 0 : bottom - top - 8 * dp;
 			boolean copied = e.hint.equals(Icons.CLIPS);
 			if (copied) pic = 24 * dp;
-			// A hotstring stands out by a shade of the accent; what was typed is only recalled when the user asks for it.
-			boolean hot = e.sure || (!e.hint.isEmpty() && !copied);
-			String from = !e.hint.isEmpty() && !copied && prefs().getBoolean("tipInput", false) ? e.hint + "  →  " : "",
+			// A hotstring wears the colors of the star key and what is left to type for it; what Space will write, those of
+			// Enter and the sign of Space. What was typed is only recalled when the user asks for it.
+			boolean magic = e.left != null;
+			int back = magic ? (star.bare ? colors.special : star.fill) : e.sure ? colors.enter : colors.key,
+				ink = magic ? star.ink : e.sure ? colors.enterInk : colors.ink;
+			boolean recalled = magic && prefs().getBoolean("tipInput", false);
+			if (e.sure) pic = 20 * dp;
+			String from = recalled ? e.hint + "  →  " : magic && !e.left.isEmpty() ? e.left + "  " : "",
 				s = cut(e.label, 210 * dp);
 			float fw = p.measureText(from),
 				lw = p.measureText(s),
 				sw = fw + lw + 24 * dp + pic;
+			// The hotstrings stand apart from the other suggestions.
+			if (prior != null && magic != (prior.left != null)) x += 10 * dp;
+			prior = e;
 			if (x + sw > gearBox.left) break;
+			if (center) x = Math.max(x, Math.min((w - sw) / 2, gearBox.left - sw));
 			RectF r = new RectF(x, top + 2 * dp, x + sw, bottom - 2 * dp);
-			float pill = Math.max(round, r.height() / 2);
-			p.setColor(see(hot ? colors.enter : colors.key));
+			float pill = Math.min(corner, r.height() / 2);
+			p.setColor(magic || e.sure ? back : see(back));
 			c.drawRoundRect(r, pill, pill, p);
 			if (e.picture != null) c.drawBitmap(
 				e.picture,
@@ -947,18 +967,10 @@ final class KeyboardView extends View {
 				p
 			);
 			if (copied) Icons.draw(c, Icons.CLIPS, x + 20 * dp, r.centerY(), 20 * dp, colors.ink, false);
+			if (e.sure) Icons.draw(c, Icons.SPACE, x + 20 * dp, r.centerY(), 16 * dp, ink, false);
 			float at = x + 12 * dp + pic;
-			if (!from.isEmpty()) text(
-				c,
-				from,
-				at + fw / 2,
-				r.centerY(),
-				14 * dp,
-				sw,
-				Palette.mix(colors.enterInk, colors.enter, .25f),
-				false
-			);
-			text(c, s, at + fw + lw / 2, r.centerY(), 14 * dp, sw, hot ? colors.enterInk : colors.ink, false);
+			if (!from.isEmpty()) text(c, from, at + fw / 2, r.centerY(), 14 * dp, sw, ink, false);
+			text(c, s, at + fw + lw / 2, r.centerY(), 14 * dp, sw, ink, false);
 			tipBoxes.add(r);
 			x = r.right + 5 * dp;
 		}
@@ -983,6 +995,12 @@ final class KeyboardView extends View {
 			toolBoxes.add(r);
 			x += tw;
 		}
+	}
+
+	/** What a suggestion is and what writes it, for a screen reader. */
+	private static String spoken(Tip t) {
+		if (t.left != null) return "Hotstring : " + t.label + (t.left.isEmpty() ? "" : ", touche " + t.left);
+		return (t.sure ? "Correction, avec Espace : " : "Suggestion : ") + t.label;
 	}
 
 	private void drawPick(Canvas c, Finger f) {

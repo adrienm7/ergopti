@@ -586,6 +586,42 @@ public class KeyboardTest {
 		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().matches("bonjour j.étais "));
 	}
 
+	android.graphics.RectF tipBox(int i) throws Exception {
+		return (android.graphics.RectF) ((java.util.List<?>) g("tipBoxes")).get(i);
+	}
+
+	/** A hotstring says which key writes it, apart from the words; a lone suggestion stands in the middle. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void tipKinds() throws Exception {
+		start(1170);
+		ready();
+		chars("ct");
+		Assert.assertEquals("c'était", v.tips.get(0).label.replace('’', '\''));
+		Assert.assertEquals("★", v.tips.get(0).left);
+		Assert.assertFalse(v.tips.get(0).sure);
+		lay();
+		shot(fr, "tip_hotstring");
+		for (int i = 1; i < v.tips.size(); i++) if (
+			v.tips.get(i).left == null && v.tips.get(i - 1).left != null
+		) Assert.assertTrue(tipBox(i).left - tipBox(i - 1).right > 10 * v.getResources().getDisplayMetrics().density);
+
+		v.tips = new java.util.ArrayList<Tip>(v.tips.subList(0, 1));
+		v.invalidate();
+		shot(fr, "tip_alone");
+		Assert.assertEquals(v.getWidth() / 2f, tipBox(0).centerX(), 1);
+		Store.prefs(k)
+			.edit()
+			.putString(KeyboardView.TIP_PLACE, "left")
+			.putBoolean(KeyboardView.TIP_AS_KEYS, false)
+			.putInt(KeyboardView.TIP_ROUND, 0)
+			.commit();
+		ShadowLooper.idleMainLooper();
+		v.invalidate();
+		shot(fr, "tip_left");
+		Assert.assertTrue(tipBox(0).centerX() < v.getWidth() / 3f);
+	}
+
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void clips() throws Exception {
@@ -1496,6 +1532,7 @@ public class KeyboardTest {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void barWhileTyping() throws Exception {
 		start(1170);
+		Store.prefs(k).edit().putString(KeyboardView.TIP_PLACE, "left").commit();
 		chars("bjr");
 		shot(fr, "bar_typing");
 		Assert.assertTrue(((RectF) g("nameBox")).isEmpty());

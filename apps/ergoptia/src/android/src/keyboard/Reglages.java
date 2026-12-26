@@ -129,7 +129,6 @@ public final class Reglages
 	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
 	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
-	private Switch captures;
 
 	@Override
 	protected void onCreate(Bundle b) {
@@ -275,7 +274,6 @@ public final class Reglages
 		final int at = scroll.getScrollY();
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		page = i;
-		captures = null;
 		if (wide || i == MENU) menu();
 		menus.setVisibility(wide || i == MENU ? View.VISIBLE : View.GONE);
 		right.setVisibility(i == MENU ? View.GONE : View.VISIBLE);
@@ -1265,6 +1263,39 @@ public final class Reglages
 		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
 		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
 		ui.card(
+			"Aspect des suggestions",
+			"★ devant une hotstring : cette touche l’écrit. ␣ devant une correction : Espace l’écrit. Les autres s’écrivent d’un appui."
+		);
+		ui.choice(
+			"Suggestion seule",
+			"",
+			KeyboardView.TIP_PLACE,
+			KeyboardView.TIP_PLACES,
+			KeyboardView.TIP_PLACE_NAMES,
+			KeyboardView.TIP_PLACES[0],
+			null
+		);
+		ui.toggle(
+			"Même arrondi que les touches",
+			"",
+			KeyboardView.TIP_AS_KEYS,
+			true,
+			new Act() {
+				void run() {
+					show(page);
+				}
+			}
+		);
+		if (!prefs.getBoolean(KeyboardView.TIP_AS_KEYS, true)) ui.slider(
+			"Arrondi des suggestions",
+			"",
+			KeyboardView.TIP_ROUND,
+			KeyboardView.ROUND,
+			0,
+			30,
+			1
+		);
+		ui.card(
 			"Correction automatique",
 			"Un mot du dictionnaire n’est jamais changé, ni un nom propre, ni un mot que tu tapes souvent. Le mot qui sera écrit est en couleur dans la barre."
 		);
@@ -1669,7 +1700,7 @@ public final class Reglages
 
 	private void clipboard() {
 		ui.card("Captures et presse-papiers");
-		captures = ui.toggle(
+		ui.toggle(
 			"Proposer la dernière capture",
 			"Pendant 3 minutes, un appui l’insère. Android demande l’accès aux photos : choisir « Toujours autoriser »",
 			"captures",
@@ -1895,9 +1926,14 @@ public final class Reglages
 		if (r.length == 0) return;
 		boolean ok = r[0] == PackageManager.PERMISSION_GRANTED;
 		if (q == PHOTOS && !ok) {
-			prefs.edit().putBoolean("captures", false).apply();
-			if (captures != null) captures.setChecked(false);
 			ui.say("Sans l’accès à toutes les photos, la capture ne peut pas être proposée");
+			// Refused for good, Android does not even ask: its own page of the application opens.
+			if (!shouldShowRequestPermissionRationale(Captures.PERMISSION)) startActivity(
+				new Intent(
+					android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+					android.net.Uri.fromParts("package", getPackageName(), null)
+				)
+			);
 		}
 		if (q == PHOTOS) show(page);
 		if (q == MICRO) {
