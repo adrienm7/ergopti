@@ -1103,140 +1103,21 @@ public final class Reglages
 	}
 
 	private void bar() {
-		settings.draw("bar");
+		settings.draw(mode, "bar");
 	}
 
 	private void size() {
-		String e = mode.key;
-		ui.card("Taille et place");
-		ui.slider("Hauteur des touches", "", "height" + e, 54, 34, 80, 1);
-		ui.slider("Largeur du clavier", " %", "width" + e, 100, 55, 100, 1);
-		ui.numbers(
-			"Position",
-			"Quand il n’occupe pas toute la largeur",
-			"hand" + e,
-			new int[] { 0, 1, 2 },
-			new String[] { "Au centre", "À gauche", "À droite" },
-			0
-		);
-		if (!mode.center(prefs).isEmpty()) ui.slider(
-			"Marges des touches du milieu",
-			"",
-			"apart" + e,
-			mode.apart(prefs),
-			prefs.getInt("space", KeyboardView.SPACE),
-			150,
-			1
-		);
-		else if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
-		ui.slider("Marge sur les côtés", "", "side" + e, mode.side(prefs), 0, 80, 1);
-		ui.slider("Marge sous le clavier", "", "below" + e, 4, 0, 80, 1);
-		reset("height", "width", "hand", "gap", "side", "below", "apart");
-		Stands.settings(ui, mode != Mode.NARROW, again);
+		settings.draw(mode, "size");
 	}
 
 	// ----- Theme -----
 
 	private void theme() {
-		ui.card("Thème");
-		themes();
-		ui.card("Accent", "Une seule couleur ; ★, couches actives, touches mortes et réglages en prennent des teintes.");
-		if (!Palette.dynamic(prefs)) {
-			accents();
-			color("Autre couleur d’accent", "cHot", picture.colors.accent);
-		}
-		ui.choice("Touche étoile", "", Dress.STAR, Dress.STARS, Dress.STAR_NAMES, Dress.STARS[0], again);
-		String star = prefs.getString(Dress.STAR, Dress.STARS[0]);
-		if (star.startsWith("shift") || star.equals("glow")) ui.choice(
-			"Quand elle luit",
-			"Sans raccourci, ★ répète la dernière lettre",
-			KeyboardView.GLOW_WHEN,
-			KeyboardView.GLOW_WHENS,
-			KeyboardView.GLOW_WHEN_NAMES,
-			KeyboardView.GLOW_WHENS[0],
-			null
-		);
-		if (star.startsWith("shift")) ui.slider(
-			"Lenteur de la lueur",
-			" s",
-			KeyboardView.GLOW_TURN,
-			KeyboardView.GLOW_TURN_USUAL,
-			6,
-			60,
-			2
-		);
-		if (star.startsWith("shift") || star.equals("glow")) ui.slider(
-			"Force de la lueur",
-			" %",
-			KeyboardView.GLOW_FORCE,
-			KeyboardView.GLOW_FORCE_USUAL,
-			20,
-			100,
-			10
-		);
-		ui.choice(
-			"Couleur d’Entrée",
-			"L’accent reste à ★ et aux couches actives",
-			Palette.ENTER,
-			Palette.ENTERS,
-			Palette.ENTER_NAMES,
-			Palette.ENTERS[0],
-			null
-		);
-		ui.slider("Force de la couleur d’Entrée", " %", "vivid", Palette.VIVID, Palette.VIVID_LEAST, 100, 1);
-		if (!Palette.theme(prefs).equals("custom")) ui.slider(
-			"Teinte des touches de commande",
-			"",
-			Palette.COMMANDS,
-			Palette.DARKER,
-			-100,
-			100,
-			10
-		);
-		if (Palette.theme(prefs).equals("custom")) {
-			ui.card("Mes couleurs", "Une palette, puis chaque couleur au besoin.");
-			presets();
-			color("Fond", "cBack", picture.colors.back);
-			color("Touches", "cKey", picture.colors.key);
-			color("Touches spéciales", "cFn", picture.colors.special);
-			color("Lettres", "cText", picture.colors.ink);
-			color("Entrée", "cEnter", picture.colors.enter);
-		}
-		ui.card("Image de fond");
-		boolean back = !prefs.getString("back", "").isEmpty();
-		ui.link(
-			back ? "Changer le fond" : "Choisir un fond",
-			"Image, GIF ou vidéo du téléphone",
-			"",
-			new Act() {
-				void run() {
-					startActivityForResult(
-						document("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", VIDEO + "/*" }),
-						GROUND
-					);
-				}
-			}
-		);
-		if (back) {
-			ui.link(
-				"Retirer le fond",
-				"",
-				"",
-				new Act() {
-					void run() {
-						prefs.edit().remove("back").apply();
-						Fond.file(Reglages.this).delete();
-						show(page);
-					}
-				}
-			);
-			ui.slider("Assombrir le fond", " %", "veil", 25, 0, 90, 1);
-			ui.slider("Opacité des touches", " %", "solid", 100, 0, 100, 1);
-		}
+		settings.draw(mode, "theme");
 	}
 
 	private void style() {
-		settings.draw("style");
+		settings.draw(mode, "style");
 	}
 
 	/** Lays views in rows of the same number of places. */
@@ -1396,38 +1277,11 @@ public final class Reglages
 	// ----- Typing -----
 
 	private void typing() {
-		settings.draw("typing");
+		settings.draw(mode, "typing");
 	}
 
 	private void gifs() {
-		ui.card(
-			"GIF et mèmes",
-			"Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi quand tu lances la recherche. Un champ privé, d’adresse ou de mot de passe n’en donne aucun."
-		);
-		ui.toggle("Activer les GIF", "", Web.ON, false, again);
-		if (!Web.on(prefs)) return;
-		ui.toggle("Contenu tout public", "Demandé aux sites, sans garantie", Web.SAFE, true);
-		ui.card(
-			"Sites",
-			"Une clé gratuite se crée sur le site ; elle reste sur cet appareil et n’est pas dans la sauvegarde."
-		);
-		String last = "";
-		for (final Web.Source s : Web.Source.values()) {
-			if (s.key != null && !s.key.equals(last)) {
-				last = s.key;
-				ui.link(
-					"Clé " + s.name,
-					s.ready(prefs) ? "Enregistrée" : "À ajouter pour chercher sur " + s.name,
-					"",
-					new Act() {
-						void run() {
-							key(s);
-						}
-					}
-				);
-			}
-			if (s.ready(prefs)) ui.toggle(s.name + " : " + s.kind, "", "gif_" + s.name(), true);
-		}
+		settings.draw(mode, "gifs");
 	}
 
 	private void key(final Web.Source s) {
@@ -1480,11 +1334,11 @@ public final class Reglages
 			),
 			p
 		);
-		settings.draw("pad");
+		settings.draw(mode, "pad");
 	}
 
 	private void suggestions() {
-		settings.draw("suggestions");
+		settings.draw(mode, "suggestions");
 	}
 
 	/** Tells the keyboard that the learned words changed here. */
@@ -1927,7 +1781,15 @@ public final class Reglages
 		else if (slot.equals("microphone")) microphone();
 		else if (slot.equals("readers")) readers();
 		else if (slot.equals("autofill")) autofill();
-		else if (slot.equals("aims")) AimsPicture.settings(ui, AimsPicture.shown(ui, wide, this), again);
+		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
+		else if (slot.equals("between")) between();
+		else if (slot.equals("resetSize")) resetSize();
+		else if (slot.equals("stand")) stand();
+		else if (slot.equals("themes")) themes();
+		else if (slot.equals("accents")) accentColors();
+		else if (slot.equals("ownColors")) ownColors();
+		else if (slot.equals("background")) background();
+		else if (slot.equals("gifSites")) gifSites();
 		else throw new IllegalArgumentException("slot " + slot);
 	}
 
@@ -2061,14 +1923,102 @@ public final class Reglages
 		ui.choice("Moteur", "", "voiceEngine", who, say, "", null);
 	}
 
+	private void between() {
+		String e = mode.key;
+		if (!mode.center(prefs).isEmpty()) ui.slider(
+			"Marges des touches du milieu",
+			"",
+			"apart" + e,
+			mode.apart(prefs),
+			prefs.getInt("space", KeyboardView.SPACE),
+			150,
+			1
+		);
+		else if (mode != Mode.WHOLE) ui.slider("Écart entre les deux moitiés", " %", "gap" + e, mode.gap, 0, 35, 1);
+	}
+
+	private void resetSize() {
+		reset("height", "width", "hand", "gap", "side", "below", "apart");
+	}
+
+	private void stand() {
+		Stands.settings(ui, mode != Mode.NARROW, again);
+	}
+
+	private void accentColors() {
+		if (Palette.dynamic(prefs)) return;
+		accents();
+		color("Autre couleur d’accent", "cHot", picture.colors.accent);
+	}
+
+	private void ownColors() {
+		presets();
+		color("Fond", "cBack", picture.colors.back);
+		color("Touches", "cKey", picture.colors.key);
+		color("Touches spéciales", "cFn", picture.colors.special);
+		color("Lettres", "cText", picture.colors.ink);
+		color("Entrée", "cEnter", picture.colors.enter);
+	}
+
+	private void background() {
+		boolean back = !prefs.getString("back", "").isEmpty();
+		ui.link(
+			back ? "Changer le fond" : "Choisir un fond",
+			"Image, GIF ou vidéo du téléphone",
+			"",
+			new Act() {
+				void run() {
+					startActivityForResult(
+						document("*/*").putExtra(Intent.EXTRA_MIME_TYPES, new String[] { "image/*", VIDEO + "/*" }),
+						GROUND
+					);
+				}
+			}
+		);
+		if (back) {
+			ui.link(
+				"Retirer le fond",
+				"",
+				"",
+				new Act() {
+					void run() {
+						prefs.edit().remove("back").apply();
+						Fond.file(Reglages.this).delete();
+						show(page);
+					}
+				}
+			);
+		}
+	}
+
+	private void gifSites() {
+		String last = "";
+		for (final Web.Source s : Web.Source.values()) {
+			if (s.key != null && !s.key.equals(last)) {
+				last = s.key;
+				ui.link(
+					"Clé " + s.name,
+					s.ready(prefs) ? "Enregistrée" : "À ajouter pour chercher sur " + s.name,
+					"",
+					new Act() {
+						void run() {
+							key(s);
+						}
+					}
+				);
+			}
+			if (s.ready(prefs)) ui.toggle(s.name + " : " + s.kind, "", "gif_" + s.name(), true);
+		}
+	}
+
 	// ----- Extras -----
 
 	private void clipboard() {
-		settings.draw("clipboard");
+		settings.draw(mode, "clipboard");
 	}
 
 	private void voices() {
-		settings.draw("voice");
+		settings.draw(mode, "voice");
 	}
 
 	private void backup() {

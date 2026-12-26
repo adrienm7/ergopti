@@ -271,5 +271,55 @@
 			"id": "pt-PT",
 			"name": "Portugais"
 		}
+	],
+	"hand": [
+		{
+			"id": 0,
+			"name": "Au centre"
+		},
+		{
+			"id": 1,
+			"name": "À gauche"
+		},
+		{
+			"id": 2,
+			"name": "À droite"
+		}
+	],
+	"glowWhen": [
+		{
+			"id": "useful",
+			"name": "Quand un raccourci existe"
+		},
+		{
+			"id": "always",
+			"name": "Toujours"
+		}
+	],
+	"enterColor": [
+		{
+			"id": "deep",
+			"name": "Couleur du thème, profonde"
+		},
+		{
+			"id": "soft",
+			"name": "Couleur du thème, douce"
+		},
+		{
+			"id": "lighter",
+			"name": "Couleur du thème, un peu plus claire que les touches"
+		},
+		{
+			"id": "pale",
+			"name": "Couleur du thème, pâle"
+		},
+		{
+			"id": "neon",
+			"name": "Couleur du thème, néon"
+		},
+		{
+			"id": "accent",
+			"name": "Couleur d’accent"
+		}
 	]
 }

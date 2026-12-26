@@ -59,15 +59,8 @@ final class Palette {
 	/** How much of the accent the Enter key takes, in percent. */
 	/** The color of Enter: a shade of the theme, so that the accent is left to ★ and to what is on. */
 	static final String ENTER = "enterColor";
-	static final String[] ENTERS = { "deep", "soft", "lighter", "pale", "neon", "accent" },
-		ENTER_NAMES = {
-			"Couleur du thème, profonde",
-			"Couleur du thème, douce",
-			"Couleur du thème, un peu plus claire que les touches",
-			"Couleur du thème, pâle",
-			"Couleur du thème, néon",
-			"Couleur d’accent",
-		};
+	static final String[] ENTERS = Shared.Choices.ENTER_COLOR_ID,
+		ENTER_NAMES = Shared.Choices.ENTER_COLOR_NAME;
 	/** The saturation and the brightness of each shade; on a light theme it is darker, to stand out as much. */
 	private static final float[][] ENTER_SHADES = {
 		{ .82f, .5f },

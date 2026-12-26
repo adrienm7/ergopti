@@ -63,10 +63,27 @@
 						"min": 0,
 						"max": 60,
 						"step": 5
+					}
+				]
+			},
+			{
+				"title": "Zones apprises",
+				"help": "Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil ; rien n’est appris dans un mot de passe.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "aims",
+						"label": "Apprendre où se posent les doigts",
+						"default": true,
+						"redraws": true
 					},
 					{
 						"type": "slot",
-						"slot": "aims"
+						"slot": "aims",
+						"when": {
+							"id": "aims",
+							"in": [true]
+						}
 					}
 				]
 			},
@@ -746,6 +763,271 @@
 						"min": 50,
 						"max": 250,
 						"step": 10
+					}
+				]
+			}
+		],
+		"size": [
+			{
+				"title": "Taille et place",
+				"rows": [
+					{
+						"type": "slider",
+						"id": "height",
+						"label": "Hauteur des touches",
+						"default": 54,
+						"min": 34,
+						"max": 80,
+						"step": 1,
+						"perMode": true
+					},
+					{
+						"type": "slider",
+						"id": "width",
+						"label": "Largeur du clavier",
+						"unit": " %",
+						"default": 100,
+						"min": 55,
+						"max": 100,
+						"step": 1,
+						"perMode": true
+					},
+					{
+						"type": "choice",
+						"id": "hand",
+						"label": "Position",
+						"help": "Quand il n’occupe pas toute la largeur",
+						"choices": "choices.hand",
+						"default": 0,
+						"perMode": true
+					},
+					{
+						"type": "slot",
+						"slot": "between"
+					},
+					{
+						"type": "slider",
+						"id": "side",
+						"label": "Marge sur les côtés",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "space"
+					},
+					{
+						"type": "slider",
+						"id": "below",
+						"label": "Marge sous le clavier",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true
+					},
+					{
+						"type": "slot",
+						"slot": "resetSize"
+					},
+					{
+						"type": "slot",
+						"slot": "stand"
+					}
+				]
+			}
+		],
+		"theme": [
+			{
+				"title": "Thème",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "themes"
+					}
+				]
+			},
+			{
+				"title": "Accent",
+				"help": "Une seule couleur ; ★, couches actives, touches mortes et réglages en prennent des teintes.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "accents"
+					},
+					{
+						"type": "choice",
+						"id": "starStyle",
+						"label": "Touche étoile",
+						"choices": "look.stars",
+						"default": "shift",
+						"redraws": true
+					},
+					{
+						"type": "choice",
+						"id": "glowWhen",
+						"label": "Quand elle luit",
+						"help": "Sans raccourci, ★ répète la dernière lettre",
+						"choices": "choices.glowWhen",
+						"default": "useful",
+						"when": {
+							"id": "starStyle",
+							"in": ["shift", "shift_edge", "glow"]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "glowTurn",
+						"label": "Lenteur de la lueur",
+						"unit": " s",
+						"default": 8,
+						"min": 6,
+						"max": 60,
+						"step": 2,
+						"when": {
+							"id": "starStyle",
+							"in": ["shift", "shift_edge"]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "glowForce",
+						"label": "Force de la lueur",
+						"unit": " %",
+						"default": 60,
+						"min": 20,
+						"max": 100,
+						"step": 10,
+						"when": {
+							"id": "starStyle",
+							"in": ["shift", "shift_edge", "glow"]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "enterColor",
+						"label": "Couleur d’Entrée",
+						"help": "L’accent reste à ★ et aux couches actives",
+						"choices": "choices.enterColor",
+						"default": "deep"
+					},
+					{
+						"type": "slider",
+						"id": "vivid",
+						"label": "Force de la couleur d’Entrée",
+						"unit": " %",
+						"default": 100,
+						"min": 20,
+						"max": 100,
+						"step": 1
+					},
+					{
+						"type": "slider",
+						"id": "commands",
+						"label": "Teinte des touches de commande",
+						"default": -75,
+						"min": -100,
+						"max": 100,
+						"step": 10,
+						"when": {
+							"id": "theme",
+							"default": "petrol",
+							"notIn": ["custom"]
+						}
+					}
+				]
+			},
+			{
+				"title": "Mes couleurs",
+				"help": "Une palette, puis chaque couleur au besoin.",
+				"when": {
+					"id": "theme",
+					"default": "petrol",
+					"in": ["custom"]
+				},
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "ownColors"
+					}
+				]
+			},
+			{
+				"title": "Image de fond",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "background"
+					},
+					{
+						"type": "slider",
+						"id": "veil",
+						"label": "Assombrir le fond",
+						"unit": " %",
+						"default": 25,
+						"min": 0,
+						"max": 90,
+						"step": 1,
+						"when": {
+							"id": "back",
+							"default": "",
+							"notIn": [""]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "solid",
+						"label": "Opacité des touches",
+						"unit": " %",
+						"default": 100,
+						"min": 0,
+						"max": 100,
+						"step": 1,
+						"when": {
+							"id": "back",
+							"default": "",
+							"notIn": [""]
+						}
+					}
+				]
+			}
+		],
+		"gifs": [
+			{
+				"title": "GIF et mèmes",
+				"help": "Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : les derniers mots écrits, quatre au plus, y sont prêts, et partent vers le site choisi quand tu lances la recherche. Un champ privé, d’adresse ou de mot de passe n’en donne aucun.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "gifs",
+						"label": "Activer les GIF",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "gifSafe",
+						"label": "Contenu tout public",
+						"help": "Demandé aux sites, sans garantie",
+						"default": true,
+						"when": {
+							"id": "gifs",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Sites",
+				"help": "Une clé gratuite se crée sur le site ; elle reste sur cet appareil et n’est pas dans la sauvegarde.",
+				"when": {
+					"id": "gifs",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "gifSites"
 					}
 				]
 			}
