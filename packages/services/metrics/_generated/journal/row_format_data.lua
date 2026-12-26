@@ -4,6 +4,7 @@
 --- Source: _shared/metrics/data/ledger_rows.json.
 return {
 	format_version = 2,
+	ledger_version = 1,
 	idle_cut_ms = 5000,
 	max_events = 256,
 	max_events_json_bytes_per_keystroke = 30,

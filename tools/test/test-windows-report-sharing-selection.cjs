@@ -17,22 +17,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS = path.join(ROOT, 'apps/ergoptia/src/windows/tests');
 const SELECTION = path.join(ROOT, '.github/ci/ahk-replay/windows-report-sharing-20261124.json');
 
-/** @returns {string[]} Every .ahk file below a directory. */
-function ahkFiles(directory) {
-	return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const full = path.join(directory, entry.name);
-		if (entry.isDirectory()) return ahkFiles(full);
-		return entry.name.endsWith('.ahk') ? [full] : [];
-	});
-}
-
 const names = [];
-for (const file of ahkFiles(TESTS)) {
+for (const file of filesUnder(TESTS).filter((name) => name.endsWith('.ahk'))) {
 	const text = fs.readFileSync(file, 'utf8');
 	for (const match of text.matchAll(/^Test\("((?:[^"\\]|\\.|"")*)"/gm)) {
 		names.push(match[1].toLowerCase());

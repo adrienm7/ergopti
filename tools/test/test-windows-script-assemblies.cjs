@@ -5,7 +5,7 @@
  * MODULE: Windows Script Assemblies Contract Test
  * DESCRIPTION:
  * The shipped PowerShell workers never compile C# at run time: each former
- * Add-Type block is a source of windows/shortcuts/native/script_assemblies, built by
+ * Add-Type block is a source of windows/platform/script_native/script_assemblies, built by
  * tools/build/build_windows_script_assemblies.ps1 into the assembly its script
  * loads from beside it (assemblies.json). This test keeps the four owners of
  * that contract in step: the scripts load exactly their assemblies and compile

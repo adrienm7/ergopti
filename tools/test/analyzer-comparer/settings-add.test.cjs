@@ -64,13 +64,13 @@ async function detection() {
 	assert.equal(report().hidden, true);
 	await choose(paste(), 'hello');
 	checkDetected(
-		'Format not recognised yet: paste a whole layout file, a cyanophage link or three rows of characters.',
+		'Format not recognized yet: paste a whole layout file, a cyanophage link or three rows of characters.',
 		false,
 		true,
 		true
 	);
 	await choose(paste(), THREE_ROWS);
-	checkDetected('✓ Recognised format: rows of characters', true, false, false);
+	checkDetected('✓ Recognized format: rows of characters', true, false, false);
 	await choose(paste(), '  \n ');
 	checkDetected('', false, false, true);
 }

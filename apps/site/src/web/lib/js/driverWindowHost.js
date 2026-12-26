@@ -68,7 +68,7 @@ function demoPerson(locale) {
 /**
  * URL of a driver window. The two dashboards support a bridge-less bootstrap:
  * a "#prefetch=<url>" hash makes them load the synthetic demo blob shipped
- * in the site_demo folder of manifest/paths.json (see tools/dev/gen-demo-metrics.cjs).
+ * in the site_demo folder of manifest/paths.json (see tools/dev/site/gen-demo-metrics.cjs).
  * @param {string} id - Window id, a folder name under _shared/ui/.
  * @param {(file: string) => string} asset - The $app/paths static-file resolver.
  * @returns {string}

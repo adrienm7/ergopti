@@ -602,13 +602,7 @@ var LAYOUT_ANALYSIS_PANEL = (function () {
 			if (state.rank === RANK_LIBRARY) return E.libraryLayouts();
 			const saved = readStorage(FILES.SETTINGS_KEY);
 			const ticked = new Set(Array.isArray(saved.selected) ? saved.selected : []);
-			const imported = (Array.isArray(saved.imported) ? saved.imported : []).flatMap((value) => {
-				try {
-					return [E.layoutFromRows(value)];
-				} catch {
-					return [];
-				}
-			});
+			const imported = FILES.readableLayouts(Array.isArray(saved.imported) ? saved.imported : []);
 			return E.libraryLayouts()
 				.concat(imported)
 				.filter((layout) => ticked.has(layout.id));

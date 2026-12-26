@@ -211,8 +211,7 @@ const TEMPLATES = {
 const tables = (text) => text.replace(/^#.*\n/gm, '');
 
 /** A file of the fake repository, below one of the application's trees. */
-const tree = (id, file) =>
-	`/repo/${repoPaths.rel(`${products.name('app', 'slug')}.${id}`)}/${file}`;
+const tree = (id, file) => `/repo/${repoPaths.rel(`${repoPaths.APP_ID}.${id}`)}/${file}`;
 
 test('a direct run writes the eight files in order, each folder made first', () => {
 	const { events, lines } = loadBuilder({ manifest: TOML, argv: DIRECT_RUN });

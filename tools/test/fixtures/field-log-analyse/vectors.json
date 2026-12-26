@@ -1,6 +1,6 @@
 {
 	"_comment": [
-		"One vector per driver spelling tools/dev/field-log-analyse.py reads. 'template' must stay in 'source'",
+		"One vector per driver spelling tools/dev/field-report/field-log-analyse.py reads. 'template' must stay in 'source'",
 		"(the test fails when a driver stops writing it); 'line' renders it; 'expect' is what the analyser must read in it."
 	],
 	"vectors": [

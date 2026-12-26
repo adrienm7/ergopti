@@ -17,4 +17,4 @@ The site is hosted by GitHub Pages: **{host.name}**, {host.address}.
 
 ## Content
 
-The code and the texts of the site are under the [MIT licence](site:repository/blob/main/LICENSE), except for what the [licences page](/legal/licences) lists. The measures and comparisons are made with care, but come without warranty. If a fact about another product is wrong, [tell us](site:issues): we will correct it.
+The code and the texts of the site are under the [MIT license](site:repository/blob/main/LICENSE), except for what the [licenses page](/legal/licences) lists. The measures and comparisons are made with care, but come without warranty. If a fact about another product is wrong, [tell us](site:issues): we will correct it.

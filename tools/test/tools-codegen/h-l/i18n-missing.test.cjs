@@ -22,7 +22,10 @@ const tree = makeTree([SCRIPT, `${repoPath('{tools}')}/maintainer/scaffold-lib.c
 test.after(() => tree.remove());
 const report = tree.require(SCRIPT);
 const repoPaths = tree.require(`${repoPath('{tools.lib}')}/repo-paths.cjs`);
-const ALLOWLIST = repoPaths.rel('tools.lint', 'locale-identical-to-english-allowlist.json');
+const ALLOWLIST = repoPaths.rel(
+	'tools.lint',
+	'baselines/locale-identical-to-english-allowlist.json'
+);
 
 const english = {
 	'_meta.name': 'English',

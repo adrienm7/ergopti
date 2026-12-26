@@ -156,7 +156,7 @@ But not all of them. The README names two limits of the analyzer: it "does not
 consider punctuation layers" and it "does not consider the impact of modifier
 keys such as `shift`". Two examples followed:
 
-1. Around 70 words per minute on prose, `."` (a full stop, then a quote that
+1. Around 70 words per minute on prose, `."` (a period, then a quote that
    needs Shift) turned out to be a frequent, uncomfortable pair. The analyzer
    could not see it, because it ignores Shift.
 2. Moving `.` to the pinky fixed that, but hurt in code. In `Belt.List.Set`,
@@ -239,7 +239,7 @@ score on a fixed corpus. The three layouts above show where people still win:
    work in Graphite.
 3. **Shortcuts and learning.** No letter score sees `Cmd + Shift + 3`.
 4. **Taste and the typist's hands.** Gallium's column choices and Ergopti's
-   v2.1 swap are judgement calls.
+   v2.1 swap are judgment calls.
 
 A good process uses both: let the search do the counting, and write down every
 human decision next to it.

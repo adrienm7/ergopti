@@ -258,14 +258,14 @@ generates it from the native producer and seals it in the bundle, and each
 release attaches it as an asset. The developer app runs the clone's Python and
 shared data, so without it the owned Ollama install refused at
 `runtime_install` with `OLLAMA_MANAGED_CATALOGUE_MISSING`.
-`tools/dev/run-macos-dev-app.sh` (and the field-report collector when it
+`tools/dev/run-app/run-macos-dev-app.sh` (and the field-report collector when it
 reuses a running developer app) therefore runs
-`tools/dev/stage-macos-dev-ollama-catalogue.py`, which runs the release
+`tools/dev/run-app/stage-macos-dev-ollama-catalogue.py`, which runs the release
 producer and catalogue generator on the Mac from the clone's own pins: the
 official archive admitted by its `ollama_release.json` SHA-256 and size, the
 upstream source at the contract's `source_commit`, and the contract's
 `go_version` (a downloaded toolchain only through the Go checksum database).
-A Mac without Go uses `tools/dev/macos_dev_go.py`, the digest-pinned private copy
+A Mac without Go uses `tools/dev/run-app/macos_dev_go.py`, the digest-pinned private copy
 in `build/macos-dev-go` that the developer build's proxy relay shares; it must
 keep running on the Xcode tools' Python 3.9, so it may not need tarfile filters.
 The catalogue is `unpublished-ci` with no URL; the installer then admits the
@@ -1144,7 +1144,7 @@ first physical input.
 
 ### project-hs-fork-admission-in-both-launch-modes
 
-A Git checkout runs through the developer app (`tools/dev/run-macos-dev-app.sh`),
+A Git checkout runs through the developer app (`tools/dev/run-app/run-macos-dev-app.sh`),
 never through ordinary Hammerspoon: `core/lifecycle/engine/reload/instance_admission.lua` admits only
 a runtime the launcher started with its logger authority, and tells a stock
 Hammerspoon pointed at the checkout why the driver did not start. Users of a
@@ -1348,7 +1348,7 @@ whatever `LogsDirPath` says; only the daily logs and errors mirrors move. The ma
 field-report collector looked for them in the moved folder and skipped them
 without a trace, so no 2026-10-30 report carried `launcher.log` and the reload
 lost at 21:06 kept no record of how the launcher saw its runtime end. Read them
-from `LOG_DEFAULT_DIR` (`tools/dev/field-report-paths.py`).
+from `LOG_DEFAULT_DIR` (`tools/dev/field-report/field-report-paths.py`).
 
 ### project-macos-controlled-reload-has-a-deadline
 
@@ -2410,7 +2410,7 @@ fatal dialog.
 
 ### project-macos-field-run-drives-the-developer-app
 
-`tools/dev/collect-macos-field-report.sh` asks a developer Ergoptia.app to
+`tools/dev/field-report/collect-macos-field-report.sh` asks a developer Ergoptia.app to
 run every Debug field check, the diagnostics snapshot and the Ollama and MLX
 flows through `diagnostics/engine/field_run/field_run.lua`: a request file in the clone folder that
 `apps/ergoptia/src/macos/diagnostics/data/field_run.json` names, one JSON result per
@@ -2674,7 +2674,7 @@ baseline` line (item 38).
   `gesture_seconds` is `needs_person` (`gesture_not_observed_<n>s`,
   `no_answer_<n>s`); a skip is `skipped_by_person`. A menu attest can change
   the configuration: the guard puts it back and names it. No mode leaves
-  the block out: one report does everything. `tools/dev/field-todo-summary.py` then gives every
+  the block out: one report does everything. `tools/dev/field-report/field-todo-summary.py` then gives every
   TODO « To confirm on the Mac » point its verdict in `todo_summary.md`
   (`diagnostics/data/field_todo_coverage.json`; docs/tooling/macos-field-report-coverage.md).
 - `field_fifo_safety` works in its own folder under `TMPDIR`, attaches a reader

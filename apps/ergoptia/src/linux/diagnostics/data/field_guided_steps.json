@@ -1,5 +1,5 @@
 {
-	"_comment": "Linux collector-side steps (tools/dev/field-guided.py, run by tools/dev/collect-linux-field-report.sh after the daemon's field run): probe steps read a state once with no person, observe steps prompt a gesture and watch a count rise in the day log or the Metrics database, attest steps take the person's y, n or s. Counts and closed codes only reach the report; the commands are fixed argv lists run without a shell. Each TODO « To confirm on Linux » point names the steps that decide it in field_todo_coverage.json.",
+	"_comment": "Linux collector-side steps (tools/dev/field-report/field-guided.py, run by tools/dev/field-report/collect-linux-field-report.sh after the daemon's field run): probe steps read a state once with no person, observe steps prompt a gesture and watch a count rise in the day log or the Metrics database, attest steps take the person's y, n or s. Counts and closed codes only reach the report; the commands are fixed argv lists run without a shell. Each TODO « To confirm on Linux » point names the steps that decide it in field_todo_coverage.json.",
 	"schema": 1,
 	"poll_seconds": 3,
 	"steps": [

@@ -8,7 +8,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\lua_export'
-$NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\shortcuts\native'
+$NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\platform\script_native'
 $SharedRoot = Join-Path $RepoRoot 'apps\ergoptia\src\_shared'
 $NativeBuilder = Join-Path $PSScriptRoot 'build_windows_nav_owner.ps1'
 if (Test-Path -LiteralPath $BuildRoot) { Remove-Item -LiteralPath $BuildRoot -Recurse -Force }

@@ -308,7 +308,7 @@ function M.open_app(value, parent)
 		Logger.error(LOG, "open_app refused an invalid application '%s'.", tostring(value))
 		return false
 	end
-	return M.run_logged(M.OPEN_BIN, args, "Open " .. value, parent)
+	return M.run_logged(M.OPEN_BIN, args, "Open application " .. value, parent)
 end
 
 --- Asks the frontmost application to quit, as its own Quit command does.
@@ -573,7 +573,7 @@ function M.create_new_text_file(folder)
 			return nil
 		end
 	end
-	Logger.error(LOG, "'%s' already holds %d new text files — none created.", folder, M.NEW_FILE_NAME_ATTEMPTS)
+	Logger.error(LOG, "All %d new text files are taken in '%s' — none created.", M.NEW_FILE_NAME_ATTEMPTS, folder)
 	return nil
 end
 

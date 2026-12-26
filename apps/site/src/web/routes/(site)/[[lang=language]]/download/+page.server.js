@@ -5,6 +5,7 @@ import {
 	DOWNLOADS,
 	INSTALL_COMMAND,
 	latestRelease,
+	mainDownload,
 	PRINTABLES
 } from '#lib/server/downloads.server.js';
 import { pageHead, seo } from '#lib/server/head.server.js';
@@ -24,6 +25,7 @@ export function load({ params }) {
 		}),
 		address: seo.origin + inLanguage(params.lang ?? DEFAULT_LANGUAGE, ROUTES.download).path,
 		...latestRelease(),
+		main: mainDownload(params.lang),
 		printables: Object.entries(PRINTABLES),
 		systems: appDownloads(params.lang).map((system) => ({
 			...system,

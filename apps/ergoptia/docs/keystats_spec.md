@@ -870,6 +870,10 @@ Règles de format strictes :
 - Tous les JSON embeddés (events_json, esrc_json…) sont serialisés sans
   retour à la ligne ni espacement décoratif (encoding compact).
 - L'ordre des colonnes est figé par la version du schema.
+- La première ligne porte la version du registre (`ledger_version` de
+  `ledger_rows.json`). Un registre plus récent que l'app est refusé en entier et
+  laissé tel quel, jusqu'à la mise à jour de l'app. Règles :
+  [Change a data format](../../../docs/howto/change-a-format.md).
 
 ### 15.6 Réécriture de `data.sql`
 

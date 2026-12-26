@@ -31,7 +31,7 @@ async function measure(args, answer) {
 	const drained = [];
 	const console_ = fakeConsole();
 	const exits = [];
-	load(tool('dev', 'measure-issue-url-limits.cjs'), {
+	load(tool('dev', 'measure/measure-issue-url-limits.cjs'), {
 		console: console_,
 		process: fakeProcess({
 			argv: ['node', 'x', ...args],
@@ -39,8 +39,8 @@ async function measure(args, answer) {
 		}),
 		fakes: {
 			fs,
-			'../lib/repo-paths.cjs': { rel: (key) => (key === 'updater' ? 'up' : 'wrong') },
-			'../lib/identifiers.cjs': { hosts: { github: 'gh.test' } }
+			'../../lib/repo-paths.cjs': { rel: (key) => (key === 'updater' ? 'up' : 'wrong') },
+			'../../lib/identifiers.cjs': { hosts: { github: 'gh.test' } }
 		},
 		globals: {
 			AbortSignal: { timeout: (ms) => `signal ${ms}` },
@@ -176,7 +176,7 @@ async function exitProbe(options = {}) {
 	const console_ = fakeConsole();
 	const errors = [];
 	console_.error = (error) => errors.push(error);
-	load(tool('dev', 'try-ahk-exit-while-opening.cjs'), {
+	load(tool('dev', 'ahk/try-ahk-exit-while-opening.cjs'), {
 		console: console_,
 		process: process_,
 		globals: {
@@ -214,8 +214,8 @@ async function exitProbe(options = {}) {
 					clock.now += ms;
 				}
 			},
-			'../lib/identifiers.cjs': { app: { ahk: 'Main.ahk' } },
-			'../test/lib/ahk-startup-fixture.cjs': { STARTUP_SCRATCH_REMOVAL: 'REMOVAL' },
+			'../../lib/identifiers.cjs': { app: { ahk: 'Main.ahk' } },
+			'../../test/lib/ahk-startup-fixture.cjs': { STARTUP_SCRATCH_REMOVAL: 'REMOVAL' },
 			'./bench-ahk-keystroke.cjs': { DEFAULT_AHK: 'C:\\ahk.exe' },
 			'./bench-ahk-reload.cjs': {
 				createDriver: (scratch, how) => {
