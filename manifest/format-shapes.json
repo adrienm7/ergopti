@@ -2463,6 +2463,10 @@
 				"dictionaries[].rules.adjectives.kinds[]": ["string"],
 				"dictionaries[].rules.adjectives.suffixes": ["list"],
 				"dictionaries[].rules.adjectives.suffixes[]": ["string"],
+				"dictionaries[].rules.bare_ratio": ["table"],
+				"dictionaries[].rules.bare_ratio.common": ["number"],
+				"dictionaries[].rules.bare_ratio.listed": ["number"],
+				"dictionaries[].rules.bare_ratio.unlisted": ["number"],
 				"dictionaries[].rules.min_sentences": ["number"],
 				"dictionaries[].rules.one_spelling": ["table"],
 				"dictionaries[].rules.one_spelling.pairs": ["list"],
@@ -2471,6 +2475,8 @@
 				"dictionaries[].rules.one_spelling.ratio": ["number"],
 				"dictionaries[].rules.only_used": ["list"],
 				"dictionaries[].rules.only_used[]": ["string"],
+				"dictionaries[].rules.spoken_alone": ["boolean"],
+				"dictionaries[].rules.used_lemmas": ["boolean"],
 				"dictionaries[].spdx": ["string"],
 				"dictionaries[].title": ["string"]
 			}

@@ -141,3 +141,54 @@ What an engine should know:
   stuck/Stück, fallt/fällt, horte/hörte, mochtest/möchtest, schone/schöne, arger/Ärger,
   fuhrt/führt, lugen/Lügen, rucken/Rücken, naher/näher, hangen/hängen, Losung/Lösung,
   schoner/schöner, langst/längst, muhe/Mühe. « fur », « uber », « naturlich » are no words.
+
+## Spanish, Italian, Portuguese and Dutch
+
+**Words**, ranked by film subtitles (FrequencyWords, CC BY-SA 4.0): the verbs, and in
+Spanish the nouns and adjectives, of UniMorph (CC BY-SA 3.0, from Wiktionary), or
+for Dutch the list of OpenTaal (CC BY 3.0); the words four sentences of Tatoeba or
+Global Voices use; the words only the subtitles have. The forms of a verb no text
+uses are left out. **Pairs and triples**: Tatoeba (CC BY 2.0 FR), counting three
+times (four in Spanish), and Global Voices (CC BY 3.0). Portuguese mixes Portugal and
+Brazil.
+
+|            | Words   | `words.txt` | Sentences         | `context.txt` | Compressed | Memory  |
+| ---------- | ------- | ----------- | ----------------- | ------------- | ---------- | ------- |
+| Spanish    | 230,807 | 3.51 MB     | 403,000 + 970,000 | 2.39 MB       | 0.95 MB    | 10.5 MB |
+| Italian    | 163,569 | 2.59 MB     | 869,000 + 148,000 | 2.74 MB       | 1.11 MB    | 8.3 MB  |
+| Portuguese | 182,638 | 2.81 MB     | 431,000 + 141,000 | 2.15 MB       | 0.89 MB    | 8.2 MB  |
+| Dutch      | 229,897 | 3.46 MB     | 178,000 + 48,000  | 2.00 MB       | 0.88 MB    | 8.0 MB  |
+
+Measured on 2026-12-26 on the usual QWERTY keyboard of each language, on 2,000
+sentences of Tatoeba kept aside, then on 700 of Global Voices with pairs and triples
+built without them (their words may be known from it, so these are a little
+flattering). Nothing is measured on conversation or on messages. In per cent, except
+the last line.
+
+|                                   | Spanish    | Italian    | Portuguese | Dutch      |
+| --------------------------------- | ---------- | ---------- | ---------- | ---------- |
+| Next word, first choice right     | 15.9, 17.4 | 21.0, 11.8 | 17.0, 11.6 | 17.3, 12.5 |
+| Next word, among three            | 27.0, 29.0 | 33.5, 20.2 | 29.7, 21.8 | 29.1, 22.0 |
+| Keys saved, one suggestion        | 27.7, 28.1 | 35.7, 24.2 | 31.6, 22.6 | 31.6, 23.4 |
+| Keys saved, three suggestions     | 37.5, 36.6 | 45.6, 32.0 | 41.4, 30.4 | 41.3, 31.5 |
+| Mistakes repaired                 | 76.5, 77.5 | 80.5, 79.7 | 80.1, 77.9 | 74.1, 73.8 |
+| Mistakes turned into another word | 1.8, 1.2   | 0.9, 1.3   | 1.8, 1.7   | 1.2, 1.1   |
+| Accents restored                  | 65.6, 78.1 | 84.8, 90.7 | 82.0, 86.3 | 72.0, 71.7 |
+| Right words changed               | 6, 13      | 5, 16      | 14, 47     | 5, 9       |
+
+What an engine should know:
+
+- Texts lose accents, so a bare spelling they hardly have beside its accented form is
+  no word here: « tambien », « dia », « nao », « voce », « perche », « cosi ». First persons
+  of the present stay (« comento », « publico »), and so do words that differ by « ñ »
+  (« ano », « campana »).
+- Bare spellings that are common words, so only the sentence can tell. Spanish:
+  que/qué, el/él, esta/está, si/sí, como/cómo, se/sé, mi/mí, solo/sólo, tu/tú,
+  donde/dónde, estas/estás, quien/quién, cuando/cuándo, este/esté, cual/cuál,
+  cuanto/cuánto, hacia/hacía, aun/aún, porque/porqué, te/té, papa/papá, and first person
+  against past: paso/pasó, hablo/habló, llegue/llegué. Italian: e/è, si/sì, li/lì, la/là,
+  ne/né, da/dà, te/tè, se/sé, papa/papà. Portuguese: e/é, nos/nós, a/à, esta/está,
+  que/quê, as/às, tem/têm, da/dá, porque/porquê, estas/estás, de/dê, pais/país,
+  para/pára, por/pôr, vem/vêm, faca/faça, sai/saí, pode/pôde. Dutch: een/één.
+- Italian writes « l’ », « un’ », « dell’ » as words of their own, like French
+  (`elisions`).

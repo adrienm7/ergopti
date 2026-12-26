@@ -130,3 +130,35 @@ chatty = ["ich", "mich", "mir", "mein", "meine", "meinen", "du", "dich", "dir", 
 ligature = false
 elisions = []
 stock_names = ["boston", "elke", "johannes", "john", "layla", "liisa", "maria", "marias", "markku", "mary", "sami", "tom", "toms", "yanni", "ziri"]
+
+[languages.es]
+pairs = { min_context = 5, min_count = 7 }
+triples = { min_context = 40, min_count = 9 }
+chatty = ["yo", "me", "mí", "mi", "mis", "tú", "te", "ti", "tu", "tus", "nos", "nosotros", "sí", "no", "gracias", "hola", "adiós", "vale", "buenos", "buenas"]
+ligature = false
+elisions = []
+stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
+
+[languages.it]
+pairs = { min_context = 4, min_count = 4 }
+triples = { min_context = 18, min_count = 6 }
+chatty = ["io", "mi", "mio", "mia", "tu", "ti", "tuo", "tua", "ci", "noi", "vi", "voi", "sì", "no", "grazie", "ciao", "buongiorno", "scusa", "ok"]
+ligature = false
+elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell", "dev", "dov", "gliel", "l", "m", "mezz", "n", "nell", "nient", "null", "qualcos", "quand", "quell", "quest", "s", "sant", "senz", "sott", "sull", "t", "tutt", "un", "v"]
+stock_names = ["boston", "john", "mary", "sami", "tom", "tatoeba"]
+
+[languages.pt]
+pairs = { min_context = 4, min_count = 4 }
+triples = { min_context = 18, min_count = 6 }
+chatty = ["eu", "me", "mim", "meu", "minha", "meus", "minhas", "você", "vocês", "te", "teu", "tua", "nós", "nos", "sim", "não", "obrigado", "obrigada", "oi", "olá", "tchau"]
+ligature = false
+elisions = []
+stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]
+
+[languages.nl]
+pairs = { min_context = 3, min_count = 3 }
+triples = { min_context = 9, min_count = 3 }
+chatty = ["ik", "me", "mij", "mijn", "jij", "je", "jou", "jouw", "we", "wij", "ons", "jullie", "ja", "nee", "bedankt", "dank", "hallo", "hoi", "doei", "oké"]
+ligature = false
+elisions = []
+stock_names = ["boston", "john", "layla", "maria", "mary", "sami", "tom", "toms", "tatoeba", "yanni", "ziri"]
