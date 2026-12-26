@@ -196,6 +196,126 @@ Imitate: test-hotstring-palette-page.cjs, test-hotstring-choice-page.cjs.
 - Arrow, page and digit keys choose; Enter inserts the chosen one; Escape closes; the actions menu.
 - Creating a hotstring from the palette; the choice list of an entry with several results.
 
-### Suspected bugs
+## State on 27 December, 00:10 (Paris time)
 
-None established by the measure; it only runs the existing checks.
+Branch `mutation/web-imports-palette-tests`.
+
+**Done.** Tests written for every group of tasks below: `tools/test/test-mutation-{import,remap,palette}-*.cjs`, each wired in `package.json` and the shared-ui suite. Nothing has been measured with `tools/mutation`: the lot waits for the Node lane repair. The survivor list and the table above are those from before these tests.
+
+**Under way.** Nothing.
+
+**Left.** Measure, kill what survives, turn the confirmed candidates below into equivalents, then the closing run of the README.
+
+**To resume.** Take `web-lots.measure.cjs`, `web-lots.trace.cjs` and `web-imports-palette.web.json` from `origin/mutation/measure-web` (`git restore --overlay --source=origin/mutation/measure-web tools/mutation/modules`, never committed), then run the commands above.
+
+**Bugs fixed** (shared page code, so Windows, macOS and Linux; each has a test seen red first): hidden palette result still selectable behind the pause row; AutoHotkey `:SP:` flagged; Espanso fractional date offset aborting the import; macro named like an object property aborting the import; CDATA decoded in property lists; RTF flattening (no caller yet); date padding modifiers and ICU apostrophes; `%c`, `%x`, `%X` and dates without a format skipped; unbounded key paths in the unrecognized file report; commented QMK combos reported; removing an import source moving « Do not import » to another row.
+
+**Found, not fixed.**
+
+- The unrecognized file report lists JSON key names: in a file keyed by trigger, the report holds the triggers, although the module says it never does. Needs a decision.
+- ICU and Moment `d`, `M`, `H` are padded and `h:mm a` loses the 12-hour clock, although the app has `D`, `M`, `H`, `h`, `A` tokens.
+- An unterminated CSV quote puts the rest of the file in one cell without a warning; `[` and `]` in literal date text are dropped without a report.
+- The Breevy reader cuts a tag at a literal `>` inside an attribute.
+- Two sources with the same common-word trigger give two identical advice lines; an opened « Not imported » list can move to the next source after a removal.
+
+### Candidate equivalents (from reading and in-memory faults, not confirmed by a run)
+
+#### Candidate equivalents, agent A (not proven by a mutation run)
+
+- plan/apply.js byTrigger: `<`→`<=`, `>`→`>=`/`<=`, `1`→`2`, `0`→`1`, `a.trigger > b.trigger`→true or false: Array sort only reads whether the result is negative, and two equal triggers sort to the same list.
+- plan/advise_texts.js `from: 'existing'`→'': only `from === 'import'` is read.
+- plan/advise_triggers.js `end < word.length`→`<=`: the added "prefix" is a whole word, already answered by COMMON_WORD.
+- plan/advise_triggers.js `bare !== ''` replacement and `/[^\p{L}]/gu`→never: the generated word list holds letters only, so a trigger with a non-letter matches no word or prefix either way.
+- remap_import/adapters/kanata.js defalias loop `<`→`<=` and `index + 1`→`index - 1`: the extra reads set an undefined alias that resolve() ignores.
+- remap_import/adapters/qmk.js `if (cell.trim())`→true: the extra empty cell is last and remaps nothing.
+- remap*import/adapters/qmk.js `.replace(/^MOD*/, '')`: MT's capture never starts with MOD\_; only the nonexistent spelling MOD_X_T would differ.
+- remap_import/adapters/autohotkey_remaps.js hotstring-line guard: a line starting with ':' cannot match the hotkey expression.
+- remap_import/adapters/autohotkey_remaps.js `/[<>]/g`: only a side mark with no modifier (invalid AutoHotkey) differs.
+
+#### Candidate equivalents, agent B (hotstring_import/readers)
+
+- bytes.js, UTF-8 mark: `bytes.length >= 3` -> `> 3`. A file of the three mark bytes alone is
+  valid UTF-8 and TextDecoder strips the mark itself (tried: still answers '').
+- table_row.js, `columns[field] === undefined ? ...` -> false: `row.cells[undefined]` is undefined.
+- spreadsheet.js, `columns: 0` -> 1 in the initial best: only compared when share equals 0,
+  and a delimiter with counts always has a share above 0.
+- plist_scanner.js, textUntil `end < 0` -> `end <= 0` or `end < 1`: the search starts after an
+  opening tag, so a found position is never 0.
+
+#### Candidate equivalents, agent C (adapters), line: mutant: why no input sees it
+
+##### alfred.js
+
+- 155: `collection ? [collection] : []` condition true: the collector drops empty names (`category.filter(Boolean)`).
+
+##### breevy.js
+
+- 98: `/&#10;/g` replaced by a regex that never matches: htmlToText decodes `&#10;` to the same newline.
+
+##### textblaze.js
+
+- 43: `settings.shift || ''` fallback: a mutated fallback matches no shift and `settings.shift` stays unset.
+- 127: `folder ? [folder] : []` condition true: empty folder names are filtered by the collector.
+- 134: the child guard (`condition true`, `&&` to `||`): visit() returns at once for null and non-objects.
+
+##### beeftext.js
+
+- 49: shift fallback `''` mutated: the text holds no offset token.
+- 65: `args[0] || ''` mutated: no key has that name.
+- 82: `rest ? ... : []` condition true: an empty rest gives [''], which every handler reads as no argument.
+- 114: `groups.get(...) ? [...] : []` condition true: an undefined category is filtered out.
+
+##### rockettypist.js
+
+- 44: `amount > 0` to `>= 0`: the branch only runs for a non-zero amount.
+- 51: `args.value || ''` mutated: no key has that name.
+- 69: `rest || ''` mutated: group 3 of the pattern always participates.
+- 121: `document.title ? [...] : []` condition true: an undefined title is filtered out.
+
+##### circut.js
+
+- 47: `argument || ''` mutated: neither value matches `^\d+-\d+$`.
+- 60: `whole[0]` to `whole[1]`: `{{` and `}}` repeat the same character.
+
+##### parts/textexpander_macros.js
+
+- 65: `adjustments || ''` mutated: the mutated text holds no `%@` adjustment.
+
+#### Candidate equivalents, agent D (paths under hotstring_import/adapters/, lines as in the survivors TSV)
+
+- parts/autohotkey_script.js 32 'S' => '': the send modes set nothing, whatever the letter name (after fix 03ee776e00).
+- parts/autohotkey_script.js 50 < => <=: an unclosed block is reported broken either way.
+- parts/autohotkey_script.js 64 < => <=: the extra undefined line matches nothing.
+- parts/autohotkey_send.js 67, 84 and phraseexpress.js 57 return => undefined: translate() reads any non-true, falsy answer as unsupported_variable.
+- parts/autohotkey_send.js 76 found[2] => found[3]: both groups are set together.
+- parts/autohotkey_send.js 83 repeated[2] => true: Number(undefined) || 1 is still one press.
+- autokey.js 28 and parts/espanso_variables.js 35 '%c' => '': both patterns give an empty format, refused alike (see the %c bug).
+- parts/espanso_variables.js 24 < => <= and 0 => 1: the offset is a non-zero integer there (after fix 841e57d82f).
+- parts/espanso_variables.js 44 return => undefined: same fallback code in translate().
+- typinator.js 59 true => false (raw argument): no date token holds a character to escape.
+- csv.js 26, 28, espanso.js 55, atext.js 25 return 0 => undefined, espanso.js 55 !yaml.length => false: detect() keeps only score > 0.
+
+#### Candidate equivalents, wizard
+
+- advice.js (wizard) 31-33: the '' defaults of other/word/suggestion. No advice text names a value its code does not carry.
+- wizard/planning.js 20: `format` -> true. parse(source, null) detects the format exactly as parse(source).
+- wizard/finish.js 19: `!state.planned` -> false. Import is disabled whenever nothing is planned.
+- wizard/entries.js 41: `<` -> `<=` and 1 -> 2 in the name sort. Names in a folder are unique; only the sign counts.
+- wizard/entries.js 42: `relative` -> true. A leading slash in a path changes no category or output (tried with a dropped folder tree).
+- wizard/preview.js 36: `- 1` -> `+ 1`. Ids of one kind are contiguous, so nothing above a missing index exists.
+- wizard/found.js 68: the ', ' between paths. No tool of the catalogue has two folders on one system.
+
+#### Candidate equivalent mutants, agent F (hotstring_palette), by original line
+
+- search/match.js 73, 74: tier `: 1` -> `: 2`: only the relative order of tiers is read.
+- search/match.js 46: `return false` -> `return true`: then every kept entry is tier 0, same order.
+- search/match.js 78: `left.index - right.index` -> `+`: an always positive comparator keeps the input order in V8 (tried).
+- search/commands.js 26: `|| ''` -> `|| 'mutated'`: empty and 'mutated' both answer null.
+- search/commands.js 27 (all): splitting on trailing blanks already gives an empty last word, so the guard changes nothing.
+- page/state.js 20 (active 0 -> 1, tried), 25 (panelActive): clamped by the first render / reset by openActions.
+- page/digits.js 29: `event.code || ''` -> 'mutated': neither matches the regex.
+- page/digits.js 32: `key >= 0` -> true (indexOf already gives -1); `-1` -> `-2` (both below 0).
+- page/movement.js 44 (`step < 0` -> `<= 0`, `< 1`), 46 (`step > 0` -> `>=`): step is only -1 or 1.
+- page/navigation.js 33: `count - 1` -> `count + 1`: render clamps active to the last row.
+- page/shell.js 68: the whole pause-row guard: active is reset by every query change before it can be read.
+- script.js 34: first render with no state draws what index.html already shows.
