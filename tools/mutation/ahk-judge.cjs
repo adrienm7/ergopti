@@ -125,8 +125,19 @@ MutationAsks(Tests, Ordinal, Slot) {
 	}
 	return Test.unfit == "" && (!IsObject(Test.reached) || Test.reached.Has(Slot))
 }
+; How many of the tests left of a mutant could still kill it, as far as is known.
+MutationLeft(Tests, Order, From, Slot) {
+	Left := 0
+	for At, Ordinal in Order {
+		Test := Tests[Integer(Ordinal)]
+		if At >= From && !(Test.HasOwnProp("reached") && IsObject(Test.reached) && !Test.reached.Has(Slot))
+			Left += 1
+	}
+	return Left
+}
 MutationJudge() {
 	global _TEST_RUN_STARTED
+	static Budget := Integer(EnvGet("ERGOPTI_MUTATION_BUDGET"))
 	; Only a child script of a test loads the mutated file: a child answers once for
 	; the whole process, so it cannot judge several mutants.
 	if !IsSet(${SWITCH}) {
@@ -142,15 +153,20 @@ MutationJudge() {
 			continue
 		Fields := StrSplit(Line, "\`t"), Number := Integer(Fields[1]), Slot := Integer(Fields[2]), State := "survived"
 		MutationTell(Number . "\`tstarted")
-		for Ordinal in MutationOrder(Tests, StrSplit(Fields[3], ","), Killers) {
+		Order := MutationOrder(Tests, StrSplit(Fields[3], ","), Killers), Spent := 0
+		for Place, Ordinal in Order {
+			if Budget && Spent > Budget {
+				State := "capped\`t" . MutationLeft(Tests, Order, Place, Slot)
+				break
+			}
 			if !MutationAsks(Tests, Integer(Ordinal), Slot)
 				continue
 			Entry := Tests[Integer(Ordinal)].entry
 			if Tests[Integer(Ordinal)].pace > 1
 				MutationTell(Number . "\`trunning\`t" . Ordinal)
-			MutationSet(Number)
+			MutationSet(Number), Began := A_TickCount
 			Red := !MutationPasses(Entry)
-			MutationSet(0)
+			MutationSet(0), Spent += A_TickCount - Began
 			if !Red
 				continue
 			if !MutationPasses(Entry) {

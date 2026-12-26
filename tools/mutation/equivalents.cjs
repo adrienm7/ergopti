@@ -62,7 +62,8 @@ function leaveOutEquivalents(mutants) {
 }
 
 /**
- * Takes the listed equivalents out of the survivors.
+ * Takes the listed equivalents out of the survivors. One the time budget of a mutant
+ * cut short stays « not judged », and its entry is not stale for all that.
  * @param {object[]} mutants The judged mutants.
  * @param {object[]} equivalents The entries.
  * @param {string[]} open The states of a mutant no test killed.
@@ -74,7 +75,8 @@ function acceptEquivalents(mutants, equivalents, open) {
 		if (mutant.state !== NOT_RERUN && !open.includes(mutant.state)) continue;
 		if (mutant.entries.length === 0) continue;
 		mutant.entries.forEach((entry) => used.add(entry));
-		if (mutant.state !== NOT_RERUN) mutant.state = 'equivalent';
+		// Out of time, it never met the tests that could prove its entry wrong.
+		if (mutant.state !== NOT_RERUN && !mutant.capped) mutant.state = 'equivalent';
 	}
 	return equivalents.filter((entry) => !used.has(entry));
 }
