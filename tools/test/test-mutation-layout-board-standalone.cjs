@@ -101,7 +101,7 @@ function fakeDocument(log) {
 		},
 		head: {
 			append(script) {
-				log.scripts.push(script.src);
+				log.scripts.push(`${script.tag} ${script.src}`);
 				queueMicrotask(() => (log.broken === script.src ? script.onerror() : script.onload()));
 			}
 		},
@@ -227,7 +227,10 @@ test('the export assets load on the first download only', async () => {
 	const [first, second] = [host.exportAssets(), host.exportAssets()];
 	assert.equal(await first, await second);
 	assert.equal(await host.exportAssets(), await first);
-	assert.deepEqual(log.scripts, ['../vendor/fengari-web.js', '_generated/klc_generator.js']);
+	assert.deepEqual(log.scripts, [
+		'script ../vendor/fengari-web.js',
+		'script _generated/klc_generator.js'
+	]);
 	const [{ scope, data, generator }] = log.assembled;
 	assert.equal(log.assembled.length, 1);
 	assert.equal(scope, vm.runInContext('window', context));
