@@ -5,6 +5,7 @@
 ; DESCRIPTION:
 ; Ending a prepared update first ends its download. A handle Windows refuses to
 ; close at that moment keeps the update in the queue, or nobody would close it.
+; An update that names no file makes none.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -37,3 +38,13 @@ _UpdDebt_Case(Folder) {
 }
 Test("Prepared update: a handle left open by its download keeps it (updater-staged-files)",
 	() => CaptureFiles_With(_UpdDebt_Case))
+
+_UpdDebt_NoFile(Folder) {
+	Owner := _UpdStg_New(Folder . "\new.exe", Folder . "\swap.ps1")
+	; Two files are announced and none is named.
+	Owner.Paths := {Count: 2, __Enum: (This, Number) => (*) => false}
+	AssertEqual("", CaptureFiles_Openings(() => AssertEqual(false, Owner.AcquireExclusive())), "nothing is opened")
+	AssertEqual(0, Owner.Files.Count)
+}
+Test("Prepared update: without the name of a file nothing is made (updater-staged-files)",
+	() => CaptureFiles_With(_UpdDebt_NoFile))

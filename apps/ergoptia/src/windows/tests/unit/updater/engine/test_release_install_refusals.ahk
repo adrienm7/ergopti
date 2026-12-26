@@ -107,6 +107,10 @@ _UpdIns_Started(Install) {
 	AssertEqual(false, ReleaseInstall_Busy())
 	AssertEqual(false, Install.Observer.Call("failed", RELEASE_INSTALL_REASONS["verify"]), "an install stops once")
 	AssertEqual("", Install.Told)
+	ReleaseInstall_Start("v1", "dev", Install.Ports)
+	Install.TakeTold()
+	AssertTrue(Install.Observer.Call("failed"))
+	AssertEqual("v1 failed unexpected C:\backup", Install.TakeTold(), "a stop without a reason is an unexpected one")
 }
 Test("Chosen release: its phases reach the page until it stops (chosen-release-install)",
 	() => ChosenInstall_With(_UpdIns_Started))
