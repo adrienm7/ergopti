@@ -169,6 +169,21 @@ _LNLC_Refused() {
 }
 _LOCH_Case("refused", _LNLC_Refused)
 
+; Every documented refusal is certain: the library holds nothing, and the next try goes on.
+_LNLC_Documented() {
+	for Status in [-1, -2, -3, -4, -5, -6, -9] {
+		_LNLB_Registers(Status)
+		_LNLB_Refused("Terminal route registration failed with status " . Status, _LNLB_Refresh)
+		_LNLB_Registers(0)
+		_LOCH_Equal(1, _LNLB_Refresh(), "after status " . Status)
+	}
+	; The library took this one and nothing published it: only a stop settles it.
+	_LNLB_InFrame(0, _LNLB_Register)
+	_LNLB_Refused("The native registration scope cannot be issued.", () => _LNLB_InFrame(0, (*) => 0), "a registration nobody published")
+	_LNLB_Stopped()
+}
+_LOCH_Case("documented", _LNLC_Documented)
+
 
 
 

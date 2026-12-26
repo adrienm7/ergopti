@@ -14,6 +14,7 @@
 for _LNLL_Row in [["unloaded", "a library that lacks a part is released"], ["issued", "each export is read once"],
 	["resident", "a changed issuance is refused, never loaded again"], ["registered", "a held recipe outlives its registration"],
 	["held", "an unusable held list retires nothing"], ["refused", "an unknown answer waits for the stop"],
+	["documented", "a documented refusal lets the next registration in"],
 	["pruned", "a retirement matches the held list"], ["custody", "a registered row needs its layout"],
 	["answered", "a retirement tells whether it was done"], ["supplied", "a port retires no row the library holds"],
 	["outside", "a direct registration is uncertain"], ["stop", "a stop needs the retained lifetime"],
