@@ -22,6 +22,7 @@ const os = require('node:os');
 const path = require('node:path');
 const paths = require('../lib/paths.cjs');
 const metadata = require('../lib/app-metadata.cjs');
+const { stageOf } = require('../lib/platform-stages.cjs');
 const { isolateProcessGitEnv } = require('./lib/isolated-git-env.cjs');
 
 isolateProcessGitEnv();
@@ -189,7 +190,9 @@ try {
 		issues: `${kept.repository}/issues`
 	}))
 		assert.equal(seen[name], value, name);
-	assert.deepEqual(seen.description, data.description);
+	const { notice } = stageOf('linux');
+	assert.deepEqual(seen.description, [...data.description, ...(notice ? [notice] : [])]);
+	assert.equal(seen.linuxStage, notice);
 	assert.deepEqual(seen.freedesktopCategories, data.freedesktop_categories);
 	assert.deepEqual(seen.keywords, data.keywords);
 	for (const value of [seen, seen.description, seen.freedesktopCategories, seen.keywords])

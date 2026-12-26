@@ -90,14 +90,14 @@ function run({ args = [], files = {}, incomplete = ['h'], extra, tables = true, 
 	};
 	const console_ = fakeConsole();
 	const process_ = fakeProcess({ argv: ['node', 'x', ...args] });
-	load(tool('dev', 'rank-graded-costs.cjs'), {
+	load(tool('dev', 'measure/rank-graded-costs.cjs'), {
 		console: console_,
 		process: process_,
 		fakes: {
 			fs,
 			path,
 			vm,
-			'../lib/paths.cjs': { shared: (name) => `/${name}` }
+			'../../lib/paths.cjs': { shared: (name) => `/${name}` }
 		}
 	});
 	return { out: process_.written.join(''), err: console_.err, engines, writes: process_.written };

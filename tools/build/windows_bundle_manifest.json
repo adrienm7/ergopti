@@ -60,12 +60,12 @@
 		{
 			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
 			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
-			"why": "Managed Ollama loads this assembly beside its worker. A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "Managed Ollama loads this assembly beside its worker. A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
 			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
-			"why": "Managed Ollama loads this assembly beside its worker. A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "Managed Ollama loads this assembly beside its worker. A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ollama-model-pull.ps1",
@@ -284,61 +284,61 @@
 			"source": "apps/ergoptia/src/windows/vendor/ergopti_native_proxy_ex.dll",
 			"dest": "vendor/ergopti_native_proxy_ex.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti_network_pac.dll",
 			"dest": "vendor/ergopti_network_pac.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti_updater_clock.dll",
 			"dest": "vendor/ergopti_updater_clock.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti_windows_proxy_config.dll",
 			"dest": "vendor/ergopti_windows_proxy_config.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti_winhttp_transport.dll",
 			"dest": "vendor/ergopti_winhttp_transport.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti_relay_hop.dll",
 			"dest": "vendor/ergopti_relay_hop.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics_file_identity.dll",
 			"dest": "vendor/ergopti_diagnostics_file_identity.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti_diagnostics_uia_proxy.dll",
 			"dest": "vendor/ergopti_diagnostics_uia_proxy.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
 			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_runtime_observation.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
 			"dest": "apps/ergoptia/src/windows/ai/engine/ollama/ergopti_ollama_managed_native.dll",
 			"built_by": "tools/build/build_windows_script_assemblies.ps1",
-			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/shortcuts/native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
+			"why": "A shipped script C# source, compiled at build time (apps/ergoptia/src/windows/platform/script_native/script_assemblies/assemblies.json) so no script compiles C# at run time (tools/ci/windows-exe-av-surface.json inline_csharp_compile)."
 		},
 		{
 			"source": "packages/layout/layouts/catalog/common/index.json",

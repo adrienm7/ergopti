@@ -171,7 +171,7 @@ test('seven measured openings by default, after one that warms up', async (t) =>
 	const [command, args, options] = seen.generated;
 	assert.equal(command, '/node');
 	assert.deepEqual(args, [
-		repoPaths.abs('tools', 'dev', 'gen-demo-metrics.cjs'),
+		repoPaths.abs('tools', 'dev', 'site/gen-demo-metrics.cjs'),
 		'--days=365',
 		`--out=${seen.data}`
 	]);

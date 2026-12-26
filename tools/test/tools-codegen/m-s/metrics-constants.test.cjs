@@ -139,6 +139,7 @@ for (const [name, damage, message] of [
 
 const ledger = () => ({
 	format_version: 3,
+	ledger_version: 7,
 	idle_cut_ms: 500,
 	max_events: 40,
 	max_events_json_bytes_per_keystroke: 90,
@@ -158,6 +159,7 @@ test('the ledger rule reaches both engines', (t) => {
 		'.control_tokens.TAB=string:[TAB2]',
 		'.format_version=number:3',
 		'.idle_cut_ms=number:500',
+		'.ledger_version=number:7',
 		'.max_events=number:40',
 		'.max_events_json_bytes_per_keystroke=number:90',
 		'.meta_keys.dt=boolean:true',
@@ -188,6 +190,7 @@ test('the ledger rule reaches both engines', (t) => {
 	assert.ok(ahk.startsWith('\uFEFF; windows/_generated/ledger_rows.ahk\n'));
 	for (const line of [
 		'global LEDGER_ROW_FORMAT_VERSION := 3',
+		'global LEDGER_VERSION := 7',
 		'global LEDGER_ROW_IDLE_CUT_MS := 500',
 		'global LEDGER_ROW_MAX_EVENTS := 40',
 		'global LEDGER_ROW_MAX_EVENTS_JSON_BYTES := 90'
@@ -207,6 +210,7 @@ test('the ledger rule reaches both engines', (t) => {
 
 const numbers = [
 	'format_version',
+	'ledger_version',
 	'idle_cut_ms',
 	'max_events',
 	'max_events_json_bytes_per_keystroke'

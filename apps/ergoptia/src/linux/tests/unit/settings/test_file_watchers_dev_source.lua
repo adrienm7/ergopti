@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: File Watchers Developer Source Tests
 --- DESCRIPTION:
---- A developer run (tools/dev/run-linux-dev.sh) restarts the daemon when a
+--- A developer run (tools/dev/run-app/run-linux-dev.sh) restarts the daemon when a
 --- saved .lua of the clone settles, as the macOS developer app reloads on one.
 --- These tests pin that a nested driver .lua calls on_source_change and not
 --- the hotstring reload, that a test file or a TOML does not, and that an

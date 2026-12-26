@@ -68,7 +68,7 @@ assert.deepEqual(problems, [], `video product names:\n  ${problems.join('\n  ')}
 
 // The data step hands the scenes the current name and route.
 const prepare = fs.readFileSync(
-	repoPaths.abs('video', 'src', 'common', 'scripts', 'prepare.mjs'),
+	repoPaths.abs('video', 'src', 'node', 'scripts', 'prepare.mjs'),
 	'utf8'
 );
 assert.match(prepare, /name: products\.name\('app', 'display'\)/);

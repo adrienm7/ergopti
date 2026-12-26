@@ -3866,7 +3866,7 @@ local function main()
 	-- When luv is available, uses native inotify; otherwise falls back
 	-- to mtime polling driven by the event loop's onPeriodic callback.
 	if file_watchers then
-		-- A developer run (tools/dev/run-linux-dev.sh) also restarts on a saved
+		-- A developer run (tools/dev/run-app/run-linux-dev.sh) also restarts on a saved
 		-- .lua of the clone, as the macOS developer app reloads on one.
 		local DevSource = require("core.lifecycle.engine.dev_source")
 		file_watchers.start({

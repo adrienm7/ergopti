@@ -25,10 +25,10 @@
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
 const { REPO_ROOT, appPath } = require('../lib/paths.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
+const { trackedUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = REPO_ROOT;
 const TOOL_TESTS = new RegExp(
@@ -146,16 +146,14 @@ function findingsOf(source, language) {
 
 /** Every tracked or new test source, with its findings. */
 function scan() {
-	const trees = ['windows', 'macos', 'linux', '_shared'].map(
-		(name) => `${appPath(name, 'tests')}/`
+	const trees = ['windows', 'macos', 'linux', '_shared'].map((name) =>
+		path.relative(ROOT, appPath(name, 'tests')).split(path.sep).join('/')
 	);
-	const files = gitPaths(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+	const tooling = trackedUnder(['tools'], { untracked: true }).filter((file) =>
+		TOOL_TESTS.test(file)
+	);
+	const files = [...trackedUnder(trees, { untracked: true }), ...tooling]
 		.filter((file) => LANGUAGE[path.extname(file)] && fs.existsSync(path.join(ROOT, file)))
-		.filter(
-			(file) =>
-				trees.some((tree) => file.startsWith(path.relative(ROOT, path.resolve(ROOT, tree)))) ||
-				TOOL_TESTS.test(file)
-		)
 		// Its own patterns and samples are not tests that vary.
 		.filter((file) => !/(?:find|test-find)-unstable-tests\.cjs$/.test(file));
 	return {

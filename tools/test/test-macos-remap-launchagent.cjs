@@ -43,6 +43,7 @@ const {
 	commandPlan: swiftLauncherCommandPlan,
 	run: runSwiftLauncherGate
 } = require('./run-macos-swift-launcher.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LAUNCHER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'launcher');
@@ -56,15 +57,9 @@ const RAW_PACKAGE = fs.readFileSync(path.join(LAUNCHER_ROOT, 'Package.swift'), '
 
 /** Reads every matching source file under one fixed tree. */
 function readTree(directory, extension) {
-	return fs
-		.readdirSync(directory, { withFileTypes: true })
-		.flatMap((entry) => {
-			const entryPath = path.join(directory, entry.name);
-			if (entry.isDirectory()) return readTree(entryPath, extension);
-			return entry.isFile() && entry.name.endsWith(extension)
-				? [fs.readFileSync(entryPath, 'utf8')]
-				: [];
-		})
+	return filesUnder(directory)
+		.filter((file) => file.endsWith(extension))
+		.map((file) => fs.readFileSync(file, 'utf8'))
 		.join('\n');
 }
 

@@ -25,7 +25,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 
-const NATIVE = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src', 'windows', 'shortcuts', 'native');
+const NATIVE = path.join(
+	REPO_ROOT,
+	'apps',
+	'ergoptia',
+	'src',
+	'windows',
+	'platform',
+	'script_native'
+);
 const SOURCES = ['ergopti_lua_export.c', 'ergopti_lua_export_test.c'];
 // Statement keywords a declaration-shaped line can start with.
 const KEYWORDS = new Set(['return', 'goto', 'break', 'continue', 'else', 'case', 'do']);

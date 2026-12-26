@@ -36,6 +36,30 @@ helpers.describe("activation retired under a refused timer stop", function()
 		end)
 	end)
 
+	helpers.it("admits no work once a later resume restores its authorization", function()
+		with_owner(nil, function(f)
+			local token = retired(f, "complete")
+			f.owner.resume()
+			helpers.assert_eq(f.controller.is_current(token, 1), false)
+		end)
+	end)
+
+	helpers.it("never continues from a timer whose acquisition was refused", function()
+		with_owner(nil, function(f)
+			f.begin()
+			f.pause()
+			local handle
+			f.answers["timer.after"] = function(armed)
+				handle = armed
+				armed.timer = nil
+				return armed, false
+			end
+			f.stage()
+			handle.callback()
+			helpers.assert_eq(f.resumes, {})
+		end)
+	end)
+
 	helpers.it("stages nothing for a resume while the gate is still closed", function()
 		with_owner(nil, function(f)
 			retired(f, "complete")

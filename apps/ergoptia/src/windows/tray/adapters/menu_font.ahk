@@ -176,8 +176,8 @@ _TrayMenuFont_Face(Font) {
 		}
 		return { Family: Face["family"], Path: Path }
 	} catch as Err {
-		_TrayMenuFont.Refused[Font] := Err.Message
-		LoggerError("TrayMenuFont", "The tray menu keeps the system font: {1}.", Err.Message)
+		_TrayMenuFont.Refused[Font] := ErrorNet_Describe(Err)
+		LoggerError("TrayMenuFont", "The tray menu keeps the system font: {1}.", _TrayMenuFont.Refused[Font])
 		return 0
 	}
 }
@@ -411,8 +411,8 @@ TrayMenuFont_OnInitPopup(wParam, lParam, Msg, Hwnd) {
 	if IsObject(Face) {
 		try _TrayMenuFont_Handle(Face.Family)
 		catch as Err {
-			_TrayMenuFont.Refused[Font] := Err.Message
-			LoggerError("TrayMenuFont", "The tray menu keeps the system font: {1}.", Err.Message)
+			_TrayMenuFont.Refused[Font] := ErrorNet_Describe(Err)
+			LoggerError("TrayMenuFont", "The tray menu keeps the system font: {1}.", _TrayMenuFont.Refused[Font])
 			Face := 0
 		}
 	}

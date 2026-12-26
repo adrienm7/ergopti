@@ -30,6 +30,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -82,17 +83,10 @@ function isControlKeyword(name) {
  * Collects every test source file under a tree.
  * @param {string} dir - Absolute directory to walk.
  * @param {string} ext - File extension to keep (".ahk" or ".lua").
- * @param {string[]} out - Accumulator.
  * @returns {string[]} Absolute file paths.
  */
-function walk(dir, ext, out = []) {
-	if (!fs.existsSync(dir)) return out;
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const p = path.join(dir, entry.name);
-		if (entry.isDirectory()) walk(p, ext, out);
-		else if (entry.name.endsWith(ext)) out.push(p);
-	}
-	return out;
+function testSources(dir, ext) {
+	return fs.existsSync(dir) ? filesUnder(dir).filter((file) => file.endsWith(ext)) : [];
 }
 
 /** Repo-relative POSIX path, so findings are copy-pasteable into an editor. */
@@ -402,7 +396,7 @@ function sharedAhkFunctionBlocks() {
 	sharedAhkBlocks = new Map();
 	for (const tree of TREES) {
 		if (tree.ext !== '.ahk') continue;
-		for (const file of walk(tree.dir, tree.ext)) {
+		for (const file of testSources(tree.dir, tree.ext)) {
 			if (rel(file).includes('/tests/fixtures/')) continue;
 			for (const [name, blk] of ahkAllFunctionBlocks(fs.readFileSync(file, 'utf8'))) {
 				if (!sharedAhkBlocks.has(name)) sharedAhkBlocks.set(name, blk);
@@ -1357,7 +1351,7 @@ function scan() {
 		'pcall-swallow': []
 	};
 	for (const tree of TREES) {
-		for (const file of walk(tree.dir, tree.ext)) {
+		for (const file of testSources(tree.dir, tree.ext)) {
 			const src = fs.readFileSync(file, 'utf8');
 			findings.tautology.push(...findTautologies(file, src, tree.ext));
 			findings['dead-test'].push(...findDeadTests(file, src, tree.ext));

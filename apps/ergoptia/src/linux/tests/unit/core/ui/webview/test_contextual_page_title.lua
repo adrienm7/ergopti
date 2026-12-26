@@ -232,6 +232,9 @@ helpers.describe("a contextual title belongs to one request (Linux)", function()
 			collectgarbage()
 			helpers.assert_eq(manager.contextual_title_current(receipt), true, "kept while the receipt is")
 			receipt = nil
+			-- A compiled trace keeps the functions it calls, and which calls LuaJIT
+			-- compiles depends on addresses: one run in 170 found the title still held.
+			if jit then jit.flush() end
 			collectgarbage()
 			collectgarbage()
 			helpers.assert_nil(held.current, "a picker opened all day keeps no old title")

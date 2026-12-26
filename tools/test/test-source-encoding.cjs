@@ -38,6 +38,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCAN_DIRS = ['apps/ergoptia', 'tools', 'src', 'apps'];
@@ -77,28 +78,6 @@ const problems = [];
 let scanned = 0;
 
 /**
- * Recursively collects every text asset under a directory.
- * @param {string} dir Absolute directory path.
- * @param {Array<string>} out Accumulator of absolute file paths.
- */
-function collect(dir, out) {
-	let entries;
-	try {
-		entries = fs.readdirSync(dir, { withFileTypes: true });
-	} catch {
-		return;
-	}
-	for (const entry of entries) {
-		if (entry.isDirectory()) {
-			if (SKIP_DIRS.has(entry.name)) continue;
-			collect(path.join(dir, entry.name), out);
-		} else if (EXTENSIONS.includes(path.extname(entry.name))) {
-			out.push(path.join(dir, entry.name));
-		}
-	}
-}
-
-/**
  * Reports the 1-based line number of a byte offset, for a legible failure.
  * @param {Buffer} buf File contents.
  * @param {number} offset Byte offset.
@@ -113,7 +92,12 @@ function lineOf(buf, offset) {
 }
 
 const files = [];
-for (const dir of SCAN_DIRS) collect(path.join(ROOT, dir), files);
+for (const dir of SCAN_DIRS.map((name) => path.join(ROOT, name)).filter(fs.existsSync))
+	files.push(
+		...filesUnder(dir, (name) => SKIP_DIRS.has(name)).filter((file) =>
+			EXTENSIONS.includes(path.extname(file))
+		)
+	);
 
 for (const file of files) {
 	const rel = path.relative(ROOT, file).replace(/\\/g, '/');

@@ -70,6 +70,7 @@ const COMMANDS = {
 	// Windows ships a python3 alias that opens the Store instead of running.
 	python3: ['--version'],
 	pwsh: ['-NoProfile', '-Command', 'exit 0'],
+	javac: ['-version'],
 	lua: ['-v'],
 	'lua5.4': ['-v'],
 	luajit: ['-v'],
