@@ -21,7 +21,10 @@ final class Backup {
 		"captureSeen",
 		EmojiUses.COUNTS,
 		Mails.KNOWN,
-		Clavier.LEARNED
+		Clavier.LEARNED,
+		// The keys of the sites are secrets.
+		Web.KEY + "klipy",
+		Web.KEY + "giphy"
 	);
 
 	private Backup() {}

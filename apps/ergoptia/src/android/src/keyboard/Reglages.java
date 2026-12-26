@@ -60,7 +60,8 @@ public final class Reglages
 		VOICE = 14,
 		BACKUP = 15,
 		PRIVACY = 16,
-		PAD = 17;
+		PAD = 17,
+		GIFS = 18;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -80,6 +81,7 @@ public final class Reglages
 		"Sauvegarde",
 		"Vie privée et version",
 		"Pavé numérique",
+		"GIF et mèmes",
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -100,6 +102,7 @@ public final class Reglages
 		Icons.SAVE,
 		Icons.LOCK,
 		Icons.DIALS,
+		Icons.GIF,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -340,6 +343,9 @@ public final class Reglages
 			case BACKUP:
 				backup();
 				break;
+			case GIFS:
+				gifs();
+				break;
 			case PAD:
 				pad();
 				break;
@@ -461,9 +467,10 @@ public final class Reglages
 		entry(SUGGESTIONS, prefs.getInt("tips", 3) == 0 ? "Désactivées" : "Mots et hotstrings");
 		ui.menu("Outils");
 		entry(CLIPS, "Historique, dernière capture");
+		entry(GIFS, Web.on(prefs) ? "Activés, recherche par Internet" : "Désactivés");
 		entry(VOICE, "Écrire en parlant, lire à voix haute");
 		entry(BACKUP, "Exporter, importer, remettre d’origine");
-		entry(PRIVACY, "Aucun accès à Internet");
+		entry(PRIVACY, Web.on(prefs) ? "Internet : recherche de GIF seulement" : "Internet n’est jamais utilisé");
 		ui.menu("Android");
 		ui.link(
 			"Claviers d’Android",
@@ -1366,6 +1373,70 @@ public final class Reglages
 		ui.toggle("Même disposition sur ses touches", "", "physical", true);
 	}
 
+	private void gifs() {
+		ui.card(
+			"GIF et mèmes",
+			"Une recherche dans la barre du haut, à côté des emojis. Elle passe par Internet : quand tu l’ouvres, les derniers mots écrits, quatre au plus, sont envoyés au site choisi. Rien n’est envoyé avant, ni dans un champ de mot de passe."
+		);
+		ui.toggle("Activer les GIF", "", Web.ON, false, again);
+		if (!Web.on(prefs)) {
+			Web.clear(this);
+			return;
+		}
+		ui.toggle("Contenu tout public", "Demandé aux sites, sans garantie", Web.SAFE, true);
+		ui.card(
+			"Sites",
+			"Une clé gratuite se crée sur le site ; elle reste sur cet appareil et n’est pas dans la sauvegarde."
+		);
+		String last = "";
+		for (final Web.Source s : Web.Source.values()) {
+			if (s.key != null && !s.key.equals(last)) {
+				last = s.key;
+				ui.link(
+					"Clé " + s.name,
+					s.ready(prefs) ? "Enregistrée" : "À ajouter pour chercher sur " + s.name,
+					"",
+					new Act() {
+						void run() {
+							key(s);
+						}
+					}
+				);
+			}
+			if (s.ready(prefs)) ui.toggle(s.name + " : " + s.kind, "", "gif_" + s.name(), true);
+		}
+	}
+
+	private void key(final Web.Source s) {
+		final EditText t = ui.field("Clé " + s.name, false);
+		t.setText(prefs.getString(Web.KEY + s.key, ""));
+		new AlertDialog.Builder(this)
+			.setTitle("Clé " + s.name)
+			.setView(t)
+			.setPositiveButton(
+				"Enregistrer",
+				new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int i) {
+						prefs
+							.edit()
+							.putString(Web.KEY + s.key, t.getText().toString().trim())
+							.apply();
+						show(page);
+					}
+				}
+			)
+			.setNeutralButton(
+				"Créer une clé",
+				new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int i) {
+						startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(s.site)));
+					}
+				}
+			)
+			.setNegativeButton("Annuler", null)
+			.show();
+	}
+
 	/** The field the preview of the digits stands for. */
 	private Pad.Kind sample = Pad.Kind.DIGITS;
 
@@ -2032,7 +2103,7 @@ public final class Reglages
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"L’application n’a pas la permission d’aller sur Internet et n’enregistre rien de ce qui est tapé. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Internet ne sert qu’à la recherche de GIF, désactivée tant que tu ne l’actives pas : elle envoie alors les mots cherchés, et eux seuls, au site choisi. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."

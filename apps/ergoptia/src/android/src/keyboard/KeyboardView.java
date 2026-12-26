@@ -164,6 +164,7 @@ final class KeyboardView extends View {
 			Icons.VOICE,
 			Icons.HANDS,
 			Icons.EMOJI,
+			Icons.GIF,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -175,13 +176,15 @@ final class KeyboardView extends View {
 			"Dictée",
 			"Deux mains ou fusionné",
 			"Emojis",
+			"GIF et mèmes",
 		};
 	/** The tools from left to right, and those the bar shows until the user chooses. */
-	private static final int EMOJI_TOOL = 8;
+	private static final int EMOJI_TOOL = 8,
+		GIF_TOOL = 9;
 	/** The buttons of the bar stay close together, wide enough for a finger. */
 	private static final int TOOL_WIDEST = 52;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
-	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(4, 6, 7, EMOJI_TOOL);
+	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
+	static final List<Integer> TOOLS_ON = java.util.Arrays.asList(4, 6, 7, EMOJI_TOOL, GIF_TOOL);
 	/** The tool a narrow screen has no use for. */
 	private static final int HANDS_TOOL = 7;
 	private final List<Integer> tools = new ArrayList<Integer>();
@@ -295,6 +298,17 @@ final class KeyboardView extends View {
 				}
 			)
 		);
+		if (!gifBox.isEmpty()) l.add(
+			part(
+				TOOL_NAMES[GIF_TOOL],
+				gifBox,
+				new Runnable() {
+					public void run() {
+						host.tool(GIF_TOOL);
+					}
+				}
+			)
+		);
 		if (!emojiBox.isEmpty()) l.add(
 			part(
 				TOOL_NAMES[EMOJI_TOOL],
@@ -403,7 +417,8 @@ final class KeyboardView extends View {
 	/** The ends of the bar, and the width of the keys below them. */
 	private float barFrom, barTo, barKey;
 	/** The button of the emojis, at the right end of the bar while it offers words; and whether words fill the bar. */
-	private final RectF emojiBox = new RectF();
+	private final RectF emojiBox = new RectF(),
+		gifBox = new RectF();
 	static final String EMOJI_STAYS = "emojiStays",
 		FILLS = "tipsFill";
 	/** A suggestion widens by this much at most to fill the bar. */
@@ -1061,12 +1076,17 @@ final class KeyboardView extends View {
 		}
 		// The emojis stay in reach while the words take the bar.
 		emojiBox.setEmpty();
+		gifBox.setEmpty();
 		if (typing && !shownTools && !padded() && prefs().getBoolean(EMOJI_STAYS, true)) {
 			over(emojiBox, barTo - barKey / 2, top, bottom);
 			Icons.draw(c, Icons.EMOJI, emojiBox.centerX(), emojiBox.centerY(), 23 * dp, colors.contrastOnBack(), false);
+			if (Web.on(prefs())) {
+				over(gifBox, barTo - barKey / 2 - Math.max(unit, 38 * dp), top, bottom);
+				Icons.draw(c, Icons.GIF, gifBox.centerX(), gifBox.centerY(), 23 * dp, colors.contrastOnBack(), false);
+			}
 		}
 		float left = typing ? moreBox.right + 5 * dp : barFrom;
-		float free = emojiBox.isEmpty() ? barTo : emojiBox.left - 5 * dp;
+		float free = emojiBox.isEmpty() ? barTo : (gifBox.isEmpty() ? emojiBox : gifBox).left - 5 * dp;
 		if (geared && all) over(gearBox, barTo - barKey / 2, top, bottom);
 		else gearBox.set(free, top, Math.max(free, barTo), bottom);
 		if (geared && all) Icons.draw(c, Icons.SETTINGS, gearBox.centerX(), gearBox.centerY(), 24 * dp, colors.ink, false);
@@ -1160,6 +1180,7 @@ final class KeyboardView extends View {
 		for (int i : TOOL_ORDER)
 			if (
 				(i != EMOJI_TOOL || !padded()) &&
+				(i != GIF_TOOL || (!padded() && Web.on(prefs()))) &&
 				prefs().getBoolean("tool" + i, TOOLS_ON.contains(i)) &&
 				(wide || i != HANDS_TOOL)
 			) tools.add(i);
@@ -1487,6 +1508,10 @@ final class KeyboardView extends View {
 			buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 			if (moreBox.contains(x, y)) {
 				shownTools = !shownTools;
+				return;
+			}
+			if (gifBox.contains(x, y)) {
+				host.tool(GIF_TOOL);
 				return;
 			}
 			if (emojiBox.contains(x, y)) {

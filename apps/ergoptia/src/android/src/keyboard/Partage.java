@@ -20,7 +20,9 @@ public final class Partage extends ContentProvider {
 
 	private File file(Uri u) throws FileNotFoundException {
 		String n = u.getLastPathSegment();
-		if (n == null || !n.matches("capture(-\\d+)?\\.(png|jpg|webp)")) throw new FileNotFoundException("unknown file");
+		if (
+			n == null || !n.matches("capture(-\\d+)?\\.(png|jpg|webp)|web\\.(gif|png|jpeg|webp)")
+		) throw new FileNotFoundException("unknown file");
 		// The one just taken, or one kept with the copied texts.
 		return new File(n.indexOf('-') < 0 ? getContext().getCacheDir() : Clips.pictures(getContext()), n);
 	}
@@ -43,7 +45,13 @@ public final class Partage extends ContentProvider {
 	@Override
 	public String getType(Uri u) {
 		String n = String.valueOf(u.getLastPathSegment());
-		return n.endsWith("jpg") ? "image/jpeg" : n.endsWith("webp") ? "image/webp" : "image/png";
+		return n.endsWith("gif")
+			? "image/gif"
+			: n.endsWith("jpg") || n.endsWith("jpeg")
+				? "image/jpeg"
+				: n.endsWith("webp")
+					? "image/webp"
+					: "image/png";
 	}
 
 	@Override

@@ -29,6 +29,7 @@ public class Clavier
 		ClipPage.Host,
 		Clips.Place,
 		Captures.Host,
+		Gifs.Host,
 		Dictee.Host,
 		Lecture.Host,
 		SharedPreferences.OnSharedPreferenceChangeListener
@@ -477,6 +478,7 @@ public class Clavier
 		last = null;
 		if (i == 7) act("hands");
 		else if (i == 8) emojis();
+		else if (i == 9) gifs();
 		else if (i == 4) clips();
 		else if (i == 5) speak();
 		else if (i == 6) voice();
@@ -1050,7 +1052,7 @@ public class Clavier
 			String mime = captures.mime;
 			captures.done();
 			clips.add(f, mime);
-			give(f, mime, direct);
+			give(f, mime, direct, "Capture d’écran", "Capture copiée : colle-la dans le champ");
 		} catch (java.io.IOException e) {
 			captures.done();
 			said("Capture illisible");
@@ -1058,9 +1060,9 @@ public class Clavier
 	}
 
 	/** Puts a screenshot in the field when the application takes it there, else in the clipboard. */
-	private void give(java.io.File f, String mime, boolean direct) {
+	private void give(java.io.File f, String mime, boolean direct, String name, String copied) {
 		android.net.Uri u = Partage.uri(this, f);
-		android.content.ClipDescription d = new android.content.ClipDescription("Capture d’écran", new String[] { mime });
+		android.content.ClipDescription d = new android.content.ClipDescription(name, new String[] { mime });
 		InputConnection c = getCurrentInputConnection();
 		if (
 			direct &&
@@ -1077,14 +1079,14 @@ public class Clavier
 		((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(
 			new android.content.ClipData(d, new android.content.ClipData.Item(u))
 		);
-		said("Capture copiée : colle-la dans le champ");
+		said(copied);
 	}
 
 	@Override
 	public void picture(Clips.Clip k) {
 		closeList();
 		last = null;
-		give(clips.picture(k), k.mime, image(k.mime));
+		give(clips.picture(k), k.mime, image(k.mime), "Capture d’écran", "Capture copiée : colle-la dans le champ");
 	}
 
 	@Override
@@ -1335,6 +1337,28 @@ public class Clavier
 		closeList();
 		list = new Emojis(this, this, view.colors, view.getWidth(), learns && !secret);
 		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
+	}
+
+	/** The page of GIFs, on the words just written; a password is never searched. */
+	private void gifs() {
+		if (!Web.on(Store.prefs(this))) return;
+		String words = secret ? "" : Web.asked(before());
+		view.stop();
+		closeList();
+		list = new Gifs(this, this, view.colors, view.getWidth(), words);
+		frame.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, view.getHeight()));
+	}
+
+	@Override
+	public void picture(byte[] b) {
+		String mime = Web.mime(b);
+		try {
+			java.io.File f = Web.ready(this, b);
+			close();
+			give(f, mime, image(mime), "Image", "Image copiée : colle-la dans le champ");
+		} catch (java.io.IOException e) {
+			said("Image illisible");
+		}
 	}
 
 	@Override
