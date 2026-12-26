@@ -43,8 +43,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
 - [ ] **Bring back the lint and CI commits of the phone keyboard** (`0f92e5c158`, `a6fc43daf1`).
-- [ ] **More languages in the word engine:** German first, then Spanish, Italian, Portuguese and Dutch. Afterwards, one
-      learning core shared by the phone and the computers.
+- [ ] **More languages in the word engine:** German, Spanish, Italian, Portuguese and Dutch are ready on
+      `keyboard-intelligence` (`18726ce08f..3982b00fc8`). To land them: a `glued` line per language in `context.toml`,
+      measured with words stuck two by two; the copy of `languages/<name>/words.txt` in `make-assets.mjs`; capitals kept by a
+      correction (« Straße »); the scan records of the dictionaries, by name.
+- [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
+      and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Land `v2-reorg-tools-7`** (it holds ranges 5 and 7) after a complete CI run on the three systems, then split
       `tools/test` by area.
 - [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
