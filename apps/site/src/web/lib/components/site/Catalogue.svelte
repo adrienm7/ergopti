@@ -36,16 +36,20 @@ request, how we differ, with the version read and its sources.
 			<h3>{entry.name}</h3>
 			{#if entry.note}
 				{#if entry.note.summary}<p>{entry.note.summary}</p>{/if}
-				<h4 class="side good">{t('compare.better')}</h4>
-				<MarkedList items={entry.note.better} good />
+				{#if entry.note.better.length}
+					<h4 class="side good">{t('compare.better')}</h4>
+					<MarkedList items={entry.note.better} good />
+				{/if}
 			{/if}
 			<details>
 				<summary>{t(entry.note ? 'compare.details' : 'compare.source')}</summary>
 				{#if entry.note}
-					<h4 class="side">{t('compare.differ')}</h4>
-					<ul>
-						{#each entry.note.differ as line (line)}<li>{line}</li>{/each}
-					</ul>
+					{#if entry.note.differ.length}
+						<h4 class="side">{t('compare.differ')}</h4>
+						<ul>
+							{#each entry.note.differ as line (line)}<li>{line}</li>{/each}
+						</ul>
+					{/if}
 					<h4 class="side">{t('compare.source')}</h4>
 				{/if}
 				<ul>

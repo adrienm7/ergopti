@@ -209,7 +209,7 @@ run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
   - Does better: A shared package hub and plain YAML files that are easy to version and share.
   - Does better: Forms, scripts and per-app configurations for advanced snippets.
   - Taken: Hotstring case-conformance and word-boundary vectors (branch research-software)
-  - Deliberate difference: Espanso is configured in YAML files; Ergopti ships its catalog and a menu, no file editing needed.
+  - Deliberate difference: Espanso is configured in YAML files; Ergoptia ships its catalog and a menu, no file editing needed.
   - Deliberate difference: Plain triggers fire inside words by default; Ergoptia sets word-start rules per catalog entry.
   - Deliberate difference: The output of an expansion never triggers another match.
   - Deliberate difference: Linux support reads evdev and writes uinput, and Wayland is labeled experimental.
@@ -226,7 +226,7 @@ run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
   - Does better: Has a snippet search UI.
   - Does better: Team sharing, administration and a polished cross-device experience, including mobile.
   - Does better: Built-in AI help to write and find snippets.
-  - Deliberate difference: TextExpander is a cloud subscription; Ergopti is free and local.
+  - Deliberate difference: TextExpander is a cloud subscription; Ergoptia is free and local.
   - Deliberate difference: It is a cloud-account product aimed at teams.
   - Deliberate difference: Ergoptia is free, open source and local-first: no account, and typing data stays on the machine.
   - Deliberate difference: It runs on Linux, which TextExpander does not.
