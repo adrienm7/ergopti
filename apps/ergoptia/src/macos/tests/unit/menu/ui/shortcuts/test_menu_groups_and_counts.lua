@@ -31,6 +31,7 @@ local function karabiner(world, options)
 		MOD_COMBOS = { combo("a_b", "a", "b"), combo("b_a", "b", "a"), combo("c_d", "c", "d"),
 			combo("hidden", "e", "f", { menu_hidden = true }), { id = "no_from" },
 			{ id = "one_key", from = { simultaneous = { { key_code = "g" } } } },
+			{ id = "second_only", from = { simultaneous = { [2] = { key_code = "h" } } } },
 			{ id = "no_keys", from = {} } },
 		NON_CANONICAL_COMBOS = { b_a = true },
 		get_combo_tap_action = function(id) return (options.tap or {})[id] end,
@@ -104,6 +105,19 @@ helpers.describe("the declared commands and groups", function()
 		helpers.assert_eq(world.ctx.commands, { other = "kept" }, "the menu's commands are not changed")
 	end)
 
+	case("restores and clears the whole scope through the menu's owner", function(world)
+		local modes = {}
+		world.ctx.apply_shortcuts_scope = function(mode) modes[#modes + 1] = mode; return true end
+		local root = built(world)
+		helpers.assert_true(root.ctx.state == world.state and root.ctx.updateMenu == world.ctx.updateMenu,
+			"the submenu renders over the menu's own context")
+		helpers.assert_eq(root.ctx.commands[COMMAND.SCOPE_RESTORE](), true)
+		helpers.assert_eq(root.ctx.commands[COMMAND.SCOPE_CLEAR](), true)
+		helpers.assert_eq(modes, { "recommended", "clear" })
+		world.ctx.apply_shortcuts_scope = nil
+		helpers.assert_eq(built(world).ctx.commands[COMMAND.SCOPE_CLEAR](), false)
+	end)
+
 	case("restores and clears the whole scope only on a confirmed answer", function(world)
 		world.ctx.apply_shortcuts_scope = function() return "yes" end
 		local commands = built(world).ctx.commands
@@ -138,7 +152,9 @@ helpers.describe("the declared commands and groups", function()
 		helpers.assert_nil(built(world).groups.keep_awake())
 		helpers.assert_true(logged(world, "error", "ctx.keep_awake_rows is absent"))
 	end)
+end)
 
+helpers.describe("the declared commands and groups (2)", function()
 	case("draws one switch per personal part", function(world)
 		world.personal = { { name = "mail", label = "Mail", checked = true } }
 		built(world).groups.personal_shortcuts()
@@ -224,6 +240,12 @@ add_item({ title = tostring(type(hs)) .. tostring(_G.add_item == add_item) })]])
 		helpers.assert_eq(rows[1].separator, true)
 		helpers.assert_eq(#rows, 3, "the boundary, its heading and one extension")
 		helpers.assert_eq(#world.logged, 0)
+	end)
+
+	with_extensions("lists an extension holding a single shortcut", function(world)
+		world.ctx.extension_packs = { extension("one", [[add_item({ title = "x" })]]) }
+		local rows = extension_rows(world)
+		helpers.assert_eq(rows[#rows].label, "one (1)")
 	end)
 
 	with_extensions("skips and names a file that fails to load or to run", function(world)

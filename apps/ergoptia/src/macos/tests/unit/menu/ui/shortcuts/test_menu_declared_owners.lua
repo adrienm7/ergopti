@@ -83,6 +83,7 @@ helpers.describe("the Shortcuts address editor", function()
 			world.answers = { answer }
 			address_row(world).action()
 			helpers.assert_eq(world.updates, 0)
+			helpers.assert_eq(#world.alerts, 0)
 		end)
 	end
 
@@ -136,6 +137,8 @@ helpers.describe("the script chords' group", function()
 		helpers.assert_eq(rows[1].label, "right_option+one → label open_url @script__one")
 		helpers.assert_eq(rows[2].label, "right_option+two → label none @nil")
 		helpers.assert_eq(group.category, "Shortcuts")
+		helpers.assert_true(group.ctx.state == world.state and group.ctx.updateMenu == world.ctx.updateMenu,
+			"the group renders over the menu's own context")
 		rows[1].action()
 		helpers.assert_eq(world.picked, { world.ctx, control, "one", "right_option+one" })
 		helpers.assert_eq(world.offered[1].setting, { family = "script", slot = "one" })

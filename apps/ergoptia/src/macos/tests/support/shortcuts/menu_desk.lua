@@ -36,8 +36,8 @@ end
 local function recording_logger(world)
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "warn", "error" }) do
-		logger[level] = function(_, message, ...)
-			world.logged[#world.logged + 1] = level .. ": " .. string.format(message, ...)
+		logger[level] = function(tag, message, ...)
+			world.logged[#world.logged + 1] = level .. ": " .. string.format(message, ...) .. " [" .. tag .. "]"
 		end
 	end
 	return logger

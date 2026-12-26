@@ -44,9 +44,10 @@ end
 helpers.describe("the wrapping symbols submenu", function()
 	case("counts the symbols that wrap, on the frame and on each family", function(world)
 		world.state.wrap_symbol_states = { ["("] = false }
-		world.state.custom_wrap_symbols = { { left = "<", right = ">" }, { left = "" }, "junk", { right = "x" } }
+		world.state.custom_wrap_symbols = { { left = "<", right = ">" }, { left = "" }, "junk", { right = "x" },
+			{ left = "~" } }
 		local frame = submenu(world)
-		helpers.assert_eq(frame.label, "T:menu.shortcuts.wrap_symbols (3)")
+		helpers.assert_eq(frame.label, "T:menu.shortcuts.wrap_symbols (4)")
 		helpers.assert_nil(frame.disabled)
 		local brackets = find(frame.items, "group.brackets")
 		helpers.assert_eq(brackets.label, "T:group.brackets (1)  ( ) [ ]")
@@ -73,6 +74,7 @@ helpers.describe("the wrapping symbols submenu", function()
 			if header and index > header then labels[#labels + 1] = row.label end
 		end
 		helpers.assert_eq(labels, { "< … >", "~", "=", "#", "T:menu.shortcuts.wrap_symbols_add_custom" })
+		helpers.assert_eq(items[header - 1], { separator = true }, "the section is set apart")
 		local pair = find(items, "< … >")
 		helpers.assert_eq(pair.checked, true)
 		helpers.assert_eq(pair.items[1].label, "T:button.delete")
@@ -80,6 +82,12 @@ helpers.describe("the wrapping symbols submenu", function()
 		helpers.assert_eq(world.state.custom_wrap_symbols[1].left, "~")
 		helpers.assert_eq(world.saves, 1)
 		helpers.assert_eq(world.updates, 1)
+	end)
+
+	case("deletes the last pair of the list", function(world)
+		world.state.custom_wrap_symbols = { { left = "<", right = ">" }, { left = "~" } }
+		helpers.assert_eq(find(submenu(world).items, "~").items[1].action(), true)
+		helpers.assert_eq(world.state.custom_wrap_symbols, { { left = "<", right = ">" } })
 	end)
 
 	case("refuses to delete a pair that is already gone, without a log", function(world)
@@ -202,14 +210,21 @@ helpers.describe("adding a wrapping pair", function()
 		})
 	end)
 
-	for name, answers in pairs({
-		["the first prompt is canceled"] = { { CANCEL, "<" } },
-		["the first prompt gives no text"] = { { OK } },
-		["the second prompt is canceled"] = { { OK, "<" }, { CANCEL, ">" } },
-		["the second prompt gives no text"] = { { OK, "<" }, { OK } },
+	case("takes no empty opening symbol", function(world)
+		helpers.assert_eq(add(world, { { OK, "" }, { CANCEL } }), false)
+		helpers.assert_eq(#world.alerts, 1)
+		helpers.assert_eq(#world.prompts, 2)
+	end)
+
+	for name, stopped in pairs({
+		["the first prompt is canceled"] = { shown = 1, { CANCEL, "<" }, { OK, ">" } },
+		["the first prompt gives no text"] = { shown = 1, { OK }, { OK, ">" } },
+		["the second prompt is canceled"] = { shown = 2, { OK, "<" }, { CANCEL, ">" } },
+		["the second prompt gives no text"] = { shown = 2, { OK, "<" }, { OK } },
 	}) do
 		case("adds nothing when " .. name, function(world)
-			helpers.assert_eq(add(world, answers), false)
+			helpers.assert_eq(add(world, { table.unpack(stopped) }), false)
+			helpers.assert_eq(#world.prompts, stopped.shown)
 			helpers.assert_eq(world.state.custom_wrap_symbols, {})
 			helpers.assert_eq(world.saves, 0)
 		end)

@@ -70,6 +70,11 @@ helpers.describe("the Shortcuts submenu's owner", function()
 		helpers.assert_eq(type(row.action), "function")
 	end)
 
+	case("keeps the wrap row's own shortcut when others are listed after it", function(world)
+		world.listed[#world.listed + 1] = { id = "ctrl_z", label = "Later", enabled = false }
+		helpers.assert_eq(wrap_row(world).label, "Wrap ★")
+	end)
+
 	case("names the wrap row after the selection when its description is empty", function(world)
 		world.listed = { { id = WRAP, enabled = false } }
 		local row = wrap_row(world)
@@ -78,7 +83,8 @@ helpers.describe("the Shortcuts submenu's owner", function()
 	end)
 
 	case("draws no wrap row when the list cannot be read", function(world)
-		for _, listing in ipairs({ function() error("unreadable") end, function() return "none" end, false }) do
+		for _, listing in ipairs({ function() error("unreadable") end, function() return "none" end,
+			function() end, false }) do
 			world.shortcuts.list_shortcuts = listing or nil
 			local first = wrap_row(world)
 			helpers.assert_eq(first.label, "T:menu.shortcuts.wrap_symbols (3)")
@@ -91,7 +97,9 @@ helpers.describe("the Shortcuts submenu's owner", function()
 		helpers.assert_eq(row.disabled, true)
 		helpers.assert_nil(row.action)
 	end)
+end)
 
+helpers.describe("the Shortcuts submenu's owner (2)", function()
 	case("turns the wrap toggle off then on from the preference, saving each time", function(world)
 		local row = wrap_row(world)
 		helpers.assert_eq(row.action(), true)
@@ -155,7 +163,9 @@ helpers.describe("the Shortcuts submenu's owner (2)", function()
 		world.refuse.disable, world.refuse.enable = 1, 2
 		helpers.assert_eq(row.action(), false)
 		helpers.assert_eq(world.menu.scope_idle(), false)
+		helpers.assert_true(logged(world, "error", "'" .. WRAP .. "' rollback did not commit"))
 		helpers.assert_eq(row.action(), false, "the restoration is refused again")
+		helpers.assert_true(logged(world, "error", "'" .. WRAP .. "' rollback retry did not commit"))
 		helpers.assert_eq(world.saves, 0)
 		helpers.assert_eq(world.menu.scope_idle(), false)
 		helpers.assert_eq(row.action(), true)
@@ -190,7 +200,7 @@ helpers.describe("the Shortcuts switch", function()
 	case("refuses and says so when the lifecycle is incomplete", function(world)
 		world.shortcuts.pause_bindings = nil
 		helpers.assert_eq(switch(world)(), false)
-		helpers.assert_true(logged(world, "error", "lifecycle contract is incomplete"))
+		helpers.assert_true(logged(world, "error", "lifecycle contract is incomplete. [menu_shortcuts]"))
 	end)
 
 	case("owes the restoration a refused rollback leaves, then pays it first", function(world)
@@ -198,7 +208,9 @@ helpers.describe("the Shortcuts switch", function()
 		world.refuse.pause, world.refuse.resume = 1, 2
 		helpers.assert_eq(toggle(), false)
 		helpers.assert_eq(world.menu.scope_idle(), false)
+		helpers.assert_true(logged(world, "error", "Shortcuts runtime rollback did not commit"))
 		helpers.assert_eq(toggle(), false, "the restoration is refused again")
+		helpers.assert_true(logged(world, "error", "Shortcuts runtime rollback retry did not commit"))
 		helpers.assert_eq(world.menu.scope_idle(), false)
 		helpers.assert_eq(toggle(), true)
 		helpers.assert_eq(world.menu.scope_idle(), true)
@@ -220,6 +232,7 @@ helpers.describe("the Shortcuts switch", function()
 		world.save_answer, world.refuse.resume = false, true
 		helpers.assert_eq(switch(world)(), false)
 		helpers.assert_eq(world.menu.scope_idle(), false)
+		helpers.assert_true(logged(world, "error", "Shortcuts runtime preference rollback did not commit"))
 	end)
 end)
 
@@ -263,6 +276,7 @@ helpers.describe("the Shortcuts switch (2)", function()
 		world.refuse.intent = true
 		helpers.assert_eq(switch(world)(), false)
 		helpers.assert_true(logged(world, "error", "left its previous posture unrestored"))
+		helpers.assert_true(logged(world, "error", "under pause rollback did not commit"))
 		helpers.assert_eq(world.menu.scope_idle(), true, "a pause record is no native debt")
 	end)
 
