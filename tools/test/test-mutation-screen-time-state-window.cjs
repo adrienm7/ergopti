@@ -242,7 +242,7 @@ assert.deepEqual(
 );
 system.run('getAggregatedData()');
 system.run('var same = manifestData; same["2026-12-21"].B = {}');
-system.context.window.bootstrapMetricsAppsData(system.run('same'));
+system.context.window.bootstrapMetricsAppsData(system.run('same'), system.run('userCategories'));
 assert.deepEqual(system.get('Object.keys(getAggregatedData().apps)'), ['A', 'B']);
 console.log('ok only applications give types, and data handed again is read again');
 
