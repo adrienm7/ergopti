@@ -29,19 +29,20 @@ end
 --- A layout that types every character on its US key.
 local US = { shortcut_keycode = function(_, code) return code, {} end }
 
--- include/uapi/linux/input-event-codes.h.
-local NAMED = {
-	Left = 105, Right = 106, Up = 103, Down = 108, Home = 102, End = 107, Insert = 110,
-	Prior = 104, Next = 109, Return = 28, Escape = 1, Tab = 15, Caps_Lock = 58,
-	BackSpace = 14, Delete = 111, space = 57, F4 = 62, F11 = 87, period = 52, comma = 51,
-	XF86AudioMute = 113, XF86AudioLowerVolume = 114, XF86AudioRaiseVolume = 115,
-	XF86AudioNext = 163, XF86AudioPlay = 164, XF86AudioPrev = 165, XF86AudioStop = 166,
-	XF86MonBrightnessDown = 224, XF86MonBrightnessUp = 225, Print = 99,
-	a = 30, b = 48, c = 46, d = 32, e = 18, f = 33, g = 34, h = 35, i = 23, j = 36, k = 37,
-	l = 38, m = 50, n = 49, o = 24, p = 25, q = 16, r = 19, s = 31, t = 20, u = 22, v = 47,
-	w = 17, x = 45, y = 21, z = 44, ["1"] = 2, ["2"] = 3, ["3"] = 4, ["4"] = 5, ["5"] = 6,
-	["6"] = 7, ["7"] = 8, ["8"] = 9, ["9"] = 10, ["0"] = 11,
-}
+-- include/uapi/linux/input-event-codes.h, one name=code per key.
+local KERNEL_CODES = [[
+	Left=105 Right=106 Up=103 Down=108 Home=102 End=107 Insert=110 Prior=104 Next=109
+	Return=28 Escape=1 Tab=15 Caps_Lock=58 BackSpace=14 Delete=111 space=57 F4=62 F11=87
+	period=52 comma=51 Print=99 XF86AudioMute=113 XF86AudioLowerVolume=114
+	XF86AudioRaiseVolume=115 XF86AudioNext=163 XF86AudioPlay=164 XF86AudioPrev=165
+	XF86AudioStop=166 XF86MonBrightnessDown=224 XF86MonBrightnessUp=225
+	1=2 2=3 3=4 4=5 5=6 6=7 7=8 8=9 9=10 0=11
+	q=16 w=17 e=18 r=19 t=20 y=21 u=22 i=23 o=24 p=25 a=30 s=31 d=32 f=33 g=34 h=35 j=36
+	k=37 l=38 z=44 x=45 c=46 v=47 b=48 n=49 m=50
+]]
+
+local NAMED = {}
+for name, code in KERNEL_CODES:gmatch("([%w_]+)=(%d+)") do NAMED[name] = tonumber(code) end
 
 local MODIFIERS = { ctrl = 29, shift = 42, alt = 56, super = 125 }
 
