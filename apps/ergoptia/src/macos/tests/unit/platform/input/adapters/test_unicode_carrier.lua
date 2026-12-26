@@ -86,7 +86,7 @@ helpers.describe("unicode carrier: the held keys", function()
 			end
 			helpers.assert_eq(offered, expected, "the carriers in the order they are tried")
 			local refusal = helpers.assert_throws(carrier.keycode, "no free carrier is left")
-			helpers.assert_contains(tostring(refusal), "held", "the refusal gives its reason")
+			helpers.assert_eq(refusal, "platform.input.unicode_carrier.keycode: every carrier key is held")
 		end)
 	end)
 end)

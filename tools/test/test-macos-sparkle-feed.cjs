@@ -17,6 +17,7 @@ const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { SOURCE_REL: PLATFORMS_REL } = require('../lib/platform-stages.cjs');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const MacStage = require('./fixtures/macos-stage-source.cjs');
@@ -2322,6 +2323,8 @@ try {
 			'CNAME',
 			'tools/lib/app-metadata.cjs',
 			'tools/lib/paths.cjs',
+			repoPaths.rel('tools.lib', 'platform-stages.cjs'),
+			PLATFORMS_REL,
 			...MANIFEST_DEPENDENCIES,
 			'apps/ergoptia/src/_shared/core/text/data/app_metadata.json',
 			'apps/ergoptia/src/_shared/core/text/data/identifiers.json'

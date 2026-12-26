@@ -70,3 +70,28 @@ for (const seed of [{}, { _i18n_locale: '' }, { _i18n_locale: 42 }, { _i18n_loca
 }
 
 console.log('[OK] page_locale: direction, refusals and the seeded locale.');
+
+// ===== Named regions =====
+
+{
+	const calls = [];
+	const region = (name) => ({
+		removeAttribute: (attribute) => calls.push([name, 'remove', attribute]),
+		setAttribute: (attribute, value) => calls.push([name, 'set', attribute, value])
+	});
+	const window = {};
+	const document = {
+		documentElement: {},
+		querySelectorAll: (selector) =>
+			selector === 'section[role="region"]' ? [region('a'), region('b')] : []
+	};
+	vm.runInContext(source, vm.createContext(withMutant({ window, document })));
+	window.tellNamedRegions();
+	// The role is taken away, then set again: that is what a screen reader hears.
+	assert.deepEqual(calls, [
+		['a', 'remove', 'role'],
+		['a', 'set', 'role', 'region'],
+		['b', 'remove', 'role'],
+		['b', 'set', 'role', 'region']
+	]);
+}

@@ -1,0 +1,47 @@
+{
+	"description": "The words in context of each language ({dictionary.package}/catalog/languages/<language>/context.txt), built by build-word-context.cjs. Each record names its input, a frozen release pinned by SHA-256, its license and where it was read, and pins the files built from it. The words are filtered by the dictionaries, so the files carry their share-alike license.",
+	"languages": [
+		{
+			"language": "fr",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR), through OPUS (J. Tiedemann, 2012); words and frequencies of Lexique 4 by B. New, C. Pallier and others (CC BY-SA 4.0)",
+			"input": {
+				"file": "tatoeba-v2023-04-12-fr.txt.gz",
+				"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/fr.txt.gz",
+				"sha256": "79a452df4bb738269822dad847ea5db44b8eb5d362d8d9ef7b66305f38098b5d",
+				"licence": "CC BY 2.0 FR",
+				"licence_url": "https://tatoeba.org/en/downloads"
+			},
+			"never_suggested": "{dictionary.package}/catalog/languages/french/never_suggested.txt",
+			"context": {
+				"path": "{dictionary.package}/catalog/languages/french/context.txt",
+				"sha256": "133b2c9bddfec6977d33bdd6917440da210da7e0ccb67f830781a2defd5518dc"
+			},
+			"held_out": {
+				"path": "{dictionary.package}/tests/android/integration/held_out_fr.txt",
+				"sha256": "2b353e6849f8329eed5cbc86d9f27b01c6f59f18c549cedea5780da059fc60bd"
+			}
+		},
+		{
+			"language": "en",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR), through OPUS (J. Tiedemann, 2012); words of 12dicts by A. Beale with the inflections of AGID by K. Atkinson; frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0)",
+			"input": {
+				"file": "tatoeba-v2023-04-12-en.txt.gz",
+				"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/en.txt.gz",
+				"sha256": "a32c5500cd76b9479859764fb78537a4b9b53fab8fa3bdc0fc04dd70f28bf29b",
+				"licence": "CC BY 2.0 FR",
+				"licence_url": "https://tatoeba.org/en/downloads"
+			},
+			"never_suggested": "{dictionary.package}/catalog/languages/english/never_suggested.txt",
+			"context": {
+				"path": "{dictionary.package}/catalog/languages/english/context.txt",
+				"sha256": "13e7ae583440b3b1061a940d05f2998435d19e5773e2f5cb25b8925c1805170c"
+			},
+			"held_out": {
+				"path": "{dictionary.package}/tests/android/integration/held_out_en.txt",
+				"sha256": "147ce6e6d0e8a1a93b51ab153bb40757b546daf161806b9b70b2a20efa306aa8"
+			}
+		}
+	]
+}

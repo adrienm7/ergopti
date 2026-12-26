@@ -1925,7 +1925,10 @@ _TooltipBuildBorder(X, Y, W, H, Target := 0) {
 
 		if (!HBmp or !MemDC) {
 				; The finally-owned receipt releases whichever partial allocation
-				; succeeded; never operate on the missing sibling.
+				; succeeded; never operate on the missing sibling. A new tooltip then
+				; shows without its ring; a visible one would keep the ring of its old size.
+				if IsObject(Target)
+					throw Error("Tooltip border repaint refused: Windows gave no bitmap for it.")
 				return
 		}
 		GdiReceipt["old_bitmap"] := DllCall("Gdi32\SelectObject", "Ptr", MemDC,

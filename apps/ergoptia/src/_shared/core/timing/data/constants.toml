@@ -1180,9 +1180,6 @@ copilot_instant_release_ms = 15
 # ──────────────────────────────────────────────────────────────────────
 
 [hotstrings]
-# Windows: how long a hotstring's synthetic output stays marked as its own.
-synthetic_clear_ms = 60
-
 # A Shift, Alt or AltGr/Option keystroke takes longer finger-path time than a
 # bare letter, and the Ergopti layout is Shift/AltGr-heavy. The expansion delay
 # gate (the gap from the last letter of the input to the expander, see
@@ -1991,7 +1988,7 @@ hotpath_statistics_interval_ms = 60000
 #
 # How long one measured operation may take before the driver that measures it
 # logs "Over budget: <what> took N ms (budget B ms)." at WARNING, and before the
-# field log analyser (tools/dev/field-log-analyse.py) judges it over. Values
+# field log analyser (tools/dev/field-report/field-log-analyse.py) judges it over. Values
 # are taken from the macOS field logs of 2026-10-30 (report
 # mac-2026-10-30_191337: 38 boots, 27 reloads, 54 menu rebuilds), so a healthy
 # day passes and a regression does not. The wording of the warning is
@@ -2415,6 +2412,12 @@ ledger_import_step_bytes = 262144
 ledger_rewrite_block_bytes = 65536
 ledger_rewrite_checkpoint_bytes = 4194304
 ledger_rewrite_tail_bytes = 256
+
+# First bytes of a metrics ledger that hold its header line, which states the
+# version a reader asks before anything else.
+# Lua: _shared/metrics/engine/journal/ledger_version.lua.
+# AHK: metrics/engine/journal/ledger_version.ahk.
+ledger_head_bytes = 512
 
 # Longest header a statistics transfer file may have: a few vault lines.
 # Lua: _shared/metrics/engine/transfer/transfer_file.lua.

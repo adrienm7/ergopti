@@ -26,6 +26,7 @@ const fs = require('fs');
 const os = require('node:os');
 const path = require('path');
 const { spawnSync } = require('node:child_process');
+const { trackedUnder } = require('../lib/driver-files.cjs');
 
 // ===================================
 // ===================================
@@ -49,25 +50,10 @@ const HOOK = path.join(REPOSITORY_ROOT, '.husky', 'pre-commit');
  * @returns {string[]} Sorted list of absolute .ahk file paths.
  */
 function collectAhkFiles(dir, repositoryRoot = REPOSITORY_ROOT) {
-	const result = spawnSync(
-		'git',
-		[
-			'ls-files',
-			'-z',
-			'--cached',
-			'--others',
-			'--exclude-standard',
-			'--',
-			path.relative(repositoryRoot, dir).replace(/\\/g, '/') || '.'
-		],
-		{ cwd: repositoryRoot, encoding: 'utf8', maxBuffer: 1 << 28 }
-	);
-	if (result.status !== 0)
-		throw new Error('git ls-files failed: ' + (result.stderr || result.error));
+	const folder = path.relative(repositoryRoot, dir).replace(/\\/g, '/') || '.';
 	return [
 		...new Set(
-			result.stdout
-				.split('\0')
+			trackedUnder([folder], { root: repositoryRoot, untracked: true })
 				.filter((file) => file.endsWith('.ahk') && !file.split('/').includes('vendor'))
 				.map((file) => path.join(repositoryRoot, file))
 				// A tracked file deleted in the working tree is no source any more.

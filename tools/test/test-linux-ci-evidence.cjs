@@ -36,8 +36,6 @@ const installMatrix = require('../ci/linux-install-matrix.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const LINUX_E2E_SHARDS = require('./fixtures/linux-e2e-shards.json');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
-/** The unit-matrix step that is not part of the Lua suite runs in the meta row only. */
-const UNIT_META_ROW = new Set(['Retain the source-bound linux-unit-suite qualification']);
 /** The native integration checks run in the native row of the Integration matrix only. */
 const INTEGRATION_NATIVE_ROW = new Set([
 	'Qualify actual LuaJIT XI2 ABI and property cookies',
@@ -59,11 +57,9 @@ function matrixRow(predicate, row) {
 const rowCondition = (name, predicate) =>
 	LinuxE2E.has(name)
 		? LinuxE2E.condition(name, predicate)
-		: UNIT_META_ROW.has(name)
-			? matrixRow(predicate, 'meta')
-			: INTEGRATION_NATIVE_ROW.has(name)
-				? matrixRow(predicate, 'native')
-				: predicate;
+		: INTEGRATION_NATIVE_ROW.has(name)
+			? matrixRow(predicate, 'native')
+			: predicate;
 const UPDATER_IF = rowCondition('Update to the newest release and restart', '${{ !cancelled() }}');
 const UPDATER_EVIDENCE_IF = rowCondition(
 	'Upload live updater diagnostic evidence',
@@ -1465,7 +1461,7 @@ verifyAggregate({ manifest: MANIFEST, ...fixtures(), expectedSha: SHA });
 }
 
 // In a complete run every distribution row runs: its receipt can be neither
-// missing, duplicated nor replaced by a dated suite deferral.
+// missing, duplicated nor replaced by a record of no executed subject.
 for (const distro of INTEGRATION_DISTROS) {
 	rejects(
 		({ evidence }) => {
@@ -1484,8 +1480,7 @@ for (const distro of INTEGRATION_DISTROS) {
 	rejects(({ evidence }) => {
 		const row = evidence.find((doc) => doc.job === DISTRO_JOB && doc.shard === distro);
 		row.subjects = {};
-		row.suite_qualification = {};
-	}, /Invalid deferred Linux suite envelope/);
+	}, /has no evidence for integration-/);
 }
 
 // Each Integration row records only its own subjects, as the manifest names them.
@@ -2012,10 +2007,6 @@ for (const [distro, field] of [
 for (const [what, mutate] of [
 	['a distribution without its Unit row', (coverage) => coverage.jobs['test-linux'].shards.pop()],
 	[
-		'a deferrable distribution row',
-		(coverage) => coverage.jobs['test-linux'].deferrable_shards.push('opensuse')
-	],
-	[
 		'a distribution row recording another subject',
 		(coverage) => (coverage.jobs['test-linux'].shard_subjects.alpine = ['unit-ui'])
 	],
@@ -2026,10 +2017,6 @@ for (const [what, mutate] of [
 	[
 		'reordered Integration distribution rows',
 		(coverage) => coverage.jobs[DISTRO_JOB].shards.reverse()
-	],
-	[
-		'a deferrable Integration row',
-		(coverage) => (coverage.jobs[DISTRO_JOB].deferrable_shards = ['debian'])
 	],
 	[
 		'an Integration distribution row recording another subject',
@@ -2328,7 +2315,7 @@ function assertUpdaterEvidence(step) {
 	assert.match(step, /^          name: linux-updater-live-diagnostics$/m);
 	assert.match(
 		step,
-		/^          path: \|\n            \$\{\{ runner\.temp \}\}\/linux-updater-live\n            \$\{\{ runner\.temp \}\}\/stable-linux-e2e-suite\.json\n          if-no-files-found: error$/m
+		/^          path: \$\{\{ runner\.temp \}\}\/linux-updater-live\n          if-no-files-found: error$/m
 	);
 	assert.match(step, /^          if-no-files-found: error$/m);
 }
@@ -2348,8 +2335,6 @@ assert.throws(() =>
 );
 for (const [before, after] of [
 	['${{ runner.temp }}/linux-updater-live', '${{ runner.temp }}/unrelated'],
-	['${{ runner.temp }}/stable-linux-e2e-suite.json', '${{ runner.temp }}/unrelated.json'],
-	['            ${{ runner.temp }}/stable-linux-e2e-suite.json\n', ''],
 	[
 		'          if-no-files-found: error',
 		'            ${{ runner.temp }}/extra\n          if-no-files-found: error'
@@ -2376,22 +2361,8 @@ assert.strictEqual(
 	'Run virtual-keyboard E2E harness (stubbed)',
 	'the stubbed E2E harness must run right after the unit suite'
 );
-// Receipt uploaders retain failed/deferred facts; they never execute a harness.
-const retainedQualifications = new Map([
-	[
-		'Retain the source-bound linux-unit-suite qualification',
-		['assets-qualification-linux-unit-suite', 'stable-linux-unit-suite.json']
-	],
-	[
-		'Retain the source-bound linux-e2e-suite qualification',
-		['assets-qualification-linux-e2e-suite', 'stable-linux-e2e-suite.json']
-	],
-	[
-		'Retain the contained simultaneous qualification',
-		['assets-qualification-simultaneous-contained', 'stable-linux-simultaneous-native.json']
-	]
-]);
-function assertRetainedQualification(step) {
+// Diagnostic uploaders keep the files of a failed run; they never execute a harness.
+function isRetainedDiagnostic(step) {
 	// Only this exact source-bound seven-file LuaJIT upload may retain failures.
 	if (step.name === 'Retain actual LuaJIT XI2 diagnostic evidence') {
 		assert.equal(pipeline.stepField(step.body, 'if'), XI2_LUAJIT_RETAIN_IF);
@@ -2452,16 +2423,7 @@ function assertRetainedQualification(step) {
 		);
 		return true;
 	}
-	const expected = retainedQualifications.get(step.name);
-	if (!expected) return false;
-	assert.equal(pipeline.stepField(step.body, 'if'), rowCondition(step.name, 'always()'));
-	assert.equal(pipeline.stepField(step.body, 'uses'), 'actions/upload-artifact@v4');
-	assert.equal(pipeline.stepField(step.body, 'run'), null);
-	assert.equal(pipeline.stepField(step.body, 'continue-on-error'), null);
-	assert.ok(step.body.includes('          name: ' + expected[0] + '\n'));
-	assert.ok(step.body.includes('          path: ${{ runner.temp }}/' + expected[1] + '\n'));
-	assert.match(step.body, /^          if-no-files-found: warn$/m);
-	return true;
+	return false;
 }
 // Independent finite fixture: no generated artifact schema or count oracle.
 const xi2RetentionFixture = {
@@ -2479,7 +2441,7 @@ const xi2RetentionFixture = {
 		'          if-no-files-found: error'
 	].join('\n')
 };
-assert.strictEqual(assertRetainedQualification(xi2RetentionFixture), true);
+assert.strictEqual(isRetainedDiagnostic(xi2RetentionFixture), true);
 const xi2ActualArtifacts = testLinuxSteps.filter(
 	(step) => step.name === 'Retain actual XI2 property-cookie evidence'
 );
@@ -2488,7 +2450,7 @@ assert.strictEqual(
 	1,
 	'exact owned native artifact must remain enrolled'
 );
-assert.strictEqual(assertRetainedQualification(xi2ActualArtifacts[0]), true);
+assert.strictEqual(isRetainedDiagnostic(xi2ActualArtifacts[0]), true);
 const xi2RetentionMutations = [
 	['success-only condition', 'if: ' + XI2_RETAIN_IF, 'if: ${{ !cancelled() }}'],
 	['every matrix row', 'if: ' + XI2_RETAIN_IF, 'if: always()'],
@@ -2524,7 +2486,7 @@ for (const [name, before, after] of xi2RetentionMutations) {
 	assert(xi2RetentionFixture.body.includes(before), 'fixture mutation must alter source: ' + name);
 	assert.throws(
 		() =>
-			assertRetainedQualification({
+			isRetainedDiagnostic({
 				...xi2RetentionFixture,
 				body: xi2RetentionFixture.body.replace(before, after)
 			}),
@@ -2536,11 +2498,7 @@ const quotedExtraRetention = {
 	...xi2RetentionFixture,
 	body: xi2RetentionFixture.body + "\n          'overwrite': true"
 };
-assert.throws(
-	() => assertRetainedQualification(quotedExtraRetention),
-	undefined,
-	'quoted extra with key'
-);
+assert.throws(() => isRetainedDiagnostic(quotedExtraRetention), undefined, 'quoted extra with key');
 const unknownRetention = {
 	...xi2RetentionFixture,
 	name: 'Unknown native artifact',
@@ -2549,7 +2507,7 @@ const unknownRetention = {
 		'Unknown native artifact'
 	)
 };
-assert.strictEqual(assertRetainedQualification(unknownRetention), false);
+assert.strictEqual(isRetainedDiagnostic(unknownRetention), false);
 assert.throws(() =>
 	assert.doesNotMatch(pipeline.stepField(unknownRetention.body, 'if'), /\balways\(\)/)
 );
@@ -2574,7 +2532,7 @@ const xi2LuaJitRetentionFixture = {
 		'          if-no-files-found: error'
 	].join('\n')
 };
-assert.strictEqual(assertRetainedQualification(xi2LuaJitRetentionFixture), true);
+assert.strictEqual(isRetainedDiagnostic(xi2LuaJitRetentionFixture), true);
 const xi2LuaJitActualArtifacts = pipeline
 	.steps(pipeline.job('integration-linux'))
 	.filter((step) => step.name === 'Retain actual LuaJIT XI2 diagnostic evidence');
@@ -2583,7 +2541,7 @@ assert.strictEqual(
 	1,
 	'exact LuaJIT receipt owner remains enrolled'
 );
-assert.strictEqual(assertRetainedQualification(xi2LuaJitActualArtifacts[0]), true);
+assert.strictEqual(isRetainedDiagnostic(xi2LuaJitActualArtifacts[0]), true);
 const xi2LuaJitRetentionMutations = [
 	['success-only', 'if: ' + XI2_LUAJIT_RETAIN_IF, 'if: success()'],
 	['every integration row', 'if: ' + XI2_LUAJIT_RETAIN_IF, 'if: always()'],
@@ -2628,7 +2586,7 @@ for (const [name, before, after] of xi2LuaJitRetentionMutations) {
 	assert(xi2LuaJitRetentionFixture.body.includes(before), 'nonvacuous own mutation: ' + name);
 	assert.throws(
 		() =>
-			assertRetainedQualification({
+			isRetainedDiagnostic({
 				...xi2LuaJitRetentionFixture,
 				body: xi2LuaJitRetentionFixture.body.replace(before, after)
 			}),
@@ -2644,51 +2602,12 @@ const unknownLuaJitRetention = {
 		'Unknown LuaJIT upload'
 	)
 };
-assert.strictEqual(assertRetainedQualification(unknownLuaJitRetention), false);
+assert.strictEqual(isRetainedDiagnostic(unknownLuaJitRetention), false);
 assert.throws(() =>
 	assert.doesNotMatch(pipeline.stepField(unknownLuaJitRetention.body, 'if'), /\balways\(\)/)
 );
-// Keep the predecessor warn cohorts distinct from the new error-only receipt.
-for (const [name, artifact, file] of [
-	[
-		'Retain the source-bound linux-unit-suite qualification',
-		'assets-qualification-linux-unit-suite',
-		'stable-linux-unit-suite.json'
-	],
-	[
-		'Retain the source-bound linux-e2e-suite qualification',
-		'assets-qualification-linux-e2e-suite',
-		'stable-linux-e2e-suite.json'
-	],
-	[
-		'Retain the contained simultaneous qualification',
-		'assets-qualification-simultaneous-contained',
-		'stable-linux-simultaneous-native.json'
-	]
-]) {
-	const fixture = {
-		name,
-		body:
-			'      - name: ' +
-			name +
-			'\n        if: ' +
-			rowCondition(name, 'always()') +
-			'\n        uses: actions/upload-artifact@v4\n        with:\n          name: ' +
-			artifact +
-			'\n          path: ${{ runner.temp }}/' +
-			file +
-			'\n          if-no-files-found: warn\n'
-	};
-	assert.strictEqual(assertRetainedQualification(fixture), true);
-	assert.throws(() =>
-		assertRetainedQualification({
-			...fixture,
-			body: fixture.body.replace('if-no-files-found: warn', 'if-no-files-found: error')
-		})
-	);
-}
 for (const harness of testLinuxSteps.slice(unitAt + 1, recordAt)) {
-	if (assertRetainedQualification(harness)) continue;
+	if (isRetainedDiagnostic(harness)) continue;
 	assert.strictEqual(
 		pipeline.stepField(harness.body, 'if'),
 		rowCondition(
@@ -2699,7 +2618,7 @@ for (const harness of testLinuxSteps.slice(unitAt + 1, recordAt)) {
 	);
 }
 for (const tail of testLinuxSteps.slice(recordAt)) {
-	if (assertRetainedQualification(tail)) continue;
+	if (isRetainedDiagnostic(tail)) continue;
 	assert.strictEqual(
 		pipeline.stepField(tail.body, 'if'),
 		null,
@@ -2708,7 +2627,7 @@ for (const tail of testLinuxSteps.slice(recordAt)) {
 }
 for (const boxJob of pipeline.jobs(LINUX_BOX)) {
 	for (const boxStep of pipeline.steps(boxJob.body)) {
-		if (assertRetainedQualification(boxStep)) continue;
+		if (isRetainedDiagnostic(boxStep)) continue;
 		assert.doesNotMatch(
 			pipeline.stepField(boxStep.body, 'if') ?? '',
 			/\balways\(\)/,
@@ -2964,11 +2883,11 @@ const recorded = [
 		.matchAll(/--subject "?([a-z0-9-]+(?:\$LINUX_UNIT_GROUP|\$LINUX_UNIT_DISTRO)?)=([^\s"]+)"?/g)
 ];
 // Each unit row records its own subject, unit-<group> or unit-<distro>, from one
-// line per row kind: the module groups are the deferrable rows, the rest distributions.
+// line per row kind: the module groups first, then the distributions.
 const UNIT_ROW_SUBJECT = 'unit-$LINUX_UNIT_GROUP';
 const UNIT_DISTRO_SUBJECT = 'unit-$LINUX_UNIT_DISTRO';
 const UNIT_CONTRACT = MANIFEST.jobs['test-linux'];
-const UNIT_GROUP_ROWS = UNIT_CONTRACT.deferrable_shards;
+const UNIT_GROUP_ROWS = require('../ci/unit-scope.cjs').allRows('linux');
 const UNIT_DISTRO_ROWS = UNIT_CONTRACT.shards.filter((row) => !UNIT_GROUP_ROWS.includes(row));
 assert.ok(UNIT_GROUP_ROWS.length >= 2 && UNIT_DISTRO_ROWS.length >= 2);
 assert.deepStrictEqual(
@@ -3320,8 +3239,6 @@ function unitMatrixProblems(workflow, groupsSource, manifest = MANIFEST, install
 		const integrationContract = manifest.jobs[id];
 		if ((integrationContract.shards ?? []).join(',') !== rows.join(','))
 			found.push(`linux-ci-coverage.json must expect evidence from every row of ${id}`);
-		if (integrationContract.deferrable_shards !== undefined)
-			found.push('no Integration row may defer its evidence');
 	}
 	const job = /\n {2}test-linux:\n([\s\S]*?)\n {2}[a-z0-9-]+:\n/.exec(workflow)?.[1] ?? '';
 	// One include row per line, each setting exactly one of its two keys.
@@ -3353,9 +3270,6 @@ function unitMatrixProblems(workflow, groupsSource, manifest = MANIFEST, install
 	const contract = manifest.jobs['test-linux'];
 	if ((contract.shards ?? []).join(',') !== [...groups, ...distros].join(','))
 		found.push('linux-ci-coverage.json must expect evidence from every unit row');
-	// Only the module groups run the suite a dated qualification may defer.
-	if ((contract.deferrable_shards ?? []).join(',') !== groups.join(','))
-		found.push('linux-ci-coverage.json may defer exactly the module-group rows');
 	return found;
 }
 assert.deepStrictEqual(unitMatrixProblems(WORKFLOW, MODULE_GROUPS_SOURCE), []);
@@ -3449,7 +3363,6 @@ for (const [what, mutate] of [
 	);
 }
 for (const [what, mutate] of [
-	['a deferrable Integration row', (contract) => (contract.deferrable_shards = ['alpine'])],
 	['an Integration row the verdict ignores', (contract) => contract.shards.pop()]
 ]) {
 	const manifest = structuredClone(MANIFEST);
@@ -3460,8 +3373,6 @@ for (const [what, mutate] of [
 	);
 }
 for (const [what, mutate] of [
-	['a deferrable distribution', (contract) => contract.deferrable_shards.push('debian')],
-	['an undeferrable group', (contract) => contract.deferrable_shards.pop()],
 	['a distribution row the verdict ignores', (contract) => contract.shards.pop()]
 ]) {
 	const manifest = structuredClone(MANIFEST);

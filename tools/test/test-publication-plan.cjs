@@ -338,7 +338,6 @@ function validateWorkflow(workflow) {
 		prerelease: 'meta',
 		channel: 'meta',
 		linux_bundle: 'contract',
-		native_qualification_profile: 'qualification',
 		lane_windows: 'scope',
 		lane_macos: 'scope',
 		lane_linux: 'scope',
@@ -416,15 +415,7 @@ function validateWorkflow(workflow) {
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	);
 	assert.ok(!JSON.stringify(releaseJobs.release).includes('needs.validate.outputs.'));
-	for (const field of [
-		'tag',
-		'version',
-		'title',
-		'prerelease',
-		'channel',
-		'linux_bundle',
-		'native_qualification_profile'
-	])
+	for (const field of ['tag', 'version', 'title', 'prerelease', 'channel', 'linux_bundle'])
 		assert.ok(
 			JSON.stringify(releaseJobs.release).includes('needs.publication-plan.outputs.' + field)
 		);

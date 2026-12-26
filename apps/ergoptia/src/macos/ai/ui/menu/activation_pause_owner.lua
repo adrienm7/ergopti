@@ -47,10 +47,7 @@ function M.new(options)
 		if stage == nil then return true end
 		stage.cancelled = true
 		local handle = stage.handle
-		if not timer_live(handle) then
-			resume_stage = nil
-			return true
-		end
+		-- A dead or missing handle cancels as already settled
 		local ok, settled_or_err = xpcall(function()
 			return TimerScheduler.cancel(handle)
 		end, debug.traceback)
@@ -64,9 +61,8 @@ function M.new(options)
 	end
 
 	local function invoke_resume(token, resumed_from_pause)
-		if current ~= token or token.cancelled == true or token.pending ~= true then
-			return false
-		end
+		-- Both callers hand the current token; only its completion can have retired it
+		if token.pending ~= true then return false end
 		local ok, result_or_err = xpcall(function()
 			return token.resume(token, resumed_from_pause)
 		end, debug.traceback)
@@ -121,9 +117,8 @@ function M.new(options)
 	end
 
 	stage_resume = function(token, epoch)
-		if current ~= token or token.cancelled == true or token.pending ~= true then
-			return false
-		end
+		-- Both callers hand the current token; only its completion can have retired it
+		if token.pending ~= true then return false end
 		local stage = {
 			token = token,
 			epoch = epoch,

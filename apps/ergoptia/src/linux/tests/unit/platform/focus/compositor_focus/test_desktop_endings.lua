@@ -59,6 +59,7 @@ helpers.describe("desktop focus worker: a start that cannot work is refused", fu
 			if case[4] then case[4](world) end
 			world.run()
 			local reason = tostring(world.result):gsub("^[^:]+:%d+: ", "")
+			if case[2]:find(": ", 1, true) then helpers.assert_eq(world.result, case[2], "the library's own words, without a place in this file") end
 			helpers.assert_eq({ world.ok, reason }, { false, case[2] })
 			helpers.assert_eq(world.records, {}, "no readiness is printed")
 			helpers.assert_eq(world.unfreed_errors, 0, "the bus library's error is freed")

@@ -127,7 +127,7 @@ _LEW_InitFlagsCase(Dir, Log, Deps) {
 	Data := Init()
 	Flags := Map("source_editor", 1, "source_pick", 0, "nav_apply", 1, "emulate", 1, "source_export", 1,
 		"keystats", 1, "studio_store", 1, "studio_workspace", 1, "lua_export", 0, "setup_stub", 1,
-		"studio_hotstrings", 1, "studio_corpus_text", 1)
+		"studio_hotstrings", 1, "studio_corpus_text", 1, "source_saved", 1)
 	for Name, Value in Flags
 		AssertEqual(Value ? "true" : "false", _LayMgrWeb_Json(Data[Name]), Name)
 	AssertEqual(Flags.Count + 2, Data.Count, "the flags, the strings and the state")
@@ -175,6 +175,29 @@ _LEW_LayoutStore() {
 	AssertContains(Pushed[5], '"ok":false,"request":5}')
 }
 Test("layout editor window: the Studio's layouts are listed, saved and removed with their refusal", _LEW_LayoutStore)
+
+_LEW_SavedSources() {
+	Folder := SourceStore_Folder(SourceStore_SharedSettings(), "C:\cfg\")
+	Named := '[layout]`nname = "Mine"`n'
+	Disk := Map(Folder . "mine.toml", Named, Folder . "layers.toml", Named)
+	Pushed := []
+	Deps := _LEW_Deps(Pushed, "config_dir", "C:\cfg\", "source_ports", _LSB_Ports(Disk))
+	Send(Fields*) => LayoutEditorWindow_HandleMessage(Map("action", "source_saved", Fields*), Deps)
+	for Request in [0, -1, "1", 1.5]
+		AssertFalse(Send("request", Request), String(Request))
+	AssertFalse(Send("request", 1, "filename", 5))
+	AssertEqual(0, Pushed.Length)
+	AssertTrue(Send("request", 1))
+	AssertEqual('sourceSaved {"ok":true,"request":1,"sources":[{"file":"mine.toml","name":"Mine"}]}', Pushed[1])
+	AssertTrue(Send("request", 2, "filename", "mine.toml"))
+	AssertContains(Pushed[2], '"filename":"mine.toml","ok":true,"request":2,"text":"[layout]')
+	for Name in ["gone.toml", "..\mine.toml", "layers.toml"] {
+		AssertTrue(Send("request", 3, "filename", Name), Name)
+		AssertContains(Pushed[Pushed.Length], 'sourceSaved {"code":"saved_layout_unreadable","detail":', Name)
+		AssertContains(Pushed[Pushed.Length], '"ok":false,"request":3}', Name)
+	}
+}
+Test("layout editor window: the sources saved by the editor are listed and opened again (saved-in-start-from)", _LEW_SavedSources)
 
 _LEW_Documents() {
 	Settings := StudioStore_SharedSettings()

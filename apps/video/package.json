@@ -5,16 +5,16 @@
 	"description": "The promotional film and the README feature GIFs, rendered with Remotion from the app's own windows and data",
 	"type": "module",
 	"scripts": {
-		"prepare-data": "node src/common/scripts/prepare.mjs && node src/common/scripts/make-audio.mjs",
+		"prepare-data": "node src/node/scripts/prepare.mjs && node src/node/scripts/make-audio.mjs",
 		"studio": "npm run prepare-data && remotion studio src/common/index.ts",
-		"render": "npm run prepare-data && node src/common/scripts/render.mjs",
-		"poster": "npm run prepare-data && node src/common/scripts/poster.mjs",
-		"check-flicker": "node src/common/scripts/check-flicker.mjs",
+		"render": "npm run prepare-data && node src/node/scripts/render.mjs",
+		"poster": "npm run prepare-data && node src/node/scripts/poster.mjs",
+		"check-flicker": "node src/node/scripts/check-flicker.mjs",
 		"check-keyboards": "npm run prepare-data && node tests/common/e2e/check-keyboards.mjs",
-		"gifs": "npm run prepare-data && node src/common/scripts/render-gifs.mjs",
+		"gifs": "npm run prepare-data && node src/node/scripts/render-gifs.mjs",
 		"capture:screen": "powershell -NoProfile -ExecutionPolicy Bypass -File src/windows/record-screen.ps1",
 		"typecheck": "tsc --noEmit",
-		"stills": "npm run prepare-data && node src/common/scripts/stills.mjs"
+		"stills": "npm run prepare-data && node src/node/scripts/stills.mjs"
 	},
 	"dependencies": {
 		"@remotion/bundler": "4.0.527",

@@ -403,6 +403,7 @@ local function rollback_restores(helpers)
 		eq(Authority.restore_rewrite(incomplete), false, "a receipt without its published bytes proves nothing")
 		incomplete.before, incomplete.before_absent, world.disk.config = nil, true, nil
 		eq(Authority.restore_rewrite(incomplete), false)
+		eq(Authority.restore_rewrite(receipt(world, { before = 3, publication_cleanup = function() world.calls[1] = "settled" end })), false)
 		eq(world.calls, {})
 	end)
 

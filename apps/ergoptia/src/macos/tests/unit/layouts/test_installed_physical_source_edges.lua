@@ -64,10 +64,10 @@ helpers.describe("installed source port: loading the bundled module", function()
 		local function loads(loader) return function() return loader, "dlopen says no" end end
 		local cases = {
 			{ label = "no launcher", launcher = nil, why = "no helper", expected = "no helper" },
-			{ label = "not a bundle", launcher = "/usr/bin/launcher" },
-			{ label = "load failure", launcher = LAUNCHER, loadlib = loads(nil), expected = "dlopen says no" },
-			{ label = "raising entry", launcher = LAUNCHER, loadlib = loads(function() error("boom") end) },
-			{ label = "no table", launcher = LAUNCHER, loadlib = loads(function() return true end) },
+			{ label = "not a bundle", launcher = "/usr/bin/launcher", expected = "does not name an application bundle" },
+			{ label = "load failure", launcher = LAUNCHER, loadlib = loads(nil), expected = "could not be loaded: dlopen says no" },
+			{ label = "raising entry", launcher = LAUNCHER, loadlib = loads(function() error("boom") end), expected = "refused to initialize" },
+			{ label = "no table", launcher = LAUNCHER, loadlib = loads(function() return true end), expected = "refused to initialize" },
 		}
 		for _, case in ipairs(cases) do
 			local available, reason, launcher = resolve_bundle(case.launcher, case.why,
@@ -95,7 +95,7 @@ helpers.describe("installed source port: what a resolution may answer", function
 			local port = Source.new({ timer = {}, shell = {}, codec = {}, resolve = function() return value end })
 			local available, reason = port.available()
 			helpers.assert_eq(available, false, "case " .. index)
-			helpers.assert_true(type(reason) == "string", "case " .. index)
+			helpers.assert_eq(reason, "the installed source is unavailable", "case " .. index)
 			local held, why, transient = port.acquire()
 			helpers.assert_eq({ held, transient }, { false, false }, "case " .. index)
 			helpers.assert_true(type(why) == "string", "case " .. index)
@@ -126,11 +126,10 @@ helpers.describe("installed source port: what a resolution may answer", function
 
 	helpers.it("names a distinct cause for every native refusal", function()
 		local Source = fresh_source()
-		local seen = { [Source.ACQUIRE_REFUSED] = true }
-		for _, code in ipairs({ "retiring", "held", "reclaim_refused", "identity", "allocation" }) do
-			local reason = Source.ACQUIRE_REASONS[code]
-			helpers.assert_true(type(reason) == "string" and not seen[reason], code)
-			seen[reason] = true
+		helpers.assert_contains(Source.ACQUIRE_REFUSED, "refused to be acquired")
+		for code, fact in pairs({ retiring = "still ending", held = "already holds", reclaim_refused = "could not be closed",
+			identity = "failed the identity proof", allocation = "could not be allocated" }) do
+			helpers.assert_contains(Source.ACQUIRE_REASONS[code], fact, code)
 		end
 	end)
 end)
@@ -209,9 +208,11 @@ helpers.describe("installed source port: clock queries and owners", function()
 		local port, world = open_port()
 		local handle = port.spawn(LAUNCHER, { "--hs274-clock" })
 		handle.start()
+		local told = 0
+		handle.onSettled(function() told = told + 1 end)
 		handle.terminate()
 		handle.terminate()
-		helpers.assert_eq(world.cancelled, { world.armed[1] })
+		helpers.assert_eq({ world.cancelled, told }, { { world.armed[1] }, 1 })
 	end)
 
 	helpers.it("drops the owner of a discarded port from the final shutdown", function()
@@ -411,8 +412,13 @@ helpers.describe("installed source port: what callers and the log receive", func
 
 	helpers.it("logs one error for each refusal or revocation", function()
 		local port, _, _, errors = open_port()
-		port.spawn("/bin/sh", {})
-		helpers.assert_eq(#errors, 1)
+		for _, refusal in ipairs({ { "/bin/sh", {}, "only the bundle-bound launcher" }, { "/usr/bin/codesign", { "--sign" }, "other than a verification" },
+			{ LAUNCHER, {}, "exactly one role" }, { LAUNCHER, { "--uninstall" }, "unknown installed source role" } }) do
+			local before = #errors
+			port.spawn(refusal[1], refusal[2])
+			helpers.assert_eq(#errors, before + 1, refusal[3])
+			helpers.assert_contains(string.format(errors[#errors][2], errors[#errors][3]), refusal[3])
+		end
 		for _, settings in ipairs({ { write_answer = false }, { read_raises = true }, { commits = false } }) do
 			local stream = open_stream(settings)
 			stream.handle.start()

@@ -118,6 +118,6 @@ test('any other argument count is refused', (t) => {
 	]) {
 		const result = run(t, args, context.work);
 		assert.notEqual(result.status, 0, args.join(' '));
-		assert.match(result.stderr, /Expected the signed application and output directory\./);
+		assert.match(result.stderr, /^Error: Expected the signed application and output directory\./m);
 	}
 });

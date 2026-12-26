@@ -59,10 +59,13 @@ const UNCLASSIFIED = 'unclassified';
 // the start of the application's name.
 const LAYOUT_SLUG = products.name('layout', 'slug');
 const APP_SLUG = products.name('app', 'slug');
-if (!APP_SLUG.startsWith(LAYOUT_SLUG) || APP_SLUG === LAYOUT_SLUG)
-	throw new Error(`The inventory assumes the app slug extends the layout's (${APP_SLUG}).`);
+if (APP_SLUG === LAYOUT_SLUG)
+	throw new Error(`The inventory cannot tell the app from the layout: both are ${APP_SLUG}.`);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const HIT = new RegExp(`${esc(LAYOUT_SLUG)}(?!${esc(APP_SLUG.slice(LAYOUT_SLUG.length))})`, 'gi');
+const APP_ENDING = APP_SLUG.startsWith(LAYOUT_SLUG)
+	? `(?!${esc(APP_SLUG.slice(LAYOUT_SLUG.length))})`
+	: '';
+const HIT = new RegExp(`${esc(LAYOUT_SLUG)}${APP_ENDING}`, 'gi');
 const SEGMENT_CHAR = /[\p{L}\p{N}_+➕-]/u;
 const SPAN_CHAR = /[\p{L}\p{N}_+➕\-./\\@:]/u;
 // Characters of line context kept on each side of a hit.
@@ -110,11 +113,11 @@ function expandNames(source, manifest = products.manifest) {
  */
 function compileRules(raw, manifest = products.manifest) {
 	if (raw.schema !== 1) throw new Error(`${RULES_REL}: unsupported schema ${raw.schema}.`);
-	// {APP} and {APP.x} name the application root's path ids, whose ids carry the
-	// application's slug: derived here, so the rules spell no product name.
+	// {APP} and {APP.x} name the application root's path ids: derived here, so the
+	// rules spell no product name.
 	const globs = (list) =>
 		(list || []).map((g) =>
-			globToRegExp(repoPaths.expand(g.replace(/\{APP(?=[.}])/g, `{${APP_SLUG}`)))
+			globToRegExp(repoPaths.expand(g.replace(/\{APP(?=[.}])/g, `{${repoPaths.APP_ID}`)))
 		);
 	const ids = new Set();
 	const rules = raw.rules.map((rule) => {

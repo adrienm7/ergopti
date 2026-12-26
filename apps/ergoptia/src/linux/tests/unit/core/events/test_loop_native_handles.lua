@@ -144,6 +144,8 @@ helpers.describe("event loop handles: pending closes", function()
 				held.idle, held.timer = state.handles[1], state.handles[2]
 			end
 			state.handles = {}
+			-- A compiled trace may keep the closures it was specialized on, and the handle with them.
+			if jit then jit.flush() end
 			collectgarbage("collect")
 			collectgarbage("collect")
 			helpers.assert_eq({ held.wait == nil, held.idle == nil, held.timer == nil }, { true, true, true })

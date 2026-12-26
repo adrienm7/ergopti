@@ -78,6 +78,10 @@ helpers.describe("notifier delivery: the argument vector", function()
 			helpers.assert_eq(notifier.send("texte", { level = "critical", title = "Titre" }), true)
 			helpers.assert_eq(runs[1].args, argv("low", "Titre", "texte"))
 			helpers.assert_eq(log.levels(), "warn")
+			local sign
+			notifier._send_application(function(title, prefix) sign = prefix; return title end, "texte", { level = "critical", title = "Titre" })
+			helpers.assert_eq(sign, "", "an application notice gets the sign of info too")
+			helpers.assert_eq(log[1].tag, "platform.system.notifier", "the line names its module")
 		end)
 	end)
 

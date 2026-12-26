@@ -19,7 +19,7 @@ local function gray(red) return red end
 --- A transport over one 40 by 20 window at (100, 50) of a 640 by 480 screen.
 --- @return table transport Its calls are counted in transport.seen.
 local function transport()
-	local seen = { connects = 0, disconnects = 0, reads = {} }
+	local seen = { connects = 0, disconnects = 0, reads = {}, asked = 0 }
 	return {
 		seen = seen,
 		connect = function() seen.connects = seen.connects + 1; return not seen.refuses end,
@@ -27,6 +27,7 @@ local function transport()
 		healthy = function() return not seen.broken end,
 		root = function() return ROOT end,
 		geometry = function(window)
+			seen.asked = seen.asked + 1
 			if window == ROOT and not seen.no_root then return 0, 0, 640, 480 end
 			if window == WINDOW then return 100, 50, 40, 20 end
 			return nil
@@ -84,6 +85,8 @@ helpers.describe("capture targets: what is read", function()
 			local Capture, seen = bound()
 			helpers.assert_eq({ Capture.capture(case[1], gray) }, { nil, case[2] }, "target " .. index)
 			helpers.assert_eq(#seen.reads, 0, "target " .. index)
+			local id = case[1].window and tonumber(case[1].window)
+			helpers.assert_eq(seen.asked, id and id ~= 0 and 1 or 0, "the server is asked about a window only, target " .. index)
 		end
 		local Capture, seen = bound()
 		seen.no_root = true
@@ -93,10 +96,12 @@ helpers.describe("capture targets: what is read", function()
 	end)
 
 	helpers.it("answers a window's frame, or why there is none", function()
-		local Capture = bound()
+		local Capture, seen = bound()
 		helpers.assert_eq(Capture.window_frame(tostring(WINDOW)), { x = 100, y = 50, width = 40, height = 20 })
 		for _, window in ipairs({ 0, "0", 9, "none" }) do
+			local asked = seen.asked
 			helpers.assert_eq({ Capture.window_frame(window) }, { nil, "no_foreground_window" }, "window " .. window)
+			helpers.assert_eq(seen.asked - asked, window == 9 and 1 or 0, "window " .. window)
 		end
 		helpers.assert_eq({ Capture.window_frame(nil) }, { nil, "no_foreground_window" }, "no window has the focus")
 	end)
@@ -104,7 +109,7 @@ helpers.describe("capture targets: what is read", function()
 	helpers.it("needs a target and the shared rounding", function()
 		local Capture = bound()
 		for expected, call in pairs({
-			["a capture needs a window or a rectangle"] = function() Capture.capture("window", gray) end,
+			["a capture needs a window or a rectangle"] = function() Capture.capture(nil, gray) end,
 			["a capture needs the shared gray rounding"] = function() Capture.capture({ window = WINDOW }) end,
 		}) do
 			helpers.assert_contains(tostring(helpers.assert_throws(call, expected)), expected)
@@ -122,7 +127,7 @@ helpers.describe("capture targets: the connection", function()
 		helpers.assert_eq({ seen.connects, seen.disconnects, #log }, { 0, 0, 0 }, "nothing was open")
 		Capture.capture({ window = WINDOW }, gray)
 		Capture.window_frame(WINDOW)
-		helpers.assert_eq({ seen.connects, log.levels() }, { 1, "success" })
+		helpers.assert_eq({ seen.connects, log.levels(), log[1].tag }, { 1, "success", "platform.system.vision.x11_capture" })
 		Capture.close()
 		Capture.close()
 		helpers.assert_eq({ seen.disconnects, log.levels() }, { 1, "success,info" })

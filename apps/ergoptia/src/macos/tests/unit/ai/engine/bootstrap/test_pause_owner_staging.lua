@@ -54,6 +54,13 @@ helpers.describe("bootstrap staging timer acquisition", function()
 			world.owner.resume()
 			helpers.assert_contains(world.records[#world.records].text, "acquisition refused: queued.")
 		end)
+		paused(function(_, world)
+			world.after = function(handle) return handle, false end
+			world.owner.resume()
+			local said = {}
+			for _, record in ipairs(world.records) do said[#said + 1] = record.text end
+			helpers.assert_contains(table.concat(said, "\n"), "acquisition refused: false.")
+		end)
 	end)
 
 	helpers.it("fails the resume when no handle came back", function()

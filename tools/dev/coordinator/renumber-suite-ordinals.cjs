@@ -37,13 +37,13 @@ const files = fs
 const entries = [];
 for (const file of files) {
 	let key = 0;
-	JSON.parse(fs.readFileSync(file, 'utf8')).checks.forEach((check, index) => {
+	JSON.parse(fs.readFileSync(file, 'utf8')).checks.forEach((check) => {
 		// A later check of the file never sorts before an earlier one.
 		key = Math.max(key, check.ordinal);
-		entries.push({ key, file, index, id: check.id, ordinal: check.ordinal });
+		entries.push({ key, file, id: check.id, ordinal: check.ordinal });
 	});
 }
-entries.sort((a, b) => a.key - b.key || a.file.localeCompare(b.file) || a.index - b.index);
+entries.sort((a, b) => a.key - b.key || a.file.localeCompare(b.file));
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Every rewrite is computed before any file is written, so a check the

@@ -15,36 +15,38 @@ window.LAYOUT_ANALYSIS_MARKUP = (function () {
 	'use strict';
 
 	return `<header class="page-top">
-	<h1 id="la-title" data-i18n="layout_analysis.title"></h1>
-	${window.LAYOUT_ANALYSIS_TABS('la', null)}
-	<section class="page-search search-field" role="search" aria-labelledby="measure_search_label">
-		<label id="measure_search_label" for="measure_search" data-i18n="ui_typing.page_search"></label>
-		<input type="search" id="measure_search" autocomplete="off" aria-describedby="measure_search_status" />
-		<output id="measure_search_status" class="la-sr-only"></output>
-		<ul id="measure_search_results" hidden></ul>
-	</section>
-	<button type="button" id="page_filters_toggle" class="page-filters-toggle" aria-expanded="false" aria-controls="page_filters" data-i18n="ui_typing.page_filters"></button>
-	<section id="page_filters" class="page-filters" data-i18n-aria-label="ui_typing.page_filters">
-		<button type="button" class="filter-btn la-open" data-side="text" aria-expanded="false" aria-controls="la-side-text">
-			<small data-i18n="layout_analysis.corpus.label"></small> <strong id="la-now-text"></strong>
-		</button>
-		<button type="button" class="filter-btn la-open" data-side="board" aria-expanded="false" aria-controls="la-side-board">
-			<small data-i18n="layout_analysis.keyboard.label"></small> <strong id="la-now-board"></strong>
-		</button>
-		<button type="button" class="filter-btn la-open" data-side="layouts" aria-expanded="false" aria-controls="la-side-layouts">
-			<small data-i18n="layout_analysis.layouts.label"></small> <strong id="la-now-layouts"></strong>
-		</button>
-		<button type="button" class="filter-btn la-open" data-side="score" aria-expanded="false" aria-controls="la-side-score">
-			<small data-i18n="layout_analysis.table.score"></small> <strong id="la-now-score"></strong>
-		</button>
-		<button id="la-share" class="filter-btn la-share" type="button" data-i18n="layout_analysis.share.button"></button>
-		<button type="button" class="filter-btn la-open" data-side="help" aria-expanded="false" aria-controls="la-side-help" data-i18n="layout_analysis.tab.help"></button>
-	</section>
+	<div class="page-top-row">
+		<h1 id="la-title" data-i18n="layout_analysis.title"></h1>
+		${window.LAYOUT_ANALYSIS_TABS('la', null)}
+		<section class="page-search search-field" role="search" aria-labelledby="measure_search_label">
+			<label id="measure_search_label" for="measure_search" data-i18n="ui_typing.page_search"></label>
+			<input type="search" id="measure_search" autocomplete="off" aria-describedby="measure_search_status" />
+			<output id="measure_search_status" class="la-sr-only"></output>
+			<ul id="measure_search_results" hidden></ul>
+		</section>
+		<button type="button" id="page_filters_toggle" class="page-filters-toggle" aria-expanded="false" aria-controls="page_filters" data-i18n="ui_typing.page_filters"></button>
+		<section role="region" id="page_filters" class="page-filters" data-i18n-aria-label="ui_typing.page_filters">
+			<button type="button" class="filter-btn la-open" data-side="text" aria-expanded="false" aria-controls="la-side-text">
+				<small data-i18n="layout_analysis.corpus.label"></small> <strong id="la-now-text"></strong>
+			</button>
+			<button type="button" class="filter-btn la-open" data-side="board" aria-expanded="false" aria-controls="la-side-board">
+				<small data-i18n="layout_analysis.keyboard.label"></small> <strong id="la-now-board"></strong>
+			</button>
+			<button type="button" class="filter-btn la-open" data-side="layouts" aria-expanded="false" aria-controls="la-side-layouts">
+				<small data-i18n="layout_analysis.layouts.label"></small> <strong id="la-now-layouts"></strong>
+			</button>
+			<button type="button" class="filter-btn la-open" data-side="score" aria-expanded="false" aria-controls="la-side-score">
+				<small data-i18n="layout_analysis.table.score"></small> <strong id="la-now-score"></strong>
+			</button>
+			<button id="la-share" class="filter-btn la-share" type="button" data-i18n="layout_analysis.share.button"></button>
+			<button type="button" class="filter-btn la-open" data-side="help" aria-expanded="false" aria-controls="la-side-help" data-i18n="layout_analysis.tab.help"></button>
+		</section>
+	</div>
 </header>
 
 ${window.LAYOUT_ANALYSIS_SHEETS}
 
-<section id="la-results" class="page-main la-results" aria-labelledby="la-title">
+<section role="region" id="la-results" class="page-main la-results" aria-labelledby="la-title">
 	<nav class="page-steps subject-blue" data-steps-of="ranking" aria-labelledby="la-group-ranking">
 		<ul>
 			<li><button type="button" id="la-tab-overview" data-view="overview" data-i18n="layout_analysis.tab.overview"></button></li>

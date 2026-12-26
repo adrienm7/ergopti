@@ -83,7 +83,6 @@ const pipeline = require('./ci-full-default.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
-const scoped = require('./fixtures/ci-scoped-full-branches.cjs');
 const {
 	COMMON_DISPATCH,
 	INTEGRATION_DISPATCH,
@@ -177,18 +176,21 @@ function macStageProblems(source) {
 		return ['Mac stage source refused: ' + error.message];
 	}
 }
-function isRetainedQualification(entry, candidate, step) {
-	const owner = scoped.contract.retained_steps.find(
-		(owner) => owner.file === entry.rel && owner.job === candidate.id && owner.name === step.name
-	);
-	if (!owner) return false;
-	assert.equal(
-		step.body.replace(/\n+$/, ''),
-		owner.body,
-		'exact qualification receipt transport must remain'
-	);
-	return true;
-}
+/** The timings of every Common lot, kept whatever its result: the verdict reads them. */
+const TIMINGS_STEP = Object.freeze({
+	name: 'Retain shared validation timings, including interrupted runs',
+	condition: "always() && steps.common-lot.outputs.suite == 'js'",
+	body: [
+		'      - name: Retain shared validation timings, including interrupted runs',
+		"        if: always() && steps.common-lot.outputs.suite == 'js'",
+		'        uses: actions/upload-artifact@v4',
+		'        with:',
+		'          name: core-js-timings-${{ steps.common-lot.outputs.feature }}',
+		'          path: ${{ runner.temp }}/ergopti-js-suite-*/timings.ndjson',
+		'          if-no-files-found: warn',
+		'          overwrite: true'
+	].join('\n')
+});
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -597,12 +599,7 @@ const STEP_CONDITIONS = [
 		owner.condition
 	]),
 	...MACOS_NATIVE_STEP_CONDITIONS,
-	...scoped.contract.retained_steps.map((owner) => [
-		owner.file,
-		owner.job,
-		owner.name,
-		owner.condition
-	]),
+	[COMMON_BOX, 'shared-validation', TIMINGS_STEP.name, TIMINGS_STEP.condition],
 	[
 		WINDOWS_BOX,
 		'test-ahk',
@@ -798,12 +795,6 @@ const STEP_CONDITIONS = [
 	[
 		MACOS_BOX,
 		'launcher-native',
-		'Retain scoped native Brew qualification receipt',
-		'${{ always() }}'
-	],
-	[
-		MACOS_BOX,
-		'launcher-native',
 		'Retain archive diagnostic session',
 		"${{ always() && steps.swift-launcher-tests.outputs.archive_session_dir != '' }}"
 	],
@@ -844,12 +835,6 @@ const STEP_CONDITIONS = [
 	[MACOS_BOX, 'launcher-native', 'Retain native Apple Shortcuts observation', '${{ always() }}'],
 	[MACOS_BOX, 'launch', 'Retain launch evidence', 'always()'],
 	[MACOS_BOX, 'launch', 'Retain failed launch evidence of this attempt', 'failure()'],
-	[
-		MACOS_BOX,
-		'launch',
-		'Retain source-bound AppleEvent launch qualification receipt',
-		"${{ contains(format('__{0}__', env.MACOS_STAGE_SCENARIO), '__clean__') || contains(format('__{0}__', env.MACOS_STAGE_SCENARIO), '__karabiner_config__') }}"
-	],
 	[
 		MACOS_BOX,
 		'tooltip-canvas',
@@ -1514,12 +1499,6 @@ for (const [key, value] of planOutputs) {
 			].includes(key)
 		) &&
 		!(
-			source[1] === 'qualification' &&
-			key === 'native_qualification_profile' &&
-			pipeline.stepField(owner.body, 'run') ===
-				'node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"'
-		) &&
-		!(
 			source[1] === 'contract' &&
 			key === 'linux_bundle' &&
 			pipeline.stepField(owner.body, 'run') === `bash ${LINUX_BUNDLE_SCRIPT} >> "$GITHUB_OUTPUT"`
@@ -2077,29 +2056,10 @@ function rootProblems(files) {
 	const expected = [
 		DEEPEN_STEP,
 		...PLAN_STEPS,
-		'Select the proposed one-candidate native qualification',
 		'Plan the native lanes the changes affect',
 		'Persist the exact validated publication plan',
 		'Retain the plan for failed-job reruns'
 	];
-	const qualifier = after.at(-4);
-	if (
-		pipeline.stepField(qualifier?.body ?? '', 'run') !==
-		'node tools/ci/dev-release-qualification.cjs --publication-select >> "$GITHUB_OUTPUT"'
-	)
-		problems.push('the native qualification selector must use the sole typed owner');
-	for (const field of ['RELEASE', 'PRERELEASE', 'CHANNEL', 'TAG', 'VERSION']) {
-		if (
-			!qualifier?.body.includes(
-				'          ERGOPTI_DEV_RELEASE_' +
-					field +
-					': ${{ steps.meta.outputs.' +
-					field.toLowerCase() +
-					' }}'
-			)
-		)
-			problems.push('qualification must bind the current plan ' + field);
-	}
 	if (JSON.stringify(after.map((candidate) => candidate.name)) !== JSON.stringify(expected)) {
 		problems.push(
 			`${ROOT} must run exactly, after "${VALIDATE_SETUP}": ${expected.join(' | ')}; ` +
@@ -2138,7 +2098,6 @@ function rootProblems(files) {
 		prerelease: 'meta',
 		channel: 'meta',
 		linux_bundle: 'contract',
-		native_qualification_profile: 'qualification',
 		lane_windows: 'scope',
 		lane_macos: 'scope',
 		lane_linux: 'scope'
@@ -2282,7 +2241,7 @@ if (contract !== null) {
 // ======================================
 
 // What each caller needs is pinned with the graph shape in section 3.
-/** Keep release qualification inputs and the independent shallow inventory producer exact. */
+/** Keep the release inputs and the independent shallow inventory producer exact. */
 function callerInputProblems(id, inputs) {
 	const problems = [];
 	if (inputs.get('release') !== RELEASE_INPUT) {
@@ -2453,7 +2412,7 @@ for (const [label, id, entries] of [
 		]
 	],
 	[
-		'qualification input uses inventory owner',
+		'release input uses inventory owner',
 		'core',
 		[
 			['release', RELEASE_INPUT],
@@ -2488,6 +2447,8 @@ const COMMON_INPUTS = ['release', 'version', 'tag', 'prerelease', 'channel'];
 /** Preserve the reusable Common caller, literal inventory, exact union and browser custody. */
 /** Keep production output custody separate from the existing source-rendering E2Es. */
 /** Pin the actual receipt pair consumer; a display-only final job cannot pass. */
+/** The union of every lot's timings: a declared check missing or run twice refuses. */
+const FEATURE_UNION = 'node tools/ci/validate-js-feature-results.cjs feature-timings';
 function commonVerdictProblems(source) {
 	const problems = [];
 	try {
@@ -2516,23 +2477,13 @@ function commonVerdictProblems(source) {
 				COMMON_PREDECESSOR_RESULT:
 					"${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}",
 				SITE_PREDECESSOR_RESULT: '${{ needs.common-site-judge.result }}',
-				GH_TOKEN: '${{ github.token }}',
-				ERGOPTI_DEV_RELEASE_RELEASE: '${{ inputs.release }}',
-				ERGOPTI_DEV_RELEASE_PRERELEASE: '${{ inputs.prerelease }}',
-				ERGOPTI_DEV_RELEASE_CHANNEL: '${{ inputs.channel }}',
-				ERGOPTI_DEV_RELEASE_TAG: '${{ inputs.tag }}',
-				ERGOPTI_DEV_RELEASE_VERSION: '${{ inputs.version }}'
+				GH_TOKEN: '${{ github.token }}'
 			},
 			steps: [
 				{ uses: 'actions/checkout@v4' },
 				{
 					uses: 'actions/setup-node@v4',
 					with: { 'node-version-file': '.node-version', cache: 'npm' }
-				},
-				{
-					name: 'Download exact source-bound qualification',
-					uses: 'actions/download-artifact@v4',
-					with: { name: 'assets-qualification-core-js', path: 'qualification' }
 				},
 				{
 					name: 'Download completed feature timings',
@@ -2542,7 +2493,7 @@ function commonVerdictProblems(source) {
 				{ run: 'npm ci' },
 				{
 					name: 'Require every declared check exactly once',
-					run: scoped.contract.receipt_consumers[0].body + '\n'
+					run: FEATURE_UNION
 				},
 				{
 					name: 'Download the original validated plan',
@@ -3522,26 +3473,15 @@ function commonProblems(files) {
 			'    outputs:\n      plan: ${{ steps.plan.outputs.plan }}'
 	)
 		problems.push('Common must expose the actual prepared matrix');
-	const environment =
-		'    env:\n' +
-		['RELEASE', 'PRERELEASE', 'CHANNEL', 'TAG', 'VERSION']
-			.map((key) => `      ERGOPTI_DEV_RELEASE_${key}: \${{ inputs.${key.toLowerCase()} }}`)
-			.join('\n');
 	for (const job of [child, integration, verdict])
 		if (
 			!job ||
 			fieldBlock(job.body, 'env') !==
 				(job !== verdict
-					? environment.replace(
-							'    env:\n',
-							'    env:\n      COMMON_LOT: ${{ matrix.lot }}\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n'
-						)
-					: environment.replace(
-							'    env:\n',
-							"    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}\n"
-						))
+					? '    env:\n      COMMON_LOT: ${{ matrix.lot }}\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}'
+					: "    env:\n      COMMON_PLAN: ${{ inputs.common_plan }}\n      COMMON_SCOPE: ${{ inputs.common_scope }}\n      COMMON_PREDECESSOR_RESULT: ${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}\n      SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}\n      GH_TOKEN: ${{ github.token }}")
 		)
-			problems.push('Common must retain exact qualification input bindings');
+			problems.push('Common must retain its exact plan bindings');
 	if (common) {
 		if (/^concurrency:/m.test(common.text))
 			problems.push('Common must leave concurrency ownership with its root caller');
@@ -3626,14 +3566,8 @@ function commonProblems(files) {
 	)
 		problems.push('Common must dispatch the exact suite and feature from its declared matrix');
 	// The verdict admits the Unit lots: the E2E job that held it may be skipped.
-	const consumer = scoped.contract.receipt_consumers[0];
-	exactStep(verdict, consumer.step, consumer.body);
+	exactStep(verdict, 'Require every declared check exactly once', FEATURE_UNION);
 	for (const [name, artifact, directory] of [
-		[
-			'Download exact source-bound qualification',
-			'name: assets-qualification-core-js',
-			'qualification'
-		],
 		['Download completed feature timings', 'pattern: core-js-timings-*', 'feature-timings']
 	]) {
 		const matches = verdict
@@ -3680,7 +3614,9 @@ function commonProblems(files) {
 	if (verdict) {
 		// The Unit lots are admitted before the site chain is judged.
 		const steps = pipeline.steps(verdict.body);
-		const admission = steps.findIndex((step) => step.name === consumer.step);
+		const admission = steps.findIndex(
+			(step) => step.name === 'Require every declared check exactly once'
+		);
 		const site = steps.findIndex((step) => step.name === 'Require the site chain the plan decided');
 		if (admission < 0 || site < 0 || admission >= site)
 			problems.push('Unit receipt admission must precede the site chain verdict');
@@ -3844,15 +3780,12 @@ for (const [what, file, from, to] of [
 		`\${{ fromJSON('["js","properties"]') }}`
 	],
 	[
-		'Common changes release binding',
+		'Common changes its plan binding',
 		COMMON_BOX,
 		pipeline.job('shared-validation'),
 		pipeline
 			.job('shared-validation')
-			.replace(
-				'      ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}\n',
-				'      ERGOPTI_DEV_RELEASE_RELEASE: false\n'
-			)
+			.replace('      COMMON_PLAN: ${{ inputs.common_plan }}\n', '      COMMON_PLAN: foreign\n')
 	],
 	[
 		'Common changes input type',
@@ -3974,12 +3907,6 @@ for (const [what, file, from, to] of [
 		'echo skipped-union'
 	],
 	[
-		'Common substitutes qualification artifact',
-		COMMON_BOX,
-		'          name: assets-qualification-core-js\n          path: qualification',
-		'          name: unrelated-qualification\n          path: qualification'
-	],
-	[
 		'Common substitutes feature artifacts',
 		COMMON_BOX,
 		'          pattern: core-js-timings-*\n',
@@ -3994,70 +3921,18 @@ for (const [what, file, from, to] of [
 ])
 	mustCatch(what, file, from, to, commonProblems);
 
-/** Reject additional issuers, missing consumers and changed readonly union commands. */
-function checkCommonReceiptConsumer() {
-	const owners = scoped.contract.receipt_consumers.filter((owner) => owner.file === COMMON_BOX);
-	assert.equal(owners.length, 1);
-	const owner = owners[0];
-	// The verdict admits the Unit lots: the site chain that held it may be skipped.
-	assert.equal(owner.job, 'common-verdict');
-	assert.equal(owner.scope, 'core-js-suite');
-	assert.equal(owner.issuer_job, 'shared-validation');
-	assert.equal(owner.issuer_step, 'Run shared validation suite');
-	assert.equal(owner.issuer_command, 'npm run test:js');
+/** The timings upload keeps its exact transport; a re-run must replace the older file. */
+function checkTimingsTransport() {
 	const source = pipeline.rawFiles().find((entry) => entry.rel === COMMON_BOX).text;
-	const job = pipeline.jobsOfText(source, COMMON_BOX).find((entry) => entry.id === owner.job);
-	const step = pipeline.step(job.body, owner.step);
-	assert.equal(pipeline.runOf(step).join('\n'), owner.body);
-	assert.ok(scoped.projectScopedSteps(source, COMMON_BOX));
-	const retained = scoped.contract.retained_steps.filter((entry) => entry.file === COMMON_BOX);
-	assert.equal(retained.length, 2);
-	for (const entry of retained) {
-		const child = pipeline
-			.jobsOfText(source, COMMON_BOX)
-			.find((candidate) => candidate.id === entry.job);
-		const transport = pipeline.step(child.body, entry.name).replace(/\n+$/, '');
-		assert.match(transport, /^ {10}overwrite: true$/m);
-		assert.equal(
-			isRetainedQualification(
-				{ rel: COMMON_BOX },
-				{ id: entry.job },
-				{ name: entry.name, body: transport }
-			),
-			true
-		);
-		const missingOverwrite = transport.replace('          overwrite: true', '');
-		assert.notEqual(missingOverwrite, transport);
-		assert.throws(() =>
-			isRetainedQualification(
-				{ rel: COMMON_BOX },
-				{ id: entry.job },
-				{ name: entry.name, body: missingOverwrite }
-			)
-		);
-	}
-	for (const [before, after] of [
-		[owner.step, 'Unknown readonly consumer'],
-		[
-			'--validate-scope-receipt qualification/stable-core-js-suite.json',
-			'--receipt qualification/stable-core-js-suite.json'
-		],
-		[
-			'node tools/ci/validate-js-feature-results.cjs feature-timings',
-			'node tools/ci/validate-js-feature-results.cjs feature-timings || true'
-		],
-		['node tools/ci/validate-js-feature-results.cjs feature-timings', 'echo skipped-union']
-	]) {
-		const changed = source.replace(before, after);
-		assert.notEqual(changed, source);
-		assert.throws(() => scoped.projectScopedSteps(changed, COMMON_BOX));
-	}
-	assert.throws(() => scoped.projectScopedSteps(source.replace(step, ''), COMMON_BOX));
-	const unknown =
-		'      - name: Unknown receipt reader\n        run: node tools/ci/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt qualification/stable-core-js-suite.json\n';
-	assert.throws(() => scoped.projectScopedSteps(source.replace(step, step + unknown), COMMON_BOX));
+	const job = pipeline.jobsOfText(source, COMMON_BOX).find(({ id }) => id === 'shared-validation');
+	assert.equal(pipeline.step(job.body, TIMINGS_STEP.name).replace(/\n+$/, ''), TIMINGS_STEP.body);
 }
-checkCommonReceiptConsumer();
+checkTimingsTransport();
+for (const [what, from, to] of [
+	['Common forgives the feature union', FEATURE_UNION, FEATURE_UNION + ' || true'],
+	['Common skips the feature union', FEATURE_UNION, 'echo skipped-union']
+])
+	mustCatch(what, COMMON_BOX, from, to, commonProblems);
 
 // Release waits for every original job: its caller in ci.yml must reach every
 // other job of ci.yml through needs, and inside ci-release.yml publication
@@ -5967,8 +5842,8 @@ for (const [what, rel, from, to] of [
 	[
 		'`|| true` after the Hammerspoon harness',
 		MACOS_BOX,
-		'run: lua5.4 tests/e2e/run_e2e.lua\n',
-		'run: lua5.4 tests/e2e/run_e2e.lua || true\n'
+		'          lua5.4 tests/e2e/run_e2e.lua\n',
+		'          lua5.4 tests/e2e/run_e2e.lua || true\n'
 	],
 	[
 		'`|| true` after the Linux unit suite',
@@ -5979,8 +5854,8 @@ for (const [what, rel, from, to] of [
 	[
 		'`|| true` after the continued evidence verdict',
 		LINUX_BOX,
-		'              --sha "$GITHUB_SHA"\n          echo "Linux mandatory evidence verified;',
-		'              --sha "$GITHUB_SHA" || true\n          echo "Linux mandatory evidence verified;'
+		'              --sha "$GITHUB_SHA"\n          echo "Linux mandatory evidence verified.',
+		'              --sha "$GITHUB_SHA" || true\n          echo "Linux mandatory evidence verified.'
 	],
 	[
 		'a `| tee` left without pipefail',
@@ -6068,7 +5943,6 @@ for (const entry of pipeline.files()) {
 				continue;
 			const name = /^ {10}name: (assets-\S+)$/m.exec(found.body)?.[1];
 			if (!name) continue;
-			if (isRetainedQualification(entry, candidate, found)) continue;
 			retained.set(name, /^ {10}retention-days: (.+)$/m.exec(found.body)?.[1] ?? null);
 			if (!/^ {10}if-no-files-found: error$/m.test(found.body)) {
 				errors.push(
@@ -6270,7 +6144,6 @@ function namingProblems(files) {
 					entry.rel !== RELEASE_BOX &&
 					// A macOS version ("macOS 26") states the cell's OS release, not the lane zone.
 					/\b(?:macOS(?! \d)|Linux|Windows(?! Defender))\b/.test(found.name) &&
-					!isRetainedQualification(entry, candidate, found) &&
 					!(
 						admittedTiming &&
 						LUA_TIMING_RETENTION.some(
@@ -6289,36 +6162,6 @@ function namingProblems(files) {
 	return problems;
 }
 
-for (const owner of scoped.contract.retained_steps) {
-	const entry = { rel: owner.file },
-		candidate = { id: owner.job };
-	assert.equal(
-		isRetainedQualification(entry, candidate, { name: owner.name, body: owner.body }),
-		true
-	);
-	for (const [before, after] of [
-		['uses: actions/upload-artifact@v4', 'uses: unrelated/uploader@v4'],
-		['path:', 'unrelated_path:'],
-		['if-no-files-found:', 'continue-on-error: true\n          if-no-files-found:']
-	]) {
-		const body = owner.body.replace(before, after);
-		assert.notEqual(body, owner.body);
-		assert.throws(() => isRetainedQualification(entry, candidate, { name: owner.name, body }));
-	}
-	assert.equal(
-		isRetainedQualification(entry, candidate, { name: owner.name + ' unknown', body: owner.body }),
-		false
-	);
-}
-for (const [before, after] of [
-	['--publication-select', '--unknown-select'],
-	['ERGOPTI_DEV_RELEASE_TAG: ${{ steps.meta.outputs.tag }}', 'ERGOPTI_DEV_RELEASE_TAG: fixed'],
-	[
-		'ERGOPTI_DEV_RELEASE_VERSION: ${{ steps.meta.outputs.version }}',
-		'ERGOPTI_DEV_RELEASE_VERSION: fixed'
-	]
-])
-	mustCatch('qualification owner ' + before, ENTRY, before, after, rootProblems);
 errors.push(...namingProblems(pipeline.files()));
 for (const [what, rel, from, to] of [
 	['an incorrect Common caller name', ENTRY, "name: 'Common'", "name: 'Linux'"],
@@ -8495,7 +8338,7 @@ function linuxAudioPrerequisiteProblems(files) {
 	if (
 		pipeline.stepField(setup[0].body, 'timeout-minutes') !== '20' ||
 		JSON.stringify(logicalLines(setup[0].body)) !==
-			JSON.stringify([LINUX_AUDIO_INSTALL, LINUX_AUDIO_LOCALES])
+			JSON.stringify(['set -euo pipefail', LINUX_AUDIO_INSTALL, LINUX_AUDIO_LOCALES])
 	) {
 		problems.push(
 			'native audio setup must install the exact packages/locales with its separate budget'
@@ -8503,7 +8346,8 @@ function linuxAudioPrerequisiteProblems(files) {
 	}
 	if (
 		pipeline.stepField(native[0].body, 'timeout-minutes') !== '2' ||
-		JSON.stringify(logicalLines(native[0].body)) !== JSON.stringify(LINUX_AUDIO_COMMANDS)
+		JSON.stringify(logicalLines(native[0].body)) !==
+			JSON.stringify(['set -euo pipefail', ...LINUX_AUDIO_COMMANDS])
 	) {
 		problems.push(
 			'native audio must retain both exact interpreter invocations and its two-minute budget'
@@ -8571,7 +8415,7 @@ for (const [what, from, to] of [
 
 // A disjoint mandatory cohort; literal ownership is narrower than a generic Swift filter.
 const PAC_SOURCE_STEP = retainedManagedStep(
-	'      - name: Qualify actual native PAC source ownership XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -n "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -z "${ERGOPTI_DEV_QUALIFICATION_PROFILE:-}"\n          transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"\n          source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"\n          node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"\n          set +e\n          swift test --package-path apps/ergoptia/src/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])ManagedPACSourceTests([/.]|$)\' 2>&1 | tee "$transcript"\n          source_statuses=("${PIPESTATUS[@]}")\n          set -e\n          test "${#source_statuses[@]}" -eq 2\n          node tools/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"\n        timeout-minutes: 10\n'
+	'      - name: Qualify actual native PAC source ownership XCTest controls\n        if: ${{ !cancelled() && matrix.scenario != \'runtime\' }}\n        shell: bash\n        run: |\n          set -euo pipefail\n          test -n "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          test -x "$ERGOPTI_NATIVE_HTTP_PYTHON"\n          transcript="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-xctest.log"\n          source_receipt="$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-inputs.json"\n          node tools/diagnostics/native_pac_source_evidence.cjs begin "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt"\n          set +e\n          swift test --package-path apps/ergoptia/src/macos/launcher \\\n            --scratch-path "$ERGOPTI_OLLAMA_BUILD_ROOT/swift" \\\n            --filter \'(^|[.])ManagedPACSourceTests([/.]|$)\' 2>&1 | tee "$transcript"\n          source_statuses=("${PIPESTATUS[@]}")\n          set -e\n          test "${#source_statuses[@]}" -eq 2\n          node tools/diagnostics/native_pac_source_evidence.cjs judge "$transcript" "${source_statuses[0]}" "${source_statuses[1]}" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE" "$source_receipt" "$ERGOPTI_OLLAMA_BUILD_ROOT/native-pac-source-verdict.json"\n        timeout-minutes: 10\n'
 );
 function nativePacSourceProblems(files) {
 	const mac = files.find((file) => file.rel === MACOS_BOX)?.text ?? '';
@@ -8848,29 +8692,8 @@ const LINUX_SIMULTANEOUS_ENVELOPE = [
 	'CUSTODY=$?',
 	'fi',
 	'if [ "${CUSTODY}" = "0" ]; then',
-	'if [ "${GITHUB_ACTIONS:-}" = true ]; then',
-	'mode=full',
-	'if [ -z "${RUNNER_TEMP:-}" ]; then CUSTODY=2; fi',
-	'receipt="${RUNNER_TEMP:-}/stable-linux-simultaneous-native.json"',
-	'if [ "$CUSTODY" = "0" ]; then',
-	'node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --receipt "$receipt" || CUSTODY=$?',
-	'fi',
-	'if [ "$CUSTODY" = "0" ]; then',
-	'mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?',
-	'fi',
-	'else',
-	'mode=full',
-	'fi',
-	'if [ "$CUSTODY" != "0" ]; then',
-	': # The existing owned-host failure enclosure below performs cleanup.',
-	'elif [ "$mode" = deferred ]; then',
-	"echo '[DEFERRED] linux-simultaneous-native: qualified=false; saved-configuration supplement not executed.'",
-	'elif [ "$mode" = full ]; then',
 	LINUX_SIMULTANEOUS_COMMAND,
 	'CUSTODY=$?',
-	'else',
-	'CUSTODY=2',
-	'fi',
 	'fi',
 	'if [ "${CUSTODY}" != "0" ]; then',
 	'kill ${PIDS} 2>/dev/null',
@@ -8885,12 +8708,7 @@ const LINUX_SIMULTANEOUS_ENV = [
 	'GITHUB_EVENT_NAME',
 	'GITHUB_REF',
 	'GITHUB_SHA',
-	'RUNNER_TEMP',
-	'ERGOPTI_DEV_RELEASE_RELEASE',
-	'ERGOPTI_DEV_RELEASE_PRERELEASE',
-	'ERGOPTI_DEV_RELEASE_CHANNEL',
-	'ERGOPTI_DEV_RELEASE_TAG',
-	'ERGOPTI_DEV_RELEASE_VERSION'
+	'RUNNER_TEMP'
 ];
 const LINUX_SIMULTANEOUS_SOURCE_ENTRY =
 	'sudo env \\\n' +
@@ -8900,10 +8718,12 @@ const LINUX_SIMULTANEOUS_ENTRY = `bash ${LINUX_SIMULTANEOUS_HARNESS}`;
 // The packages install in their own step just before, under the install budget.
 const LINUX_SIMULTANEOUS_INSTALL_STEP = `Install prerequisites for ${LINUX_SIMULTANEOUS_STEP}`;
 const LINUX_SIMULTANEOUS_INSTALL_WORKFLOW = [
+	'set -euo pipefail',
 	'sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends at-spi2-core openbox python3-gi gir1.2-gtk-3.0 \\',
 	'  dbus-x11 xvfb x11-xkb-utils libayatana-appindicator3-1 lua-luv lua-lgi xclip'
 ];
 const LINUX_SIMULTANEOUS_NATIVE_WORKFLOW = [
+	'set -euo pipefail',
 	'sudo modprobe uinput',
 	'sudo env \\',
 	'  GITHUB_ACTIONS="$GITHUB_ACTIONS" \\',
@@ -8912,11 +8732,6 @@ const LINUX_SIMULTANEOUS_NATIVE_WORKFLOW = [
 	'  GITHUB_REF="$GITHUB_REF" \\',
 	'  GITHUB_SHA="$GITHUB_SHA" \\',
 	'  RUNNER_TEMP="$RUNNER_TEMP" \\',
-	'  ERGOPTI_DEV_RELEASE_RELEASE="$ERGOPTI_DEV_RELEASE_RELEASE" \\',
-	'  ERGOPTI_DEV_RELEASE_PRERELEASE="$ERGOPTI_DEV_RELEASE_PRERELEASE" \\',
-	'  ERGOPTI_DEV_RELEASE_CHANNEL="$ERGOPTI_DEV_RELEASE_CHANNEL" \\',
-	'  ERGOPTI_DEV_RELEASE_TAG="$ERGOPTI_DEV_RELEASE_TAG" \\',
-	'  ERGOPTI_DEV_RELEASE_VERSION="$ERGOPTI_DEV_RELEASE_VERSION" \\',
 	`  ${LINUX_SIMULTANEOUS_ENTRY}`
 ];
 
@@ -8944,7 +8759,7 @@ function linuxSimultaneousWorkflowProblems(files) {
 	/** Whether a step keeps the qualified wrapper, its row, budget and failure. */
 	const fits = (step, original, budget) => {
 		try {
-			require('./ci-linux-qualified-run.cjs').assertLinuxQualifiedRun(
+			assert.deepEqual(
 				(pipeline.runOf(step.body) ?? []).filter((line) => !line.trimStart().startsWith('#')),
 				original
 			);
@@ -9018,26 +8833,8 @@ for (const [what, from, to, target] of [
 		'install'
 	],
 	['missing strict wrapper status', 'set -euo pipefail', 'set +e'],
-	[
-		'wrong workflow selection scope',
-		'--scope linux-e2e-suite --receipt',
-		'--scope linux-simultaneous-native --receipt'
-	],
-	[
-		'fabricated workflow disposition',
-		'mode="$(node tools/ci/dev-release-qualification.cjs --scope linux-e2e-suite --validate-scope-receipt "$receipt")"',
-		'mode=deferred'
-	],
-	['false workflow native credit', 'qualified=false', 'qualified=true'],
-	['workflow full branch disabled', 'elif [ "$mode" = full ]; then', 'elif false; then'],
-	['unknown workflow mode forgiven', 'exit 1', 'exit 0'],
 	['sudo environment omitted', 'sudo env \\', 'sudo \\'],
 	['sudo current source omitted', 'GITHUB_SHA="$GITHUB_SHA"', 'GITHUB_SHA=unbound'],
-	[
-		'sudo policy context omitted',
-		'ERGOPTI_DEV_RELEASE_VERSION="$ERGOPTI_DEV_RELEASE_VERSION"',
-		'ERGOPTI_DEV_RELEASE_VERSION=unbound'
-	],
 	['sudo receipt root omitted', 'RUNNER_TEMP="$RUNNER_TEMP"', 'RUNNER_TEMP=/unrelated']
 ]) {
 	const body = target === 'install' ? linuxSimultaneousInstallBody : linuxSimultaneousStepBody;
@@ -9053,7 +8850,7 @@ for (const [what, from, to, target] of [
 	);
 	linuxSimultaneousWorkflowRefusals++;
 }
-assert.equal(linuxSimultaneousWorkflowRefusals, 21);
+assert.equal(linuxSimultaneousWorkflowRefusals, 15);
 
 /** Retains exact ordered native calls, status admission and failing teardown. */
 function linuxSimultaneousEnrollmentProblems(source) {
@@ -9092,9 +8889,6 @@ function linuxSimultaneousEnrollmentProblems(source) {
 	return [];
 }
 
-// This enrollment guard owns the raw saved-selection protocol. Its full
-// projection is inspected separately below; projection cannot replace policy
-// admission and its failure/cleanup assertions with the native command alone.
 const linuxSimultaneousHarness = fs.readFileSync(
 	path.resolve(__dirname, '../..', LINUX_SIMULTANEOUS_HARNESS),
 	'utf8'
@@ -9153,32 +8947,7 @@ for (const [what, from, to] of [
 		LINUX_SIMULTANEOUS_ENVELOPE[0],
 		`if false; then\n${LINUX_SIMULTANEOUS_ENVELOPE[0]}`
 	],
-	['only a commented supplement', LINUX_SIMULTANEOUS_COMMAND, `# ${LINUX_SIMULTANEOUS_COMMAND}`],
-	['missing CI identity gate', '${GITHUB_ACTIONS:-}', '${UNBOUND_ACTIONS:-}'],
-	['missing receipt root refusal', 'if [ -z "${RUNNER_TEMP:-}" ]; then CUSTODY=2; fi', 'true'],
-	[
-		'wrong saved selection scope',
-		'--scope linux-simultaneous-native --receipt',
-		'--scope linux-e2e-suite --receipt'
-	],
-	[
-		'forgiven saved selection failure',
-		'--receipt "$receipt" || CUSTODY=$?',
-		'--receipt "$receipt" || true'
-	],
-	[
-		'fabricated saved disposition',
-		'mode="$(node ../../../../tools/ci/dev-release-qualification.cjs --scope linux-simultaneous-native --validate-scope-receipt "$receipt")" || CUSTODY=$?',
-		'mode=deferred'
-	],
-	[
-		'forgiven saved receipt failure',
-		'--validate-scope-receipt "$receipt")" || CUSTODY=$?',
-		'--validate-scope-receipt "$receipt")" || true'
-	],
-	['false saved native credit', 'qualified=false', 'qualified=true'],
-	['saved full branch disabled', 'elif [ "$mode" = full ]; then', 'elif false; then'],
-	['unknown saved mode forgiven', 'else\nCUSTODY=2\nfi', 'else\nCUSTODY=0\nfi']
+	['only a commented supplement', LINUX_SIMULTANEOUS_COMMAND, `# ${LINUX_SIMULTANEOUS_COMMAND}`]
 ]) {
 	assert.ok(linuxSimultaneousNormalized.includes(from), `${what}: causal preimage must exist`);
 	assert.ok(
@@ -9187,65 +8956,13 @@ for (const [what, from, to] of [
 	);
 	linuxSimultaneousEnvelopeRefusals++;
 }
-assert.equal(linuxSimultaneousEnvelopeRefusals, 23);
+assert.equal(linuxSimultaneousEnvelopeRefusals, 14);
 console.log(
 	`PASS: Linux simultaneous wiring ${linuxSimultaneousWorkflowRefusals} workflow and ${linuxSimultaneousEnvelopeRefusals} custody-envelope refusals; native execution unqualified.`
 );
 
-// The separate full projection must preserve every executable native command
-// and its failing custody status after strict raw scope admission.
-const linuxSimultaneousProjected =
-	require('./fixtures/ci-scoped-full-branches.cjs').projectLinuxHarness(linuxSimultaneousHarness);
-const LINUX_SIMULTANEOUS_FULL_ENVELOPE = [
-	LINUX_SIMULTANEOUS_ENVELOPE[0],
-	'CUSTODY=$?',
-	'if [ "${CUSTODY}" = "0" ]; then',
-	LINUX_SIMULTANEOUS_ENVELOPE[3],
-	'CUSTODY=$?',
-	'fi',
-	'if [ "${CUSTODY}" = "0" ]; then',
-	LINUX_SIMULTANEOUS_COMMAND,
-	'CUSTODY=$?',
-	'fi',
-	'if [ "${CUSTODY}" != "0" ]; then',
-	'kill ${PIDS} 2>/dev/null',
-	'exit "${CUSTODY}"',
-	'fi'
-];
-function linuxSimultaneousProjectedProblems(source) {
-	const lines = logicalLines(
-		`        run: |\n${source
-			.split('\n')
-			.map((line) => `          ${line}`)
-			.join('\n')}`
-	).filter((line) => line !== '');
-	const at = lines.indexOf(LINUX_SIMULTANEOUS_ENVELOPE[0]);
-	const end = lines.indexOf('LLM_READY="$(mktemp -u)"');
-	return at >= 0 &&
-		end > at &&
-		JSON.stringify(lines.slice(at, end)) === JSON.stringify(LINUX_SIMULTANEOUS_FULL_ENVELOPE)
-		? []
-		: ['full native projection must preserve the ordered custody commands and failure cleanup'];
-}
-assert.equal(linuxSimultaneousProjectedProblems(linuxSimultaneousProjected).length, 0);
-for (const [name, from, to] of [
-	['missing full native command', LINUX_SIMULTANEOUS_COMMAND, 'true'],
-	[
-		'forgiven full native command',
-		LINUX_SIMULTANEOUS_COMMAND,
-		`${LINUX_SIMULTANEOUS_COMMAND} || true`
-	],
-	['forgiven full custody status', 'exit "${CUSTODY}"', 'exit 0']
-]) {
-	assert.ok(linuxSimultaneousProjected.includes(from), `${name}: causal preimage exists`);
-	assert.ok(
-		linuxSimultaneousProjectedProblems(linuxSimultaneousProjected.replace(from, to)).length > 0,
-		`${name} must refuse full native qualification`
-	);
-}
-
 // The temporary Mac exception still requires closed context and retained gates.
-require('./test-macos-dev-qualification-deferral.cjs').run({ includeLeafControls: false });
+require('./test-macos-native-selectors.cjs').run({ includeLeafControls: false });
 
 // GitHub Pages reads the domain from the deployed root after each replacement.
 const siteRoot = path.resolve(__dirname, '../..');
@@ -9428,13 +9145,7 @@ for (const [label, before, after] of [
 			/receiver exact shell/
 		]
 	];
-	for (const condition of [
-		'false',
-		'success()',
-		'always()',
-		'${{ !cancelled() }}',
-		'${{ env.ERGOPTI_DEV_QUALIFICATION_PROFILE }}'
-	])
+	for (const condition of ['false', 'success()', 'always()', '${{ !cancelled() }}'])
 		mutants.push([
 			`conditional receiver ${condition}`,
 			body.replace('        if: ' + runtimeOnly + '\n', `        if: ${condition}\n`),

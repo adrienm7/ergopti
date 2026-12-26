@@ -35,7 +35,7 @@
 		class="actions"
 		data-geometry-intended="two-looks: the page's one download is larger than its tools"
 	>
-		<MainDownload windows={data.windows} />
+		<MainDownload {...data.main} />
 		<a class="more" {...link(ROUTES.layout)}>{t('home.hero.layout')}</a>
 	</div>
 	<ul class="promises">

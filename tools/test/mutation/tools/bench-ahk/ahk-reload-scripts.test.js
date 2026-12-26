@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import Scripts from '../../../../dev/ahk-reload-scripts.cjs';
+import Scripts from '../../../../dev/ahk/ahk-reload-scripts.cjs';
 
 test('the driver script reloads the asked number of times within its lifetime', () => {
 	assert.equal(

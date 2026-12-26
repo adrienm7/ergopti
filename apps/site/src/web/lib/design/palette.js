@@ -108,7 +108,7 @@ function solveContrast(role, hue, grounds) {
 	let far = darkGround ? 1 : 0;
 	let near = darkGround ? 0 : 1;
 	if (!reaches(oklchToHex(far, role.chroma, hue)))
-		throw new Error(`palette: no colour of hue ${hue} reaches ${role.contrast}:1`);
+		throw new Error(`palette: no color of hue ${hue} reaches ${role.contrast}:1`);
 	for (let i = 0; i < SEARCH_STEPS; i++) {
 		const middle = (far + near) / 2;
 		if (reaches(oklchToHex(middle, role.chroma, hue))) far = middle;

@@ -56,17 +56,17 @@ const BROWSERS = [
 	[
 		'Chrome on Android',
 		`Mozilla/5.0 (Linux; Android 10; K) ${BLINK} Mobile Safari/537.36`,
-		'phone'
+		'android'
 	],
 	[
 		'Chrome on an Android tablet',
 		`Mozilla/5.0 (Linux; Android 10; K) ${BLINK} Safari/537.36`,
-		'phone'
+		'android'
 	],
 	[
 		'Firefox on Android',
 		'Mozilla/5.0 (Android 15; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0',
-		'phone'
+		'android'
 	],
 	['Chrome on Linux', `Mozilla/5.0 (X11; Linux x86_64) ${BLINK} Safari/537.36`, 'linux'],
 	['Firefox on Linux', `Mozilla/5.0 (X11; Linux x86_64; rv:140.0) ${GECKO}`, 'linux'],
@@ -126,8 +126,10 @@ async function checkBrowsers(table) {
 		if (system) met.add(system);
 	}
 	assert.deepEqual([...met].sort(), [...VISITOR_SYSTEMS].sort(), 'Every answer has its browser');
-	const hinted = { userAgent: '', userAgentData: { mobile: true, platform: 'Android' } };
-	assert.equal(told(script, hinted).system, 'phone', 'A browser that only gives hints');
+	const hinted = (platform) =>
+		told(script, { userAgent: '', userAgentData: { mobile: true, platform } }).system;
+	assert.equal(hinted('Android'), 'android', 'A browser that only gives hints');
+	assert.equal(hinted('iOS'), 'phone', 'Another phone');
 }
 
 /** Every file of the table is attached to a release, every lot is one CI runs. */

@@ -288,3 +288,63 @@ _DPD_RunIdentity() {
 }
 Test("menu_dispatcher behaviour: a command runs only for a current, unapplied registration",
 	_DPD_Isolated.Bind(_DPD_RunIdentity))
+
+; The tick the user saw on the native row decides what the click asks for; the
+; live predicate answers only when the click arrives without its menu.
+_DPD_NativeTickWins() {
+	global _DPD_Checked, _MenuDispatchCheckedFns
+	_MenuDispatchCheckedFns[40200] := {Token: 11, Fn: _DPD_IsChecked}
+	Native := Menu()
+	Native.Add("Row", _DPD_Command)
+	try {
+		_DPD_Checked := true
+		AssertEqual(1, _MenuDispatchClickRegistration(40200, 11, ["Row", 1, Native]).Desired,
+			"an unticked row asks for checked, whatever the predicate says by then")
+		Native.Check("Row")
+		_DPD_Checked := false
+		AssertEqual(0, _MenuDispatchClickRegistration(40200, 11, ["Row", 1, Native]).Desired,
+			"a ticked row asks for unchecked")
+		AssertEqual(1, _MenuDispatchClickRegistration(40200, 11, ["Row", 0, Native]).Desired,
+			"without a position the predicate answers")
+		AssertEqual(1, _MenuDispatchClickRegistration(40200, 11, ["Row", 9, Native]).Desired,
+			"an unreadable native row leaves the predicate to answer")
+	} finally Native.Delete()
+}
+Test("menu_dispatcher behaviour: a check click asks for the opposite of the tick it saw",
+	_DPD_Isolated.Bind(_DPD_NativeTickWins))
+
+_DPD_BypassArguments() {
+	global _MenuDispatchCallbacks, _MenuDispatchClickSequences, _MenuDispatcherEpoch
+	Seen := []
+	_MenuDispatchCallbacks[40200] := (Args*) => Seen.Push(Args)
+	_MenuDispatchClickSequences[40200] := 1
+	_DispatchIfMissed(40200, 0, _MenuDispatcherEpoch, 11, 1)
+	AssertEqual(1, Seen.Length)
+	AssertEqual(3, Seen[1].Length)
+	AssertEqual("", Seen[1][1], "a bypassed click names no row")
+	AssertEqual(0, Seen[1][2], "no position")
+	AssertEqual(0, Seen[1][3], "and no menu")
+}
+Test("menu_dispatcher behaviour: the bypass hands the command empty menu arguments",
+	_DPD_Isolated.Bind(_DPD_BypassArguments))
+
+_DPD_DeferredDurationIsLogged() {
+	global _LOGGER_TEST_SINK, MENU_COMMAND_DEFERRAL_RETRY_MS
+	Lines := []
+	Snapshot := _TLOG_CaptureLoggerState()
+	Saved := _LOGGER_TEST_SINK
+	try {
+		_ResetLogger()
+		_LOGGER_TEST_SINK := (Line) => Lines.Push(Line)
+		MenuCommandRun(_DPD_Command, [], 3, _DPD_Free)
+	} finally {
+		_LOGGER_TEST_SINK := Saved
+		_TLOG_RestoreLoggerState(Snapshot)
+	}
+	Found := 0
+	for Line in Lines
+		Found += InStr(Line, "Deferred menu command runs after " . (3 * MENU_COMMAND_DEFERRAL_RETRY_MS) . " ms.") ? 1 : 0
+	AssertEqual(1, Found, "the wait the user saw is named")
+}
+Test("menu_dispatcher behaviour: a deferred command logs how long it waited",
+	_DPD_Isolated.Bind(_DPD_DeferredDurationIsLogged))
