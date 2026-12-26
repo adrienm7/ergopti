@@ -1218,6 +1218,14 @@ function M.paste_as_plain_text(parent)
 		Logger.error(LOG, "Plain-text paste clipboard snapshot failed: %s.", tostring(prior))
 		return false
 	end
+	-- An image or a file has no text flavor: writing "" and pasting it would
+	-- delete the selection and lose what the user copied.
+	if type(plain) ~= "string" or plain == "" then
+		owner.business_open = false
+		maybe_release_text_owner(owner)
+		Logger.warn(LOG, "Plain-text paste refused: the clipboard holds no text.")
+		return false
+	end
 	_plain_paste_in_flight = true
 	_plain_paste_generation = _plain_paste_generation + 1
 	local generation = _plain_paste_generation
