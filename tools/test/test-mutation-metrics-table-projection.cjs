@@ -231,4 +231,45 @@ for (const [tab, key] of [
 	assert.equal(item(key).rep, 0, tab);
 }
 
+// ── A single keystroke is a figure like any other ────────────────────────────
+draw('w', { w: { a: entry(1, { time: 120 }) } });
+assert.deepEqual([item('a').acc, item('a').freq, item('a').wpm], [100, 100, 1 / 5 / (120 / 60000)]);
+assert.equal(page.text('col_global_avg'), '~ 120 ms');
+assert.equal(page.text('col_global_wpm'), '~ 100 MPM');
+assert.equal(page.text('col_global_acc'), '~ 100 %');
+for (const [tab, key, next, pair] of [
+	['c', 'a', 'bg', 'aa'],
+	['w', 'a', 'w_bg', 'a a'],
+	['sc', 'cmd+a', 'sc_bg', 'cmd+a→cmd+a']
+]) {
+	draw(tab, { [tab]: { [key]: entry(1) }, [next]: { [pair]: { count: 1 } } });
+	const each = item(key);
+	assert.deepEqual([each.rep, each.rep_rate, each.rep_manual], [1, 100, 1], tab);
+}
+// The average delay leaves out sequences without a plausible one.
+draw('bg', { bg: { ab: entry(10, { time: 1000 }), cd: entry(30) } });
+assert.equal(page.text('col_global_avg'), '~ 100 ms');
+assert.equal(page.text('col_global_wpm'), '~ 240 MPM');
+// Summaries under 1 still show.
+draw('bg', { bg: { ab: entry(200, { accuracy_errors: 199, synth_hs: 200 }) } });
+assert.equal(page.text('col_global_acc'), '~ 0,5 %');
+
+// ── A view drawn only once on screen ─────────────────────────────────────────
+page.setData({ w: { now: entry(1) }, kc_physical: { 0: { count: 1 } } });
+const container = page.node('kc_heatmap_container');
+container.html = '';
+page.body.html = '';
+run("draw_waiting('tables')");
+page.show('w');
+assert.equal(page.rows().length, 1, 'the table is on screen');
+assert.equal(container.innerHTML, '', 'the keyboard waits for its view');
+run("draw_waiting('keyboard')");
+assert.ok(container.innerHTML.includes('hm_kc'));
+page.body.html = '';
+page.show('w');
+assert.equal(page.rows().length, 0, 'the table waits for its view');
+run("draw_waiting('tables')");
+page.paint();
+assert.equal(page.rows().length, 1);
+
 console.log('test-mutation-metrics-table-projection: PASS');
