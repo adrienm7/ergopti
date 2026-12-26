@@ -255,6 +255,19 @@ function printSurvivors(alive) {
 		);
 }
 
+/** Says what the verdicts leave open: equivalents not judged again, checks not run. */
+function printDoubts(alive, unchecked) {
+	if (unchecked > 0)
+		console.log(
+			`${unchecked} listed equivalents were not re-run: --check-equivalents judges them, and the final run needs it`
+		);
+	const partly = alive.filter(({ unrun }) => unrun?.length);
+	if (partly.length > 0) {
+		console.log(`${partly.length} survivors were judged without these checks:`);
+		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
+	}
+}
+
 /** Prints the survivors and the score of each file, and writes the JSON report. */
 function report(mutants, total, stale, options) {
 	const alive = mutants.filter(({ state }) => ALIVE.includes(state));
@@ -277,15 +290,7 @@ function report(mutants, total, stale, options) {
 		`\nMutation score ${percent(value)} over ${mutants.length} of ${total} mutants ` +
 			`${JSON.stringify(states)}${left ? `; ${left} left out` : ''}`
 	);
-	if (unchecked > 0)
-		console.log(
-			`${unchecked} listed equivalents were not re-run: --check-equivalents judges them, and the final run needs it`
-		);
-	const partly = alive.filter(({ unrun }) => unrun?.length);
-	if (partly.length > 0) {
-		console.log(`${partly.length} survivors were judged without these checks:`);
-		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
-	}
+	printDoubts(alive, unchecked);
 	if (options.report) {
 		const named = ({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
