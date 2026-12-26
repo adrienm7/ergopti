@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_faults.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_faults.lua
 
 --- ==============================================================================
 --- MODULE: Faults Around A Metrics Write

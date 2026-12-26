@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_child_host.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_child_host.lua
 
 --- ==============================================================================
 --- MODULE: What The Persistent sqlite3 Child Runs On

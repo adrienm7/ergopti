@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_flush.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_flush.lua
 
 --- ==============================================================================
 --- MODULE: The Owned Flush On A Real Database

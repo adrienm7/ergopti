@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_flush_receipts.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_flush_receipts.lua
 
 --- ==============================================================================
 --- MODULE: A Flush Whose Answers Go Missing

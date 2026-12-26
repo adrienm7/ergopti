@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_aggregates.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_aggregates.lua
 
 --- ==============================================================================
 --- MODULE: The Aggregate Rows The Writer Keeps

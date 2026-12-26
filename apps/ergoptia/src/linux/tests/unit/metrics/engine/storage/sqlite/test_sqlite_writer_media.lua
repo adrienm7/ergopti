@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_media.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_media.lua
 
 --- ==============================================================================
 --- MODULE: Media Keys In The Store, And A Write Nobody Saw End

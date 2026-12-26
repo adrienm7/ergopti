@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_upgrades.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_upgrades.lua
 
 --- ==============================================================================
 --- MODULE: Upgrading A Store An Older Release Wrote

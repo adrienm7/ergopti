@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_counters.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_counters.lua
 
 --- ==============================================================================
 --- MODULE: Daily Counters, N-grams And The Machine's Day

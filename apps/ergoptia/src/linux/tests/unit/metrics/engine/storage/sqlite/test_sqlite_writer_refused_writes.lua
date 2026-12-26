@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_refused_writes.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_refused_writes.lua
 
 --- ==============================================================================
 --- MODULE: A Write The Store Refuses

@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_raw_rows.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_raw_rows.lua
 
 --- ==============================================================================
 --- MODULE: The Raw Rows The Writer Stores

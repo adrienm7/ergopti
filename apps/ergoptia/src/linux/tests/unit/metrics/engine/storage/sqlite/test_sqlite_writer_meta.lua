@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_meta.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_meta.lua
 
 --- ==============================================================================
 --- MODULE: Device Registry, Metadata And The Writer's Own Queries

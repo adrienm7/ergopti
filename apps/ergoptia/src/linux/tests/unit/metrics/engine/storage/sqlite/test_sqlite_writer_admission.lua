@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_admission.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_admission.lua
 
 --- ==============================================================================
 --- MODULE: What A Store Must Prove Before It Is Written

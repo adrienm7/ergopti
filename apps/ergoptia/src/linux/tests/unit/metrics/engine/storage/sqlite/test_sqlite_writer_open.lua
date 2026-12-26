@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_open.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_open.lua
 
 --- ==============================================================================
 --- MODULE: Opening And Closing The Metrics Store

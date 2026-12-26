@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_child_exchange.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_child_exchange.lua
 
 --- ==============================================================================
 --- MODULE: Talking To The Persistent sqlite3 Child

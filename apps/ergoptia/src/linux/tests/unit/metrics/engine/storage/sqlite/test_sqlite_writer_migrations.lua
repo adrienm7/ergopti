@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_migrations.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_migrations.lua
 
 --- ==============================================================================
 --- MODULE: One-Time Rewrites Of The Metrics Store

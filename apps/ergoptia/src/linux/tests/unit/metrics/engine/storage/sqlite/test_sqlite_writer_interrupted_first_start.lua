@@ -1,4 +1,4 @@
---- tests/unit/metrics/engine/storage/test_sqlite_writer_interrupted_first_start.lua
+--- tests/unit/metrics/engine/storage/sqlite/test_sqlite_writer_interrupted_first_start.lua
 
 --- ==============================================================================
 --- MODULE: A First Start That Stopped Half Way Through The Schema
