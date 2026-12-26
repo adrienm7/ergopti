@@ -146,6 +146,12 @@ assert.deepEqual(
 	ranked([tied('a', 1, 1, 'y'), tied('a', 1, 1, 'x'), tied('a', 1, 1, 'z')], Rules.ORDER.USES),
 	['a/y', 'a/x', 'a/z']
 );
+// Every engine sorts by the comparator's sign, which must agree both ways round.
+const compare = vm.runInContext('metricsHotstringComparator("uses")', context);
+const named = (name) => ({ name, uses: 1, saved_chars: 1 });
+assert.ok(compare(named('a'), named('b')) < 0);
+assert.ok(compare(named('b'), named('a')) > 0);
+assert.equal(compare(named('a'), named('a')), 0);
 const unfiled = [
 	{ trigger: 'x', uses: 1, saved_chars: 1 },
 	{ trigger: 'x', family: '', uses: 1, saved_chars: 1 }
@@ -187,7 +193,7 @@ const least = Rules.MIN_COMPARED_CHARS;
 const pair = (uses, chars) =>
 	plain(Rules.habitProgress([day(0, 9000, 9000), day(2, uses, chars), day(3, 2, least)], 3, 4));
 assert.deepEqual(pair(1, least).previous, { uses: 1, chars: least, rate: 1 });
-assert.equal(pair(0, least).change, null, 'no use before is no comparison');
+assert.equal(pair(0, least).previous, null, 'no use before is no comparison');
 assert.equal(pair(1, least - 1).previous, null);
 
 // ==============================================
