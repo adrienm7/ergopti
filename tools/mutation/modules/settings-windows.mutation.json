@@ -750,6 +750,20 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the reconcile branch returns before the rollback, cleanup, retention and admission arguments are read"
+		},
+		{
+			"file": "{ergoptia.windows}/dictionary/menu_rows.ahk",
+			"source": "DictionaryMenuRows(Available := unset, Languages := unset, App := unset, DisabledApps := unset, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 has a Call method, so both defaults are replaced by the real list writer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/volume.ahk",
+			"source": "ConfigVolumeIsRemote(Path, DriveTypeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default is only tested with IsObject, false for 0 and 1 alike, so the real drive query runs."
 		}
 	]
 }

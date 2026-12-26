@@ -1538,6 +1538,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_start_at_login_gaps.ahk
 #Include unit/onboarding/test_finish_logs.ahk
 #Include unit/onboarding/test_gesture_worker_start.ahk
+#Include unit/onboarding/test_run_entry.ahk
 #Include unit/hotstrings/test_import_detection.ahk
 #Include unit/gestures/engine/test_gestures.ahk
 #Include unit/gestures/engine/test_menu_command_action.ahk
@@ -2825,6 +2826,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/dictionary/test_dictionary_layer_gaps.ahk
 #Include unit/dictionary/test_dictionary_gate_gaps.ahk
 #Include unit/dictionary/test_dictionary_answer_gaps.ahk
+#Include unit/dictionary/test_dictionary_menu_rows_gaps.ahk
 #Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk
