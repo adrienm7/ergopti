@@ -94,6 +94,7 @@ function checkCommand() {
 		);
 		assert.match(measured.said, /^1 listed equivalents were not re-run/m);
 		assert.doesNotMatch(measured.said, /SURVIVED|STALE/);
+		assert.match(measured.said, /^2 verdicts were kept from earlier runs/m);
 
 		const checked = judge('--check-equivalents');
 		assert.equal(checked.status, 0, `every mutant judged, the last one listed\n${checked.said}`);
