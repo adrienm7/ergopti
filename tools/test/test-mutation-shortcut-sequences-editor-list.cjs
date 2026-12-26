@@ -354,11 +354,11 @@ test('saving sends the applications typed, trimmed and without blanks', () => {
 		apps: ['code', 'vim']
 	});
 	form.scope.value = 'all';
-	form.apps.value = '';
+	form.apps.value = 'left over';
 	const count = page.messages.length;
 	form.save.fire('click');
 	assert.equal(page.messages.length, count + 1, 'everywhere needs no application');
-	assert.deepEqual(plain(page.last().apps), []);
+	assert.deepEqual(plain(page.last().apps), [], 'a name left in the hidden field is not sent');
 });
 
 test('a scope without an application is refused and the field takes the focus', () => {
