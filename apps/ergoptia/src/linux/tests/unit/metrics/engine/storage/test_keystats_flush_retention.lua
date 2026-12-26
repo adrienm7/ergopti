@@ -294,7 +294,7 @@ helpers.describe("keystats stops without losing or doubling the last rows", func
 		w.kl.flush()
 		helpers.assert_eq(w.kl.stop(), true, "no native work is left")
 		helpers.assert_eq(#w.committed, 0)
-		helpers.assert_eq(w.operations[1].cancelled, true)
+		helpers.assert_eq(w.operations[1].canceled, true)
 		helpers.assert_eq(w.operations[1].retries, 0, "a shutdown does not retry")
 	end)
 
