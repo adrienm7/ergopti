@@ -218,3 +218,11 @@ test('sorting before anything was typed draws no table', () => {
 	page.context.sort_apps_table('name');
 	assert.equal(page.html(TABLE), '');
 });
+
+test('a day without a press count adds none to the held key', () => {
+	const page = drawn(
+		{ a: app(1, 1, { kc_hold: { 56: { s: 400, n: 4 } } }) },
+		{ a: app(1, 1, { kc_hold: { 56: { s: 100 } } }) }
+	);
+	assert.equal(page.text('apps_top_mod_hold'), '—');
+});

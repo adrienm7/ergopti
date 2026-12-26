@@ -202,9 +202,14 @@ test('each finger shows its hand, share and strokes, heavy ones in red', () => {
 		rows.map((row) => row.color),
 		[mark, mark, mark, mark, second, second, second, second]
 	);
-	const finger = (name) => page.run(`[finger_bare_name('${name}'), finger_hand_letter('${name}')]`);
-	assert.deepEqual(rows[0].cells.slice(0, 2), [...finger('r_pinky')]);
-	assert.deepEqual(rows[7].cells.slice(0, 2), [...finger('l_pinky')]);
+	const finger = (name) => [
+		...page.run(`[finger_bare_name('${name}'), finger_hand_letter('${name}')]`)
+	];
+	const order = ['r_pinky', 'r_ring', 'r_mid', 'r_idx', 'l_idx', 'l_mid', 'l_ring', 'l_pinky'];
+	assert.deepEqual(
+		rows.map((row) => row.cells.slice(0, 2)),
+		order.map(finger)
+	);
 	assert.ok(page.text(CHART).startsWith(words(label(page, 'label_finger_load_dist'))));
 	assert.match(page.html(CHART), /<\/tr><tr>/);
 });
@@ -213,4 +218,35 @@ test('one stroke is a load, shown even without any character', () => {
 	const page = drawn({ kc: { 0: 1, 1: undefined } });
 	assert.equal(card(page, 'wellness'), 'figures');
 	assert.equal(fingers(page)[0].cells[2], '100,0 %');
+});
+
+test('a finger above eighteen percent of the strokes is red', () => {
+	const rows = fingers(drawn({ kc: { 0: 19, 1: 81 } }));
+	assert.match(rows[0].ink, /scale-red-ink/);
+});
+
+test('a day missing a counter takes nothing from the others', () => {
+	const page = apps(
+		{ chars: 1 },
+		{
+			chars: 1,
+			app_time_ms: 1000,
+			time: 500,
+			same_finger_streak_max: 6,
+			same_hand_streak_max: 12,
+			focus_to_first_key_sum_ms: 1,
+			focus_to_first_key_count: 1
+		},
+		{ chars: 1 }
+	);
+	const keys = label(page, 'unit_keyspressed');
+	assert.deepEqual(shown(page, ...FIGURES).slice(1, 4), ['50,0 %', `6 ${keys}`, `12 ${keys}`]);
+	assert.equal(page.text('wellness_focus_latency'), '1 ms (n=1)');
+});
+
+test('a lock or a sleep alone is passive time to the millisecond', () => {
+	for (const sys of [{ locked_ms: 500 }, { sleep_ms: 500 }]) {
+		const page = drawn({ days: { '2026-09-01': { _system: sys } } });
+		assert.equal(page.text('wellness_passive_ms'), '500 ms');
+	}
 });

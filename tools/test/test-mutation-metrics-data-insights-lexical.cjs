@@ -74,6 +74,8 @@ test('the histogram runs from two letters to fifteen and more', () => {
 	assert.deepEqual(widths(page), [100, 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50]);
 	assert.ok(page.html(CHART).includes(label(page, 'label_word_length_dist')));
 	assert.match(page.html(CHART), /<\/tr><tr>/);
+	// Each bar is drawn over its track.
+	assert.equal(page.html(CHART).split('background:var(--subject-tint)').length, 15);
 });
 
 test('a fourteen letter word has its own bar', () => {
@@ -105,4 +107,13 @@ test('with no word the card reads zero and draws no histogram', () => {
 test('a top word that is markup is written as text', () => {
 	const page = drawn({ '<b>': 2 });
 	assert.ok(page.html('lexical_top').startsWith('&lt;b&gt;'));
+});
+
+test('a single word typed once is wholly rich and fills its bar', () => {
+	const page = drawn({ oui: 1 });
+	assert.deepEqual(shown(page, 'lexical_val', 'lexical_avg_len'), [
+		`100,0 ${label(page, 'unit_richness')}`,
+		`3,00 ${label(page, 'col_chars')}`
+	]);
+	assert.equal(widths(page)[1], 100);
 });

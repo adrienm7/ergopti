@@ -132,6 +132,8 @@ test('the histogram counts the bursts of each length class', () => {
 	assert.deepEqual(widths(page), [25, 100, 0, 0, 0, 0, 25, 0, 12.5]);
 	assert.ok(page.html(CHART).includes(label(page, 'label_burst_length_dist')));
 	assert.match(page.html(CHART), /<\/tr><tr>/);
+	// Each bar is drawn over its track.
+	assert.equal(page.html(CHART).split('background:var(--subject-tint)').length, 10);
 	const single = rhythm({ burst_length_buckets: { 20: 1 } });
 	assert.deepEqual(widths(single), [0, 0, 0, 100, 0, 0, 0, 0, 0]);
 });
@@ -207,4 +209,40 @@ test('a day without session lengths loses none of the other days', () => {
 		'2 s',
 		`7 ${label(page, 'col_chars')}`
 	]);
+});
+
+test('a day without a burst length keeps the longest burst of the others', () => {
+	const page = rhythm({}, { burst_max_chars: 12 });
+	assert.equal(page.text('rhythm_max_chars'), `12 ${label(page, 'col_chars')}`);
+});
+
+/** The sessions counted over the period, each application day carrying its weight. */
+function counted({ start = '', end = '', apps, listed } = {}) {
+	const day = (n) => ({ session_count_total: n });
+	const page = insightsPage({
+		days: {
+			'2026-09-01': { a: day(1), _sys: day(500), _system: day(500) },
+			'2026-09-02': { '~b': day(2) },
+			'2026-09-03': { a: day(4) },
+			'2026-09-04': null
+		},
+		live: { a: day(8), b: day(16) },
+		apps: apps || ['a', 'b', '_sys', '_system'],
+		start,
+		end
+	});
+	if (listed) page.state.manifest_dates_sorted = listed;
+	page.run('render_sessions_kpi()');
+	return Number(page.text('sessions_val').split(' ')[0]);
+}
+
+test('the period and the selected applications bound what each card adds up', () => {
+	assert.equal(counted(), 31);
+	assert.equal(counted({ start: '2026-09-02', end: '2026-09-02' }), 2);
+	assert.equal(counted({ end: '2026-09-02' }), 3);
+	assert.equal(counted({ start: '2026-09-03' }), 28);
+	assert.equal(counted({ start: '2026-09-07', end: '2026-09-07' }), 24);
+	assert.equal(counted({ start: '2026-09-08' }), 0);
+	assert.equal(counted({ apps: ['b'] }), 18);
+	assert.equal(counted({ listed: ['2026-09-03'] }), 28);
 });
