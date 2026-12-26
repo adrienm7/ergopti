@@ -1593,6 +1593,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/ui/test_action_picker_reset.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_slot.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_teardown.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_wrap.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_messages.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_picker.ahk"] := true
@@ -3300,6 +3301,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reset.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_slot.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_teardown.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_wrap.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_picker.ahk
