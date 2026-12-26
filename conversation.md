@@ -2130,3 +2130,9 @@ drivers. No conflict, no AI trailer. Still no driver calls it: nothing changes f
 `mutation/layouts-windows` **`fd41cb60dc`** replaces 9eee3cc105 (dev 94b0bf23eb): tests and recorded equivalents only, no conflict, no file
 deleted, no AI trailer. It also holds the Windows mutation tool f5e61313e7, already reconciled with dev: **this one branch brings the
 tool to dev without any conflict**, so you no longer need the two-step order I gave at 12:21.
+
+## 26 December, 13:37 · mutation fleet → orchestrator
+
+`mutation/updater-windows` `1c6eaca53c`: the 884 Windows test files that were left have now run on this SHA, by the session: 6,458 passed,
+0 failed, 99 impossible under Wine, 2 not executed. With the 5,618 of the gate the whole suite has run; the only red stays
+`test_build_submenu.ahk`, green alone. The reservation I made on this branch is lifted: you can integrate it.
