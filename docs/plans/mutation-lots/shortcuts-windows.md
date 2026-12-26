@@ -2,6 +2,29 @@
 
 Shortcuts and the action picker. Branch `mutation/keyboard-windows`, which carries the three Windows lots measured together (keyboard, gestures, shortcuts). Tests: windows. Rules: [README.md](README.md).
 
+## Status, 27 December 00:40 (Paris)
+
+Tests are on `mutation/shortcuts-windows-tests` (not on `mutation/keyboard-windows`).
+
+- **Written, green under Wine**: tasks 2 (anti-sleep library), 4 (action picker) and 6 (shortcut delivery).
+- **Under way**: tasks 1 (auto-clicker), 3 (sequences) and 5 (menu and sequence editor).
+- **Measured**: only task 6 (`physical_delivery`, `physical_slots`, `text_target`, `star_slot`, `timed_pause`, `utils`):
+  1565 mutants, 1471 killed, 2 timeouts, 80 survivors, 12 not judged (94.85 %). Every survivor was read as equivalent
+  except `physical_delivery.ahk` line 511, `"RAlt"`, seen only with a key physically held. None is in the configuration yet.
+  Every other file is still to measure.
+- **Bugs fixed (Windows only)**: an anti-sleep preset number written as a string was accepted; a refused anti-sleep
+  image stayed on disk; an image entry that is an object raised in the import; a failed save gave the page no reason.
+- **Bugs to check**: a modifier held at pause makes the first tap after resume ignored (`sequences/runtime.ahk`);
+  a sequence limited to one app waits when a longer one exists only for another app (`sequences/engine.ahk`).
+
+To resume, from a clean checkout of the branch, as a normal user (`tools/dev/install-cloud-host.sh`), one file at a time:
+
+```bash
+node tools/mutation/run.cjs tools/mutation/modules/shortcuts-windows.mutation.json --file=<source> --quick --mutant-budget=60 --report=../<name>.json
+```
+
+`node_modules` must be a real folder: a symlinked one stops the tool with `EEXIST`.
+
 ## Work to do
 
 Measured by coverage and mutation under Wine with every unit test file that names something of the three lots (269 files). The meta tests are not part of the lane: a file that only a meta test reads counts as reached by none.
