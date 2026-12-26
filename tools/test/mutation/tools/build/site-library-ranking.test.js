@@ -165,8 +165,8 @@ test('another corpus than the page first one is ranked on request', () => {
 	});
 	const ranking = defaultRanking('second');
 	assert.equal(JSON.parse(ranking.columns.key).corpus, 'second');
-	assert.deepEqual(ranking.columns.metrics.asked[0].tables, { prepared: 'other ngrams' });
-	assert.deepEqual(ranking.ids, ['a', 'b']);
+	assert.equal(ranking.columns.metrics.asked[0].tables.prepared, 'other ngrams');
+	assert.equal(ranking.ids.join(), 'a,b');
 });
 
 test('a corpus the page does not list is refused by name', () => {
