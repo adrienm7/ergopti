@@ -30,11 +30,16 @@ const QUESTIONS = [
 /** The questions on the phone keyboard, on the page and in its structured data. */
 export function load({ params }) {
 	const { t } = translator(params.lang);
-	const count = libraryHundreds();
+	const values = {
+		count: libraryHundreds(),
+		// What the search of GIFs sends is written once, in the privacy part of the page.
+		sends: t('phone.privacy.gifs.words'),
+		memes: t('phone.privacy.gifs.memes')
+	};
 	const questions = QUESTIONS.map(([id, route, label]) => ({
 		id,
 		question: t(`phone.help.items.${id}.question`),
-		answer: t(`phone.help.items.${id}.answer`, { count }),
+		answer: t(`phone.help.items.${id}.answer`, values),
 		more: route && { route, label: t(label) }
 	}));
 	return {

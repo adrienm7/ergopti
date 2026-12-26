@@ -2381,7 +2381,7 @@
 				},
 				"gifs": {
 					"question": "Qu’envoie la recherche de GIF ?",
-					"answer": "Rien tant qu’elle n’est pas activée. Ensuite, à son ouverture, elle envoie à Klipy ou à GIPHY les derniers mots tapés, quatre au plus, puis les mots cherchés. Imgflip ne reçoit aucun mot."
+					"answer": "Rien tant qu’elle n’est pas activée. {sends} {memes}"
 				},
 				"warning": {
 					"question": "Pourquoi Android prévient-il qu’il peut collecter ce que je tape ?",
