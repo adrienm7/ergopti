@@ -34,9 +34,7 @@ ExitApp(Code := 0) {
 	Story.Say("exit")
 	throw Error("the program ended")
 }
-A11ySystem_State() => Story.Ask("state", Accessible)
-Tooltip_UpdateStyles() => Story.Say("tooltip")
-Tooltip_LlmUiSyncFromShared() => Story.Say("predictions")
+global A11ySystem_State := () => Story.Ask("state", Accessible), Tooltip_UpdateStyles := () => Story.Say("tooltip"), Tooltip_LlmUiSyncFromShared := () => Story.Say("predictions")
 OnMessage(Message, Fn, Count := 1) => Story.Say("message(" . Format("{:X}", Message) . "," . Fn.Name . "," . Count . ")")
 SetTimer(Fn, Delay) => (Story.Say("timer(" . Fn.Name . "," . Delay . ")"), Fn())
 #Include ..\..\..\..\core\ui\engine\style.ahk
@@ -77,3 +75,11 @@ class Button {
 	Move(X?, Y?, W?) => Story.Say("move(" . (IsSet(X) ? X : "") . "," . (IsSet(Y) ? Y : "") . "," . W . ")")
 }
 Story.One("buttons", () => Gui_HarmoniseButtonWidths([Button(95), Button(120), Button(100)])), Story.One("short buttons", () => Gui_HarmoniseButtonWidths([Button(10)])), Story.One("buttons with a floor", () => Gui_HarmoniseButtonWidths([Button(10)], 30)), Story.One("no button", () => Gui_HarmoniseButtonWidths([]))
+
+; Where neither the system's settings nor the tooltips are loaded.
+Alone() {
+	global A11ySystem_State := unset, Tooltip_UpdateStyles := unset, Tooltip_LlmUiSyncFromShared := unset
+	Load()
+	return "loaded"
+}
+Story.One("loaded alone", Alone, , "done")

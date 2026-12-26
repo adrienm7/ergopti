@@ -1788,6 +1788,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-driver-files-single-list.cjs"],
 			"repro": "npm run test:driver-files-single-list"
+		},
+		{
+			"id": "js-false-green-child-scripts",
+			"ordinal": 1129,
+			"name": "a function of a child script is no helper of the suite for the false-green scan",
+			"cmd": "node",
+			"args": ["tools/test/test-false-green-child-scripts.cjs"],
+			"repro": "npm run test:false-green-child-scripts"
 		}
 	]
 }

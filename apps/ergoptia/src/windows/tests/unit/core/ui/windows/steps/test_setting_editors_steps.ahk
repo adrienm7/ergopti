@@ -1,4 +1,4 @@
-﻿; tests/unit/core/ui/windows/test_setting_editors_steps.ahk
+﻿; tests/unit/core/ui/windows/steps/test_setting_editors_steps.ahk
 
 ; ==============================================================================
 ; MODULE: Setting Editors
@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\core\report_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\..\support\core\report_child.ahk
 
 ; Texts several lines share.
 class SettingEditorStepPiece {
@@ -360,7 +360,9 @@ _SettingEditorStep_Asks() {
 ; The personal information, and the link's window.
 _SettingEditorStep_Others() {
 	P := SettingEditorStepPiece
-	return ["save failure", "0" . P.Untouched . " box(dialog.personal_info.save_failed,dialog.personal_info.save_failed_title,Iconx)",
+	return ["publish the repeat key without its engine", "1 editor closed RepeatEnabled=1" . P.Plain . "repeat_key_enabled=1},shortcuts={}} |",
+		"publish the wanted repeat key without its engine", "'live' editor closed RepeatEnabled='live'" . P.Plain . "repeat_key_enabled='live'}} | published",
+		"save failure", "0" . P.Untouched . " box(dialog.personal_info.save_failed,dialog.personal_info.save_failed_title,Iconx)",
 		"save failure without box1", "0" . P.Untouched,
 		"save failure without box1 raising", "0" . P.Untouched . " E<Could not display the personal-information save failure: no box1.>",
 		"save failure told", "0" . P.Untouched . " told ['dialog.personal_info.save_failed','Iconx']",
