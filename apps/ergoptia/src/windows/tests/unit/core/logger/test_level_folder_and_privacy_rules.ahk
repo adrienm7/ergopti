@@ -297,6 +297,8 @@ _LgRu_BootstrapFile() {
 		LoggerAppendBootstrapLine("ERROR", "SecondLaunch", "second")
 		AssertTrue(RegExMatch(FileRead(Path, "UTF-8"), "^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[INFO\] \[Bundle\] first\r\n"
 			. "\d{4}-\d\d-\d\d \d\d:\d\d:\d\d \[ERROR\] \[SecondLaunch\] second\r\n$"))
+		Bytes := FileRead(Path, "RAW")
+		AssertEqual("EFBBBF", Format("{:X}{:X}{:X}", NumGet(Bytes, 0, "UChar"), NumGet(Bytes, 1, "UChar"), NumGet(Bytes, 2, "UChar")), "the file says that it is UTF-8")
 	} finally {
 		_DefaultLogsDir := Saved
 		DirDelete(Root, true)

@@ -71,7 +71,7 @@ function docLink({ source, sections }, href) {
 	const file = posix.normalize(posix.join(posix.dirname(source), path)).replace(/\/$/, '');
 	const address = ADDRESSES.get(file);
 	const hash = anchor ? `#${anchor}` : '';
-	return address ? `${BASE}${address}` : `${REPOSITORY}/blob/dev/${file}${hash}`;
+	return address ? `${BASE}${address}${hash}` : `${REPOSITORY}/blob/dev/${file}${hash}`;
 }
 
 /** The first sentence of a Markdown text, without its marks. */

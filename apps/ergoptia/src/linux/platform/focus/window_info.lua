@@ -31,7 +31,7 @@
 ---
 --- WHAT THIS FEEDS:
 --- The focused-window identity gates password-field suppression and per-app
---- behaviour. An empty appId therefore has to mean "unknown", never "no app" —
+--- behavior. An empty appId therefore has to mean "unknown", never "no app" —
 --- callers that treat it as an identity would apply the wrong rules everywhere.
 ---
 --- FEATURES & RATIONALE:

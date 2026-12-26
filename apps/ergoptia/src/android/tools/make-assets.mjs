@@ -12,7 +12,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { parse } from 'smol-toml';
 import repoPaths from '#paths';
 
 const ANDROID = repoPaths.abs('ergoptia.android');
@@ -81,7 +80,7 @@ function boards(all) {
 	fs.writeFileSync(path.join(ASSETS, 'boards.json'), JSON.stringify(out));
 }
 
-/** The hotstring families the app offers, and whether each is on until the user chooses. */
+/** The hotstring families the app offers, or one section of a family, and whether each is on until the user chooses. */
 const FAMILIES = JSON.parse(read(path.join(ANDROID, 'data/families.json')));
 const field = (text) => text.replaceAll('\n', '\\n').replaceAll('\t', '\\t');
 
@@ -98,11 +97,13 @@ function hotstrings() {
 		const list = catalogueHotstrings(
 			index,
 			families,
-			selection.filter((s) => s.startsWith(`${family}.`))
+			// A section offered on its own leaves its family, or it would be on twice.
+			selection.filter((s) => s === family || (s.startsWith(`${family}.`) && !(s in FAMILIES)))
 		).filter((h) => {
 			const { text, cursor } = expandOutput(h.output);
 			return cursor === null && text === h.output;
 		});
+		if (!list.length) throw new Error(`No hotstring in ${family}.`);
 		if (on) kept.push(...list);
 		const line = (h) =>
 			[
@@ -154,31 +155,36 @@ function cases(list, options) {
 	fs.writeFileSync(path.join(OUT, 'cases.tsv'), lines.join('\n'));
 }
 
-/** The dictionary of a language: its frequent words with their frequency, the most frequent first, then all of them. */
-function words(language) {
-	const file = feature('dictionary/catalog/common/dictionaries', `${language}.txt`);
-	const lines = read(file).split('\n');
-	const from = lines.indexOf('@frequent') + 1;
-	const to = lines.indexOf('@lexicon');
-	const end = lines.indexOf('@completions');
-	const alphabet = lines.find((l) => l.startsWith('@alphabet '));
-	if (from < 1 || to < from || end < to || !alphabet)
-		throw new Error(`${file}: a section is missing`);
-	fs.writeFileSync(path.join(ASSETS, 'words', `${language}.txt`), lines.slice(from, to).join('\n'));
-	fs.writeFileSync(
-		path.join(ASSETS, 'words', `${language}-all.txt`),
-		[alphabet, ...lines.slice(to, end)].join('\n')
-	);
+/**
+ * A dictionary without the lines of its completions, which the desktop engines read and the phone's does not: it ranks
+ * its own. The two marks stay, since they end the section before.
+ */
+function withoutCompletions(dictionary) {
+	const mark = '\n@completions\n';
+	const from = dictionary.indexOf(mark);
+	const to = dictionary.indexOf('\n@end\n', from);
+	if (from < 0 || to < 0) throw new Error('dictionary: its completions were not found');
+	return dictionary.slice(0, from + mark.length - 1) + dictionary.slice(to);
 }
 
-/** The rules of the shared correction: its costs and the letters it knows. */
-function correction() {
-	const from = (name) => read(feature('dictionary/catalog/common', name));
+/** The dictionary of a language, and the words it expects after others. */
+function words(language, folder) {
+	const from = (...file) => feature('dictionary/catalog', ...file);
+	const to = (name) => path.join(ASSETS, 'words', name);
 	fs.writeFileSync(
-		path.join(ASSETS, 'words', 'correction.json'),
-		JSON.stringify(parse(from('constants.toml')).correction)
+		to(`${language}.txt`),
+		withoutCompletions(read(from('common/dictionaries', `${language}.txt`)))
 	);
-	fs.writeFileSync(path.join(ASSETS, 'words', 'charset.txt'), from('charset.txt'));
+	fs.copyFileSync(from('languages', folder, 'context.txt'), to(`${language}-context.txt`));
+}
+
+/** The letters a word may hold, and the numbers the engine decides with. */
+function rules() {
+	for (const file of ['common/charset.txt', 'languages/context.toml'])
+		fs.copyFileSync(
+			feature('dictionary/catalog', file),
+			path.join(ASSETS, 'words', path.basename(file))
+		);
 }
 
 /** The corpora the layouts are measured on, by language. */
@@ -204,9 +210,10 @@ function scores() {
 fs.rmSync(ASSETS, { recursive: true, force: true });
 for (const folder of ['layouts', 'hotstrings', 'words'])
 	fs.mkdirSync(path.join(ASSETS, folder), { recursive: true });
-for (const language of ['fr', 'en']) words(language);
-correction();
+words('fr', 'french');
+words('en', 'english');
+rules();
 scores();
-for (const file of ['emoji.txt', 'families.json'])
+for (const file of ['emoji-list.txt', 'emoji-words.txt', 'emoji-license.txt', 'families.json'])
 	fs.copyFileSync(path.join(ANDROID, 'data', file), path.join(ASSETS, file));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

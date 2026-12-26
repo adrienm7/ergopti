@@ -47,6 +47,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { MODULE_TESTS, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('./lib/wine-host.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
 const { bootDriver } = require('./lib/wine-boot.cjs');
@@ -59,6 +60,7 @@ const {
 	sortBatch
 } = require('./lib/wine-batch-results.cjs');
 
+const WINDOWS = 'ergoptia.windows';
 const RUNNER = 'run_all.ahk';
 const ENTRY_POINTS = [
 	`${require('#products').name('app', 'file_stem')}.ahk`,
@@ -291,22 +293,30 @@ async function runSuite(session, driver, files, deadline, { isolate, shuffle } =
  * @returns {string[]} Paths below tests/, in the order AutoHotkey reads them.
  */
 function allFiles(driver) {
-	const tests = path.join(driver, 'tests');
+	const root = path.resolve(driver, path.relative(repoPaths.rel(WINDOWS), ''));
+	const tests = `${repoPaths.rel(WINDOWS)}/tests/`;
 	const found = new Set();
 	const follow = (file) => {
-		const source = fs.readFileSync(path.join(tests, file), 'utf8');
+		const source = fs.readFileSync(path.join(root, file), 'utf8');
 		for (const [, target] of source.matchAll(/^#Include (?:\*i )?([^\s;"]+\.ahk)/gim)) {
 			// AutoHotkey resolves a relative path from the folder of the including file.
-			// %A_LineFile%/.. names that same folder.
+			// %A_LineFile%/.. names that same folder, and %A_ScriptDir% the runner's.
 			const relative = target.replace(/\\/g, '/').replace(/^%A_LineFile%\/\.\.\//i, '');
-			const included = path.posix.join(path.posix.dirname(file), relative);
-			if (!/^(?:meta|unit)\//.test(included) || found.has(included)) continue;
-			if (!fs.existsSync(path.join(tests, included))) continue;
-			found.add(included);
+			const scriptDir = /^%A_ScriptDir%\//i;
+			const included = scriptDir.test(relative)
+				? relative.replace(scriptDir, tests)
+				: path.posix.join(path.posix.dirname(file), relative);
+			// The list of the tests the modules keep is followed, and is no test itself.
+			if (included === MODULE_TESTS) follow(included);
+			const named = runnerPath(included);
+			const test = named.startsWith(tests) ? named.slice(tests.length) : '';
+			if (!/^(?:meta|unit)\//.test(test) || found.has(test)) continue;
+			if (!fs.existsSync(path.join(root, included))) continue;
+			found.add(test);
 			follow(included);
 		}
 	};
-	follow(RUNNER);
+	follow(tests + RUNNER);
 	return [...found];
 }
 
@@ -319,7 +329,7 @@ function allFiles(driver) {
 /** Reads the command line. */
 function parseArguments(argv) {
 	const options = {
-		driver: repoPaths.abs('ergoptia.windows'),
+		driver: repoPaths.abs(WINDOWS),
 		workers: Math.max(1, os.availableParallelism()),
 		budget: DEFAULT_BUDGET_S
 	};

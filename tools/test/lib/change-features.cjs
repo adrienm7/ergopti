@@ -27,6 +27,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { manifest, rel: repoRel } = require('#paths');
+const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
 const { loadInventory } = require('./js-feature-inventory.cjs');
 
 // The folder that holds the application's trees, found by the role of its shared
@@ -173,8 +174,9 @@ function featureDriverTests(trackedFiles, domain) {
 	for (const root of FEATURE_ROOTS) {
 		const prefix = `${APP_ROOT}/${root}/tests/`;
 		for (const file of trackedFiles) {
-			if (!file.startsWith(prefix) || !/\.(lua|ahk|py)$/.test(file)) continue;
-			if (namesDomain(tokens(file.slice(prefix.length)), domain)) byRoot.get(root).push(file);
+			const named = runnerPath(file);
+			if (!named.startsWith(prefix) || !/\.(lua|ahk|py)$/.test(file)) continue;
+			if (namesDomain(tokens(named.slice(prefix.length)), domain)) byRoot.get(root).push(file);
 		}
 	}
 	return byRoot;
@@ -198,7 +200,9 @@ function driverTestHelpers(trackedFiles, driver) {
 	const prefix = `${APP_ROOT}/${driver}/tests/`;
 	return trackedFiles.filter(
 		(file) =>
-			file.startsWith(prefix) && /\.(lua|ahk|py)$/.test(file) && !isRunnableTest(file, driver)
+			runnerPath(file).startsWith(prefix) &&
+			/\.(lua|ahk|py)$/.test(file) &&
+			!isRunnableTest(file, driver)
 	);
 }
 
@@ -222,7 +226,8 @@ const LAYER_FOLDERS = new Set(['engine', 'adapters', 'data', 'ui', 'native', 'po
  */
 function isRunnableTest(file, driver) {
 	const prefix = `${APP_ROOT}/`;
-	return file.startsWith(prefix) && RUNNABLE_TESTS[driver].test(file.slice(prefix.length));
+	const named = runnerPath(file);
+	return named.startsWith(prefix) && RUNNABLE_TESTS[driver].test(named.slice(prefix.length));
 }
 
 /**

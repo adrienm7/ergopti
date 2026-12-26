@@ -21,10 +21,10 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { create, receive, read, validate, main } = require('../ci/publication-plan.cjs');
-const products = require('../lib/products.cjs');
+const { create, receive, read, validate, main } = require('../ci/release/publication-plan.cjs');
+const products = require('../lib/product/products.cjs');
 
-const SCRIPT = path.join(__dirname, '..', 'ci', 'publication-plan.cjs');
+const SCRIPT = path.join(__dirname, '..', 'ci', 'release/publication-plan.cjs');
 const MAX_FIELD = 4096;
 const MAX_PLAN_BYTES = 64 * 1024;
 

@@ -342,6 +342,9 @@ _MenuReloadReplayResolveLabels(Path) {
 			continue
 		}
 		ItemId := TrayMenuHandleItemId(Handle, FoundPosition)
+		; The row was read in several calls: a menu rebuilt in between answers -1 or 0.
+		if !ItemId || ItemId == 0xFFFFFFFF
+			return false
 		return {ItemId: ItemId, Handle: Handle, Position: FoundPosition + 1, Label: Wanted}
 	}
 	return false

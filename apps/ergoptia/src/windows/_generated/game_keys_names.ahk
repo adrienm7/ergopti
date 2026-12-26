@@ -9,7 +9,7 @@
 ; DESCRIPTION:
 ; The choices, Ergopti modes, strategies and reason keys of the game keys
 ; (layouts/engine/keylayout/game_keys.ahk), the names game_keys.lua reads on
-; macOS and Linux. A misspelt name fails at the first access.
+; macOS and Linux. A misspelled name fails at the first access.
 ; ==============================================================================
 
 class GameKeysName {

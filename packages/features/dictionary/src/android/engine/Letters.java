@@ -1,8 +1,7 @@
 // packages/features/dictionary/src/android/engine/Letters.java
 package ergopti.dictionary;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Arrays;
 
 /**
  * The letters a word may hold, with their capital and their unaccented form
@@ -14,14 +13,23 @@ public final class Letters {
 
 	public static final char APOSTROPHE = '’';
 
-	private final Map<Character, Character> upper = new HashMap<Character, Character>();
-	private final Map<Character, Character> lower = new HashMap<Character, Character>();
-	private final Map<Character, String> base = new HashMap<Character, String>();
+	/** By letter: its capital, its small letter and its unaccented form; nothing for what is no letter. */
+	private final char[] upper;
+	private final char[] lower;
+	private final String[] base;
+	private final int[] index;
 	private final String all;
 
 	/** @param text The content of charset.txt. */
 	public Letters(String text) {
 		StringBuilder letters = new StringBuilder();
+		int last = APOSTROPHE;
+		for (int i = 0; i < text.length(); i++) last = Math.max(last, text.charAt(i));
+		upper = new char[last + 1];
+		lower = new char[last + 1];
+		base = new String[last + 1];
+		index = new int[last + 1];
+		Arrays.fill(index, -1);
 		for (String line : text.split("\n")) {
 			if (line.isEmpty() || line.startsWith("#")) continue;
 			String[] fields = line.split(" ");
@@ -30,9 +38,10 @@ public final class Letters {
 			}
 			char small = fields[0].charAt(0);
 			char capital = fields[1].charAt(0);
-			upper.put(small, capital);
-			lower.put(capital, small);
-			base.put(small, fields[2]);
+			upper[small] = capital;
+			lower[capital] = small;
+			base[small] = fields[2];
+			index[small] = letters.length();
 			letters.append(small);
 		}
 		all = letters.toString();
@@ -43,39 +52,61 @@ public final class Letters {
 		return all;
 	}
 
+	/** The place of a lower-case letter in all(), or -1. */
+	int indexOf(char letter) {
+		return letter < index.length ? index[letter] : -1;
+	}
+
+	private String baseOf(char c) {
+		return c < base.length ? base[c] : null;
+	}
+
+	/** Whether this is a capital with a small letter of its own. */
+	private boolean isCapital(char c) {
+		return c < lower.length && lower[c] != 0;
+	}
+
 	/** The word in lower case, or null when it holds something else than letters and apostrophes. */
 	public String toLower(String word) {
-		StringBuilder out = new StringBuilder(word.length());
+		StringBuilder out = null;
 		for (int i = 0; i < word.length(); i++) {
 			char c = word.charAt(i);
-			if (c == '\'' || c == APOSTROPHE) out.append(APOSTROPHE);
-			else if (base.containsKey(c)) out.append(c);
-			else if (lower.containsKey(c)) out.append(lower.get(c).charValue());
-			else return null;
+			char small = c == '\'' || c == APOSTROPHE ? APOSTROPHE : baseOf(c) != null ? c : isCapital(c) ? lower[c] : 0;
+			if (small == 0) return null;
+			if (out == null && small != c) out = new StringBuilder(word.length()).append(word, 0, i);
+			if (out != null) out.append(small);
 		}
-		return out.toString();
+		return out == null ? word : out.toString();
 	}
 
 	/** A lower-case word without its accents and apostrophes. */
 	public String fold(String word) {
-		StringBuilder out = new StringBuilder(word.length());
+		StringBuilder out = null;
 		for (int i = 0; i < word.length(); i++) {
-			String plain = base.get(word.charAt(i));
-			if (plain != null) out.append(plain);
+			String plain = baseOf(word.charAt(i));
+			boolean same = plain != null && plain.length() == 1 && plain.charAt(0) == word.charAt(i);
+			if (out == null && !same) out = new StringBuilder(word.length() + 1).append(word, 0, i);
+			if (out != null && plain != null) out.append(plain);
 		}
-		return out.toString();
+		return out == null ? word : out.toString();
 	}
 
 	/** Whether two lower-case letters differ by their accent only. */
 	public boolean sameBase(char a, char b) {
-		String plain = base.get(a);
-		return plain != null && plain.equals(base.get(b));
+		String plain = baseOf(a);
+		return plain != null && plain.equals(baseOf(b));
 	}
 
 	/** Whether a lower-case letter carries an accent. */
 	public boolean isAccented(char letter) {
-		String plain = base.get(letter);
+		String plain = baseOf(letter);
 		return plain != null && !(plain.length() == 1 && plain.charAt(0) == letter);
+	}
+
+	/** Whether a lower-case word holds an accented letter. */
+	boolean hasAccent(String word) {
+		for (int i = 0; i < word.length(); i++) if (isAccented(word.charAt(i))) return true;
+		return false;
 	}
 
 	/** How a word is written. A single capital is a first capital. */
@@ -84,11 +115,11 @@ public final class Letters {
 		int letters = 0;
 		for (int i = 0; i < word.length(); i++) {
 			char c = word.charAt(i);
-			if (lower.containsKey(c)) capitals++;
-			if (lower.containsKey(c) || base.containsKey(c)) letters++;
+			if (isCapital(c)) capitals++;
+			if (isCapital(c) || baseOf(c) != null) letters++;
 		}
 		if (capitals == 0) return Shape.LOWER;
-		if (capitals == 1 && lower.containsKey(word.charAt(0))) return Shape.TITLE;
+		if (capitals == 1 && isCapital(word.charAt(0))) return Shape.TITLE;
 		return capitals == letters ? Shape.UPPER : Shape.MIXED;
 	}
 
@@ -104,7 +135,6 @@ public final class Letters {
 	}
 
 	private char capital(char c) {
-		Character found = upper.get(c);
-		return found == null ? c : found;
+		return c < upper.length && upper[c] != 0 ? upper[c] : c;
 	}
 }

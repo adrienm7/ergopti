@@ -15,7 +15,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { sandbox, runLua } = require('../helpers/script-tree-lua.cjs');
-const codegen = require('../../../codegen/codegen-keystats-queries.cjs');
+const codegen = require('../../../codegen/metrics/codegen-keystats-queries.cjs');
 
 const catalogue = (...lines) => lines.join('\n') + '\n';
 const one = (...body) => codegen.parse(catalogue('-- name: a.b', ...body))[0];
@@ -350,7 +350,7 @@ test('the AHK table holds the native template with AHK escapes', () => {
 });
 
 test('main compiles the catalogue of the chosen root into both drivers', (t) => {
-	const box = sandbox(t, ['codegen-keystats-queries.cjs'], { [codegen.SOURCE]: GOOD });
+	const box = sandbox(t, ['metrics/codegen-keystats-queries.cjs'], { [codegen.SOURCE]: GOOD });
 	codegen.main(box.root);
 	const queries = codegen.parse(GOOD);
 	assert.equal(box.read(codegen.LUA_OUTPUT), codegen.renderLua(queries));
@@ -359,7 +359,7 @@ test('main compiles the catalogue of the chosen root into both drivers', (t) => 
 });
 
 test('running the file regenerates its own tree, and writes nothing on a bad catalogue', (t) => {
-	const script = 'codegen-keystats-queries.cjs';
+	const script = 'metrics/codegen-keystats-queries.cjs';
 	const good = sandbox(t, [script], { [codegen.SOURCE]: GOOD });
 	assert.equal(good.run(script).status, 0);
 	assert.ok(good.exists(codegen.LUA_OUTPUT) && good.exists(codegen.AHK_OUTPUT));

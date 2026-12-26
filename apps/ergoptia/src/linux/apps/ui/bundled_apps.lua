@@ -248,7 +248,7 @@ end
 -- ======================================
 -- ======================================
 
---- The provider rows: one per bundled app, labelled as on macOS.
+--- The provider rows: one per bundled app, labeled as on macOS.
 --- @param deps table|nil
 --- @return table rows
 function M.rows(deps)

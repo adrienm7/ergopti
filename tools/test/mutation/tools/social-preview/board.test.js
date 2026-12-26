@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import paths from '../../../../lib/repo-paths.cjs';
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 import { digest, everyKey, fakeFiles, fakeKeyviz, source } from './lib/fakes.js';
 
 fakeKeyviz();

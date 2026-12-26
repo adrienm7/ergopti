@@ -16,7 +16,7 @@
 
 const { expand: repoPath } = require('#paths');
 const toml = require('smol-toml');
-const catalogue = require('../../../codegen/codegen-action-catalogue.cjs');
+const catalogue = require('../../../codegen/actions/codegen-action-catalogue.cjs');
 const { makeTree } = require('./script-tree-catalogue.cjs');
 
 const { generate, generateShared, generateAvailability, buildModel, parseRegistry } = catalogue;
@@ -212,7 +212,7 @@ function availabilityData() {
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-action-catalogue.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-action-catalogue.cjs`;
 
 const SHARED = repoPath('{ergoptia.shared}');
 

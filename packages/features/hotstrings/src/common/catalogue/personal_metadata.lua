@@ -12,9 +12,74 @@ local Reader = require("core.text.engine.toml_codec.reader")
 local Codec = require("core.text.engine.toml_codec")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Scanner = require("core.text.engine.toml_codec.record_scanner")
+local TextUtils = require("core.text.engine.utils_core")
 
 local function finite(value)
 	return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+end
+
+--- Removes the « <section> = <name> » line the editor writes under [_meta.sections].
+--- @param content string Source bytes.
+--- @param section string Literal section.
+--- @return string rest The bytes without that line.
+--- @return string|nil name The written value, as spelled.
+local function take_name(content, section)
+	local rest, name, inside = {}, nil, false
+	for line, eol in content:gmatch("([^\r\n]*)(\r?\n?)") do
+		local trimmed = TextUtils.trim(line)
+		if trimmed:sub(1, 1) == "[" then inside = trimmed:match("^%[_meta%.sections%]%s*$") ~= nil
+			or trimmed:match("^%[_meta%.sections%]%s*#") ~= nil end
+		local key, value = line:match('^%s*"([^"]*)"%s*=%s*(.*)$')
+		if not key then key, value = line:match("^%s*'([^']*)'%s*=%s*(.*)$") end
+		if not key then key, value = line:match("^%s*([%w_%-]+)%s*=%s*(.*)$") end
+		if inside and name == nil and key == section then name = value
+		else rest[#rest + 1] = line .. eol end
+	end
+	return table.concat(rest), name
+end
+
+--- Gives the section's own table the name, unless it already has one.
+--- @param content string Source bytes.
+--- @param section string Literal section.
+--- @param name string The value as spelled.
+--- @return string content
+--- @return boolean has_table Whether the table exists.
+local function describe(content, section, name)
+	local wanted = KeyPath.render({ "_meta", "sections", section })
+	local lines, header, inside, described = {}, nil, false, false
+	for line, eol in content:gmatch("([^\r\n]*)(\r?\n?)") do
+		local trimmed = TextUtils.trim(line)
+		if trimmed:sub(1, 1) == "[" then
+			local parsed = KeyPath.header(trimmed:match("^(.-%])%s*#") or trimmed, true)
+			inside = parsed.segments ~= nil and not parsed.array and KeyPath.render(parsed.segments) == wanted
+			if inside then header = #lines + 1 end
+		elseif inside and line:match("^%s*description%s*=") then
+			described = true
+		end
+		lines[#lines + 1] = line .. eol
+	end
+	if not header then return content, false end
+	if not described then
+		local eol = lines[header]:match("\r?\n$")
+		lines[header] = (eol and lines[header] or lines[header] .. "\n") .. "description = " .. name .. (eol or "\n")
+	end
+	return table.concat(lines), true
+end
+
+--- The source with the name of a section moved into its table, which is where a
+--- setting of the section lives: TOML cannot hold « words = "Name" » and
+--- [_meta.sections.words] together. Every reader finds the name there too.
+--- @param content string Source bytes.
+--- @param section string|nil Literal section.
+--- @return string content
+--- @return string|nil pending The name to add once the table has been written.
+local function joined(content, section)
+	if type(content) ~= "string" or type(section) ~= "string" then return content end
+	local rest, name = take_name(content, section)
+	if name == nil then return content end
+	local described, has_table = describe(rest, section, name)
+	if has_table then return described end
+	return rest, name
 end
 
 --- Checks the four existing controls without granting source authority.
@@ -126,6 +191,7 @@ end
 --- @param legacy table|nil Recognized source-owned legacy fields.
 --- @return table unavailable Boolean flags for the four existing controls.
 function M.readonly_fields(content, section, legacy)
+	content = joined(content, section)
 	local parsed, committed = Reader.parse_text(content)
 	local document, shapes = Codec.decode_with_shapes(content)
 	legacy = type(legacy) == "table" and legacy or {}
@@ -162,6 +228,9 @@ end
 function M.prepare(content, section, field, value, legacy)
 	if type(content) ~= "string" or not M.valid(field, value)
 		or (section ~= nil and (type(section) ~= "string" or section == "")) then return nil end
+	local source, pending = joined(content, section)
+	-- Clearing a setting of a section that has no table leaves the name alone.
+	if not (pending and value == nil) then content = source end
 	local parsed, committed = Reader.parse_text(content)
 	if committed ~= true or type(parsed) ~= "table" then return nil end
 	if section and type((parsed.sections or {})[section]) ~= "table" then return nil end
@@ -187,6 +256,7 @@ function M.prepare(content, section, field, value, legacy)
 	local ok, detail, candidate = Writer.prepare_batch("personal-metadata.toml", rows,
 		{ read_with_status = function() return content, "ok" end }, { status = "ok", content = content })
 	if ok ~= true then return nil, detail end
+	if pending then candidate = describe(candidate, section, pending) end
 	local checked, valid = Reader.parse_text(candidate)
 	if valid ~= true or type(checked) ~= "table" then return nil end
 	local leaf = section and (legacy.sections or {})[section]

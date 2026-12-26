@@ -1,0 +1,194 @@
+// apps/ergoptia/src/android/tools/run-tests.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android Keyboard Tests
+ * DESCRIPTION:
+ * Builds the app with a throwaway key, then runs its two suites over the very
+ * classes and resources of that build: EngineCheck (the hotstrings against the web
+ * engine, every layout on every board) and KeyboardTest (the keyboard under
+ * Robolectric, without a phone). JaCoCo measures both.
+ *
+ * FEATURES & RATIONALE:
+ * 1. Coverage only rises: tests/coverage.json holds the least share of lines and
+ *    branches, and --raise raises it to what was measured.
+ * 2. No network once the libraries are kept: Robolectric runs offline.
+ * 3. The keyboard keeps the budgets of tests/budgets.json (bench.cjs), lowered by --raise.
+ * 4. A download the network refused has its own exit code (libraries.cjs).
+ * 5. The build is watched: a shared file it reads and android-app.cjs does not name
+ *    fails the run, since a change to that file would test nothing.
+ *
+ * USAGE:  npm run test:android [-- --raise]
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
+const repoPaths = require('#paths');
+const { reaches } = require(repoPaths.abs('tools.lib', 'android-app.cjs'));
+const libraries = require('./libraries.cjs');
+const { OUT, run } = require('./build-apk.cjs');
+
+const ANDROID = repoPaths.abs('ergoptia.android');
+const CLASSES = path.join(OUT, 'classes');
+const TESTS = path.join(OUT, 'test-classes');
+/** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
+const REPORT = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'android-coverage');
+const FLOOR = path.join(ANDROID, 'tests', 'coverage.json');
+/** Coverage moves by a branch or two with the time of day and the order of the suites. */
+const SLACK = 0.2;
+const PERCENT = 100;
+/** Installed packages, how Node resolves a module, and the watch itself. */
+const IGNORED = /(?:^|\/)(?:node_modules\/|package\.json$)|read-watch\.cjs$/;
+const classpath = (...entries) => entries.flat().join(path.delimiter);
+
+/** Builds the app and holds what it reads to the inputs its gates know. */
+function buildWatched() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-reads-'));
+	const before = { ...process.env };
+	const watcher = repoPaths.abs('tools.test', 'lib', 'read-watch.cjs');
+	try {
+		Object.assign(process.env, {
+			NODE_OPTIONS: `${before.NODE_OPTIONS || ''} --require ${JSON.stringify(watcher)}`,
+			ERGOPTI_READ_WATCH: folder,
+			ERGOPTI_READ_WATCH_ROOTS: repoPaths.REPO_ROOT
+		});
+		run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
+		const lists = fs.readdirSync(folder);
+		const read = new Set(
+			lists.flatMap((name) => JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8')))
+		);
+		if (read.size < 10) throw new Error('The watch saw no read of the build: it proves nothing');
+		const unknown = [...read].filter((file) => !IGNORED.test(file) && !reaches(file));
+		if (unknown.length > 0)
+			throw new Error(`The build reads files android-app.cjs does not name: ${unknown.join(', ')}`);
+	} finally {
+		for (const name of ['NODE_OPTIONS', 'ERGOPTI_READ_WATCH', 'ERGOPTI_READ_WATCH_ROOTS'])
+			if (before[name] === undefined) delete process.env[name];
+			else process.env[name] = before[name];
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+/** A library a class path accepts: an Android archive holds its classes in a jar of its own. */
+function asJar(file) {
+	if (!file.endsWith('.aar')) return file;
+	const folder = path.join(OUT, 'archives', path.basename(file, '.aar'));
+	fs.mkdirSync(folder, { recursive: true });
+	run('jar', ['--extract', '--file', file, 'classes.jar'], folder);
+	return path.join(folder, 'classes.jar');
+}
+
+/** What Robolectric reads of the app: its resources, its assets and its manifest. */
+function describeApp(classes = TESTS) {
+	const file = path.join(classes, 'com', 'android', 'tools', 'test_config.properties');
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	fs.writeFileSync(
+		file,
+		[
+			`android_merged_manifest=${path.join(OUT, 'AndroidManifest.xml')}`,
+			`android_merged_assets=${path.join(OUT, 'assets')}`,
+			`android_merged_resources=${path.join(OUT, 'res')}`,
+			`android_resource_apk=${path.join(OUT, 'raw.apk')}`,
+			'android_custom_package=keyboard',
+			''
+		].join('\n')
+	);
+}
+
+/** The folder where Robolectric finds the Android it runs, and nothing else. */
+function sdkFolder() {
+	const folder = path.join(OUT, 'sdk');
+	fs.rmSync(folder, { recursive: true, force: true });
+	fs.mkdirSync(folder, { recursive: true });
+	for (const file of libraries.files('sdk'))
+		fs.symlinkSync(file, path.join(folder, path.basename(file)));
+	return folder;
+}
+
+/** The share of lines and of branches the suites ran, from JaCoCo's table of the classes. */
+function measured(csv) {
+	const [head, ...rows] = csv
+		.trim()
+		.split('\n')
+		.map((line) => line.split(','));
+	const sum = (name) => {
+		const column = head.indexOf(name);
+		return rows.reduce((total, row) => total + Number(row[column]), 0);
+	};
+	const share = (what) => {
+		const covered = sum(`${what}_COVERED`);
+		return Number(((PERCENT * covered) / (covered + sum(`${what}_MISSED`))).toFixed(1));
+	};
+	return { lines: share('LINE'), branches: share('BRANCH') };
+}
+
+/** Holds the coverage to its floor, or raises the floor. */
+function judge(coverage, raise) {
+	const floor = JSON.parse(fs.readFileSync(FLOOR, 'utf8'));
+	console.log(
+		`Coverage: ${coverage.lines} % of the lines, ${coverage.branches} % of the branches.`
+	);
+	const keys = ['lines', 'branches'];
+	if (raise) {
+		for (const key of keys) floor[key] = Math.max(floor[key], coverage[key]);
+		fs.writeFileSync(FLOOR, `${JSON.stringify(floor, null, '\t')}\n`);
+	}
+	const fallen = keys.filter((key) => coverage[key] < floor[key] - SLACK);
+	if (fallen.length > 0)
+		throw new Error(
+			`Fewer ${fallen.join(' and ')} tested than before (at least ${fallen.map((key) => `${floor[key]} %`).join(' and ')}): add tests for what this change adds`
+		);
+}
+
+function main() {
+	const [option, ...rest] = process.argv.slice(2);
+	if (rest.length > 0 || (option !== undefined && option !== '--raise'))
+		throw new Error('usage: run-tests.cjs [--raise]');
+	const [api] = libraries.files('api');
+	const [agent, reporter] = libraries.files('coverage');
+	buildWatched();
+	const needed = libraries.files('test').map(asJar);
+	const record = path.join(OUT, 'coverage.exec');
+	for (const target of [TESTS, record]) fs.rmSync(target, { recursive: true, force: true });
+	fs.mkdirSync(path.join(OUT, 'shots'), { recursive: true });
+	describeApp();
+	const suites = fs.readdirSync(path.join(ANDROID, 'tests', 'unit'));
+	run('javac', [
+		...['-nowarn', '-encoding', 'UTF-8', '-d', TESTS],
+		...['-classpath', classpath(needed, api, CLASSES)],
+		...suites.map((file) => path.join('tests', 'unit', file))
+	]);
+	// Both packages of the app are counted, so both are watched.
+	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
+	const watch = `-javaagent:${agent}=destfile=${record},includes=keyboard.*:ergopti.dictionary.*,inclnolocationclasses=true`;
+	run('java', [
+		...[watch, '-cp', classpath(api, CLASSES, TESTS)],
+		...['keyboard.EngineCheck', repoPaths.abs('layouts.registry')]
+	]);
+	run('java', [
+		...[watch, '-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
+		...['-cp', classpath(TESTS, CLASSES, needed, api)],
+		...['org.junit.runner.JUnitCore', 'keyboard.KeyboardTest']
+	]);
+	const table = path.join(OUT, 'coverage.csv');
+	const report = spawnSync(
+		'java',
+		[
+			...['-jar', reporter, 'report', record, '--classfiles', CLASSES, '--csv', table],
+			...['--sourcefiles', path.join(ANDROID, 'src'), '--html', REPORT]
+		],
+		{ encoding: 'utf8' }
+	);
+	if (report.status !== 0) throw new Error(`JaCoCo failed: ${report.stderr}`);
+	judge(measured(fs.readFileSync(table, 'utf8')), option !== undefined);
+	run('node', [path.join(__dirname, 'bench.cjs'), '--no-build', option ? '--tighten' : '--check']);
+}
+
+if (require.main === module) libraries.runTool(main);
+
+module.exports = Object.freeze({ CLASSES, asJar, classpath, describeApp, measured, sdkFolder });

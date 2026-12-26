@@ -25,8 +25,6 @@
 ; ===== 1.1) Timing ===================
 ; =====================================
 
-global _UpdateScheduleTiming := 0
-
 ; Largest prime below 2^31, the modulus of the jitter fold.
 global UPDATE_SCHEDULE_HASH_MODULUS := 2147483647
 global UPDATE_SCHEDULE_HASH_MULTIPLIER := 31
@@ -48,13 +46,18 @@ _UpdateSchedule_IsCount(Value) {
 	return (Value is Integer) && Value >= 0
 }
 
-; Validates one timing Map; returns true or throws a ValueError naming the
-; first problem.
+; A field of the timing; the timing itself, which no check admits, without it.
+_UpdateSchedule_Field(Timing, Field) {
+	return Timing.Has(Field) ? Timing[Field] : Timing
+}
+
+; Validates one timing Map; returns it or throws a ValueError naming the first
+; problem.
 UpdateSchedule_ValidateTiming(Timing) {
 	global UPDATE_SCHEDULE_NEVER_CODE
 	if !(Timing is Map)
 		throw ValueError("Update schedule timing must be a Map")
-	Presets := Timing.Get("check_interval_presets", 0)
+	Presets := _UpdateSchedule_Field(Timing, "check_interval_presets")
 	if !(Presets is Array) || Presets.Length < 2
 		throw ValueError("Update schedule: check_interval_presets needs at least two presets")
 	Codes := Map()
@@ -65,8 +68,8 @@ UpdateSchedule_ValidateTiming(Timing) {
 			throw ValueError("Update schedule: preset #" . Index . " has no valid code")
 		if Codes.Has(Code)
 			throw ValueError("Update schedule: preset code " . Code . " is declared twice")
-		Codes[Code] := true
-		Seconds := Preset.Get("seconds", "")
+		Codes[Code] := Index
+		Seconds := _UpdateSchedule_Field(Preset, "seconds")
 		if !_UpdateSchedule_IsCount(Seconds)
 			throw ValueError("Update schedule: preset " . Code . " must be a whole number of seconds")
 		Last := (Index == Presets.Length)
@@ -82,41 +85,36 @@ UpdateSchedule_ValidateTiming(Timing) {
 	}
 	DefaultFound := false
 	for _, Preset in Presets
-		if (Preset["seconds"] == Timing.Get("default_check_interval_sec", -1))
+		if (Preset["seconds"] == _UpdateSchedule_Field(Timing, "default_check_interval_sec"))
 			DefaultFound := true
 	if !DefaultFound
 		throw ValueError("Update schedule: default_check_interval_sec must be one of the presets")
-	if !_UpdateSchedule_IsCount(Timing.Get("boot_check_delay_sec", ""))
+	if !_UpdateSchedule_IsCount(_UpdateSchedule_Field(Timing, "boot_check_delay_sec"))
 		throw ValueError("Update schedule: boot_check_delay_sec must be a whole number of seconds")
-	Jitter := Timing.Get("jitter_percent", "")
+	Jitter := _UpdateSchedule_Field(Timing, "jitter_percent")
 	if !_UpdateSchedule_IsCount(Jitter) || Jitter > 100
 		throw ValueError("Update schedule: jitter_percent must be 0 to 100")
-	if !_UpdateSchedule_IsCount(Timing.Get("jitter_max_sec", ""))
+	if !_UpdateSchedule_IsCount(_UpdateSchedule_Field(Timing, "jitter_max_sec"))
 		throw ValueError("Update schedule: jitter_max_sec must be a whole number of seconds")
-	Backoff := Timing.Get("failure_backoff_sec", 0)
+	Backoff := _UpdateSchedule_Field(Timing, "failure_backoff_sec")
 	if !(Backoff is Array) || Backoff.Length == 0
 		throw ValueError("Update schedule: failure_backoff_sec must list positive whole seconds")
 	for _, Seconds in Backoff
 		if !_UpdateSchedule_IsCount(Seconds) || Seconds == 0
 			throw ValueError("Update schedule: failure_backoff_sec must list positive whole seconds")
-	Reevaluate := Timing.Get("reevaluate_sec", "")
+	Reevaluate := _UpdateSchedule_Field(Timing, "reevaluate_sec")
 	if !_UpdateSchedule_IsCount(Reevaluate) || Reevaluate == 0
 		throw ValueError("Update schedule: reevaluate_sec must be positive")
-	Key := Timing.Get("state_storage_key", "")
+	Key := _UpdateSchedule_Field(Timing, "state_storage_key")
 	if !(Key is String) || Key == ""
 		throw ValueError("Update schedule: state_storage_key must name the check record")
-	return true
+	return Timing
 }
 
 ; Returns the validated shared timing, built once from the generated data.
 UpdateSchedule_Timing() {
-	global _UpdateScheduleTiming
-	if IsObject(_UpdateScheduleTiming)
-		return _UpdateScheduleTiming
-	Timing := UpdateScheduleData()
-	UpdateSchedule_ValidateTiming(Timing)
-	_UpdateScheduleTiming := Timing
-	return _UpdateScheduleTiming
+	static Timing := UpdateSchedule_ValidateTiming(UpdateScheduleData())
+	return Timing
 }
 
 ; Returns the frequency presets in display order, never last (Maps with code
@@ -149,19 +147,16 @@ UpdateSchedule_SnapInterval(Seconds) {
 		Never := Presets[Presets.Length]
 		return { Seconds: 0, Code: Never["code"], Snapped: false }
 	}
-	Longest := Presets[Presets.Length - 1]
+	; An absurd interval would overflow the products below.
+	Wanted := Min(Seconds, Presets[Presets.Length - 1]["seconds"])
 	Best := Presets[1]
-	if (Seconds >= Longest["seconds"]) {
-		Best := Longest
-	} else if (Seconds > Best["seconds"]) {
-		loop Presets.Length - 1 {
-			Preset := Presets[A_Index]
-			; ratio(p) = max(p, s) / min(p, s), compared by cross-multiplication.
-			Candidate := Max(Preset["seconds"], Seconds) * Min(Best["seconds"], Seconds)
-			Current := Max(Best["seconds"], Seconds) * Min(Preset["seconds"], Seconds)
-			if (Candidate <= Current)
-				Best := Preset
-		}
+	loop Presets.Length - 1 {
+		Preset := Presets[A_Index]
+		; ratio(p) = max(p, s) / min(p, s), compared by cross-multiplication.
+		Candidate := Max(Preset["seconds"], Wanted) * Min(Best["seconds"], Wanted)
+		Current := Max(Best["seconds"], Wanted) * Min(Preset["seconds"], Wanted)
+		if (Candidate <= Current)
+			Best := Preset
 	}
 	return { Seconds: Best["seconds"], Code: Best["code"], Snapped: Best["seconds"] != Seconds }
 }
@@ -192,7 +187,7 @@ UpdateSchedule_SanitizeState(Raw) {
 		switch Entry[2] {
 			case "time", "count": Valid := _UpdateSchedule_IsCount(Value)
 			case "seed": Valid := (Value is String) && Value != ""
-			default: Valid := (Value is String)
+			case "tag": Valid := (Value is String)
 		}
 		if Valid
 			State[Field] := Value
@@ -230,8 +225,6 @@ UpdateSchedule_JitterSeconds(Seed, Anchor, Interval) {
 	global UPDATE_SCHEDULE_HASH_MODULUS, UPDATE_SCHEDULE_HASH_MULTIPLIER
 	Timing := UpdateSchedule_Timing()
 	Span := Min((Interval * Timing["jitter_percent"]) // 100, Timing["jitter_max_sec"])
-	if (Span <= 0)
-		return 0
 	Text := Seed . ":" . Format("{:d}", Anchor)
 	Bytes := Buffer(StrPut(Text, "UTF-8"))
 	Length := StrPut(Text, Bytes, "UTF-8") - 1
@@ -297,7 +290,7 @@ UpdateSchedule_CheckHealth(State, Now, Interval) {
 		return Health
 	if LastSuccessAt == ""
 		Health.Stale := true
-	else if Now >= LastSuccessAt
+	else
 		Health.Stale := Now - LastSuccessAt >= UpdateSchedule_Timing()["stale_success_sec"] + Interval
 	return Health
 }

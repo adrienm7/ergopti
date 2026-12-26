@@ -14,7 +14,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const macRoles = require('../../ci/macos-stage-roles.cjs');
+const macRoles = require('../../ci/verdicts/macos-stage-roles.cjs');
 
 /** The keys of the records each kind of cell leaves. */
 function recordKeys(cells) {

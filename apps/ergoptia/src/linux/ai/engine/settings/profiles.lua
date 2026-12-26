@@ -6,12 +6,11 @@
 --- Manages LLM model profiles for the Linux driver. Loads built-in model
 --- definitions, queries the running Ollama instance for available models,
 --- and exposes the currently selected model to the prediction engine.
---- Ported from the macOS profiles.lua module — single source of truth for
---- profile data is _shared/ai/engine/settings/profile_selector.lua.
+--- Ported from the macOS profiles.lua module.
 ---
 --- FEATURES & RATIONALE:
---- 1. Single source: delegates profile resolution to shared profile_selector
----    so all three drivers (macOS, Windows, Linux) use the same model list.
+--- 1. One engine owner: the prediction engine's response ports are captured when
+---    this module is built, and a later replacement of them is not followed.
 --- 2. Ollama-only backend: Linux targets Ollama exclusively (no MLX, no
 ---    remote API). Models are fetched from the local Ollama instance.
 --- 3. Lazy loading: profile data is loaded on first access, not at import
@@ -33,10 +32,6 @@ local Logger = require("core.logger.engine.shim")
 local LOG = "ai.engine.settings.profiles"
 
 -- Optional dependencies (may fail if modules not available).
-local Selector = nil
-local ok_sel, sel_mod = pcall(require, "ai.engine.settings.profile_selector")
-if ok_sel then Selector = sel_mod end
-
 local HttpBridge = nil
 local ok_bridge, bridge_mod = pcall(require, "ai.engine.bridge")
 if ok_bridge then HttpBridge = bridge_mod end

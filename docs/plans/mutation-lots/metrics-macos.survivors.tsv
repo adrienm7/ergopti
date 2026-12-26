@@ -1,0 +1,880 @@
+file	line	state	operator	original	replacement
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	65	survived-at-sample	assignment	M._startup_webview = nil	do end
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	195	survived-at-sample	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	609	survived-at-sample	condition	not owner_is_current(generation, webview)	false
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	746	survived-at-sample	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	809	survived-at-sample	boolean	true	false
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	902	survived-at-sample	string	"window lookup"	""
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	906	survived-at-sample	string	"window focus"	""
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	977	survived-at-sample	string	"categories_revision"	""
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	1141	survived-at-sample	number	50	51
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	1164	survived-at-sample	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	1187	survived-at-sample	boolean	true	false
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	1211	survived-at-sample	condition	_focus_owner == focus_owner	true
+{ergoptia.macos}/metrics/ui/metrics_apps/init.lua	1242	survived-at-sample	string	"Apps dashboard bootstrap"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	75	survived-at-sample	string	"LogManager.on_ingest_done is unavailable"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	320	survived-at-sample	assignment	settled = false	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	353	survived-at-sample	statement	Logger.error(LOG, "Typing metrics startup cleanup did not commit; exact WebView retained: %s.",\n   tostring(err))	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	397	survived-at-sample	statement	Logger.error(LOG, "%s continuation retained timer cleanup debt.", label)	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	406	survived-at-sample	boolean	true	false
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	527	survived-at-sample	condition	cached	true
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	552	survived-at-sample	logic	and	or
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	598	survived-at-sample	number	0	1
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	614	survived-at-sample	boolean	true	false
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	652	survived-at-sample	string	"cache"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	664	survived-at-sample	string	"publication capability unavailable"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	784	survived-at-sample	string	"range"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	796	survived-at-sample	string	"cancelled"	""
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	835	survived-at-sample	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	896	survived-at-sample	statement	Logger.error(LOG, "Typing metrics close did not commit; exact WebView retained: %s.",\n   tostring(err))	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	920	survived-at-sample	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	932	survived-at-sample	statement	Logger.error(LOG, "Typing metrics dashboard startup refused: prior projection cleanup remains pending.")	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	943	survived-at-sample	boolean	false	true
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	969	survived-at-sample	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	999	survived-at-sample	condition	generation ~= _generation or M._wv ~= webview	false
+{ergoptia.macos}/metrics/ui/metrics_typing/init.lua	1058	survived-at-sample	number	0	1
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	198	survived-at-sample	statement	Logger.info(LOG, "Manifest projected from scratch (%s).",\n    _manifest and "past data changed" or "no cached projection")	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	257	survived-at-sample	condition	history_complete == true	true
+{ergoptia.macos}/metrics/ui/metrics_typing/projection.lua	300	survived-at-sample	assignment	serial = nil	do end
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	109	survived-at-sample	number	0	1
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	132	survived-at-sample	logic	or	and
+{ergoptia.macos}/metrics/ui/metrics_typing/snapshot.lua	190	survived-at-sample	logic	and	or
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	127	survived-at-sample	condition	not is_current(generation)	false
+{ergoptia.macos}/metrics/ui/wpm/menubar.lua	216	survived-at-sample	logic	and	or
+{ergoptia.macos}/metrics/ui/wpm/widget.lua	310	survived-at-sample	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/widget.lua	725	survived-at-sample	condition	not _running or generation ~= _generation	false
+{ergoptia.macos}/metrics/ui/wpm/widget.lua	756	survived-at-sample	boolean	false	true
+{ergoptia.macos}/metrics/ui/wpm/widget.lua	767	survived-at-sample	condition	type(tap_candidate.isEnabled) ~= "function"	false
+{metrics}/src/macos/adapters/kc_bridge.lua	553	survived-at-sample	condition	_watchers_active	false
+{metrics}/src/macos/adapters/kc_bridge.lua	579	survived-at-sample	statement	error("path watcher has no start method")	do end
+{metrics}/src/macos/adapters/transfer_host.lua	52	survived-at-sample	logic	or	and
+{metrics}/src/macos/adapters/transfer_host.lua	172	survived-at-sample	arithmetic	/	*
+{metrics}/src/macos/engine/aggregator/core.lua	98	survived-at-sample	number	100	101
+{metrics}/src/macos/engine/aggregator/core.lua	132	survived-at-sample	string	""	"mutated"
+{metrics}/src/macos/engine/aggregator/physical.lua	17	survived-at-sample	boolean	true	false
+{metrics}/src/macos/engine/aggregator/sql.lua	85	survived-at-sample	condition	not ok or type(encoded) ~= "string" or encoded == ""	false
+{metrics}/src/macos/engine/aggregator/sql.lua	170	survived-at-sample	number	1	2
+{metrics}/src/macos/engine/capture/host_signature.lua	106	survived-at-sample	assignment	_waiters = {}	do end
+{metrics}/src/macos/engine/capture/host_signature.lua	130	survived-at-sample	assignment	_generation = _generation + 1	do end
+{metrics}/src/macos/engine/capture/physical_accounting_mode.lua	108	survived-at-sample	number	3	4
+{metrics}/src/macos/engine/capture/physical_baseline.lua	122	survived-at-sample	number	64	65
+{metrics}/src/macos/engine/capture/physical_capture.lua	120	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/capture/physical_capture.lua	196	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/capture/physical_capture.lua	434	survived-at-sample	logic	and	or
+{metrics}/src/macos/engine/capture/physical_capture.lua	486	survived-at-sample	string	"Physical hold clock was revoked"	""
+{metrics}/src/macos/engine/capture/physical_capture.lua	668	survived-at-sample	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_capture.lua	928	survived-at-sample	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_delivery.lua	77	survived-at-sample	condition	observation == record	true
+{metrics}/src/macos/engine/capture/physical_delivery.lua	268	survived-at-sample	condition	transition == "press"	true
+{metrics}/src/macos/engine/capture/physical_history_session.lua	119	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	205	survived-at-sample	return	ok	nil
+{metrics}/src/macos/engine/capture/physical_history_session.lua	288	survived-at-sample	string	"Invalid prepared physical media port"	""
+{metrics}/src/macos/engine/capture/physical_history_session.lua	347	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/capture/physical_history_session.lua	357	survived-at-sample	number	1	2
+{metrics}/src/macos/engine/capture/physical_history_session.lua	402	survived-at-sample	assignment	candidate.binding = true	do end
+{metrics}/src/macos/engine/capture/physical_history_session.lua	620	survived-at-sample	arithmetic	+	-
+{metrics}/src/macos/engine/capture/physical_history_session.lua	646	survived-at-sample	boolean	false	true
+{metrics}/src/macos/engine/capture/physical_transport.lua	114	survived-at-sample	boolean	true	false
+{metrics}/src/macos/engine/context_tracker.lua	143	survived-at-sample	boolean	true	false
+{metrics}/src/macos/engine/context_tracker.lua	290	survived-at-sample	boolean	false	true
+{metrics}/src/macos/engine/context_tracker.lua	300	survived-at-sample	condition	not rawequal(_physical_context_binding, binding) or not rawequal(_state, state)\n    or not rawequal(_is_paused, pause_port)	false
+{metrics}/src/macos/engine/context_tracker.lua	332	survived-at-sample	condition	type(pause_port) ~= "function"	false
+{metrics}/src/macos/engine/context_tracker.lua	397	survived-at-sample	boolean	false	true
+{metrics}/src/macos/engine/context_tracker.lua	406	survived-at-sample	condition	not current()	false
+{metrics}/src/macos/engine/context_tracker.lua	836	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/context_tracker.lua	1128	survived-at-sample	string	""	"mutated"
+{metrics}/src/macos/engine/context_tracker.lua	1250	survived-at-sample	statement	require_modifier_settlement()	do end
+{metrics}/src/macos/engine/init.lua	1113	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/init.lua	1229	survived-at-sample	assignment	CoreState.options = type(opts) == "table" and opts or {}	do end
+{metrics}/src/macos/engine/init.lua	1240	survived-at-sample	condition	state == "unlocked"	false
+{metrics}/src/macos/engine/init.lua	1290	survived-at-sample	statement	Observation.copy({ disabled_apps = CoreState.disabled_apps,\n  private_filter_enabled = CoreState.private_filter_enabled,\n  secure_field_filter_enabled = CoreState.secure_field_filter_enabled,\n  system_auth_filter_enabled = CoreState.system_auth_filter_enabled })	do end
+{metrics}/src/macos/engine/init.lua	1366	survived-at-sample	string	"invalid metrics configuration"	""
+{metrics}/src/macos/engine/init.lua	1411	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/init.lua	1521	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/init.lua	1556	survived-at-sample	comparison	>	>=
+{metrics}/src/macos/engine/init.lua	1578	survived-at-sample	statement	Logger.error(LOG, "notify_synthetic(): text must be a string or nil.")	do end
+{metrics}/src/macos/engine/init.lua	1872	survived-at-sample	comparison	==	~=
+{metrics}/src/macos/engine/init.lua	1883	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/init.lua	1901	survived-at-sample	condition	not metrics_ui	true
+{metrics}/src/macos/engine/init.lua	1909	survived-at-sample	statement	Logger.error(LOG, "Failed to load metrics UI — metrics.ui.metrics_typing not found.")	do end
+{metrics}/src/macos/engine/init.lua	1944	survived-at-sample	statement	clear()	do end
+{metrics}/src/macos/engine/init.lua	1974	survived-at-sample	condition	type(candidate.start) ~= "function"	false
+{metrics}/src/macos/engine/init.lua	2193	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/init.lua	2240	survived-at-sample	number	1000000	1000001
+{metrics}/src/macos/engine/init.lua	2253	survived-at-sample	string	"input-source broker is unavailable"	""
+{metrics}/src/macos/engine/init.lua	2268	survived-at-sample	condition	ok_km and type(km) == "table"	true
+{metrics}/src/macos/engine/init.lua	2351	survived-at-sample	statement	reconcile_action_epoch(SyntheticInput.current_action_epoch())	do end
+{metrics}/src/macos/engine/init.lua	2363	survived-at-sample	assignment	CoreState.wpm_activity = WPMActivity.new(Timings.ms("ui", "wpm_color_hold_ms"))	do end
+{metrics}/src/macos/engine/init.lua	2375	survived-at-sample	statement	invoke(...)	do end
+{metrics}/src/macos/engine/init.lua	2418	survived-at-sample	boolean	true	false
+{metrics}/src/macos/engine/init.lua	2432	survived-at-sample	string	"Event tap watchdog"	""
+{metrics}/src/macos/engine/init.lua	2441	survived-at-sample	condition	not capture_ok or captured ~= true	true
+{metrics}/src/macos/engine/init.lua	2459	survived-at-sample	string	"Idle timer"	""
+{metrics}/src/macos/engine/init.lua	2477	survived-at-sample	boolean	true	false
+{metrics}/src/macos/engine/init.lua	2489	survived-at-sample	assignment	_foreground_bootstrap_timer = nil	do end
+{metrics}/src/macos/engine/init.lua	2583	survived-at-sample	statement	Logger.start(LOG, "Stopping keystats engine…")	do end
+{metrics}/src/macos/engine/init.lua	2629	survived-at-sample	string	"Invalid initial lifecycle observation option"	""
+{metrics}/src/macos/engine/init.lua	2645	survived-at-sample	condition	binding	false
+{metrics}/src/macos/engine/journal/ingest_trace.lua	28	survived	string	"IngestTrace.begin: clock and emit functions are required"	""
+{metrics}/src/macos/engine/journal/ingest_trace.lua	49	survived	string	"IngestTrace.stages: group and order required"	""
+{metrics}/src/macos/engine/journal/ingest_trace.lua	107	survived	assignment	_last_report_ms = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	58	survived-reason-noted	string	"keystats.log_manager"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	110	killed-by-later-test	number	30	31
+{metrics}/src/macos/engine/journal/log_manager.lua	113	killed-by-later-test	number	1000	1001
+{metrics}/src/macos/engine/journal/log_manager.lua	113	killed-by-later-test	number	1000	1001
+{metrics}/src/macos/engine/journal/log_manager.lua	113	killed-by-later-test	number	1000	1001
+{metrics}/src/macos/engine/journal/log_manager.lua	148	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	148	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	162	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	196	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	252	survived-reason-noted	return	os.date("%Y-%m-%d")	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	252	survived-reason-noted	string	"%Y-%m-%d"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	261	killed-by-later-test	string	"mode"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	262	killed-by-later-test	condition	ok and mode == "directory"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	262	killed-by-later-test	string	"directory"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	262	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	264	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	269	survived-reason-noted	condition	not _uuid_seeded	true
+{metrics}/src/macos/engine/journal/log_manager.lua	269	survived-reason-noted	condition	not _uuid_seeded	false
+{metrics}/src/macos/engine/journal/log_manager.lua	269	survived-reason-noted	negation	not	
+{metrics}/src/macos/engine/journal/log_manager.lua	270	survived-reason-noted	statement	math.randomseed(math.floor(hs.timer.absoluteTime() / 1000))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	270	survived-reason-noted	arithmetic	/	*
+{metrics}/src/macos/engine/journal/log_manager.lua	270	survived-reason-noted	number	1000	1001
+{metrics}/src/macos/engine/journal/log_manager.lua	271	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	271	survived-reason-noted	number	5	6
+{metrics}/src/macos/engine/journal/log_manager.lua	271	survived-reason-noted	statement	math.random()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	272	survived-reason-noted	assignment	_uuid_seeded = true	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	272	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	275	survived-reason-noted	number	16	17
+{metrics}/src/macos/engine/journal/log_manager.lua	276	survived-reason-noted	number	7	8
+{metrics}/src/macos/engine/journal/log_manager.lua	277	survived-reason-noted	number	9	10
+{metrics}/src/macos/engine/journal/log_manager.lua	292	killed-by-later-test	statement	Logger.debug(LOG, "Hardware UUID not prefetched (%s); reading it synchronously.",\n  HostSignature.status())	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	295	killed-by-later-test	string	"| /usr/bin/grep IOPlatformUUID | /usr/bin/awk -F\\\" '{print $4}'"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	297	killed-by-later-test	condition	ok and type(out) == "string"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	297	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	357	killed-by-later-test	condition	fs.attributes(paths.sqlite_path) ~= nil or fs.attributes(legacy) == nil	false
+{metrics}/src/macos/engine/journal/log_manager.lua	357	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	390	killed-by-later-test	statement	_mkdir_p(by_root)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	394	survived-reason-noted	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	407	survived-reason-noted	condition	read_status ~= "ok" or type(raw) ~= "string"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	407	survived-reason-noted	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	417	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	438	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	438	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	438	killed-by-later-test	string	"Mac"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	440	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	440	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	440	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	440	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	454	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	464	survived-reason-noted	condition	not write_ok	false
+{metrics}/src/macos/engine/journal/log_manager.lua	466	survived-reason-noted	return	false, nil	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	466	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	468	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	471	survived-reason-noted	return	false, nil	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	471	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	478	survived-reason-noted	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	478	survived-reason-noted	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	480	survived-reason-noted	return	false, nil	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	480	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	489	survived-reason-noted	return	false, nil	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	489	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	531	survived-reason-noted	condition	not _has_deferred_logs()	false
+{metrics}/src/macos/engine/journal/log_manager.lua	531	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	533	survived-reason-noted	return	_deferred_log_timer.committed == true	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	533	survived-reason-noted	comparison	==	~=
+{metrics}/src/macos/engine/journal/log_manager.lua	533	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	540	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	543	killed-by-later-test	condition	_deferred_log_timer == scheduled_handle\n   and scheduled_handle.timer == nil	true
+{metrics}/src/macos/engine/journal/log_manager.lua	544	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	548	killed-by-later-test	condition	not drained_ok	true
+{metrics}/src/macos/engine/journal/log_manager.lua	548	survived-reason-noted	condition	not drained_ok	false
+{metrics}/src/macos/engine/journal/log_manager.lua	548	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/journal/log_manager.lua	549	survived-reason-noted	statement	Logger.error(LOG, "Deferred keystats drain failed: %s.", tostring(drain_err))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	551	survived-reason-noted	condition	_has_deferred_logs()	true
+{metrics}/src/macos/engine/journal/log_manager.lua	559	survived-reason-noted	condition	scheduled_handle and scheduled_handle.timer ~= nil	true
+{metrics}/src/macos/engine/journal/log_manager.lua	559	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	563	survived-reason-noted	condition	not scheduled_handle or scheduled_handle.timer == nil	false
+{metrics}/src/macos/engine/journal/log_manager.lua	563	survived-reason-noted	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	564	survived-reason-noted	assignment	_deferred_log_timer = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	566	killed-by-later-test	statement	Logger.error(LOG, "Cannot schedule deferred keystats drain transactionally.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	567	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	569	survived-reason-noted	assignment	_deferred_log_timer = scheduled_handle	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	570	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	622	killed-by-later-test	assignment	_state.last_time             = 0	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	639	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	646	survived-reason-noted	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	659	killed-by-later-test	condition	chunk.type == cur_type	false
+{metrics}/src/macos/engine/journal/log_manager.lua	684	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	707	killed-by-later-test	statement	Logger.error(LOG, "Cannot prepare deferred keystats entry: %s.",\n    tostring(build_ok and "builder returned an invalid snapshot" or built_or_err))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	708	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	708	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	719	killed-by-later-test	assignment	operation.prepared = true	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	719	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	720	survived-reason-noted	assignment	operation.build = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	724	survived-reason-noted	condition	operation.entry == nil	true
+{metrics}/src/macos/engine/journal/log_manager.lua	733	survived-reason-noted	assignment	_deferred_log_queue[_deferred_log_head] = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	746	killed-by-later-test	string	"keystats journal receipt is not the FIFO head"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	753	survived-reason-noted	string	"keystats deferred-log queue is sparse"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	771	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	774	killed-by-later-test	condition	batch == nil	false
+{metrics}/src/macos/engine/journal/log_manager.lua	775	survived-reason-noted	condition	#batch > 0	true
+{metrics}/src/macos/engine/journal/log_manager.lua	775	survived-reason-noted	comparison	>	>=
+{metrics}/src/macos/engine/journal/log_manager.lua	780	killed-by-later-test	statement	Logger.error(LOG, "Cannot append deferred keystats entries: %s.",\n     tostring(accepted_or_err))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	787	killed-by-later-test	assignment	_deferred_log_head = 1	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	787	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	795	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	801	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	835	killed-by-later-test	statement	_schedule_deferred_log_drain(DEFERRED_LOG_COALESCE_SEC)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	846	survived-reason-noted	string	"typing_snapshot"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	860	killed-by-later-test	statement	Logger.error(LOG, "defer_typing_builder(): builder must be a function.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	881	survived-reason-noted	string	"typing_snapshot"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	883	survived-reason-noted	condition	not _has_deferred_logs()	false
+{metrics}/src/macos/engine/journal/log_manager.lua	917	killed-by-later-test	statement	assert(type(press) == "table" and getmetatable(press) == nil, "Invalid physical press")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	917	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	917	killed-by-later-test	string	"Invalid physical press"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	918	killed-by-later-test	string	"Missing physical capture"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	920	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	921	killed-by-later-test	comparison	>=	>
+{metrics}/src/macos/engine/journal/log_manager.lua	921	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	922	killed-by-later-test	string	"Invalid physical keycode"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	923	killed-by-later-test	string	"Missing original physical application"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	966	killed-by-later-test	condition	not _physical_sink_active	false
+{metrics}/src/macos/engine/journal/log_manager.lua	971	killed-by-later-test	string	"Invalid original physical media timestamp"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	972	killed-by-later-test	statement	PhysicalWire.decimal(row.device, true)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	972	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	988	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1004	killed-by-later-test	statement	assert(fields and type(meta) == "table", "not an events_clipboard row: " .. tostring(kind))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1004	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1004	killed-by-later-test	string	"not an events_clipboard row: "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1080	killed-by-later-test	return	Export.get_db_rev()	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	1089	killed-by-later-test	statement	assert(type(fn) == "function", "on_ingest_done requires a callback")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1089	killed-by-later-test	string	"on_ingest_done requires a callback"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1124	killed-by-later-test	string	"SQLite result "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1125	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1135	killed-by-later-test	string	"SQLite result "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1138	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1178	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1180	killed-by-later-test	condition	not line:match("^%s*$")	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1197	survived-reason-noted	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1198	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1216	survived-reason-noted	arithmetic	+	-
+{metrics}/src/macos/engine/journal/log_manager.lua	1216	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1217	survived-reason-noted	arithmetic	+	-
+{metrics}/src/macos/engine/journal/log_manager.lua	1217	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1220	survived-reason-noted	assignment	pos = segment_start	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1227	survived-reason-noted	arithmetic	+	-
+{metrics}/src/macos/engine/journal/log_manager.lua	1227	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1249	killed-by-later-test	number	1024	1025
+{metrics}/src/macos/engine/journal/log_manager.lua	1249	killed-by-later-test	number	1024	1025
+{metrics}/src/macos/engine/journal/log_manager.lua	1260	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1260	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1260	survived-reason-noted	number	2	3
+{metrics}/src/macos/engine/journal/log_manager.lua	1260	survived-reason-noted	number	3	4
+{metrics}/src/macos/engine/journal/log_manager.lua	1260	survived-reason-noted	number	4	5
+{metrics}/src/macos/engine/journal/log_manager.lua	1260	survived-reason-noted	number	5	6
+{metrics}/src/macos/engine/journal/log_manager.lua	1267	killed-by-later-test	string	"SELECT value FROM meta WHERE key="	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1268	survived-reason-noted	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1284	killed-by-later-test	condition	not ok or type(encoded) ~= "string"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1284	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1284	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1286	killed-by-later-test	string	");"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1300	killed-by-later-test	condition	job	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1300	killed-by-later-test	condition	job	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1300	killed-by-later-test	assignment	job.durability_off = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1313	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1316	survived-reason-noted	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1317	killed-by-later-test	statement	Logger.error(LOG, "Local data.sql size or replay state could not be verified.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1321	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1323	killed-by-later-test	arithmetic	+	-
+{metrics}/src/macos/engine/journal/log_manager.lua	1324	killed-by-later-test	statement	Logger.start(LOG, "Replaying the local ledger into a fresh cache from byte %d of %d…", resumed_at, size)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1332	killed-by-later-test	condition	replay_job	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1342	killed-by-later-test	string	"SQLite result "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1348	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1348	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1348	killed-by-later-test	arithmetic	+	-
+{metrics}/src/macos/engine/journal/log_manager.lua	1349	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1355	killed-by-later-test	statement	restore_durability()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1357	killed-by-later-test	return	false, empty_cursor	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	1360	killed-by-later-test	condition	not restore_durability()	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1360	killed-by-later-test	return	false, empty_cursor	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	1360	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1362	killed-by-later-test	arithmetic	/	*
+{metrics}/src/macos/engine/journal/log_manager.lua	1362	killed-by-later-test	number	1e6	1000001
+{metrics}/src/macos/engine/journal/log_manager.lua	1368	killed-by-later-test	comparison	>=	>
+{metrics}/src/macos/engine/journal/log_manager.lua	1385	killed-by-later-test	string	"SELECT value FROM meta WHERE key="	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1388	killed-by-later-test	condition	type(stored) ~= "string"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1392	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1394	survived-reason-noted	assignment	progress.index = math.tointeger(progress.index)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1412	killed-by-later-test	statement	pcall(function() db:exec("ROLLBACK;") end)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1412	killed-by-later-test	string	"ROLLBACK;"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1418	killed-by-later-test	statement	pcall(function() db:exec("ROLLBACK;") end)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1418	killed-by-later-test	string	"ROLLBACK;"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1422	killed-by-later-test	statement	Aggregator.reset_batch()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1432	killed-by-later-test	condition	begin_rc ~= sqlite3.OK	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1432	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1436	killed-by-later-test	string	"cannot clear "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1438	killed-by-later-test	string	"COMMIT;"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1439	killed-by-later-test	condition	commit_rc ~= sqlite3.OK	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1439	killed-by-later-test	statement	error(db:errmsg() or "cannot commit derived cleanup")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1439	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1439	killed-by-later-test	string	"cannot commit derived cleanup"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1442	survived-reason-noted	string	"Data.sql outbox clear"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1444	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1460	survived-reason-noted	condition	job == nil or coroutine.running() ~= job.co	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1481	killed-by-later-test	statement	error(db:errmsg() or "cannot begin derived cleanup")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1481	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1481	killed-by-later-test	string	"cannot begin derived cleanup"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1482	killed-by-later-test	statement	error(db:errmsg() or ("cannot clear " .. table_name))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1482	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1482	killed-by-later-test	string	"cannot clear "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1483	killed-by-later-test	statement	error(db:errmsg() or "cannot commit derived cleanup")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1483	killed-by-later-test	string	"cannot commit derived cleanup"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1488	killed-by-later-test	statement	_rollback_sqlite(db, "Derived row cleanup")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1488	killed-by-later-test	string	"Derived row cleanup"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1506	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1517	killed-by-later-test	condition	job == nil or coroutine.running() ~= job.co	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1517	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1524	survived-reason-noted	condition	device_id ~= _device_id	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1527	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1529	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1530	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1545	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1545	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1546	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1546	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1546	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1546	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1552	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1560	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1562	killed-by-later-test	return	nil, detail	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	1568	killed-by-later-test	sign	-	
+{metrics}/src/macos/engine/journal/log_manager.lua	1568	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1569	killed-by-later-test	sign	-	
+{metrics}/src/macos/engine/journal/log_manager.lua	1569	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1587	survived-reason-noted	condition	type(device_id) == "string" and device_id ~= "" and not seen[device_id]	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1587	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1587	survived-reason-noted	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1587	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1588	survived-reason-noted	assignment	seen[device_id] = true	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1588	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1600	survived-reason-noted	condition	type(row.device_id) == "string" and row.device_id ~= ""	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1600	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1600	survived-reason-noted	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1605	survived-reason-noted	condition	not ok_devices	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1606	survived-reason-noted	statement	Logger.error(LOG, "Cannot enumerate raw devices for aggregate recovery: %s.", tostring(device_err))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1607	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1610	survived-reason-noted	sign	-	
+{metrics}/src/macos/engine/journal/log_manager.lua	1610	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1618	survived-reason-noted	condition	not rebuilding_local	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1618	survived-reason-noted	assignment	rebuilding_local = true	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1618	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1620	survived-reason-noted	condition	#device_ids == 0	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1620	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1638	survived-reason-noted	condition	ok_ctx	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1643	killed-by-later-test	statement	Aggregator.set_device_id(replay_device_id)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1645	killed-by-later-test	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1646	survived-reason-noted	statement	Aggregator.reset_batch()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1671	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/journal/log_manager.lua	1679	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1680	killed-by-later-test	condition	upper ~= nil	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1680	killed-by-later-test	condition	upper ~= nil	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1680	killed-by-later-test	comparison	~=	==
+{metrics}/src/macos/engine/journal/log_manager.lua	1680	killed-by-later-test	assignment	range = range .. " AND id<=" .. tostring(upper)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1680	killed-by-later-test	string	" AND id<="	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1683	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1684	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1688	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1695	killed-by-later-test	condition	not plaintext:match("^%s*%[") and not plaintext:match("^%s*{%s*}%s*$")	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1695	killed-by-later-test	string	"^%s*%["	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1695	killed-by-later-test	string	"^%s*{%s*}%s*$"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1696	killed-by-later-test	statement	error("typing event shape refused", 0)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1699	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1703	survived-reason-noted	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1710	survived-reason-noted	assignment	plaintext = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1716	killed-by-later-test	statement	assert(Aggregator.settle_contexts() == true, "cannot settle typing boundary")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1716	killed-by-later-test	string	"cannot settle typing boundary"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1717	killed-by-later-test	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1718	killed-by-later-test	assignment	processed = math.max(processed, 1)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1718	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1719	killed-by-later-test	condition	not flush_if_needed(true)	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1719	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1719	killed-by-later-test	statement	error("typing boundary flush failed")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1719	killed-by-later-test	string	"typing boundary flush failed"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1725	killed-by-later-test	condition	not walked()	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1725	killed-by-later-test	statement	error("app-switch aggregate flush failed")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1725	killed-by-later-test	string	"app-switch aggregate flush failed"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1727	killed-by-later-test	string	" ORDER BY ts, id"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1729	killed-by-later-test	condition	not walked()	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1729	killed-by-later-test	statement	error("window-switch aggregate flush failed")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1729	killed-by-later-test	string	"window-switch aggregate flush failed"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1733	survived-reason-noted	string	"{}"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1734	killed-by-later-test	condition	decoded_ok and type(metadata) == "table"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1734	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1739	killed-by-later-test	condition	not walked()	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1739	killed-by-later-test	statement	error("system aggregate flush failed")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1739	killed-by-later-test	string	"system aggregate flush failed"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1743	killed-by-later-test	string	" ORDER BY ts, id"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1744	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/journal/log_manager.lua	1745	survived-reason-noted	string	"{}"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1746	killed-by-later-test	condition	decoded_ok and NetworkTransitions.is_wifi_change(metadata)	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1746	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1759	killed-by-later-test	statement	Aggregator.set_device_id(_device_id)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1761	survived-reason-noted	condition	saved_local_ctx	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1761	killed-by-later-test	condition	saved_local_ctx	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1763	survived-reason-noted	condition	restored_ok and type(restored_ctx) == "table"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1763	killed-by-later-test	condition	restored_ok and type(restored_ctx) == "table"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1763	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1763	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/journal/log_manager.lua	1763	killed-by-later-test	string	"table"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1763	killed-by-later-test	statement	Aggregator.set_ngram_ctx(restored_ctx)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1764	survived-reason-noted	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1766	killed-by-later-test	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1772	killed-by-later-test	statement	Aggregator.set_device_id(_device_id)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1775	survived-reason-noted	condition	restored_ok and type(restored_ctx) == "table"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1775	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1776	survived-reason-noted	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1787	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1790	killed-by-later-test	string	","	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1790	killed-by-later-test	string	");"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1806	killed-by-later-test	condition	type(id) == "string" and id ~= "" and not seen[id]	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1806	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1806	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1806	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1807	survived-reason-noted	assignment	seen[id] = true	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1807	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1810	killed-by-later-test	condition	SqliteWriter.get_db() ~= owner	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1810	killed-by-later-test	return	false, "the canonical writer handle changed before the rebuild"	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	1810	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1810	killed-by-later-test	string	"the canonical writer handle changed before the rebuild"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1826	survived-reason-noted	condition	#devices == 0	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1826	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1831	killed-by-later-test	string	"rebuild fence refused: "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1833	killed-by-later-test	string	"source changed"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1837	killed-by-later-test	string	"cannot observe fenced source"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1839	survived-reason-noted	assignment	begin_open = false	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1839	survived-reason-noted	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1851	killed-by-later-test	condition	job and coroutine.running() == job.co	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1851	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	1854	killed-by-later-test	condition	poisoned	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1855	killed-by-later-test	condition	job	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1879	killed-by-later-test	condition	not walked	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1879	killed-by-later-test	return	false, string.format("walk of the %s raised: %s", partition(index), tostring(result))	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	1879	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1879	killed-by-later-test	string	"walk of the %s raised: %s"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1883	killed-by-later-test	string	"\n"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1894	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1895	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	1899	killed-by-later-test	string	"\n"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1907	killed-by-later-test	assignment	snapshot.captured = next_witness	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1910	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1910	killed-by-later-test	arithmetic	/	*
+{metrics}/src/macos/engine/journal/log_manager.lua	1910	killed-by-later-test	number	1e6	1000001
+{metrics}/src/macos/engine/journal/log_manager.lua	1910	survived-reason-noted	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1910	killed-by-later-test	number	1e6	1000001
+{metrics}/src/macos/engine/journal/log_manager.lua	1914	survived-reason-noted	string	";"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1922	killed-by-later-test	condition	job	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1922	killed-by-later-test	assignment	job.stage_cleanup = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1923	killed-by-later-test	condition	not worked	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1923	killed-by-later-test	return	false, "reconstruction raised: " .. tostring(accepted)	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	1923	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1923	killed-by-later-test	string	"reconstruction raised: "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1924	survived-reason-noted	string	"reconstruction refused without a cause"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1933	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1945	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1948	killed-by-later-test	condition	not context_ok or type(context_json) ~= "string"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1948	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1949	killed-by-later-test	statement	Logger.error(LOG, "Cannot encode the replayed typing context; replay publication remains pending.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1950	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1956	killed-by-later-test	statement	assert(SqliteWriter.persist_next_event_id() == true, "cannot publish the replayed event id")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1956	killed-by-later-test	string	"cannot publish the replayed event id"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1957	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	1959	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	1960	killed-by-later-test	string	"cannot publish the replayed date"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1961	killed-by-later-test	string	"UPDATE meta SET value="	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1962	killed-by-later-test	string	"cannot publish the replayed context"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1966	killed-by-later-test	string	"ROLLBACK;"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1967	killed-by-later-test	condition	not rolled_back or rollback_rc ~= sqlite3.OK	true
+{metrics}/src/macos/engine/journal/log_manager.lua	1967	killed-by-later-test	condition	not rolled_back or rollback_rc ~= sqlite3.OK	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1967	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/journal/log_manager.lua	1967	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	1967	killed-by-later-test	comparison	~=	==
+{metrics}/src/macos/engine/journal/log_manager.lua	1968	killed-by-later-test	statement	Logger.error(LOG, "Replay publication rollback remains pending.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1970	killed-by-later-test	statement	SqliteWriter.set_next_event_id(old_id)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	1981	survived-reason-noted	string	"0"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1983	survived-reason-noted	string	"0"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	1996	killed-by-later-test	condition	fs.attributes(backup) ~= nil	false
+{metrics}/src/macos/engine/journal/log_manager.lua	1997	survived-reason-noted	string	";"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2008	killed-by-later-test	string	"cannot begin data.sql outbox clear"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2010	killed-by-later-test	string	";"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2011	killed-by-later-test	string	"cannot clear data.sql outbox"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2012	killed-by-later-test	string	"cannot commit data.sql outbox clear"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2015	killed-by-later-test	string	"Data.sql outbox clear"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2016	killed-by-later-test	statement	Logger.error(LOG, "Cannot clear committed data.sql outbox: %s.", tostring(err))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2033	killed-by-later-test	condition	not _paths.sqlite_path	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2033	killed-by-later-test	return	{}	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	2040	killed-by-later-test	condition	not _paths or type(_paths.data_sql_path) ~= "string"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2040	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	2070	killed-by-later-test	condition	not identity_ok or type(identity) ~= "string"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2070	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	2070	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2075	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2077	killed-by-later-test	string	"cannot begin rollover reset"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2079	killed-by-later-test	string	"rollover reset requires an empty SQL outbox"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2079	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	2085	killed-by-later-test	string	"cannot schedule complete ledger replay"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2095	killed-by-later-test	statement	assert(decoded and type(context) == "table", "cannot restore rollover context")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2095	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	2095	killed-by-later-test	string	"cannot restore rollover context"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2096	killed-by-later-test	statement	Aggregator.set_ngram_ctx(context)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2097	killed-by-later-test	string	"cannot settle rollover context"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2098	killed-by-later-test	string	"cannot flush rollover context"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2099	killed-by-later-test	string	"cannot increment metrics revision"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2102	killed-by-later-test	string	");"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2102	killed-by-later-test	string	"cannot record rollover identity"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2103	killed-by-later-test	string	"cannot reset rollover offset"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2105	killed-by-later-test	string	"cannot reset rollover context"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2106	killed-by-later-test	string	"cannot commit rollover reset"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2107	survived-reason-noted	assignment	committed = true	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2107	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2110	killed-by-later-test	string	"Rollover reset"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2110	killed-by-later-test	statement	SqliteWriter.quarantine_db(db)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2111	killed-by-later-test	statement	Aggregator.reset_batch()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2113	survived-reason-noted	condition	restored and type(ctx) == "table"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2113	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	2113	survived-reason-noted	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2117	killed-by-later-test	statement	Aggregator.reset_batch()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2118	killed-by-later-test	condition	replay_scheduled	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2124	survived-reason-noted	condition	not _pending_rollover	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2124	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2140	killed-by-later-test	assignment	_foreign_sync_error_key = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2144	killed-by-later-test	string	"did not commit"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2144	killed-by-later-test	string	"raised"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2146	survived-reason-noted	string	":"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2147	killed-by-later-test	condition	_foreign_sync_error_key ~= error_key	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2150	killed-by-later-test	assignment	_foreign_sync_error_key = error_key	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2160	killed-by-later-test	statement	Aggregator.set_device_id(_device_id)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2161	killed-by-later-test	statement	Aggregator.reset_batch()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2165	survived-reason-noted	string	"{}"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2166	killed-by-later-test	condition	ok and type(decoded) == "table"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2166	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	2173	killed-by-later-test	condition	not read_ok	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2173	killed-by-later-test	condition	not read_ok	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2173	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/journal/log_manager.lua	2174	killed-by-later-test	statement	Logger.error(LOG, "Cannot restore the live typing context after recovery: %s.", tostring(read_err))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2196	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	2225	killed-by-later-test	comparison	>=	>
+{metrics}/src/macos/engine/journal/log_manager.lua	2228	killed-by-later-test	condition	on_battery ~= job.on_battery	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2244	killed-by-later-test	comparison	<	<=
+{metrics}/src/macos/engine/journal/log_manager.lua	2245	survived-reason-noted	assignment	job.held_until_ns = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2252	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	2258	survived-reason-noted	condition	job.handle == handle	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2258	survived-reason-noted	condition	job.handle == handle	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2258	survived-reason-noted	comparison	==	~=
+{metrics}/src/macos/engine/journal/log_manager.lua	2258	survived-reason-noted	assignment	job.handle = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2261	survived-reason-noted	condition	handle and handle.timer ~= nil	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2261	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	2272	killed-by-later-test	condition	not resumed	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2278	killed-by-later-test	condition	not ok or not cleaned	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2278	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	2279	survived-reason-noted	assignment	job.stage_cleanup = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2283	killed-by-later-test	condition	not _local_ledger_replay_pending	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2284	killed-by-later-test	condition	job.slices > 1	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2284	killed-by-later-test	comparison	>	>=
+{metrics}/src/macos/engine/journal/log_manager.lua	2284	killed-by-later-test	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	2286	killed-by-later-test	number	1e6	1000001
+{metrics}/src/macos/engine/journal/log_manager.lua	2290	killed-by-later-test	condition	job.slices == 1	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2292	survived-reason-noted	number	1e6	1000001
+{metrics}/src/macos/engine/journal/log_manager.lua	2301	survived-reason-noted	statement	assert(_recovery == nil, "one aggregate recovery at a time")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2301	survived-reason-noted	string	"one aggregate recovery at a time"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2320	survived-reason-noted	condition	settled	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2320	survived-reason-noted	assignment	job.handle = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2327	killed-by-later-test	assignment	job.stage_cleanup = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2333	killed-by-later-test	condition	not _local_ledger_replay_pending	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2333	killed-by-later-test	condition	not _local_ledger_replay_pending	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2333	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/journal/log_manager.lua	2333	killed-by-later-test	statement	pcall(_restore_live_aggregator, job.db)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2351	survived-reason-noted	comparison	>	>=
+{metrics}/src/macos/engine/journal/log_manager.lua	2351	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	2351	killed-by-later-test	number	1e9	1000000001
+{metrics}/src/macos/engine/journal/log_manager.lua	2364	killed-by-later-test	assignment	_reread_due = false	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2364	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2365	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2366	killed-by-later-test	string	")="	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2367	killed-by-later-test	string	" AND value<>"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2368	killed-by-later-test	condition	not stale	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2368	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2389	survived-reason-noted	condition	_maintenance_request ~= request	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2390	killed-by-later-test	assignment	_maintenance_request = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2393	killed-by-later-test	condition	state == "recorded"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2393	killed-by-later-test	string	"recorded"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2394	killed-by-later-test	statement	Logger.warn(LOG, "Metrics %s recorded; it applies with the next pass.", request.kind)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2418	killed-by-later-test	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2420	killed-by-later-test	condition	db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "\n  .. _sq(newest) .. ");") ~= sqlite3.OK	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2420	killed-by-later-test	condition	db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "\n  .. _sq(newest) .. ");") ~= sqlite3.OK	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2420	killed-by-later-test	string	"INSERT OR REPLACE INTO meta(key, value) VALUES("	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2420	killed-by-later-test	string	", "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2421	killed-by-later-test	string	");"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2421	killed-by-later-test	comparison	~=	==
+{metrics}/src/macos/engine/journal/log_manager.lua	2422	killed-by-later-test	statement	Logger.error(LOG, "Cannot record that the purged copies were removed: %s.", tostring(db:errmsg()))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2444	killed-by-later-test	string	" AND json_extract(metadata_json, '$.utc')="	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2444	survived-reason-noted	string	" LIMIT 1"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2453	killed-by-later-test	string	"recorded"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2469	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	2474	survived-reason-noted	string	"Metrics export"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2494	killed-by-later-test	statement	Logger.start(LOG, "Metrics %s requested; waiting for the ingest to settle.", kind)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2495	killed-by-later-test	statement	M.flush_buffer()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2496	killed-by-later-test	condition	kind == "purge"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2509	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	2513	killed-by-later-test	condition	db and state	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2513	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	2523	survived-reason-noted	condition	_has_deferred_logs()	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2525	killed-by-later-test	statement	trace.mark("drain")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2525	killed-by-later-test	string	"drain"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2539	killed-by-later-test	statement	trace.mark("foreign")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2539	killed-by-later-test	string	"foreign"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2555	killed-by-later-test	statement	trace.mark("outbox")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2555	killed-by-later-test	string	"outbox"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2558	killed-by-later-test	statement	trace.mark("read")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2558	killed-by-later-test	string	"read"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2560	killed-by-later-test	statement	Logger.warn(LOG, "Ingest skipped because today.log tail read did not commit.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2565	killed-by-later-test	condition	#foreign_devices > 0	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2565	killed-by-later-test	comparison	>	>=
+{metrics}/src/macos/engine/journal/log_manager.lua	2584	survived-reason-noted	condition	ctx_snapshot_ok	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2597	killed-by-later-test	statement	Logger.error(LOG, "Cannot build the ingest batch; the log remains pending for retry.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2601	killed-by-later-test	statement	trace.mark("build")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2601	killed-by-later-test	string	"build"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2606	killed-by-later-test	condition	#foreign_devices > 0	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2606	killed-by-later-test	comparison	>	>=
+{metrics}/src/macos/engine/journal/log_manager.lua	2625	killed-by-later-test	string	"cannot begin ingest transaction"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2627	killed-by-later-test	statement	_exec_sqlite_or_error(db, sql, "cannot persist ingest event")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2627	killed-by-later-test	string	"cannot persist ingest event"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2643	killed-by-later-test	string	"aggregate flush left pending rows"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2647	killed-by-later-test	string	"cannot persist today.log offset"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2649	killed-by-later-test	string	""	"mutated"
+{metrics}/src/macos/engine/journal/log_manager.lua	2650	killed-by-later-test	string	"cannot persist today.log date"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2654	killed-by-later-test	statement	_exec_sqlite_or_error(db, Queries.render("meta.rev_bump", "native"),\n   "cannot increment metrics revision")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2655	killed-by-later-test	string	"cannot increment metrics revision"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2659	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	2660	killed-by-later-test	condition	not ok_enc	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2660	killed-by-later-test	statement	error("cannot encode n-gram context: " .. tostring(enc), 0)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2660	killed-by-later-test	string	"cannot encode n-gram context: "	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2660	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	2663	killed-by-later-test	string	"cannot persist n-gram context"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2673	killed-by-later-test	statement	trace.mark("commit")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2673	killed-by-later-test	string	"commit"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2682	survived-reason-noted	condition	saved_ngram_ctx_json	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2684	survived-reason-noted	condition	restored_ok and type(restored_ctx) == "table"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2684	survived-reason-noted	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	2687	survived-reason-noted	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2690	killed-by-later-test	statement	Aggregator.reset_ngram_ctx()	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2703	killed-by-later-test	string	"append"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2708	killed-by-later-test	statement	trace.mark("append")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2708	killed-by-later-test	string	"append"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2712	killed-by-later-test	statement	Logger.warn(LOG, "Ingest committed but data.sql append is pending retry.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2716	killed-by-later-test	statement	trace.mark("append")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2716	killed-by-later-test	string	"append"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2717	killed-by-later-test	statement	Logger.debug(LOG, "Ingest cycle: %d entry(ies), offset now %d.", #entries, new_offset)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2722	killed-by-later-test	statement	_advance_maintenance(db, false)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2736	killed-by-later-test	condition	not member_ok	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2736	killed-by-later-test	return	false, tostring(member_or_err)	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	2736	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2741	killed-by-later-test	condition	type(member_or_err) ~= "function"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2741	killed-by-later-test	return	false, "running() unavailable"	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	2741	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2741	killed-by-later-test	string	"running() unavailable"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2745	killed-by-later-test	condition	not probe_ok or type(running_or_err) ~= "boolean"	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2745	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	2746	killed-by-later-test	return	false, tostring(running_or_err)	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	2746	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2748	killed-by-later-test	condition	running_or_err ~= expected	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2749	killed-by-later-test	return	false, string.format("running() returned %s", tostring(running_or_err))	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	2749	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2749	killed-by-later-test	string	"running() returned %s"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2761	survived-reason-noted	condition	not timer_handle	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2761	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2762	survived-reason-noted	condition	_ingest_timer == timer_handle	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2767	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	2774	survived-reason-noted	condition	_ingest_timer == timer_handle	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2783	survived-reason-noted	condition	_ingest_timer	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2783	survived-reason-noted	return	_ingest_timer_committed	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	2809	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2812	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/journal/log_manager.lua	2812	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	2822	killed-by-later-test	string	"recovering"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2834	killed-by-later-test	condition	_local_ledger_replay_pending	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2834	killed-by-later-test	return	false, M.ROLLOVER_WAITS_FOR_RECOVERY	nil
+{metrics}/src/macos/engine/journal/log_manager.lua	2834	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2856	killed-by-later-test	statement	Logger.warn(LOG,\n     "day_rollover: tail read did not commit EOF — preserving today.log.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2862	killed-by-later-test	condition	not ingest_ok	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2867	killed-by-later-test	statement	Logger.warn(LOG,\n    "day_rollover: ingest stalled at offset %d — preserving today.log.",\n    prev_offset)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2872	killed-by-later-test	assignment	prev_offset = new_offset	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2879	killed-by-later-test	statement	Logger.warn(LOG, "day_rollover: today.log not fully drained — file preserved, rotation skipped.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2895	killed-by-later-test	statement	Logger.warn(LOG, "day_rollover: durable rollover remains pending; journal writer fenced.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2925	survived-reason-noted	condition	ingest_timer	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2926	killed-by-later-test	string	"Failed-init ingest timer"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	2932	killed-by-later-test	condition	deferred_timer	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2938	survived-reason-noted	condition	_deferred_log_timer == deferred_timer	true
+{metrics}/src/macos/engine/journal/log_manager.lua	2938	killed-by-later-test	condition	_deferred_log_timer == deferred_timer	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2938	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/journal/log_manager.lua	2938	killed-by-later-test	assignment	_deferred_log_timer = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2971	survived-reason-noted	assignment	_device_obj = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2972	survived-reason-noted	assignment	_device_id = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2973	killed-by-later-test	assignment	_paths = {}	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2974	killed-by-later-test	assignment	_init_cleanup_pending = true	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	2974	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	2976	killed-by-later-test	assignment	_init_cleanup_pending = not complete	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3012	killed-by-later-test	string	"# Local hot-path log — never commit, never sync. One writer per device.\n"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	3013	killed-by-later-test	string	"\n"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	3013	killed-by-later-test	string	"metrics Git exclusion"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	3037	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	3043	killed-by-later-test	statement	Logger.start(LOG, "Initializing log manager…")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3053	killed-by-later-test	statement	_mkdir_p(paths.metrics_dir)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3054	killed-by-later-test	statement	_mkdir_p(paths.by_device_dir)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3064	killed-by-later-test	condition	not identity_committed	false
+{metrics}/src/macos/engine/journal/log_manager.lua	3065	killed-by-later-test	assignment	device_obj = published_device	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3066	survived-reason-noted	assignment	device_id = device_obj.device_id	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3067	survived-reason-noted	assignment	paths = _resolve_paths(core_state.LOG_DIR, core_state.CACHE_DIR, device_id)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3078	killed-by-later-test	assignment	_device_obj = device_obj	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3087	killed-by-later-test	condition	cache_was_fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path)	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3093	killed-by-later-test	statement	Aggregator.init({ device_id = _device_id })	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3094	killed-by-later-test	statement	Export.init({ paths = _paths, device_id = _device_id, get_db = SqliteWriter.get_db })	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3099	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	3107	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	3114	killed-by-later-test	statement	error("the fresh cache cannot record its pending ledger replay", 0)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3114	killed-by-later-test	string	"the fresh cache cannot record its pending ledger replay"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	3114	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	3122	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	3125	killed-by-later-test	number	0	1
+{metrics}/src/macos/engine/journal/log_manager.lua	3133	survived-reason-noted	string	"{}"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	3134	killed-by-later-test	condition	ok and type(decoded) == "table"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3134	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	3159	killed-by-later-test	statement	Logger.warn(LOG, "SQLite cache unavailable — initialising rotation for JSONL-only operation.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3163	killed-by-later-test	assignment	_state.today_idx = _state.today_idx or {}	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3163	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	3164	killed-by-later-test	assignment	_state.manifest  = _state.manifest  or {}	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3164	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	3169	survived-reason-noted	condition	not _ingest_timer	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3170	killed-by-later-test	string	"ingest timer acquisition failed"	""
+{metrics}/src/macos/engine/journal/log_manager.lua	3186	killed-by-later-test	assignment	_init_cleanup_pending = not cleanup_complete	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3186	killed-by-later-test	negation	not	
+{metrics}/src/macos/engine/journal/log_manager.lua	3202	survived-reason-noted	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	3203	survived-reason-noted	condition	not state_was_committed	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3232	killed-by-later-test	statement	Logger.done(LOG, "SQLite cache re-opened after stop/start cycle.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3241	killed-by-later-test	condition	not db	false
+{metrics}/src/macos/engine/journal/log_manager.lua	3241	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3243	killed-by-later-test	condition	replay_state == nil	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3247	killed-by-later-test	statement	_start_aggregate_recovery(db, replay_state)	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3250	killed-by-later-test	condition	_ingest_timer	false
+{metrics}/src/macos/engine/journal/log_manager.lua	3251	survived-reason-noted	condition	_physical_sink_generation == physical_generation	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3251	survived-reason-noted	condition	_physical_sink_generation == physical_generation	false
+{metrics}/src/macos/engine/journal/log_manager.lua	3251	survived-reason-noted	comparison	==	~=
+{metrics}/src/macos/engine/journal/log_manager.lua	3251	survived-reason-noted	assignment	_physical_sink_active = true	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3251	killed-by-later-test	boolean	true	false
+{metrics}/src/macos/engine/journal/log_manager.lua	3256	killed-by-later-test	statement	Logger.done(LOG, "Ingest timer re-armed after stop/start cycle.")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3275	survived-reason-noted	arithmetic	+	-
+{metrics}/src/macos/engine/journal/log_manager.lua	3275	survived-reason-noted	number	1	2
+{metrics}/src/macos/engine/journal/log_manager.lua	3280	survived-reason-noted	condition	ingest_timer	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3293	survived-reason-noted	condition	_deferred_log_timer == deferred_timer	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3293	killed-by-later-test	condition	_deferred_log_timer == deferred_timer	false
+{metrics}/src/macos/engine/journal/log_manager.lua	3293	killed-by-later-test	comparison	==	~=
+{metrics}/src/macos/engine/journal/log_manager.lua	3293	killed-by-later-test	assignment	_deferred_log_timer = nil	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3301	killed-by-later-test	condition	_has_deferred_logs()	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3305	killed-by-later-test	statement	pcall(Logger.error, LOG,\n    "Deferred log cleanup remains pending: %s.", tostring(drained_or_err))	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3311	killed-by-later-test	condition	cache_writes_allowed	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3315	killed-by-later-test	condition	db	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3356	killed-by-later-test	statement	pcall(Logger.debug, LOG, complete and "Log manager stopped"\n  or "Log manager cleanup remains pending")	do end
+{metrics}/src/macos/engine/journal/log_manager.lua	3356	killed-by-later-test	logic	and	or
+{metrics}/src/macos/engine/journal/log_manager.lua	3357	killed-by-later-test	logic	or	and
+{metrics}/src/macos/engine/journal/log_manager.lua	3378	killed-by-later-test	condition	type(on_done) == "function"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3382	killed-by-later-test	boolean	false	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3384	killed-by-later-test	condition	type(on_done) == "function"	true
+{metrics}/src/macos/engine/journal/log_manager.lua	3390	killed-by-later-test	condition	type(on_done) == "function"	true
+{metrics}/src/macos/engine/journal/purge_rows.lua	22	equivalent-recorded	comparison	>	>=
+{metrics}/src/macos/engine/journal/rotation.lua	85	equivalent-recorded	boolean	false	true
+{metrics}/src/macos/engine/journal/rotation.lua	318	equivalent-recorded	number	0	1
+{metrics}/src/macos/engine/journal/rotation.lua	320	equivalent-recorded	arithmetic	+	-
+{metrics}/src/macos/engine/journal/rotation.lua	320	equivalent-recorded	number	1	2
+{metrics}/src/macos/engine/journal/rotation.lua	326	equivalent-recorded	string	":"	""
+{metrics}/src/macos/engine/journal/rotation.lua	568	equivalent-recorded	assignment	_append_end = nil	do end
+{metrics}/src/macos/engine/journal/rotation.lua	612	equivalent-recorded	assignment	_append_boundary_required = false	do end
+{metrics}/src/macos/engine/journal/rotation.lua	612	equivalent-recorded	boolean	false	true
+{metrics}/src/macos/engine/journal/rotation.lua	648	equivalent-recorded	assignment	_state = deps.state	do end
+{metrics}/src/macos/engine/journal/rotation.lua	652	equivalent-recorded	assignment	_append_boundary_required = false	do end
+{metrics}/src/macos/engine/journal/rotation.lua	652	equivalent-recorded	boolean	false	true
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	209	equivalent-recorded	boolean	false	true
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	225	equivalent-recorded	logic	and	or
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	305	equivalent-recorded	number	0	1
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	306	equivalent-recorded	string	"\n"	""
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	455	equivalent-recorded	condition	_db == db	true
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	456	equivalent-recorded	condition	_startup_db_debt == db	true
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	456	equivalent-recorded	condition	_startup_db_debt == db	false
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	456	equivalent-recorded	comparison	==	~=
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	456	equivalent-recorded	assignment	_startup_db_debt = nil	do end
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	460	equivalent-recorded	condition	_db == db	true
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	461	equivalent-recorded	condition	_startup_db_debt == db	true
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	478	equivalent-recorded	logic	or	and
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	498	equivalent-recorded	logic	or	and
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	617	equivalent-recorded	logic	or	and
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	974	equivalent-recorded	condition	not inexact	true
+{metrics}/src/macos/engine/journal/sqlite_writer.lua	1005	equivalent-recorded	string	"\n"	""
+{metrics}/src/macos/engine/perf/hotpath_profiler.lua	130	survived-at-sample	number	2	3
+{metrics}/src/macos/engine/perf/phase_stats.lua	36	survived-at-sample	comparison	==	~=
+{metrics}/src/macos/engine/perf/phase_stats.lua	76	survived-at-sample	statement	Logger.error(LOG, "Phase summary timer is already running; a second start is refused.")	do end
+{metrics}/src/macos/engine/privacy/text_migration.lua	156	survived-at-sample	condition	type(saved) == "string" and saved ~= ""	true
+{metrics}/src/macos/engine/privacy/vault.lua	89	survived-at-sample	condition	status == "ok"	true
+{metrics}/src/macos/engine/privacy/vault.lua	141	survived-at-sample	string	")"	""
+{metrics}/src/macos/engine/reader/export.lua	40	survived-at-sample	string	"keystats.export"	""
+{metrics}/src/macos/engine/reader/export.lua	281	survived-at-sample	return	nil, false	nil
+{metrics}/src/macos/engine/reader/export.lua	344	survived-at-sample	condition	ch == "*" and chunk:sub(i + 1, i + 1) == "/"	true
+{metrics}/src/macos/engine/reader/export.lua	394	survived-at-sample	boolean	true	false
+{metrics}/src/macos/engine/reader/export.lua	649	survived-at-sample	logic	and	or
+{metrics}/src/macos/engine/reader/ledger_replay.lua	118	survived-at-sample	assignment	p = q	do end
+{metrics}/src/macos/engine/reader/ledger_replay.lua	191	survived-at-sample	assignment	kept[#kept + 1] = { at = marker.at - applied, line = marker.line }	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	62	survived-at-sample	boolean	false	true
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	113	survived-at-sample	statement	assert(name:match("^[%w_]+$"), "invalid derived table")	do end
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	120	survived-at-sample	logic	and	or
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	169	survived-at-sample	string	"SELECT MIN(day) AS day FROM ("	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	216	survived-at-sample	string	"find the next day"	""
+{metrics}/src/macos/engine/reader/rebuild_snapshot.lua	225	survived-at-sample	string	" WHERE device_id="	""
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	67	survived-at-sample	string	"PRAGMA query_only = 1;"	""
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	118	survived-at-sample	comparison	==	~=
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	150	survived-at-sample	number	30	31
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	293	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	304	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	327	survived-at-sample	condition	ok and type(lb) == "table"	true
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	341	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	343	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	378	survived-at-sample	string	"agg_app_day_ergo"	""
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	386	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	449	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	465	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	492	survived-at-sample	string	"agg_system_day"	""
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	542	survived-at-sample	string	""	"mutated"
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	645	survived-at-sample	comparison	>	>=
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	728	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	925	survived-at-sample	string	""	"mutated"
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	1014	survived-at-sample	string	"events_system(physical_press, today)"	""
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	1068	survived-at-sample	comparison	>	<=
+{metrics}/src/macos/engine/reader/sqlite_reader.lua	1098	survived-at-sample	condition	not db	false
+{metrics}/src/macos/engine/session_machine.lua	66	survived-at-sample	comparison	>	>=
+{metrics}/src/macos/engine/system/watchers.lua	122	survived-at-sample	string	"dependencies not initialized"	""
+{metrics}/src/macos/engine/system/watchers.lua	178	survived-at-sample	number	0	1
+{metrics}/src/macos/engine/system/watchers.lua	196	survived-at-sample	condition	load_task	false
+{metrics}/src/macos/engine/system/watchers.lua	219	survived-at-sample	statement	Logger.debug(LOG, "System-load sample recorded (CPU user=%.1f%%, memory=%s).",\n    cpu_user, mem_used)	do end
+{metrics}/src/macos/engine/system/watchers.lua	250	survived-at-sample	condition	transition == "session_end"	true
+{metrics}/src/macos/engine/system/watchers.lua	274	survived-at-sample	boolean	false	true
+{metrics}/src/macos/engine/system/watchers.lua	372	survived-at-sample	statement	Logger.error(LOG,\n    "Context-refresh timer cleanup failed; exact timer retained: %s.",\n    tostring(ok and cancelled or cancelled))	do end
+{metrics}/src/macos/engine/system/watchers.lua	428	survived-at-sample	assignment	_state.is_secure_field = true	do end
+{metrics}/src/macos/engine/system/watchers.lua	506	survived-at-sample	logic	and	or
+{metrics}/src/macos/engine/system/watchers.lua	580	survived-at-sample	string	""	"mutated"
+{metrics}/src/macos/engine/system/watchers.lua	590	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/system/watchers.lua	613	survived-at-sample	boolean	false	true
+{metrics}/src/macos/engine/system/watchers.lua	660	survived-at-sample	assignment	_state.passive_kind       = nil	do end
+{metrics}/src/macos/engine/system/watchers.lua	715	survived-at-sample	statement	Logger.debug(LOG, "Starting hardware watcher transaction…")	do end
+{metrics}/src/macos/engine/system/watchers.lua	811	survived-at-sample	logic	or	and
+{metrics}/src/macos/engine/system/watchers.lua	822	survived-at-sample	condition	device	true
+{metrics}/src/macos/engine/system/watchers.lua	833	survived-at-sample	assignment	_hardware_generation = _hardware_generation + 1	do end
+{metrics}/src/macos/engine/system/watchers.lua	912	survived-at-sample	return	{}	nil
+{metrics}/src/macos/engine/system/watchers.lua	949	survived-at-sample	string	"Invalid initial lifecycle observation option"	""
+{metrics}/src/macos/engine/system/watchers.lua	967	survived-at-sample	string	"initialization"	""

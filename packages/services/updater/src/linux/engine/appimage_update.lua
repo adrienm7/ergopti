@@ -87,7 +87,7 @@ function M.new(deps)
 		and type(deps.pid) == "number" and type(deps.logger) == "table", "appimage_update: bad dependencies")
 	local fs, Log, tag = deps.fs, deps.logger, deps.tag or "updater.engine.appimage_update"
 	local updater = {}
-	local active -- the one running staging, { cancelled, stage_path, ticker }
+	local active -- the one running staging: its cancel flag, stage_path and ticker
 
 	local function stop_ticker(run)
 		if run.ticker ~= nil and deps.timer then deps.timer.cancel(run.ticker) end

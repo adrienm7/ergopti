@@ -154,7 +154,9 @@ function trackedFiles(root) {
 		encoding: 'utf8',
 		maxBuffer: 64 * 1024 * 1024
 	});
-	if (listed.status !== 0) throw new Error(`git ls-files failed in ${root}: ${listed.stderr}`);
+	// An overflowed listing can still report status 0: only `error` tells.
+	if (listed.error || listed.status !== 0)
+		throw new Error(`git ls-files failed in ${root}: ${listed.error?.message || listed.stderr}`);
 	const files = listed.stdout.split('\n').filter(Boolean);
 	return { basenames: new Set(files.map((file) => path.posix.basename(file))) };
 }

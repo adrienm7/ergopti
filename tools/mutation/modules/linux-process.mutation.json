@@ -1,0 +1,103 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{ergoptia.linux}/core/process/**/*.lua",
+				"{ergoptia.linux}/clipboard/**/*.lua",
+				"{ergoptia.shared}/core/process/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/core/process/**/*.lua",
+				"{ergoptia.linux}/tests/unit/platform/input/synthetic_input/*.lua"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/clipboard/adapters/clipboard.lua",
+			"source": "if delivered and restore_left_ms > 0 and not revoked then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What is left of the fixed delay is that delay less whole polls and one settle, so it is never a single millisecond."
+		},
+		{
+			"file": "{ergoptia.linux}/clipboard/adapters/clipboard.lua",
+			"source": "if paste_ok and issued and restore_left_ms > 0 then OwedRestore.owe(restore, restore_left_ms) else restore() end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "What is left of the fixed delay is that delay less whole polls and one settle, so it is never a single millisecond."
+		},
+		{
+			"file": "{ergoptia.linux}/clipboard/adapters/clipboard.lua",
+			"source": "local b1, b2, b3, b4 = raw:byte(1, 4)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "Four names receive the bytes: a fifth value has nowhere to go."
+		},
+		{
+			"file": "{ergoptia.linux}/clipboard/adapters/owner_worker.lua",
+			"source": "anchor[object] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The object is the key of the table: it is what keeps the object alive, whatever value stands beside it."
+		},
+		{
+			"file": "{ergoptia.linux}/core/process/adapters/owned_process.lua",
+			"source": "held.state = \"closing\"",
+			"original": "\"closing\"",
+			"replacement": "\"\"",
+			"reason": "Only open and closed are ever compared: any other text says the same, a close that was asked and not yet acknowledged."
+		},
+		{
+			"file": "{ergoptia.linux}/core/process/adapters/program_runner.lua",
+			"source": "state = \"unknown\"",
+			"original": "\"unknown\"",
+			"replacement": "\"\"",
+			"reason": "Only prepared, running, exited and refused are ever compared or looked up: any other text says the same, a start nobody can name."
+		},
+		{
+			"file": "{ergoptia.linux}/core/process/adapters/shell_runner.lua",
+			"source": "local refusal = M.validate_spawn_args(\"sh\", { \"-c\", command })",
+			"original": "\"-c\"",
+			"replacement": "\"\"",
+			"reason": "The option only keeps the command the second argument of the vector that is checked; the check admits any text there and no child is given it."
+		},
+		{
+			"file": "{ergoptia.linux}/core/process/adapters/sqlite_process_worker.lua",
+			"source": "local argv = ffi.new(\"char *[?]\", #values + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A longer argument array only holds one more null pointer after the one that ends it; execvp reads up to the first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/process/engine/system_commands.lua",
+			"source": "if covers and #point > best then best, read_only = #point, flag end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two mount points of one length that both cover a path are the same prefix of it, hence one key of the table: a tie never happens."
+		},
+		{
+			"file": "{ergoptia.linux}/core/process/engine/system_commands.lua",
+			"source": "while bit <= mask do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The bit equals the mask only for a single-bit mask; the two masks asked, 0o022 and 0o111, hold several bits, so the loop ends at the same bit."
+		},
+		{
+			"file": "{ergoptia.shared}/core/process/engine/spawn_args.lua",
+			"source": "if args[index]:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character: LuaJIT and Lua 5.4, the two interpreters of the drivers, find it alike as a pattern and as plain text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/process/engine/spawn_args.lua",
+			"source": "if executable:find(\"\\0\", 1, true) then return \"executable must not contain NUL\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character: LuaJIT and Lua 5.4, the two interpreters of the drivers, find it alike as a pattern and as plain text."
+		}
+	]
+}

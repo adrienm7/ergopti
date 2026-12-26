@@ -23,7 +23,7 @@ const SOURCES = [
 	OWNER,
 	CORPUS,
 	STAGE,
-	rel('tools.lib', 'python.cjs'),
+	rel('tools.lib', 'host/python.cjs'),
 	rel('tools', 'diagnostics', 'macos_release_stage_native_receiving.cjs')
 ];
 const PASS =

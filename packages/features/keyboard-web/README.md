@@ -70,7 +70,7 @@ modules fed events with their timestamps: no DOM, no timer, no clock.
   (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` and its AutoHotkey twin)
   and the session the Linux manager runs around it.
 - **Navigation layer**: the recommended layer file resolved per OS by the
-  reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.
+  reference loader `tools/lib/layouts/keymap-layers.cjs`, and the drivers' repeat count.
 - **Repeat and magic key**: the mid-word repeat (`po★` gives `poo`) and the
   magic key's default character per layout family.
 

@@ -25,10 +25,12 @@ local PATTERN = "{@([%l][%w_]*)}"
 --- @return string The text with the current product names.
 --- @error On a placeholder the products manifest does not define.
 function M.fill(text)
+	-- Most values hold none: the plain search skips the rewrite, several times
+	-- its cost over a whole catalogue at boot.
 	if not text:find("{@", 1, true) then return text end
 	return (text:gsub(PATTERN, function(name)
 		local value = NAMES[name]
-		if value == nil then error("unknown product placeholder {@" .. name .. "}", 3) end
+		if value == nil then error("unknown product placeholder {@" .. name .. "}", 4) end
 		return value
 	end))
 end

@@ -21,8 +21,14 @@ const os = require('node:os');
 const path = require('node:path');
 const YAML = require('yaml');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
-const roles = require('../ci/macos-stage-roles.cjs');
-const { isRed, judge, lastProven, report } = require('../ci/macos-apple-verdict.cjs');
+const roles = require('../ci/verdicts/macos-stage-roles.cjs');
+const {
+	isRed,
+	judge,
+	lastProven,
+	report,
+	withLastProof
+} = require('../ci/verdicts/macos-apple-verdict.cjs');
 const { admitted, complete, context, host } = require('./fixtures/macos-stage-chain.cjs');
 const { toleranceOf } = require('./fixtures/macos-stage-source.cjs');
 
@@ -100,7 +106,13 @@ const others = apple.filter((receipt) => receipt !== canvas);
 const judged = (receipts, jobs, lot = lotOf(canvas)) =>
 	judge(receipts, jobs, context).find((row) => row.lot === lot);
 assert.deepEqual(judged([...others, { ...canvas, result: 'failure' }], everyJob).state, 'failed');
-assert.deepEqual(judged(others, everyJob).state, 'failed', 'it ran and left no receipt');
+assert.equal(judged(others, everyJob).reason, 'it ran and left no receipt');
+assert.equal(judged(others, everyJob).state, 'failed');
+// Only the job of the cell's own lot says what the cell did.
+assert.equal(
+	judged(others, [jobFor(of('managed-ollama-build'), [{}])]).reason,
+	'an earlier job did not deliver'
+);
 assert.deepEqual(judged(others, [jobFor(canvas, [])]), {
 	lot: lotOf(canvas),
 	stage: 'e2e',
@@ -119,6 +131,14 @@ const refused = apple
 	.concat({ ...receiver, result: 'failure' });
 const receiverState = (receipts, jobs) => judged(receipts, jobs, lotOf(receiver)).state;
 assert.equal(receiverState(refused, everyJob), 'failed');
+assert.equal(
+	judged(
+		refused.filter((receipt) => receipt !== build),
+		[jobFor(build, [])],
+		lotOf(receiver)
+	).reason,
+	'the build it receives never ran'
+);
 assert.equal(
 	receiverState(
 		refused.filter((receipt) => receipt !== build),
@@ -148,6 +168,14 @@ assert.match(
 );
 assert.match(text, /### Proven\n\n- Managed Ollama build/);
 assert.doesNotMatch(text, /### Failed/);
+// The whole report a maintainer reads: a section per state, the proven without a reason.
+const row = (lot, state, reason) => ({ lot, state, reason });
+assert.equal(
+	report([row('A', 'proven', 'success'), row('B', 'failed', 'failure'), row('C', 'unproven', 'r')]),
+	'## Apple silicon\n\n### Failed\n\n- B: failure\n\n### Not proven on Apple silicon\n\n- C: r\n\n' +
+		'### Proven\n\n- A\n'
+);
+assert.equal(report([]), '## Apple silicon\n');
 
 // =========================================
 // =========================================
@@ -197,7 +225,11 @@ const EARLIER_RUNS = [
 	{ id: 6, created_at: '2026-12-20T09:00:00Z' }
 ];
 /** Runs the verdict's own command on the receipts of the E2E cells. */
-async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) {
+async function verdict(
+	kept,
+	jobs,
+	{ branch = 'dev', result = 'success', stage = 'e2e', receipts = true, args } = {}
+) {
 	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-apple-verdict-'));
 	const answers = {
 		[`/actions/runs/${real.run_id}/jobs`]: { jobs },
@@ -207,16 +239,19 @@ async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) 
 			jobs: [{ id: 1, name: `macOS / E2E tests (${lotOf(canvas)})`, conclusion: 'success' }]
 		}
 	};
+	const asked = [];
 	const server = http.createServer(({ url }, response) => {
+		asked.push(url);
 		const [route] = url.split('?');
 		response.end(JSON.stringify(answers[route.slice('/repos/owner/repository'.length)]));
 	});
 	await new Promise((done) => server.listen(0, '127.0.0.1', done));
 	try {
-		fs.mkdirSync(path.join(scratch, 'receipts'));
-		for (const [index, cell] of roles.applePlan('e2e', real).entries()) {
-			if (!kept(cell)) continue;
-			const receipt = roles.record('e2e', cell, result, prior, real, host(cell), 1);
+		if (receipts) fs.mkdirSync(path.join(scratch, 'receipts'));
+		for (const [index, cell] of roles.applePlan(stage, real).entries()) {
+			if (!receipts || !kept(cell)) continue;
+			const chain = admitted(stage, run.all, real);
+			const receipt = roles.record(stage, cell, result, chain, real, host(cell), 1);
 			fs.mkdirSync(path.join(scratch, 'receipts', String(index)));
 			fs.writeFileSync(
 				path.join(scratch, 'receipts', String(index), 'receipt.json'),
@@ -230,9 +265,8 @@ async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) 
 			const child = spawn(
 				process.execPath,
 				[
-					path.join(REPO_ROOT, rel('tools.ci', 'macos-apple-verdict.cjs')),
-					path.join(scratch, 'receipts'),
-					path.join(scratch, 'evidence')
+					path.join(REPO_ROOT, rel('tools.ci', 'verdicts/macos-apple-verdict.cjs')),
+					...(args ?? [path.join(scratch, 'receipts'), path.join(scratch, 'evidence')])
 				],
 				{
 					cwd: REPO_ROOT,
@@ -254,7 +288,16 @@ async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) 
 			let output = '';
 			for (const stream of [child.stdout, child.stderr])
 				stream.on('data', (chunk) => (output += chunk));
-			child.on('close', (code) => done({ code, output, lots: fs.readFileSync(outputs, 'utf8') }));
+			child.on('close', (code) => {
+				const summary = path.join(scratch, 'summary.md');
+				done({
+					code,
+					output,
+					asked,
+					lots: fs.readFileSync(outputs, 'utf8'),
+					summary: fs.existsSync(summary) ? fs.readFileSync(summary, 'utf8') : ''
+				});
+			});
 		});
 	} finally {
 		server.close();
@@ -262,8 +305,45 @@ async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) 
 	}
 }
 
+const ran = ({ role }) => role !== 'tooltip-canvas';
+
+async function theCommandRefusesWhatItCannotProve() {
+	const none = await verdict(ran, [], { receipts: false });
+	assert.equal(none.code, 0, none.output);
+	assert.match(none.lots, /^unproven=/m, 'every cell without a receipt is unproven');
+	for (const args of [[], ['only'], ['a', 'b', 'c']]) {
+		const refused = await verdict(ran, [], { args });
+		assert.equal(refused.code, 1);
+		assert.match(refused.output, /\[FAIL\] Apple silicon verdict: Usage: <receipts> <evidence>/);
+		assert.deepEqual(refused.asked, []);
+	}
+	// A launch recorded as passed with no evidence of it proves nothing.
+	const cold = ({ role }) => role === 'cold-bootstrap-native';
+	const unproved = await verdict(cold, [], { stage: 'testbuild' });
+	assert.equal(unproved.code, 1, unproved.output);
+	assert.match(unproved.output, /\[FAIL\] Apple silicon verdict: /);
+	assert.doesNotMatch(unproved.output, /Cannot read properties/);
+	assert.equal(unproved.lots, '');
+}
+
+async function theSearchStopsOnceEveryCellIsDated() {
+	// With everything proven, nothing earlier is looked up, and the search stops
+	// once each cell has its date.
+	const proven = [{ lot: 'A', state: 'proven', reason: 'success' }];
+	assert.equal(await withLastProof(proven, '/repos/owner/repository', '1'), proven);
+	let reads = 0;
+	await lastProven(
+		['a'],
+		[{ created_at: '2026-12-01' }, { created_at: '2026-11-01' }],
+		async () => {
+			reads += 1;
+			return [{ name: 'x (a)', conclusion: 'success' }];
+		}
+	);
+	assert.equal(reads, 1);
+}
+
 (async () => {
-	const ran = ({ role }) => role !== 'tooltip-canvas';
 	const spared = await verdict(ran, []);
 	assert.equal(spared.code, 0, spared.output);
 	assert.match(
@@ -280,6 +360,15 @@ async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) 
 	const failed = await verdict(ran, [], { result: 'failure' });
 	assert.equal(failed.code, 1, 'a cell that ran and failed is red everywhere');
 	assert.match(failed.output, /::error::Managed Ollama [^\n]+ failed on Apple silicon/);
+	// Only what was not proven is dated; a failure keeps its own reason.
+	assert.match(
+		failed.output,
+		/::error::Managed Ollama build[^\n]+ failed on Apple silicon: failure\n/
+	);
+	assert.ok(spared.summary.startsWith('## Apple silicon\n'), 'the run summary holds the report');
+	assert.doesNotMatch(spared.output, /::error::|::warning::Managed/);
+	await theCommandRefusesWhatItCannotProve();
+	await theSearchStopsOnceEveryCellIsDated();
 	const lots = ['first', 'second', 'never'];
 	const history = { 3: ['first'], 2: ['first', 'second'], 1: ['second'] };
 	const read = [];

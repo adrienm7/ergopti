@@ -1,0 +1,330 @@
+package keyboard;
+
+import android.content.Context;
+import android.os.Handler;
+import android.util.Log;
+import ergopti.dictionary.KeyNeighbours;
+import ergopti.dictionary.Letters;
+import ergopti.dictionary.Rules;
+import ergopti.dictionary.UserWords;
+import ergopti.dictionary.Vocabulary;
+import ergopti.dictionary.WordEngine;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.Future;
+
+/**
+ * The words the keyboard expects: which come next, which letter follows, and what a finished word should have been. The
+ * decisions are those of the shared dictionary engine; this class loads it off the main thread, and remembers where the
+ * fingers fell on the word being typed.
+ */
+final class Predictor {
+
+	/** How much the engine dares, from the most careful. */
+	static final String BOLD = "wordsBold";
+	static final String[] BOLDS = { "quiet", "normal", "eager" },
+		BOLD_NAMES = { "Prudent : seulement les évidences", "Normal", "Audacieux : corrige et propose plus" };
+	/** The languages with a dictionary: code, folder, name. */
+	static final String[][] LANGUAGES = {
+		{ "fr", "french", "Français" },
+		{ "en", "english", "Anglais" },
+	};
+	static final String LANGUAGE = "words_";
+
+	/** Whether a language is used until the user chooses: those of the phone, and English, which everyone types. */
+	static boolean usual(Context c, String code) {
+		if (code.equals("en")) return true;
+		android.os.LocaleList l = c.getResources().getConfiguration().getLocales();
+		for (int i = 0; i < l.size(); i++) if (l.get(i).getLanguage().equals(code)) return true;
+		return false;
+	}
+
+	static boolean uses(Context c, String code) {
+		return Store.prefs(c).getBoolean(LANGUAGE + code, usual(c, code));
+	}
+
+	private static final int LONGEST = 40;
+
+	private final Context c;
+	private volatile WordEngine engine;
+	private Letters letters;
+	private boolean french;
+	private Rules rules;
+	private UserWords user;
+	private List<String> elisions = new ArrayList<String>();
+	private KeyNeighbours keys = new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList());
+	/** The letters just typed on the keys, and where each finger fell, x then y, in key widths. */
+	private final StringBuilder touched = new StringBuilder();
+	private final List<float[]> touches = new ArrayList<float[]>();
+
+	Predictor(Context c) {
+		this.c = c;
+	}
+
+	/** Reads the dictionaries of the languages the user writes, then tells `then` on the main thread. */
+	void load(final Future<Learned> learned, final Runnable then) {
+		new Thread("words") {
+			@Override
+			public void run() {
+				try {
+					read(Store.waited(learned).memory());
+				} catch (IOException e) {
+					throw new IllegalStateException("words", e);
+				}
+				new Handler(c.getMainLooper()).post(then);
+			}
+		}.start();
+	}
+
+	private void read(String known) throws IOException {
+		Letters l = new Letters(Store.asset(c, "words/charset.txt"));
+		Rules r = new Rules(Store.asset(c, "words/context.toml"));
+		UserWords u = new UserWords(l, r);
+		List<Vocabulary> offered = new ArrayList<Vocabulary>(),
+			every = new ArrayList<Vocabulary>();
+		List<String> cut = new ArrayList<String>();
+		for (String[] g : LANGUAGES) {
+			// A language that is off still says which words exist, so that none of them is called a mistake.
+			Vocabulary v = vocabulary(g[0], l);
+			every.add(v);
+			if (!uses(c, g[0])) continue;
+			offered.add(v);
+			Collections.addAll(cut, r.elisions(g[0]));
+		}
+		u.load(known);
+		synchronized (this) {
+			letters = l;
+			rules = r;
+			user = u;
+			elisions = cut;
+			french = uses(c, "fr");
+			engine = new WordEngine(l, r, offered, every, keys, u);
+		}
+	}
+
+	/**
+	 * The words of a language, from the file prepared at the first start: it opens in a moment, and its pages are the
+	 * system's to take back. Android empties this folder with each update of the app, so it never outlives its source.
+	 */
+	private Vocabulary vocabulary(String language, Letters l) throws IOException {
+		File prepared = new File(c.getCodeCacheDir(), "words-" + language + ".bin");
+		if (prepared.isFile()) try {
+			return new Vocabulary(map(prepared), l);
+		} catch (RuntimeException e) {
+			Log.w("Clavier", "prepared words of " + language + ", made again", e);
+		}
+		Vocabulary read = new Vocabulary(
+			Store.bytes(c, "words/" + language + ".txt"),
+			Store.bytes(c, "words/" + language + "-context.txt"),
+			l
+		);
+		try {
+			prepare(read, prepared);
+		} catch (IOException e) {
+			// A full phone: the words serve from memory, and the next start tries again.
+			Log.w("Clavier", "words of " + language + " not prepared", e);
+			return read;
+		}
+		return new Vocabulary(map(prepared), l);
+	}
+
+	private static ByteBuffer map(File f) throws IOException {
+		FileInputStream in = new FileInputStream(f);
+		try {
+			return in.getChannel().map(FileChannel.MapMode.READ_ONLY, 0, f.length());
+		} finally {
+			in.close();
+		}
+	}
+
+	/** Writes the file whole under another name first: what bears its name is never cut short. */
+	private static void prepare(Vocabulary words, File to) throws IOException {
+		File part = File.createTempFile("words", ".part", to.getParentFile());
+		try {
+			FileOutputStream out = new FileOutputStream(part);
+			try {
+				words.write(out);
+				out.getFD().sync();
+			} finally {
+				out.close();
+			}
+			if (!part.renameTo(to)) throw new IOException(to + " not written");
+		} finally {
+			if (part.exists() && !part.delete()) Log.w("Clavier", part + " not deleted");
+		}
+	}
+
+	boolean ready() {
+		return engine != null;
+	}
+
+	/** The keys as they stand now, in key widths. */
+	synchronized void keys(List<KeyNeighbours.Key> drawn) {
+		keys = new KeyNeighbours(drawn);
+		if (engine != null) engine.setNeighbours(keys);
+	}
+
+	private ergopti.dictionary.Context context(String before) {
+		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters);
+	}
+
+	private Rules.Strength strength() {
+		String s = Store.prefs(c).getString(BOLD, BOLDS[1]);
+		return s.equals(BOLDS[0])
+			? Rules.Strength.QUIET
+			: s.equals(BOLDS[2])
+				? Rules.Strength.EAGER
+				: Rules.Strength.NORMAL;
+	}
+
+	/** The word being typed at the end of a text, without « l’ » or « qu’ ». */
+	String word(String before) {
+		if (engine == null) return "";
+		int n = context(before).typed.length(),
+			i = before.length();
+		while (n > 0) n -= apart(before.substring(--i, i + 1)).length();
+		return before.substring(i);
+	}
+
+	/** Whether the next word starts a sentence, so that its capital is not its own. */
+	boolean starts(String before) {
+		return engine != null && context(before).startsSentence();
+	}
+
+	/** Whether a word exists, in a language or for this user. */
+	boolean knows(String word) {
+		String l = engine == null ? null : letters.toLower(word);
+		return l != null && engine.knows(l);
+	}
+
+	/** Whether a word is one of the user's languages without its accents: « regle ». */
+	boolean lacksAccents(String word) {
+		String l = engine == null ? null : letters.toLower(word);
+		return l != null && engine.lacksAccents(l);
+	}
+
+	/** The likeliest words: the next one after a space, else the ends of the one being typed. */
+	List<String> suggest(String before) {
+		return suggest(before, 3);
+	}
+
+	List<String> suggest(String before, int count) {
+		List<String> r = new ArrayList<String>();
+		if (engine == null) return r;
+		boolean ligature = ligated(word(before));
+		for (WordEngine.Suggestion s : engine.suggest(context(before), strength(), count)) {
+			String w = mark(s.text, before);
+			if (!ligature || ligated(w)) r.add(w);
+		}
+		return r;
+	}
+
+	/** What the word that ends this text could have been. */
+	List<String> alternatives(String before, int count) {
+		List<String> r = new ArrayList<String>();
+		if (engine != null) for (String s : engine.alternatives(context(before), count)) r.add(mark(s, before));
+		return r;
+	}
+
+	private static boolean ligated(String word) {
+		return word.toLowerCase(Locale.ROOT).indexOf('œ') >= 0;
+	}
+
+	/** The share of each letter to come. */
+	Map<Character, Float> next(String before) {
+		return engine == null ? new HashMap<Character, Float>() : engine.nextLetters(context(before));
+	}
+
+	/** What a finished word should have been, or null. */
+	String correct(String before) {
+		if (engine == null) return null;
+		String w = word(before);
+		// Nobody types « œ » by mistake.
+		if (ligated(w)) return ligature(w);
+		ergopti.dictionary.Context at = context(before);
+		WordEngine.Correction k = engine.correct(at, strength(), fell(at.typed));
+		if (k == null) return null;
+		// A word left before its end is not a longer way to write a shorter one.
+		if (k.text.length() < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
+			if (Words.fold(s.text).startsWith(Words.fold(at.typed))) return null;
+		return mark(k.text, before);
+	}
+
+	/** « œ » stands before u or i in French words: « cœru » can only be « cœur ». Null when nothing is out of order. */
+	private String ligature(String word) {
+		if (!french || knows(word)) return null;
+		String sorted = word.replaceAll("([œŒ])(\\p{L})([uiUI])", "$1$3$2");
+		return !sorted.equals(word) && knows(sorted) ? sorted : null;
+	}
+
+	/** As the dictionaries write it: « coeur ». */
+	private static String apart(String text) {
+		return text.replace("œ", "oe").replace("Œ", "Oe");
+	}
+
+	/** A word as it is written: « cœur » in French, and with the apostrophe the user types. */
+	private String mark(String word, String before) {
+		String text = french
+			? word.replace("oeu", "œu").replace("Oeu", "Œu").replace("oeil", "œil").replace("Oeil", "Œil")
+			: word;
+		return before.indexOf('\'') >= 0 && before.indexOf(Letters.APOSTROPHE) < 0
+			? text.replace(Letters.APOSTROPHE, '\'')
+			: text;
+	}
+
+	// ----- Where the fingers fell -----
+
+	/** A letter was typed by a finger that fell there. */
+	void touch(String letter, float x, float y) {
+		if (touches.size() == LONGEST) lift();
+		touched.append(letter);
+		touches.add(new float[] { x, y });
+	}
+
+	/** The last letter was erased. */
+	void erase() {
+		if (touches.isEmpty()) return;
+		touches.remove(touches.size() - 1);
+		touched.setLength(touches.size());
+	}
+
+	/** The next letters begin another word. */
+	void lift() {
+		touches.clear();
+		touched.setLength(0);
+	}
+
+	/** Where the fingers fell for a word, or null when it was not typed letter by letter on the keys. */
+	private float[] fell(String word) {
+		int n = word.length(),
+			from = touched.length() - n;
+		if (n == 0 || from < 0 || !touched.substring(from).equals(word)) return null;
+		float[] r = new float[2 * n];
+		for (int i = 0; i < n; i++) System.arraycopy(touches.get(from + i), 0, r, 2 * i, 2);
+		return r;
+	}
+
+	// ----- What is learned -----
+
+	void learn(String before, String word) {
+		if (user != null) user.learn(context(before), word);
+	}
+
+	void forget(String word) {
+		if (user != null) user.forget(word);
+	}
+
+	void keep(String word) {
+		if (user != null) user.keep(word);
+	}
+}

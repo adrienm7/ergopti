@@ -84,9 +84,8 @@ _LLM_Ollama_BuildMessages(system_prompt, full_text, tail_text) {
 	user := full_text
 	if (InStr(sys, "PREFIX") and InStr(sys, "TAIL")) {
 		user := Format('PREFIX: "{1}"`nTAIL: "{2}"', full_text, tail_text)
-	} else if InStr(sys, "{context}") {
+	} else
 		sys := StrReplace(sys, "{context}", "")
-	}
 	; A reasoning model is switched off by the request's think field alone
 	; (LLM_OllamaThink), as macOS and Linux send it: no prompt suffix
 	; (maintainer decision of 2026-12-12, AI-02).

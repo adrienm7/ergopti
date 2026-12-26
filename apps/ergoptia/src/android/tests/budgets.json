@@ -1,0 +1,18 @@
+{
+	"_comment": "The most the keyboard may cost, in bytes or in questions, as tests/bench/Bench.java counts them. It only falls: npm run bench:android -- --tighten.",
+	"slack": 10,
+	"most": {
+		"2 onCreateInputView.bytes": 728848,
+		"3 onStartInputView (again).bytes": 63528,
+		"4 first draw (again).bytes": 4848,
+		"6 key.bytes": 72824,
+		"6 key: questions to the application": 3,
+		"7 draw.bytes": 4912,
+		"7 draw, the same again.bytes": 3336,
+		"8 layer change with its draw.bytes": 5160,
+		"9 onFinishInputView.bytes": 1952,
+		"memory: dictionaries": 4766008,
+		"memory: hotstrings": 1297680,
+		"APK: whole file": 3894986
+	}
+}

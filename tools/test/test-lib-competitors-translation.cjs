@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const translation = require('../lib/competitors-translation.cjs');
+const translation = require('../lib/site/competitors/competitors-translation.cjs');
 
 const PACKAGED = `${repoPaths.rel('packages')}/features/alpha`;
 const product = (extra) => ({

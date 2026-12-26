@@ -11,7 +11,7 @@ export const isDigit = (char: string): boolean => char.length === 1 && char >= '
 
 /** Whether a character is a letter of the data's ranges. */
 export function isLetter(data: TypographyData, char: string): boolean {
-	if (char === '') return false;
+	// An empty string has the code NaN, which no range holds.
 	const code = char.charCodeAt(0);
 	return data.letters.some(([low, high]) => code >= low && code <= high);
 }
@@ -23,7 +23,8 @@ export const endsName = (data: TypographyData, char: string): boolean =>
 /** The letters that end a text. */
 export function lettersBefore(data: TypographyData, text: string): string {
 	let start = text.length;
-	while (start > 0 && isLetter(data, text.charAt(start - 1))) start--;
+	// Before the start `charAt` answers '', no letter.
+	while (isLetter(data, text.charAt(start - 1))) start--;
 	return text.slice(start);
 }
 

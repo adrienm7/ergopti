@@ -46,16 +46,12 @@ end
 ---   text written after them, boundary = whether `text` starts at a word start }.
 function M.note(state, edit)
 	local record = state.longer_over
-	if edit.over then
-		record = nil
-	elseif record and record.after == edit.text then
+	if not edit.over and record and record.after == edit.text then
 		-- Something fired on the shorter one's text: only the screen changed.
 		local reached = #edit.text - edit.stable
+		-- Reaching past what is on screen leaves nothing of it before the new text.
 		record.shown = record.shown:sub(1, -reached - 1) .. edit.shown
-		if reached > #record.screen then
-			record.stable = record.stable - (reached - #record.screen)
-			record.shown = edit.shown
-		end
+		if reached > #record.screen then record.stable = record.stable - (reached - #record.screen) end
 		record.screen, record.after = record.shown, state.buffer
 		return
 	end

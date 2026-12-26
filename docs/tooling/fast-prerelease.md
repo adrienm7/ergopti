@@ -57,7 +57,7 @@ one, and any malformed input, before a runner builds anything.
   collides with. An installed fast build follows the dev channel and is
   offered that next dev prerelease.
 - With `offer_to_dev_updater=true`, the next dev tag itself (`vX.Y.Z-dev.N+1`),
-  numbered by the same `tools/ci/dev-release-series.sh` ci.yml sources. Both
+  numbered by the same `tools/ci/release/dev-release-series.sh` ci.yml sources. Both
   Windows and Linux are required so neither updater meets a dev release without
   its asset (their feeds keep a channel's newest tag, whatever it holds). With
   `os=all` the publication also writes the dev Sparkle appcast on the

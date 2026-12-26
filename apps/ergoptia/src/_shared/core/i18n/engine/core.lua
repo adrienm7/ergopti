@@ -7,8 +7,8 @@
 --- resolving translations through an active→en→fr fallback chain, and
 --- substituting the ★ placeholder with the configured trigger character.
 ---
---- This module is driver-agnostic — the caller injects a JSON decoder, a path
---- resolver closure, and optional log functions via M.init(). The macOS driver
+--- This module is driver-agnostic — the caller injects a JSON decoder, a file
+--- reader, a path resolver closure, and optional log functions via M.init(). The macOS driver
 --- (macos/core/i18n/engine/locale.lua) injects hs.json.decode + Paths.shared; the Linux
 --- driver (linux/core/i18n/engine/locale.lua) injects a vendored JSON decoder + a
 --- debug.getinfo-based path walker. Both wrappers re-export the same public
@@ -40,7 +40,7 @@ local _state = nil
 
 -- ========================================
 -- ========================================
--- ======= 1/ Init & Guard ================
+-- ======= 1/ Init ========================
 -- ========================================
 -- ========================================
 
@@ -53,9 +53,8 @@ local _state = nil
 ---   .log_debug            function|nil (fmt, ...)
 ---   .log_warn             function|nil (fmt, ...)
 ---   .log_error            function|nil (fmt, ...)
----   .read_file            function|nil  (path) → string|nil  Injected file reader for
----                         tests — when present, io.open is bypassed entirely.
----                         Return nil to signal a missing file.
+---   .read_file            function (path) → string|nil, the driver's file reader
+---                         (required); nil signals a file that cannot be read.
 function M.init(opts)
 	if type(opts) ~= "table" then
 		return
@@ -74,16 +73,20 @@ function M.init(opts)
 		if opts.log_error then opts.log_error("locale", "M.init(): resolve_locale_path must be a function.") end
 		return
 	end
+	if type(opts.read_file) ~= "function" then
+		if opts.log_error then opts.log_error("locale", "M.init(): read_file must be a function.") end
+		return
+	end
 
 	_state = {
 		strings     = nil,
 		strings_en  = nil,
 		strings_fr  = nil,
 		locale      = "fr",
-		display_text = nil,
+		display_text = function(text) return text end,
 		json_decode         = opts.json_decode,
 		resolve_locale_path = opts.resolve_locale_path,
-		read_file  = type(opts.read_file) == "function" and opts.read_file or nil,
+		read_file  = opts.read_file,
 		load_failure_reported = {},
 		miss_warned = {},
 		log_debug  = type(opts.log_debug)  == "function" and opts.log_debug  or nil,
@@ -124,26 +127,10 @@ local function load_locale(code)
 		report_load_failure(code, "error", "locale_path('%s'): cannot resolve shared path.", code)
 		return nil
 	end
-	local raw
-	if _state.read_file then
-		local ok_read, result = pcall(_state.read_file, path)
-		if ok_read then raw = result end
-		if type(raw) ~= "string" then
-			report_load_failure(code, "warn", "Locale file could not be read: %s.", path)
-			return nil
-		end
-	else
-		local fh = io.open(path, "r")
-		if not fh then
-			report_load_failure(code, "warn", "Locale file could not be read: %s.", path)
-			return nil
-		end
-		raw = fh:read("*a")
-		fh:close()
-		if type(raw) ~= "string" then
-			report_load_failure(code, "warn", "Locale file could not be read: %s.", path)
-			return nil
-		end
+	local ok_read, raw = pcall(_state.read_file, path)
+	if not ok_read or type(raw) ~= "string" then
+		report_load_failure(code, "warn", "Locale file could not be read: %s.", path)
+		return nil
 	end
 	if raw:sub(1, 3) == "\239\187\191" then
 		raw = raw:sub(4)
@@ -157,7 +144,6 @@ local function load_locale(code)
 			report_load_failure(code, "error", "Locale '%s' names an unknown product: %s.", code, tostring(fill_err))
 			return nil
 		end
-		_state.load_failure_reported[code] = nil
 		if _state.log_debug then
 			_state.log_debug("locale", "Locale '%s' loaded (%d key(s)).", code, TableUtil.count(data))
 		end
@@ -182,6 +168,7 @@ end
 local function ensure_fallbacks()
 	-- ensure_loaded() already set the slot of an active en or fr catalogue
 	ensure_loaded()
+	-- ensure_loaded() already aliased the fallback that is the active locale.
 	if _state.locale ~= "en" then
 		_state.strings_en = _state.strings_en or load_locale("en")
 	end
@@ -241,10 +228,8 @@ function M.get(key)
 		s = _state.strings_fr and _state.strings_fr[key]
 	end
 	if type(s) ~= "string" then return "" end
-	if _state.display_text then
-		local ok, shown = pcall(_state.display_text, s, key)
-		if ok and type(shown) == "string" then s = shown end
-	end
+	local ok, shown = pcall(_state.display_text, s, key)
+	if ok and type(shown) == "string" then s = shown end
 	return s
 end
 

@@ -20,7 +20,7 @@ const vm = require('node:vm');
 const { makeTree, loadLua, REPO } = require('../helpers/script-tree-site.cjs');
 
 const repoPaths = require(path.join(REPO, `${repoPath('{tools.lib}')}/repo-paths.cjs`));
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-hotstring-families.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-hotstring-families.cjs`;
 const TABLE = repoPaths.rel('metrics', 'catalog', 'common', 'hotstring_families.json');
 const CATALOGUE = repoPaths.rel('hotstrings.catalog', 'common', 'catalogue');
 const EXTENSION = repoPaths.rel('layouts.registry', 'ergopti', 'manifest.toml');
@@ -70,8 +70,8 @@ category = "star"
 const COPIES = [
 	SCRIPT,
 	`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-	`${repoPath('{tools.lib}')}/generated-outputs.cjs`,
-	`${repoPath('{tools.lib}')}/hotstring-catalogue.cjs`
+	`${repoPath('{tools.lib}')}/host/generated-outputs.cjs`,
+	`${repoPath('{tools.lib}')}/hotstrings/hotstring-catalogue.cjs`
 ];
 
 function tree(t, edit = () => {}) {
@@ -196,7 +196,7 @@ test('a shipped category without a family or a doubled group stops the build', a
 		[
 			'pack category',
 			(f) => (f.index = f.index.replace('["magickey"]', '["magickey", "nothing"]')),
-			/french_nothing specialises no family\./
+			/french_nothing specializes no family\./
 		],
 		[
 			'alias spelled twice',

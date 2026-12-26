@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Unified progress window for all long-running LLM operations: model downloads (bytes transferred, ETA, rolling log), MLX/Ollama engine installation (step-by-step log, spinner). A single `PRESETS` table derives the window title, accent colour, progress bar style, and display mode from the caller-provided `opts.kind` — no caller-side styling code needed.
+Unified progress window for all long-running LLM operations: model downloads (bytes transferred, ETA, rolling log), MLX/Ollama engine installation (step-by-step log, spinner). A single `PRESETS` table derives the window title, accent color, progress bar style, and display mode from the caller-provided `opts.kind` — no caller-side styling code needed.
 
 ## Key files
 

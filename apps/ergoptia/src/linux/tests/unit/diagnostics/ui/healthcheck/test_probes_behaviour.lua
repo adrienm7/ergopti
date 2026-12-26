@@ -404,7 +404,7 @@ helpers.describe("diagnostics probes (linux): the run", function()
 			helpers.assert_eq(w.cancelled, { "gsettings", "timer", "df", "timer" })
 			local errors = 0
 			for _, line in ipairs(w.logs) do
-				if line:find("error: A diagnostics probe could not be cancelled: ", 1, true) then errors = errors + 1 end
+				if line:find("error: A diagnostics probe could not be canceled: ", 1, true) then errors = errors + 1 end
 			end
 			helpers.assert_eq(errors, 1)
 			helpers.assert_eq(w.order, { "ai_health" }, "no cancelled probe publishes")

@@ -18,7 +18,7 @@
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
-const { textPlaceholders } = require('../../lib/products.cjs');
+const { textPlaceholders } = require('../../lib/product/products.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 /** The app folder, the parent of its shared tree. */

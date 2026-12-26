@@ -255,7 +255,7 @@ local function explicit_supersedes(key, in_flight)
 	Logger.info(LOG, "%s requested again: the request in flight is superseded.", key)
 	local cancel_ok, cancel_err = xpcall(core_llm.cancel_streaming, debug.traceback)
 	if not cancel_ok then
-		Logger.error(LOG, "The superseded request could not be cancelled: %s", tostring(cancel_err))
+		Logger.error(LOG, "The superseded request could not be canceled: %s", tostring(cancel_err))
 	end
 end
 

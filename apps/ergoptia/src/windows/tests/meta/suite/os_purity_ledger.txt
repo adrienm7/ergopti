@@ -8,7 +8,7 @@
 # Measured 2026-11-22: calls 236 core, 125 ui, 7 entry (the former totals); families
 # 472 core and 174 ui against former totals of 592 and 182, 10 entry.
 calls:core ai/engine/api/remote.ahk 3
-calls:core ai/engine/api/token_crypto.ahk 6
+calls:core ai/engine/api/token_crypto.ahk 3
 calls:core ai/engine/api/token_exchange.ahk 1
 calls:core ai/engine/api_ollama/ollama_http.ahk 9
 calls:core ai/engine/api_ollama/ollama_streaming.ahk 5
@@ -47,7 +47,7 @@ calls:core metrics/engine/capture/clipboard.ahk 6
 calls:core metrics/engine/capture/device.ahk 2
 calls:core metrics/engine/journal/event_id.ahk 3
 calls:core metrics/engine/journal/ingest.ahk 1
-calls:core metrics/engine/journal/journal.ahk 7
+calls:core metrics/engine/journal/journal.ahk 4
 calls:core metrics/engine/journal/io.ahk 2
 calls:core metrics/engine/capture/password.ahk 2
 calls:core metrics/engine/journal/prefetch.ahk 16
@@ -93,13 +93,13 @@ calls:ui metrics/ui/wpm/category_color.ahk 1
 calls:ui metrics/ui/wpm/gdiplus_ownership.ahk 32
 calls:ui metrics/ui/wpm/widget.ahk 1
 calls:entry Ergoptia.ahk 7
-families:core ai/engine/agent/action.ahk 3
+families:core ai/engine/agent/action.ahk 2
 families:core ai/engine/api/common.ahk 1
 families:core ai/engine/api/remote.ahk 6
 families:core ai/engine/api/token_exchange.ahk 2
 families:core ai/engine/api_ollama/init.ahk 3
 families:core ai/engine/api_ollama/ollama_http.ahk 1
-families:core ai/engine/api_ollama/ollama_streaming.ahk 9
+families:core ai/engine/api_ollama/ollama_streaming.ahk 8
 families:core ai/engine/api_ollama/ollama_warmup.ahk 4
 families:core ai/engine/bridge.ahk 19
 families:core ai/engine/local_servers/port_scan.ahk 2
@@ -166,7 +166,7 @@ families:core shortcuts/engine/utils.ahk 1
 families:core shortcuts/engine/win.ahk 18
 families:core shortcuts/engine/take_note.ahk 4
 families:core updater/engine/core.ahk 8
-families:core updater/engine/self_update.ahk 11
+families:core updater/engine/self_update.ahk 9
 families:core keyboard/engine/keys/altgr.ahk 9
 families:core keyboard/engine/keys/backspace.ahk 8
 families:core keyboard/engine/keys/capslock.ahk 10

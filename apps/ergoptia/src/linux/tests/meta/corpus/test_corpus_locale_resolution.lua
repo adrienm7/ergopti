@@ -251,6 +251,19 @@ describe("locale resolution — additional regression edges", function()
 		assert_true(Core.is_initialised(), "initialised after init")
 	end)
 
+	it("refuses an init without the driver's file reader", function()
+		package.loaded["core.i18n.engine.core"] = nil
+		local Core = require("core.i18n.engine.core")
+		local reported
+		Core.init({
+			json_decode         = function() return {} end,
+			resolve_locale_path = function() return "" end,
+			log_error           = function(_, message) reported = message end,
+		})
+		assert_true(not Core.is_initialised(), "stays uninitialised")
+		assert_eq(reported, "M.init(): read_file must be a function.", "the refusal is logged")
+	end)
+
 	it("duplicate init is a no-op (idempotent)", function()
 		package.loaded["core.i18n.engine.core"] = nil
 		local Core = require("core.i18n.engine.core")

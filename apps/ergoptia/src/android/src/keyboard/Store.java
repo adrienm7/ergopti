@@ -10,6 +10,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -40,6 +44,7 @@ final class Store {
 	}
 
 	static final Family[] FAMILIES = {
+		new Family("distances_reduction.qu", "Q écrit QU devant une voyelle", "qa → qua, qe → que, q’ → qu’"),
 		new Family("french_autocorrection", "Accents français", "etait → était"),
 		new Family("french_magickey", "Abréviations françaises avec ★", "bjr★ → bonjour"),
 		new Family("autocorrection", "Marques et sigles", "youtube → YouTube"),
@@ -47,7 +52,7 @@ final class Store {
 		new Family("english_autocorrection", "Corrections anglaises", "recieve → receive"),
 		new Family("rolls", "Rolls", "Pensés pour Ergopti"),
 		new Family("sfbs_reduction", "Moins de doigts répétés", "Pensé pour Ergopti"),
-		new Family("distances_reduction", "Moins de distance", "Pensé pour Ergopti"),
+		new Family("distances_reduction", "Moins de distance", "Virgule et ê, pensés pour Ergopti"),
 		new Family("french_distancesreduction", "Suffixes français", "Pensés pour Ergopti"),
 	};
 	private static JSONObject families;
@@ -97,7 +102,7 @@ final class Store {
 	}
 
 	/** Whether a hotstring family is on: the user's choice, or that of data/families.json. */
-	static boolean family(Context c, String id) {
+	static synchronized boolean family(Context c, String id) {
 		try {
 			if (families == null) families = new JSONObject(asset(c, "families.json"));
 			return prefs(c).getBoolean("family_" + id, families.getBoolean(id));
@@ -109,13 +114,17 @@ final class Store {
 	}
 
 	static String asset(Context c, String path) throws IOException {
+		return new String(bytes(c, path), "UTF-8");
+	}
+
+	static byte[] bytes(Context c, String path) throws IOException {
 		InputStream in = c.getAssets().open(path);
 		try {
 			ByteArrayOutputStream o = new ByteArrayOutputStream();
 			byte[] b = new byte[16384];
 			int n;
 			while ((n = in.read(b)) > 0) o.write(b, 0, n);
-			return o.toString("UTF-8");
+			return o.toByteArray();
 		} finally {
 			in.close();
 		}
@@ -160,7 +169,10 @@ final class Store {
 	}
 
 	static Layout layout(Context c) {
-		String id = prefs(c).getString("layout", LAYOUT);
+		return layout(c, prefs(c).getString("layout", LAYOUT));
+	}
+
+	static Layout layout(Context c, String id) {
 		try {
 			Layout l = Layout.parse(
 				id,
@@ -237,11 +249,9 @@ final class Store {
 		return r;
 	}
 
-	/** Whether the layout in use writes a language whose words are all known here. */
-	static boolean known(Context c) {
-		String id = prefs(c).getString("layout", LAYOUT);
-		for (Item t : items(c)) if (t.id.equals(id)) return t.lang.equals("fr") || t.lang.equals("en");
-		return false;
+	/** Whether a layout writes a language whose words are all known here; an imported one counts as French, as in items(). */
+	static boolean known(Layout l) {
+		return l.id.startsWith("own-") || l.lang.equals("fr") || l.lang.equals("en");
 	}
 
 	static void choose(Context c, String id) {
@@ -255,6 +265,43 @@ final class Store {
 	/** The user's own hotstrings, one « abréviation = texte » per line. */
 	static String mine(Context c) {
 		return prefs(c).getString("mine", "mel = Je te rappelle dans cinq minutes.\n");
+	}
+
+	/** The hotstrings, read on a thread of their own: nothing needs them before the second letter of a word. */
+	static Future<Hotstrings> reading(final Context c) {
+		FutureTask<Hotstrings> r = new FutureTask<Hotstrings>(
+			new Callable<Hotstrings>() {
+				public Hotstrings call() {
+					return hotstrings(c);
+				}
+			}
+		);
+		new Thread(r, "hotstrings").start();
+		return r;
+	}
+
+	/** No hotstring at all, for an application set apart without them. */
+	static Future<Hotstrings> none() {
+		FutureTask<Hotstrings> r = new FutureTask<Hotstrings>(
+			new Callable<Hotstrings>() {
+				public Hotstrings call() {
+					return new Hotstrings();
+				}
+			}
+		);
+		r.run();
+		return r;
+	}
+
+	/** What another thread reads, once it is there. */
+	static <T> T waited(Future<T> reading) {
+		try {
+			return reading.get();
+		} catch (InterruptedException e) {
+			throw new IllegalStateException("reading", e);
+		} catch (ExecutionException e) {
+			throw new IllegalStateException("reading", e);
+		}
 	}
 
 	static Hotstrings hotstrings(Context c) {
@@ -286,6 +333,7 @@ final class Store {
 				);
 			}
 		}
+		h.ready();
 		return h;
 	}
 

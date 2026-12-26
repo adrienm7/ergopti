@@ -15,8 +15,8 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('node:child_process');
-const { pythonExecutable } = require('../lib/python.cjs');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SOURCE_PATH = path.join(

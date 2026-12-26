@@ -33,7 +33,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -45,7 +45,7 @@ const {
 	parseResolution,
 	VOCABULARY_PATH,
 	RECOMMENDED_PATH
-} = require('../lib/keymap-layers.cjs');
+} = require('../lib/layouts/keymap-layers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CATALOGUE_PATH = shared('shortcuts', 'data', 'actions', 'actions.toml');

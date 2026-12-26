@@ -10,7 +10,7 @@
 
 return function(helpers, driver)
 	local fx = require("tests.lua.settings_migration.migrate_admission.fixture")(helpers, driver)
-	for _, part in ipairs({ "adapter_part", "after_boot_part", "writer_part", "run_part" }) do
+	for _, part in ipairs({ "adapter_part", "after_boot_part", "writer_part", "run_part", "permit_part" }) do
 		require("tests.lua.settings_migration.migrate_admission." .. part)(fx)
 	end
 end

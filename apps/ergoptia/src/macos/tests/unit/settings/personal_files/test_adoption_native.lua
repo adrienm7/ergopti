@@ -261,7 +261,7 @@ priority = 41
 			saved.hotstrings[inventory[2].owner] = true
 			saved.section_states[inventory[2].owner] = { probe = true }
 			enabled, sections = Adoption.preferences(inventory[2], saved)
-			helpers.assert_true(enabled); helpers.assert_eq(sections, { probe = true })
+			helpers.assert_true(enabled); helpers.assert_eq(sections, { probe = true, future = true })
 			helpers.assert_eq(saved.section_states.personal_ext_nested, { probe = false, future = true })
 		end)
 	end)

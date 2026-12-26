@@ -466,6 +466,15 @@ const lateCaret = (f) =>
 		.opacity;
 assert.deepEqual([20, 21, 30, 31].map(lateCaret), [0, 1, 1, 0]);
 assert.equal(caret(0, { caret: false }), 0);
+// One recent key keeps the caret solid, however old the others are.
+const spaced = T.compileTyping([{ type: 'a' }, { pause: 20 }, { type: 'b' }], 30);
+const recent = spaced.keys[1] + 1;
+assert.equal(Math.floor(recent / 16) % 2, 1, 'a frame of the dark half of the blink');
+assert.equal(
+	h.styled(h.render(T.TypedText, recent, { typing: spaced }), (s) => s.height === '1.15em')[0].props
+		.style.opacity,
+	1
+);
 
 const tipped = T.compileTyping([{ hotstring: 'ecq★' }], 30);
 const [tip] = tipped.tips;

@@ -61,6 +61,13 @@ local function protected_root(root)
 	return root:sub(1, 1) == "_" or root == "updater"
 end
 
+--- Whether the entry still carries the one-segment path its receipt was issued for.
+local function root_path_matches(entry, receipt)
+	local count = 0
+	for key in pairs(entry.path) do if key ~= 1 then return false end; count = count + 1 end
+	return count == 1 and entry.path[1] == receipt.root
+end
+
 local function root_fields_match(entry, receipt, source)
 	if receipt.consumed or receipt.source ~= source or getmetatable(entry) ~= nil then return false end
 	local allowed = { section = true, key = true, kind = true, value = true, path = true }
@@ -68,9 +75,7 @@ local function root_fields_match(entry, receipt, source)
 	for key in pairs(entry) do if not allowed[key] then return false end; count = count + 1 end
 	if count ~= 5 or entry.section ~= receipt.root or entry.key ~= "" or entry.kind ~= "section"
 		or entry.value ~= receipt.value or entry.path ~= receipt.path or getmetatable(entry.path) ~= nil then return false end
-	count = 0
-	for key in pairs(entry.path) do if key ~= 1 then return false end; count = count + 1 end
-	return count == 1 and entry.path[1] == receipt.root
+	return root_path_matches(entry, receipt)
 end
 
 local function still_unread(receipt, source)

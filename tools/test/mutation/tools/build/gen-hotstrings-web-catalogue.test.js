@@ -102,7 +102,7 @@ function generator(over = {}, options = {}) {
 			'node:fs': fs,
 			'../lib/repo-paths.cjs': fakeRepoPaths,
 			'../lib/paths.cjs': fakePaths,
-			'../codegen/codegen-hotstring-catalogue-js.cjs': {
+			'../codegen/hotstrings/codegen-hotstring-catalogue-js.cjs': {
 				buildCatalogue: () => over.catalogue ?? CATALOGUE
 			}
 		}
@@ -314,4 +314,11 @@ test('the command line removes stale family files only, then writes', () => {
 	assert.deepEqual(console.logs, [
 		`[gen] 4 file(s), ${total} bytes → hotstrings/_generated/web/catalogue`
 	]);
+});
+
+test('only the marks that open the manifest are dropped, however many', () => {
+	assert.doesNotThrow(() => generator({ manifest: `\uFEFF${MANIFEST_TEXT}` }).api.build());
+	// A mark inside a value belongs to it: this row is not the section "one".
+	const stray = MANIFEST_TEXT.replace(/^\uFEFF+/, '').replace('"one"', '"\uFEFFone"');
+	assert.throws(() => generator({ manifest: stray }).api.build());
 });

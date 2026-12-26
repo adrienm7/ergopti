@@ -93,9 +93,10 @@ test('Command stands alone: it latches from anything and releases to everything'
 	assert.deepEqual(step(command, { modifier: 'shift' }), state('shift'), 'Command is dropped');
 });
 
-test('a modifier latched from the base view releases to every slot', () => {
-	assert.deepEqual(step(state('base'), { modifier: 'shift' }), state('shift'));
-	assert.deepEqual(step(state('base'), { modifier: 'option' }), state('option'));
+test('a modifier latched from the base view remembers it, one latched elsewhere not', () => {
+	const fromBase = (layer) => ({ ...state(layer), view: 'base' });
+	assert.deepEqual(step(state('base'), { modifier: 'shift' }), fromBase('shift'));
+	assert.deepEqual(step(state('base'), { modifier: 'option' }), fromBase('option'));
 	assert.deepEqual(step(state('option'), { modifier: 'option' }), state('all'));
 });
 

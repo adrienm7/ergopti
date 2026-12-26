@@ -27,19 +27,21 @@
 
 'use strict';
 
+const { today } = require('./lib/away-from-midnight.cjs');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
 // The command and its systemd unit bear the application's name.
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawn, spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 const AppDirs = require('./lib/app-dirs.cjs');
 const { runChecks } = require('./lib/concurrent-checks.cjs');
 
@@ -127,16 +129,6 @@ function git(cwd, ...args) {
 /** Writes one executable shim. */
 function shim(bin, name, body) {
 	fs.writeFileSync(path.join(bin, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
-}
-
-/** Today in the collector's date format. */
-function today() {
-	const now = new Date();
-	return [
-		now.getFullYear(),
-		String(now.getMonth() + 1).padStart(2, '0'),
-		String(now.getDate()).padStart(2, '0')
-	].join('-');
 }
 
 /**

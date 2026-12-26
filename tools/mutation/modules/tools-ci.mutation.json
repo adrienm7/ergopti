@@ -3,8 +3,18 @@
 	"targets": [
 		{
 			"lane": "node",
-			"mutate": ["{tools}/ci/*.cjs"],
+			"mutate": ["{tools}/ci/**/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-change-impact-outputs.cjs",
+				"{tools.test}/test-ci-change-impact-reading.cjs",
+				"{tools.test}/test-ci-clock-evidence-bytes.cjs",
+				"{tools.test}/test-ci-clock-evidence-facts.cjs",
+				"{tools.test}/test-ci-clock-evidence-payload.cjs",
+				"{tools.test}/test-ci-clock-evidence-source.cjs",
+				"{tools.test}/test-ci-clock-evidence-command.cjs",
+				"{tools.test}/test-ci-change-impact-limits.cjs",
+				"{tools.test}/test-ci-windows-test-replay-refusals.cjs",
+				"{tools.test}/test-ci-windows-test-replay.cjs",
 				"{tools.test}/test-managed-ollama-no-cloud.cjs",
 				"{tools.test}/test-ahk-e2e-manifest.cjs",
 				"{tools.test}/test-native-http-clock-evidence.cjs",
@@ -75,185 +85,1884 @@
 				"{tools.test}/test-windows-stable-signing-retirement.cjs",
 				"{tools.test}/test-release-body-sections.cjs",
 				"{tools.test}/test-ahk-suite-manifest.cjs",
-				"{tools.test}/test-ahk-module-matrix.cjs"
+				"{tools.test}/test-ahk-module-matrix.cjs",
+				"{tools.test}/test-ci-run-timing.cjs",
+				"{tools.test}/test-ci-rename-drill-command.cjs",
+				"{tools.test}/test-ci-exe-av-limits.cjs",
+				"{tools.test}/test-ci-macos-stage-refusals.cjs",
+				"{tools.test}/test-ci-macos-stage-command.cjs",
+				"{tools.test}/test-ci-ollama-handoff-command.cjs",
+				"{tools.test}/test-ci-ollama-reuse-command.cjs",
+				"{tools.test}/test-ci-pack-package.cjs",
+				"{tools.test}/test-ci-download-policy.cjs",
+				"{tools.test}/test-ci-playwright-command.cjs",
+				"{tools.test}/test-ci-av-surface-limits.cjs",
+				"{tools.test}/test-ci-changesets-command.cjs",
+				"{tools.test}/test-ci-rerun-limits.cjs",
+				"{tools.test}/test-ci-advisories.cjs",
+				"{tools.test}/test-ci-stable-signing-publication.cjs",
+				"{tools.test}/test-ci-feature-matrix-command.cjs",
+				"{tools.test}/test-ci-unit-admission-command.cjs",
+				"{tools.test}/test-ci-unit-admission.cjs",
+				"{tools.test}/test-github-api-read-limits.cjs",
+				"{tools.test}/test-ci-linux-install-matrix.cjs",
+				"{tools.test}/test-ci-part-decisions.cjs",
+				"{tools.test}/test-ci-job-ledger.cjs",
+				"{tools.test}/test-ci-manual-lanes.cjs",
+				"{tools.test}/test-ci-bounded-readers.cjs",
+				"{tools.test}/test-common-lot-scope.cjs",
+				"{tools.test}/test-repository-labels.cjs"
 			]
 		}
 	],
 	"equivalents": [
 		{
-			"file": "{tools}/ci/site-verdict.cjs",
+			"file": "{tools}/ci/verdicts/site-verdict.cjs",
 			"source": "stdio: ['ignore', 'pipe', 'pipe']",
 			"original": "'ignore'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
 		},
 		{
-			"file": "{tools}/ci/site-verdict.cjs",
+			"file": "{tools}/ci/verdicts/site-verdict.cjs",
 			"source": "stdio: ['ignore', 'pipe', 'pipe']",
 			"original": "'pipe'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
 		},
 		{
-			"file": "{tools}/ci/package-publication-plan.cjs",
+			"file": "{tools}/ci/publishing/package-publication-plan.cjs",
 			"source": "const pkg = pkgText === null ? null : JSON.parse(pkgText);",
 			"original": "pkgText === null",
 			"replacement": "false",
 			"reason": "JSON.parse(null) is null, the same value the guard returns for an absent file."
 		},
 		{
-			"file": "{tools}/ci/impact-classes.cjs",
+			"file": "{tools}/ci/scope/impact-classes.cjs",
 			"source": "[(file) => file.startsWith(rel('github') + '/'), githubClass],",
 			"original": "'/'",
 			"replacement": "''",
 			"reason": "The class after this test takes only paths below the workflows or actions folders, and no later class takes a path that merely starts like the GitHub folder."
 		},
 		{
-			"file": "{tools}/ci/impact-classes.cjs",
+			"file": "{tools}/ci/scope/impact-classes.cjs",
 			"source": "(file) => LOCALE.test(file) && file.startsWith(APP + '/'),",
 			"original": "'/'",
 			"replacement": "''",
 			"reason": "Every path the translation pattern takes starts at a folder below the application or the packages folder, so the slash changes nothing."
 		},
 		{
-			"file": "{tools}/ci/impact-classes.cjs",
+			"file": "{tools}/ci/scope/impact-classes.cjs",
 			"source": "file.startsWith(APP + '/') &&",
 			"original": "'/'",
 			"replacement": "''",
 			"reason": "A sibling folder whose name starts like the application's is taken by the class above, which keeps the slash."
 		},
 		{
-			"file": "{tools}/ci/site-deploy-admission.cjs",
+			"file": "{tools}/ci/release/site-deploy-admission.cjs",
 			"source": "const CENSUS_CHANGED = Symbol('census changed between pages');",
 			"original": "'census changed between pages'",
 			"replacement": "''",
 			"reason": "A symbol's description is never read: the census compares the symbol itself."
 		},
 		{
-			"file": "{tools}/ci/site-deploy-admission.cjs",
+			"file": "{tools}/ci/release/site-deploy-admission.cjs",
 			"source": "stdio: ['ignore', 'pipe', 'pipe']",
 			"original": "'ignore'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
 		},
 		{
-			"file": "{tools}/ci/site-deploy-admission.cjs",
+			"file": "{tools}/ci/release/site-deploy-admission.cjs",
 			"source": "stdio: ['ignore', 'pipe', 'pipe']",
 			"original": "'pipe'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
 		},
 		{
-			"file": "{tools}/ci/site-artifact.cjs",
+			"file": "{tools}/ci/release/site-artifact.cjs",
 			"source": "fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "O_NOFOLLOW and O_NONBLOCK are non-zero wherever Node defines them, so the fallback is added only where they are absent (Windows), which this measure does not run."
 		},
 		{
-			"file": "{tools}/ci/site-artifact.cjs",
+			"file": "{tools}/ci/release/site-artifact.cjs",
 			"source": "const buffer = Buffer.allocUnsafe(65536);",
 			"original": "65536",
 			"replacement": "65537",
 			"reason": "The size of the read buffer changes no byte of the capture or of its hash."
 		},
 		{
-			"file": "{tools}/ci/site-artifact.cjs",
+			"file": "{tools}/ci/release/site-artifact.cjs",
 			"source": "execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })",
 			"original": "'ignore'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
 		},
 		{
-			"file": "{tools}/ci/site-artifact.cjs",
+			"file": "{tools}/ci/release/site-artifact.cjs",
 			"source": "execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })",
 			"original": "'pipe'",
 			"replacement": "''",
 			"reason": "Git's standard streams: an empty entry means the same pipe, and rev-parse reads no input."
 		},
 		{
-			"file": "{tools}/ci/site-artifact.cjs",
+			"file": "{tools}/ci/release/site-artifact.cjs",
 			"source": "return rows.sort((left, right) => (left.path < right.path ? -1 : 1));",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Member paths are unique, so no two compared rows are equal and only the sign of the answer orders them."
 		},
 		{
-			"file": "{tools}/ci/site-artifact.cjs",
+			"file": "{tools}/ci/release/site-artifact.cjs",
 			"source": "return rows.sort((left, right) => (left.path < right.path ? -1 : 1));",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Member paths are unique, so no two compared rows are equal and only the sign of the answer orders them."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "const OUTPUT_LIMIT = 1 << 28;",
 			"original": "1",
 			"replacement": "2",
 			"reason": "A buffer bound far above any output read here: its exact size decides nothing."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "const OUTPUT_LIMIT = 1 << 28;",
 			"original": "28",
 			"replacement": "29",
 			"reason": "A buffer bound far above any output read here: its exact size decides nothing."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "const pkg = JSON.parse(fs.readFileSync(path.join(folder, 'package.json'), 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "JSON.parse reads the bytes of a file as UTF-8 text, so the encoding changes no value."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "JSON.parse reads the bytes of a file as UTF-8 text, so the encoding changes no value."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "const tree = path.join(work, `tree-${commit}`);",
 			"original": "`tree-${commit}`",
 			"replacement": "``",
 			"reason": "Each release's entries are named by its own package.json, which the archive writes last over a shared folder; a file left from another release is named by none."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "fs.mkdirSync(tree, { recursive: true });",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The work folder exists and each tree name is new, so there is nothing to create above it and nothing the recursion changes."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-api-'));",
 			"original": "'ergopti-api-'",
 			"replacement": "''",
 			"reason": "A temporary folder's name prefix decides nothing: the folder is removed whole."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-api-all-'));",
 			"original": "'ergopti-api-all-'",
 			"replacement": "''",
 			"reason": "A temporary folder's name prefix decides nothing: the folder is removed whole."
 		},
 		{
-			"file": "{tools}/ci/package-api-release.cjs",
+			"file": "{tools}/ci/publishing/package-api-release.cjs",
 			"source": "fs.rmSync(work, { recursive: true, force: true });",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The folder exists when it is removed, so ignoring an absent one changes nothing."
 		},
 		{
-			"file": "{tools}/ci/site-artifact.cjs",
+			"file": "{tools}/ci/release/site-artifact.cjs",
 			"source": "maximumBytes: Math.min(LIMITS.fileBytes, LIMITS.totalBytes - totalBytes)",
 			"original": "-",
 			"replacement": "+",
 			"reason": "Differs only once three gibibytes are already read; test-site-github-release holds the growth case with scaled limits, which a served mutant cannot reach."
+		},
+		{
+			"file": "{tools}/ci/runner/repository-labels.cjs",
+			"source": "const lines = (body ?? '').split(/\\r?\\n/).map((line) => line.trim());",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent issue text holds no form heading either way, so it names no module."
+		},
+		{
+			"file": "{tools}/ci/runner/repository-labels.cjs",
+			"source": "input: body ? JSON.stringify(body) : undefined",
+			"original": "body",
+			"replacement": "true",
+			"reason": "JSON.stringify(undefined) is undefined, the same input as the guard gives."
+		},
+		{
+			"file": "{tools}/ci/runner/repository-labels.cjs",
+			"source": "if (!/^[\\w.-]+\\/[\\w.-]+$/.test(repository ?? '')) throw new Error('GITHUB_REPOSITORY is not set');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset repository or number fails its pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/runner/repository-labels.cjs",
+			"source": "if (!/^[1-9]\\d*$/.test(number ?? ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset repository or number fails its pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/runner/repository-labels.cjs",
+			"source": "const config = JSON.parse(fs.readFileSync(LABELS_FILE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a UTF-8 buffer as the same text."
+		},
+		{
+			"file": "{tools}/ci/scope/common-lots.cjs",
+			"source": "if (loaded === null)",
+			"original": "loaded === null",
+			"replacement": "true",
+			"reason": "A cache: reading the inventory again gives the same inventory."
+		},
+		{
+			"file": "{tools}/ci/runner/bounded-image.cjs",
+			"source": "fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | (fs.constants.O_NOFOLLOW || 0)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Linux and macOS define O_NOFOLLOW, so the fallback is never used where the reader runs."
+		},
+		{
+			"file": "{tools}/ci/runner/bounded-image.cjs",
+			"source": "fs.constants.O_RDONLY | fs.constants.O_NONBLOCK | (fs.constants.O_NOFOLLOW || 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Linux and macOS define O_NOFOLLOW, so the fallback is never used where the reader runs."
+		},
+		{
+			"file": "{tools}/ci/runner/bounded-image.cjs",
+			"source": "const bytes = Buffer.alloc(Number(acquired.size) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any buffer longer than the file shows that it grew."
+		},
+		{
+			"file": "{tools}/ci/publishing/check-package-sizes.cjs",
+			"source": "const budgets = JSON.parse(fs.readFileSync(BUDGETS_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a UTF-8 buffer as the same text."
+		},
+		{
+			"file": "{tools}/ci/scope/manual-ci-lanes.cjs",
+			"source": "typeof jobs !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A value that is not an object cannot hold the required keys, so the key list refuses it either way."
+		},
+		{
+			"file": "{tools}/ci/scope/manual-ci-lanes.cjs",
+			"source": "typeof outputs !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A value that is not an object cannot hold the required keys, so the key list refuses it either way."
+		},
+		{
+			"file": "{tools}/ci/release/remap-runtime-run-admission.cjs",
+			"source": "const { GITHUB_REPOSITORY: repository = '', RUN_ID: id = '' } = process.env;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset run or repository fails its pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/runner/github-api-read.cjs",
+			"source": "encoding: 'utf8',",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/runner/github-api-read.cjs",
+			"source": "const options = { encoding: 'utf8', maxBuffer: MAX_ANSWER_BYTES };",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/runner/github-api-read.cjs",
+			"source": "const endpoints = JSON.parse(fs.readFileSync(0, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/runner/github-api-read.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe']",
+			"original": "'ignore'",
+			"replacement": "''",
+			"reason": "gh's standard streams: an empty entry means the same pipe, and gh api reads no input."
+		},
+		{
+			"file": "{tools}/ci/runner/github-api-read.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe']",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "gh's standard streams: an empty entry means the same pipe, and gh api reads no input."
+		},
+		{
+			"file": "{tools}/ci/runner/github-api-read.cjs",
+			"source": "maxBuffer: 1 << 28,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger ceiling on the batch of answers only accepts more bytes than any run reads."
+		},
+		{
+			"file": "{tools}/ci/runner/github-api-read.cjs",
+			"source": "maxBuffer: 1 << 28,",
+			"original": "28",
+			"replacement": "29",
+			"reason": "A larger ceiling on the batch of answers only accepts more bytes than any run reads."
+		},
+		{
+			"file": "{tools}/ci/verdicts/validate-js-feature-results.cjs",
+			"source": "const last = steps.reduce((a, b) => (Number(b.number) > Number(a.number) ? b : a));",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Step numbers are unique within a job, so no two steps tie for the last."
+		},
+		{
+			"file": "{tools}/ci/verdicts/validate-js-feature-results.cjs",
+			"source": "env.COMMON_SCOPE || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent scope is no JSON with either fallback."
+		},
+		{
+			"file": "{tools}/ci/scope/js-feature-matrix.cjs",
+			"source": "if (lots('unit').length === 0 || lots('integration').length === 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The property and formatting lots always run in the Unit stage, so its count is never zero nor one."
+		},
+		{
+			"file": "{tools}/ci/scope/js-feature-matrix.cjs",
+			"source": "!/^[0-9a-f]{40}$/.test(context.source || '') ||",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent value fails the pattern, or is no JSON, with either fallback."
+		},
+		{
+			"file": "{tools}/ci/scope/js-feature-matrix.cjs",
+			"source": "!/^[0-9a-f]{64}$/.test(inventory.digest || '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent value fails the pattern, or is no JSON, with either fallback."
+		},
+		{
+			"file": "{tools}/ci/scope/js-feature-matrix.cjs",
+			"source": "const scope = CommonScope.readScope(process.env.COMMON_SCOPE || '', inventory, features);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An absent value fails the pattern, or is no JSON, with either fallback."
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "typeof value !== 'object' ||",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A value that is not an object cannot hold the required keys, so the key list refuses it either way."
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "text = fs.readFileSync(file, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "const value = parseClosedJson(fs.readFileSync(filename, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "now.getTime() < Date.parse(policy.authorization_date + 'T00:00:00Z')",
+			"original": "'T00:00:00Z'",
+			"replacement": "''",
+			"reason": "A date alone is read as midnight UTC, the instant the suffix spells."
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "const source = env.GITHUB_SHA || '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset source fails the commit pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/security/check-advisories.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "64",
+			"replacement": "65",
+			"reason": "A larger ceiling on git's listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/security/check-advisories.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "A larger ceiling on git's listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/security/check-advisories.cjs",
+			"source": "const { advisories } = JSON.parse(fs.readFileSync(REGISTER, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/verdicts/rerun-unstarted.cjs",
+			"source": "if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repository || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset repository or run id fails its pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/verdicts/rerun-unstarted.cjs",
+			"source": "if (!/^[1-9][0-9]{0,19}$/.test(runId || '')) throw new Error('Invalid run id.');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "An unset repository or run id fails its pattern with either fallback."
+		},
+		{
+			"file": "{tools}/ci/publishing/package-changesets.cjs",
+			"source": "files.filter((one) => one[0] !== '!')",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A kept entry that is a negation only covers paths beginning with an exclamation mark, and no shipped file does."
+		},
+		{
+			"file": "{tools}/ci/publishing/package-changesets.cjs",
+			"source": "files.filter((one) => one[0] !== '!')",
+			"original": "'!'",
+			"replacement": "''",
+			"reason": "A kept entry that is a negation only covers paths beginning with an exclamation mark, and no shipped file does."
+		},
+		{
+			"file": "{tools}/ci/publishing/package-changesets.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger ceiling on the diff listing only accepts more bytes than a range lists."
+		},
+		{
+			"file": "{tools}/ci/publishing/package-changesets.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "28",
+			"replacement": "29",
+			"reason": "A larger ceiling on the diff listing only accepts more bytes than a range lists."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "return encoded.slice(Math.ceil((shift * 4) / 3), encoded.length - 4);",
+			"original": "4",
+			"replacement": "5",
+			"reason": "One more tail character dropped only shortens the signature; every encoding of the whole sentence holds both."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "const kind = magicOf(Buffer.from(match[0].slice(0, 16), 'base64'));",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One more character or byte decodes the same header: no magic is longer than four bytes."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "const kind = magicOf(Buffer.from(match[0].slice(0, 16), 'hex'));",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One more character or byte decodes the same header: no magic is longer than four bytes."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": ".slice(0, 8)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "One more character or byte decodes the same header: no magic is longer than four bytes."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "at = text.indexOf(sentence, at + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sentence cannot overlap itself, so starting the next search one character later finds the same places."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'pattern') new RegExp(rule.pattern, 'gi');",
+			"original": "rule.kind === 'pattern'",
+			"replacement": "true",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'pattern') new RegExp(rule.pattern, 'gi');",
+			"original": "'gi'",
+			"replacement": "''",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'file_type') new RegExp(rule.extensions, 'i');",
+			"original": "rule.kind === 'file_type'",
+			"replacement": "true",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'file_type') new RegExp(rule.extensions, 'i');",
+			"original": "'i'",
+			"replacement": "''",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "if (rule.kind === 'temp_staging') {",
+			"original": "rule.kind === 'temp_staging'",
+			"replacement": "true",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "new RegExp(rule.temp, 'i');",
+			"original": "'i'",
+			"replacement": "''",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "new RegExp(rule.executable, 'i');",
+			"original": "'i'",
+			"replacement": "''",
+			"reason": "The expression is only compiled to refuse a malformed one; a flag, or compiling an absent expression, refuses nothing more."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger ceiling on the listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "28",
+			"replacement": "29",
+			"reason": "A larger ceiling on the listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "spawnSync(command, [...prefix, '--version'], { encoding: 'utf8' }).status === 0",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "encoding: 'utf8',",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
+		},
+		{
+			"file": "{tools}/ci/security/shipped-av-surface.cjs",
+			"source": "const policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The output is only read as a status, as JSON or as ASCII text, which a buffer gives alike."
+		},
+		{
+			"file": "{tools}/ci/drills/mutation-rehearsal.cjs",
+			"source": "const budget = mutationBudgetMinutes(fs.readFileSync(COMMON_WORKFLOW, 'utf8')) * 60;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The workflow read as a buffer matches the same expression."
+		},
+		{
+			"file": "{tools}/ci/security/download-sites.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger ceiling on git's listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/security/download-sites.cjs",
+			"source": "maxBuffer: 1 << 28",
+			"original": "28",
+			"replacement": "29",
+			"reason": "A larger ceiling on git's listing only accepts more bytes than the repository lists."
+		},
+		{
+			"file": "{tools}/ci/security/download-sites.cjs",
+			"source": "primitive.regex.lastIndex = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A global expression's match starts from the beginning whatever lastIndex holds."
+		},
+		{
+			"file": "{tools}/ci/security/download-sites.cjs",
+			"source": "const guardText = guardFile === site.path ? text : read(guardFile);",
+			"original": "guardFile === site.path",
+			"replacement": "false",
+			"reason": "Reading the site's own file a second time gives the same text."
+		},
+		{
+			"file": "{tools}/ci/security/download-sites.cjs",
+			"source": "const policy = validatePolicy(JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/publishing/pack-package.cjs",
+			"source": "const text = fs.readFileSync(path.join(stage, rel), 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "A file read as a buffer is the same text once joined or parsed."
+		},
+		{
+			"file": "{tools}/ci/publishing/pack-package.cjs",
+			"source": "const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "A file read as a buffer is the same text once joined or parsed."
+		},
+		{
+			"file": "{tools}/ci/publishing/pack-package.cjs",
+			"source": "const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-pack-'));",
+			"original": "'ergopti-pack-'",
+			"replacement": "''",
+			"reason": "The temporary folder's prefix names nothing anyone reads."
+		},
+		{
+			"file": "{tools}/ci/publishing/pack-package.cjs",
+			"source": "fs.rmSync(stage, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The stage folder exists when it is removed."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "maxBuffer: 1 << 28,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A larger ceiling on git's output only accepts more bytes than the repository holds."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "maxBuffer: 1 << 28,",
+			"original": "28",
+			"replacement": "29",
+			"reason": "A larger ceiling on git's output only accepts more bytes than the repository holds."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe'],",
+			"original": "'ignore'",
+			"replacement": "''",
+			"reason": "Git's standard streams: an empty entry means the same pipe, and these git calls read no input."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe'],",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "Git's standard streams: an empty entry means the same pipe, and these git calls read no input."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (hook !== name) seen.add(hook);",
+			"original": "hook !== name",
+			"replacement": "true",
+			"reason": "A hook added again, or visited again, only repeats files the closure already holds."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (hook !== name) seen.add(hook);",
+			"original": "hook !== name",
+			"replacement": "false",
+			"reason": "A hook added again, or visited again, only repeats files the closure already holds."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (hook !== name) seen.add(hook);",
+			"original": "!==",
+			"replacement": "===",
+			"reason": "A hook added again, or visited again, only repeats files the closure already holds."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (hook !== name) seen.add(hook);",
+			"original": "seen.add(hook)",
+			"replacement": "void 0",
+			"reason": "A hook added again, or visited again, only repeats files the closure already holds."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "const scripts = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (!texts.has(file)) texts.set(file, readRepoFile(file));",
+			"original": "!texts.has(file)",
+			"replacement": "true",
+			"reason": "A cache: computing the same file's answer again gives the same answer."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (!deps.has(file)) {",
+			"original": "!deps.has(file)",
+			"replacement": "true",
+			"reason": "A cache: computing the same file's answer again gives the same answer."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (!spellings.has(file))",
+			"original": "!spellings.has(file)",
+			"replacement": "true",
+			"reason": "A cache: computing the same file's answer again gives the same answer."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "while (end < lines.length && !/^ {2}[a-z0-9-]+:$/.test(lines[end])) end += 1;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line past the end matches no job heading, and slicing past the end gives the same lines."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "const patternFile = path.join(os.tmpdir(), 'change-impact-site-' + process.pid + '.txt');",
+			"original": "'change-impact-site-'",
+			"replacement": "''",
+			"reason": "The pattern file's name is read by nobody: only the path handed to git matters."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "const patternFile = path.join(os.tmpdir(), 'change-impact-site-' + process.pid + '.txt');",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The pattern file's name is read by nobody: only the path handed to git matters."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "const patternFile = path.join(os.tmpdir(), 'change-impact-site-' + process.pid + '.txt');",
+			"original": "'.txt'",
+			"replacement": "''",
+			"reason": "The pattern file's name is read by nobody: only the path handed to git matters."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "fs.writeFileSync(patternFile, patterns.join('\\n') + '\\n', 'utf8');",
+			"original": "'\\n'",
+			"replacement": "''",
+			"reason": "The pattern file needs no final newline: git reads its last line either way."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "fs.writeFileSync(patternFile, patterns.join('\\n') + '\\n', 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Text is written as UTF-8 with or without naming the encoding."
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "fs.rmSync(patternFile, { force: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The pattern file exists when it is removed."
+		},
+		{
+			"file": "{tools}/ci/release/managed-ollama-handoff.cjs",
+			"source": "assert.ok(Object.hasOwn(LABELS, context.architecture), 'Unknown handoff architecture');",
+			"original": "assert.ok(Object.hasOwn(LABELS, context.architecture), 'Unknown handoff architecture')",
+			"replacement": "void 0",
+			"reason": "The architecture is refused again by every later use of the context, with the same message."
+		},
+		{
+			"file": "{tools}/ci/release/managed-ollama-handoff.cjs",
+			"source": "fs.writeFileSync(path.join(directory, name), bytes, { flag: 'wx' });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The folder was created by this seal, so no member is there to overwrite."
+		},
+		{
+			"file": "{tools}/ci/release/managed-ollama-handoff.cjs",
+			"source": "flag: 'wx'",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The folder was created by this seal, so no member is there to overwrite."
+		},
+		{
+			"file": "{tools}/ci/release/managed-ollama-handoff.cjs",
+			"source": "if (attempt >= before) continue;",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "An artifact of the producer's own attempt is taken before any earlier one is looked for."
+		},
+		{
+			"file": "{tools}/ci/release/managed-ollama-handoff.cjs",
+			"source": "if (best === null || attempt > best.attempt)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two handoffs of one attempt are refused before the newer one is chosen."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.ok(Object.hasOwn(HOSTS, architecture), 'Unknown cell host');",
+			"original": "assert.ok(Object.hasOwn(HOSTS, architecture), 'Unknown cell host')",
+			"replacement": "void 0",
+			"reason": "Every cell is built from the authored hosts above, so no other host reaches it."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "...lots.slice(0, -1).map((lot) => launchCell('arm64', lot, 0)),",
+			"original": "-",
+			"replacement": "",
+			"reason": "With two lots per processor, all but the last and the first one are the same slice."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "for (let index = 0; index < LAUNCH_LOTS; index++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A third slice starts past the last scenario and is empty, so it is dropped."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.deepEqual(lots.flat(), scenarios, 'Every scenario belongs to exactly one lot');",
+			"original": "assert.deepEqual(lots.flat(), scenarios, 'Every scenario belongs to exactly one lot')",
+			"replacement": "void 0",
+			"reason": "Contiguous slices over the whole list always add up to it; no scenario list breaks this."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.equal(new Set(lots).size, rows.length, 'Duplicate human lot label');",
+			"original": "assert.equal(new Set(lots).size, rows.length, 'Duplicate human lot label')",
+			"replacement": "void 0",
+			"reason": "Each cell's label holds its role, scenario and Mac, so two cells never share one."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.ok(STAGES.includes(stage), 'Unknown stage');",
+			"original": "assert.ok(STAGES.includes(stage), 'Unknown stage')",
+			"replacement": "void 0",
+			"reason": "Every caller validates the stage before asking for its job."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.ok(STAGES.includes(stage));",
+			"original": "assert.ok(STAGES.includes(stage))",
+			"replacement": "void 0",
+			"reason": "Every caller validates the stage before asking for its job."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.equal(general.length, 1, 'One general job per stage');",
+			"original": "assert.equal(general.length, 1, 'One general job per stage')",
+			"replacement": "void 0",
+			"reason": "The job table gives each stage one job without a role list; no input changes it."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.ok(matrix.lot.length > 0, 'Job ' + job + ' has no lot');",
+			"original": "assert.ok(matrix.lot.length > 0, 'Job ' + job + ' has no lot')",
+			"replacement": "void 0",
+			"reason": "Every job of a planned stage holds a cell for every admitted context."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.ok(matrix.lot.length > 0, 'Job ' + job + ' has no lot');",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Every job of a planned stage holds a cell for every admitted context."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "? STAGE_JOBS[receiver][0]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A single-cell stage has one job, and the job list after it is read for none."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "fields(proof, ['context', 'chain']);",
+			"original": "fields(proof, ['context', 'chain'])",
+			"replacement": "void 0",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.deepEqual(proof.context, context, 'Foreign source, run or expected role context');",
+			"original": "assert.deepEqual(proof.context, context, 'Foreign source, run or expected role context')",
+			"replacement": "void 0",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "if (known === undefined) {",
+			"original": "known === undefined",
+			"replacement": "true",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.deepEqual(meaning(row), meaning(known), 'Conflicting predecessor receipt chain');",
+			"original": "assert.deepEqual(meaning(row), meaning(known), 'Conflicting predecessor receipt chain')",
+			"replacement": "void 0",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
+			"original": "newestAttempt(row) < newestAttempt(known)",
+			"replacement": "true",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
+			"original": "newestAttempt(row) < newestAttempt(known)",
+			"replacement": "false",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
+			"original": "<",
+			"replacement": ">=",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "if (newestAttempt(row) < newestAttempt(known)) byStage.set(row.stage, row);",
+			"original": "byStage.set(row.stage, row)",
+			"replacement": "void 0",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.ok(",
+			"original": "assert.ok(\n\t\tchain.every(Boolean) && byStage.size === chain.length,\n\t\t'Missing, repeated or reordered prior stage'\n\t)",
+			"replacement": "void 0",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "chain.every(Boolean) && byStage.size === chain.length,",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "validateChain(chain, receiver, context);",
+			"original": "validateChain(chain, receiver, context)",
+			"replacement": "void 0",
+			"reason": "Every stage admits one predecessor, so one proof reaches the join and no row meets another."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.equal(humanLot(stage, selected), lot, 'Receipt human lot differs');",
+			"original": "assert.equal(humanLot(stage, selected), lot, 'Receipt human lot differs')",
+			"replacement": "void 0",
+			"reason": "The lot names the cell by its own label, so an admitted cell always carries it."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "return [value.role, value.runner, value.scenario].join('/');",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "Role, runner and scenario names cannot run into one another in the authored cells."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An attempt is checked to be at least one before this lower bound matters."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "...PREDECESSORS[row.stage].map((stage) => newest.get(stage) ?? 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An attempt is checked to be at least one before this lower bound matters."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "validateContext(context);",
+			"original": "validateContext(context)",
+			"replacement": "void 0",
+			"reason": "Planning the stage's cells validates the context again, with the same refusal."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "raw.equals(Buffer.from(JSON.stringify(value, null, 2) + '\\n', 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "{ encoding: 'utf8', timeout: 30000 }",
+			"original": "30000",
+			"replacement": "30001",
+			"reason": "A bound on the child's run time changes nothing a test can read without a hung child."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "assert.match(raw.trim(), /^scenarios=/);",
+			"original": "assert.match(raw.trim(), /^scenarios=/)",
+			"replacement": "void 0",
+			"reason": "Output without that prefix is not the JSON the next line reads, so the run is refused either way."
+		},
+		{
+			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
+			"source": "execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8', timeout: 10000 }).trim()",
+			"original": "10000",
+			"replacement": "10001",
+			"reason": "A bound on the child's run time changes nothing a test can read without a hung child."
+		},
+		{
+			"file": "{tools}/ci/release/managed-ollama-handoff.cjs",
+			"source": "const scenario = architecture === 'amd64' ? 'runtime' : '';",
+			"original": "architecture === 'amd64'",
+			"replacement": "false",
+			"reason": "Both names the Intel role can take for this cell come out the same today; the argument follows the cell that uploads the inputs."
+		},
+		{
+			"file": "{tools}/ci/release/managed-ollama-handoff.cjs",
+			"source": "const scenario = architecture === 'amd64' ? 'runtime' : '';",
+			"original": "'amd64'",
+			"replacement": "''",
+			"reason": "Both names the Intel role can take for this cell come out the same today; the argument follows the cell that uploads the inputs."
+		},
+		{
+			"file": "{tools}/ci/release/managed-ollama-handoff.cjs",
+			"source": "const scenario = architecture === 'amd64' ? 'runtime' : '';",
+			"original": "'runtime'",
+			"replacement": "''",
+			"reason": "Both names the Intel role can take for this cell come out the same today; the argument follows the cell that uploads the inputs."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "if (target & 0x80000000) {",
+			"original": "0x80000000",
+			"replacement": "2147483649",
+			"reason": "A data entry or directory offset is 4-byte aligned, so bit 0 is never set."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "const key = trail.slice(0, 2).join('/');",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A leaf under the language level has exactly two names above it."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "let end = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative start value means no end record was found."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "(match[3] !== '' || /^\\s*\\{/.test(lines[index + 1] ?? ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The stand-in for a missing next line never starts with a brace."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "new RegExp(pattern, 'gi');",
+			"original": "'gi'",
+			"replacement": "''",
+			"reason": "The regular expression is only built to check its syntax, which these flags do not change."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "ledger = JSON.parse(fs.readFileSync(SITES_PATH, 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "JSON.parse(fs.readFileSync(sitesPath ?? SITES_PATH, 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "const policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "if (pe + 24 > image.length || image.readUInt32LE(pe) !== 0x00004550)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "An image that ends with its COFF header has no optional header and is refused either way."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "if (pe + 24 > image.length || image.readUInt32LE(pe) !== 0x00004550)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An image that ends with its COFF header has no optional header and is refused either way."
+		},
+		{
+			"file": "{tools}/ci/security/windows-exe-av-surface.cjs",
+			"source": "return image.toString('utf16le', at + 2, at + 2 + image.readUInt16LE(at) * 2);",
+			"original": "2",
+			"replacement": "3",
+			"reason": "UTF-16 decoding drops a trailing odd byte, so one more byte reads the same name."
+		},
+		{
+			"file": "{tools}/ci/drills/rename-drill.cjs",
+			"source": "(id) => id.endsWith('.linux') && repoPaths.rel(id) === `${parent}/linux`",
+			"original": "'.linux'",
+			"replacement": "''",
+			"reason": "Only one anchor of the manifest names the Linux driver folder, so the role suffix changes nothing."
+		},
+		{
+			"file": "{tools}/ci/drills/rename-drill.cjs",
+			"source": "(id) => id.endsWith('.linux') && repoPaths.rel(id) === `${parent}/linux`",
+			"original": "===",
+			"replacement": "!==",
+			"reason": "Only one anchor of the manifest names the Linux driver folder, so the role suffix changes nothing."
+		},
+		{
+			"file": "{tools}/ci/drills/rename-drill.cjs",
+			"source": "`--platform ${opts.platform} has no ${opts.product ? 'product' : 'folder'} gates.`",
+			"original": "opts.product",
+			"replacement": "false",
+			"reason": "Every platform with folder gates also has product gates, so this branch never words a product refusal."
+		},
+		{
+			"file": "{tools}/ci/drills/rename-drill.cjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(scratch, repoPaths.MANIFEST_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "if (typeof from !== 'string' || typeof to !== 'string') return null;",
+			"original": "typeof from !== 'string' || typeof to !== 'string'",
+			"replacement": "false",
+			"reason": "The API answers a time as text or null, and a missing one parses to no number, which the next line reads as unknown."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "if (typeof from !== 'string' || typeof to !== 'string') return null;",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The API answers a time as text or null, and a missing one parses to no number, which the next line reads as unknown."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "const key = [job.name, job.started_at, job.completed_at].join('\\u0000');",
+			"original": "'\\u0000'",
+			"replacement": "''",
+			"reason": "Times have a fixed format, so the joined key stays unambiguous without a separator."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "const lane = job.name.includes(' / ') ? job.name.split(' / ')[0] : job.name;",
+			"original": "job.name.includes(' / ')",
+			"replacement": "true",
+			"reason": "A name without a slash separator splits into itself."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "const lane = job.name.includes(' / ') ? job.name.split(' / ')[0] : job.name;",
+			"original": "' / '",
+			"replacement": "''",
+			"reason": "A name without a slash separator splits into itself."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
+			"original": "*",
+			"replacement": "/",
+			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "return require('./github-api-read.cjs').readGitHubApi(endpoint, 16 * 1024 * 1024);",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "One more mebibyte or byte per unit still holds every answer the reader can be given."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "if (!/^[1-9][0-9]*$/.test(runId || '') || !/^[\\w.-]+\\/[\\w.-]+$/.test(repository || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A missing value is refused by the pattern, and so is the stand-in text."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "if (!/^[1-9][0-9]*$/.test(runId || ''))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A missing value is refused by the pattern, and so is the stand-in text."
+		},
+		{
+			"file": "{tools}/ci/verdicts/run-timing.cjs",
+			"source": "append: (file, text) => require('node:fs').appendFileSync(file, text, 'utf8'),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Text is appended as UTF-8 by default."
+		},
+		{
+			"file": "{tools}/ci/release/site-deploy-admission.cjs",
+			"source": "for (let page = 1; page <= MAX_RECORDS / API_PAGE_SIZE; page++) {",
+			"original": "/",
+			"replacement": "*",
+			"reason": "A larger page bound is never reached: the count checks end the census first."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "fs.closeSync(descriptor);",
+			"original": "fs.closeSync(descriptor)",
+			"replacement": "void 0",
+			"reason": "A descriptor left open is freed with the process and changes no result."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "for (const descriptor of descriptors) fs.closeSync(descriptor);",
+			"original": "fs.closeSync(descriptor)",
+			"replacement": "void 0",
+			"reason": "A descriptor left open is freed with the process and changes no result."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "return validateAhkSuiteManifest(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a buffer, which decodes as UTF-8 where it is used."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "const selection = JSON.parse(fs.readFileSync(selectionPath, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding gives a buffer, which decodes as UTF-8 where it is used."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "demand(rows.length > 0 && rows[0] !== '', 'native discovery plan is empty');",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Splitting a text always gives at least one row, so only the empty first row can refuse."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "demand(rows.length > 0 && rows[0] !== '', 'native discovery plan is empty');",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Splitting a text always gives at least one row, so only the empty first row can refuse."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "manifest.failed === 0 && manifest.passed === expected.length,",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The validator counts every executed test as passed or failed, so no failure leaves all passed."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "(match) => `${match[1] ? 'start' : 'end'}:${match[2] || match[3]}`",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A RUNNING line captures both groups or neither."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "entry.duration_ms = Number(process.hrtime.bigint() - clock) / 1e6;",
+			"original": "1e6",
+			"replacement": "1000001",
+			"reason": "One part in a million of a measured duration cannot be observed."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "demand(Date.now() < deadline, 'total replay deadline exceeded');",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The clock reading the deadline exactly is one millisecond wide."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "fs.writeFileSync(list, `${selected[index]}\\n`, { flag: 'wx' });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The output folder is new, so no list file can exist before it is written."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "fs.writeFileSync(list, `${selected.join('\\n')}\\n`, { flag: 'wx' });",
+			"original": "'wx'",
+			"replacement": "''",
+			"reason": "The output folder is new, so no list file can exist before it is written."
+		},
+		{
+			"file": "{tools}/ci/windows/windows-test-replay.cjs",
+			"source": "demand(fs.statSync(context.tap).mtimeMs >= entry.started_ms - 1000, 'stale native TAP receipt');",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A receipt stamped exactly one second before the start is not one a running child can produce."
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "const TRACKING_BATCH_SIZE = 64;",
+			"original": "64",
+			"replacement": "65",
+			"reason": "any batch size hands ls-files the same paths"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "'{' +",
+			"original": "'{'",
+			"replacement": "''",
+			"reason": "every value inside is self-delimiting, so an object text stays unambiguous without this mark"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": ".map((key) => JSON.stringify(key) + ':' + canonical(value[key]))",
+			"original": "':'",
+			"replacement": "''",
+			"reason": "every value inside is self-delimiting, so an object text stays unambiguous without this mark"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": ".join(',') +",
+			"original": "','",
+			"replacement": "''",
+			"reason": "every value inside is self-delimiting, so an object text stays unambiguous without this mark"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "const bytes = Buffer.alloc(Number(before.size) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the size check refuses a file that grew, whatever the spare room"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "while (count < bytes.length) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "reading zero bytes returns zero and ends the loop"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "while (/\\s/.test(text[cursor] || '') && /[\\x20\\x09\\x0a\\x0d]/.test(text[cursor])) cursor++;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "neither the empty fallback nor the other one holds a JSON space"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "stdio: 'pipe',",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "cat-file reports a missing object on stdout and writes nothing to stderr here"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "end < 0 ? '' : output.toString('latin1', offset, end)",
+			"original": "end < 0",
+			"replacement": "false",
+			"reason": "with no newline left every form gives an empty header, which is refused"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "end < 0 ? '' : output.toString('latin1', offset, end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "with no newline left every form gives an empty header, which is refused"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "end < 0 ? '' : output.toString('latin1', offset, end)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "with no newline left every form gives an empty header, which is refused"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "end < 0 ? '' : output.toString('latin1', offset, end)",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "with no newline left every form gives an empty header, which is refused"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "for (let offset = 0; offset < paths.length; offset += TRACKING_BATCH_SIZE)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "one more batch with no path asks Git to match nothing and succeeds"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }",
+			"original": "64",
+			"replacement": "65",
+			"reason": "ls-files --others writes nothing to stderr and no checkout reaches the buffer bound"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "ls-files --others writes nothing to stderr and no checkout reaches the buffer bound"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "ls-files --others writes nothing to stderr and no checkout reaches the buffer bound"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "const parsed = uniqueJSON(raw, 4096);",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "a larger bound is never reached: the reader of these bytes refuses the same size first"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "const before = uniqueJSON(regularBytes(args[1], 1048576));",
+			"original": "1048576",
+			"replacement": "1048577",
+			"reason": "a larger bound is never reached: the reader of these bytes refuses the same size first"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "result.native_control_results = nativeStatuses(regularBytes(args[3], 4096));",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "a larger bound is never reached: the reader of these bytes refuses the same size first"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "exact(before, after, 'Clock before/after source epoch changed');",
+			"original": "'Clock before/after source epoch changed'",
+			"replacement": "''",
+			"reason": "main catches the error and prints one fixed line, so this text is never shown"
+		},
+		{
+			"file": "{tools}/ci/verdicts/native_http_clock_evidence.cjs",
+			"source": "exact(snapshot('source-final'), after, 'Clock source changed during payload receiving');",
+			"original": "'Clock source changed during payload receiving'",
+			"replacement": "''",
+			"reason": "main catches the error and prints one fixed line, so this text is never shown"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "const known = Classes.impactClass(file, { readers: () => [], featuresOf: () => [], scriptLanes });",
+			"original": "[]",
+			"replacement": "undefined",
+			"reason": "the site rule reads no feature of a file"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": ".filter((line) => line !== '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the empty entry after the last separator names no file, and nothing asks for the empty path"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": ".filter((line) => line !== '')",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the empty entry after the last separator names no file, and nothing asks for the empty path"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (mention.startsWith('{')) {",
+			"original": "mention.startsWith('{')",
+			"replacement": "true",
+			"reason": "expand returns a mention without braces unchanged"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (mention.startsWith('{')) {",
+			"original": "'{'",
+			"replacement": "''",
+			"reason": "expand returns a mention without braces unchanged"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "named.push(...toolsNamedBy(command, 'package.json', tools));",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "for (const file of toolsNamedBy(command, 'package.json', tools)) reach(file);",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "from: 'package.json'",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "toolsNamedBy(command, 'package.json', tools)",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "{ text: mentionsIn([WEB_ROOT]).join('\\n'), from: 'package.json' }",
+			"original": "'package.json'",
+			"replacement": "''",
+			"reason": "the folder of the empty path and of package.json is the same"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "return fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a missing file reads as a text naming no tool, whatever it holds"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "...toolsNamedBy(text.replace(/^\\s*#.*$/gm, ''), from, tools),",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "either way the comment line is gone and neither text names a tool"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&",
+			"original": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&\n\t\t\t\t\tpath.posix.extname(joined + suffix)",
+			"replacement": "true",
+			"reason": "a path that does not exist joins nothing: only tracked Common files are then removed"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "a path that does not exist joins nothing: only tracked Common files are then removed"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "for (let depth = 1; depth < parts.length; depth += 1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only folders of three or more parts are ever looked up"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "for (let cut = name.lastIndexOf('/'); cut > 0; cut = name.lastIndexOf('/', cut - 1))",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "the first cut at the whole name only repeats the name"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "let start = -1;",
+			"original": "-",
+			"replacement": "",
+			"reason": "no quote is open before the first one, so this start value is never read"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "let start = -1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no quote is open before the first one, so this start value is never read"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "let opening = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "no quote is open before the first one, so this start value is never read"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (!byPath.has(target)) byPath.set(target, []);",
+			"original": "!byPath.has(target)",
+			"replacement": "true",
+			"reason": "no two manifest anchors name the same path, so each list holds one id either way"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (reader.startsWith(APP + '/'))",
+			"original": "reader.startsWith(APP + '/')",
+			"replacement": "true",
+			"reason": "every other file searched lies outside a driver tree, which both branches answer alike"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (reader.startsWith(APP + '/'))",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "every other file searched lies outside a driver tree, which both branches answer alike"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "let output = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the placeholder is read only when Git found nothing, and it names no repository path"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (nul < 0) continue;",
+			"original": "nul < 0",
+			"replacement": "false",
+			"reason": "the only line without a NUL is the empty last one, which holds no quoted string"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (nul < 0) continue;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the only line without a NUL is the empty last one, which holds no quoted string"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (nul < 0) continue;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the only line without a NUL is the empty last one, which holds no quoted string"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) {",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the extra character before the NUL holds no quote, so the same strings are read"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "return file.includes('/') ? file.split('/')[0] : '';",
+			"original": "file.includes('/')",
+			"replacement": "true",
+			"reason": "a root file lies under no folder, so its guard root is never compared to a match"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "return file.includes('/') ? file.split('/')[0] : '';",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "a root file lies under no folder, so its guard root is never compared to a match"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "return file.includes('/') ? file.split('/')[0] : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a root file lies under no folder, so its guard root is never compared to a match"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (clean === '') return false;",
+			"original": "clean === ''",
+			"replacement": "false",
+			"reason": "an empty string names no file and is no longer than any guard root"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (clean === '') return false;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an empty string names no file and is no longer than any guard root"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "file.startsWith(APP + '/')",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "no manifest path lies in a folder merely named like the application"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "...new Set(files.map((file) => (file.startsWith(APP + '/') ? APP : file.split('/')[0])))",
+			"original": "file.startsWith(APP + '/')",
+			"replacement": "false",
+			"reason": "a broader search finds the same reads, since each string found is then judged"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "...new Set(files.map((file) => (file.startsWith(APP + '/') ? APP : file.split('/')[0])))",
+			"original": "+",
+			"replacement": "-",
+			"reason": "a broader search finds the same reads, since each string found is then judged"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": ".filter((line) => line.length > 2)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a two-character line is an empty string, which reads no file"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (names === null) return {};",
+			"original": "{}",
+			"replacement": "undefined",
+			"reason": "spreading nothing adds what spreading an empty object adds"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (!SHA_PATTERN.test(env.CI_PR_BASE || '')) throw new Error('Invalid pull request base.');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset base and any other text both fail the commit id pattern"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "Object.keys(parts).map((part) => [part, { base: env.CI_PR_BASE, run: '', red: null }])",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "a pull request names no run: only a red part or a reused site would read it"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "...completePlan(selected, '').lanes[lane],",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the reason given here is replaced, and the scope reason is in no output"
+		},
+		{
+			"file": "{tools}/ci/scope/change-impact.cjs",
+			"source": "if (file.startsWith(APP + '/')) {",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "an earlier class already takes every path under a folder merely named like the application"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "fs.readFileSync(shared('updater', 'data', 'defaults.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON text read as a buffer parses as the same text"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "github_actions: env.GITHUB_ACTIONS || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "repository: env.GITHUB_REPOSITORY || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "event_name: env.GITHUB_EVENT_NAME || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "ref: env.GITHUB_REF || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "prerelease: env.ERGOPTI_DEV_RELEASE_PRERELEASE || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "channel: env.ERGOPTI_DEV_RELEASE_CHANNEL || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "tag: env.ERGOPTI_DEV_RELEASE_TAG || '',",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
+		},
+		{
+			"file": "{tools}/ci/release/windows-stable-signing.cjs",
+			"source": "version: env.ERGOPTI_DEV_RELEASE_VERSION || ''",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "an unset variable is refused either way: no admitted value is empty or this text"
 		}
 	]
 }

@@ -92,11 +92,61 @@ final class Palette {
 		return THEMES.length - (Build.VERSION.SDK_INT >= 31 ? 0 : 1);
 	}
 
-	/** How far the keys that write nothing stand from the letters: to the background under 0, to the text above it. */
+	/** How far the keys that write nothing stand from the letters: under 0 to a shade below the background, else to the text. */
 	static final String COMMANDS = "commands";
-	static final int DARKER = -60;
+	/** The thin line around keys, suggestions and cards: a shade of what it surrounds. */
+	static final String EDGE = "edge",
+		EDGE_WIDTH = "edgeWidth";
+	static final String[] EDGES = { "auto", "lighter", "darker", "none" },
+		EDGE_NAMES = { "Automatique : claire en sombre, foncée en clair", "Plus claire", "Plus foncée", "Aucune" };
+	static final int EDGE_USUAL = 1;
+	private static final float EDGE_LIGHTER = .12f,
+		EDGE_DARKER = .18f;
+	/** The width of the line in dp, 0 for none, and whether it is lighter than what it surrounds. */
+	int edge;
+	private boolean lighter;
+	static final int DARKER = -75;
+	/** How dark that shade is, on a dark background and on a light one. */
+	private static final float BELOW_DARK = .55f,
+		BELOW_LIGHT = .16f;
 	private static final float LIGHTEST = .35f;
 	/** How much of the accent the Enter key takes, in percent. */
+	/** The color of Enter: a shade of the theme, so that the accent is left to ★ and to what is on. */
+	static final String ENTER = "enterColor";
+	static final String[] ENTERS = { "deep", "soft", "lighter", "pale", "neon", "accent" },
+		ENTER_NAMES = {
+			"Couleur du thème, profonde",
+			"Couleur du thème, douce",
+			"Couleur du thème, un peu plus claire que les touches",
+			"Couleur du thème, pâle",
+			"Couleur du thème, néon",
+			"Couleur d’accent",
+		};
+	/** The saturation and the brightness of each shade; on a light theme it is darker, to stand out as much. */
+	private static final float[][] ENTER_SHADES = {
+		{ .82f, .5f },
+		{ .5f, .72f },
+		{ .5f, .48f },
+		{ .12f, .93f },
+		{ .8f, .88f },
+	};
+	private static final float ENTER_BY_DAY = .66f;
+
+	/** The shade of Enter; a theme without a hue gives a gray. */
+	private int entering(String name) {
+		int i = java.util.Arrays.asList(ENTERS).indexOf(name);
+		if (i < 0 || i >= ENTER_SHADES.length) return deep;
+		float[] hsv = new float[3];
+		boolean day = luminance(back) > .18;
+		Color.colorToHSV(day ? back : key, hsv);
+		boolean gray = hsv[1] < .12f;
+		return Color.HSVToColor(new float[] {
+			hsv[0],
+			gray ? hsv[1] : ENTER_SHADES[i][0],
+			ENTER_SHADES[i][1] * (day ? ENTER_BY_DAY : 1),
+		});
+	}
+
 	static final int VIVID = 100,
 		VIVID_LEAST = 20;
 	/** Ready-made sets of the user's own colors: background, keys, accent. */
@@ -176,11 +226,12 @@ final class Palette {
 			p.ink = neutral;
 		}
 		int shade = s.getInt(COMMANDS, DARKER);
-		if (!own) p.special = shade < 0 ? mix(p.key, p.back, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
+		int below = mix(p.back, BLACK, luminance(p.back) > .18 ? BELOW_LIGHT : BELOW_DARK);
+		if (!own) p.special = shade < 0 ? mix(p.key, below, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
 		p.accent = accent;
 		p.accentInk = ink(accent);
 		p.deep = readable(accent, WHITE, DEEP);
-		p.vivid = mix(p.key, p.deep, s.getInt("vivid", VIVID) / 100f);
+		p.vivid = mix(p.key, p.entering(s.getString(ENTER, ENTERS[0])), s.getInt("vivid", VIVID) / 100f);
 		p.pale = mix(WHITE, accent, .1f);
 		p.paleInk = readable(accent, p.pale, TEXT);
 		int enter = mix(p.key, accent, .32f);
@@ -193,6 +244,9 @@ final class Palette {
 		p.enterInk = readable(p.ink, p.enter, TEXT);
 		p.dim = readable(mix(p.ink, p.key, .4f), p.key, SIGN);
 		p.mark = readable(accent, p.key, SIGN);
+		String edge = s.getString(EDGE, EDGES[0]);
+		p.edge = edge.equals(EDGES[3]) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
+		p.lighter = edge.equals(EDGES[1]) || (edge.equals(EDGES[0]) && luminance(p.back) <= .18);
 		p.pressed = mix(p.key, p.ink, .3f);
 		p.shadow = mix(p.back, BLACK, luminance(p.back) > .18 ? .28f : .55f);
 		return p;
@@ -207,6 +261,18 @@ final class Palette {
 		tint = mix(card, accent, .16f);
 		strong = readable(accent, tint, TEXT);
 		strongInk = ink(strong);
+	}
+
+	/** The line around this fill, as see-through as it is. */
+	int edge(int fill) {
+		return clear(mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER), fill >>> 24);
+	}
+
+	/** A rounded shape with its line. */
+	android.graphics.drawable.GradientDrawable edged(int fill, float round, float dp) {
+		android.graphics.drawable.GradientDrawable g = Ui.shape(fill, round);
+		if (edge > 0) g.setStroke(Math.round(edge * dp), edge(fill));
+		return g;
 	}
 
 	/** What reads best straight on the background. */

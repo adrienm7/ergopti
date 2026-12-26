@@ -24,7 +24,7 @@ const LINUX = appPath('linux/_generated/locale_table.lua');
 const WINDOWS = appPath('windows/_generated/locale_table.ahk');
 
 function generate(order, locales) {
-	return load('codegen-locale-tables.cjs', {
+	return load('app/codegen-locale-tables.cjs', {
 		files: {
 			[ORDER]: JSON.stringify({ order }),
 			[NAMES]: JSON.stringify({ locales })

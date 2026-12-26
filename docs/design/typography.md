@@ -140,7 +140,7 @@ marks.
 - **Source**: the quotes are those of Unicode CLDR 49 (`cldr-misc-full`,
   `delimiters.json`), with three exceptions. Spanish takes «…» first, as the RAE
   recommends (<https://www.rae.es/dpd/comillas>); CLDR has “…”. Arabic takes «…», which
-  a W3C internationalisation discussion calls the preferred form and whose glyphs turn
+  a W3C internationalization discussion calls the preferred form and whose glyphs turn
   with the writing direction; CLDR has ”…“. Dutch takes “…”, the double mark of the
   key that is typed; CLDR has ‘…’, and usage is divided. Danish follows CLDR, though
   »…« and „…“ are current in print.

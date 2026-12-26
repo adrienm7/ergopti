@@ -635,7 +635,7 @@ local function perform_paste(value, handoff)
 		if status ~= "complete" then _paste_recovery_only = true end
 		if status ~= "complete" and handoff.status ~= "dispatched" then
 			local restored, restore_error = restore_owned_clipboard()
-			if not restored then queue_paste_restore_retry("cancelled paste transaction") end
+			if not restored then queue_paste_restore_retry("canceled paste transaction") end
 			if not restored then
 				Logger.error(LOG, "Clipboard rollback after %s transaction failed: %s.",
 					tostring(status), tostring(restore_error))
@@ -2124,7 +2124,7 @@ function M.stop()
 	if _ignored_win_refresh_handle then
 		local cancelled = TimerScheduler.cancel(_ignored_win_refresh_handle)
 		if cancelled ~= true then
-			Logger.error(LOG, "Ignored-window refresh timer could not be cancelled during stop.")
+			Logger.error(LOG, "Ignored-window refresh timer could not be canceled during stop.")
 			settled = false
 		else
 			_ignored_win_refresh_handle = nil
@@ -2134,7 +2134,7 @@ function M.stop()
 	if _ignored_win_ttl_handle then
 		local cancelled = TimerScheduler.cancel(_ignored_win_ttl_handle)
 		if cancelled ~= true then
-			Logger.error(LOG, "Ignored-window TTL timer could not be cancelled during stop.")
+			Logger.error(LOG, "Ignored-window TTL timer could not be canceled during stop.")
 			settled = false
 		else
 			_ignored_win_ttl_handle = nil

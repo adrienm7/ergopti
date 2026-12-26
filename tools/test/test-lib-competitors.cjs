@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const modules = require('../lib/modules.cjs');
+const modules = require('../lib/modules/modules.cjs');
 
 // What Git answers when a case plants it; the real Git otherwise.
 const { execFileSync } = childProcess;
@@ -31,7 +31,7 @@ childProcess.execFileSync = (...call) => gitAnswer ?? execFileSync(...call);
 
 // The loader reads this planted repository instead of the real module registry.
 let planted = { files: [], registry: [] };
-require.cache[require.resolve('../lib/modules.cjs')].exports = {
+require.cache[require.resolve('../lib/modules/modules.cjs')].exports = {
 	...modules,
 	repositoryFiles: () => planted.files,
 	loadModules: (root, files) => {
@@ -39,7 +39,7 @@ require.cache[require.resolve('../lib/modules.cjs')].exports = {
 		return planted.registry;
 	}
 };
-const competitors = require('../lib/competitors.cjs');
+const competitors = require('../lib/site/competitors/competitors.cjs');
 const { isolateProcessGitEnv } = require('./lib/isolated-git-env.cjs');
 
 isolateProcessGitEnv();

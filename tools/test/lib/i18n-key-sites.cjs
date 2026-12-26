@@ -26,7 +26,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { escapeRegExp } = require('../../lib/text-escape.cjs');
+const { escapeRegExp } = require('../../lib/text/text-escape.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..', '..');
 const DRIVERS_DIR = path.join(REPO_ROOT, 'apps', 'ergoptia', 'src');

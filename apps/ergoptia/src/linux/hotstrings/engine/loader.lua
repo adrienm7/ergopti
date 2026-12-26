@@ -51,6 +51,7 @@ local TableUtil = require("core.text.engine.table_util")
 local NativePath = require("core.fs.engine.native_path")
 local OutputTokens = require("hotstrings.engine.output_tokens")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local FileHead = require("core.fs.engine.file_head")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 local LanguageConflicts = require("hotstrings.engine.language_conflicts")
 
@@ -341,7 +342,7 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 						local action_fields, action_refusal = ActionEntry.fields(entry)
 						local admitted, template_refusal = {}, nil
 						if type(entry.output) == "string" then
-							admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared), entry,
+							admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared, FileHead.read), entry,
 								{ os = "linux", executor = LINUX_TEMPLATE_EXECUTOR })
 						end
 						-- Turned off in the editor (`enabled = false`): kept in the file,
@@ -405,7 +406,8 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 								section           = sec_name,
 								action            = action_fields and action_fields.action or nil,
 								workflow          = action_fields and action_fields.workflow or nil,
-								erase_trigger     = action_fields and action_fields.erase_trigger or nil,
+								-- False means « keep the trigger », and nil « erase it »: no « and or » here.
+								erase_trigger     = (action_fields or {}).erase_trigger,
 								-- The compiled output template of a `template = true` entry.
 								template          = admitted.template,
 								-- The languages in which a word fires it, checked against the

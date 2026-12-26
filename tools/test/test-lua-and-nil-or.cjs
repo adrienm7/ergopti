@@ -28,7 +28,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const { REPO_ROOT } = require('../lib/paths.cjs');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 
 const FALSY = new Set(['nil', 'false']);
 const TEST_PATH = /(^|\/)tests?\//;

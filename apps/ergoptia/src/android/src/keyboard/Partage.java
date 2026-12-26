@@ -18,10 +18,41 @@ public final class Partage extends ContentProvider {
 		return c.getPackageName() + ".partage";
 	}
 
+	private static final String GIVEN = "given-";
+
+	/**
+	 * A file for the picture about to be given, under a name that never served: the address an application received for
+	 * one picture never opens another. The one before goes away.
+	 */
+	static File fresh(android.content.Context c, String type) {
+		File[] old = c.getCacheDir().listFiles();
+		long at = System.currentTimeMillis();
+		if (old != null) for (File f : old) {
+			String n = f.getName();
+			if (!n.startsWith(GIVEN)) continue;
+			at = Math.max(at, Long.parseLong(n.substring(GIVEN.length(), n.indexOf('.'))) + 1);
+			if (!f.delete()) android.util.Log.w("Clavier", "picture not deleted");
+		}
+		return new File(c.getCacheDir(), GIVEN + at + "." + type);
+	}
+
 	private File file(Uri u) throws FileNotFoundException {
 		String n = u.getLastPathSegment();
-		if (n == null || !n.matches("capture\\.(png|jpg|webp)")) throw new FileNotFoundException("unknown file");
-		return new File(getContext().getCacheDir(), n);
+		if (n == null || !n.matches("(capture|given)-\\d+\\.(png|jpe?g|webp|gif)")) throw new FileNotFoundException(
+			"unknown file"
+		);
+		// The one just taken, or one kept with the copied texts.
+		return new File(n.startsWith(GIVEN) ? getContext().getCacheDir() : Clips.pictures(getContext()), n);
+	}
+
+	/** The address of a screenshot, that an application may read once it is given to it. */
+	static Uri uri(android.content.Context c, File f) {
+		return new Uri.Builder()
+			.scheme("content")
+			.authority(authority(c))
+			.appendPath(f.getName())
+			.appendQueryParameter("t", String.valueOf(f.lastModified()))
+			.build();
 	}
 
 	@Override
@@ -32,7 +63,13 @@ public final class Partage extends ContentProvider {
 	@Override
 	public String getType(Uri u) {
 		String n = String.valueOf(u.getLastPathSegment());
-		return n.endsWith("jpg") ? "image/jpeg" : n.endsWith("webp") ? "image/webp" : "image/png";
+		return n.endsWith("gif")
+			? "image/gif"
+			: n.endsWith("jpg") || n.endsWith("jpeg")
+				? "image/jpeg"
+				: n.endsWith("webp")
+					? "image/webp"
+					: "image/png";
 	}
 
 	@Override

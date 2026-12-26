@@ -57,6 +57,7 @@ Shown(Handle) {
 }
 Work() => FakeTimers.Trace .= " fired"
 Clear() => (_TIMER_ADAPTER_REGISTRY.Clear(), FakeTimers.Reset())
+First := Told("first timer of the process", () => TimerAfter(10, Work)), Told("first timer of the process canceled", () => TimerCancel(First))
 ; One armed timer, whose trace starts after it was armed.
 Armed(Priority := 0, Raised := "") {
 	Clear(), Handle := TimerAfter(2, Work, Priority), Fired := FakeTimers.Armed
@@ -67,7 +68,7 @@ Armed(Priority := 0, Raised := "") {
 Clear(), Told("after", () => TimerAfter(1.5, Work)), Clear(), Told("after with a priority", () => TimerAfter(1.5, Work, -3)), Clear(), Told("every", () => TimerEvery(0.25, Work))
 for Name, Arm in Map("after", TimerAfter, "every", TimerEvery) {
 	Clear(), FakeTimers.Reset("1"), Told(Name . " refused", Arm.Bind(1, Work))
-	; The timer may be armed all the same: it stays reachable to be cancelled again.
+	; The timer may be armed all the same: it stays reachable to be canceled again.
 	Clear(), FakeTimers.Reset("1 2"), Told(Name . " refused twice", Arm.Bind(1, Work))
 	for Value in ["x", 0, -1, 4294968, 0.0001, 9007199254740.5, 1e300]
 		Clear(), Told(Name . " for " . Value, Arm.Bind(Value, Work))
@@ -99,7 +100,7 @@ Asleep(Label, Priority := 0, Raised := "") {
 }
 Asleep("asleep"), Asleep("asleep with the first priority", 1), Handle := Asleep("asleep with a priority", 6), FakeTimers.Reset(), Told("asleep, restarted", () => TimerRestartAfter(Handle, 3))
 Handle := Asleep("asleep once"), Next := FakeTimers.Last(), First(), Told("awake, by the timer that slept", () => Handle), Next(), Told("awake", () => Handle), Next(), Told("awake once", () => Handle)
-Handle := Asleep("asleep then cancelled"), FakeTimers.Reset(), Told("cancelled asleep", () => TimerCancel(Handle)), Told("cancelled", () => Handle)
+Handle := Asleep("asleep then canceled"), FakeTimers.Reset(), Told("cancelled asleep", () => TimerCancel(Handle)), Told("cancelled", () => Handle)
 Asleep("asleep refused", , "1"), Asleep("asleep refused twice", , "1 2"), Asleep("asleep refused with a priority", 6, "1")
 Handle := Asleep("asleep, then refused"), FakeTimers.Reset("1"), Told("asleep, restart refused", () => TimerRestartAfter(Handle, 3)), Told("asleep, kept", () => Handle)
 Clear(), Handle := TimerEvery(1, Work), Fire := FakeTimers.Last(), FakeTimers.Reset(), Suspend(true), Fire(), Suspend(false), Told("repeating asleep", () => Handle), Fire(), Fire(), Told("repeating awake", () => Handle)
@@ -120,7 +121,7 @@ Clear(), TimerAfter(1, Work), TimerEvery(1, Work), FakeTimers.Reset(), Told("can
 for Value in [250, -250, 0, 0.4, "x", 4294967296]
 	Clear(), Told("one shot " . Value, TimerArmOneShotMs.Bind(Work, Value))
 FakeTimers.Reset("1"), Told("one shot refused", () => TimerArmOneShotMs(Work, 5)), Clear(), Told("one shot of nothing", () => TimerArmOneShotMs(0, 5))
-Told("next moment", () => TimerArmNextTick(Work)), Clear(), Told("next moment cancelled", () => TimerCancelNextTick(Work)), Told("next moment of nothing", () => TimerArmNextTick(0)), Told("next moment of nothing cancelled", () => TimerCancelNextTick(0))
+Told("next moment", () => TimerArmNextTick(Work)), Clear(), Told("next moment cancelled", () => TimerCancelNextTick(Work)), Told("next moment of nothing", () => TimerArmNextTick(0)), Told("next moment of nothing canceled", () => TimerCancelNextTick(0))
 for Value in [5, -5, 0, 4294967295, 1.5, "x", 4294967296]
 	Clear(), Told("callback every " . Value, TimerSetCallback.Bind(Work, Value))
 Clear(), Told("callback of nothing", () => TimerSetCallback(0, 5))

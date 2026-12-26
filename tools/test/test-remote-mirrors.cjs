@@ -35,7 +35,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { mirrorPairs, mirrorFiles } = require('../build/build-remote-mirrors.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

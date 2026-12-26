@@ -233,13 +233,13 @@ function M.install(ctx)
 	end
 
 	local function cancel_owner_timers(owner, except_slot)
-		local settled = true
-		for slot in pairs(owner.timers or {}) do
-			if slot ~= except_slot and cancel_owner_timer(owner, slot) ~= true then
-				settled = false
-			end
+		-- A cancellation can re-enter and arm another slot: traversing the live
+		-- table would then raise "invalid key to 'next'"
+		local slots = {}
+		for slot in pairs(owner.timers or {}) do slots[#slots + 1] = slot end
+		for _, slot in ipairs(slots) do
+			if slot ~= except_slot then cancel_owner_timer(owner, slot) end
 		end
-		return settled
 	end
 
 	local function schedule_owner_timer(owner, slot, delay, callback)
@@ -1141,13 +1141,11 @@ function M.install(ctx)
 			end
 
 			local estimated_bytes_total = 0
-			local m_table = nil
 			
 			for _, provider in ipairs(presets) do
 				for _, family in ipairs(provider.families or {}) do
 					for _, m in ipairs(family.models or {}) do
 						if m.name == target_model then
-							m_table = m
 							local hw = m.hardware_requirements and m.hardware_requirements.mlx or {}
 							if type(hw.download_gb) == "number" then
 								estimated_bytes_total = math.floor(hw.download_gb * 1e9)
@@ -1158,15 +1156,6 @@ function M.install(ctx)
 						end
 					end
 				end
-			end
-
-			local ui_sizes = nil
-			if m_table then
-				local hw = m_table.hardware_requirements and m_table.hardware_requirements.mlx or {}
-				ui_sizes = {
-					dl     = hw.download_gb and (hw.download_gb .. " Go"),
-					params = m_table.parameters and m_table.parameters.total
-				}
 			end
 
 			local clean_repo = repo:gsub("[%c%s]", "")

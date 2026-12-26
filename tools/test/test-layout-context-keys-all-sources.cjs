@@ -27,7 +27,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const repoPaths = require('#paths');
 const { shared } = require('../lib/paths.cjs');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SOURCE_DIRS = [

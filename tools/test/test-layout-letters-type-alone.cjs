@@ -35,9 +35,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { kbdSource } = require('../lib/generator.cjs');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { kbdSource } = require('../lib/layouts/generator.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
 
 const Source = loadLayoutSource();
 const Composer = Source.composer;

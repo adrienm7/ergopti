@@ -49,7 +49,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const identifiers = require('../lib/identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
 const products = require('#products');
 const { bindings } = require('./macos-release-publication.cjs');
 const { loadChannels, REGISTRY_PATH } = require('./release-channel.cjs');

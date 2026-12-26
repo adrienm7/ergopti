@@ -86,3 +86,50 @@ _TCV_WarnsOnlyWhenRemote() {
 	AssertFalse(InStr(Sent[1]["message"], "{1}") || InStr(Sent[1]["message"], "{2}"), "every placeholder is filled")
 }
 Test("config volume: only a network folder logs and notifies (config-folder-network-warning)", _TCV_WarnsOnlyWhenRemote)
+
+_TCV_Words() {
+	Message := ""
+	try ConfigVolumeIsRemote("")
+	catch ValueError as Err
+		Message := Err.Message
+	AssertContains(Message, "folder path", "the refusal says what is missing")
+	Sent := []
+	ConfigVolumeWarnIfRemote("Z:\Ergopti\config\", _TCV_Drives(Map("Z:\", 4), []),
+		(Text, Opts) => (Sent.Push(Opts), true))
+	AssertEqual(t("notify.config_folder_network.title"), Sent[1]["title"], "the notice carries its title")
+}
+Test("config volume: the refusal and the notice are worded (config-folder-network-warning)", _TCV_Words)
+
+; Runs Body with DEBUG on and returns the ConfigVolume log lines.
+_TCV_Log(Body) {
+	global _LOGGER_DEBUG_ENABLED
+	Saved := _LOGGER_DEBUG_ENABLED
+	_LOGGER_DEBUG_ENABLED := true
+	try
+		Lines := _OBLOG_Capture(Body)
+	finally _LOGGER_DEBUG_ENABLED := Saved
+	Out := ""
+	for Line in Lines
+		if InStr(Line, "ConfigVolume")
+			Out .= Line . "`n"
+	return Out
+}
+
+_TCV_EveryAnswerIsLogged() {
+	Fn := _TCV_Drives(Map("Z:\", 4), [])
+	Notify := (Message, Opts) => true
+	Answers := []
+	Log := _TCV_Log(() => Answers.Push(ConfigVolumeWarnIfRemote("config\", Fn, Notify)))
+	AssertFalse(Answers[1], "a folder that cannot be judged raises no notice")
+	AssertContains(Log, "ERROR")
+	AssertContains(Log, "Cannot tell whether the configuration folder is local: ")
+	AssertContains(Log, "requires an absolute path, got 'config\'.", "the log names the refused folder")
+	Log := _TCV_Log(() => ConfigVolumeWarnIfRemote("C:\Ergopti\config\", Fn, Notify))
+	AssertContains(Log, "DEBUG")
+	AssertContains(Log, "Configuration folder 'C:\Ergopti\config\' is on a local volume.")
+	Log := _TCV_Log(() => ConfigVolumeWarnIfRemote("Z:\Ergopti\config\", Fn, Notify))
+	AssertContains(Log, "WARN")
+	AssertContains(Log, "Configuration folder 'Z:\Ergopti\config\' is on a network volume")
+}
+Test("config volume: every answer of the boot check is logged (config-folder-network-warning)",
+	_TCV_EveryAnswerIsLogged)

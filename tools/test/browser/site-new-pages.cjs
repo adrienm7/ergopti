@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 const drawings = require('./site-drawings.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { expectCenteredText, expectOwnHatching } = require('./site-text-and-hatching.cjs');
@@ -334,6 +334,9 @@ async function exerciseDocumentation(page, origin, basePath) {
 			Number.parseInt(document.querySelector('search [role=status]').textContent, 10) > before,
 		narrow
 	);
+	// The count is told before the results: a page left in between cuts their requests, and
+	// WebKit then says the index did not answer.
+	await results.first().waitFor({ state: 'visible' });
 }
 
 /** The keyboard package's page draws its layout without a script, then mounts the package itself. */

@@ -40,6 +40,8 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local TableUtil = require("core.text.engine.table_util")
+local Cleanup = require("diagnostics.engine.healthcheck.cleanup")
 
 local LOG = "healthcheck.probes"
 
@@ -92,11 +94,7 @@ local function start_probe(run, id, timeout_ms, body)
 	local function finish(result, sections)
 		if settled then return end
 		settled = true
-		if id == "appleevent_transport" then
-			local parent_result = {}
-			for key, value in pairs(result) do parent_result[key] = value end
-			result = parent_result
-		end
+		result = TableUtil.shallow_copy(result) -- the body keeps its own, what follows is the run's
 		if timer and require("core.events.timer_scheduler").cancel(timer) == true then
 			timer = nil
 			run.watchdogs[id] = nil
@@ -127,20 +125,10 @@ local function start_probe(run, id, timeout_ms, body)
 	end
 	run.finishers[#run.finishers + 1] = function()
 		if not settled then finish({ state = "cancelled" }) return end
-		-- A settled business result can still retain exact native cleanup debt.
-		-- Retry its capabilities without calling finish or publishing again.
-		if actor and type(actor.cancel) == "function" then
-			local ok, err = pcall(actor.cancel)
-			if not ok then Logger.error(LOG, "Probe '%s' could not be stopped: %s.", id, tostring(err)) end
-		end
-		local retained = run.watchdogs[id]
-		if retained then
-			local ok, acknowledged = pcall(require("core.events.timer_scheduler").cancel, retained)
-			if ok and acknowledged == true then
-				if run.watchdogs[id] == retained then run.watchdogs[id] = nil end
-				if timer == retained then timer = nil end
-			end
-		end
+		local released = Cleanup.retry(run, id, actor, require("core.events.timer_scheduler").cancel, function(err)
+			Logger.error(LOG, "Probe '%s' could not be stopped: %s.", id, tostring(err))
+		end)
+		if timer == released then timer = nil end
 	end
 	Logger.trace(LOG, "Probe '%s' started (timeout %d ms)…", id, timeout_ms)
 	local handle, committed = require("core.events.timer_scheduler").after(timeout_ms / 1000, function()
@@ -297,7 +285,7 @@ end
 local function system_details(logs_dir)
 	return function(done, on_cancel)
 		local sections = { hardware = {}, system = {} }
-		local pending = 0
+		local pending = logs_dir and 2 or 1
 		local failures = {}
 		local function step_done()
 			pending = pending - 1
@@ -312,7 +300,6 @@ local function system_details(logs_dir)
 			failures[#failures + 1] = detail
 			step_done()
 		end
-		pending = logs_dir and 2 or 1
 		local args = { "-n" }
 		for _, key in ipairs(SYSCTL_KEYS) do args[#args + 1] = key end
 		run_task(SYSCTL, args, on_cancel, function(stdout)

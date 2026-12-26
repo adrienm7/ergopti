@@ -15,7 +15,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { scriptTokens, stripComments } = require('../lib/script-source.cjs');
+const { scriptTokens, stripComments } = require('../lib/drivers/script-source.cjs');
 
 const root = path.resolve(__dirname, '../../apps/ergoptia/src');
 const policy = stripComments(

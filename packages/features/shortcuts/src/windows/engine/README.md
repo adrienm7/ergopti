@@ -22,7 +22,7 @@ No domain spec directly consumed. The module reads its enabled state from the sh
 | `capslock.ahk`       | CapsLock remap and CapsWord activation                       |
 | `lalt.ahk`           | LAlt tap-to-modifier shortcuts (nav, app launch, window ops) |
 | `lshift_lctrl.ahk`   | LShift+LCtrl chord shortcuts                                 |
-| `one_shot_shift.ahk` | One-shot capitalisation on tap, sticky shift on double-tap   |
+| `one_shot_shift.ahk` | One-shot capitalization on tap, sticky shift on double-tap   |
 | `nav_layer.ahk`      | Full navigation layer hotkeys (included by `tap_holds`)      |
 
 The physical slots a user saved in `config.toml` (`physical_slots.ahk`) and their delivery (`physical_delivery.ahk`) are refused until the maintainer qualifies them on real hardware; the editor window that wrote them was removed.

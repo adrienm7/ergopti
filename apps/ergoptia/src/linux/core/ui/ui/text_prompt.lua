@@ -8,7 +8,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Cancel is not an empty answer: the dialog's own exit status tells them
----    apart, so a cancelled dialog answers nil and a confirmed empty entry "".
+---    apart, so a canceled dialog answers nil and a confirmed empty entry "".
 --- 2. No prompt blocks the daemon's event loop: the loop watches the dialog's
 ---    child and keeps reading the grabbed keyboard, so the dialog is typed in
 ---    like any other window, with the emulation and the hotstrings (maintainer
@@ -36,7 +36,7 @@ local LOG = "core.ui.ui.text_prompt"
 --- @param hidden boolean|nil Mask the typed text (an API key).
 --- @param choices table|nil Values offered in the entry's drop-down list.
 --- @param on_answer function Called once with the entered text, or nil when the
----   dialog was cancelled or failed; never called when the dialog did not open.
+---   dialog was canceled or failed; never called when the dialog did not open.
 --- @param accept string|nil An answer rule of the dialog host (core/ui/ui/dialog_host.lua
 ---   ACCEPT_RULES): OK stays disabled until the field satisfies it.
 --- @return boolean opened False when the dialog could not start (logged).
@@ -94,10 +94,12 @@ end
 --- @param initial string|nil Pre-filled value.
 --- @param hidden boolean|nil Mask the typed text (an API key).
 --- @param choices table|nil Values offered in the entry's drop-down list.
---- @return string|nil The entered text, or nil when cancelled or not opened.
+--- @return string|nil The entered text, or nil when canceled or not opened.
 function M.await(title, prompt, initial, hidden, choices)
-	local co, main = coroutine.running()
-	assert(co ~= nil and main ~= true, "text_prompt.await: call it inside text_prompt.run")
+	-- On the main thread LuaJIT answers nil; one built with the Lua 5.2 rules, as
+	-- some distributions ship, answers that thread and true.
+	local co, is_main = coroutine.running()
+	assert(co ~= nil and not is_main, "text_prompt.await: call it inside text_prompt.run")
 	local answered, value, suspended = false, nil, false
 	local opened = M.ask_async(title, prompt, initial, hidden, choices, function(answer)
 		answered, value = true, answer

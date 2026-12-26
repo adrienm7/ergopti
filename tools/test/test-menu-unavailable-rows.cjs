@@ -32,13 +32,13 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const assert = require('node:assert/strict');
 const { appPath } = require('../lib/paths.cjs');
 
@@ -96,7 +96,7 @@ function rowErrors(where, row) {
 			);
 		if (!Array.isArray(row.disabled_when) || row.disabled_when.length === 0)
 			errors.push(`${where}: disabled_reason_key needs the disabled_when that greys the row.`);
-		if (typeof row.i18n !== 'string') errors.push(`${where}: a greyed row needs an i18n label.`);
+		if (typeof row.i18n !== 'string') errors.push(`${where}: a grayed row needs an i18n label.`);
 	}
 	if (row.unavailable === undefined) return errors;
 	if (row.unavailable !== 'hide' && row.unavailable !== 'grey')
@@ -108,8 +108,8 @@ function rowErrors(where, row) {
 		errors.push(`${where}: a hidden row carries no reason_key.`);
 	if (row.unavailable === 'grey') {
 		if (typeof row.reason_key !== 'string')
-			errors.push(`${where}: a greyed row needs a reason_key.`);
-		if (typeof row.i18n !== 'string') errors.push(`${where}: a greyed row needs an i18n label.`);
+			errors.push(`${where}: a grayed row needs a reason_key.`);
+		if (typeof row.i18n !== 'string') errors.push(`${where}: a grayed row needs an i18n label.`);
 	}
 	return errors;
 }
@@ -146,7 +146,7 @@ function rowErrors(where, row) {
 // The existing native check owner already supports inert reason rows.
 // Validate the compiler boundary itself, including refusal of malformed guards.
 {
-	const { classifyMenuRow } = require('../lib/menu-row-availability.cjs');
+	const { classifyMenuRow } = require('../lib/menu/menu-row-availability.cjs');
 	const check = {
 		type: 'check',
 		id: 'start_at_login',
@@ -171,7 +171,7 @@ function rowErrors(where, row) {
 }
 
 const errors = [];
-require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 
 const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
 const locales = fs
@@ -278,7 +278,7 @@ function scanManifest(source, tables, sink) {
 	assert.ok(missing.every((error) => /has no text for r\.absent/.test(error)));
 	const unreasoned = [];
 	assert.equal(scanManifest({ fixture: [greyedRow(undefined)] }, tables, unreasoned).greyed, 0);
-	assert.ok(unreasoned.some((error) => /greyed row needs a reason_key/.test(error)));
+	assert.ok(unreasoned.some((error) => /grayed row needs a reason_key/.test(error)));
 }
 
 const { declared, greyed, disabledWithReason } = scanManifest(manifest, locales, errors);
@@ -299,7 +299,7 @@ function ahkOwner(text, name) {
 
 /** Finds one genuine top-level native definition, excluding data/member/nested decoys. */
 function ahkUniqueNativeOwner(text, name) {
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const tokens = scriptTokens(text, '.ahk');
 	const matches = [];
 	let depth = 0;
@@ -392,7 +392,7 @@ _MR_ReadNumberedCommandState(Cohort, Getter) {
 
 /** Binds the actual command-data input to direct getters or the complete guarded wrapper route. */
 function ahkCommandStateRoute(text) {
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	const render = ahkUniqueNativeOwner(text, '_MR_RenderCommand');
 	if (!render) return false;
 	const original = scriptTokens(AHK_ORIGINAL_COMMAND_STATE_PREFIX, '.ahk');
@@ -709,9 +709,9 @@ console.log(
 // Canonical declarations and I2 share the actual pure owner; the independent
 // historical assertions above remain unchanged, including their own classifier.
 {
-	const availability = require('../lib/menu-row-availability.cjs');
+	const availability = require('../lib/menu/menu-row-availability.cjs');
 	const coverage = require('./test-platform-restrictions-explained.cjs');
-	const { stripComments } = require('../lib/script-source.cjs');
+	const { stripComments } = require('../lib/drivers/script-source.cjs');
 	const base = { type: 'command', id: 'i2_hand', i18n: 'menu.hand', platforms: ['linux'] };
 	assert.equal(
 		availability.classifyMenuRow({ ...base, unavailable: 'hide' }, 'hand'),
@@ -743,11 +743,11 @@ console.log(
 		[{ unavailable: 'hide', platforms: PLATFORMS }, /unavailable needs platforms/],
 		[{ unavailable: 'hide', platforms: 'linux' }, /unavailable needs platforms/],
 		[{ unavailable: 'hide', type: 'invented' }, /known menu row type/],
-		[{ unavailable: 'hide', id: '' }, /labelled command identity/],
-		[{ unavailable: 'hide', i18n: '' }, /labelled command identity/],
-		[{ unavailable: 'grey' }, /greyed row needs its reason_key/],
-		[{ unavailable: 'grey', reason_key: '' }, /greyed row needs its reason_key/],
-		[{ unavailable: 'grey', reason_key: 'r', i18n: '' }, /greyed row needs an i18n label/],
+		[{ unavailable: 'hide', id: '' }, /labeled command identity/],
+		[{ unavailable: 'hide', i18n: '' }, /labeled command identity/],
+		[{ unavailable: 'grey' }, /grayed row needs its reason_key/],
+		[{ unavailable: 'grey', reason_key: '' }, /grayed row needs its reason_key/],
+		[{ unavailable: 'grey', reason_key: 'r', i18n: '' }, /grayed row needs an i18n label/],
 		[{ disabled_reason_key: 'r', disabled_when: [] }, /needs the disabled_when/],
 		[
 			{ disabled_reason_key: 'r', disabled_when: ['ready'], type: 'label' },
@@ -1087,7 +1087,7 @@ console.log(
 // The generic group owners now support the same reasoned projection as group_row.
 // Keep the earlier command/check invalid controls unchanged.
 {
-	const owner = require('../lib/menu-row-availability.cjs');
+	const owner = require('../lib/menu/menu-row-availability.cjs');
 	const parent = {
 		type: 'group',
 		id: 'native_parent',

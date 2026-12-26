@@ -72,15 +72,15 @@ end
 
 --- A logger that records every line, with its level.
 --- @return table logger
---- @return table lines { { level, text } }
+--- @return table lines { { level, tag, text } }
 function M.recording_logger()
 	local lines = {}
 	local logger = {}
 	local base = require("tests.helpers").make_logger_stub()
 	for name, value in pairs(base) do logger[name] = value end
 	for _, level in ipairs({ "trace", "debug", "info", "warn", "error", "done" }) do
-		logger[level] = function(_, message, ...)
-			lines[#lines + 1] = { level = level, text = select("#", ...) > 0 and string.format(message, ...) or message }
+		logger[level] = function(tag, message, ...)
+			lines[#lines + 1] = { level = level, tag = tag, text = select("#", ...) > 0 and string.format(message, ...) or message }
 		end
 	end
 	return logger, lines

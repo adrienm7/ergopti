@@ -68,6 +68,21 @@ helpers.describe("position observation: what the page hears", function()
 		end)
 	end)
 
+	helpers.it("goes on waiting when a release makes the engine press a key", function()
+		local engine = Engines.new({ process = function(_, code, value)
+			if code ~= KEY_A then return nil end
+			return value == 0 and { { code = 1, value = 1 }, { code = 1, value = 0 } } or {}
+		end })
+		Dispatch.session({ engine = engine }, function(s)
+			s.type({ KEY_A, 1 })
+			local seen = enrol(s)
+			s.type({ KEY_A, 0 })
+			assert_eq({ s.wire, seen }, { { "1:1", "1:0" }, {} })
+			s.type({ KEY_S, 1 })
+			assert_eq(seen, { { native_code = KEY_S, mods = {} } })
+		end)
+	end)
+
 	helpers.it("answers after a cancellation only to the next page", function()
 		Dispatch.session(nil, function(s)
 			local first, token = enrol(s)

@@ -17,14 +17,14 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const subject = require('../ci/site-deploy-admission.cjs');
+const subject = require('../ci/release/site-deploy-admission.cjs');
 const controls = require('./fixtures/site-deploy-admission-controls.cjs');
 
 const { fixture, reader, producerPlan } = controls;
 const REPOSITORY = subject.REPOSITORY;
 const SHA = 'a'.repeat(40);
 const OTHER = 'd'.repeat(40);
-const PAGE = require('../ci/github-api-page.cjs').API_PAGE_SIZE;
+const PAGE = require('../ci/runner/github-api-page.cjs').API_PAGE_SIZE;
 const CENSUS_LIMIT = 1000;
 
 const refused = (action, reason, label) => assert.rejects(async () => action(), reason, label);
@@ -74,6 +74,15 @@ async function census() {
 	await refused(() => collect(long), changed, 'an oversized page');
 	const extra = listing(1, () => ({ total_count: 1, jobs: rows(2) }));
 	await refused(() => collect(extra), /census has extra records/);
+	// A server that answers full pages for ever is still asked a bounded number of times.
+	const endless = (total) =>
+		listing(1, (answer, page) => ({ total_count: total, jobs: rows(PAGE, (page - 1) * PAGE + 1) }));
+	const full = endless(CENSUS_LIMIT);
+	assert.equal((await collect(full)).length, CENSUS_LIMIT);
+	assert.equal(full.calls.length, CENSUS_LIMIT / PAGE);
+	const past = endless(CENSUS_LIMIT - 1);
+	await refused(() => collect(past), /census has extra records/);
+	assert.equal(past.calls.length, CENSUS_LIMIT / PAGE);
 	// A listing that moves between pages is read again from page one, three times in all.
 	const moving = (passes) => {
 		let started = 0;

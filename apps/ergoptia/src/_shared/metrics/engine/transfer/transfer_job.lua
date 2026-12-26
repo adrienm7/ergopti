@@ -57,7 +57,8 @@ payload=$work/payload
 local PUBLISH_SCRIPT = [[
 set -u
 @cat@ "$1/header" "$1/payload" >"$2.part" || { @rm@ -f "$2.part"; exit 1; }
-@mv@ -f "$2.part" "$2" || { @rm@ -f "$2.part"; exit 1; }
+# mv puts a file inside a folder of that name, and says it succeeded
+[ ! -d "$2" ] && @mv@ -f "$2.part" "$2" || { @rm@ -f "$2.part"; exit 1; }
 ]]
 
 --- Arguments: work folder, transfer file, position of the payload's first byte.
@@ -296,7 +297,7 @@ function M.new(ports)
 			with_work(ports, on_done, function(work, finish) export(ports, path, work, finish) end)
 		end,
 		--- @return table|nil opened For import().
-		--- @return string|nil reason "not-a-transfer", "malformed", "check-mismatch", "wrong-code", …
+		--- @return string|nil reason "not-a-transfer", "damaged", "malformed" or "check-mismatch" (the code as typed), "wrong-code", …
 		open = function(path, code) return open(ports, path, code) end,
 		--- @param opened table From open().
 		--- @param on_done function ({ added, kept }) computers added and already there, or (nil, reason).

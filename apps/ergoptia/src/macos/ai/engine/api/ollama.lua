@@ -2545,7 +2545,7 @@ function M.fetch_sequential(full_text, tail_text, model_name, temperature,
 		if type(request_id_provider) == "function" then
 			local current_request_id = request_id_provider()
 			if initial_request_id ~= nil and current_request_id ~= initial_request_id then
-				Logger.debug(LOG, "Request batch cancelled: ID changed from %s to %s at step %d/%d",
+				Logger.debug(LOG, "Request batch canceled: ID changed from %s to %s at step %d/%d",
 					tostring(initial_request_id), tostring(current_request_id), attempt_index, max_attempts)
 				return false
 			end

@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import harness from './lib/linux-release-harness.cjs';
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 import { createRequire } from 'node:module';
 
 const { BUILD, load, tmp } = harness;

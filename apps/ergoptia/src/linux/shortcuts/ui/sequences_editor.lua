@@ -12,7 +12,7 @@
 --- FEATURES & RATIONALE:
 --- 1. A write is conditional on the bytes it was computed from, so an edit made
 ---    elsewhere in between is never overwritten.
---- 2. An action that needs a value stays listed and greyed, with the reason:
+--- 2. An action that needs a value stays listed and grayed, with the reason:
 ---    this window has no place to ask for it.
 --- 3. Works while paused, as every configuration window does (EDD-1).
 --- ==============================================================================
@@ -52,7 +52,7 @@ local function write(updates)
 	return true
 end
 
---- The picker's items, an action that needs a value greyed with the reason.
+--- The picker's items, an action that needs a value grayed with the reason.
 local function picker_items(Gestures)
 	local items = Gestures.get_picker_items()
 	require("shortcuts.engine.actions.every_action").grey_valued(items, Gestures.get_action_parameter_spec, I18n.get)

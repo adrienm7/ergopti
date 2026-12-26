@@ -102,7 +102,7 @@ Ask(Count := 2) {
 	return "asked " . (A_TickCount - _ReloadSuccessorStartTick < 5000)
 }
 ; The wait goes on for at most the time a driver may take to release its keys.
-Quiet(Text) => RegExReplace(RegExReplace(Text, "( wait\(12,0\) wait\(21,0\) serve\(12,21,200\)){3,}", " (again and again)"), "after \d+ ms", "after N ms")
+Quiet(Text) => RegExReplace(RegExReplace(Text, "( wait\(12,0\) wait\(21,0\) serve\(12,21,200\)){3,}", " (again and again)"), "after \d{1,5} ms", "after N ms")
 class Asked {
 	static Tell(Label, Said := 0, Count := 2) {
 		Story.Reset(Said)

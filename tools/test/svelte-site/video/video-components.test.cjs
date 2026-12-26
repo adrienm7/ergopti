@@ -66,6 +66,10 @@ assert.match(
 	/^0 10px 0 #121318, 0 18px 30px .* 0 0 0px .* 0%, transparent\)$/
 );
 assert.equal(up.props.style.color, 'rgba(255,255,255,0.86)');
+assert.equal(
+	up.props.style.border,
+	'2px solid color-mix(in srgb, var(--accent-blue) 0%, rgba(255,255,255,0.08))'
+);
 const down = key({
 	press: 1,
 	lit: 0.6,
@@ -113,6 +117,12 @@ assert.deepEqual(where(100), { x: 300, y: 100 });
 assert.deepEqual(where(500), { x: 300, y: 100 });
 assert.deepEqual(where(25, 10), { x: 25, y: 50 });
 assert.deepEqual(C.cursorAt([{ frame: 9, x: 1, y: 2 }], 0), { x: 1, y: 2 });
+// A jump (no travel) has arrived on its own frame.
+assert.deepEqual(where(30, 0), { x: 100, y: 200 });
+// A move that starts before the previous one is due takes over on that frame.
+const close = [way[0], way[1], { frame: 35, x: 300, y: 100 }];
+const share = h.ramp(30, 35 - 14, 14);
+assert.deepEqual(C.cursorAt(close, 30), { x: 100 + 200 * share, y: 200 - 100 * share });
 
 const pointer = (frame, props = {}) =>
 	h.render(C.Cursor, frame, { waypoints: way, frame, ...props })[0];
@@ -186,6 +196,7 @@ const stage = (frame, props) => h.render(Stage, frame, { children: 'in', ...prop
 const root = stage(300);
 assert.equal(root.props.className, 'bg tokens');
 assert.equal(h.text(root), 'in');
+assert.deepEqual(root.props.style, { fontFamily: 'sans', overflow: 'hidden' });
 for (const [frame, drift] of [
 	[0, 0],
 	[300, 0.5],
@@ -312,7 +323,11 @@ for (const [color, degrees] of [
 	['#ff8000', (128 / 255) * 60],
 	['#ff0080', 360 - (128 / 255) * 60],
 	['#40ff00', (-64 / 255 + 2) * 60],
-	['#0040ff', (-64 / 255 + 4) * 60]
+	['#0040ff', (-64 / 255 + 4) * 60],
+	// No channel at zero or full: the spread is neither the maximum nor one.
+	['#c08040', 30],
+	['#40c080', 150],
+	['#8040c0', 270]
 ]) {
 	const got = Number(hue(color).match(/^hsl\(([\d.]+), 50%, 25%\)$/)[1]);
 	assert.ok(Math.abs(got - degrees) < 1e-9, `${color}: ${got} is not ${degrees}`);
@@ -371,6 +386,13 @@ assert.deepEqual(
 );
 assert.equal(rule.props.style.background, 'rgba(255,255,255,0.3)');
 assert.deepEqual([h.text(hint), h.text(info)], ['H', 'I']);
+assert.deepEqual(
+	[hint, info].map((n) => n.props.style),
+	[
+		{ color: '#222222', fontSize: 20 },
+		{ color: '#111111', fontSize: 18 }
+	]
+);
 const short = prediction({ revealed: 2, active: 1 }).children[0];
 assert.deepEqual(parts(short).slice(2), [
 	['fi', '#333333'],

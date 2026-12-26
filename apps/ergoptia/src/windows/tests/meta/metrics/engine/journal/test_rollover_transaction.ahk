@@ -143,3 +143,13 @@ for _KLRTR_ReaderSpec in [
 ]
 	Test("meta keystats rollover: actual " . _KLRTR_ReaderSpec.Name . " reader evidence preserves epoch (rollover-reader-evidence)",
 		_KLRTR_ReaderEvidence.Bind(_KLRTR_ReaderSpec))
+
+; FormatTime follows the calendar of the Windows user: where its years differ, no
+; saved day would ever read back as itself, and the journal would never rotate.
+_KLRTR_DaysIgnoreTheUserCalendar() {
+	for Name in ["_KL_JournalDateValid", "KLR_PrevDay"]
+		Assert(!InStr(_StripFullLineComments(_KLRTR_Body(Name)), "FormatTime("),
+			Name . " must compute a stored day without the user's calendar")
+}
+Test("meta keystats rollover: a stored day does not depend on the user's calendar (stored-day-calendar)",
+	_KLRTR_DaysIgnoreTheUserCalendar)

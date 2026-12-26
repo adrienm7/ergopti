@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
+const { SITE_ROUTES } = require('../../ci/release/site-artifact.cjs');
 
 const FRENCH = '/fr';
 const NARROW = { width: 390, height: 844 };
@@ -42,7 +42,8 @@ function describe() {
 	return {
 		language: document.documentElement.lang,
 		other: document.querySelector('.language a:not([aria-current])').href,
-		offered: [...document.querySelectorAll('.language a')].map((link) => [
+		// The language shown is no link (LanguageChoice.svelte), but it is offered with the others.
+		offered: [...document.querySelectorAll('.language a, .language [aria-current]')].map((link) => [
 			link.textContent.trim(),
 			link.querySelector('img').naturalWidth > 0,
 			link.ariaCurrent

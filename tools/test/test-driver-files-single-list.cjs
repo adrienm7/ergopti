@@ -5,7 +5,7 @@
  * MODULE: Driver Files Are Listed In One Place — Gate
  * DESCRIPTION:
  * Refuses a check that reads the unit tests of a driver after listing them with
- * its own code. lib/driver-files.cjs lists them, so a test kept elsewhere than the
+ * its own code. driver-files.cjs lists them, so a test kept elsewhere than the
  * driver's tests folder stays read by every check.
  *
  * FEATURES & RATIONALE:
@@ -27,11 +27,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { rel, REPO_ROOT } = require('#paths');
-const { filesUnder, trackedUnder } = require('../lib/driver-files.cjs');
+const { filesUnder, trackedUnder } = require('../lib/drivers/driver-files.cjs');
 const { isRecordedRead } = require('./lib/check-scans.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
-const SHARED_LIST = rel('tools.lib', 'driver-files.cjs');
+const SHARED_LIST = rel('tools.lib', 'drivers/driver-files.cjs');
 const EXTENSION_OF = {
 	'ergoptia.windows': 'ahk',
 	'ergoptia.macos': 'lua',
@@ -43,8 +43,10 @@ const COPIES = 'copies a driver as a package or a checkout holds it, without jud
 const SPAWNS = 'runs a script that this gate already holds to the shared list';
 const ONE_FOLDER = 'lists one known folder that holds no unit test';
 const INCLUDES = 'follows the #Include lines of the runner, which name every test it runs';
+const OWN_CHECK = 'compares the shared rule with what Git holds, so it cannot ask that rule';
 /** The checks that read driver tests without the shared list, and why. */
 const EXEMPT = new Map([
+	['driver-tests', OWN_CHECK],
 	['js-0019', SPAWNS],
 	['js-0028', COPIES],
 	['js-0031', COPIES],
@@ -78,6 +80,7 @@ const EXEMPT = new Map([
 	['corpus-replayed', WHOLE],
 	['legacy-folder-names', WHOLE],
 	['shipped-av-surface', WHOLE],
+	['tools-ci-ci-av-surface-limits', SPAWNS],
 	['visual-geometry', COPIES],
 	['windows-receiving-census', INCLUDES]
 ]);
@@ -157,6 +160,9 @@ const RUNNER_FAKES = ['core/runner_cli_child.lua', 'discovery_runner_probe.lua']
 	rel('ergoptia.macos', 'tests/support', name)
 );
 
+// The shared list of the AutoHotkey suite itself.
+const AHK_SHARED_LIST = rel('ergoptia.windows', 'tests/support/module_test_files.ahk');
+
 /** Whether a test of the suite lists the folders of the other tests. */
 const listsTests = (source) =>
 	(LUA_FOLDER.test(source) && LUA_LIST.test(source)) || AHK_LIST.test(source);
@@ -170,7 +176,11 @@ test('no test of a driver lists the folders of the other tests', () => {
 			.filter((file) => fs.existsSync(path.join(REPO_ROOT, file)))
 			.filter((file) => /\.(?:lua|ahk)$/.test(file) && listsTests(readSource(file)))
 	);
-	assert.deepEqual(offenders.sort(), RUNNER_FAKES, 'ask the shared list of the driver instead');
+	assert.deepEqual(
+		offenders.sort(),
+		[...RUNNER_FAKES, AHK_SHARED_LIST],
+		'ask the shared list of the driver instead'
+	);
 });
 
 test('the shared list gives what the disk and Git hold', () => {

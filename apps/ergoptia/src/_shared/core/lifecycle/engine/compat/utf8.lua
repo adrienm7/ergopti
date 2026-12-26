@@ -184,7 +184,6 @@ local function utf8_codepoint(s, i, j)
 	i = i or 1
 	j = j or i
 	local results = {}
-	local pos = 1
 	local cp_idx = 0
 	local iter = utf8_codes(s)
 	while true do

@@ -13,13 +13,18 @@
 ; What nobody owns is simply put back before each test: the files the driver
 ; refuses to write until it restarts, the navigation layer, the submenus waiting
 ; for their rows, the registered hotstrings, an expansion the next Backspace would
-; undo, the time of the last key, the application in front, the one the metrics
-; time and the counts they have not written, the log's level and the lines it holds
-; back, the pollers of finished child processes, a warm-up to ask again, the open latency frames, the
-; hotstring categories a menu build added and the owners of the keyboard output.
+; undo, the keyboard asked for a held modifier, the time of the last key, the
+; application in front, the one the metrics time and the counts they have not
+; written, the log's level and the lines it holds back, the prediction on screen, the
+; pollers of finished child processes, a warm-up to ask again, the open latency
+; frames, the hotstring categories a menu build added, the owners of the keyboard
+; output and the menu redraws an update asked for.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+#Include %A_LineFile%\..\timers_due.ahk
+#Include %A_LineFile%\..\..\updater\scripted_request.ahk
 
 ; @returns {Map} label -> true for each owner held now.
 ProcessResidueHeld() {
@@ -74,7 +79,9 @@ ProcessStatePutBack() {
 	global _MenuDeferredChildren
 	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT, _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_Ollama_WarmupRetryFn
-	static MinLevel := LOGGER_MIN_LEVEL
+	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
+	global _PrefixModifierIsDown
+	static MinLevel := LOGGER_MIN_LEVEL, ModifierIsDown := _PrefixModifierIsDown
 	; A file whose read once failed refuses every write until a restart. Each test
 	; stands for one: a refusal left on the suite's own config.toml failed forty
 	; tests of configuration writes in some orders, the first one far away.
@@ -88,6 +95,8 @@ ProcessStatePutBack() {
 	HSE_RegistryClear()
 	HSE_Undoable := ""
 	_PrefixIdleForgotten := 0
+	; A test answers in place of the keyboard, and the next one read its keys as held.
+	_PrefixModifierIsDown := ModifierIsDown
 	; The key of an earlier test would read as a pause, which starts a new word.
 	_PrefixLastKeyTick := ""
 	; The logger withholds a line equal to a recent one: a test that expects its line
@@ -101,6 +110,9 @@ ProcessStatePutBack() {
 		_LoggerRefreshFastFlags()
 	}
 	_Stub_ResetOutputHost()
+	; A prediction still on screen keeps Tab, which then completed no hotstring.
+	_Stub_LlmTooltipVisible := false, _Stub_LlmTooltipLoading := false
+	_Stub_LlmTooltipText := "", _Stub_LlmPresentedRecord := 0
 	KLHook.prev_app := "", KLHook.prev_title := ""
 	KLHook.app_entered_at := 0, KLHook.title_entered_at := 0
 	; Counts no ledger has taken yet: the next reader wrote them into its own database.
@@ -120,6 +132,34 @@ ProcessStatePutBack() {
 	_HotPathResetForTest()
 	_ProcessResidueCategoriesPutBack()
 	_ProcessResidueOutputOwnersPutBack()
+	_ProcessResidueRedrawsPutBack()
+}
+
+; An update that ends redraws the tray menu a moment later. The redraw a test left
+; behind ran for real inside the next one, which read its log lines as its own: it is
+; served here instead, on no menu. Only a test that asked for one costs the wait.
+_ProcessResidueRedrawsPutBack() {
+	static MARGIN_MS := 10, LONGEST_MS := 50
+	static Asked := _ProcessResidueWatchRedraws()
+	if !Asked.Any
+		return
+	Asked.Any := false
+	Delay := Max(LONGEST_MS, TimingsGet("adapters", "updater_callback_defer_ms")) + MARGIN_MS
+	UpdaterDoubles_With([[RebuildTrayMenu, (*) => true]], () => TestTimersDue(Delay))
+}
+
+; Notes each request for a later redraw, which goes on as before.
+; @returns {Object} Any: whether one was asked for.
+_ProcessResidueWatchRedraws() {
+	Asked := {Any: false}
+	Watch(Target, Args*) {
+		Asked.Any := true
+		return (Func.Prototype.GetOwnPropDesc("Call").Call)(Target, Args*)
+	}
+	for Target in [_Updater_ScheduleMenuRebuildForRequest, _Updater_ScheduleMenuRebuildForGeneration,
+		_Updater_ScheduleCheckIntervalMenu, _Updater_RebuildMenuSoon]
+		Target.DefineProp("Call", {Call: Watch})
+	return Asked
 }
 
 ; A keyboard owner left "started" on a test's port refuses the hide of every later

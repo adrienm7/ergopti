@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const { filesOf } = require('../lib/download-only-layouts.cjs');
+const { filesOf } = require('../lib/layouts/download-only-layouts.cjs');
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-registry-'));
 const registry = path.relative(REPO_ROOT, folder).split(path.sep).join('/');

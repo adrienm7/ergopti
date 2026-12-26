@@ -1,0 +1,380 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{keyviz}/src/**/*.js",
+				"{layouts}/src/**/*.js",
+				"{format}/src/**/*.js",
+				"!**/_generated/**"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "const char = /\\p{Script=Hangul}/u.test(composed) ? composed : composed.normalize('NFD')[0];",
+			"original": "/\\p{Script=Hangul}/u.test(composed)",
+			"replacement": "false",
+			"reason": "Every non-mark Hangul code point has a Hangul first code point under NFD (checked over all of Unicode), which no earlier width class matches, so it gets the same 0.92 either way."
+		},
+		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "const char = /\\p{Script=Hangul}/u.test(composed) ? composed : composed.normalize('NFD')[0];",
+			"original": "/\\p{Script=Hangul}/u",
+			"replacement": "/(?!)/",
+			"reason": "Every non-mark Hangul code point has a Hangul first code point under NFD (checked over all of Unicode), which no earlier width class matches, so it gets the same 0.92 either way."
+		},
+		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "if (index === 0) return [];",
+			"original": "index === 0",
+			"replacement": "false",
+			"reason": "Only a word that starts with a soft hyphen gains a break, a lone hyphen. It is the shortest start, so any other fitting break is taken first; without one, the rest has no fitting break either and the line stays refused."
+		},
+		{
+			"file": "{keyviz}/src/common/action_legend.js",
+			"source": "y: middle + (index - (lines.length - 1) / 2) * size * ACTION.lineHeight,",
+			"original": "*",
+			"replacement": "/",
+			"reason": "ACTION.lineHeight is 1, so multiplying and dividing by it give the same place."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/build.js",
+			"source": "const owner = key.code !== undefined ? FINGER_OF.get(key.code) : undefined;",
+			"original": "key.code !== undefined",
+			"replacement": "true",
+			"reason": "FINGER_OF holds no undefined key, so get(undefined) returns the same undefined as the guarded branch."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/build.js",
+			"source": "if (key.bottom) Object.freeze(key.bottom);",
+			"original": "key.bottom",
+			"replacement": "true",
+			"reason": "Object.freeze(undefined) returns undefined without error, so freezing a missing bottom legend does nothing."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "dy: ERGODOX_STAGGER[0],",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the built geometry is identical."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "left.push({ id: 'L_B0', x: 0.5, y: 4 + ERGODOX_STAGGER[0], hand: 'left', finger: 'pinky' });",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the built geometry is identical."
+		},
+		{
+			"file": "{keyviz}/src/common/geometries/ergonomic.js",
+			"source": "right.push({ id: 'R_B0', x: 17, y: 4 + ERGODOX_STAGGER[0], hand: 'right', finger: 'pinky' });",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ERGODOX_STAGGER[0] and ERGODOX_STAGGER[1] are both 0.375, so the built geometry is identical."
+		},
+		{
+			"file": "{keyviz}/src/common/geometry.js",
+			"source": "for (let i = 0; i < flat.length; i++)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At i === flat.length the inner loop starts at length + 1 and never runs, so flat[i] is never read."
+		},
+		{
+			"file": "{keyviz}/src/common/keylayout.js",
+			"source": "return { closing, name: name[0], attrs, selfClosing, next: position + 1 };",
+			"original": "+",
+			"replacement": "-",
+			"reason": "next only starts the following search for '<'; one or two characters before '>' belong to this tag (name, space, quote, slash), never a '<', so the same tag is found next."
+		},
+		{
+			"file": "{keyviz}/src/common/keylayout.js",
+			"source": "const match = /^<\\/?([A-Za-z][A-Za-z0-9]*)[\\s/>]/.exec(text.slice(at, at + 64));",
+			"original": "64",
+			"replacement": "65",
+			"reason": "Only walked element names (at most about a dozen characters) can answer true, and their match ends far before 64, so one more character changes no answer."
+		},
+		{
+			"file": "{keyviz}/src/common/keylayout.js",
+			"source": "if (actions.has(attrs.id)) action = { whens: new Map(), discarded: true };",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The discarded flag is never read: the duplicate action object is not stored in the actions map, so its value changes nothing."
+		},
+		{
+			"file": "{keyviz}/src/common/layers.js",
+			"source": "if (VIEWS.includes(layer)) return [];",
+			"original": "VIEWS.includes(layer)",
+			"replacement": "false",
+			"reason": "For 'all' and 'base' the following split and COMBINING filter already return an empty list, the same as the early return."
+		},
+		{
+			"file": "{keyviz}/src/common/layers.js",
+			"source": "else if (state.layer === 'base') options.single = 'base';",
+			"original": "state.layer === 'base'",
+			"replacement": "false",
+			"reason": "When state.layer is 'base' the next branch (layer !== 'all') assigns single = state.layer, which is 'base' as well."
+		},
+		{
+			"file": "{keyviz}/src/common/layers.js",
+			"source": "else if (state.layer === 'base') options.single = 'base';",
+			"original": "'base'",
+			"replacement": "''",
+			"reason": "When state.layer is 'base' the next branch (layer !== 'all') assigns single = state.layer, which is 'base' as well."
+		},
+		{
+			"file": "{keyviz}/src/common/navigation.js",
+			"source": "if (key === from) continue;",
+			"original": "key === from",
+			"replacement": "false",
+			"reason": "The current key is 0 along every direction from itself, so the 'along <= 0.01' guard skips it anyway."
+		},
+		{
+			"file": "{keyviz}/src/common/render.js",
+			"source": "const place = entry.stack ? stackPlaces?.get(entry.stack) : undefined;",
+			"original": "entry.stack",
+			"replacement": "true",
+			"reason": "stackPlaces only holds the keys 'top' and 'bottom', so get(undefined) returns undefined like the other branch."
+		},
+		{
+			"file": "{keyviz}/src/common/view_model.js",
+			"source": "const normal = source !== undefined ? model.keys[source] : undefined;",
+			"original": "source !== undefined",
+			"replacement": "true",
+			"reason": "Without a source both model.keys[undefined] and cells[undefined] are undefined, the value of the other branch."
+		},
+		{
+			"file": "{keyviz}/src/common/view_model.js",
+			"source": "const row = source !== undefined ? (opensActive ? normal : cells[source]) : undefined;",
+			"original": "source !== undefined",
+			"replacement": "true",
+			"reason": "Without a source both model.keys[undefined] and cells[undefined] are undefined, the value of the other branch."
+		},
+		{
+			"file": "{keyviz}/src/common/view_model.js",
+			"source": "const value = entry.kind === 'text' ? entry.text : entry.text;",
+			"original": "entry.kind === 'text'",
+			"replacement": "true",
+			"reason": "Both branches of the ternary are entry.text, so no condition can change the value."
+		},
+		{
+			"file": "{keyviz}/src/common/view_model.js",
+			"source": "const value = entry.kind === 'text' ? entry.text : entry.text;",
+			"original": "entry.kind === 'text'",
+			"replacement": "false",
+			"reason": "Both branches of the ternary are entry.text, so no condition can change the value."
+		},
+		{
+			"file": "{keyviz}/src/common/view_model.js",
+			"source": "const value = entry.kind === 'text' ? entry.text : entry.text;",
+			"original": "===",
+			"replacement": "!==",
+			"reason": "Both branches of the ternary are entry.text, so no condition can change the value."
+		},
+		{
+			"file": "{keyviz}/src/common/view_model.js",
+			"source": "const value = entry.kind === 'text' ? entry.text : entry.text;",
+			"original": "'text'",
+			"replacement": "''",
+			"reason": "Both branches of the ternary are entry.text, so no condition can change the value."
+		},
+		{
+			"file": "{keyviz}/src/common/view_model.js",
+			"source": "if (['overlay', 'caption', 'action'].includes(entry.kind)) return entry.name;",
+			"original": "'caption'",
+			"replacement": "''",
+			"reason": "A caption is a text whose name equals its text, in the single slot with no merged layer: both paths return it."
+		},
+		{
+			"file": "{keyviz}/src/web/exporter.js",
+			"source": "copy.setAttribute('xmlns', SVG_NS);",
+			"original": "copy.setAttribute('xmlns', SVG_NS)",
+			"replacement": "void 0",
+			"reason": "XMLSerializer declares the SVG namespace of an element in it by itself, and the parsed board already carries xmlns."
+		},
+		{
+			"file": "{keyviz}/src/web/exporter.js",
+			"source": "setTimeout(() => URL.revokeObjectURL(url), 0);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both delays only defer the URL revocation to a later task after the click; Node and browsers make no usable difference of 0 and 1 ms."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "let instances = 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter only makes the board ids unique; no caller depends on which number the first board gets."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "if (changed.length > 0) {",
+			"original": "changed.length > 0",
+			"replacement": "true",
+			"reason": "With nothing changed the block only parses an empty fragment in a detached element and replaces no node."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "if (changed.length > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With nothing changed the block only parses an empty fragment in a detached element and replaces no node."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "fresh.innerHTML = changed.map((i) => parts.keys[i]).join('');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The separator parses as text nodes of the detached container, and only its element children are moved to the board."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "altered.clear();",
+			"original": "altered.clear()",
+			"replacement": "void 0",
+			"reason": "Every altered key was just replaced or the board redrawn, so the stale entries match no node of a later drawing."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "if (!button) return;",
+			"original": "!button",
+			"replacement": "false",
+			"reason": "refocus only runs with a focusId that render() kept among the view's keys, and every view key is drawn with a .keyviz-button."
+		},
+		{
+			"file": "{keyviz}/src/web/mount.js",
+			"source": "apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), false);",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A focused key holds the tab stop the drawing or the magnifier marked, so it is drawn again and line 680 focuses the new one; refocus then only repeats that focus."
+		},
+		{
+			"file": "{keyviz}/src/web/press.js",
+			"source": "const up = () => pressed && setTimeout(settle, 0);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both delays run the task in a later turn, after the click; Node treats a 0 ms timeout as 1 ms."
+		},
+		{
+			"file": "{layouts}/src/web/index.js",
+			"source": "if (rows === null) rows = emulation.rowMap(PHYSICAL_KEYS);",
+			"original": "rows === null",
+			"replacement": "true",
+			"reason": "rowMap is a pure function of the constant key registry and sessions only read it: rebuilding it changes nothing."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return point === undefined ? '' : String.fromCodePoint(point);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Only empty text reaches this branch; its one caller compares the result with the text and returns '' both for '' and for a different string."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "if (mac === undefined || index === undefined) return '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The only caller has already refused a code without a mac keycode and passes ctrl, alt or win, whose levels compileLevels always sets, so the branch is unreachable."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { char: null, emulated: false };",
+			"original": "{ char: null, emulated: false }",
+			"replacement": "undefined",
+			"reason": "chordChar is private and decide calls it only with a modifier held and a code in macCodes, so this first refusal is unreachable."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { char: null, emulated: false };",
+			"original": "false",
+			"replacement": "true",
+			"reason": "chordChar is private and decide calls it only with a modifier held and a code in macCodes, so this first refusal is unreachable."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return point === undefined ? '' : String.fromCodePoint(point);",
+			"original": "point === undefined",
+			"replacement": "false",
+			"reason": "firstCodePoint only receives resolve()'s text of kind 'text', which printable() guarantees is non-empty."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "if (mac === undefined || index === undefined) return '';",
+			"original": "mac === undefined || index === undefined",
+			"replacement": "false",
+			"reason": "Its only caller checked macCodes.has(code), and compilation always sets levels.ctrl, alt and win: both operands are always false."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "if (mac === undefined || index === undefined) return '';",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Its only caller checked macCodes.has(code), and compilation always sets levels.ctrl, alt and win: both operands are always false."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "if (resolved.kind === 'dead')",
+			"original": "resolved.kind === 'dead'",
+			"replacement": "true",
+			"reason": "The descriptors only feed the number-row policy, which classes a dead one with an empty State or a 'none' one alike as typing nothing."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { Kind: 'none', Text: '' };",
+			"original": "{ Kind: 'none', Text: '' }",
+			"replacement": "undefined",
+			"reason": "The descriptors only feed the number-row policy, whose descriptor() rejects undefined and every Kind but a complete text or dead."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { Kind: 'none', Text: '' };",
+			"original": "'none'",
+			"replacement": "''",
+			"reason": "The descriptors only feed the number-row policy, whose descriptor() rejects undefined and every Kind but a complete text or dead."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return { Kind: 'none', Text: '' };",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The descriptors only feed the number-row policy, whose descriptor() rejects undefined and every Kind but a complete text or dead."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "if (!(ctrl || alt || win) || !session.model.macCodes.has(code))",
+			"original": "!(ctrl || alt || win) || !session.model.macCodes.has(code)",
+			"replacement": "false",
+			"reason": "decide() calls chordChar only with a chord held and a code that has a macOS key code, so the guard is never true."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return resolved.kind === 'none' ? '' : resolved.text;",
+			"original": "resolved.kind === 'none'",
+			"replacement": "false",
+			"reason": "Every 'none' resolution has the empty string as its text, so returning resolved.text gives the same ''."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "return resolved.kind === 'none' ? '' : resolved.text;",
+			"original": "'none'",
+			"replacement": "''",
+			"reason": "Every 'none' resolution has the empty string as its text, so returning resolved.text gives the same ''."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_emulation.js",
+			"source": "if (!(ctrl || alt || win) || !session.model.macCodes.has(code))",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Outer operator only: decide() enters with a chord held and a known code, so both operands are false with either operator (the inner '||' is killed)."
+		},
+		{
+			"file": "{layouts}/src/web/keylayout_model.js",
+			"source": "if (matches)",
+			"original": "matches",
+			"replacement": "true",
+			"reason": "The extra loop can only set matches to false, so running it when matches is already false changes nothing."
+		}
+	]
+}

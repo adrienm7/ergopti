@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { stripHtmlBlocks, stripHtmlComments, stripTags } = require('../lib/html-strip.cjs');
+const { stripHtmlBlocks, stripHtmlComments, stripTags } = require('../lib/text/html-strip.cjs');
 
 for (const [html, expected] of [
 	['a<!-- x -->b', 'ab'],

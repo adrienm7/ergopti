@@ -11,6 +11,61 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Resume here: state of 2026-12-26
+
+Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (after 2.0). In this order:
+
+- [ ] **Publish the first 2.0.0 prerelease.** The complete CI run of `94b0bf23eb` publishes `v2.0.0-dev.1` when green.
+      A red is fixed on `dev`; a job that ran and failed is never run again.
+- [ ] **Land the assembled batch** (about 70 commits: features moved into packages, engine renamed, tools by area, phone
+      keyboard) on `dev` once the prerelease is out and its pre-push checks pass.
+- [ ] **Land the phone keyboard 0.34.0** (branch `android-016`, on `dev` up to 0.32.0): suggestions sent away by a long press, the
+      selected text changed or made a hotstring, several copies pasted together, one application apart, training.
+- [ ] **Phone keyboard, approved by the maintainer on 2026-12-26:** the « Keyboard » lines below, one at a time, in order.
+- [ ] Keyboard: one-handed and floating keyboard, above all for the unfolded screen.
+- [ ] Keyboard: learn where this user touches each key and shift the areas, the drawing unchanged.
+- [ ] Keyboard: an optional row with Ctrl, Alt, Esc and Tab.
+- [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
+      keys of its own; pictures of the user as memes, found by the words they give them.
+- [ ] **Share more between the phone and the computers** (maintainer, 2026-12-26): only what is Android's own stays in
+      `apps/ergoptia/src/android`. To move into packages: the emoji list and its search, the clipboard rules, the shapes and
+      columns of the keyboard, the palettes, and the settings, described once as data and drawn by each system.
+- [ ] **Prepare the iOS keyboard** (maintainer, 2026-12-26): the word engine and the hotstrings are plain Java without
+      Android; try to translate them (J2ObjC) before writing them again in Swift, and replay the same recorded cases. Build
+      and test on the simulator in CI. Testing on an iPhone needs TestFlight, so an Apple developer account.
+- [ ] **Autofilled codes:** show the code of a message that Android offers to keyboards (inline suggestions, Android 11).
+- [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
+      a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
+      thousand copies.
+- [ ] **In progress on their own branches (2026-12-26, evening):** `deps-security`, `android-performance`, `android-tests`,
+      `android-audit-fixes`, `android-shared` (data shared with the computers), `android-comfort` (one-handed, floating, touch
+      areas, Ctrl row), `keyboard-languages`, `ios-keyboard`, `site-phone-keyboard`, `ci-unstable`. Each is brought up to date on
+      the `dev` that the mutation fleet announces in `conversation.md`, then landed one by one.
+- [ ] **Bring back the lint and CI commits of the phone keyboard** (`0f92e5c158`, `a6fc43daf1`).
+- [ ] **More languages in the word engine:** German, Spanish, Italian, Portuguese and Dutch are ready on
+      `keyboard-intelligence` (`18726ce08f..3982b00fc8`). To land them: a `glued` line per language in `context.toml`,
+      measured with words stuck two by two; the copy of `languages/<name>/words.txt` in `make-assets.mjs`; capitals kept by a
+      correction (« Straße »); the scan records of the dictionaries, by name.
+- [ ] **One learning core for the phone and the computers:** written in Lua on the same branch, and generated for AutoHotkey
+      and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
+- [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+- [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
+      `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
+      by area.
+- [ ] **Delete the branches ticked in [TODO-branches.md](TODO-branches.md)**: one command does it. The workflow
+      `finished-branches.yml` then removes each branch whose work is on `dev`, a day after its last push.
+- [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
+- [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
+      code, packages, tests and tools remain.
+- [ ] **Regression test for the retry on the prior release's log** in `run-compiled-save-upgrade.ps1`.
+- [ ] **`MenuRenderer_AppendFrameData` has no caller:** use it or remove it.
+- [ ] **Find why the Windows reload loses a key** in the stress job « prepared off ». It does not block a release.
+
+Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
+xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, delete the branch `perf-windows-before`, decide
+whether the computer learns words by default, and say when 2.0.0 goes to `main`.
+
 ## Blocks every release: updates from the published versions (2026-12-23)
 
 - [ ] **[macOS] What the update keeps beyond the app itself: permissions and login item, from the published v1.2.0, on the
@@ -24,7 +79,7 @@ This file lists features and fixes. The checks only real hardware can answer are
       run 51370923366) and Windows too (run 51348244415); the macOS job was skipped in every `dev` run from 2026-12-22 to
       2026-12-24, a macOS end-to-end or build job being red before it.
 
-## Priority: finish the source reorganisation (maintainer, 2026-12-22)
+## Priority: finish the source reorganization (maintainer, 2026-12-22)
 
 - [ ] **Move the app's features into packages, as soon as possible, without waiting for v1.3.** The roots are done
       (`src/` and `static/` are gone, 17 packages hold their code by OS), but most files still live in
@@ -60,7 +115,7 @@ From the 2026-12-09 requests: Escape during a macOS screenshot is a silent cance
 auto-click app list clicks in every app on the three OS (25f1cb9bb6); field checks `screenshot_escape_silent` and
 `keep_awake_empty_apps` in TODO-tests-macos.md.
 The 69 CodeQL alerts #107 to #175 are fixed in code on `dev`, none dismissed (maintainer decision of 2026-12-09):
-shared escapers (`tools/lib/text-escape.cjs`), one HTML strip scanner (`tools/lib/html-strip.cjs`), bash scripts run
+shared escapers (`tools/lib/text/text-escape.cjs`), one HTML strip scanner (`tools/lib/text/html-strip.cjs`), bash scripts run
 from a file (`spawnBashScript`), the site test server redirecting to its own directories only, bounded mock LLM
 requests, a per-run container API key, the relay hop accepting only an offered SOCKS method, and the archived refusal
 probe made linear. They close on the first `main` analysis that holds the fixes.
@@ -69,9 +124,9 @@ take literals through `escapeRegExp`, the dev banner check strips through `html-
 method, RFC 1928) is dismissed as a false positive with its reason. CodeQL Go (default setup) analyses the
 `native_http` root package and resolves `golang.org/x/sys/unix`: no pin is needed.
 The 2026-12-16 release broke three times on lanes only `main` runs: every other ref now runs a « Mutation rehearsal »
-lot (`tools/ci/mutation-rehearsal.cjs`) and the macOS release launch observer's unit tests on every build.
+lot (`tools/ci/drills/mutation-rehearsal.cjs`) and the macOS release launch observer's unit tests on every build.
 
-## Resume here
+## Resume here: earlier list
 
 Any agent can continue from this file alone. Follow [AGENTS.md](AGENTS.md) and the skills it routes; report to the
 maintainer in French with Paris times, ask questions as multiple choice with the recommended option first, and record
@@ -81,7 +136,7 @@ every maintainer request here.
   `git push origin HEAD:refs/heads/dev`. Never force-push, never a merge commit (rebase branches, do not merge `dev`
   into them), never `main`, a tag, a release or a `Dev-Prerelease: yes` trailer. Do not touch
   `remap-runtime-v16.3.0-ergopti.6` or the ci-seed tags. `vendor/remap-runtime/manifest.json` moves only with a
-  published runtime build (the maintainer authorised the 16.3.0-ergopti.8 pin of the Ergoptia rename on 2026-12-14).
+  published runtime build (the maintainer authorized the 16.3.0-ergopti.8 pin of the Ergoptia rename on 2026-12-14).
 - **Branches** (maintainer, 2026-12-06): land every finished branch on `dev` at once (rebase, push), then
   delete its worktree and branch; GitHub keeps only `main`, `dev`, `gh-pages`, `sparkle-appcasts` and `mutation`
   (never touch `mutation`). Helper tools go in the repository; nothing large on C: (WSL Debian lives in
@@ -122,11 +177,10 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
+- **macOS "What's new" window on a slow start:** `updater/ui/changelog` still sends its queued texts after
+  `webview_ready_safety_flush_ms` even if the page has not loaded, which loses them. The download window had the same
+  fault; use its `javascript.lua` `when_loaded`.
 - **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
-  - [ ] **Rename the embedded Hammerspoon.app, with its TCC migration (maintainer decision, 2026-12-21).** The
-        macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the permission lists.
-        Rename them after the app and carry the users' grants over (the TCC identity changes, so the app guides the
-        re-grant once). The Mac check is `embedded_runtime_rename_regrant` in TODO-tests-macos.md.
   - The start-up shortcut Windows retargets after the exe's rename (`legacy_exe_rename.ahk`) still gets the former
     description, « Ergopti login startup »; a new one has the application's name.
   - The site's Compare and Platforms pages keep naming AutoHotkey and Hammerspoon (maintainer decision, 2026-12-21).
@@ -164,7 +218,7 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
       repository internals. Python parts offer the same split as pip extras (`pip install ergopti[keyviz]`).
       Prepared, still `private`: the first wave (keyviz, tap-hold, hotstrings-web, layouts, analyzer), then keyboard-web,
       emulator, optimizer and layout-optimot, then metrics, updater, ergotype-engine, format and generator (2026-12-24).
-      Then corpus (the frequency tables whose licence is open), i18n, ai and editor. The Linux converter is the pip package `ergopti`
+      Then corpus (the frequency tables whose license is open), i18n, ai and editor. The Linux converter is the pip package `ergopti`
       (`pip install "ergopti[xkb]"`; the name is free on PyPI); the other Python parts are repository scripts. Next:
       `hotstrings` and `hotstrings-catalog` once their folders have moved and the provenance of the derived sections is
       settled, and the modules that leave the app tree.
@@ -173,7 +227,7 @@ and its codegen are retired, and the plus variant reads its hotstring layers and
 
 Design: [layout-editor.md](packages/layout/editor/docs/layout-editor.md), [layout-analysis.md](packages/analysis/analyzer/docs/layout-analysis.md),
 [analyser-scores.md](packages/analysis/analyzer/docs/analyser-scores.md), [layout-optimizer.md](packages/analysis/optimizer/docs/layout-optimizer.md); the
-analyser study is [packages/analysis/analyzer/docs/layout-analysers/report.md](packages/analysis/analyzer/docs/layout-analysers/report.md) (its section 15
+analyzer study is [packages/analysis/analyzer/docs/layout-analysers/report.md](packages/analysis/analyzer/docs/layout-analysers/report.md) (its section 15
 waits for the maintainer's review).
 
 ## Parity audit
@@ -226,7 +280,7 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the runtime reinstall); (2) the helper's `vhid-print-status-<n>` note ships with the next runtime build. The
   application name placeholder is done (`{@app}`, filled by `_shared/core/i18n/engine/product_names.lua`).
 - **Ergoptia rename, macOS (maintainer decision, 2026-12-14; every identifier moved with the maintainer's
-  authorisation).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
+  authorization).** Done in code: `fr.ergopti.*` bundle, signing and launchd identifiers, `Ergoptia.app`, the owned
   runtime under `/Library/Application Support/Ergoptia` with its per-user `karabiner` home in the Ergopti support
   folder (runtime 16.3.0-ergopti.8), the first-start rename of a Sparkle-updated `ErgoptiPlus.app`, the copy of the
   former preferences, the one-time re-grant notice, the retirement of the former runtime in the first install's
@@ -282,17 +336,17 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
   the ★ remap was removed on 2026-11-22; its base level now comes from `ergopti_plus.keylayout` too (★ on KeyC, j on
   the ¨ key, ¨ on AltGr+Shift).
 - **Tests.** Maintainer request (2026-12-16, « fais la conversion des tests Windows »): convert the Windows tests that
-  read driver source into behaviour tests, highest value first, each converted test seen failing once against a
+  read driver source into behavior tests, highest value first, each converted test seen failing once against a
   deliberately broken production line; 3,672 source reads when the request was made. For 2.0.0, only the tests that
   guard lost settings, stuck keys and wrong typed text (decided on 2026-12-24).
-  Source assertions left to convert to behaviour (3,526 `_Driver*` source reads in 973 files; 66 meta
+  Source assertions left to convert to behavior (3,526 `_Driver*` source reads in 973 files; 66 meta
   files still name `A_IsSuspended`, 55 of them outside comments; `tools/test/source-read-baseline.json` may only
   shrink). Counted over `windows/tests/**/*.ahk` as calls to
   `_DriverFuncBody`, `_DriverFuncBodyOrEmpty`, `_DriverSourceConcat`, `_DriverSourceNoComments`, `_DriverDirConcat`,
   `_DriverDirsConcat` and `_DriverFileSource`, and as `tests/meta` files containing `A_IsSuspended`. Guards that
   would send keys, paste or move the cursor when broken (text sender, inline auto-type, tap-hold, dead keys,
   `SimulateActivity`, the keep-awake start, the bridge start) need a seam first. Guarded a second time downstream,
-  so a behaviour test of their own guard could not fail: the ROI half-life tick, the click handlers, the updater
+  so a behavior test of their own guard could not fail: the ROI half-life tick, the click handlers, the updater
   background tick, the ShellRunner pollers, the ingest tick and the click-hold key watcher (its paused branch does
   what the running one does). Owners outside the headless runner (`Ergopti_OnSuspendEnter`/`Resume`, the layout
   poll, the model browser bridge, the WPM display module that only a `WPMWidget` double stands for) stay source reads
@@ -350,7 +404,7 @@ strength, is on by default, and also serves the computer when it can. Nothing is
 field, and nothing typed leaves the device. The platform limits are to verify on real devices.
 
 The ideas come from the open source keyboards, the closed ones and the research, all surveyed that day:
-[phone keyboards](apps/ergoptia/docs/research/touch-keyboards.md) gives sources, licences and usable data. GPL, AGPL and
+[phone keyboards](apps/ergoptia/docs/research/touch-keyboards.md) gives sources, licenses and usable data. GPL, AGPL and
 source-available projects give ideas only, never code or data. Each line ends with (who does it; where it belongs;
 effort S, M or L).
 
@@ -372,7 +426,7 @@ effort S, M or L).
 
 ### 2. Touch: the key the finger meant
 
-- [ ] **High.** The area around the likely next letters grows without the drawing moving, and the centre of each key
+- [ ] **High.** The area around the likely next letters grows without the drawing moving, and the center of each key
       always types that key; strength setting. (Gboard, iOS; Android, iOS; M, in progress)
 - [ ] **High.** Learn where this user touches each key and shift the areas to match, from about 200 touches; seen and
       reset in the settings. (Gboard, published studies; Android, iOS; M)
@@ -398,17 +452,17 @@ its removal, and every correction below except accents between two real words, t
       already does it for corrections)
 - [ ] **Medium.** A quiet bar: only words that save enough keys, the typed word always there, three choices that do not
       move. Picking suggestions slows most people down. (measured on 37,000 people; Android, iOS; S)
-- [ ] **Medium.** Other languages as files to download from our releases or to import, each with its source and licence.
+- [ ] **Medium.** Other languages as files to download from our releases or to import, each with its source and license.
       The app has no Internet permission, so the browser downloads. (HeliBoard, Unexpected Keyboard; all; M)
 - [ ] **Medium.** Names of contacts and of installed apps as known words, each asked for, off by default. (HeliBoard;
       Android; S)
-- [ ] **Low.** The completion written in grey after the cursor, accepted by a key. (iOS; all; M)
+- [ ] **Low.** The completion written in gray after the cursor, accepted by a key. (iOS; all; M)
 - [ ] **Low.** Suggest an emoji for the word typed, and search one after a colon. (HeliBoard, FlorisBoard, FUTO; Android;
       S)
 
 ### 4. Correction
 
-- [ ] **High.** Correct a mistyped word with the neighbours of the current layout and shape, not those of QWERTY: letter
+- [ ] **High.** Correct a mistyped word with the neighbors of the current layout and shape, not those of QWERTY: letter
       beside, missing, doubled or swapped. (AOSP for its own grid; all; M)
 - [ ] **High.** One Backspace undoes a correction, and the word undone is not corrected again. (Gboard, SwiftKey, FUTO;
       all; S; the computer already undoes)
@@ -444,7 +498,7 @@ its removal, and every correction below except accents between two real words, t
       setting. (Gboard, SwiftKey, HeliBoard; Android, iOS; S)
 - [ ] **Medium.** Swipe a key to a corner for more characters, taken from the AltGr and Shift layers of the layout.
       (Unexpected Keyboard; Android, iOS; M)
-- [ ] **Medium.** Swipe typing on any layout, measured with the public traces of FUTO (MIT licence). (CleverKeys, FUTO;
+- [ ] **Medium.** Swipe typing on any layout, measured with the public traces of FUTO (MIT license). (CleverKeys, FUTO;
       Android, then iOS; L)
 - [ ] **Medium.** An optional row with Ctrl, Alt, Esc, Tab and the arrows. (Hacker's Keyboard; Android; S)
 - [ ] **Medium.** An action of ours on each swipe direction. (AnySoftKeyboard, CleverKeys; Android; M)
@@ -499,7 +553,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       `site.cname`, `site.favicon`) and M3 (`layouts.registry` into the shared folder with its 600 KB mirror at the
       frozen path, and `corpus` with no mirror) on 2026-12-15 and 2026-12-16, then batch 1 of section 9.8, `keyviz` into
       `packages/layout/keyviz` with the module template (63fd8216fa), on 2026-12-19, then on the same day `benchmarks`
-      (old analyser screenshots and a PDF, no code) into `packages/analysis/analyzer/docs/layout-analysers/benchmarks`, its path id retired
+      (old analyzer screenshots and a PDF, no code) into `packages/analysis/analyzer/docs/layout-analysers/benchmarks`, its path id retired
       (0b4b0933), and `analysis` (`analyzer` and `optimizer` in `packages/analysis/`, read by the app, the release and
       the site through the module mounts of plan section 9.12, 428c932a), and the `site` app into `apps/site`
       (0ae6cb8e) the same day: its code and public assets in `src/web/`, the built site unchanged; `site_static` stays
@@ -563,7 +617,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
        `test-module-readmes.cjs` for every folder with a `module.json`) One README template for every module (purpose, public API, where its data lives, how to test,
        « how to add… » recipes), with a gate that checks the sections.
   - [ ] 5. Tests colocated in each module's `tests/`.
-  - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules.cjs` and gate done 2026-12-18; each
+  - [ ] 6. (schema `manifest/module.schema.json`, registry `tools/lib/modules/modules.cjs` and gate done 2026-12-18; each
        module gets its file when it moves; `keyviz` has its own since 63fd8216fa) A `module.json` per module (description, public entry, test command, platforms) feeding `docs/WHERE.md`,
        the README index and the publish CI.
   - [x] 7. (first, done 2026-12-18 as a generated block at the top of `docs/glossary.md`, since `GLOSSARY.md` beside it is
@@ -580,7 +634,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       never `core`. Tests: `tests/{common,windows,macos,linux,web}/{unit,integration,e2e}/`, no `cases/` folder; shared
       cross-implementation tables are `tests/common/unit/*.cases.json`, read by each platform's unit tests.
       `apps/<app>/catalog/` takes the menus (today's `menu.toml`) and the defaults. Gates to add: unknown folder at a
-      module root refused; `src/common` purity (generalise the macOS OS-API purity ledger); OS parity declared in
+      module root refused; `src/common` purity (generalize the macOS OS-API purity ledger); OS parity declared in
       `module.json` with a written reason per gap; the `*.cases.json` tables replayed by every platform; entry points
       `src/common/index` and `src/<os>/index`; generated files only in `_generated/`. Add the `npm run new:module`
       scaffold. Done 2026-12-18: the structure gate (`test-module-structure.cjs`: unknown module-root folders, src/ and
@@ -633,7 +687,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
       Item 1 is the top priority. Done and gated since 2026-12-21: 5, 6, 7 and 11.
   - [ ] 1. (first, URGENT) A monorepo task runner with a dependency graph and a cache (Turborepo or Nx), so local runs
        and CI run only the affected modules (maintainer: « 2 h of CI each time is untenable »). Plan: section 9.11.
-    - [x] Step 1 (2026-12-18): `tools/ci/change-impact.cjs` runs only the native lanes a dev push or a pull request
+    - [x] Step 1 (2026-12-18): `tools/ci/scope/change-impact.cjs` runs only the native lanes a dev push or a pull request
           affects, shared with verify-change; reasons in the run summary.
     - [ ] Check the first narrowed dev runs: the summary table and a skipped lane's Release preflight.
     - [ ] Check the first complete run (2026-12-24, `ci-complete.yml`): its screen readers, rename drill, layout
@@ -643,7 +697,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
           (`tools/test/push-verdict.cjs`).
     - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
     - [x] Step 2a (2026-12-18): a narrowed lane whose change is only feature sources and tests runs only the Unit
-          rows holding those features' tests, each with the listed files (`tools/ci/unit-scope.cjs`; AHK `--files`,
+          rows holding those features' tests, each with the listed files (`tools/ci/scope/unit-scope.cjs`; AHK `--files`,
           Lua `ERGOPTI_TEST_FILES`); Linux records scoped-out rows that `linux-ok` admits against the persisted plan.
           Integration, E2E, Build and Install still run whole.
     - [ ] Step 2a, JS gate: run only the touched features' checks in Common's Unit lots. Not done: Common's Unit
@@ -656,7 +710,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [x] 2. (first, done 2026-12-24: `.changeset/`, `npm run changeset` and `npm run version:packages`, gate
        `test-package-changesets.cjs`) Per-package versions and changelogs with Changesets, published to npm and PyPI from
        CI; the Conventional Commit scope is the module name, enforced.
-  - [x] 2b. (first, with 2; done 2026-12-18: `manifest/commit-scopes.json` + `tools/lib/commit-scopes.cjs`, checked by the
+  - [x] 2b. (first, with 2; done 2026-12-18: `manifest/commit-scopes.json` + `tools/lib/modules/commit-scopes.cjs`, checked by the
         commit identity gate in commit-msg and CI and by verify-change over a pushed range; projected into
         `.commitlintrc.json`, `.vscode/settings.json` and `.zed/snippets/git-commit.json`. Until the areas are modules,
         transition scopes are derived from the folders the paths manifest names and vanish as they move; delete the
@@ -669,7 +723,7 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
   - [ ] 9. Supply chain: built and gated (`test-supply-chain.cjs`: npm provenance, the release's SBOM, Dependabot
        grouped per lockfile, the Scorecard badge). Check once 2.0.0 is on main: `ergoptia-sbom.cdx.json` is among the
        release's files and the first Scorecard run fills the badge.
-- [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/rename-drill.cjs` runs in
+- [ ] **Rename drill on every root and every OS** (maintainer, 2026-12-15). `tools/ci/drills/rename-drill.cjs` runs in
       the Common integration lot and moves only the movable roots no file spells any more (`--list` shows which).
       Done on 2026-12-16: every Markdown file and the two bundle manifests are literal holders; `site_media`,
       `site_img` and `corpus` joined `benchmarks`, `site_documents` and `site_demo` (a served root moves inside the
@@ -713,7 +767,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 ## Maintainer's own tasks
 
 - [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing (2026-12-17; restructure plan
-      section 9.5). The npm organisation `ergopti` exists since 2026-12-23.
+      section 9.5). The npm organization `ergopti` exists since 2026-12-23.
 - [ ] With 2.0.0: publish the first wave together, `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`
       (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
       [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their

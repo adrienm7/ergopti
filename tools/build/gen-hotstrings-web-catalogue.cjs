@@ -16,7 +16,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. One assembly: the sections, their entries, flags and priorities come from
- *    buildCatalogue() of {tools.codegen}/codegen-hotstring-catalogue-js.cjs, the
+ *    buildCatalogue() of {tools.codegen}/hotstrings/codegen-hotstring-catalogue-js.cjs, the
  *    Studio's projection of the very files the drivers load (the shared
  *    catalogue, its language packs and the Ergopti extension's bound files),
  *    so the two browser projections cannot disagree on what ships.
@@ -46,7 +46,7 @@ const vm = require('node:vm');
 const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared, sharedRel } = require('../lib/paths.cjs');
-const { buildCatalogue } = require('../codegen/codegen-hotstring-catalogue-js.cjs');
+const { buildCatalogue } = require('../codegen/hotstrings/codegen-hotstring-catalogue-js.cjs');
 
 // ============================
 // ======= 1/ Constants =======

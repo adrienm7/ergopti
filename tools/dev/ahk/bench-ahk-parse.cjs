@@ -40,7 +40,7 @@ const {
 	createStartupCodeFixture,
 	STARTUP_SCRATCH_REMOVAL
 } = require('../../test/lib/ahk-startup-fixture.cjs');
-const { mergeIncludes } = require('../../lib/ahk-include-merge.cjs');
+const { mergeIncludes } = require('../../lib/drivers/ahk-include-merge.cjs');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const WINDOWS = path.join(ROOT, 'apps/ergoptia/src/windows');

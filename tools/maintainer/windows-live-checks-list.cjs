@@ -21,7 +21,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { app } = require('../lib/identifiers.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const {
@@ -1064,12 +1064,16 @@ const CHECKS = [
 			pid = (await session.quiesce(pid)).pid;
 			await judge('after Clear', 0.5, '0');
 			pid = await ensureCategoryOn(session, pid, menu, 'Enable hotstrings');
-			const rows = await session.run('rows', ['Autocorrection delay', 'Delays and colours']);
+			const locale = englishLocale();
+			const label = locale['menu.hotstrings.delay_autocorrection'];
+			const rows = await session.run('rows', [
+				escapeRegExp(label),
+				escapeRegExp(locale['menu.hotstrings.delays_colors'])
+			]);
 			// Since c0a80da57f a row joins its label and value through
 			// common.label_value ("{1}: {2}" in English), not a hardcoded " : ".
-			const locale = englishLocale();
 			const shown = locale['common.label_value']
-				.replace('{1}', 'Autocorrection delay')
+				.replace('{1}', label)
 				.replace('{2}', '500 ms (default)');
 			if (!rows.includes(shown))
 				problems.push(`after Clear the row reads: ${rows}; expected "${shown}"`);

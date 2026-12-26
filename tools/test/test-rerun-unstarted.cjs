@@ -5,7 +5,7 @@
  * TEST MODULE: Re-run of the Jobs GitHub Never Started
  * DESCRIPTION:
  * Holds the automatic re-run to what the maintainer allowed: three times each, spaced, only jobs
- * no runner took, never one that ran and failed, every one of them named, and
+ * no runner took or that never received the code, never one that ran and failed, every one of them named, and
  * a token that can do nothing else.
  * ==============================================================================
  */
@@ -16,8 +16,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const YAML = require('yaml');
 const { rel, abs } = require('../lib/repo-paths.cjs');
-const { API_PAGE_SIZE } = require('../ci/github-api-page.cjs');
-const { FOLLOWED, rerunUnstarted, followRun, followAll } = require('../ci/rerun-unstarted.cjs');
+const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
+const {
+	FOLLOWED,
+	rerunUnstarted,
+	followRun,
+	followAll
+} = require('../ci/verdicts/rerun-unstarted.cjs');
 
 const PREFIX = '/repos/o/r';
 const RUN = { id: 7, event: 'push', head_branch: 'dev', status: 'completed', html_url: 'u' };
@@ -123,6 +128,31 @@ async function decisions() {
 	});
 	assert.deepEqual(left.posts, []);
 	assert.match(left.text, /ran and failed[^]*Never started and not run again:[^]*Tooltip canvas/);
+}
+
+/** A job that failed at one of its steps; those after it are skipped. */
+const failedAt = (name, at, steps) => ({
+	...job(name, 'failure'),
+	steps: steps.map((step, index) => ({
+		name: step,
+		conclusion: index < at ? 'success' : index === at ? 'failure' : 'skipped'
+	}))
+});
+const STEPS = ['Set up job', 'Run actions/checkout@v4', 'Run npm ci', 'Run the tests'];
+
+async function withoutTheCode() {
+	// GitHub cut the checkout (run 51891336199): nothing of ours ran, so it is asked for again.
+	const cut = failedAt('Common / Unit tests (Hotstring TOML formatting)', 1, STEPS);
+	const alone = await judge({ jobs: [green, cut, verdict('Common')] });
+	assert.deepEqual(alone.posts, [`${PREFIX}/actions/runs/7/rerun-failed-jobs`]);
+	assert.ok(alone.text.includes(`- ${cut.name}`));
+	const beside = await judge({ jobs: [cut, real] });
+	assert.deepEqual(beside.posts, [`${PREFIX}/actions/jobs/${cut.id}/rerun`]);
+
+	// Every later step is ours, a second checkout after it included.
+	const late = failedAt('Linux / Build', 2, [STEPS[0], 'Run npm ci', STEPS[1]]);
+	for (const own of [failedAt(cut.name, 2, STEPS), failedAt(cut.name, 3, STEPS), late])
+		assert.deepEqual((await judge({ jobs: [green, own] })).posts, [], 'a red of ours stays');
 }
 
 async function greenWithoutThem() {
@@ -364,6 +394,7 @@ async function waits() {
 	console.log('[OK] only jobs GitHub never started run again, three times at most, each named.');
 }
 decisions()
+	.then(withoutTheCode)
 	.then(greenWithoutThem)
 	.then(moreDecisions)
 	.then(recorded)
@@ -400,6 +431,6 @@ const [checkout] = rerun.steps;
 assert.deepEqual(checkout.with, { 'persist-credentials': false }, 'the checkout keeps no token');
 assert.deepEqual(
 	rerun.steps.filter((step) => step.env).map((step) => step.run),
-	[`node ${rel('tools.ci', 'rerun-unstarted.cjs')}`],
+	[`node ${rel('tools.ci', 'verdicts/rerun-unstarted.cjs')}`],
 	'one step alone holds the token'
 );

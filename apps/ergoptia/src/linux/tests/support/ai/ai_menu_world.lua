@@ -57,6 +57,26 @@ function M.choice(row, title)
 	error("no choice " .. title .. " under " .. row.title)
 end
 
+--- Runs `body` with every logger warning and error recorded as "level: text".
+--- @param body function Receives a fragment search, then the recorded lines.
+function M.with_log(body)
+	local Logger = require("core.logger.engine.shim")
+	local original = { warn = Logger.warn, error = Logger.error }
+	local lines = {}
+	for level in pairs(original) do
+		Logger[level] = function(_, format, ...) lines[#lines + 1] = level .. ": " .. string.format(format, ...) end
+	end
+	local function logged(fragment)
+		for _, line in ipairs(lines) do
+			if line:find(fragment, 1, true) then return true end
+		end
+		return false
+	end
+	local ok, err = pcall(body, logged, lines)
+	Logger.warn, Logger.error = original.warn, original.error
+	if not ok then error(err, 0) end
+end
+
 local function new_world(options, path)
 	return { path = path, changed = 0, notices = {}, app_notices = {}, asked = {}, shown = {}, errors = {},
 		infos = {}, questions = {}, numeric = {}, editor = {}, exclusion = {}, uninstalls = {}, no_model = 0,
@@ -193,6 +213,10 @@ end
 --- @param options table { config, paused, enabled, llm, without, ctx, ctx_without, is_paused, before }
 --- @param body function Receives the world.
 function M.with_menu(options, body)
+	-- The catalogue and the renderer hold no case state, and dropping them after
+	-- each case made every case parse the whole locale again.
+	require("core.i18n.engine.i18n").get("button.cancel")
+	require("menu.engine.manifest_menu")
 	local saved = {}
 	for name, value in pairs(package.loaded) do saved[name] = value end
 	local saved_safe = rawget(_G, "i18n_safe")

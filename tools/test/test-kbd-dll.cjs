@@ -16,19 +16,19 @@
 
 'use strict';
 
-const { kbdDll } = require('../lib/generator.cjs');
+const { kbdDll, windowsBuild } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { fromKlc } = kbdDll('klc.cjs');
 const Model = kbdDll('model.cjs');
 const C = kbdDll('constants.cjs');
-const { buildDlls, toolchainAvailable } = kbdDll('build.cjs');
+const { buildDlls, toolchainAvailable } = windowsBuild('build.cjs');
 const { readDll, parsePe } = kbdDll('reader.cjs');
 const PeWriter = kbdDll('pe-writer.cjs');
 const { compareLayout } = kbdDll('compare.cjs');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
-const { exportKlc } = require('../lib/layout-source-klc.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
+const { exportKlc } = require('../lib/layouts/layout-source-klc.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BEPO = path.join(__dirname, 'fixtures', 'kbd-dll', 'bepo.klc');
@@ -37,7 +37,7 @@ let checks = 0;
 
 assert.ok(
 	toolchainAvailable(),
-	'clang, llvm-rc and lld-link are required (tools/ci/ubuntu_apt.py clang lld llvm)'
+	'clang, llvm-rc and lld-link are required (tools/ci/runner/ubuntu_apt.py clang lld llvm)'
 );
 
 /** Every resource leaf of an image as hex, keyed type/name/language (read with the reader's PE parser). */

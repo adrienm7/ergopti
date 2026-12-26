@@ -139,8 +139,8 @@ A red that looks random: [references/unstable-tests.md](references/unstable-test
 
 Both are instant, and both describe bugs that a **passing** suite hides.
 
-- **A test file that `run_all.ahk` does not `#Include` never runs.** The suite
-  reports a pass that proves nothing about the fix it was written for.
+- **A test file `run_all.ahk` does not `#Include` never runs** (those beside a
+  module: through `support/module_tests.ahk`), and a pass proves nothing of it.
 - **`_DriverFuncBody("Name")` returns `""` for a name it cannot find**, so every
   ABSENCE assertion built on it passes vacuously. AHK v2 makes this sharper than
   it looks: a call to a function that does not exist is _not_ a load-time error —
@@ -156,7 +156,7 @@ Guard every source-scanning test with `Assert(Body != "", …)` for this reason.
 | ------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------- |
 | any `.ahk`                                  | `test:ahk-encoding`                       | a lost BOM or a stray CRLF breaks the parser in ways the error message does not explain |
 | `windows/**.ahk`                            | AHK `run_all.ahk`                         | the unit + meta suite                                                                   |
-| `windows/**.ahk` outside `tests/`           | AHK `tests/e2e/run_e2e.ahk`               | behaviour, not just structure                                                           |
+| `windows/**.ahk` outside `tests/`           | AHK `tests/e2e/run_e2e.ahk`               | behavior, not just structure                                                            |
 | an `ADAPTER_*` map, `_shared/core/ports/**` | **`test:js`**                             | port compliance runs ONLY in the JS gate                                                |
 | `_shared/**`, any shared constant           | **`test:js`** (+ `test:hs`, `test:linux`) | single-source and cross-driver parity checks                                            |
 | `locales/**`, any user-facing string        | **`test:js`**                             | the translations audit                                                                  |

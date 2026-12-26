@@ -8,7 +8,7 @@
  * The running logos are byte copies of the site's logos (the manifest's
  * site_img folder): logo_simple.png, the logo the Windows tray draws too, and
  * the macOS second variant's logo_white.png. The paused ones carry a pause
- * badge drawn by {tools}/codegen/codegen-tray-paused-icons.cjs, guarded by
+ * badge drawn by {tools}/codegen/menu/codegen-tray-paused-icons.cjs, guarded by
  * test-tray-paused-icon-shape.cjs. They are kept in _shared because every
  * Linux package format and the macOS app ship that tree and none ships the
  * site's images.
@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawnSync } = require('child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 

@@ -31,7 +31,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 // Every driver path comes from the manifest ids, so a moved folder needs no edit.
 const SHARED_REL = repoPaths.rel('ergoptia.shared');

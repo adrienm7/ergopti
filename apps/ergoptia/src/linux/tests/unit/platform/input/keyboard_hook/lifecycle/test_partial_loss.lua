@@ -55,6 +55,19 @@ helpers.describe("keyboard hook: one of two keyboards cannot be opened again", f
 		end
 	end)
 
+	helpers.it("waits when the pinned keyboard is back and cannot be opened", function()
+		Session.run({ keyboards = { RIGHT }, start = { device = LEFT, pinned = true } }, function(w)
+			w.refused.available[LEFT] = true
+			helpers.assert_eq({ w.check(), w.hook.isRunning() }, { true, true }, "its descriptor is still open")
+			w.refused.available = {}
+			w.refused.open["keyboard:" .. LEFT] = true
+			helpers.assert_eq({ w.check(), w.hook.isRunning(), w.hook.isRecovering() }, { true, false, true })
+			w.refused.open = {}
+			helpers.assert_eq({ w.check(), w.hook.isRunning(), w.hook.isRecovering() }, { true, true, false })
+			helpers.assert_eq(typed(w, LEFT), { "emit 30:1", "emit 30:0" })
+		end)
+	end)
+
 	helpers.it("only waits when no keyboard is left", function()
 		Session.run({}, function(w)
 			lose(w, LEFT)

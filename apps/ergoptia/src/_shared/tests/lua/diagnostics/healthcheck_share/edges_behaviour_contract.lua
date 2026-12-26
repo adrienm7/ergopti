@@ -1,0 +1,165 @@
+--- _shared/tests/lua/diagnostics/healthcheck_share/edges_behaviour_contract.lua
+
+--- ==============================================================================
+--- MODULE: Sharing And Log Edge Behavior
+--- DESCRIPTION:
+--- The page rows only the sharing projection refuses, the closing of every file
+--- the snapshot reads, the day log failure, the shortcut log and the process log.
+--- ==============================================================================
+
+-- Set by the entry point below, before any case is registered.
+local helpers
+
+local Share = require("diagnostics.engine.healthcheck.share")
+
+local Snapshot = require("diagnostics.engine.healthcheck.snapshot")
+
+local DayLog = require("diagnostics.engine.healthcheck.day_log")
+
+local RuntimeLog = require("diagnostics.engine.runtime_log")
+
+--- @param row table One page record.
+--- @param values table Reasons the sharing rule declares.
+--- @param scopes table|nil Scopes it declares, the check's own by default.
+--- @return table|nil observations
+local function observed(row, values, scopes)
+	local rule = { kind = "object", fields = {
+		state = { kind = "enum", values = { "ok", "not_run" } }, scope = { kind = "enum", values = scopes or { "here" } },
+		reason = { kind = "enum", values = values }, ms = { kind = "number", minimum = 0 },
+	} }
+	return Share.page_checks({ one = row }, {
+		diagnostic_checks = { items = { { id = "one", scope = "here" } } },
+		share_policy = { projection = { fields = { page_check_observations = { fields = {
+			results = { fields = { one = rule } } } } } } },
+	})
+end
+
+--- Registers the "sharing and snapshot edges" cases.
+local function describe_sharing_edges()
+	helpers.describe("sharing and snapshot edges", function()
+		helpers.it("refuses a reason or a state the sharing rule does not declare", function()
+			local row = { state = "ok", scope = "here", ms = 1, reason = "invalid_diagnostic_model" }
+			helpers.assert_true(observed(row, { "invalid_diagnostic_model" }) ~= nil)
+			helpers.assert_nil(observed(row, { "opt_in_required" }))
+			helpers.assert_nil(observed(row, { "invalid_diagnostic_model" }, { "there" }))
+			helpers.assert_nil(observed({ state = "bogus", scope = "here", reason = "opt_in_required" },
+				{ "opt_in_required" }))
+			helpers.assert_nil(observed({ scope = "here", reason = "opt_in_required" }, { "opt_in_required" }))
+		end)
+
+		helpers.it("closes the declaration files it reads", function()
+			local opened, closed = {}, 0
+			local original = io.open
+			local ok, err = pcall(function()
+				io.open = function(path)
+					opened[#opened + 1] = path
+					return { read = function() return '{"errors_tail_max_bytes":10,"max_entries":2}' end,
+						close = function() closed = closed + 1 end }
+				end
+				helpers.assert_eq(Snapshot.load_recent_issue_limits("/limits"), { tail_max_bytes = 10, max_entries = 2 })
+			end)
+			io.open = original
+			if not ok then error(err, 0) end
+			helpers.assert_eq({ opened, closed }, { { "/limits" }, 1 })
+
+			opened, closed = {}, 0
+			ok, err = pcall(function()
+				io.open = function(path)
+					opened[#opened + 1] = path
+					return { read = function() return '{"schema_version":2,"sections":{},"probes":{}}' end,
+						close = function() closed = closed + 1 end }
+				end
+				Snapshot.load_schema("/schema")
+			end)
+			io.open = original
+			if not ok then error(err, 0) end
+			helpers.assert_eq({ opened, closed }, { { "/schema" }, 1 })
+		end)
+
+		helpers.it("says which log it could not read", function()
+			local handle = { seek = function() return -1 end, close = function() return true end }
+			local err = tostring(helpers.assert_throws(function()
+				DayLog.read_file("/log", 10, function() return handle end)
+			end))
+			helpers.assert_contains(err, "today's log cannot be read: ")
+		end)
+
+		helpers.it("ages out reports whose padded numbers name the same attempt", function()
+			local names = {}
+			for width = 1, 12 do names[width] = "2026-01-01T00-00-00Z-" .. string.rep("0", width - 1) .. "2.json" end
+			local expired = require("diagnostics.engine.reports.crash_report").expired(names, 2)
+			helpers.assert_eq(#expired, 10)
+		end)
+
+		helpers.it("logs no failure for a report that started", function()
+			local Logger = require("core.logger.engine.shim")
+			local previous, errors = Logger.error, 0
+			Logger.error = function() errors = errors + 1 end
+			local ok, err = pcall(function()
+				local press = require("diagnostics.engine.report_shortcut").new({ now = function() return 1 end, repeat_ms = 1, report = function() end })
+				helpers.assert_eq(press(), true)
+			end)
+			Logger.error = previous
+			if not ok then error(err, 0) end
+			helpers.assert_eq(errors, 0)
+		end)
+
+		helpers.it("suppresses a repeat inside the window, however late the clock reads", function()
+			local lines, now = 0, RuntimeLog.PROCESS_LOG_WINDOW_MS * 2
+			local record = RuntimeLog.new_process_log({ debug = function() lines = lines + 1 end }, "t",
+				function() return now end)
+			record("p", 0, 1)
+			now = now + 1
+			helpers.assert_eq({ record("p", 0, 1), lines }, { false, 1 })
+		end)
+	end)
+end
+
+--- @return table rules The shipped redaction rules.
+local function shipped_rules()
+	local Json = require("core.text.engine.json")
+	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/diagnostics/data/redaction.json", "rb"))
+	local rules = assert(Json.decode(handle:read("*a")))
+	handle:close()
+	return rules
+end
+
+local function describe_redaction_edges()
+	helpers.describe("redaction: values that run to the end of the text", function()
+		local Redact = require("diagnostics.engine.reports.redact")
+		local rules = shipped_rules()
+		local hidden = rules.secret_placeholder
+		local function redacted(text) return Redact.apply(text, rules, {}) end
+
+		helpers.it("hides a URL credential whose @ is the last byte", function()
+			helpers.assert_eq(redacted("see https://user:pw@"), "see https://" .. hidden .. "@")
+		end)
+
+		helpers.it("hides an unclosed quoted value up to its last byte", function()
+			helpers.assert_eq(redacted('password="abcdef'), 'password="' .. hidden)
+		end)
+
+		helpers.it("keeps an escaped quote inside the value", function()
+			helpers.assert_eq(redacted('password="ab\\"cd" tail'), 'password="' .. hidden .. '" tail')
+		end)
+
+		helpers.it("keeps an escaped quote at the end of a line inside the value", function()
+			helpers.assert_eq(redacted('password="abcdef\\"\nnext line'), 'password="' .. hidden .. '\nnext line')
+		end)
+
+		helpers.it("never lets a trailing backslash escape the end of its line", function()
+			helpers.assert_eq(redacted('password="abcdef\\\nnext line'), 'password="' .. hidden .. '\nnext line')
+		end)
+
+		helpers.it("names a refused line without a source position", function()
+			local ok, err = pcall(Redact.each_line, "a line", function() return nil end)
+			helpers.assert_eq({ ok, err }, { false, "the log redactor refused a line" })
+		end)
+	end)
+end
+
+return function(context)
+	helpers = context
+	describe_sharing_edges()
+	describe_redaction_edges()
+end

@@ -57,6 +57,9 @@ _BPS_TheMarker() {
 		AssertEqual("", _Bundle_ReadMarker(Root), "no marker, no build")
 		FileAppend("`r`n 1.2.3`nabc `t`n", Root . "\.bundle-version", "UTF-8-RAW")
 		AssertEqual("1.2.3`nabc", _Bundle_ReadMarker(Root))
+		Held := FileOpen(Root . "\.bundle-version", "r-rwd")
+		AssertEqual("", _Bundle_ReadMarker(Root), "a marker nobody can read names no build")
+		Held.Close()
 		BUNDLE_VERSION := "1.2.3", BUNDLE_COMMIT := "abc"
 		AssertEqual("1.2.3`nabc", _Bundle_BuildMarker())
 		AssertEqual(1, _Bundle_WriteMarker(Root))
@@ -67,6 +70,22 @@ _BPS_TheMarker() {
 	}
 }
 Test("bundle: the marker holds the version and the commit (bundle-paths)", _BPS_TheMarker)
+
+_BPS_OnlyABuildIsReused() {
+	global BUNDLE_VERSION, BUNDLE_COMMIT
+	Saved := [BUNDLE_VERSION, BUNDLE_COMMIT]
+	_Bundle_Admit.DefineProp("Call", {call: (*) => "admitted"})
+	try {
+		for Row in [["1.2.3", "abc", "admitted"], ["__" . "BUNDLE_VERSION" . "__", "abc", 0], ["1.2.3", "__" . "BUNDLE_COMMIT" . "__", 0], ["", "abc", 0]] {
+			BUNDLE_VERSION := Row[1], BUNDLE_COMMIT := Row[2]
+			AssertEqual(Row[3], _Bundle_LiveTreeCanSkip("B:", _Bundle_BuildMarker(), []), "build " . A_Index)
+		}
+	} finally {
+		_Bundle_Admit.DeleteProp("Call")
+		BUNDLE_VERSION := Saved[1], BUNDLE_COMMIT := Saved[2]
+	}
+}
+Test("bundle: only a build with a version and a commit is reused (bundle-paths)", _BPS_OnlyABuildIsReused)
 
 ; Installs over a bundle that works and returns what the install answered. Prepare
 ; fills the workspace's archive and answers the inventory to verify it against;

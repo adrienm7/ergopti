@@ -958,7 +958,8 @@ _MR_NativeDistinctRows(Rows) {
 		loop {
 			Merged := false
 			for Earlier in Bucket {
-				if StrCompare(Earlier, Label, "Locale") == 0 && StrCompare(Earlier, Label) != 0 {
+				; Case included: the native menu names « alpha » and « Alpha » one item.
+				if StrCompare(Earlier, Label, "Locale") == 0 && StrCompare(Earlier, Label, true) != 0 {
 					Merged := true
 					break
 				}
@@ -2492,7 +2493,7 @@ _MR_RenderGreyedStandIn(ResultMenu, Item, ManifestKey, ResolvedLabel := unset) {
 	I18nKey := _MR_Get(Item, "i18n")
 	ReasonKey := _MR_Get(Item, "reason_key")
 	if (I18nKey == "" or ReasonKey == "") {
-		try LoggerError("MenuRenderer", "Greyed row '{1}' in '{2}' lacks its label or reason — not drawn.",
+		try LoggerError("MenuRenderer", "Grayed row '{1}' in '{2}' lacks its label or reason — not drawn.",
 			_MR_Get(Item, "id"), ManifestKey)
 		return 0
 	}
@@ -3134,7 +3135,7 @@ MenuRenderer_FillTemplateChild(Child, ManifestKey, Commands, StateGetters, Child
 	Checks := Map()
 	for Index, Row in Rows {
 		if Row.Has("checked")
-			Checks[Row["label"]] := Checks.Has(Row["label"]) ? 0 : Index
+			Checks[Row["label"]] := Index
 	}
 	Child._checks := Checks
 	Child._drawn := Rows.Length

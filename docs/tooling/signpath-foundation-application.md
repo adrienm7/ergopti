@@ -75,7 +75,7 @@ asked. Answer in English.
    `ci-release.yml` counts SignPath as configured once the three variables and both secrets are
    set.
 7. Once that release is published signed, delete `.github/ci/stable_windows_signing_exception.json`
-   in a commit of its own, with nothing else. `tools/ci/windows-stable-signing.cjs` reads its
+   in a commit of its own, with nothing else. `tools/ci/release/windows-stable-signing.cjs` reads its
    absence as the retired exception: an unsigned stable build then fails its Build job, and a
    stable release publishes only when signing is configured
    (`tools/test/test-windows-stable-signing-retirement.cjs`). Then change the README policy from

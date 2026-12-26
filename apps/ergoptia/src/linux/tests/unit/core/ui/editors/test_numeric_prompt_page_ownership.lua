@@ -116,6 +116,7 @@ h.describe("numeric prompt: asking (2)", function()
 			end
 			h.assert_eq(world.ask(), false)
 			h.assert_eq(#world.hides, 0)
+			h.assert_eq(world.logs.error, 1, "it is reported all the same")
 		end)
 	end)
 
@@ -146,7 +147,7 @@ h.describe("numeric prompt: asking (3)", function()
 				reenter(world, case[1], case[2])
 				local shows = world.shows
 				h.assert_eq(world.ask({ title = "outer" }), false, case[1])
-				h.assert_eq(world.shows - shows, case.earlier and 1 or 2, case[1])
+				h.assert_eq(world.shows - shows, 2, case[1])
 				h.assert_eq(world.logs.error, 0, case[1])
 				h.assert_eq(world.ready_title(), "inner", case[1])
 			end)

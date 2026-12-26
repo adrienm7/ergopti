@@ -10,7 +10,7 @@
 --- (audit F4) — the ~660-line input-source layer that the submenu builder drives.
 ---
 --- FEATURES & RATIONALE:
---- 1. Subprocess-free menu opens: the expensive HIToolbox probe is memoised in
+--- 1. Subprocess-free menu opens: the expensive HIToolbox probe is memoized in
 ---    _active_layouts_cache and refreshed asynchronously off the click path.
 --- 2. Legacy-id migration: upgrades pre-namespace Ergopti ids to the current TIS
 ---    namespace so older installs keep working.
@@ -146,7 +146,7 @@ local function run_bounded_process(label, executable, args, on_done, environment
 	local deadline_committed
 	deadline, deadline_committed = TimerScheduler.after(
 		INPUT_SOURCE_OPERATION_TIMEOUT_SEC,
-		-- A deadline the child's end cancelled never runs, even one slow to stop.
+		-- A deadline the child's end canceled never runs, even one slow to stop.
 		function()
 			Logger.error(LOG, "%s timed out after %.1f seconds; terminating the exact child.",
 				label, INPUT_SOURCE_OPERATION_TIMEOUT_SEC)
@@ -223,7 +223,7 @@ end
 --- Renders an Ergopti input-source identifier as a human-friendly display
 --- name (e.g. "Ergopti+ v2.2.0 ANSI"). macOS normally provides this string
 --- via the bundle's InfoPlist.strings file, but bundles generated before the
---- v2.2.2 fix used the keylayout filename as the localisation key instead of
+--- v2.2.2 fix used the keylayout filename as the localization key instead of
 --- the TISInputSourceID, so hs.keycodes fell back to the raw ID. This helper
 --- recovers the pretty form purely from the ID structure.
 --- @param id string Raw or already-prefix-stripped Ergopti identifier.
@@ -233,7 +233,7 @@ local function format_ergopti_display(id)
 	local lower = id:lower()
 	if not lower:find("ergopti", 1, true) then return nil end
 	-- Variant detection — order matters: ++ before +, and symbol forms before word forms.
-	-- "plus_plus" / "plus.plus" cover bundle IDs; "++" / "+" cover localised names
+	-- "plus_plus" / "plus.plus" cover bundle IDs; "++" / "+" cover localized names
 	-- returned by hs.keycodes (e.g. "Ergopti+" when TIS osascript is unavailable).
 	local variant
 	if lower:find("plus_plus") or lower:find("plus%.plus") or id:find("%+%+") then
@@ -267,7 +267,7 @@ end
 --- cannot identify the active source and therefore selects no row.
 ---
 --- A defensive Lua-side filter also drops ids that look like input methods
---- or services in case the TIS type predicate is partially honoured by
+--- or services in case the TIS type predicate is partially honored by
 --- older macOS versions.
 ---
 --- Returns an empty list when osascript or TIS fails (logged), so callers
@@ -289,11 +289,11 @@ local ACTIVE_LAYOUTS_EXECUTABLE = "/usr/bin/defaults"
 local ACTIVE_LAYOUTS_ARGS = { "read", "com.apple.HIToolbox", "AppleEnabledInputSources" }
 
 --- Returns whether a record is the currently-selected layout, comparing the raw
---- KeyboardLayout Name and the localised display against the current layout name.
---- hs.keycodes.currentLayout() may return the localised display name, the raw
+--- KeyboardLayout Name and the localized display against the current layout name.
+--- hs.keycodes.currentLayout() may return the localized display name, the raw
 --- KeyboardLayout Name, or a version-stripped variant — all three are accepted.
 --- @param kl_name string Raw KeyboardLayout Name (record id).
---- @param display string Localised display name.
+--- @param display string Localized display name.
 --- @param current_name string|nil hs.keycodes.currentLayout() value.
 --- @return boolean
 local function is_record_selected(kl_name, display, current_name)
@@ -340,9 +340,9 @@ local function parse_active_layouts(raw_out, current_name)
 	end
 	local out = {}
 	for _, kl_name in ipairs(names) do
-		-- For Ergopti entries the localised name is produced by format_ergopti_display
+		-- For Ergopti entries the localized name is produced by format_ergopti_display
 		-- (e.g. "Ergopti+" for "Ergopti_v2_2_2_plus"). Other layouts: strip the
-		-- underscores and any version suffix. This localised name is what
+		-- underscores and any version suffix. This localized name is what
 		-- hs.keycodes.setLayout() and currentLayout() understand.
 		local ergopti_display = format_ergopti_display(kl_name)
 		local display = ergopti_display or kl_name:gsub("_", " "):gsub("%s+v%d.*$", "")
@@ -501,7 +501,7 @@ local function maybe_refresh_active_layouts()
 end
 
 --- Returns the active keyboard-layout records for the menu WITHOUT blocking.
---- Serves the memoised HIToolbox result when available (recomputing the live
+--- Serves the memoized HIToolbox result when available (recomputing the live
 --- `selected` flag so a layout switch reflects instantly), otherwise an in-process
 --- fast list. Either way it schedules a throttled async refresh so the cache is
 --- accurate for the next open. This call used to run a python3 probe
@@ -526,15 +526,15 @@ local build_kl_name_to_tis_id
 --- Activates the given keyboard layout.
 --- Strategy (in order):
 ---   1. hs.keycodes.setLayout(localised_name) — works for standard layouts and
----      Ergopti when the bundle localisation is intact. "French" and "Ergopti+"
+---      Ergopti when the bundle localization is intact. "French" and "Ergopti+"
 ---      are the forms macOS publishes; the raw KeyboardLayout Name (e.g.
 ---      "Ergopti_v2_2_2_plus") is NOT accepted by setLayout.
 ---   2. hs.keycodes.setLayout(kl_name) — fallback using the internal name in case
----      the localised form differs from what hs.keycodes expects.
+---      the localized form differs from what hs.keycodes expects.
 ---   3. TISSelectInputSource via the native launcher: installed Ergopti layouts
 ---      use their declared stable ID; other menu names resolve uniquely within
 ---      one native inventory, preserving the exact ID candidate when present.
---- @param localised_name string The display / localised name (r.name), e.g. "French".
+--- @param localised_name string The display / localized name (r.name), e.g. "French".
 --- @param kl_name string The raw KeyboardLayout Name (r.id), e.g. "Ergopti_v2_2_2_plus".
 --- @param on_done function|nil fn(ok, output, reason).
 --- @return boolean accepted True for an immediate switch or committed fallback child.
@@ -547,15 +547,15 @@ local function set_input_source_async(localised_name, kl_name, on_done)
 		-- `ok` true on every call: the function returned success at the first
 		-- attempt, the kl_name retry and the TIS fallback below became dead
 		-- code, and a failed switch was affirmatively logged as a success.
-		-- Try the localised name first — this is what hs.keycodes expects
+		-- Try the localized name first — this is what hs.keycodes expects
 		if type(localised_name) == "string" and localised_name ~= "" then
 			local ok, changed = pcall(hs.keycodes.setLayout, localised_name)
 			if ok and changed == true then
-				Logger.info(LOG, "Active layout switched to '%s' (hs.keycodes, localised).", localised_name)
+				Logger.info(LOG, "Active layout switched to '%s' (hs.keycodes, localized).", localised_name)
 				invoke_mutation_done("set_input_source.localised", on_done, true, nil, nil)
 				return true
 			end
-			Logger.debug(LOG, "hs.keycodes declined the localised name '%s' — trying the next strategy…", localised_name)
+			Logger.debug(LOG, "hs.keycodes declined the localized name '%s' — trying the next strategy…", localised_name)
 		end
 		-- Try the raw KeyboardLayout Name as a secondary candidate
 		if type(kl_name) == "string" and kl_name ~= "" and kl_name ~= localised_name then
@@ -1306,7 +1306,7 @@ end
 --- @return string Cleaned name suitable for display.
 local function clean_layout_name(name)
 	if type(name) ~= "string" then return tostring(name) end
-	-- For Ergopti, prefer the pretty formatter so a broken-localisation bundle
+	-- For Ergopti, prefer the pretty formatter so a broken-localization bundle
 	-- still renders nicely in the menu
 	local pretty = format_ergopti_display(name)
 	if pretty then return pretty end

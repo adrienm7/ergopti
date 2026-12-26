@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { pythonExecutable } = require('../../lib/python.cjs');
+const { pythonExecutable } = require('../../lib/host/python.cjs');
 const ROOT = path.resolve(__dirname, '../../..');
 
 module.exports = function createInputSourceQualification(guardedStep) {

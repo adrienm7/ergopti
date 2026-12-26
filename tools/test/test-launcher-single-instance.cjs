@@ -29,7 +29,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-const build = require('../lib/shell-identifiers.cjs').expandIdentifiers(
+const build = require('../lib/product/shell-identifiers.cjs').expandIdentifiers(
 	read('tools/build/build_macos_app.sh')
 );
 const constants = read(

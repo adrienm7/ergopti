@@ -124,10 +124,8 @@ local _bootstrap_snapshot = nil
 -- it is not lifecycle initialization. Only M.init() may publish this sentinel.
 local _initialized = false
 
--- Directories already ensured this session. get("ConfigTomlPath") runs through
--- file_in_driver_subdir on EVERY save_prefs() — i.e. on every menu toggle, on
--- the run loop that services the typing event tap — and used to fork /bin/sh for
--- a directory that exists from the first boot onwards.
+-- Directories already ensured this session: every save_prefs() resolves a path on
+-- the run loop that services the typing tap, which must not fork /bin/sh again.
 local _ensured_dirs = {}
 
 -- Paths get() resolved for the current configuration directory, by key. Every
@@ -430,34 +428,6 @@ local function serialize_toml()
 	end
 	lines[#lines + 1] = ""
 	return table.concat(lines, "\n")
-end
-
---- Replaces one file atomically on macOS. The Windows branch exists solely for
---- the portable Lua suite, whose CRT cannot rename over an existing target; it
---- keeps a rollback copy so even that fallback preserves the old file on error.
---- @param temporary string Complete sibling temporary file.
---- @param target string Final paths.toml file.
---- @return boolean replaced
---- @return string|nil err
-local function replace_file(temporary, target)
-	local ok_rename, renamed, rename_err = pcall(os.rename, temporary, target)
-	if ok_rename and renamed then return true end
-	local first_err = ok_rename and rename_err or renamed
-
-	if package.config:sub(1, 1) ~= "\\" then
-		return false, tostring(first_err or "rename failed")
-	end
-
-	local backup = target .. ".bak"
-	pcall(os.remove, backup)
-	local old_moved = os.rename(target, backup)
-	local new_moved, new_err = os.rename(temporary, target)
-	if new_moved then
-		if old_moved then pcall(os.remove, backup) end
-		return true
-	end
-	if old_moved then pcall(os.rename, backup, target) end
-	return false, tostring(new_err or first_err or "rename failed")
 end
 
 --- Persists the current _bootstrap table to disk as TOML.

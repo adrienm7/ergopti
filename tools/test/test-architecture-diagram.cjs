@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Architecture Diagram Generator Regression Test
  * DESCRIPTION:
- * Guards tools/codegen/gen-architecture-diagram.cjs against the silent
+ * Guards tools/codegen/repository/gen-architecture-diagram.cjs against the silent
  * path-drift class of bug. After the static/drivers -> apps/ergoptia reorg
  * the generator's hardcoded paths (and a ROOT that resolved to tools/ instead of
  * the repo root) pointed at nothing, so it regenerated an EMPTY diagram while
@@ -22,7 +22,7 @@
 'use strict';
 
 const fs = require('fs');
-const gen = require('../codegen/gen-architecture-diagram.cjs');
+const gen = require('../codegen/repository/gen-architecture-diagram.cjs');
 
 let pass = 0;
 let fail = 0;

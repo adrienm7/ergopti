@@ -99,7 +99,7 @@ bodies and check sessions every driver replays; each driver's updater tests stil
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[Sparkle](https://sparkle-project.org/)**, compared with Sparkle 2.11.0 on 2026-12-21 (macOS; open-source, free).
 - **[WinSparkle](https://winsparkle.org/)**, compared with WinSparkle 0.9.4 on 2026-12-21 (Windows; open-source, free).

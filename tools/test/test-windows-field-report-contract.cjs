@@ -27,6 +27,8 @@
 
 'use strict';
 
+const { today } = require('./lib/away-from-midnight.cjs');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -38,7 +40,7 @@ const path = require('node:path');
 const { GUARD, offWindows, startNamesake } = require('./lib/windows-collector-copy.cjs');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/field-report/collect-windows-field-report.ps1';
@@ -79,7 +81,7 @@ const LOG = {
 	extension: tomlValue('extension'),
 	bootstrap: tomlValue('bootstrap_log'),
 	// The folder is the products manifest's field [app] names (2026-12-16).
-	folder: require('../lib/products.cjs').name('app', tomlValue('folder_name_field'))
+	folder: require('../lib/product/products.cjs').name('app', tomlValue('folder_name_field'))
 };
 let checks = 0;
 
@@ -392,16 +394,6 @@ function git(cwd, ...args) {
 function fileUrl(folder) {
 	const slashed = folder.split(path.sep).join('/');
 	return process.platform === 'win32' ? `file:///${slashed}` : `file://${slashed}`;
-}
-
-/** Today in the collector's date format. */
-function today() {
-	const now = new Date();
-	return [
-		now.getFullYear(),
-		String(now.getMonth() + 1).padStart(2, '0'),
-		String(now.getDate()).padStart(2, '0')
-	].join('-');
 }
 
 const interpreter =

@@ -201,7 +201,7 @@ _KL_ContextPublishClock(Frame, Name, Generation, Stopped, AppendFn := unset) {
 		if !Accepted && !Rejected
 			return false ; only the central privacy receipt may consume a refused interval
 		if Accepted {
-			try LoggerError("Keystats", "Context {1} writer returned success without its exact clock acknowledgement.", Name)
+			try LoggerError("Keystats", "Context {1} writer returned success without its exact clock acknowledgment.", Name)
 			return false
 		}
 	}

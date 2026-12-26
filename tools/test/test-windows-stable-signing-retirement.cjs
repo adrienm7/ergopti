@@ -23,8 +23,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { rel } = require('#paths');
-const Signing = require('../ci/windows-stable-signing.cjs');
-const { app } = require('../lib/identifiers.cjs');
+const Signing = require('../ci/release/windows-stable-signing.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
@@ -273,7 +273,7 @@ check('the signing evidence is read again just before each push to a release cha
 		path.join(root, rel('github', 'actions', 'publish-release', 'action.yml')),
 		'utf8'
 	);
-	const guard = `node ${rel('tools.ci', 'windows-stable-signing.cjs')} --publication-admit >/dev/null`;
+	const guard = `node ${rel('tools.ci', 'release/windows-stable-signing.cjs')} --publication-admit >/dev/null`;
 	const requireGuard = (source, push) => {
 		assert.equal(source.split(push).length, 2, 'the publication push must be unique');
 		const before = source.slice(0, source.indexOf(push)).trimEnd();

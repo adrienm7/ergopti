@@ -76,7 +76,7 @@ broke at each structure step (S36, S37).
 	},
 	"literal_holders": [
 		"docs/**/*.md",
-		"tools/ci/windows-key-combination-cohort-original-inputs.json"
+		"tools/ci/windows/windows-key-combination-cohort-original-inputs.json"
 	]
 }
 ```
@@ -106,7 +106,7 @@ broke at each structure step (S36, S37).
 | Swift, Objective-C, C, Go         | Build scripts pass paths in; a generated C header serves the native DLL and owned-runtime builds. Source fingerprints (`native-source-pins.json`, `managed_ollama_runtime.json`) store anchor-relative paths.                                                                                   |
 | Drivers at run time               | Installed apps read install-relative paths, not repository paths. Source runs and the registry `folder` read generated constants; `defaults.json` values become templates (`"{paths:layouts.registry}"`) resolved by `codegen-identifiers.cjs`.                                                 |
 | Packaging and updaters            | `homebrew-cask.cjs`, `render-arch-pkgbuild.cjs`, the Flatpak, deb, rpm and AppImage scripts, `build_macos_app.sh`, the Windows bundle manifest and the updater seals read the manifest. No winget manifest is tracked today; when one is added it is generated.                                 |
-| CI workflows                      | A first step runs `node tools/ci/paths-env.cjs >> "$GITHUB_ENV"`; `working-directory`, `run`, artifact paths and `hashFiles(format(...))` use `env.P_*`. `on.*.paths` filters cannot read env: `codegen-workflow-path-filters.cjs` rewrites marked blocks, under the no-drift gate.             |
+| CI workflows                      | A first step runs `node tools/ci/runner/paths-env.cjs >> "$GITHUB_ENV"`; `working-directory`, `run`, artifact paths and `hashFiles(format(...))` use `env.P_*`. `on.*.paths` filters cannot read env: `codegen-workflow-path-filters.cjs` rewrites marked blocks, under the no-drift gate.      |
 | Hooks and lint configs            | `.husky/pre-commit` calls a Node helper instead of a literal regex; `stryker.config.mjs` and ESLint import the manifest; ignore files (`.prettierignore`, `.eslintignore`, `.luacheckrc`) get generated blocks.                                                                                 |
 | Docs                              | Literal paths stay (GitHub must render links), as `literal_holders`: the mover rewrites them and the existing link check verifies each one exists.                                                                                                                                              |
 
@@ -150,7 +150,7 @@ What the numbers say:
   about 1,780 files, plus about 1,640 depth-dependent hops. History holds
   52,500 and stays as it is (allowlisted, never rewritten).
 - A few path-keyed ledgers dominate the data row:
-  `tools/ci/windows-key-combination-cohort-original-inputs.json` (1,963),
+  `tools/ci/windows/windows-key-combination-cohort-original-inputs.json` (1,963),
   `linux_evidence.json` (318), `windows_bundle_manifest.json` (140),
   `studio-semantic-html-allowlist.json` (106). Ledgers that a generator owns
   store anchor-relative keys (`ergoptia.windows:shortcuts/x.ahk`); frozen
@@ -162,7 +162,7 @@ What the numbers say:
 
 ### 1.5 Ratchet
 
-`tools/test/test-repo-path-literals.cjs`, modelled on
+`tools/test/test-repo-path-literals.cjs`, modeled on
 `test-repo-url-single-source.cjs` and run by the convention gate:
 
 1. It reads the roots, anchors, every legacy root (`apps/ergoptia`,
@@ -268,7 +268,7 @@ in every complete run and on any change to `manifest/` or the mover.
 | `apps/ergoptia/src/_shared`                                                          | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
 | `apps/ergoptia/old`, `docs`, `extensions`                                            | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
 | `static/ergopti`                                                                     | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
-| `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
+| `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualizations, `sources/ergopti.toml`, `0_old` |
 | `packages/analysis/corpus`, `static/benchmarks`                                      | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
 | `apps/site/src/web/static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
 | `packages/features/hotstrings/web`                                                   | 24    | Hotstring editor package used by the site                                                                   |
@@ -585,7 +585,7 @@ npm workspaces declare `apps/*` and `packages/**`.
 The packages are published automatically by CI to npm (scope `@ergopti`)
 and PyPI with trusted publishing (OIDC, no stored token), each with its own
 version, changelog and stable public API. The maintainer creates the npm
-organisation and the PyPI projects and links them to GitHub trusted
+organization and the PyPI projects and links them to GitHub trusted
 publishing.
 
 The maintainer confirmed on 2026-12-17 that creating these accounts and
@@ -630,7 +630,7 @@ movable by the rename drill:
    9df76c7961 the macOS keylayout generator; the Linux XKB generator stays
    with its installer until the app batch)
 5. `analysis` (`analyzer`, `optimizer`); `static/benchmarks`, old
-   analyser screenshots and a PDF with no code, went to
+   analyzer screenshots and a PDF with no code, went to
    `packages/analysis/analyzer/docs/layout-analysers/benchmarks` instead (0b4b0933,
    2026-12-19). The analyzer and the optimizer moved to
    `packages/analysis/` on 2026-12-19 (428c932a) through the module
@@ -733,8 +733,16 @@ the metrics vault had landed, and so did the shared test tables of `metrics`,
 `ai` and `updater` (`tests/common/unit/`). Left for later steps: the metrics
 dashboards (they load the shared UI's theme, i18n and host bridge by relative
 path, so they move with the Lab), the shared metrics Lua tests and the
-`keystats` corpus under `_shared/tests/`, each driver's own tests, and the core
-and settings helpers the engine requires (listed in its README).
+`keystats` corpus under `_shared/tests/`, and the core and settings helpers the
+engine requires (listed in its README).
+
+Each driver's own unit tests followed on 2026-12-25, for the nine modules whose
+driver code already sat in a package: they live in
+`packages/<group>/<module>/tests/<os>/unit/` and run in place, without a mount.
+The runners, timings, groups and `--files` lists keep the name
+`tests/unit/<module>/…`; `tools/lib/drivers/driver-tests.cjs` holds the one rule. What
+another script starts by path stays in the driver: the PowerShell and Python
+helpers, and the AutoHotkey tests a fixture includes.
 
 Part 2 of the app, decided on 2026-12-22 after a rehearsal: `move-folder.cjs`
 moves `_shared`, `windows`, `macos`, `linux` and `extensions` together into
@@ -807,7 +815,7 @@ defaults.
 Gates:
 
 - an unknown folder at a module root is refused;
-- `src/common/` stays pure, by generalising the macOS OS-API purity ledger;
+- `src/common/` stays pure, by generalizing the macOS OS-API purity ledger;
 - each module declares its OS parity in `module.json`, with a written
   reason for every gap;
 - every platform's unit tests replay the shared
@@ -868,7 +876,7 @@ Item 1 of section 9.10 lands in two steps, because a task runner needs
 modules with their own `package.json` and today almost everything still sits
 in the application tree.
 
-**Step 1, done: one change impact planner.** `tools/ci/change-impact.cjs`
+**Step 1, done: one change impact planner.** `tools/ci/scope/change-impact.cjs`
 decides, from the files a push or a pull request changes, which native OS
 lanes CI runs; verify-change uses its file-to-lane rule and prints its plan in
 the pre-push hook, so there is no second map. A dev push measures each lane
@@ -881,7 +889,7 @@ always runs.
 
 **Step 2, done (2026-12-18): narrow inside a lane and inside Common.**
 
-1. Unit scope (`tools/ci/unit-scope.cjs`): when every file a running lane
+1. Unit scope (`tools/ci/scope/unit-scope.cjs`): when every file a running lane
    reads is a feature source or a runnable test, the lane's Unit stage runs
    only the rows that hold verify-change's selection (the features' tests,
    each changed test, the tests loading a feature's helpers), each with that

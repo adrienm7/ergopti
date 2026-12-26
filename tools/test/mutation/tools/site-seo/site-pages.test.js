@@ -250,3 +250,11 @@ test('a record reads its links and metadata from their own elements only', (t) =
 	);
 	assert.deepEqual(page.jsonld, []);
 });
+
+test('only a link element of the head declares an alternate', (t) => {
+	const html =
+		'<html lang="en"><head><title>t</title><a rel="alternate" hreflang="de" href="/de">de</a>' +
+		'</head><body></body></html>';
+	const [page] = readSite(C, folder(t, { 'index.html': html })).pages;
+	assert.deepEqual(page.alternates, []);
+});

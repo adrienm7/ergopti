@@ -12,8 +12,8 @@ change to those sources.
 
 FEATURES & RATIONALE:
 1. Build time, not run time: a script that compiles C# when it starts is a
-	loader technique antivirus engines score (tools/ci/windows-exe-av-surface.json
-	inline_csharp_compile, tools/ci/shipped-av-surface.json).
+	loader technique antivirus engines score (tools/ci/security/windows-exe-av-surface.json
+	inline_csharp_compile, tools/ci/security/shipped-av-surface.json).
 2. Same compiler as before: the .NET Framework 4 csc.exe Windows PowerShell 5.1
 	compiled these sources with, so the language level (C# 5) stays the same.
 3. Explicit references: /noconfig and the framework assemblies by path, so the

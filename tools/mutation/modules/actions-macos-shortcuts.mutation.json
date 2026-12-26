@@ -1,0 +1,36 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": ["{actions}/src/macos/engine/shortcuts/**/*.lua"],
+			"tests": [
+				"{shortcuts}/tests/macos/unit/*.lua",
+				"{shortcuts}/tests/macos/unit/adapters/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/apps/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/bindings/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/keyboard/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/lifecycle/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/pause_owners/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/pause_transaction/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/physical/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/script_control/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/sequences/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/star_slot/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/system_actions/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/text_actions/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/text_actions/clipboard/*.lua",
+				"{shortcuts}/tests/macos/unit/engine/text_actions/fifo/*.lua",
+				"{shortcuts}/tests/macos/unit/ui/*.lua",
+				"{gestures}/tests/macos/unit/engine/actions/*.lua",
+				"{gestures}/tests/macos/unit/engine/actions/clipboard/*.lua",
+				"{ai.package}/tests/macos/unit/engine/features/*.lua",
+				"{ai.package}/tests/macos/unit/engine/features/screen_answer/*.lua",
+				"{ai.package}/tests/macos/unit/engine/prediction/selection/*.lua",
+				"{ergoptia.macos}/tests/unit/platform/system/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_keep_awake_*.lua"
+			]
+		}
+	]
+}

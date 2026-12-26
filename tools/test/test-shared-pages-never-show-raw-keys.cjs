@@ -30,7 +30,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -42,6 +42,7 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = appPath('_shared');
 const UI = path.join(SHARED, 'ui');
+const VENDOR = path.join(UI, 'vendor');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
 const en = fillCatalogue(JSON.parse(fs.readFileSync(path.join(LOCALES, 'en.json'), 'utf8')));
 
@@ -73,7 +74,10 @@ function pages() {
 		.filter((name) => fs.existsSync(path.join(UI, name, 'index.html')));
 }
 
-/** The page's own scripts, as its index.html loads them, plus the page's directory. */
+/**
+ * The page's own scripts, as its index.html loads them, plus the page's directory.
+ * A vendored library names no key of ours: a minified one calls its own t().
+ */
 function pageScripts(page) {
 	const dir = path.join(UI, page);
 	const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
@@ -85,7 +89,8 @@ function pageScripts(page) {
 	for (const entry of fs.readdirSync(dir)) {
 		if (entry.endsWith('.js')) files.add(path.join(dir, entry));
 	}
-	return { html, files: [...files].filter((file) => fs.existsSync(file)) };
+	const ours = [...files].filter((file) => path.dirname(file) !== VENDOR && fs.existsSync(file));
+	return { html, files: ours };
 }
 
 /** Removes comments so a key named in prose is not taken for a lookup. */

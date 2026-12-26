@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: CC BY 4.0. Attribution: Taskmaster-1 by B. Byrne, K. Krishnamoorthi, C. Sankar, A. Neelakantan, A. Dubey, K.-Y. Kim and A. Cedilnik (Google LLC, CC BY 4.0); B. Byrne et al., « Taskmaster-1: Toward a Realistic and Diverse Dialog Dataset », EMNLP-IJCNLP 2019.
+// License of these tables: CC BY 4.0. Attribution: Taskmaster-1 by B. Byrne, K. Krishnamoorthi, C. Sankar, A. Neelakantan, A. Dubey, K.-Y. Kim and A. Cedilnik (Google LLC, CC BY 4.0); B. Byrne et al., « Taskmaster-1: Toward a Realistic and Diverse Dialog Dataset », EMNLP-IJCNLP 2019.
 
 /**
  * One table: token → count, in the order of the tokens.

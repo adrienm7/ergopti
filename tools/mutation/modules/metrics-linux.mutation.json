@@ -1,0 +1,11 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{metrics}/src/linux/**/*.lua", "{ergoptia.linux}/metrics/ui/**/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/**/*.lua"]
+		}
+	],
+	"equivalents": []
+}

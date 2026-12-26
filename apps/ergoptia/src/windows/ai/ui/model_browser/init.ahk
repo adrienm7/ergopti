@@ -1030,7 +1030,7 @@ _LLM_MBW_RunAction(Payload, ExpectedEpoch) {
 	global _LLM_MBW_SessionEpoch, _LLM_MBW_Rows, _LLM_MBW_Tools, _LLM_Menu
 	if ExpectedEpoch != _LLM_MBW_SessionEpoch
 		return
-	Action := Payload["action"]
+	Action := Payload.Get("action", "")
 	Backend := Payload.Has("backend") && Payload["backend"] is String ? Payload["backend"] : ""
 	Name := Payload.Has("name") && Payload["name"] is String ? Payload["name"] : ""
 	try {

@@ -6,7 +6,7 @@
 --- The image a menu row shows on its left, as the `image` of a provider row:
 --- a language's flag and a bundled app's icon, the pictures the Windows and
 --- macOS menus show. The files are generated into the shared tree from their
---- one source (tools/codegen/codegen-linux-menu-icons.cjs), because every
+--- one source (tools/codegen/menu/codegen-linux-menu-icons.cjs), because every
 --- Linux package ships _shared and none ships the site images.
 ---
 --- Only the path is decided here. The tray adapter reads the file and logs one

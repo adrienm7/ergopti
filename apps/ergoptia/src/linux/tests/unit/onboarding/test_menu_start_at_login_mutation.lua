@@ -336,6 +336,7 @@ local function toggle_cases()
 		with_menu({ ["menu.ui.builder.feature_notice"] = notice, ["core.i18n.engine.i18n"] = i18n }, function(menu, log)
 			helpers.assert_eq(menu.toggle((entry(false))), true)
 			helpers.assert_eq(#told, 1)
+			for _, line in ipairs(log) do helpers.assert_eq(line:match("^error|"), nil, "a told notice is no failure") end
 			helpers.assert_true(rawequal(told[1][1], i18n.get))
 			helpers.assert_eq(told[1][2], true)
 			fail = true

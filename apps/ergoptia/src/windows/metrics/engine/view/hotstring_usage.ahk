@@ -76,7 +76,7 @@ KLR_BuildHotstringUsageJson(db, StartDate, EndDate, Apps) {
 	After := 0
 	loop {
 		Rows := SQLite_Query(db, KeystatsQuery("hotstring.fired", Map("where", Where,
-			"conjunction", Where = "" ? " WHERE " : " AND ", "after", After, "page_rows", PageRows)))
+			"conjunction", " AND ", "after", After, "page_rows", PageRows)))
 		for Row in Rows {
 			Counter.Add(Row["trigger"], Row["h_type"], Row["net_saved_chars"])
 			After := Row["position"]

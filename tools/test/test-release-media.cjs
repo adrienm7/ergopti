@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 (async () => {
 	const { releaseAsset, releaseMediaUrl } = await import(
@@ -60,17 +60,33 @@ const products = require('../lib/products.cjs');
 
 	const cli = spawnSync(
 		process.execPath,
-		[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'promo_film'],
+		[repoPaths.abs('tools.ci', 'release/release-media.cjs'), 'asset', 'promo_film'],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(cli.status, 0, cli.stderr);
 	assert.equal(cli.stdout.trim(), film);
 	const unknown = spawnSync(
 		process.execPath,
-		[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'nothing'],
+		[repoPaths.abs('tools.ci', 'release/release-media.cjs'), 'asset', 'nothing'],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(unknown.status, 1, 'an unknown medium fails the workflow step');
+	assert.equal(unknown.stdout, '');
+	assert.match(unknown.stderr, /^release-media: .*no release medium nothing/);
+	const script = repoPaths.abs('tools.ci', 'release/release-media.cjs');
+	for (const args of [[], ['asset'], ['assets', 'promo_film']]) {
+		const refused = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+		assert.equal(refused.status, 2, args.join(' '));
+		assert.equal(
+			refused.stderr,
+			`Usage: node ${repoPaths.rel('tools.ci', 'release/release-media.cjs')} asset <id>\n`
+		);
+	}
+	// A module that loads the resolver runs no command.
+	const imported = spawnSync(process.execPath, ['-e', `require(${JSON.stringify(script)})`], {
+		encoding: 'utf8'
+	});
+	assert.deepEqual([imported.status, imported.stdout, imported.stderr], [0, '', '']);
 	console.log(`release media: ok (${film})`);
 })().catch((error) => {
 	console.error(error);

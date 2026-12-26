@@ -32,7 +32,8 @@ const EXPOSED = [
 
 /** The generator's functions, reading the given fixtures. */
 function codegen(files = {}, modules = {}) {
-	return load('codegen-layout-analysis-data-js.cjs', { files, modules, expose: EXPOSED }).internals;
+	return load('layouts/codegen-layout-analysis-data-js.cjs', { files, modules, expose: EXPOSED })
+		.internals;
 }
 
 /** Values built inside the engine's sandbox, as plain objects of this realm. */
@@ -182,7 +183,7 @@ function build(libraryData, credits = {}, metas = {}) {
 		[path.join(REGISTRY, 'flat', 'meta.toml')]: metas.flat || 'author = "Bo"\n'
 	};
 	const api = codegen(files, {
-		'../lib/layout-composer.cjs': { loadComposer: composer, REGISTRY_DIR: REGISTRY }
+		'../../lib/layouts/layout-composer.cjs': { loadComposer: composer, REGISTRY_DIR: REGISTRY }
 	});
 	return plain(api.buildLibrary(model));
 }

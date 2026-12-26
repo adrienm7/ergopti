@@ -32,13 +32,13 @@ its path below this folder.
 
 - `common/catalogue/`: the rules valid in every language (`autocorrection.toml`,
   `magickey.toml`), the category order and packs (`_index.toml`), the delay
-  and colour defaults (`defaults.toml`), the collision priority tiers
+  and color defaults (`defaults.toml`), the collision priority tiers
   (`priority.json`, `collision_allowlist.json`), the personal-file policy
   (`personal_files.json`) and the schema of every TOML file (`schema.md`).
 - `languages/french/`, `languages/english/`: each pack's `autocorrection.toml`
   and `magickey.toml`.
 - The English section `misspellings` was written for this project, so it has no
-  licence of its own. The large Debian word lists, Lexique and Norvig's web word
+  license of its own. The large Debian word lists, Lexique and Norvig's web word
   counts only served to choose and check its entries; nothing is copied from them.
 - `common/autocorrection/`: the migration of the former common
   autocorrection file. `common/personal_info/`: the personal-info fields,

@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** The hotstring rules of the Ergopti engine (matcher.ts of the browser package), without the overlap rule. */
 final class Hotstrings {
@@ -41,6 +43,13 @@ final class Hotstrings {
 		end = new HashMap<String, List<Entry>>();
 	final List<Entry> all = new ArrayList<Entry>();
 	private int longest = 0;
+	/** The entries by their trigger in small letters, so that a letter reads only those it begins; null until asked. */
+	private Entry[] sorted;
+	/** The last characters of the triggers of each map: a key that ends none of them needs no search. */
+	private final Set<Character> autoEnds = new HashSet<Character>(),
+		endEnds = new HashSet<Character>();
+	/** The letters from which a word announces its hotstrings. */
+	static final int SHORTEST = 2;
 
 	void add(String trigger, String output, int flags, int priority) {
 		Entry e = new Entry();
@@ -59,7 +68,7 @@ final class Hotstrings {
 			m.put(k, l);
 		}
 		l.add(e);
-		Collections.sort(
+		if (l.size() > 1) Collections.sort(
 			l,
 			new Comparator<Entry>() {
 				public int compare(Entry a, Entry b) {
@@ -68,11 +77,23 @@ final class Hotstrings {
 			}
 		);
 		longest = Math.max(longest, trigger.length());
+		if (!k.isEmpty()) ((flags & AUTO) != 0 ? autoEnds : endEnds).add(k.charAt(k.length() - 1));
+		sorted = null;
 	}
 
+	/** Under this, a character has one capital and one small letter, whatever stands around it. */
+	private static final char SIMPLE = '\u0130';
+
 	private static String map(String s, boolean up) {
-		StringBuilder b = new StringBuilder();
-		for (int i = 0; i < s.length(); ) {
+		int same = 0;
+		while (same < s.length() && s.charAt(same) < SIMPLE && s.charAt(same) == simple(s.charAt(same), up)) same++;
+		if (same == s.length()) return s;
+		StringBuilder b = new StringBuilder(s.length()).append(s, 0, same);
+		for (int i = same; i < s.length(); ) {
+			if (s.charAt(i) < SIMPLE) {
+				b.append(simple(s.charAt(i++), up));
+				continue;
+			}
 			int c = s.codePointAt(i),
 				n = Character.charCount(c);
 			String p = s.substring(i, i + n),
@@ -81,6 +102,10 @@ final class Hotstrings {
 			i += n;
 		}
 		return b.toString();
+	}
+
+	private static char simple(char c, boolean up) {
+		return up ? Character.toUpperCase(c) : Character.toLowerCase(c);
 	}
 
 	static String lower(String s) {
@@ -104,7 +129,10 @@ final class Hotstrings {
 		);
 	}
 
-	private Hit best(String text, Map<String, List<Entry>> from) {
+	private Hit best(String text, Map<String, List<Entry>> from, Set<Character> ends) {
+		if (text.isEmpty()) return null;
+		String last = lower(text.substring(text.offsetByCodePoints(text.length(), -1)));
+		if (!ends.contains(last.replace('ς', 'σ').charAt(last.length() - 1))) return null;
 		for (int n = Math.min(longest, text.length()); n > 0; n--) {
 			int at = text.length() - n;
 			if (
@@ -168,7 +196,7 @@ final class Hotstrings {
 
 	/** What typing `key` after `before` replaces, or null when the key is typed as it is. */
 	Edit match(String before, String key) {
-		Hit im = best(before + key, auto),
+		Hit im = best(before + key, auto, autoEnds),
 			en = null;
 		String body = before,
 			space = "";
@@ -177,7 +205,7 @@ final class Hotstrings {
 				body = before.substring(0, before.length() - 1);
 				space = before.substring(before.length() - 1);
 			}
-			en = best(body, end);
+			en = best(body, end, endEnds);
 		}
 		Edit d = new Edit();
 		if (
@@ -202,16 +230,50 @@ final class Hotstrings {
 		return d;
 	}
 
+	/** Puts the entries in order now, on the thread that read them. */
+	void ready() {
+		sorted();
+	}
+
+	private synchronized Entry[] sorted() {
+		if (sorted != null) return sorted;
+		sorted = all.toArray(new Entry[0]);
+		java.util.Arrays.sort(
+			sorted,
+			new Comparator<Entry>() {
+				public int compare(Entry a, Entry b) {
+					return a.lower.compareTo(b.lower);
+				}
+			}
+		);
+		return sorted;
+	}
+
+	/** Where the first trigger that is not before `w` stands. */
+	private static int first(Entry[] by, String w) {
+		int low = 0,
+			high = by.length;
+		while (low < high) {
+			int middle = (low + high) >>> 1;
+			if (by[middle].lower.compareTo(w) < 0) low = middle + 1;
+			else high = middle;
+		}
+		return low;
+	}
+
 	/** Up to `max` entries whose trigger begins with the word being typed. */
 	List<Entry> suggest(String word, int max) {
 		List<Entry> r = new ArrayList<Entry>();
-		if (word.length() < 2) return r;
+		if (word.length() < SHORTEST) return r;
 		String w = lower(word);
 		List<Entry> c = new ArrayList<Entry>();
-		for (Entry e : all)
-			if (
-				e.lower.startsWith(w) && cased(e, word) != null && e.output.indexOf('\n') < 0 && !e.output.equals(e.trigger)
-			) c.add(e);
+		Entry[] by = sorted();
+		for (int i = first(by, w); i < by.length && by[i].lower.startsWith(w); i++) {
+			Entry e = by[i];
+			if (cased(e, word) != null && e.output.indexOf('\n') < 0 && !e.output.equals(e.trigger)) c.add(
+				e
+			);
+		}
 		Collections.sort(
 			c,
 			new Comparator<Entry>() {

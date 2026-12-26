@@ -2,14 +2,15 @@
 
 /**
  * ==============================================================================
- * MODULE: Site Mutation Harness, Object Literals of a Template
+ * MODULE: Site Mutation Harness, Template Code Stryker Misreads
  * DESCRIPTION:
  * Stryker 9 reads the expression of a Svelte tag as a statement, so the object
  * of `items={{ a: 1 }}` is a block to it: seven components of the site either
  * stop the whole run with a parse error or no longer compile. This writes each
  * such object as `(0, { a: 1 })`, the same value, before Stryker parses the
  * file: parentheses alone are left out of the range Svelte reports. The columns
- * a report gives after one are shifted by it.
+ * a report gives after one are shifted by it. A `{@const { a, b } = x}` is a
+ * block to it too, and stops the run: it becomes one declaration per name.
  * ==============================================================================
  */
 
@@ -28,20 +29,50 @@ function* walk(node) {
 	}
 }
 
+/** The object literals that are a whole tag, written as the end of a sequence. */
+function objectEdits(source, nodes) {
+	return nodes
+		.filter((node) => node.type === 'ExpressionTag' && node.expression.type === 'ObjectExpression')
+		.map(({ expression: { start, end } }) => ({
+			start,
+			end,
+			text: `(0, ${source.slice(start, end)})`
+		}));
+}
+
+/** Whether a pattern is `{ a, b }`: plain names, without a rename, a default or a rest. */
+const isPlainPattern = (pattern) =>
+	pattern.type === 'ObjectPattern' &&
+	pattern.properties.every(
+		(property) => property.shorthand && property.value.type === 'Identifier'
+	);
+
+/** `{@const { a, b } = x}`, which the parser cannot read, as one declaration per name. */
+function patternEdits(source, nodes) {
+	return nodes
+		.filter((node) => node.type === 'ConstTag')
+		.filter(({ declaration }) => isPlainPattern(declaration.declarations[0].id))
+		.map(({ start, end, declaration }, index) => {
+			const { id, init } = declaration.declarations[0];
+			const whole = `__pattern${index}`;
+			const names = id.properties.map(({ key }) => `{@const ${key.name} = ${whole}.${key.name}}`);
+			const first = `{@const ${whole} = ${source.slice(init.start, init.end)}}`;
+			return { start, end, text: first + names.join('') };
+		});
+}
+
 /**
- * Writes the object literals that are a whole tag as the end of a sequence.
+ * Writes the template code Stryker's parser misreads in a form it reads.
  * @param {string} source A component.
  * @returns {string} The same component to Svelte.
  */
 export function wrapObjects(source) {
-	const objects = [...walk(parse(source, { modern: true }).fragment)]
-		.filter((node) => node.type === 'ExpressionTag' && node.expression.type === 'ObjectExpression')
-		.map(({ expression }) => expression)
-		.sort((a, b) => b.start - a.start);
+	const nodes = [...walk(parse(source, { modern: true }).fragment)];
+	const edits = [...objectEdits(source, nodes), ...patternEdits(source, nodes)];
 	let result = source;
 	// From the last to the first, so the earlier positions stay right; none holds another.
-	for (const { start, end } of objects)
-		result = `${result.slice(0, start)}(0, ${result.slice(start, end)})${result.slice(end)}`;
+	for (const { start, end, text } of edits.sort((a, b) => b.start - a.start))
+		result = `${result.slice(0, start)}${text}${result.slice(end)}`;
 	return result;
 }
 
