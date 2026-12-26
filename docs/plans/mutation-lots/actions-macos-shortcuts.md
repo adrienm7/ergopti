@@ -17,32 +17,38 @@ in the package and regenerate the mount, never the copy alone.
   `ai/engine/features/`, `ai/engine/prediction/selection/`, `platform/system/`
   and the keep-awake library tests of `menu/ui/shortcuts/`.
 - Tests that only load these modules (menus, keyboard, hotstrings) were left out
-  to keep the run short, so a few mutants listed as survivors may die in the
-  whole suite.
+  to keep the run short. On a spread sample of 250 mutants, the wider set killed
+  2 of the 103 survivors: expect about 2 % of the listed ones to die there.
 - A score counts killed and timed out mutants over killed, survived and
-  unreached ones. « Not run » mutants are outside the score.
+  unreached ones. Overall: 5,128 killed of 9,205 (55.7 %).
+- `ocr_capture.lua` is required by no test: its 39 mutants are all unreached.
+- `screenshot_save.lua` has a test that fails as root (a refused unlink is not
+  refused there): run everything as a normal user.
+- Every file is mutated in full: nothing was sampled or left out.
 - `actions-macos-shortcuts.survivors.tsv`, beside this page, lists every
   surviving or unreached mutant of the measured files; its `file` column is
   relative to the source folder above.
-- Do not change a `.json` file of the repository while measuring: the tool takes
-  every one as test data and forgets its verdicts.
+- The tool takes every `.json`, `.toml` and `.tsv` file of the checkout as test
+  data: changing one, this lot's TSV included, forgets all verdicts. No cache
+  branch was pushed for that reason. Delete the TSV from the working tree while
+  measuring.
 
 <!-- scores -->
 
-| File                       | Mutants | Score        | Survived | No test | Not run |
-| -------------------------- | ------: | ------------ | -------: | ------: | ------: |
-| `text.lua`                 |    3116 | not measured |          |         |    3116 |
-| `apps.lua`                 |    1321 | not measured |          |         |    1321 |
-| `system_mouse.lua`         |    1270 | not measured |          |         |    1270 |
-| `system.lua`               |    1143 | not measured |          |         |    1143 |
-| `screenshot_save.lua`      |     921 | not measured |          |         |     921 |
-| `system_pixel.lua`         |     682 | not measured |          |         |     682 |
-| `screen_capture_flow.lua`  |     294 | 65.6 %       |      101 |       0 |       0 |
-| `auto_click.lua`           |     160 | 32.5 %       |      108 |       0 |       0 |
-| `text_continuation.lua`    |      96 | 74.0 %       |       25 |       0 |       0 |
-| `text_transform_grace.lua` |      88 | 44.3 %       |       49 |       0 |       0 |
-| `text_dispatch.lua`        |      75 | 49.3 %       |       38 |       0 |       0 |
-| `ocr_capture.lua`          |      39 | 0.0 %        |        0 |      39 |       0 |
+| File                       | Mutants | Score  | Survived | No test | Not run |
+| -------------------------- | ------: | ------ | -------: | ------: | ------: |
+| `text.lua`                 |    3116 | 54.4 % |     1421 |       0 |       0 |
+| `apps.lua`                 |    1321 | 55.1 % |      593 |       0 |       0 |
+| `system_mouse.lua`         |    1270 | 49.9 % |      636 |       0 |       0 |
+| `system.lua`               |    1143 | 64.4 % |      407 |       0 |       0 |
+| `screenshot_save.lua`      |     921 | 61.5 % |      355 |       0 |       0 |
+| `system_pixel.lua`         |     682 | 54.8 % |      308 |       0 |       0 |
+| `screen_capture_flow.lua`  |     294 | 66.7 % |       98 |       0 |       0 |
+| `auto_click.lua`           |     160 | 32.5 % |      108 |       0 |       0 |
+| `text_continuation.lua`    |      96 | 74.0 % |       25 |       0 |       0 |
+| `text_transform_grace.lua` |      88 | 44.3 % |       49 |       0 |       0 |
+| `text_dispatch.lua`        |      75 | 49.3 % |       38 |       0 |       0 |
+| `ocr_capture.lua`          |      39 | 0.0 %  |        0 |      39 |       0 |
 
 <!-- /scores -->
 
@@ -157,7 +163,12 @@ Imitate `system_actions/test_system_mouse_pause_ownership.lua`,
 
 ### Suspected bugs
 
-None confirmed by this measuring session.
+To confirm with a failing test first (read in the code, not reproduced):
+
+- `text.lua`, `M.paste_as_plain_text`: a clipboard holding no text (an image, a
+  file) is replaced by an empty string and Cmd+V is still sent, which may delete
+  the selection. Windows (`GesturePastePlain`) keeps the native paste for such a
+  clipboard and Linux (`paste_plain`) refuses with a warning. Task 2.
 
 ## Files and number of mutants
 
