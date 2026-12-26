@@ -66,6 +66,7 @@ _SSPR_Identity() {
 Test("★ policy edges: the slot identity and the strict owner values", _SSPR_Identity)
 
 _SSPR_Evidence() {
+	AssertEqual("", _SSPR_Reason([_SSPR_Candidate()]), "complete evidence is accepted")
 	_SSPR_Refused("x", "owner generation", "a source that is no table")
 	_SSPR_Refused(Map("status", "ready", "candidates", []), "owner generation", "no generation")
 	_SSPR_Refused(_SSPR_Source([], "ready", -1), "owner generation", "a negative generation")
