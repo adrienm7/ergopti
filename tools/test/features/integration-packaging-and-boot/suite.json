@@ -435,6 +435,22 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-native-module-admission.cjs"],
 			"repro": "npm run test:linux-native-module-admission"
+		},
+		{
+			"id": "linux-install-helpers",
+			"ordinal": 1142,
+			"name": "Linux install helpers resolve the config base, copy the registry, probe sources and stop sessions",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-install-helpers.cjs"],
+			"repro": "npm run test:linux-install-helpers"
+		},
+		{
+			"id": "linux-native-luv-build",
+			"ordinal": 1143,
+			"name": "Linux native luv is published only after its pinned source is verified and probed",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-linux-native-luv-build.cjs"],
+			"repro": "npm run test:linux-native-luv-build"
 		}
 	]
 }

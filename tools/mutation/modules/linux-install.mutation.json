@@ -13,5 +13,41 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/install/stop_sessions.sh",
+			"source": "[[ \"$uid\" =~ ^[0-9]+$ ]] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "errexit already ends the script with status 1 on the failed test; the guard spells that out."
+		},
+		{
+			"file": "{ergoptia.linux}/install/build_native_luv.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned before it is read: the argument count is checked first, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/build_native_luv.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "The script has no pipeline."
+		},
+		{
+			"file": "{ergoptia.linux}/install/build_native_luv.sh",
+			"source": "[[ \"$INCLUDE_DIR\" == /* && -f \"$INCLUDE_DIR/lua.h\" ]] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "errexit already ends the script with status 1 on the failed test; the guard spells that out."
+		},
+		{
+			"file": "{ergoptia.linux}/install/build_native_luv.sh",
+			"source": "[[ -f \"$BUILD/luv.so\" && ! -L \"$BUILD/luv.so\" ]] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "errexit already ends the script with status 1 on the failed test; the guard spells that out."
+		}
+	]
 }
