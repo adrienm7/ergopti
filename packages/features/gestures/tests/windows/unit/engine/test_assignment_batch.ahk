@@ -204,14 +204,10 @@ Test("gestures: a menu shows the configured value, never a command's text (gestu
 	_GAB_Labels)
 
 _GAB_LabelWithoutMarker() {
-	_GAB_WithParameters(Map("open_url", "https://example.org"), _GAB_LabelWithoutMarkerBody)
-}
-_GAB_LabelWithoutMarkerBody() {
-	UpdaterDoubles_With([[_GestureActionLabel, (*) => "No marker here"]], _GAB_MarkerThrows)
-}
-_GAB_MarkerThrows() {
-	AssertThrows(GestureActionDisplayLabel.Bind("open_url", "gesture__tap_3"),
-		"a label that cannot show the value is a defect")
+	_GAB_WithParameters(Map("open_url", "https://example.org"), () => AssertThrows(
+		() => UpdaterDoubles_With([[_GestureActionLabel, (*) => "No marker here"]],
+			GestureActionDisplayLabel.Bind("open_url", "gesture__tap_3")),
+		"a label that cannot show the value is a defect"))
 }
 Test("gestures: a parameterized label without brackets is refused (gesture-action-label)",
 	_GAB_LabelWithoutMarker)
