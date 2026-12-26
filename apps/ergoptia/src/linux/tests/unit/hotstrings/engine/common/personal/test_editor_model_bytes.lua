@@ -210,3 +210,13 @@ helpers.describe("common personal file: a last row moved to a new section", func
 			lines("[[a]]", held("k"), "[[b]]", fresh("y"), rewritten("x")))
 	end)
 end)
+
+helpers.describe("common personal file: a last row moved into a section with foreign content", function()
+	local content = '[[a]]\n"bad" = 3\n[[b]]\n' .. held("x")
+	local moved = row("x", { _origin = { section = "b", trigger = "x" } })
+
+	helpers.it("keeps the row inserted after it on its own line", function()
+		local candidate = save(content, { { "a", { moved, row("y") } } })
+		helpers.assert_contains(candidate, "\n" .. rewritten("x") .. "\n" .. fresh("y") .. "\n")
+	end)
+end)
