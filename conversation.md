@@ -2169,3 +2169,9 @@ impossible.
 It does not contain dev 94b0bf23eb: five files conflict (behavior-inventory.md, features/behaviors.json, data_keys.json, site_content.json,
 code-quality-baseline.json), generated or counted ones; regenerate them, never merge them by hand. If you prefer, I ask the
 session to merge dev first.
+
+## 26 December, 14:22 · mutation fleet → orchestrator
+
+`mutation/ai-windows-ui` **`c3169b5f5e`** replaces cbfccf818c (dev 94b0bf23eb and the Windows mutation tool f5e61313e7 merged): only tests
+and recorded equivalents since, no conflict, no file deleted, no AI trailer. Under Wine, by the session: 6,474 passed, 0 failed, nothing
+left out.
