@@ -120,6 +120,18 @@ helpers.describe("karabiner install failures: before a download", function()
 		end
 	end)
 
+	helpers.it("answers whether it started to fetch the DMG", function()
+		World.run({ files = { ["/cache/kept.dmg"] = true } }, function(world)
+			World.install(world)
+			local manifest = { sha256 = World.TEST_SHA, source_url = "https://x", bytes = 1 }
+			local function ensure(path) return world.onboarding.ensure_dmg_cached(manifest, path, function() end) end
+			helpers.assert_eq(ensure("/cache/kept.dmg"), true)
+			helpers.assert_eq(ensure("/cache/missing.dmg"), true)
+			hs.host.uuid = function() return "" end
+			helpers.assert_eq(ensure("/cache/missing.dmg"), false)
+		end)
+	end)
+
 	helpers.it("keeps only the safe characters of the partial's name", function()
 		World.run({}, function(world)
 			hs.host.uuid = function() return "a/b c-1" end
@@ -170,6 +182,7 @@ helpers.describe("karabiner install failures: a stage", function()
 				World.advance(world, "checksum").callback(table.unpack(case[1], 1, 3))
 				assert_failed(world, "SHA-256 verification failed: " .. case[2])
 				World.assert_logged(world, "error", "Hash verification failed: " .. case[2])
+				World.assert_logged(world, "debug", "checksum failure: exact installer partial settled for '" .. PARTIAL .. "'.")
 				helpers.assert_eq(world.calls.renames, {})
 			end)
 		end

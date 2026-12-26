@@ -43,6 +43,13 @@ local function with_window(show, run)
 			window.asked = path
 			return window.status, window.attributes
 		end
+		local scheduler = require("core.events.timer_scheduler")
+		local cancel = scheduler.cancel
+		window.cancels = 0
+		scheduler.cancel = function(handle)
+			window.cancels = window.cancels + 1
+			return cancel(handle)
+		end
 		window.tick = function() world.calls.timers[1].callback() end
 		run(world, window)
 	end)
@@ -80,11 +87,11 @@ helpers.describe("karabiner download window: progress", function()
 			World.advance(world, "download")
 			World.succeed(world, "download")
 			helpers.assert_eq(after_opening(window), { "transfer 4000 4000", "step download_window.preparing" })
-			helpers.assert_eq(world.calls.timer_cancel_attempts, 1, "the poll stops with the download")
+			helpers.assert_eq(window.cancels, 1, "the poll stops with the download")
 			World.succeed(world, "checksum")
 			helpers.assert_eq(after_opening(window), { "transfer 4000 4000", "step download_window.preparing",
 				"progress 100", "step download_window.done_success", "complete true" })
-			helpers.assert_eq(world.calls.timer_cancel_attempts, 1, "a stopped poll is not stopped again")
+			helpers.assert_eq(window.cancels, 1, "a stopped poll is not stopped again")
 			helpers.assert_eq(World.level(world.lines, "error"), {})
 		end)
 	end)
@@ -95,7 +102,7 @@ helpers.describe("karabiner download window: progress", function()
 			helpers.assert_eq(after_opening(window), { "error karabiner.download_window_failed" })
 			World.assert_logged(world, "error", "Karabiner-Elements download window failure: "
 				.. "Download failed: curl rc=22 stderr=HTTP 404.")
-			helpers.assert_eq(world.calls.timer_cancel_attempts, 1)
+			helpers.assert_eq(window.cancels, 1)
 		end)
 	end)
 end)
@@ -124,7 +131,7 @@ helpers.describe("karabiner download window: ownership", function()
 			World.succeed(world, "download")
 			World.succeed(world, "checksum")
 			helpers.assert_eq(after_opening(window), {})
-			helpers.assert_eq(world.calls.timer_cancel_attempts, 1, "the poll still stops")
+			helpers.assert_eq(window.cancels, 1, "the poll still stops")
 		end)
 	end)
 

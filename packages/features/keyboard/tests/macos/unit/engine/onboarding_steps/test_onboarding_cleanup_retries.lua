@@ -203,11 +203,12 @@ end)
 
 helpers.describe("karabiner install cleanup: its timer", function()
 	helpers.it("tries the next one when a retry timer is refused", function()
-		for _, refusal in ipairs({ { false, "false" }, { "nil", "nil" }, { "throw", "" } }) do
+		for _, refusal in ipairs({ { false, "false" }, { "nil", "nil" }, { "throw", "synthetic timer arm failure" } }) do
 			World.run({ timer_after_results = { refusal[1] } }, function(world)
 				local task = World.advance(world, "download")
 				stop(world)
-				World.assert_logged(world, "error", "M.stop: installer cleanup retry timer was not committed: " .. refusal[2])
+				local message = messages(world, "error", "M.stop: installer cleanup retry timer was not committed: ")[1]
+				helpers.assert_true(message:find(refusal[2], 1, true) ~= nil, message)
 				helpers.assert_eq(messages(world, "debug", "M.stop: installer cleanup"),
 					{ "M.stop: installer cleanup retry 2/3 armed in 0.25s." })
 				helpers.assert_eq(world.outcomes, {})
