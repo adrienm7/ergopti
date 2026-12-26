@@ -452,7 +452,8 @@ function main(argv) {
 		else fs.renameSync(source, target);
 	}
 	const manifest = structuredClone(repoPaths.manifest);
-	if (move.dir) manifest.anchors[move.id] = move.dirTemplate;
+	// Only a new package: one that exists keeps the path id it has.
+	if (move.dirTemplate) manifest.anchors[move.id] = move.dirTemplate;
 	manifest.mounts.push(...mountsOf(rules, move.id));
 	writeJson(repoPaths.MANIFEST_REL, manifest);
 	// Never the moved files: they stay byte-identical, so only these are formatted.

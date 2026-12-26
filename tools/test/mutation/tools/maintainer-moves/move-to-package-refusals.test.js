@@ -1,0 +1,131 @@
+// tools/test/mutation/tools/maintainer-moves/move-to-package-refusals.test.js
+
+/**
+ * ==============================================================================
+ * MODULE: Package Move Refusal Mutation Suite
+ * DESCRIPTION:
+ * move-to-package.cjs refusing: each prepared move the tree cannot take is
+ * named with its reason before anything is written. A move into an existing
+ * package and one without npm on the PATH are applied.
+ * ==============================================================================
+ */
+
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+
+import { json } from './lib/repo.js';
+import { ENGINE, PKG, PREPARED, SHARED, move, world } from './lib/package-world.js';
+
+const SCRIPT = 'move-to-package.cjs';
+
+/** Runs a move that must be refused and proves that nothing changed. */
+function refused(t, message, { args = [PREPARED, '--apply'], prepare, ...options } = {}) {
+	const repo = world(t, options);
+	prepare?.(repo);
+	const before = repo.snapshot();
+	const status = repo.status();
+	const run = repo.run(SCRIPT, args);
+	assert.equal(run.status, 1, run.stdout);
+	assert.match(run.stderr, message);
+	assert.deepEqual(repo.snapshot(), before);
+	assert.deepEqual(repo.status(), status);
+}
+
+const exactly = (text) =>
+	new RegExp(`^move-to-package: ${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n$`);
+
+test('a command line that does not name one prepared folder is refused', (t) => {
+	const usage = exactly('usage: move-to-package.cjs <prepared folder> [--apply]');
+	for (const args of [[], ['--apply'], [PREPARED, PREPARED], [PREPARED, '--aply']])
+		refused(t, usage, { args });
+});
+
+test('a move.json that says too little or too much is refused', (t) => {
+	for (const [fields, message] of [
+		[{ id: undefined }, 'move.json: missing "id".'],
+		[{ moves: undefined }, 'move.json: missing "moves".'],
+		[{ dir: undefined }, 'move.json: a new module needs its "dir".'],
+		[{ id: 'updater' }, '"updater" is a path id already.'],
+		[{ dir: undefined, module: undefined }, '"feature" is no path id: give its "dir".'],
+		[{ module: undefined }, `${PKG} does not exist: describe its "module".`]
+	])
+		refused(t, exactly(message), { moved: move(fields) });
+});
+
+test('a move waiting for a package of another branch is refused', (t) => {
+	const moved = move({ needs: 'other' });
+	const message = exactly('apply it once the tree holds the package "other".');
+	// Its rules may name files the other branch brings, so they are not planned.
+	moved.moves.push({ from: 'apps/not/there', to: 'code' });
+	refused(t, message, { moved });
+});
+
+test('a move the tree is not ready for is refused', (t) => {
+	refused(t, exactly(`${PKG} is a module already.`), {
+		more: { [`${PKG}/module.json`]: '{}\n' }
+	});
+	refused(t, exactly(`${PKG}/catalog/common/a.json already exists.`), {
+		more: { [`${PKG}/catalog/common/a.json`]: '{}\n' }
+	});
+	refused(t, /^move-to-package: commit or discard these changes first:\n M .*x\.ahk\n/, {
+		prepare: (repo) => repo.put({ [`${ENGINE}/x.ahk`]: 'edited\n' })
+	});
+});
+
+test('a folder that is a module mount already is not moved again', (t) => {
+	const from = `${SHARED}/feature/data`;
+	for (const to of [`${SHARED}/feature`, from]) {
+		const repo = world(t, { extra: { mounts: [{ to, from: ['history'] }] } });
+		const { checkReady } = createRequire(`${repo.root}/`)('./tools/maintainer/move-to-package.cjs');
+		const planned = { dir: PKG, rules: [{ from }] };
+		assert.throws(() => checkReady(planned, []), { message: `${from} is a module mount already.` });
+		assert.doesNotThrow(() =>
+			checkReady({ dir: PKG, rules: [{ from: `${SHARED}/featurex` }] }, [])
+		);
+	}
+});
+
+test('a plan the mounts could not serve is refused', (t) => {
+	refused(t, exactly(`${ENGINE}/x.tmp: no move rule takes it.`), {
+		moved: move({
+			moves: [{ from: ENGINE, to: 'code', except: ['*.tmp'] }],
+			edits: []
+		}),
+		more: { [`${ENGINE}/x.tmp`]: 'ignored\n' }
+	});
+	refused(t, exactly(`tracked but ignored, so no mount would hold it: ${ENGINE}/x.tmp.`), {
+		more: { [`${ENGINE}/x.tmp`]: 'ignored\n' }
+	});
+	refused(t, exactly(`a generator writes ${ENGINE}/x.ahk: use a generated rule.`), {
+		fake: { outputs: [`${ENGINE}/x.ahk`] }
+	});
+	const merged = move();
+	merged.moves.push({ from: 'kept.md', to: 'catalog/common/kept.md' });
+	refused(t, exactly(`kept.md would also be served in ${SHARED}/feature/data: move it beside.`), {
+		moved: merged
+	});
+});
+
+test('a move into an existing package writes no module file', (t) => {
+	const moved = move({ id: 'held', dir: undefined, module: undefined, internal: undefined });
+	moved.edits = [{ file: 'docs/guide.md', replace: [[`${PKG}/src`, 'there']] }];
+	const repo = world(t, {
+		moved,
+		extra: { anchors: undefined },
+		more: { [`${PKG}/kept.txt`]: 'kept\n' }
+	});
+	const manifest = repo.json('manifest/paths.json');
+	manifest.anchors.held = PKG;
+	repo.put({ 'manifest/paths.json': json(manifest) });
+	repo.git('commit', '-qam', 'held');
+	const run = repo.run(SCRIPT, [PREPARED, '--apply']);
+	assert.equal(run.status, 0, run.stderr + run.stdout);
+	assert.equal(repo.has(`${PKG}/module.json`), false);
+	assert.equal(repo.has(`${PKG}/README.md`), false);
+	assert.deepEqual(Object.keys(repo.json('manifest/paths.json').anchors), [
+		'ergoptia.shared',
+		'held'
+	]);
+	assert.equal(repo.read('docs/guide.md'), 'Read there/windows/engine/x.ahk now.\n');
+});
