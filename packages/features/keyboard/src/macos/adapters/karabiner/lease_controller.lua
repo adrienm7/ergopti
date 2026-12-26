@@ -1117,6 +1117,20 @@ local function prepend_queued_callbacks(command, queued)
 	command.callbacks = merged
 end
 
+--- Sends a detached command, or queues it again behind an unanswered ping.
+--- The callback that just ran may have pinged the worker, which serves one
+--- private command at a time. The queue is empty, since a newer request would
+--- have changed the intent revision; the ping's answer dispatches the command.
+--- @param generation table Live generation without a command in flight.
+--- @param queued table Detached command descriptor.
+local function send_or_queue_command(generation, queued)
+	if generation.ping_sequence then
+		generation.queued_command = queued
+		return
+	end
+	send_command(generation, queued)
+end
+
 --- Reconciles a queued command detached before lifecycle callbacks run.
 --- A callback may synchronously publish newer pause/resume intent. Dispatching
 --- the old queue unconditionally afterwards would let that older command
@@ -1133,7 +1147,7 @@ local function reconcile_detached_command(generation, queued, observed_revision)
 
 	local current_revision = generation.intent_revision or 0
 	if current_revision == observed_revision and generation.command == nil then
-		send_command(generation, queued)
+		send_or_queue_command(generation, queued)
 		return
 	end
 
