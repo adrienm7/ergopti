@@ -1,0 +1,180 @@
+// tools/test/mutation/tools/maintainer-moves/move-folder-text.test.js
+
+/**
+ * ==============================================================================
+ * MODULE: Folder Move Text Mutation Suite
+ * DESCRIPTION:
+ * What move-folder.cjs writes in a file: every spelling of a moved path and no
+ * look-alike, the relative chains that must change, the history lines that must
+ * not, and the files a later merge left under a former path.
+ * ==============================================================================
+ */
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import mover from '../../../../maintainer/move-folder.cjs';
+
+const { rewritePaths, fixRelative, outsideHistory, strayUnderFormer } = mover;
+
+const MOVES = [
+	{ from: 'old/app', to: 'src/app' },
+	{ from: 'old/app/ui', to: 'pkg/ui' },
+	{ from: 'a.b', to: 'c' },
+	{ from: 'web', to: 'site/web' }
+];
+const rewrite = (text) => rewritePaths(text, MOVES);
+
+test('a moved path is rewritten wherever it stands as a whole path', () => {
+	for (const end of ['', '/x', "'", '"', '`', ' ', '\t', ',', ';', ':', ')', ']', '#', '*', '\nz'])
+		assert.equal(rewrite(`old/app${end}`), `src/app${end}`, JSON.stringify(end));
+	for (const start of ['', ' ', "'", '(', '=', './', '"./', '\n'])
+		assert.equal(rewrite(`${start}old/app/x`), `${start}src/app/x`, JSON.stringify(start));
+	assert.equal(rewrite('old/app/ui/p.js old/app/p.js'), 'pkg/ui/p.js src/app/p.js');
+	assert.equal(rewrite('web web/a.b'), 'site/web site/web/a.b');
+	assert.equal(rewrite('a.b/x'), 'c/x');
+});
+
+test('a look-alike is left as written', () => {
+	for (const same of [
+		'old/apps',
+		'old/app.js',
+		'old/app-x',
+		'gold/app',
+		'@old/app',
+		'$old/app',
+		'.old/app',
+		'-old/app',
+		'/old/app',
+		'x/old/app',
+		'../old/app',
+		'x./old/app',
+		'aXb/x'
+	])
+		assert.equal(rewrite(same), same);
+	assert.equal(rewritePaths('old/app', []), 'old/app');
+});
+
+test('a path spelled segment by segment follows, with its quotes', () => {
+	assert.equal(rewrite("join(r, 'old', 'app', 'x')"), "join(r, 'src', 'app', 'x')");
+	assert.equal(rewrite('join(r, "old","app")'), 'join(r, "src", "app")');
+	assert.equal(rewrite("['old' ,\n\t'app']"), "['src', 'app']");
+	assert.equal(rewrite("'old', 'app', 'ui'"), "'pkg', 'ui'");
+	for (const same of ['\'old\', "app"', "'old' + 'app'", "'a', 'old'"])
+		assert.equal(rewrite(same), same);
+});
+
+const TREE = new Set([
+	'old',
+	'old/app',
+	'old/app/a.js',
+	'old/app/d',
+	'tools',
+	'tools/t.js',
+	'web',
+	'web/r',
+	'web/r/p.js',
+	'top.js'
+]);
+const exists = (p) => TREE.has(p);
+const moves = [{ from: 'old/app', to: 'src/deep/app' }];
+const fromTool = (text) => fixRelative(text, 'tools/t.js', 'tools/t.js', moves, exists);
+const UP = '..';
+
+test('a chain to a moved file names its new place', () => {
+	assert.equal(fromTool(`'${UP}/old/app/a.js'`), `'${UP}/src/deep/app/a.js'`);
+	assert.equal(fromTool(`'${UP}/old/app'`), `'${UP}/src/deep/app'`);
+	assert.equal(fromTool(`'${UP}\\old\\app\\a.js'`), `'${UP}\\src\\deep\\app\\a.js'`);
+	// The part that does not exist yet is carried over.
+	assert.equal(fromTool(`'${UP}/old/app/out/new.txt'`), `'${UP}/src/deep/app/out/new.txt'`);
+	const fromRoot = (text) => fixRelative(text, 'x.js', 'x.js', moves, exists);
+	assert.equal(fromRoot(`'${UP}/old/app'`), `'${UP}/old/app'`, 'above the repository');
+});
+
+test('a chain of a moved file is counted from its new place', () => {
+	const fix = (text, from = 'old/app/d/f.js', to = 'src/deep/app/d/f.js') =>
+		fixRelative(text, from, to, moves, exists);
+	assert.equal(fix(`'${UP}/${UP}/${UP}/tools/t.js'`), `'${UP}/${UP}/${UP}/${UP}/tools/t.js'`);
+	// Moving with its target, the chain still says the right thing.
+	assert.equal(fix(`'${UP}/a.js'`), `'${UP}/a.js'`);
+	// Nothing exists there and the folder is unknown: left alone.
+	assert.equal(fix(`'${UP}/${UP}/none'`), `'${UP}/${UP}/none'`);
+	assert.equal(fix(`'x${UP}/${UP}/top.js'`), `'x${UP}/${UP}/top.js'`);
+});
+
+test('a chain naming the repository root follows the depth of its file', () => {
+	const fix = (text) => fixRelative(text, 'old/app/d/f.js', 'src/deep/app/d/f.js', moves, exists);
+	assert.equal(fix(`'${UP}/${UP}/${UP}'`), `'${UP}/${UP}/${UP}/${UP}'`);
+	assert.equal(fix(`'${UP}/${UP}/${UP}/'`), `'${UP}/${UP}/${UP}/${UP}/'`);
+	assert.equal(fix(`'${UP}\\${UP}\\${UP}'`), `'${UP}\\${UP}\\${UP}\\${UP}'`);
+	// A file that lands at the root spells it as its own folder.
+	const lifted = [{ from: 'old/app/d/f.js', to: 'f.js' }];
+	const up = fixRelative(`'${UP}/${UP}/${UP}'`, 'old/app/d/f.js', 'f.js', lifted, exists);
+	assert.equal(up, `'.'`);
+});
+
+test('a chain that lands beside its new file starts with a dot', () => {
+	const near = [{ from: 'web/r', to: 'tools/r' }];
+	const fixed = fixRelative(`'${UP}/web/r/p.js'`, 'tools/t.js', 'tools/t.js', near, exists);
+	assert.equal(fixed, `'./r/p.js'`);
+});
+
+test('the lines marked as history keep their words', () => {
+	const run = (text) => outsideHistory(text, (part) => part.toUpperCase(), 'f.js');
+	assert.equal(run('a\nb'), 'A\nB');
+	for (const mark of ['# ', '// ', '-- ', '; ', '//', '#\t'])
+		assert.equal(run(`a\nk ${mark}move-folder: history\nb`), `A\nk ${mark}move-folder: history\nB`);
+	const block = '# move-folder: history-begin\nk\n\nl\n# move-folder: history-end';
+	assert.equal(run(`a\n${block}\nb`), `A\n${block}\nB`);
+	assert.equal(run(`a // move-folder: history  \nb`), `a // move-folder: history  \nB`);
+	assert.equal(run('a move-folder: history'), 'A MOVE-FOLDER: HISTORY');
+	assert.equal(run('# move-folder: history x'), '# MOVE-FOLDER: HISTORY X');
+	// The text between marked lines is rewritten in one piece, never an empty one.
+	const seen = [];
+	outsideHistory(
+		'# move-folder: history\nq\nr\n# move-folder: history\n# move-folder: history\ns',
+		(part) => (seen.push(part), part),
+		'f.js'
+	);
+	assert.deepEqual(seen, ['q\nr', 's']);
+});
+
+test('a block that does not pair is refused with its line', () => {
+	const begin = '# move-folder: history-begin';
+	const end = '# move-folder: history-end';
+	const run = (text) => () => outsideHistory(text, (part) => part, 'f.js');
+	assert.throws(run(`a\n${begin}\nb`), { message: 'f.js:2: a history block is never closed.' });
+	assert.throws(run(`a\n${end}`), {
+		message: 'f.js:2: a history block closes without opening.'
+	});
+	assert.throws(run(`${begin}\n${begin}\n${end}`), {
+		message: 'f.js:2: a history block opens inside another.'
+	});
+	assert.equal(outsideHistory(`${begin}\n${end}\n${begin}\n${end}`, String, 'f').length, 111);
+});
+
+test('a file left under a former path is named with its id', () => {
+	const manifest = {
+		schema: 1,
+		roots: { app: 'new/app', kept: 'gone/kept', exact: 'held' },
+		anchors: {},
+		former: { app: 'old/app', kept: ['gone'], exact: ['held', 'left'] },
+		remote_contracts: { app: { frozen: ['left/frozen'] } }
+	};
+	const files = [
+		'old/app/a',
+		'old/apps/b',
+		'old/app',
+		'gone/c',
+		'held/d',
+		'left/e',
+		'left/frozen/f',
+		'left/frozenx'
+	];
+	assert.deepEqual(strayUnderFormer(files, manifest), [
+		{ file: 'old/app/a', id: 'app', former: 'old/app' },
+		{ file: 'left/e', id: 'exact', former: 'left' },
+		{ file: 'left/frozenx', id: 'exact', former: 'left' }
+	]);
+	assert.deepEqual(strayUnderFormer(['a/b'], { schema: 1, roots: {}, anchors: {} }), []);
+});
