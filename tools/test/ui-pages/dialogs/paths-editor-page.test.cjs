@@ -30,6 +30,8 @@ const DATA = {
 /** The page with its two fields at hand. */
 function open(missing) {
 	const page = loadPathsEditor(missing);
+	// page_locale.js, of another test, gives the page this one.
+	page.context.window.tellNamedRegions = () => {};
 	const el = (id) => page.byId.get(id);
 	const field = (name) => {
 		const input = el(`input-${name}-dir`);

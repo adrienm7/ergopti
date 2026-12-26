@@ -309,8 +309,7 @@ local _test_sink = nil
 -- =======================================
 
 -- File sink state — handle kept open for the life of the HS process to avoid
--- open/close overhead. _last_log_date detects day rollovers, and is forgotten
--- when init_log_path() re-points the folder after early-boot.
+-- open/close overhead. _last_log_date detects day rollovers.
 --
 -- The two paths are today's files as this sink last resolved them. Private on
 -- purpose: they used to be public fields, fixed when the folder was chosen, and
@@ -564,10 +563,7 @@ function M.init_log_path(log_dir, max_age_days)
 			if not (ok_mk and created) then
 				local ok_attr, attrs = pcall(fs_ref.attributes, built)
 				if not (ok_attr and attrs) then
-					local link_ok, link = false, nil
-					if type(fs_ref.symlinkAttributes) == "function" then
-						link_ok, link = pcall(fs_ref.symlinkAttributes, built:sub(1, -2))
-					end
+					local link_ok, link = pcall(fs_ref.symlinkAttributes, built:sub(1, -2))
 					if link_ok and type(link) == "table" and link.mode == "link" then
 						folder_error = string.format(
 							"%s is a symbolic link whose target does not exist", built)
@@ -589,8 +585,7 @@ function M.init_log_path(log_dir, max_age_days)
 	-- Close any handle open on the old path so the next write resolves the new
 	-- folder's files, also after a refused file left no handle to close.
 	pcall(function() _file_handle:close() end)
-	_file_handle   = nil
-	_last_log_date = nil
+	_file_handle = nil
 
 	-- Old-log purge is pure housekeeping — defer it off the boot critical path:
 	-- nothing downstream waits on it.

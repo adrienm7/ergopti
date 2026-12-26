@@ -161,6 +161,18 @@ local function register_last_check(helpers)
 		end
 	end)
 
+	it("refuses its own result when no list, or no array, is read in it", function()
+		local source = block("a")
+		local rows = rows_of(source)
+		rows[1].name = "wanted"
+		local written = edit(source, rows, "reclist-census")
+		for _, read in ipairs({ "x = 1\n", "llm.models.user_models = 3\n" }) do
+			Builders.misread(written, read, function()
+				refuses("saved model candidate record census differs", "a result read as " .. read, edit, source, rows, "reclist-census")
+			end)
+		end
+	end)
+
 	it("refuses its own result when an addition changes how an earlier record reads", function()
 		local wanted, added = fresh("n", "N"), HEADER .. 'backend = "n"\nname = "N"\n'
 		local known = block("b")

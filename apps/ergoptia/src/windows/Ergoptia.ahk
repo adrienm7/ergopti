@@ -351,7 +351,11 @@ global DriverPid := DllCall("GetCurrentProcessId", "UInt")
 #Include menu/engine/manifest_reader.ahk
 #Include settings/engine/preferences/feature_io.ahk
 
+
+
+; ==================================================================
 ; ===== Global error net — armed BEFORE the first message pump =====
+; ==================================================================
 ; Without this, any uncaught error pops an AHK dialog mid-keystroke and can leave
 ; modifiers stuck down. We log and continue so one bad callback never locks the
 ; keyboard. The handler must return true to consider the error "handled".
@@ -819,8 +823,14 @@ BootProfile_Stamp("Module includes initialised")
 ; The code in this section shouldn't be modified
 ; All features can be changed by using the configuration file
 
+
+
+
+
+; =============================================
 ; =============================================
 ; ======= 1.1) Variables initialization =======
+; =============================================
 ; =============================================
 
 #Include core/lifecycle/engine/reload/suspend_handoff.ahk
@@ -1067,8 +1077,14 @@ if (_ALTGR_LAYOUT_PROBE["source"] == "unresolved") {
 global PersonalInformation := PersonalInfoDefaultInfo()
 global PersonalInformationLetters := PersonalInfoDefaultLetters()
 
+
+
+
+
+; ======================================================================
 ; ======================================================================
 ; ======= 1.2) Variables update if there is a configuration file =======
+; ======================================================================
 ; ======================================================================
 
 ; Configuration is hydrated from the user's v2 config.toml by
@@ -1768,7 +1784,7 @@ catch as _SnapshotErr
 try DriverControl_Start()
 catch as _DriverControlErr
 	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
-; A developer run (tools/dev/run-windows-dev.ps1, or this script double-clicked
+; A developer run (tools/dev/run-app/run-windows-dev.ps1, or this script double-clicked
 ; in a clone) reloads on a saved .ahk.
 try {
 	if (DevSource_Root() != "") {

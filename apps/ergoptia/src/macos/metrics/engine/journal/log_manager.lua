@@ -51,6 +51,7 @@ local Queries = require("metrics.engine.queries")
 local i18n    = require("core.i18n.engine.i18n")  -- kept for MAC_CATEGORIES_FR still used by export
 local FileSystem = require("core.fs.adapters.file_system")
 local MetadataCommandStats = require("diagnostics.adapters.metadata_command_stats")
+local FileHead = require("core.fs.adapters.file_head")
 local LedgerAppend = require("core.fs.adapters.ledger_append")
 local TimerScheduler = require("core.events.timer_scheduler")
 local PowerSource = require("platform.system.power_source")
@@ -63,6 +64,7 @@ local Aggregator   = require("metrics.engine.aggregator.aggregator")
 local Rotation     = require("metrics.engine.journal.rotation")
 local IngestTrace  = require("metrics.engine.journal.ingest_trace")
 local Export       = require("metrics.engine.reader.export")
+local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local LedgerReplay = require("metrics.engine.reader.ledger_replay")
 local HostSignature = require("metrics.engine.capture.host_signature")
 local Metrics      = require("metrics.engine.metrics")
@@ -438,7 +440,7 @@ local function _resolve_device(metrics_dir)
 		os_version     = (hs.host and hs.host.operatingSystemVersionString and hs.host.operatingSystemVersionString()) or "",
 		host_signature = current_host,
 		created_at     = _now_ts(),
-		schema_version = 1,
+		schema_version = LedgerVersion.VERSION,
 	}, true
 end
 
@@ -3118,11 +3120,16 @@ local function _ensure_metrics_gitignore(paths)
 end
 
 local function _ensure_ledger_header(paths, device_id)
-	return _ensure_initial_file(paths.data_sql_path, string.format(
-		"-- ergopti metrics — device %s — schema_version 1\n"
-			.. "-- This file is APPEND-ONLY. Do not edit by hand.\n"
-			.. "-- The keystats replays its content into db.sqlite at startup.\n"
-			.. "PRAGMA foreign_keys = OFF;\n", device_id), "canonical ledger")
+	if not _ensure_initial_file(paths.data_sql_path, LedgerVersion.header(device_id), "canonical ledger") then
+		return false
+	end
+	local head = FileHead.read(paths.data_sql_path, LedgerVersion.HEAD_BYTES)
+	local refusal = head and LedgerVersion.refusal(head)
+	if refusal then
+		Logger.error(LOG, "M.init(): the local data.sql is left alone: %s.", refusal)
+		return false
+	end
+	return true
 end
 
 --- Initialize the log manager. Resolves the device, opens the SQLite cache,

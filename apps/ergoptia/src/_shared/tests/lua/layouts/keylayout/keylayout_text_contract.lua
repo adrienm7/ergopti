@@ -96,6 +96,7 @@ local function content_cases(helpers)
 		})
 		helpers.assert_eq(Keylayout.key_positions('<key code="4"/>'), { { code = 4, start = 1, stop = 16, self_closing = true } })
 		helpers.assert_eq(Keylayout.key_positions(""), {}, "an empty keyMap")
+		helpers.assert_eq(Keylayout.key_positions(' key code="1"/>'), {}, "loose text is no key")
 		helpers.assert_eq(Keylayout.key_positions('</key code="1">'), {}, "a closing tag is no key")
 	end)
 end
@@ -141,6 +142,8 @@ local function position_cases(helpers)
 		helpers.assert_eq({ set.close_start, set.maps[0].close_start, set.maps[0].stop }, {})
 		helpers.assert_eq(set.maps[0].open_stop, 37)
 		helpers.assert_eq(Keylayout.positions(""), { modifier_maps = {}, key_map_sets = {} }, "an empty file")
+		helpers.assert_eq(Keylayout.positions(' keyMapSet id="s"> modifierMap id="m">'), { modifier_maps = {}, key_map_sets = {} },
+			"loose text is no element")
 		helpers.assert_eq(Keylayout.positions("</keyMap></keyMapSet><keyMapSet>"), { modifier_maps = {}, key_map_sets = {} },
 			"closing tags alone")
 	end)

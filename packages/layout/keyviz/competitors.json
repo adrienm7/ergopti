@@ -57,9 +57,9 @@
 					"source": "https://github.com/mulaRahul/keyviz"
 				},
 				{
-					"key": "customisation",
+					"key": "customization",
 					"support": "yes",
-					"fact": "Lets you change colours, size, layout, position and key filters.",
+					"fact": "Lets you change colors, size, layout, position and key filters.",
 					"source": "https://github.com/mulaRahul/keyviz"
 				},
 				{

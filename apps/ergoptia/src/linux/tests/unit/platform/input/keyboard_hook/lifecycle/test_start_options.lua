@@ -189,3 +189,30 @@ helpers.describe("keyboard hook: the callbacks of a session", function()
 	end)
 
 end)
+
+helpers.describe("keyboard hook: a device that names nothing", function()
+
+	helpers.it("pins nothing", function()
+		Session.run({ start = { device = "", pinned = true } }, function(w)
+			w.keyboards = { "/dev/input/event2" }
+			helpers.assert_eq(w.check(), true)
+			helpers.assert_eq(w.reader.is_open("keyboard:/dev/input/event2"), true)
+		end)
+	end)
+
+end)
+
+helpers.describe("keyboard hook: the line of its start", function()
+
+	helpers.it("names the layout family of the metrics", function()
+		for _, layout in ipairs({ "azerty", false }) do
+			Session.run({ idle = true, start = { layout = layout or nil } }, function(w)
+				w.hook.start(w.start_options)
+				local line
+				for _, text in ipairs(w.said) do line = text:match("^Keyboard hook started.*") or line end
+				helpers.assert_eq(line, "Keyboard hook started (keyboards=1 pointers=0 input_family=" .. (layout or "qwerty") .. " intercept=true).")
+			end)
+		end
+	end)
+
+end)

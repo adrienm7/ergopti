@@ -7,7 +7,7 @@
 --- (an inotify watcher on the folder, libuv timers, real files) and the real
 --- headless Debug field checks (the composer check over a private user XKB tree,
 --- the network check over this machine's network); the collector's own
---- tools/dev/linux-field-run.sh writes the request, waits for the done marker,
+--- tools/dev/field-report/machine/linux-field-run.sh writes the request, waits for the done marker,
 --- copies the results and prints the marks. No window opens and nobody clicks.
 --- The timed reload step restarts the host as the daemon restarts: its reload
 --- owner stamps the request (core/timing/engine/reload_timing.lua), stops the session, starts
@@ -116,7 +116,7 @@ end
 
 -- As the collector does: it installs Ergopti's Python first (running it is the
 -- consent), so the composer check reaches the installer without a click.
-local handle = io.popen("bash -c " .. quote(". " .. quote(ROOT .. "/tools/dev/linux-field-run.sh")
+local handle = io.popen("bash -c " .. quote(". " .. quote(ROOT .. "/tools/dev/field-report/machine/linux-field-run.sh")
 	.. " && field_linux_ensure_python " .. quote(ROOT)
 	.. " && field_linux_run " .. quote(ROOT) .. " " .. quote(scratch .. "/report")) .. " 2>&1", "r")
 local output = handle:read("*a")

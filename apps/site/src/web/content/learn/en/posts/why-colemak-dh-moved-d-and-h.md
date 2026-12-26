@@ -206,7 +206,7 @@ swapped the right hand's top and bottom rows for the same reason: the long
 middle and ring fingers reach up more easily, the shorter index reaches down.
 In the current layout, Ergopti puts `D` on QWERTY's `M` key, the very spot
 Mod-DH chose for `H`, and keeps its center columns for less frequent keys
-such as `B`, `F`, `V`, `K`, `M` and the full stop.
+such as `B`, `F`, `V`, `K`, `M` and the period.
 
 Here is how the French side compares on our French corpus:
 

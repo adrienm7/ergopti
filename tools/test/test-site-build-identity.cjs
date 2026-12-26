@@ -28,8 +28,8 @@ const ROOT = path.resolve(__dirname, '../..');
 function branchWrites(env, attached, commit, failAt) {
 	const os = require('node:os');
 	const acorn = require('acorn');
-	const { resolveSiteContext, SITE_ASSETS } = require('../dev/site-context.cjs');
-	const source = fs.readFileSync(path.join(ROOT, 'tools/dev/write-branch.js'), 'utf8');
+	const { resolveSiteContext, SITE_ASSETS } = require('../dev/site/site-context.cjs');
+	const source = fs.readFileSync(path.join(ROOT, 'tools/dev/site/write-branch.js'), 'utf8');
 	const ast = acorn.parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
 	const imports = ast.body.filter((node) => node.type === 'ImportDeclaration');
 	assert.ok(imports.length >= 3 && imports.length <= 4);
@@ -568,7 +568,8 @@ async function main() {
 								throw new Error('unexpected Git actor');
 							}
 						};
-					if (name === '../dev/site-context.cjs') return require('../dev/site-context.cjs');
+					if (name === '../dev/site/site-context.cjs')
+						return require('../dev/site/site-context.cjs');
 					if (name === '../lib/repo-paths.cjs') return require('../lib/repo-paths.cjs');
 					if (name === '../lib/products.cjs') return require('../lib/products.cjs');
 					if (PAGE_LISTS.includes(name)) return require(name);
@@ -772,7 +773,7 @@ async function main() {
 		assert.equal((await require('./fixtures/site-verdict-controls.cjs').run()).controls, 53);
 	});
 	await check('human site lots retain the one target and base authority', () => {
-		const owner = require('../dev/site-context.cjs');
+		const owner = require('../dev/site/site-context.cjs');
 		const metadata = owner.siteLots();
 		assert.deepEqual(metadata, {
 			'Stable site': { target: 'main', base_path: '' },

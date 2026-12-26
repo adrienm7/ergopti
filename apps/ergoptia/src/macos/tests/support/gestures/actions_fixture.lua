@@ -128,7 +128,6 @@ local OWNERS = {
 	"core.text.engine.toml_codec.key_path",
 	"core.text.engine.toml_codec.reader",
 	"core.text.engine.toml_codec.record_scanner",
-	"core.text.engine.toml_codec.line_breaks",
 	-- The record scanner memoizes one text's scans through this owner.
 	"core.text.engine.toml_codec.source_memo",
 	-- The real TOML reader opens its source through this shared owner.

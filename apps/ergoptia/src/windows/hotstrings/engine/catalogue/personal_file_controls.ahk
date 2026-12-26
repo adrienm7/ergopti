@@ -50,7 +50,9 @@ class PersonalFileControls {
 					throw Error("The personal source receipt changed during discovery.")
 			}
 			catch {
-				Pack["unreadable"] := true
+				; A file in another encoding reads as no text: its reason is that, not
+				; what the parser would say of the missing text.
+				Pack["unreadable"] := true, Pack["content"] := ""
 			}
 			Candidates.Push(Candidate)
 		}
@@ -111,7 +113,7 @@ class PersonalFileControls {
 						Record["reason"] := "unaddressable-section"
 						continue
 					}
-					if Original == "_meta" || InStr(Original, "_meta.") {
+					if TomlIsMetaTable(Original) {
 						SourceSection := ""
 						continue
 					}
@@ -257,7 +259,7 @@ class PersonalFileAdoptedOwner {
 		loop parse, this.parsedContent, "`n`r" {
 			if RegExMatch(TOML_StripInlineComment(Trim(A_LoopField)), HS_TOML_SECTION_HEADER_PATTERN, &Match) {
 				Name := PersonalFileControls.SectionName(Match[1])
-				if Name != "_meta" && !InStr(Name, "_meta.") {
+				if !TomlIsMetaTable(Name) {
 					this.sectionNames[Name] := true
 					this.counts[Name] := this.counts.Get(Name, 0)
 					Current := Name

@@ -370,3 +370,15 @@ test('changed bytes are refused', (t) => {
 	fs.writeFileSync(path.join(directory, 'App.app.zip'), 'ZIP');
 	refuses(validate, message);
 });
+
+test('a read closes its descriptor', (t) => {
+	const file = put(path.join(temporary(t), 'f'), 'abc');
+	const closed = [];
+	const close = fs.closeSync;
+	t.mock.method(fs, 'closeSync', (fd) => {
+		closed.push(fd);
+		close(fd);
+	});
+	bytes(file);
+	assert.equal(closed.length, 1);
+});

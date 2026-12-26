@@ -86,8 +86,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { trackedUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LINUX_DIR = 'apps/ergoptia/src/linux';
@@ -2273,13 +2273,7 @@ function kindOf(rel, src) {
  * build output is excluded and a file deleted in the work tree is skipped.
  */
 function linuxTreeFiles() {
-	const listed = spawnSync(
-		'git',
-		['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', LINUX_DIR],
-		{ cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }
-	);
-	if (listed.status !== 0) throw new Error(`git ls-files failed: ${listed.stderr}`);
-	return [...new Set(listed.stdout.split('\0').filter(Boolean))].filter((rel) =>
+	return [...new Set(trackedUnder([LINUX_DIR], { untracked: true }))].filter((rel) =>
 		fs.existsSync(path.join(ROOT, rel))
 	);
 }

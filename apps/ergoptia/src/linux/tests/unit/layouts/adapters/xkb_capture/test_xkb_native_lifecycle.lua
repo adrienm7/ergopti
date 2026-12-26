@@ -49,12 +49,20 @@ local function refuses_until(capture, reason, repair)
 end
 
 helpers.describe("xkb_capture native: binding", function()
-	helpers.it("binds the packaged library once for every keymap", function()
-		Native.with_native(function(capture, state)
+	helpers.it("binds the packaged library once for every keymap, and logs it once", function()
+		local Logger = require("core.logger.engine.shim")
+		local debug_line, logged = Logger.debug, 0
+		Logger.debug = function(source)
+			if source == "layouts.adapters.xkb_capture" then logged = logged + 1 end
+		end
+		local called, failure = pcall(Native.with_native, function(capture, state)
 			helpers.assert_eq(capture.load(Native.keymap(), LOCALE), true)
 			helpers.assert_eq(capture.load(Native.keymap(), LOCALE), true)
 			helpers.assert_eq(state.sonames, { "libxkbcommon.so.0" })
 		end)
+		Logger.debug = debug_line
+		if not called then error(failure, 0) end
+		helpers.assert_eq(logged, 1)
 	end)
 
 	helpers.it("refuses a runtime without a usable FFI", function()

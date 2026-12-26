@@ -221,6 +221,45 @@ local function saved_cases(helpers, run)
 	end)
 end
 
+local function reopening_cases(helpers, run)
+	helpers.it("answers the editor with the saved sources, or one of them", function()
+		run(function(env)
+			local deps, answers = env.deps(), {}
+			local function answer(...) answers[#answers + 1] = { ... } end
+			local SourceStore = package.loaded["layouts.engine.composer.source_store"]
+			local build = SourceStore.new
+			local fails = false
+			SourceStore.new = function(ports)
+				local built = build(ports)
+				built.saved_failure = "saved_code"
+				built.saved = function()
+					if fails then error("no folder", 0) end
+					return { { file = "a.toml", name = "A", emulable = true }, { file = "b.toml", name = "b.toml", reason = "unreadable" } }
+				end
+				built.saved_text = function(name)
+					if name == "a.toml" then return "text" end
+					return nil, "gone"
+				end
+				return built
+			end
+			helpers.assert_eq(env.R.source_saved({}, answer, deps), true)
+			env.R.source_saved({ filename = "a.toml" }, answer, deps)
+			env.R.source_saved({ filename = "b.toml" }, answer, deps)
+			fails = true
+			env.R.source_saved({}, answer, deps)
+			env.source_settings = nil
+			helpers.assert_eq(env.R.source_saved({}, answer, deps), false)
+			helpers.assert_eq(answers, {
+				{ true, { sources = { { file = "a.toml", name = "A" }, { file = "b.toml", name = "b.toml" } } } },
+				{ true, { filename = "a.toml", text = "text" } },
+				{ false, "saved_code", "gone" },
+				{ false, "saved_code", "no folder" },
+				{ false, "write_failed", "no source settings" },
+			})
+		end)
+	end)
+end
+
 local function copy_cases(helpers, run)
 	helpers.it("reads the composed layout's emulation table from its source folder", function()
 		run(function(env)
@@ -331,6 +370,7 @@ function M.register(helpers)
 	end)
 	helpers.describe("layout registry entries: saved and installed layouts (shared contract)", function()
 		saved_cases(helpers, run)
+		reopening_cases(helpers, run)
 		copy_cases(helpers, run)
 		shipped_cases(helpers, run)
 	end)

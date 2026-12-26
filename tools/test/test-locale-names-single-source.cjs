@@ -44,7 +44,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const DATA = appPath('_shared');
 const FILM_LOADER = fs.readFileSync(
-	repoPaths.abs('video', 'src', 'common', 'scripts', 'driver-facts.mjs'),
+	repoPaths.abs('video', 'src', 'node', 'scripts', 'driver-facts.mjs'),
 	'utf8'
 );
 

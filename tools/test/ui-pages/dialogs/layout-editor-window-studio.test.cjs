@@ -192,6 +192,7 @@ test('answers settle the request they number', async () => {
 test('every reply handler of the host settles a request', async () => {
 	const page = ready();
 	for (const handler of [
+		'sourceSaved',
 		'studioLayouts',
 		'studioLayoutResult',
 		'studioCorpus',

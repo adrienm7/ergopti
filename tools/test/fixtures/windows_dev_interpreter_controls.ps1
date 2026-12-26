@@ -90,14 +90,14 @@ if ($Mode -ne 'entry' -and $Mode -ne 'host-entry') { throw 'An entry control mod
 $nativeWindows = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 if (($Mode -eq 'entry') -ne $nativeWindows) { throw 'Entry mode must match the real operating system.' }
 $fixture = Join-Path $Scratch ('clone space ' + [char]0xe9)
-$developer = Join-Path $fixture 'tools\dev'
+$developer = Join-Path $fixture 'tools\dev\run-app'
 # The clone holds the shared identifiers where the checkout does; their folder
 # comes from their own path, so it follows wherever the shared tree keeps them.
 $identifiersRelative = 'apps\ergoptia\src\_shared\core\text\data\identifiers.json'
 $cloneIdentifiers = Join-Path $fixture $identifiersRelative
 [void][IO.Directory]::CreateDirectory($developer)
 [void][IO.Directory]::CreateDirectory((Split-Path $cloneIdentifiers))
-$identifiersPath = Join-Path (Split-Path (Split-Path $Launcher)) ('..\' + $identifiersRelative)
+$identifiersPath = Join-Path (Split-Path (Split-Path (Split-Path $Launcher))) ('..\' + $identifiersRelative)
 $identifiersPath = [IO.Path]::GetFullPath($identifiersPath)
 [IO.File]::Copy($identifiersPath, $cloneIdentifiers, $false)
 $identifiers = [IO.File]::ReadAllText($cloneIdentifiers) | ConvertFrom-Json

@@ -23,7 +23,7 @@
  * Face), the bundle ids, the service labels, the Ergoptia.ahk/.exe/.app
  * names and the folder of the embedded macOS engine (app.engine_bundle).
  * Their code-line copies per file are held to
- * tools/lint/identifier-literal-baseline.json, which may only go down
+ * tools/lint/baselines/identifier-literal-baseline.json, which may only go down
  * (`--shrink` writes a lower count back). The Lua sites of macOS and Linux read
  * _shared/core/text/engine/identifiers.lua, the shell scripts _shared/core/text/data/identifiers.sh
  * (tools/test/test-shell-identifiers-sourcing.cjs), the Node tools
@@ -41,7 +41,7 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('vm');
 const assert = require('node:assert/strict');
-const { execFileSync } = require('child_process');
+const { trackedUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = 'apps/ergoptia/src';
@@ -241,13 +241,7 @@ for (const product of [
 	assert.match(found[1], /is not the repository/);
 }
 
-const files = execFileSync('git', ['ls-files', '-z', '--', SP, '.github'], {
-	cwd: ROOT,
-	encoding: 'utf8',
-	maxBuffer: 64 * 1024 * 1024
-})
-	.split('\0')
-	.filter(Boolean);
+const files = trackedUnder([SP, '.github']);
 
 /**
  * Applies both URL policies to every tracked text source. A read error is
@@ -294,7 +288,7 @@ const { failures, scanned } = scanTrackedFiles(files, readTrackedSource);
 // ==================================================
 
 const IDENTIFIERS_REL = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
-const BASELINE_REL = 'tools/lint/identifier-literal-baseline.json';
+const BASELINE_REL = 'tools/lint/baselines/identifier-literal-baseline.json';
 const identifiers = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_REL), 'utf8'));
 const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$/;
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
@@ -371,16 +365,10 @@ for (const [line, admitted] of [
 /** Counts the typed identifier copies on code lines, per file and kind. */
 function countIdentifierLiterals() {
 	const counts = {};
-	const listed = execFileSync('git', ['ls-files', '-z', '--', 'apps/ergoptia/src', 'tools'], {
-		cwd: ROOT,
-		encoding: 'utf8',
-		maxBuffer: 64 * 1024 * 1024
-	})
-		.split('\0')
-		.filter(
-			(file) =>
-				IDENTIFIER_SOURCE.test(file) && !IDENTIFIER_EXEMPT.test(file) && file !== PASTED_INSTALLER
-		);
+	const listed = trackedUnder([SP, 'tools']).filter(
+		(file) =>
+			IDENTIFIER_SOURCE.test(file) && !IDENTIFIER_EXEMPT.test(file) && file !== PASTED_INSTALLER
+	);
 	for (const file of listed) {
 		const lines = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n');
 		const ownModule = file.endsWith('.go') ? goModulePath(file) : null;

@@ -12,7 +12,6 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
 const test = require('node:test');
 const { bashExecutable } = require('../../../lib/git-bash.cjs');
 const assert = require('node:assert/strict');
@@ -110,7 +109,7 @@ test('the Python module exposes ids, products, rel and the marker walk', (t) => 
 		'except FileNotFoundError:',
 		'    missing = True',
 		'print(json.dumps([r.MANIFEST_REL, r.IDS, r.PRODUCTS, r.rel("app"),',
-		`    r.rel("${productName('app', 'slug')}.windows", "a", "b"), str(r.repo_root()), missing]))`
+		'    r.rel("ergoptia.windows", "a", "b"), str(r.repo_root()), missing]))'
 	].join('\n');
 	const out = execFileSync('python3', ['-B', '-c', probe, path.dirname(box.abs(OUT.python))], {
 		encoding: 'utf8'

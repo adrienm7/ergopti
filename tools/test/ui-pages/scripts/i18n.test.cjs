@@ -39,6 +39,7 @@ function element(attributes, extra = {}) {
 const text = (key, extra) => element({ 'data-i18n': key }, extra);
 const titled = (key) => element({ 'data-i18n-title': key });
 const holder = (key) => element({ 'data-i18n-placeholder': key });
+const spoken = (key) => element({ 'data-i18n-aria-label': key });
 /** A <select> whose options follow prefix.value. */
 function select(prefix, values) {
 	const options = values.map((value) => ({ value }));
@@ -74,6 +75,7 @@ async function boot(config = {}) {
 		'[data-i18n]': 'data-i18n',
 		'[data-i18n-title]': 'data-i18n-title',
 		'[data-i18n-placeholder]': 'data-i18n-placeholder',
+		'[data-i18n-aria-label]': 'data-i18n-aria-label',
 		'select[data-i18n-option-prefix]': 'data-i18n-option-prefix'
 	};
 	const document = {
@@ -86,6 +88,8 @@ async function boot(config = {}) {
 	};
 	if (events) document.dispatchEvent = (event) => dispatched.push(event.type);
 	window.setPageLocale = (code) => locales.push(code);
+	let told = 0;
+	window.tellNamedRegions = () => (told += 1);
 	const sandbox = {
 		window,
 		document,
@@ -109,7 +113,17 @@ async function boot(config = {}) {
 	vm.runInContext(source, vm.createContext(withMutant(sandbox)));
 	await settle();
 	const store = () => plain(window._i18n_strings ?? null);
-	return { window, document, fetched, warnings, locales, dispatched, listeners, store };
+	return {
+		window,
+		document,
+		fetched,
+		warnings,
+		locales,
+		dispatched,
+		listeners,
+		store,
+		told: () => told
+	};
 }
 
 /** Every attribute variant, the cascade order and what reaches the DOM. */
@@ -143,9 +157,21 @@ async function dom() {
 	assert.deepEqual(page.fetched, [url('fr'), url('en')]);
 	assert.deepEqual(page.locales, ['fr', 'fr']);
 	assert.deepEqual(page.dispatched, ['i18n:applied']);
+	assert.equal(page.told(), 1, 'the readers hear the regions the strings named');
 	assert.deepEqual(page.warnings, [
 		['[i18n] 4 key(s) unresolved after fr → en: lost, lost, lost, opt.y']
 	]);
+}
+
+/** A name read by a screen reader only is asked for and applied as the others. */
+async function spokenNames() {
+	const named = spoken('n');
+	const page = await boot({
+		elements: [named, spoken('absent')],
+		files: { [url('fr')]: { n: 'Name' } }
+	});
+	assert.equal(named['aria-label'], 'Name');
+	assert.deepEqual(page.warnings, [['[i18n] 1 key(s) unresolved after fr → en: absent']]);
 }
 
 /** Earlier locales win, each step fills only what is missing, and it stops when done. */
@@ -374,7 +400,18 @@ async function products() {
 }
 
 (async () => {
-	for (const scenario of [dom, cascade, failures, warnings, urls, timing, host, apply, products])
+	for (const scenario of [
+		dom,
+		spokenNames,
+		cascade,
+		failures,
+		warnings,
+		urls,
+		timing,
+		host,
+		apply,
+		products
+	])
 		await scenario();
 	process.exitCode = 0;
 	console.log('[OK] i18n: cascade, host strings, DOM effects and product names.');

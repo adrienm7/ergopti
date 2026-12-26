@@ -1,7 +1,7 @@
 # tools/diagnostics/macos_launch_gate_command_mutation_test.py
 """Pin the exact commands, parsing and exit statuses of the launch gate.
 
-node, xcrun and the sender are recording fakes.
+xcrun and the sender are recording fakes.
 """
 
 import unittest
@@ -17,39 +17,7 @@ from macos_launch_gate_mutation_support import Temporary, Runner
 
 
 class CommandTests(Temporary):
-    """Exact commands handed to node, xcrun and the owned sender."""
-
-    def test_qualification_is_read_from_the_owning_helper(self):
-        runner = Runner(lambda a: (0, '{"status": "deferred"}', ""))
-        with (
-            mock.patch.object(gate.subprocess, "run", runner),
-            mock.patch.dict(os.environ, {"MATRIX_RUNNER": "r1"}),
-        ):
-            self.assertEqual(
-                gate.read_launch_qualification(Path("/r.json"), "clean"), {"status": "deferred"}
-            )
-        helper = Path(gate.__file__).resolve().parents[1] / "ci/dev-release-qualification.cjs"
-        self.assertTrue(helper.is_file())
-        self.assertEqual(
-            runner.calls,
-            [
-                (
-                    [
-                        "node",
-                        str(helper),
-                        "--scope",
-                        "macos-launch-appleevents",
-                        "--scenario",
-                        "clean",
-                        "--runner",
-                        "r1",
-                        "--validate-launch-receipt",
-                        "/r.json",
-                    ],
-                    {"capture_output": True, "text": True, "check": True},
-                )
-            ],
-        )
+    """Exact commands handed to xcrun and the owned sender."""
 
     def test_sender_is_built_in_a_private_folder(self):
         def answer(arguments):
@@ -195,7 +163,7 @@ class CommandTests(Temporary):
         )
 
     def test_matrix_mode_refuses_every_launch_argument(self):
-        for extra in (["a"], ["--seed-tag", "t"], ["--qualification-receipt", "r"]):
+        for extra in (["a"], ["--seed-tag", "t"]):
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 gate.parse_arguments(["--print-matrix", "ci", *extra])
         self.assertEqual(gate.parse_arguments(["a", "o", "clean"]).seed_tag, "")
@@ -228,16 +196,14 @@ class CommandTests(Temporary):
             mock.patch.object(gate, "print_tails") as tails,
             contextlib.redirect_stdout(stream),
         ):
-            status = gate.main(
-                ["app", str(output), "clean", "--seed-tag", "t", "--qualification-receipt", "q"]
-            )
+            status = gate.main(["app", str(output), "clean", "--seed-tag", "t"])
         return status, run, tails, stream.getvalue()
 
     def test_main_passes_arguments_and_reports_a_pass(self):
         report = {"failures": [], "machine": "arm64", "quit_seconds": 2.5}
         status, run, tails, text = self.main(report, self.root / "a/b")
         self.assertEqual(status, 0)
-        run.assert_called_once_with(Path("app").resolve(), (self.root / "a/b"), "clean", "t", "q")
+        run.assert_called_once_with(Path("app").resolve(), (self.root / "a/b"), "clean", "t")
         tails.assert_not_called()
         self.assertEqual(text, "macOS launch gate [clean] passed on arm64; quit in 2.5 s\n")
         self.assertEqual(

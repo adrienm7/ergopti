@@ -14,6 +14,12 @@
 
 const dom = require('./comparer-dom.cjs');
 
+// The messages posted and not yet delivered: each is a turn the page gave up.
+let undelivered = 0;
+
+/** How many turns the page has given up and not yet taken back. */
+const pendingMessages = () => undelivered;
+
 /** Sets a global, over Node's own when it has one. */
 const define = (name, value) =>
 	Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
@@ -40,10 +46,13 @@ function defineChannel() {
 				this.port1 = port1;
 				this.port2 = {
 					close() {},
-					postMessage: (data) =>
+					postMessage: (data) => {
+						undelivered++;
 						setImmediate(() => {
+							undelivered--;
 							if (!port1.closed && port1.onmessage) port1.onmessage({ data });
-						})
+						});
+					}
 				};
 			}
 		}
@@ -153,4 +162,4 @@ function installGlobals(pageOf) {
 	defineFiles(pageOf);
 }
 
-module.exports = { define, installGlobals };
+module.exports = { define, installGlobals, pendingMessages };

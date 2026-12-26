@@ -102,7 +102,7 @@ const avSites = fs.readFileSync(
 );
 const baselineForSites = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'tools', 'lint', 'audit-translations-unused-baseline.json'),
+		path.join(ROOT, 'tools', 'lint', 'baselines/audit-translations-unused-baseline.json'),
 		'utf8'
 	)
 );
@@ -121,7 +121,7 @@ for (const key of sitedBaseline) {
 // 4. The baseline is sorted, duplicate-free and names real keys.
 const baseline = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'tools', 'lint', 'audit-translations-unused-baseline.json'),
+		path.join(ROOT, 'tools', 'lint', 'baselines/audit-translations-unused-baseline.json'),
 		'utf8'
 	)
 );
