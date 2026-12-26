@@ -26,7 +26,7 @@ helpers.describe("MLX start over an unprobed startup", function()
 		world.obj.start_server("Model-A", late_ready, late_cancelled)
 		local answered = false
 		for _, event in ipairs(world.trace) do
-			if event:match("^late cancelled ") then answered = true end
+			if event:match("^late canceled ") then answered = true end
 		end
 		helpers.assert_eq(answered, true, table.concat(world.trace, ", "))
 		helpers.assert_eq(#(world.obj._server_waiters or {}), 0)

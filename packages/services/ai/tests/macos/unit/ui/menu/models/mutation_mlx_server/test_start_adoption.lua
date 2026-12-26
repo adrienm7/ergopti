@@ -37,13 +37,13 @@ helpers.describe("MLX adoption of a listening server", function()
 	F.it("adopts a server that already serves the model", function(world)
 		world.probe_body = F.models("other", "/cache/MODEL-A/snapshot")
 		world.obj._server_waiters = { { on_cancel = function(...)
-			world.note("old waiter cancelled " .. select("#", ...))
+			world.note("old waiter canceled " .. select("#", ...))
 		end } }
 		local task, accepted = F.launch(world, "Model-A")
 		helpers.assert_eq(accepted, true)
 		helpers.assert_nil(task)
 		F.expect_trace(world, { "repo Model-A", "curl check the MLX adoption probe", "reset",
-			"old waiter cancelled 0", "hf path Org/Model-A", "Model-A ready" })
+			"old waiter canceled 0", "hf path Org/Model-A", "Model-A ready" })
 		F.expect_list(world.logs, {
 			"info Ensuring MLX server for model Model-A…",
 			"info Adopting MLX server from a previous session (already serving 'Model-A' on :3460) — skipping cold restart.",

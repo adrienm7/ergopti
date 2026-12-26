@@ -283,12 +283,12 @@ helpers.describe("MLX cold launch gates", function()
 	F.it("releases waiters left by an earlier process and clears readiness", function(world)
 		world.obj._server_ready = true
 		world.obj._server_waiters = {
-			{ on_cancel = function() world.note("old waiter cancelled") end },
+			{ on_cancel = function() world.note("old waiter canceled") end },
 			function() world.note("a plain waiter only hears about readiness") end,
 			{ on_cancel = function() error("waiter") end },
 		}
 		F.launch(world, "Model-A")
-		helpers.assert_eq(world.trace[5], "old waiter cancelled")
+		helpers.assert_eq(world.trace[5], "old waiter canceled")
 		helpers.assert_eq(world.obj._server_ready, false)
 		helpers.assert_eq(#world.obj._server_waiters, 0)
 		F.expect_log(world, "error Callback 'MLX server waiter on_cancel' raised")

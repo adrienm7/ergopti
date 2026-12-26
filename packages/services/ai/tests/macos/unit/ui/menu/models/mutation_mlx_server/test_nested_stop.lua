@@ -20,16 +20,16 @@ helpers.describe("MLX stop requested while another one is superseded", function(
 		end
 		--- Records the cancellation of one stop request.
 		local function cancelled(name)
-			return function(reason) world.note(name .. " cancelled " .. reason) end
+			return function(reason) world.note(name .. " canceled " .. reason) end
 		end
 		world.obj.stop_server_if_needed(settled("first"), { on_cancel = function()
-			world.note("first cancelled")
+			world.note("first canceled")
 			world.obj.stop_server_if_needed(settled("nested"), { on_cancel = cancelled("nested") })
 		end })
 		helpers.assert_eq(world.obj.stop_server_if_needed(settled("second"),
 			{ on_cancel = cancelled("second") }), true)
 		server.complete(15)
-		F.expect_trace(world, { "terminate server", "first cancelled", "second cancelled superseded",
+		F.expect_trace(world, { "terminate server", "first canceled", "second canceled superseded",
 			"listener proof", "reset", "nested settled" })
 	end)
 end)

@@ -82,7 +82,7 @@ helpers.describe("MLX requirement adoption", function()
 			helpers.assert_eq(world.obj.start_server("Model-A", ready, cancelled,
 				{ _requirement_lifecycle = lifecycle }), false)
 			F.expect_list({ table.unpack(world.trace, 5) }, { "task MLX server launch", "req" .. ADOPTED,
-				"listener proof", "reset", "req cancelled server_start_failed" })
+				"listener proof", "reset", "req canceled server_start_failed" })
 			helpers.assert_nil(world.obj._server_lifecycle_owner)
 			helpers.assert_nil(world.obj._server_owner)
 			helpers.assert_nil(world.deps.active_tasks.mlx_server)
@@ -90,7 +90,7 @@ helpers.describe("MLX requirement adoption", function()
 			helpers.assert_nil(lifecycle.requests[1].owner)
 			helpers.assert_eq(lifecycle.requests[1].registered, false)
 			world.servers[#world.servers].complete(1)
-			helpers.assert_eq(world.trace[#world.trace], "req cancelled server_start_failed")
+			helpers.assert_eq(world.trace[#world.trace], "req canceled server_start_failed")
 			helpers.assert_eq(lifecycle.requests[1].settled, false)
 		end
 	end)
@@ -141,7 +141,7 @@ helpers.describe("MLX requirement adoption (2)", function()
 		helpers.assert_eq(world.obj.start_server("Model-A", ready, cancelled,
 			{ _requirement_lifecycle = lifecycle }), false)
 		F.expect_trace(world, { "repo Model-A", "second" .. ADOPTED,
-			"second cancelled requirement_owner_adoption_refused" })
+			"second canceled requirement_owner_adoption_refused" })
 		helpers.assert_eq(F.count(world.obj._server_lifecycle_owner.requirement_requests), 0)
 		world.probes[1].complete(0, F.models("Model-A"))
 		helpers.assert_eq(world.trace[#world.trace], "Model-A ready")
@@ -174,7 +174,7 @@ helpers.describe("MLX requirement adoption (2)", function()
 		helpers.assert_eq(world.obj.start_server("Model-A", ready, cancelled,
 			{ _requirement_lifecycle = lifecycle }), false)
 		F.expect_trace(world, { "repo Model-A", "req" .. ADOPTED,
-			"req cancelled requirement_owner_adoption_refused" })
+			"req canceled requirement_owner_adoption_refused" })
 	end)
 end)
 
@@ -251,7 +251,7 @@ helpers.describe("MLX requirement release", function()
 		world.obj._server_lifecycle_owner.readiness_timer = nil
 		world.forget()
 		world.servers[1].complete(1)
-		F.expect_trace(world, { "req cancelled server_start_failed", "listener proof", "reset", "req settle" })
+		F.expect_trace(world, { "req canceled server_start_failed", "listener proof", "reset", "req settle" })
 	end)
 
 	F.it("leaves a request that moved to another owner during the release", function(world)

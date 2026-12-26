@@ -51,7 +51,7 @@ helpers.describe("MLX requirement pause", function()
 		expire()
 		world.forget()
 		helpers.assert_eq(request.pause_join(), false)
-		F.expect_trace(world, { "terminate probe", "terminate server", "req cancelled server_start_failed" })
+		F.expect_trace(world, { "terminate probe", "terminate server", "req canceled server_start_failed" })
 		helpers.assert_eq(owner.intent.kind, "requirements_pause")
 		helpers.assert_eq(request.revoked, true)
 		helpers.assert_eq(request.stop_pending, true)
@@ -92,7 +92,7 @@ helpers.describe("MLX requirement pause", function()
 		world.forget()
 		world.terminate_server = function(task) task.complete(15) return true end
 		helpers.assert_eq(request.pause_join(), true)
-		F.expect_trace(world, { "cancel timer", "terminate server", "req cancelled server_start_failed",
+		F.expect_trace(world, { "cancel timer", "terminate server", "req canceled server_start_failed",
 			"listener proof", "reset", "req settle" })
 	end)
 

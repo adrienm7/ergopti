@@ -73,7 +73,7 @@ helpers.describe("MLX replacement of another identity", function()
 		world.obj.start_server("Model-B", world.caller("joined"))
 		helpers.assert_eq(#waiters, 1)
 		for _, entry in ipairs(world.trace) do
-			helpers.assert_true(entry:find("cancelled", 1, true) == nil, entry)
+			helpers.assert_true(entry:find("canceled", 1, true) == nil, entry)
 		end
 	end)
 
@@ -84,17 +84,17 @@ helpers.describe("MLX replacement of another identity", function()
 		world.obj._server_lifecycle_owner.on_stop_accepted = nil
 		world.forget()
 		F.launch(world, "Model-B")
-		F.expect_trace(world, { "repo Model-B", "terminate server", "joined cancelled nil" })
+		F.expect_trace(world, { "repo Model-B", "terminate server", "joined canceled nil" })
 		helpers.assert_eq(#world.obj._server_waiters, 0)
 	end)
 
 	F.it("releases a waiter once when the stop itself already drained the queue", function(world)
 		F.launch(world, "Model-A")
-		world.obj._server_waiters = { { on_cancel = function() world.note("raw waiter cancelled") end } }
+		world.obj._server_waiters = { { on_cancel = function() world.note("raw waiter canceled") end } }
 		world.forget()
 		F.launch(world, "Model-B")
 		F.expect_trace(world, { "repo Model-B", "terminate server", "Model-A canceled server_start_failed",
-			"raw waiter cancelled" })
+			"raw waiter canceled" })
 	end)
 
 	F.it("keeps a caller that joined the successor during a synchronous handover", function(world)
@@ -187,7 +187,7 @@ helpers.describe("MLX replacement of another identity (4)", function()
 		world.terminate_server = false
 		local _, accepted = F.launch(world, "Model-B")
 		helpers.assert_eq(accepted, false)
-		F.expect_trace(world, { "repo Model-B", "terminate server", "Model-B cancelled termination_refused" })
+		F.expect_trace(world, { "repo Model-B", "terminate server", "Model-B canceled termination_refused" })
 	end)
 
 	F.it("keeps the joined callers of a predecessor that refuses to stop", function(world)
@@ -210,7 +210,7 @@ helpers.describe("MLX replacement of another identity (3)", function()
 				return false
 			end
 			old.complete(15)
-			F.expect_trace(world, { "listener proof", "reset", "repo Model-B", "Model-B cancelled "
+			F.expect_trace(world, { "listener proof", "reset", "repo Model-B", "Model-B canceled "
 				.. (answer == "raise" and "successor_launch_error" or "repository_unavailable") })
 			F.expect_log(world, "error MLX server 'replace' settlement continuation was refused.")
 			F.expect_log(world, "error Callback 'MLX server successor launch' raised", answer == "raise" and 1 or 0)
@@ -222,12 +222,12 @@ helpers.describe("MLX replacement of another identity (3)", function()
 		F.launch_ready(world, "Model-A")
 		local _, accepted = F.launch(world, "Model-B", fresh_until(world, "Existing MLX owner found"))
 		helpers.assert_eq(accepted, false)
-		F.expect_trace(world, { "repo Model-B", "Model-B cancelled stale" })
+		F.expect_trace(world, { "repo Model-B", "Model-B canceled stale" })
 		F.expect_log(world, QUEUED, 0)
 		world.forget()
 		_, accepted = F.launch(world, "Model-B", fresh_until(world, "identity changed"))
 		helpers.assert_eq(accepted, false)
-		F.expect_trace(world, { "repo Model-B", "Model-B cancelled stale" })
+		F.expect_trace(world, { "repo Model-B", "Model-B canceled stale" })
 	end)
 
 	F.it("yields to a predecessor or an epoch replaced while queueing", function(world)
@@ -241,7 +241,7 @@ helpers.describe("MLX replacement of another identity (3)", function()
 			end
 			local _, accepted = F.launch(world, "Model-B")
 			helpers.assert_eq(accepted, false)
-			F.expect_trace(world, { "repo Model-B", "Model-B cancelled superseded" })
+			F.expect_trace(world, { "repo Model-B", "Model-B canceled superseded" })
 			world.on_log = nil
 			world.obj._server_lifecycle_owner = owner
 			world.terminate_server = function(task) task.complete(15) return true end

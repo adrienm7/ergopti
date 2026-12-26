@@ -106,7 +106,7 @@ helpers.describe("MLX readiness steps of an expired caller", function()
 	F.it("keeps a caller queued after the startup closed", function(world)
 		local server = launch_expirable(world)
 		world.obj.stop_server_if_needed()
-		world.obj._server_waiters = { { on_cancel = function() world.note("late caller cancelled") end } }
+		world.obj._server_waiters = { { on_cancel = function() world.note("late caller canceled") end } }
 		world.forget()
 		server.complete(15)
 		F.expect_trace(world, { "listener proof", "reset" })
@@ -172,7 +172,7 @@ helpers.describe("MLX readiness over replaced shared state", function()
 		world.obj._server_owner = nil
 		world.obj._server_ready = true
 		helpers.assert_eq(server.stream("line", ""), false)
-		F.expect_trace(world, { "Model-A canceled server_start_failed", "joined cancelled nil" })
+		F.expect_trace(world, { "Model-A canceled server_start_failed", "joined canceled nil" })
 		helpers.assert_eq(world.obj._server_ready, false)
 	end)
 

@@ -237,7 +237,7 @@ helpers.describe("MLX readiness demand", function()
 		world.forget()
 		expire_other()
 		world.probes[2].complete(1, "")
-		F.expect_trace(world, { "joined cancelled nil", "terminate server" })
+		F.expect_trace(world, { "joined canceled nil", "terminate server" })
 		helpers.assert_eq(#world.obj._server_waiters, 0)
 	end)
 end)
@@ -279,10 +279,10 @@ helpers.describe("MLX readiness demand (2)", function()
 		world.obj._server_waiters = {
 			function() world.note("a plain waiter only hears about readiness") end,
 			{ on_cancel = function() error("waiter") end },
-			{ on_cancel = function(...) world.note("waiter cancelled " .. select("#", ...)) end },
+			{ on_cancel = function(...) world.note("waiter canceled " .. select("#", ...)) end },
 		}
 		server.complete(15)
-		helpers.assert_eq(world.trace[2], "waiter cancelled 0")
+		helpers.assert_eq(world.trace[2], "waiter canceled 0")
 		F.expect_log(world, "error Callback 'MLX server waiter on_cancel' raised")
 	end)
 end)
