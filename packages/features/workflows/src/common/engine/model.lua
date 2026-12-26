@@ -379,8 +379,9 @@ local function new_checker(catalogue, context)
 		check_text(workflow.name, {}, path .. "/name", limits.name_bytes)
 		if type(workflow.origin) ~= "string" then refuse("bad_type", path .. "/origin") end
 		if not key_set(catalogue.origins)[workflow.origin] then refuse("bad_enum", path .. "/origin") end
-		local images = workflow.images or {}
-		if workflow.images ~= nil then check_images(images, path .. "/images") end
+		-- Only an absent key means no images: `"images": false` is refused, as in JavaScript.
+		local images = workflow.images
+		if images == nil then images = {} else check_images(images, path .. "/images") end
 		local state = { count = 0, depth = 0, images = images, variables = {}, variable_count = 0,
 			steps_path = path .. "/steps" }
 		check_steps(workflow.steps, path .. "/steps", 1, state)

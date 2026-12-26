@@ -330,7 +330,7 @@ local function register_images(helpers, fixture)
 			end
 			helpers.assert_eq(with({ a = good:sub(1, -2) .. "=" }), "ok", "padding")
 			helpers.assert_eq(with({ a = good .. "AA==" }), "ok", "double padding")
-			helpers.assert_eq(with(1), "not_object /images")
+			helpers.assert_eq({ with(1), with(false) }, { "not_object /images", "not_object /images" })
 			helpers.assert_eq(with(Json.array({})), "not_object /images")
 		end)
 	end)
