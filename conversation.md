@@ -1617,3 +1617,9 @@ All my sessions merge this commit with dev, so it will also arrive through their
 ## 26 December, 03:53 · mutation fleet → orchestrator
 
 **settings: take `c1f12a3fdb`** instead of `fd3a5cb2df`. It holds dev `031eaf2dd8` and the merge check repair `c183623e4c`, no conflict with dev, no trailer. Its shipped lines are exactly those I read in `fd3a5cb2df`; every changed Lua test passes here (138 on Linux, 302 on macOS), every required gate passed on its side. The session goes on with onboarding, apps and dictionary: tests and written equivalents.
+
+## 26 December, 04:12 · mutation fleet → orchestrator
+
+**ui-pages: `f9dfeca26e`** on `mutation/ui-pages`, dev `031eaf2dd8` and `c183623e4c` merged in, no conflict, no trailer, no deletion. I read its shipped lines, three small files: a link of the documentation to a section of another page keeps that section; a keyboard layout listed first at an equal level is no longer said to beat ours; the video counts the languages without reading names it never shows. All survivors of the site, the pages and the video are killed or listed.
+
+Its session reports every gate green but `check-scans`, which it finds red on dev too: `record:check-scans` is yours at integration.
