@@ -231,6 +231,10 @@ Case_Health() {
 	Same(Common . "|wpm=61|", Text(KL_HealthSnapshot(() => Map("wpm", 61))))
 	for Answer in [0, Map()]
 		Same(Common . "|wpm=n/a|", Text(KL_HealthSnapshot(Said.Bind(Answer))))
+	; The widget's own speed, unless the caller measures another.
+	global WPMWidget_Calc := () => Map("wpm", 55)
+	Same(Common . "|wpm=55|", Text(KL_HealthSnapshot()))
+	Same(Common . "|wpm=61|", Text(KL_HealthSnapshot(() => Map("wpm", 61))))
 	Keystats.initialized := false
 	Critical(33)
 	Same(0, KL_HealthSnapshot()["enabled"])
