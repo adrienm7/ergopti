@@ -127,6 +127,7 @@ function judgeWrites() {
 function changedBeforeReceipt() {
 	const changes = {
 		'regrouped list': (s) => (s.list = [1, [2]]),
+		'closed early': (s) => (s.list = [[1], 2]),
 		'joined numbers': (s) => (s.pair = [12]),
 		'list as an object': (s) => (s.pair = { 0: 1, 1: 2 }),
 		'moved brace': (s) => (s.tree = { a: { b: 1, c: 2 } }),
@@ -183,11 +184,13 @@ function sourceMovesWhileJudging() {
 
 function argumentsAreChecked() {
 	const run = begun();
-	const fresh = path.join(root, 'never-written.json');
+	// Beside a private cache the workflow would admit, so only the arguments refuse.
+	const fresh = path.join(path.dirname(run.before), 'never-written.json');
 	const six = ['begin', ...epochArgs(run.epoch), fresh];
 	for (const args of [
 		['other', ...six.slice(1)],
 		six.slice(0, 5),
+		[...six, 'extra'],
 		['other', ...run.judge.slice(1)],
 		run.judge.slice(0, 8),
 		[]
@@ -211,13 +214,14 @@ function checkoutDefaultsToThisOne() {
 }
 
 /** Runs a program in a child process with the other reader replaced. */
-function child(program, args) {
+function child(program, args, sources = {}) {
 	const reader = require.resolve('../diagnostics/native_pac_source_evidence.cjs');
 	const preload = path.join(root, 'preload.cjs');
 	fs.writeFileSync(
 		preload,
 		`const reader = require(${JSON.stringify(reader)});\n` +
-			`reader.sourceReceipt = () => { process.stdout.write('asked\\n'); return { sources: {} }; };\n`
+			'reader.sourceReceipt = () => { process.stdout.write("asked\\n"); ' +
+			`return { sources: ${JSON.stringify(sources)} }; };\n`
 	);
 	return spawnSync(process.execPath, ['-r', preload, ...program, ...args], { encoding: 'utf8' });
 }
@@ -235,7 +239,7 @@ function commandLine() {
 	const program =
 		`process.exitCode = require(${JSON.stringify(SCRIPT)})` +
 		`.main(process.argv.slice(1), ${JSON.stringify(fixture.repository)});`;
-	const quiet = child(['-e', program, '--'], call);
+	const quiet = child(['-e', program, '--'], call, fixture.inventory.sources);
 	assert.deepEqual([quiet.status, quiet.stderr], [1, REFUSED]);
 }
 

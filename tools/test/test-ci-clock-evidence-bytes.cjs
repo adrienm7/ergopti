@@ -76,6 +76,7 @@ function regularFileBounds() {
 		() => evidence.regularBytes(path.join(root, 'alias', 'deeper', 'inside')),
 		'Directory alias refused'
 	);
+	refuses(() => evidence.regularBytes(path.join(plain, 'below')), 'Directory alias refused');
 }
 
 /** Every fact read again after opening must still be the one first named. */

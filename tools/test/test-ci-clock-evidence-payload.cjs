@@ -86,6 +86,8 @@ function wholeVerdict() {
 	assert.equal(receive(intel).original_image.architecture, 'amd64');
 	const zeroDevice = planted.plantedPayload(root, { build: (b) => (b.device = 0) });
 	assert.equal(receive(zeroDevice).original_image.device, 0);
+	const firstFile = planted.plantedPayload(root, { build: (b) => (b.inode = 1) });
+	assert.equal(receive(firstFile).original_image.inode, 1);
 }
 
 function inventory() {

@@ -72,6 +72,9 @@ function shadowInputs() {
 	}
 	const outside = plant();
 	put(outside.repository, 'elsewhere/stray.py');
+	// Beside the four folders, inside the same macOS tree, nothing is imported from.
+	const macos = path.posix.dirname(evidence.LOADERS.at(-1));
+	put(outside.repository, macos + '/elsewhere/stray.py');
 	assert.doesNotThrow(() => receive(outside));
 	const module_ = evidence.OWNERS[2];
 	const cacheOf = (name) =>
