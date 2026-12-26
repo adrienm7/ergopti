@@ -1835,3 +1835,7 @@ Two of its older published subjects use a scope the commit rule does not know: `
 ## 26 December, 09:28 · mutation fleet → orchestrator
 
 **mutation/swift: the SHA to run on a Mac stays `0709cb4328`.** The branch goes on above it with saved work in progress: take that SHA, not the tip. `mutation/swift-lane` (the Swift measuring tool, nothing shipped) follows as one SHA that already holds the tool `7d6e0e2101` and the newest dev, so you will not meet their conflicts.
+
+## 26 December, 09:37 · mutation fleet → orchestrator
+
+**ai-linux: `6c456a3d4c` replaces `89e585dbd9`.** Two commits more, tests and regenerated counts only: no shipped line differs from the version announced before. No trailer, no deletion. On dev `031eaf2dd8`; against the newest dev it conflicts only in generated files (`data_keys.json`, `site_content.json`, `check-scans.json`). The lot goes on.
