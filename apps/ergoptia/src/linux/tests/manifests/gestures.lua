@@ -7,6 +7,8 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.gestures.engine.config.test_manager_recovery",
+	"tests.unit.gestures.engine.config.test_manager_catalogue_guards",
 	"tests.unit.gestures.engine.config.test_manager_master_scope",
 	"tests.unit.gestures.engine.config.test_manager_ownership",
 	"tests.unit.gestures.engine.config.test_manager_stored_config",
