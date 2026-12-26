@@ -288,6 +288,7 @@ test('every other channel has a line and a button that switches to it', () => {
 		made.others().map((item) => item.childNodes[0].textContent),
 		['also on Stable: v1', 'also on Developer: v2']
 	);
+	assert.equal(made.others()[1].childNodes[0].tagName, 'P');
 	const button = made.others()[1].childNodes[1];
 	assert.deepEqual(
 		[made.others()[1].tagName, button.tagName, button.type, button.className, button.textContent],
@@ -383,6 +384,7 @@ test('a message that is no object, of no known type or of no known state, change
 	made.show({ state: 'up_to_date', current: 'v1' });
 	for (const message of [null, undefined, 'state', 3, {}, { type: 'other' }]) made.send(message);
 	assert.equal(made.text('line1'), 'v1');
+	assert.deepEqual(made.status(), ['', 'status info']);
 	assert.deepEqual(made.logged, []);
 	made.show({ state: 'surprise', current: 'v9' });
 	assert.equal(made.text('line1'), 'v1');
