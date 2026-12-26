@@ -14,24 +14,51 @@
 ; action entry (action_entry.ahk) may leave out its output and its flags, which
 ; read as "" and false, as the shared reader does; one with refused action
 ; fields stays outside.
-; Any line can come here, a broken one included: a value that is no table, a
-; missing field and a flag that is no true or false (it has no .Value) throw,
-; and such a line is no row.
 _PersonalTomlTypedEntry(Line, LineIndex) {
 	Position := 1
+	; A quote never closed or a bracket never opened makes the split itself throw.
 	try {
-		Parts := TOML_ParseKeyPath(_TOML_DocumentToken(Line, &Position, "="), true)
-		Value := _TOML_DocumentValue(_TOML_DocumentToken(Line, &Position, ""))
+		Key := _TOML_DocumentToken(Line, &Position, "=", &Separated)
+		if !Separated
+			return false
+		Parts := TOML_ParseKeyPath(Key, true)
+		if Parts.Length != 1
+			return false
+		ValuePosition := 1
+		ValueText := _TOML_DocumentToken(SubStr(Line, Position), &ValuePosition, "")
+		Value := _TOML_DocumentValue(ValueText)
+		if !(Value is Map)
+			return false
 		Action := HS_EntryActionFields(Value, &ActionRefusal)
+		if ActionRefusal != ""
+			return false
 		if IsObject(Action) {
+			Value := Value.Clone()
 			if !Value.Has("output")
 				Value["output"] := ""
 			for Field in ["is_word", "auto_expand", "is_case_sensitive", "final_result"]
 				if !Value.Has(Field)
 					Value[Field] := TOML_Bool(false)
 		}
-		if Parts.Length != 1 || ActionRefusal != "" || !(Value["output"] is String) || !HsTplResultsSaveable(Value)
-			|| (Value.Has("priority") && !HotstringsTryPriority(Value["priority"], &Priority))
+		if !Value.Has("output") || !(Value["output"] is String)
+			return false
+		for Field in ["is_word", "auto_expand", "is_case_sensitive", "final_result"] {
+			if !Value.Has(Field) || !(Value[Field] is TOML_Bool)
+				return false
+		}
+		if Value.Has("is_case_sensitive_strict") && !(Value["is_case_sensitive_strict"] is TOML_Bool)
+			return false
+		; A template row stays the editor's own so its flag round-trips; a
+		; template that is not a boolean stays foreign source, preserved as is.
+		if Value.Has("template") && !(Value["template"] is TOML_Bool)
+			return false
+		; A turned-off row stays the editor's own; a non-boolean one stays foreign.
+		if Value.Has("enabled") && !(Value["enabled"] is TOML_Bool)
+			return false
+		; So does a list that holds anything but texts.
+		if !HsTplResultsSaveable(Value)
+			return false
+		if Value.Has("priority") && !HotstringsTryPriority(Value["priority"], &Priority)
 			return false
 		Entry := Map("trigger", Parts[1], "output", Value["output"],
 			"line_index", LineIndex, "priority", Value.Get("priority", ""),
@@ -62,7 +89,7 @@ _PersonalTomlTypedEntry(Line, LineIndex) {
 	}
 }
 
-_PersonalTomlEntryValue(Entry, Previous) {
+_PersonalTomlEntryValue(Entry, Previous := 0) {
 	Value := Previous is Map ? Previous.Clone() : _TOML_DocumentTable()
 	Value["output"] := Entry["output"]
 	for Field in ["is_word", "auto_expand", "is_case_sensitive", "final_result"]
@@ -128,8 +155,7 @@ _PersonalTomlSameResults(Entry, Actual) {
 	return TOML_SameValue(Wanted, Found) || TOML_SameValue(_PersonalTomlNormaliseResults(Wanted), Found)
 }
 
-; The line of one row. Original is the row it replaces, 0 for a new one.
-_PersonalTomlRenderEntry(Entry, Original, Eol) {
+_PersonalTomlRenderEntry(Entry, Original := 0, Eol := "`n") {
 	Previous := Original is Object ? Original.Value : 0
 	Value := _PersonalTomlEntryValue(Entry, Previous)
 	if Original is Object && TOML_SameValue(Value, Previous)
@@ -151,8 +177,14 @@ _PersonalTomlRenderEntry(Entry, Original, Eol) {
 			Members.Push(TOML_RenderKey(Field) . " = " . TOML_RenderValue(Child))
 	}
 	Tail := Eol
-	if Original is Object
-		Tail := _PersonalTomlLineTail(Original.Text)
+	if Original is Object {
+		Position := 1
+		_TOML_DocumentToken(Original.Text, &Position, "=")
+		Raw := SubStr(Original.Text, Position)
+		Position := 1
+		_TOML_DocumentToken(Raw, &Position, "", , , &ValueEnd)
+		Tail := SubStr(Raw, ValueEnd + 1)
+	}
 	; Always a quoted key, like the macOS and Linux writers: a bare `par = {...}`
 	; is valid TOML, but it is not the row shape every shipped file uses.
 	return TOML_RenderString(Entry["trigger"]) . " = { " . ArrayJoin(Members, ", ") . " }" . Tail
@@ -171,13 +203,13 @@ _PersonalTomlAppendSource(&Content, Text, Eol) {
 _PersonalTomlPreserveModel(Source, Data, Order) {
 	Source := _PersonalTomlJoinNames(Source)
 	Document := TOML_ParseDocument(Source, &Records, &Physical)
-	Projected := ReadPersonalToml(, , Source)
+	Projected := ReadPersonalToml(true, 0, Source)
 	Eol := TOML_AddedLineBreak(Source)
 	Groups := Map(), ProjectedLines := Map(), DesiredSections := Map()
 	for Name, Section in Data["sections"]
 		DesiredSections[StrLower(Name)] := Section
 	for Name, Section in Projected["sections"] {
-		Group := { Name: Name, Rows: [], Headers: [], Foreign: false,
+		Group := { Name: Name, Rows: [], Headers: [], Foreign: false, Last: 0,
 			Originals: Map(), Desired: Map(), Rendered: [], NewRows: [] }
 		Groups[Name] := Group
 		for Entry in Section["entries"]
@@ -188,9 +220,9 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 		if Row.Kind == "opaque"
 			throw ValueError("unclassified-personal-source")
 		if Row.Kind == "header" {
-			Parts := TOML_ParseKeyPath(Row.Section)
+			Parts := TOML_ParseKeyPath(Row.Section, true)
 			for Name, Group in Groups {
-				Prefix := TOML_ParseKeyPath(Group.HasOwnProp("SourceName") ? Group.SourceName : Name)
+				Prefix := TOML_ParseKeyPath(Group.HasOwnProp("SourceName") ? Group.SourceName : Name, true)
 				if Parts.Length <= Prefix.Length
 					continue
 				Descendant := true
@@ -243,7 +275,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 			Original := Group.Originals.Get(Trigger, 0)
 			Group.Rendered.Push(_PersonalTomlRenderEntry(Entry, Original, Eol))
 			if !(Original is Object)
-				Group.NewRows.Push(_PersonalTomlRenderEntry(Entry, 0, Eol))
+				Group.NewRows.Push(_PersonalTomlRenderEntry(Entry, , Eol))
 		}
 		if Group.Foreign {
 			Expected := []
@@ -261,27 +293,43 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 			}
 		}
 	}
-	; What stands in place of a line, "" for nothing. A section the editor shows
-	; whole is written again under its first header; one that holds foreign data
-	; keeps its lines where they are, and is never one the user removed.
-	Replacements := Map(), After := Map()
+	Replacements := Map(), Removed := Map(), After := Map()
 	for Name, Group in Groups {
-		for Original in Group.Rows
-			Replacements[Original.Index] := !Group.Desired.Has(Original.Trigger) ? _PersonalTomlRetiredComment(Original.Text)
-				: Group.Foreign ? _PersonalTomlRenderEntry(Group.Desired[Original.Trigger], Original, Eol) : ""
-		if Group.Foreign
+		Retained := DesiredSections.Has(Name)
+		for Original in Group.Rows {
+			Removed[Original.Index] := Original.Index
+			if !Retained || !Group.Desired.Has(Original.Trigger) {
+				Comment := _PersonalTomlRetiredRowComment(Original.Text)
+				if Comment != "" {
+					Removed.Delete(Original.Index)
+					Replacements[Original.Index] := Comment
+				}
+			}
+			if Retained && Group.Foreign && Group.Desired.Has(Original.Trigger) {
+				Removed.Delete(Original.Index)
+				Replacements[Original.Index] := _PersonalTomlRenderEntry(Group.Desired[Original.Trigger], Original, Eol)
+			}
+		}
+		if Retained && Group.Foreign
 			After[Group.Last] := Group.NewRows
 		else {
 			for Index, Header in Group.Headers {
-				if !DesiredSections.Has(Name) || Index > 1
-					Replacements[Header] := _PersonalTomlRetiredComment(Physical[Header].Text)
+				if !Retained || Index > 1 {
+					Comment := _PersonalTomlRetiredHeaderComment(Physical[Header].Text)
+					if Comment == ""
+						Removed[Header] := Header
+					else
+						Replacements[Header] := Comment
+				}
 			}
-			After[Group.Headers[1]] := Group.Rendered
+			if Retained
+				After[Group.Headers[1]] := Group.Rendered
 		}
 	}
 	Content := SubStr(Source, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
 	for Index, Row in Physical {
-		_PersonalTomlAppendSource(&Content, Replacements.Get(Index, Row.Text), Eol)
+		if !Removed.Has(Index)
+			_PersonalTomlAppendSource(&Content, Replacements.Get(Index, Row.Text), Eol)
 		if After.Has(Index) {
 			for Text in After[Index]
 				_PersonalTomlAppendSource(&Content, Text, Eol)
@@ -290,9 +338,10 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 	for Name in Order {
 		if Groups.Has(StrLower(Name))
 			continue
+		TOML_ParseKeyPath(Name, true)
 		_PersonalTomlAppendSource(&Content, "[[" . Name . "]]" . Eol, Eol)
 		for Entry in DesiredSections[StrLower(Name)]["entries"]
-			_PersonalTomlAppendSource(&Content, _PersonalTomlRenderEntry(Entry, 0, Eol), Eol)
+			_PersonalTomlAppendSource(&Content, _PersonalTomlRenderEntry(Entry, , Eol), Eol)
 	}
 	Updates := [{ Section: "_meta", Key: "sections_order", Value: Order }]
 	if Source == ""
@@ -309,7 +358,7 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 			; Ordinary section-override tables may acquire a new visible leaf.
 			if !Stored["found"] {
 				for Record in Records {
-					if TOML_SameValue(Record.Path, Path) {
+					if Record.Path.Length == Path.Length && TOML_SameValue(Record.Path, Path) {
 						Stored := Parent
 						break
 					}
@@ -329,11 +378,15 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 		else
 			Updates.Push({ Section: "_meta.sections", Key: Name, Value: Description })
 	}
-	_PersonalTomlMetadataRowsAvailable(Document, Updates)
-	Candidate := TOML_BuildConfigDocumentCandidate(Content, Updates, [])["content"]
-	; Read back what is about to be written: a row it does not give is a refusal.
-	Check := ReadPersonalToml(, , Candidate)
+	_PersonalTomlMetadataRowsAvailable(Source, Updates)
+	Patched := TOML_BuildConfigDocumentCandidate(Content, Updates, [])
+	Candidate := Patched["content"]
+	if SubStr(Source, 1, 1) != Chr(0xFEFF) && SubStr(Candidate, 1, 1) == Chr(0xFEFF)
+		Candidate := SubStr(Candidate, 2)
+	Check := ReadPersonalToml(true, 0, Candidate)
 	for Name in Order {
+		if !Check["sections"].Has(StrLower(Name))
+			throw ValueError("personal-projection-mismatch")
 		Actual := Check["sections"][StrLower(Name)]["entries"]
 		Wanted := DesiredSections[StrLower(Name)]["entries"]
 		if Actual.Length != Wanted.Length
@@ -358,7 +411,8 @@ _PersonalTomlPreserveModel(Source, Data, Order) {
 
 ; Folded aliases are foreign data. A canonical neighboring leaf would otherwise
 ; become ambiguous for the native consumers that normalize metadata names.
-_PersonalTomlMetadataRowsAvailable(Document, Updates) {
+_PersonalTomlMetadataRowsAvailable(Source, Updates) {
+	Document := TOML_ParseDocument(Source, &Records, &Physical)
 	for Update in Updates {
 		Target := _TOML_ConfigPath(Update.Section, Update.Key)
 		Node := Document
@@ -373,21 +427,39 @@ _PersonalTomlMetadataRowsAvailable(Document, Updates) {
 				break
 			Node := Node[Part]
 		}
+		for Row in Physical {
+			if Row.Kind != "header"
+				continue
+			Parts := TOML_ParseKeyPath(Row.Section, true)
+			Folded := true, Exact := true
+			loop Min(Parts.Length, Target.Length) {
+				if StrLower(Parts[A_Index]) != StrLower(Target[A_Index])
+					Folded := false
+				if !(Parts[A_Index] == Target[A_Index])
+					Exact := false
+			}
+			if Folded && !Exact
+				throw ValueError("ambiguous-personal-metadata")
+		}
 	}
 }
 
-; What follows the value or the header of a line: spaces, a comment and the line
-; break. A hash inside a text is no comment.
-_PersonalTomlLineTail(Text) {
+; The UI deletes the displayed assignment. Its trailing comment is user data
+; and survives as a standalone comment, with string-contained hashes excluded.
+_PersonalTomlRetiredRowComment(Text) {
 	Position := 1
-	_TOML_DocumentToken(Text, &Position, "", , , &LastPosition)
-	return SubStr(Text, LastPosition + 1)
+	_TOML_DocumentToken(Text, &Position, "=")
+	Raw := SubStr(Text, Position)
+	Position := 1
+	_TOML_DocumentToken(Raw, &Position, "", , , &ValueEnd)
+	Tail := SubStr(Raw, ValueEnd + 1)
+	return SubStr(LTrim(Tail, " `t"), 1, 1) == "#" ? Tail : ""
 }
 
-; The UI deletes a displayed row or section. The comment behind it is user data
-; and survives as a standalone comment; "" when there is none.
-_PersonalTomlRetiredComment(Text) {
-	Tail := _PersonalTomlLineTail(Text)
+_PersonalTomlRetiredHeaderComment(Text) {
+	Position := 1
+	_TOML_DocumentToken(Text, &Position, "", , , &HeaderEnd)
+	Tail := SubStr(Text, HeaderEnd + 1)
 	return SubStr(LTrim(Tail, " `t"), 1, 1) == "#" ? Tail : ""
 }
 

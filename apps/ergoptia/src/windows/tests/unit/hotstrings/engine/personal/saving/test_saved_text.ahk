@@ -209,9 +209,9 @@ _PSV_Names() {
 		'[_meta.sections]`na = { description = "New", color = 3 }`n')
 	Saves("another section has a name", '[_meta.sections]`nb = "B"`n' . Own, "New", '[_meta.sections]`nb = "B"`n[_meta.sections.a]`ndescription = "New"`ncolor = "#123456"`n')
 	Saves("all the names on one line", "[_meta]`nsections = { a = 3 }`n", "New", "! unowned-personal-description")
-	for Meta in ["[_meta]`nsections = 3`n", "_meta = 3`n", "[[_meta]]`n[_meta.Sections]`nb = 'B'`n"]
+	for Meta in ["[_meta]`nsections = 3`n", "_meta = 3`n"]
 		Saves("no place for the settings", Meta, "New", "! Configuration update collides with a retained scalar or array")
-	for Meta in ["[_META]`nx = 1`n", "[_meta]`nSections_Order = []`n", "[_meta.Sections]`nb = 'B'`n", "[_meta.sections]`nA = 'B'`n", "[_META.x]`ny = 1`n"]
+	for Meta in ["[_META]`nx = 1`n", "[[_meta]]`n[_meta.Sections]`nb = 'B'`n", "[_meta]`nSections_Order = []`n", "[_meta.Sections]`nb = 'B'`n", "[_meta.sections]`nA = 'B'`n", "[_META.x]`ny = 1`n"]
 		Saves("another spelling of a setting", Meta, "a", "! ambiguous-personal-metadata")
 }
 Test("personal save: the names of the sections (personal-save-text)", _PSV_Names)

@@ -50,7 +50,7 @@ HotstringsConfigLoadSharedDefaults(SharedDir := "") {
 		global HOTSTRINGS_CATEGORY_DEFAULT_COLORS
 		global HOTSTRINGS_DEFAULT_GLYPH, HOTSTRINGS_DEFAULT_GLYPH_NAME_KEY, HOTSTRINGS_CATEGORY_DEFAULT_GLYPHS
 		global HOTSTRINGS_GLYPH_MAX_CODEPOINTS
-		Dir  := (SharedDir != "") ? SharedDir : _SharedDir
+		Dir  := (SharedDir != "") ? SharedDir : (IsSet(_SharedDir) ? _SharedDir : "")
 		Path := Dir . "\hotstrings\data\catalogue\defaults.toml"
 		c    := ParseTomlFile(Path)
 		if !c.Count {
@@ -80,10 +80,11 @@ HotstringsConfigLoadSharedDefaults(SharedDir := "") {
 ; tray menu build / any resolve. A missing value THROWS (fail fast, no fallback).
 HotstringsConfigLoadLlmPredictionColor() {
 		global UI_AI_LOADING_HEX, HOTSTRINGS_CATEGORY_DEFAULT_COLORS
-		if (UI_AI_LOADING_HEX == "") {
+		Hex := IsSet(UI_AI_LOADING_HEX) ? UI_AI_LOADING_HEX : ""
+		if (Hex == "") {
 				throw Error("HotstringsConfigLoadLlmPredictionColor(): UI_AI_LOADING_HEX not loaded — must run after UiStyle_LoadSharedConst().")
 		}
-		HOTSTRINGS_CATEGORY_DEFAULT_COLORS["llm_prediction"] := UI_AI_LOADING_HEX
+		HOTSTRINGS_CATEGORY_DEFAULT_COLORS["llm_prediction"] := Hex
 }
 
 ; Fetch a required key from the parsed defaults cache, throwing on absence so a
@@ -177,6 +178,8 @@ _HotstringsOverrideSourceFor(Owner, Path) {
 
 _HotstringsOverrideCommitMemoryCurrent(Origin, Receipt, Path, RequiresLive, NativeOwnerToken := 0) {
 	global _HotstringsOverrides
+	if _HotstringsOverrideSourceFor(Origin, Path) != Receipt || (RequiresLive && Origin != _HotstringsOverrides)
+		return false
 	; Only the actual lease-table producer may supply this internal token.
 	; No arbitrary authorization callback executes in this pure final predicate.
 	if !((NativeOwnerToken is Integer) && NativeOwnerToken == 0)
@@ -187,6 +190,8 @@ _HotstringsOverrideCommitMemoryCurrent(Origin, Receipt, Path, RequiresLive, Nati
 }
 
 _HotstringsOverrideCommitSourceCurrent(Origin, Receipt, Path, AuthorizeFn, HasAuthorizer, RequiresLive, ReadPath := unset) {
+	if !_HotstringsOverrideCommitMemoryCurrent(Origin, Receipt, Path, RequiresLive)
+		return false
 	if HasAuthorizer && !_FSNativeAdmissionAccepted(AuthorizeFn)
 		return false
 	return _HotstringsOverrideCommitMemoryCurrent(Origin, Receipt, Path, RequiresLive)
@@ -228,7 +233,7 @@ _HotstringsOverrideReadDocument(Path, &Records := 0, &Physical := 0, &Snapshot :
 ; Read a quoted-string key from the ``[__global__]`` section of the override file.
 ; Returns "" when the file is missing or the key is absent.
 _ParseGlobalKey(Path, KeyName) {
-	if !FileExist(Path)
+	if Path == "" || !FileExist(Path)
 		return ""
 	; Legacy migration consumes the same decoded identities and strings as the
 	; override owner. A different scanner could falsely retire unconsumed data.
@@ -424,7 +429,9 @@ _ParseOverrides(Path, &Legacy := 0) {
 		if Record.Kind == "opaque"
 			throw ValueError("The override file contains an uninterpreted TOML record.")
 	for Name, Values in Document {
-		if StrLower(Name) == "ext" && Values is Map {
+		if Name == "__global__" || !(Values is Map)
+			continue
+		if StrLower(Name) == "ext" {
 			for ExtensionName, Extension in Values
 				_HotstringsOverrideProjectCategory(Result, "ext." . StrLower(ExtensionName), Extension)
 		} else
@@ -504,6 +511,7 @@ _HotstringsOverrideSourceIsRepresentable(Path, &Detail, RetiredLegacy := 0) {
 				if Word != "" || Consumed != "" {
 					if !IsObject(RetiredLegacy) || !RetiredLegacy.HasOwnProp("Word")
 							|| !RetiredLegacy.HasOwnProp("Consumed")
+							|| !(RetiredLegacy.Word is String) || !(RetiredLegacy.Consumed is String)
 							|| !(Word == RetiredLegacy.Word) || !(Consumed == RetiredLegacy.Consumed)
 						throw ValueError("legacy delimiter strings have no matching durable migration receipt")
 				}
@@ -578,7 +586,9 @@ _HotstringsDelayLine(Record, Base) {
 _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 		TargetPath := unset, AuthorizeFn := 0, PublishFn := 0, RetiredLegacy := 0, ExpectedSource := 0, NativeOwnerToken := 0) {
 		global _HotstringsOverrides, _HotstringsOverridesPath
-		InheritedCritical := Critical("Off")
+		InheritedCritical := A_IsCritical
+		if InheritedCritical
+				Critical("Off")
 		try {
 		Path := IsSet(TargetPath) ? TargetPath : _HotstringsOverridesPath
 		if !(Path is String) || Path == "" {
@@ -587,10 +597,12 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 		}
 		NativeAdapters := (WriterFn is Integer) && WriterFn == 0
 				&& (ReplaceFn is Integer) && ReplaceFn == 0
-		try PhysicalPath := FSResolveAbsolutePath(Path)
-		catch as Err {
-				try LoggerError("HotstringsConfig", "Cannot capture the override publication target: {1}.", Err.Message)
-				return false
+		if NativeAdapters {
+				try PhysicalPath := FSResolveAbsolutePath(Path)
+				catch as Err {
+						try LoggerError("HotstringsConfig", "Cannot capture the override publication target: {1}.", Err.Message)
+						return false
+				}
 		}
 		HasAuthorizer := !((AuthorizeFn is Integer) && AuthorizeFn == 0)
 		HasPublisher := !((PublishFn is Integer) && PublishFn == 0)
@@ -605,9 +617,10 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 				return false
 		}
 		Origin := Source
-		if IsObject(ExpectedSource)
-				Origin := _HotstringsOverrides
-		else
+		if IsObject(ExpectedSource) {
+				if _HotstringsOverrideSourceFor(Source, Path) != ExpectedSource
+						Origin := _HotstringsOverrides
+		} else
 				ExpectedSource := _HotstringsOverrideSourceFor(Source, Path)
 		if !IsObject(ExpectedSource) || _HotstringsOverrideSourceFor(Origin, Path) != ExpectedSource {
 				try LoggerError("HotstringsConfig", "Cannot write overrides without the source receipt captured with the candidate. Reload is required.")
@@ -653,10 +666,20 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 		; Delays are stored as offsets of the base expansion delay, so the file
 		; stays valid when the base changes.
 		BaseDelay := HotstringsBaseDelay()
-		; A Map enumerates its names in alphabetical order. An extension's key,
-		; "ext.name", is already its header.
-		for Cat, Entry in Source {
-				EntryPrio := Entry.Priority
+		Cats := []
+		for Cat in Source {
+				Cats.Push(Cat)
+		}
+		_SortStringsInPlace(Cats)
+
+		for _, Cat in Cats {
+				Entry := Source[Cat]
+				; Extension keys are stored as "ext.name" — the header must be written
+				; as [ext.name] (2 segments), not [ext.name] which would be ambiguous
+				; when parsed back. Section headers for ext keys: [ext.name.section].
+				IsExt := SubStr(Cat, 1, 4) == "ext."
+
+				EntryPrio := Entry.HasOwnProp("Priority") ? Entry.Priority : ""
 				EntryDelay := _HotstringsDelayLine(Entry, BaseDelay)
 				if (EntryDelay != "" or Entry.Color != "" or Entry.ShowTooltip != "" or EntryPrio != "") {
 						Out .= "[" . Cat . "]`n"
@@ -673,8 +696,14 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 						Out .= "`n"
 				}
 
-				for Sec, S in Entry.Sections {
-						SPrio := S.Priority
+				Secs := []
+				for Sec in Entry.Sections {
+						Secs.Push(Sec)
+				}
+				_SortStringsInPlace(Secs)
+				for _, Sec in Secs {
+						S := Entry.Sections[Sec]
+						SPrio := S.HasOwnProp("Priority") ? S.Priority : ""
 						SecDelay := _HotstringsDelayLine(S, BaseDelay)
 						if (SecDelay != "" or S.Color != "" or S.ShowTooltip != "" or SPrio != "") {
 								; Extension: [ext.name.section] — Cat already contains the dot
@@ -699,7 +728,7 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 		StagePath := Path . "." . A_ScriptHwnd . "-" . LocalSeq . ".tmp"
 		if NativeAdapters {
 				_TOML_ReapStaleTemps(PhysicalPath, StaleTempAgeMs())
-				Stage := {}
+				Stage := {handle: -1}
 				Suffix := "." . A_ScriptHwnd . "-" . LocalSeq . ".tmp"
 				Preflight := _HotstringsOverrideHeldPreflight.Bind(Stage, PhysicalPath, Out, ExpectedSource, MemoryAdmission)
 				Published := FSWriteReplaceOwned(PhysicalPath, Out, Suffix, &StageDetail,
@@ -712,10 +741,11 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 						try LoggerError("HotstringsConfig", "Owned override publication was refused: {1}. No target was replaced.", StageDetail)
 						return false
 				}
-				Authorized := true
+				Authorized := true, ReplaceError := "", MoveError := 0
 		} else {
 		_TOML_ReapStaleTemps(Path, StaleTempAgeMs())
 
+		Written := false
 		UsesCustomWriter := HasMethod(WriterFn, "Call")
 		try {
 				if UsesCustomWriter {
@@ -747,14 +777,17 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 				PreviousCritical := Critical("On")
 				try {
 						try Authorized := AuthorizeFn.Call()
-						catch as Err
+						catch as Err {
+								Authorized := false
 								AuthorizeError := Err.Message
+						}
 				} finally Critical(PreviousCritical)
 				Authorized := (Authorized is Integer) && Authorized == 1
 		}
 
 		Published := false
 		ReplaceError := ""
+		MoveError := 0
 		if Authorized {
 				; The native gate consumes the retained source and logical admission
 				; immediately before moving. Optional adapters remain outside Critical.
@@ -768,15 +801,19 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 						else
 								Published := FSConfigAtomicMoveReplace(StagePath, Path, &MoveError, FinalAdmission)
 				}
-				catch as Err
+				catch as Err {
+						Published := false
 						ReplaceError := Err.Message
-				MoveError := A_LastError
+				}
 				Published := (Published is Integer) && Published == 1
+				if !Published
+						MoveError := A_LastError
 		}
 
 		}
 		if Published && !FSUtf8ExactMatches(NativeAdapters ? PhysicalPath : Path, Out) {
-				_HotstringsRemoveOverrideStage(StagePath)
+				if !NativeAdapters
+						_HotstringsRemoveOverrideStage(StagePath)
 				if NativeAdapters
 						return ConfigReportPersistenceFailure("hotstring override publication", 0,
 								"Native replacement was acknowledged, but later readback could not confirm the candidate. Verify the current file and reload.", false)
@@ -795,8 +832,10 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 								LivePublished := MemoryAdmission.Call() ? PublishFn.Call() : false
 								if (LivePublished is Integer) && LivePublished == 1
 										_HotstringsOverrideBindSource(Source, Path, Map("status", FS_STATUS_OK, "content", Out))
-						} catch as Err
+						} catch as Err {
+								LivePublished := false
 								PublishError := Err.Message
+						}
 				} finally Critical(PreviousCritical)
 				LivePublished := (LivePublished is Integer) && LivePublished == 1
 		}
@@ -848,7 +887,10 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 
 		try LoggerDebug("HotstringsConfig", "Override file written: '{1}'.", Path)
 		return true
-		} finally Critical(InheritedCritical)
+		} finally {
+				if InheritedCritical
+						Critical(InheritedCritical)
+		}
 }
 
 ; Remove a rejected transaction's private stage and surface cleanup failure.
@@ -861,5 +903,21 @@ _HotstringsRemoveOverrideStage(StagePath) {
 		} catch as Err {
 				try LoggerError("HotstringsConfig", "Failed to remove rejected override staging file '{1}': {2}.", StagePath, Err.Message)
 				return false
+		}
+}
+
+; In-place ascending sort of a string array (AHK v2 has no built-in for this).
+_SortStringsInPlace(Arr) {
+		n := Arr.Length
+		i := 2
+		while (i <= n) {
+				Pivot := Arr[i]
+				j := i - 1
+				while (j >= 1 and StrCompare(Arr[j], Pivot) > 0) {
+						Arr[j + 1] := Arr[j]
+						j -= 1
+				}
+				Arr[j + 1] := Pivot
+				i += 1
 		}
 }

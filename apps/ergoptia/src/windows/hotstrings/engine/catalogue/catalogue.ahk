@@ -55,7 +55,7 @@ HotstringsResolve(CategoryName, SectionName := "") {
 		if IsSet(PersonalFileControls) && PersonalFileControls.owners.Has(CategoryName)
 				return PersonalFileControls.owners[CategoryName].Resolve(SectionName)
 		global _HSResolveCache, _HSResolveGen
-		Key := StrLower(CategoryName) . "|" . FoldAsciiLower(SectionName)
+		Key := StrLower(CategoryName) . "|" . (SectionName != "" ? FoldAsciiLower(SectionName) : "")
 		if (_HSResolveCache.Has(Key)) {
 				Cached := _HSResolveCache[Key]
 				if (Cached.gen == _HSResolveGen)
@@ -198,6 +198,8 @@ _HotstringsRecordIsLegacy(Record) {
 ; Adopts an absolute delay of an earlier build as the record's effective delay.
 ; A delay already stored in the current form wins.
 _HotstringsRecordAdoptLegacy(Record) {
+		if !_HotstringsRecordIsLegacy(Record)
+				return
 		if Record.Delay == "" and Record.PendingOffset == ""
 				Record.Delay := Record.LegacyDelay
 		Record.LegacyDelay := ""
@@ -213,7 +215,7 @@ _HotstringsOverridesMigrateLegacyDelays(BaseWriterFn := 0) {
 		global _HotstringsOverrides, _HotstringsOverridesPath, Features, ConfigurationFile
 		BoundPath := _HotstringsOverridesPath, FeatureOwner := Features
 		ConfigPathKey := _ConfigWriteLeaseKey(ConfigurationFile)
-		BaseNode := FeatureOwner.Get("hotstrings", 0)
+		BaseNode := FeatureOwner.Has("hotstrings") && FeatureOwner["hotstrings"] is Map ? FeatureOwner["hotstrings"] : 0
 		BaseHad := BaseNode is Map && BaseNode.Has(ConfigLeaf.EXPANSION_DELAY)
 		BaseValue := BaseHad ? BaseNode[ConfigLeaf.EXPANSION_DELAY] : ""
 		BaseKind := BaseHad ? Type(BaseValue) : ""
@@ -233,7 +235,7 @@ _HotstringsOverridesMigrateLegacyDelays(BaseWriterFn := 0) {
 				Clone := _HotstringsCloneOverrideCategory(Entry)
 				_HotstringsRecordAdoptLegacy(Clone)
 				for Sec, SectionRecord in Entry.Sections {
-						SectionClone := SectionRecord.Clone()
+						SectionClone := _HotstringsCloneOverrideSection(SectionRecord)
 						_HotstringsRecordAdoptLegacy(SectionClone)
 						Clone.Sections[Sec] := SectionClone
 				}
@@ -260,6 +262,7 @@ _HotstringsOverridesMigrateLegacyDelays(BaseWriterFn := 0) {
 										&& _HotstringsOverrideSourceFor(_HotstringsOverrides, _HotstringsOverridesPath) == Origin {
 										FeatureOwner["hotstrings"][ConfigLeaf.EXPANSION_DELAY] := GlobalDelay
 										Candidate["_global"] := DefaultRecord
+										HotstringsOverridesApplyBase(Candidate)
 										_HotstringsOverrideBindSource(Candidate, BoundPath, Origin.Source)
 										_HotstringsPublishOverrideCandidate(Candidate)
 								}
@@ -267,6 +270,7 @@ _HotstringsOverridesMigrateLegacyDelays(BaseWriterFn := 0) {
 						return false
 				}
 		}
+		HotstringsOverridesApplyBase(Candidate)
 		OwnerToken := _HotstringsOverrideLeaseAcquire("migrate delay overrides")
 		Persisted := false
 		if (OwnerToken is Object) {
@@ -278,7 +282,7 @@ _HotstringsOverridesMigrateLegacyDelays(BaseWriterFn := 0) {
 				; Even an acknowledged base cannot retire its source default until
 				; removal from this file is acknowledged too. A later user edit must
 				; still be able to finish the pending move instead of resurrecting it.
-				if GlobalDelay != ""
+				if IsObject(DefaultRecord) && GlobalDelay != ""
 						Candidate["_global"] := DefaultRecord
 				try LoggerError("HotstringsConfig",
 						"The delay overrides could not be rewritten as offsets of the base expansion delay; they apply for this session and the rewrite is retried at the next start.")
@@ -337,6 +341,8 @@ HotstringsSectionDeclaredDelay(CategoryName, SectionName) {
 		if (Default == "")
 				return ""
 		Entry := _HotstringsScopeSectionFeature(Rows, CategoryName, SectionName)
+		if !IsSet(Features)
+				return Default
 		Node := Features
 		for Key in StrSplit(Entry["path"], ".") {
 				if !(Node is Map) or !Node.Has(Key)
@@ -355,7 +361,7 @@ HotstringsSectionDeclaredDelay(CategoryName, SectionName) {
 }
 
 ; Internal resolution logic (uncached); HotstringsResolve above memoises it.
-_HotstringsResolveUncached(CategoryName, SectionName) {
+_HotstringsResolveUncached(CategoryName, SectionName := "") {
 		global _HotstringsOverrides
 		global GLOBAL_DEFAULT_COLOR, HOTSTRINGS_CATEGORY_DEFAULT_COLORS
 		Cat := StrLower(CategoryName)
@@ -363,13 +369,17 @@ _HotstringsResolveUncached(CategoryName, SectionName) {
 		; letters (``IÉ``, ``ÊCirc``…). The TOML keeps the ASCII-folded lowercase
 		; form (``ie``, ``ecirc``…), so fold on the way in to keep call-sites
 		; ergonomic — they can pass the same string they already use elsewhere.
-		Sec := FoldAsciiLower(SectionName)
+		Sec := SectionName != "" ? FoldAsciiLower(SectionName) : ""
 
-		UserCat := _HotstringsOverrides.Get(Cat, "")
-		UserSec := IsObject(UserCat) ? UserCat.Sections.Get(Sec, "") : ""
+		UserCat := _HotstringsOverrides.Has(Cat) ? _HotstringsOverrides[Cat] : ""
+		UserSec := (UserCat != "" and Sec != "" and UserCat.Sections.Has(Sec))
+				? UserCat.Sections[Sec]
+				: ""
 
 		TomlCfg := ParseTomlGroupConfig(Cat)
-		TomlSec := TomlCfg.Sections.Get(Sec, "")
+		TomlSec := (Sec != "" and TomlCfg.Sections.Has(Sec))
+				? TomlCfg.Sections[Sec]
+				: ""
 
 		; The nearest level that sets a field decides. A TOML without the field, or a
 		; level that is absent, leaves it to the next one.
@@ -431,13 +441,17 @@ _HotstringsResolveGlyph(CategoryName, TomlCfg) {
 HotstringsResolveExt(ExtId, TomlPath, SectionName := "") {
 		global _HotstringsOverrides, GLOBAL_DEFAULT_COLOR
 		OverrideKey := "ext." . StrLower(ExtId)
-		Sec := StrLower(SectionName)
+		Sec := SectionName != "" ? StrLower(SectionName) : ""
 
-		UserCat := _HotstringsOverrides.Get(OverrideKey, "")
-		UserSec := IsObject(UserCat) ? UserCat.Sections.Get(Sec, "") : ""
+		UserCat := _HotstringsOverrides.Has(OverrideKey) ? _HotstringsOverrides[OverrideKey] : ""
+		UserSec := (UserCat != "" and Sec != "" and UserCat.Sections.Has(Sec))
+				? UserCat.Sections[Sec]
+				: ""
 
 		TomlCfg := ParseTomlGroupConfig("", TomlPath)
-		TomlSec := TomlCfg.Sections.Get(Sec, "")
+		TomlSec := (Sec != "" and TomlCfg.Sections.Has(Sec))
+				? TomlCfg.Sections[Sec]
+				: ""
 
 		Delay := _HotstringsFirstSet("Delay", UserSec, UserCat, TomlSec, TomlCfg)
 		if (Delay == "")
@@ -480,9 +494,29 @@ _HotstringsHasOverride(Levels*) {
 ; top-level Map and Sections Map use copy-on-write, while untouched section
 ; objects remain shared because the transaction never mutates them.
 _HotstringsCloneOverrideCategory(Source) {
-		Copy := Source.Clone()
-		Copy.Sections := Source.Sections.Clone()
-		return Copy
+		return {
+				Delay: Source.Delay,
+				PendingOffset: Source.HasOwnProp("PendingOffset") ? Source.PendingOffset : "",
+				StoredOffset: Source.HasOwnProp("StoredOffset") ? Source.StoredOffset : "",
+				LegacyDelay: Source.HasOwnProp("LegacyDelay") ? Source.LegacyDelay : "",
+				Color: Source.Color,
+				ShowTooltip: Source.ShowTooltip,
+				Priority: Source.HasOwnProp("Priority") ? Source.Priority : "",
+				Sections: Source.Sections.Clone()
+		}
+}
+
+; Copy one mutable section leaf before changing it in a candidate transaction.
+_HotstringsCloneOverrideSection(Source) {
+		return {
+				Delay: Source.Delay,
+				PendingOffset: Source.HasOwnProp("PendingOffset") ? Source.PendingOffset : "",
+				StoredOffset: Source.HasOwnProp("StoredOffset") ? Source.StoredOffset : "",
+				LegacyDelay: Source.HasOwnProp("LegacyDelay") ? Source.LegacyDelay : "",
+				Color: Source.Color,
+				ShowTooltip: Source.ShowTooltip,
+				Priority: Source.HasOwnProp("Priority") ? Source.Priority : ""
+		}
 }
 
 ; Claim the physical override path before any candidate snapshot is taken.
@@ -519,6 +553,8 @@ _HotstringsOverrideLeaseRelease(OwnerToken) {
 ; private stage has been completed.
 _HotstringsAuthorizeOverrideCommit(OwnerToken, BoundPath) {
 		global _HotstringsOverridesPath
+		if !(BoundPath is String) || BoundPath == ""
+				return false
 		if !_ConfigWriteLeaseOwns(OwnerToken, BoundPath)
 				return false
 		return _ConfigWriteLeaseKey(_HotstringsOverridesPath)
@@ -662,7 +698,7 @@ _HotstringsSetOverrideOwned(Cat, Sec, Field, Value, WriterFn, ReplaceFn,
 
 		if (Sec != "") {
 				if Entry.Sections.Has(Sec) {
-						Target := Entry.Sections[Sec].Clone()
+						Target := _HotstringsCloneOverrideSection(Entry.Sections[Sec])
 				} else {
 						Target := _HotstringsNewOverrideSection()
 				}
@@ -675,7 +711,7 @@ _HotstringsSetOverrideOwned(Cat, Sec, Field, Value, WriterFn, ReplaceFn,
 				Target.Delay := Value
 				Target.LegacyDelay := ""
 				Target.PendingOffset := ""
-				Target.StoredOffset := Value == "" ? "" : Value - HotstringsBaseDelay()
+				Target.StoredOffset := Value == "" || Value == 0 ? "" : Value - HotstringsBaseDelay()
 		} else if (Field == "color") {
 				Target.Color := Value
 		} else if (Field == "priority") {
@@ -753,7 +789,7 @@ _HotstringsClearOverrideOwned(Cat, Sec, Field, WriterFn, ReplaceFn,
 				if !Entry.Sections.Has(Sec) {
 						return true
 				}
-				Target := Entry.Sections[Sec].Clone()
+				Target := _HotstringsCloneOverrideSection(Entry.Sections[Sec])
 				Entry.Sections[Sec] := Target
 		} else {
 				Target := Entry
@@ -848,6 +884,8 @@ _HotstringsConfigReloadOwned(OwnerToken, BoundPath, ParseFn := 0) {
 						_HotstringsRecordAdoptLegacy(SectionRecord)
 		}
 
+		Authorized := false
+		Published := false
 		PreviousCritical := Critical("On")
 		try {
 				Authorized := _HotstringsAuthorizeOverrideCommit(OwnerToken, BoundPath)
@@ -893,9 +931,12 @@ HotstringsConfigPath() {
 ; is enabled by default but is never a shipped default: reset defaults must not
 ; promote it.
 _HSE_TerminatorShippedKeys() {
-		Keys := Map()
-		for _, D in Terminators().all()
-				Keys[D["key"]] := D
+		static Keys := 0
+		if !(Keys is Map) {
+				Keys := Map()
+				for _, D in Terminators().all()
+						Keys[D["key"]] := D
+		}
 		return Keys
 }
 

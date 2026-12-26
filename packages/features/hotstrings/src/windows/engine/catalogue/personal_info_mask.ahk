@@ -101,9 +101,8 @@ _PIMaskCharacters(Text) {
 	while (I <= Len) {
 		Ch := SubStr(Text, I, 1)
 		Code := Ord(Ch)
-		; A high surrogate is only half a character; the low half follows it. One cut
-		; at the end of the text stays alone: SubStr stops there.
-		if (Code >= 0xD800 and Code <= 0xDBFF) {
+		; A high surrogate is only half a character; the low half follows it.
+		if (Code >= 0xD800 and Code <= 0xDBFF and I < Len) {
 			Out.Push(SubStr(Text, I, 2))
 			I += 2
 			continue
@@ -176,7 +175,7 @@ PersonalInfoMaskPolicyInvalidField(Policy) {
 ;   string; an all-masked string when the value is too short to reveal.
 PersonalInfoMaskValue(Value, Policy) {
 	global PI_MASK_FALLBACK_CHAR
-	if (Type(Value) != "String") {
+	if (Type(Value) != "String" or Value == "") {
 		return Value
 	}
 	Chars := _PIMaskCharacters(Value)
@@ -247,13 +246,16 @@ PersonalInfoMaskValue(Value, Policy) {
 ; @param Declaration { Policy: Map, Fields: Map } as this module builds it.
 ; @return What the preview may show.
 PersonalInfoMaskFieldWith(Value, Field, Declaration) {
+	if (Type(Value) != "String" or Value == "") {
+		return Value
+	}
 	; A declaration that is not an object cannot say anything about this field,
 	; and "cannot say" is not "not a secret".
 	if !IsObject(Declaration) {
 		return PersonalInfoMaskValue(Value, "")
 	}
 	Fields := Declaration.Fields
-	if (Type(Field) == "String" and Fields.Has(Field) and !Fields[Field]) {
+	if (Type(Field) == "String" and Field != "" and Fields.Has(Field) and !Fields[Field]) {
 		return Value
 	}
 	return PersonalInfoMaskValue(Value, Declaration.Policy)
@@ -264,9 +266,9 @@ PersonalInfoMaskFieldWith(Value, Field, Declaration) {
 ; The ONLY entry point a display path should call: it resolves the shared
 ; declaration itself, so a caller cannot mask against a policy of its own.
 ; @param Value The complete value, as it would be typed.
-; @param Field The personal_info.toml field it came from, "" when unknown.
+; @param Field The personal_info.toml field it came from.
 ; @return What the preview may show.
-PersonalInfoMaskForPreview(Value, Field) {
+PersonalInfoMaskForPreview(Value, Field := "") {
 	return PersonalInfoMaskFieldWith(Value, Field, PersonalInfoMaskDeclaration())
 }
 
@@ -274,7 +276,11 @@ PersonalInfoMaskForPreview(Value, Field) {
 ; @param Field The personal_info.toml field name.
 ; @return true when the field is masked, including when it is unknown.
 PersonalInfoMaskIsMasked(Field) {
-	return PersonalInfoMaskDeclaration().Fields.Get(Field, true)
+	Decl := PersonalInfoMaskDeclaration()
+	if (Type(Field) != "String" or Field == "" or !Decl.Fields.Has(Field)) {
+		return true
+	}
+	return Decl.Fields[Field] ? true : false
 }
 
 
@@ -306,10 +312,10 @@ PersonalInfoMaskIsMasked(Field) {
 ; single placeholder would leave the row internally inconsistent.
 ; @param Value The complete value, as it would be typed.
 ; @return A run of PI_MASK_FALLBACK_CHAR of identical StrLen; the input
-;   unchanged when it is not a string.
+;   unchanged when it is not a non-empty string.
 PersonalInfoRedactForLog(Value) {
 	global PI_MASK_FALLBACK_CHAR
-	if (Type(Value) != "String") {
+	if (Type(Value) != "String" or Value == "") {
 		return Value
 	}
 	Out := ""
@@ -396,7 +402,7 @@ _PIMaskLoadDeclaration() {
 	}
 	Policy := Parsed["policy"]
 	; Keep TOML boolean intent until validation: numeric zero is not false.
-	if Policy.Has("preserve_separators") {
+	if Policy is Map && Policy.Has("preserve_separators") {
 		if !(Policy["preserve_separators"] is TOML_Bool) {
 			try LoggerError("PersonalInfoMask", "The shared policy has a non-boolean preserve_separators — masking every personal-info preview.")
 			return _PIMaskFailClosedDeclaration()
@@ -415,7 +421,6 @@ _PIMaskLoadDeclaration() {
 			continue
 		}
 		Name := SubStr(Section, 8)
-		; "" is the field of a value whose origin was lost: no table may make it public.
 		if (Name == "") {
 			continue
 		}

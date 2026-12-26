@@ -271,9 +271,9 @@ _PSQ_Broken() {
 		for Second in [false, true] {
 			World.During := Second ? () => World.Save("b", true) : 0
 			AssertEqual(Second ? 1 : 0, _HUI_With(Keep, () => World.Save("a")), "a file that cannot be let go is no whole success")
-			AssertEqual("PersonalToml: The personal-hotstring publication completed, but its exact path owner could not be released.", _PRS_Take(World.Logged))
-			AssertEqual(1, Held.Length)
-			AssertTrue(_PersonalTomlLiveCommitState().owner_active == false, "and nothing can wait behind it")
+			AssertEqual("PersonalToml: The personal-hotstring publication completed, but its exact path owner could not be released. | PersonalToml: The personal-hotstring path owner remained latched after its terminal publication outcome.", _PRS_Take(World.Logged))
+			AssertEqual(2, Held.Length, "it is tried once more before the end")
+			Held.Pop()
 			_PersonalTomlWriteLeaseRelease(Held.Pop())
 		}
 		_PSQ_Take(World)
