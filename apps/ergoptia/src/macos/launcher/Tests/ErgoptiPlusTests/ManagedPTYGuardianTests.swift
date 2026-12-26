@@ -103,6 +103,47 @@ final class ManagedPTYGuardianTests: XCTestCase {
 		}
 	}
 
+	/// Nobody can show the progress any more, nor stop the installer: it does not go on alone.
+	func testAnInterfaceThatLeavesStopsTheInstaller() throws {
+		let guardian = try guardian(try request("echo $$ > \"$HOME/ran\"; while :; do printf progress; sleep 0.01; done\n") + now)
+		LeaseGuardianFixture.until("the installer runs") { text("ran")?.hasSuffix("\n") == true }
+		guardian.stopListening()
+		let end = try end(guardian)
+		XCTAssertEqual(end.dropFirst().prefix(2), [130, 1])
+		XCTAssertGreaterThan(end.first ?? 0, 128)
+		let process = try XCTUnwrap(text("ran").flatMap { pid_t($0.trimmingCharacters(in: .newlines)) })
+		XCTAssertEqual(kill(process, 0), -1)
+	}
+
+	/// A slow interface still gets every byte, more than the pipe and the guardian hold together.
+	func testASlowInterfaceMissesNothing() throws {
+		let size = 400_000
+		let guardian = try guardian(try request("head -c \(size) /dev/zero | tr '\\0' x; echo ran > \"$HOME/ran\"; exit 3\n") + now)
+		for _ in 0..<20 { usleep(LauncherTimings.testFastPoll.microseconds) }
+		XCTAssertNil(text("ran"), "it waits for its reader")
+		var shown = Data(), bytes = [UInt8](repeating: 0, count: 65_536)
+		while shown.count < size {
+			let count = Darwin.read(guardian.output, &bytes, bytes.count)
+			guard count > 0 else { break }
+			shown.append(contentsOf: bytes.prefix(count))
+		}
+		XCTAssertEqual(shown.count, size)
+		XCTAssertTrue(shown.allSatisfy { $0 == UInt8(ascii: "x") })
+		XCTAssertEqual(try end(guardian).prefix(4), [3, 3, 1, size])
+	}
+
+	/// The copy is the guardian's to remove, but not what the installer put in its place.
+	func testAnInstallerThatChangesItsCopyIsSaid() throws {
+		XCTAssertEqual(try end(guardian(try request("rm -f \"$0\"; exit 0\n") + now)).prefix(3), [0, 0, 1], "it may remove it itself")
+		let guardian = try guardian(try request("mv \"$0\" \"$HOME/moved\"; echo foreign > \"$0\"; exit 0\n") + now)
+		XCTAssertEqual(guardian.rest(), ["RETIRED 74 74 1 0 -1"], "the end is not proven clean")
+		XCTAssertEqual(guardian.exit(), 0)
+		guardian.end()
+		let left = try FileManager.default.subpathsOfDirectory(atPath: copies).filter { $0.hasSuffix(".sh") }
+		XCTAssertEqual(left.count, 1)
+		XCTAssertEqual(try String(contentsOfFile: copies + "/" + (left.first ?? ""), encoding: .utf8), "foreign\n")
+	}
+
 	func testTheTimeCountsFromTheFirstProcess() throws {
 		let script = "echo ran > \"$HOME/ran\"; sleep 60\n"
 		// Half a second is left of what the bridge was given.

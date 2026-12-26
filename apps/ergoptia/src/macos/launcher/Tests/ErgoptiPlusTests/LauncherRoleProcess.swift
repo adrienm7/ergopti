@@ -67,6 +67,8 @@ final class LauncherRoleProcess {
 	}
 	/// Closes both ways of its socket, as a driver that was killed does.
 	func vanish() { Darwin.close(control); control = -1 }
+	/// Closes the end that reads what it writes, as an interface that went away does.
+	func stopListening() { Darwin.close(output); output = -1 }
 	/// The next line it says, or nil once it says nothing more.
 	func next() -> String? {
 		var line: [UInt8] = [], byte: UInt8 = 0
