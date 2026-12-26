@@ -50,6 +50,7 @@ struct tcp_sockinfo {
 	int tcpsi_state;
 };
 struct socket_info {
+	uint64_t soi_so;
 	int soi_type, soi_protocol, soi_family, soi_kind;
 	struct { struct tcp_sockinfo pri_tcp; } soi_proto;
 };

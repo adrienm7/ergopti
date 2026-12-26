@@ -59,13 +59,6 @@ NEEDS_MAC(int, ergopti_owned_configuration_release, (ergopti_owned_configuration
 NEEDS_MAC(int, ergopti_owned_configuration_retired, (ergopti_owned_configuration *c))
 NEEDS_MAC(int, ergopti_owned_configuration_destroy, (ergopti_owned_configuration *c))
 
-// OwnedVHDReportSocketIdentity.h
-NEEDS_MAC(int, ergopti_vhd_report_channel_peer, (int d, ergopti_vhd_report_peer_identity *o))
-NEEDS_MAC(int, ergopti_vhd_report_socket_capture, (int d, struct ergopti_vhd_report_socket_identity *o))
-NEEDS_MAC(int, ergopti_vhd_report_socket_matches, (int d, const struct ergopti_vhd_report_socket_identity *o))
-NEEDS_MAC(int, ergopti_vhd_report_self_image_capture, (struct ergopti_vhd_report_self_image *o))
-NEEDS_MAC(int, ergopti_vhd_report_self_image_matches, (const struct ergopti_vhd_report_self_image *o))
-
 // OwnedListenerEventCompatibility.h: the peer is identified through LOCAL_PEERPID
 NEEDS_MAC(int, ergopti_owned_listener_event_create, (ergopti_owned_listener_event **o))
 NEEDS_MAC(const char *, ergopti_owned_listener_event_path, (ergopti_owned_listener_event *e))

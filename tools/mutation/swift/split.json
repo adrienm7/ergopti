@@ -3,6 +3,7 @@
 		"OwnedRuntimeLifecycleContract.c",
 		"OwnedImageAliasCompatibility.c",
 		"OwnedProgramCompatibility.c",
+		"OwnedVHDReportSocketIdentity.c",
 		"LoopbackListenerCompatibility.c",
 		"OwnedSuspendedImageCompatibility.c"
 	],

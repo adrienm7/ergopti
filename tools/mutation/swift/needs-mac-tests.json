@@ -102,8 +102,6 @@
 	"OwnedSuspendedImageTests/testActualUnixOriginalMappedPeerFrameAndEOFAdmitted": "its worker reaches a call only a Mac answers",
 	"OwnedSuspendedImageTests/testOptionalListenerEventCancelledBeforeActivationClosesAllOriginalOwners": "its worker reaches a call only a Mac answers",
 	"OwnedSuspendedImageTests/testOptionalListenerEventMissingConnectionNeverClaimsBoundOrReady": "its worker reaches a call only a Mac answers",
-	"OwnedVirtualHIDDaemonReportMainOperationTests/testForeignOrEmptyKernelImageCannotQualifyThisProcess": "reaches ergopti_vhd_report_self_image_matches",
-	"OwnedVirtualHIDDaemonReportMainOperationTests/testRealKernelSelfImageObservationHasCurrentOriginalBirth": "reaches ergopti_vhd_report_self_image_capture",
 	"POSIXCompatibilityTests/testProcessExitMonitorReturnsSignalWaitStatus": "another answer of this system: XCTAssertEqual failed: (\"-1\") is not equal to (\"1\") -",
 	"PermissionAssistantNativeTests/testAQuitIsPassedOnToTheLauncherOnly": "reaches current",
 	"PermissionAssistantNativeTests/testDragPanelRefusesWhatIsNotAnAbsoluteAppBundleOrAPoint": "reaches PermissionDragPanel.run",

@@ -151,7 +151,13 @@ static int list_descriptors(int identifier, struct proc_fdinfo *found, size_t ca
 
 int proc_pidinfo(int identifier, int flavor, uint64_t argument, void *buffer, int size) {
 	if (identifier <= 0) { errno = EINVAL; return 0; }
-	if (flavor == PROC_PIDTBSDINFO && argument == 1 && size == (int)sizeof(struct proc_bsdinfo)) { return identity_of(identifier, buffer); }
+	if (flavor == PROC_PIDTBSDINFO && argument <= 1 && size == (int)sizeof(struct proc_bsdinfo)) {
+		struct proc_bsdinfo *info = buffer;
+		const int known = identity_of(identifier, info);
+		// Without the argument, macOS says nothing of a process that has ended.
+		if (known != 0 && argument == 0 && info->pbi_status == SZOMB) { errno = ESRCH; return 0; }
+		return known;
+	}
 	if (flavor == PROC_PIDREGIONPATHINFO && size == (int)sizeof(struct proc_regionwithpathinfo)) {
 		return region_after(identifier, argument, buffer);
 	}
@@ -160,7 +166,8 @@ int proc_pidinfo(int identifier, int flavor, uint64_t argument, void *buffer, in
 	return 0;
 }
 
-// An IPv4 TCP connection, in the state and with the two ends the kernel gives it.
+// A socket by the number that is its own, and an IPv4 TCP connection in the state and
+// with the two ends the kernel gives it.
 int proc_pidfdinfo(int identifier, int descriptor, int flavor, void *buffer, int size) {
 	struct socket_fdinfo *info = buffer;
 	char number[16], name[256], path[64], *line = NULL;
@@ -170,6 +177,15 @@ int proc_pidfdinfo(int identifier, int descriptor, int flavor, void *buffer, int
 	if (descriptor_name(identifier, number, name, sizeof(name)) < 0) { return 0; }
 	if (sscanf(name, "socket:[%llu]", &wanted) != 1) { errno = ENOTSOCK; return 0; }
 	memset(info, 0, sizeof(*info));
+	info->psi.soi_so = wanted;
+	int domain = 0, type = 0;
+	socklen_t domain_size = sizeof(domain), type_size = sizeof(type);
+	if (identifier == getpid() && getsockopt(descriptor, SOL_SOCKET, SO_DOMAIN, &domain, &domain_size) == 0
+		&& getsockopt(descriptor, SOL_SOCKET, SO_TYPE, &type, &type_size) == 0 && domain == AF_UNIX) {
+		info->psi.soi_family = domain;
+		info->psi.soi_type = type;
+		return (int)sizeof(*info);
+	}
 	snprintf(path, sizeof(path), "/proc/%d/net/tcp", identifier);
 	FILE *file = fopen(path, "re");
 	if (file == NULL) { return 0; }
