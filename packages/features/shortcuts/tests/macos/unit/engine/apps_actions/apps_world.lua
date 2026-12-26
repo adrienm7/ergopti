@@ -301,7 +301,7 @@ end
 local function add_helpers(w)
 	w.original = clone(w.board)
 	function w.queue_shell(options) w.shell_options[#w.shell_options + 1] = options end
-	function w.queue_timer(modes) w.timer_modes[#w.timer_modes + 1] = modes end
+	function w.queue_timer(modes) w.timer_modes[#w.timer_modes + 1] = modes or {} end
 	--- Fires every running native timer until none is left.
 	function w.run_timers()
 		for _ = 1, 50 do
@@ -326,7 +326,8 @@ local function add_helpers(w)
 	function w.logged(level, text)
 		local count = 0
 		for _, line in ipairs(w.logs) do
-			if line.level == level and line.message:find(text, 1, true) then count = count + 1 end
+			if line.source == "shortcuts.actions.apps" and line.level == level
+				and line.message:find(text, 1, true) then count = count + 1 end
 		end
 		return count
 	end
