@@ -131,3 +131,8 @@ test('one expansion of either kind shows the card, one suggestion its rate', () 
 	const suggested = drawn({ days: { '2026-09-01': { a: { llm_suggested: 1 } } } });
 	assert.equal(suggested.text('roi_llm_acc'), '0,0 % (0/1)');
 });
+
+test('a day without typed characters does not change the typing pace', () => {
+	const days = { '2026-09-01': { a: { chars: 1, time: 500, hs_chars: 1 }, b: {} } };
+	assert.equal(drawn({ days }).text('roi_time_saved'), '500 ms');
+});
