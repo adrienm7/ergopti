@@ -85,7 +85,7 @@ _OllamaNativeEnable_Body(Status, Counter, CancelDuringDebt, State) {
 		while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(FileExist(ReadyPath), "the actual native service must publish its ephemeral listener")
-		Ready := FileRead(ReadyPath, "UTF-8-RAW")
+		Ready := TestReadPublished(ReadyPath, "UTF-8-RAW")
 		AssertTrue(RegExMatch(Ready, "^[0-9]{1,5}`n\z"), "the actual ready receipt keeps decimal/LF grammar")
 		Port := Integer(SubStr(Ready, 1, -1))
 		AssertTrue(Port > 0 && Port <= 65535)

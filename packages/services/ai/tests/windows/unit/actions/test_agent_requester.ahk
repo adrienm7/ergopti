@@ -1055,7 +1055,7 @@ _JRO_NativeBody(Withdraw, Fx, Lines, Sent) {
         while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(Peer) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
             Sleep(10)
         AssertTrue(FileExist(ReadyPath), "the actual loopback peer publishes its OS-owned port")
-        Ready := FileRead(ReadyPath, "UTF-8-RAW")
+        Ready := TestReadPublished(ReadyPath, "UTF-8-RAW")
         AssertTrue(RegExMatch(Ready, "^[0-9]{1,5}`n\z"))
         Port := Integer(SubStr(Ready, 1, -1))
         AssertTrue(Port > 0 && Port <= 65535)

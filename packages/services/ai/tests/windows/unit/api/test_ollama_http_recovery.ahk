@@ -39,7 +39,7 @@ _OllamaHttp_NativeRecovery(BodyKind, ExpectedOffer, RetirementWitness := 0) {
 		while !FileExist(ReadyPath) && !_LLM_CurlProcessExited(PeerOwner) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10)
 		AssertTrue(FileExist(ReadyPath), "the native service must publish its actual bound port")
-		Ready := FileRead(ReadyPath, "UTF-8-RAW")
+		Ready := TestReadPublished(ReadyPath, "UTF-8-RAW")
 		AssertTrue(RegExMatch(Ready, "^[0-9]{1,5}`n\z"), "the service ready record has its exact decimal/LF grammar")
 		Port := Integer(SubStr(Ready, 1, -1))
 		AssertTrue(Port > 0 && Port <= 65535, "the native service owns a valid ephemeral loopback port")
