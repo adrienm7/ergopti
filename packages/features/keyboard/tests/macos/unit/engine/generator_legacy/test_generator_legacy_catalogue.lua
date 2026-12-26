@@ -87,6 +87,9 @@ helpers.describe("The legacy catalogue", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("The legacy catalogue and the descriptions", function()
 	helpers.it("needs the keys of the block, no more and no fewer", function()
 		World.run(function(fixture)
 			local context = Profile.context()

@@ -158,6 +158,9 @@ helpers.describe("Legacy blocks: not proven", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Legacy blocks: broken or repeated", function()
 	helpers.it("refuses a block holding a rule without its shape, and never breaks on it", function()
 		World.run(function(fixture)
 			local context = Profile.context()
@@ -187,7 +190,7 @@ helpers.describe("Legacy blocks: not proven", function()
 	end)
 
 	helpers.it("refuses two blocks in one profile, and says in which", function()
-		local EXPECTED = "multiple historical ErgoptiPlus blocks match"
+		local EXPECTED = "multiple historical " .. World.PRODUCT .. " blocks match"
 		World.run(function(fixture)
 			local context = Profile.context()
 			local normal = Profile.block(Profile.V107, context, TAPS)

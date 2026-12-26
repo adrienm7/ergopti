@@ -9,6 +9,7 @@
 
 local helpers = require("tests.helpers")
 local World = require("tests.unit.keyboard.engine.generator_deploy.world")
+local LeaseContract = require("keyboard.adapters.karabiner.lease_contract")
 local support = World.support
 local TOKEN = support.TOKEN
 local PATH = World.PATH
@@ -119,13 +120,13 @@ helpers.describe("Merge refusals: a generated condition", function()
 			for _, case in ipairs({
 				{ mode, 2 }, { mode, 0 }, { mode, 1, "variable_unless" }, { mode, 1, nil, "pause" },
 				{ revoked, 1 }, { revoked, 0, "variable_unless" },
-				{ "ergopti_mode_" .. support.OLD_TOKEN_A, 1 },
-				{ "ergopti_revoked_" .. support.OLD_TOKEN_A, 0 },
+				{ LeaseContract.mode_variable_name(support.OLD_TOKEN_A), 1 },
+				{ LeaseContract.revoked_variable_name(support.OLD_TOKEN_A), 0 },
 			}) do
 				refuses_rules(fixture, FOREIGN, with_condition(case[1], case[2], case[3], case[4]))
 			end
 			refuses_rules(fixture, "generated rule 1 manipulator 1 contains a foreign runtime condition",
-				with_condition("ergopti_capsword_" .. support.OLD_TOKEN_A, 1))
+				with_condition(LeaseContract.runtime_variable_name("capsword", support.OLD_TOKEN_A), 1))
 		end)
 	end)
 
@@ -155,7 +156,7 @@ helpers.describe("Merge refusals: a generated condition", function()
 
 	helpers.it("accepts both modes, the runtime variables of the generation and a stock variable", function()
 		World.run(function(fixture)
-			local rules = with_condition("ergopti_capsword_" .. TOKEN, 1)
+			local rules = with_condition(LeaseContract.runtime_variable_name("capsword", TOKEN), 1)
 			rules[2] = managed_rule(TOKEN, "pause", "paused")
 			table.insert(rules[2].manipulators[1].conditions,
 				{ type = "variable_if", name = "system.use_fkeys_as_standard_function_keys", value = true })

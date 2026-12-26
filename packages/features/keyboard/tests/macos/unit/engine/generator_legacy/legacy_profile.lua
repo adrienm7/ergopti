@@ -124,7 +124,7 @@ end
 function M.names(merged, index)
 	local names = {}
 	for position, rule in ipairs(merged.profiles[index or 1].complex_modifications.rules) do
-		names[position] = rule.description:find("[ErgoptiPlus managed:", 1, true) == 1 and "managed" or rule.description
+		names[position] = rule.description:find(World.MANAGED_TAG, 1, true) == 1 and "managed" or rule.description
 	end
 	return names
 end
@@ -144,7 +144,7 @@ function M.stays_ambiguous(fixture, block, context, parameters, message)
 	local merged, reason, refusal = M.merge(fixture,
 		M.profile(M.rules(mine("before"), block, mine("after")), parameters), context)
 	helpers.assert_nil(merged, message)
-	helpers.assert_contains(reason, "ambiguous legacy ErgoptiPlus")
+	helpers.assert_contains(reason, "ambiguous legacy " .. World.PRODUCT)
 	helpers.assert_eq(refusal.kind, fixture.Generator.REFUSAL_LEGACY_CONFLICTS)
 end
 

@@ -14,7 +14,7 @@ local World = Profile.World
 local personal_rule = World.support.personal_rule
 
 local REMEDY = ". No personal configuration was modified; rename the personal signature if the rule is "
-	.. "user-owned, or remove stale ErgoptiPlus rules, then regenerate"
+	.. "user-owned, or remove stale " .. World.PRODUCT .. " rules, then regenerate"
 local VARIABLE = "uses a ke_held_* variable"
 local LOG = "references karabiner_kc.log in a shell command"
 
@@ -85,6 +85,9 @@ helpers.describe("Legacy signatures", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Legacy signatures: the refusal", function()
 	helpers.it("says in one line which rules are refused, and hands the same list as data", function()
 		World.run(function(fixture)
 			local variable = sending("old variable", { set_variable = { name = "ke_held_fn", value = 1 } })
@@ -92,7 +95,7 @@ helpers.describe("Legacy signatures", function()
 			local document = Profile.profile({ variable })
 			local merged, reason, refusal = Profile.merge(fixture, document, Profile.context())
 			helpers.assert_nil(merged)
-			helpers.assert_eq(reason, "1 ambiguous legacy ErgoptiPlus rule: profile 1 rule 1 ('old variable'): "
+			helpers.assert_eq(reason, "1 ambiguous legacy " .. World.PRODUCT .. " rule: profile 1 rule 1 ('old variable'): "
 				.. VARIABLE .. REMEDY)
 			helpers.assert_eq(fixture.lines("error"), { "Merge aborted: " .. reason .. "." })
 			helpers.assert_eq(refusal, { kind = "legacy_conflicts", count = 1, descriptions = { "old variable" },
@@ -103,7 +106,7 @@ helpers.describe("Legacy signatures", function()
 			document.profiles[2] = { name = "Work", complex_modifications = { rules = { personal_rule("w"), log, both } } }
 			merged, reason, refusal = Profile.merge(fixture, document, Profile.context())
 			helpers.assert_nil(merged)
-			helpers.assert_eq(reason, "3 ambiguous legacy ErgoptiPlus rules: profile 1 rule 1 ('old variable'): "
+			helpers.assert_eq(reason, "3 ambiguous legacy " .. World.PRODUCT .. " rules: profile 1 rule 1 ('old variable'): "
 				.. VARIABLE .. "; profile 2 rule 2 ('old log'): " .. LOG .. "; profile 2 rule 3 ('both'): "
 				.. VARIABLE .. ", " .. LOG .. REMEDY)
 			helpers.assert_eq(refusal.count, 3)

@@ -75,6 +75,9 @@ helpers.describe("Publication facts", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Publication facts: nothing to write", function()
 	helpers.it("publishes nothing when the rules or the bytes already match, and says which", function()
 		World.run(function(fixture)
 			local seen = instrument(fixture)

@@ -96,6 +96,9 @@ helpers.describe("Generator.deploy_string", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("Generator.deploy_string in a missing folder", function()
 	helpers.it("creates the missing folder once and writes again", function()
 		World.run(function(fixture)
 			fixture.write_succeeds = false
@@ -156,7 +159,8 @@ helpers.describe("Generator.deploy_file", function()
 
 	helpers.it("names the physical key log it asks Karabiner to append to", function()
 		World.run(function(fixture)
-			helpers.assert_eq(fixture.Generator.KE_PHYSICAL_KC_LOG, "/tmp/ergopti_generator_lease/metrics/karabiner_kc.log")
+			helpers.assert_eq(fixture.Generator.KE_PHYSICAL_KC_LOG, 
+				package.loaded["settings.engine.paths"].get_config_dir() .. "/metrics/karabiner_kc.log")
 		end)
 	end)
 end)

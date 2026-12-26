@@ -10,10 +10,15 @@
 
 local helpers = require("tests.helpers")
 local support = require("tests.support.generator_managed_lease_fixture")
+local LeaseContract = require("keyboard.adapters.karabiner.lease_contract")
 
 local M = { support = support }
 
 M.PATH = "/home/karabiner/karabiner.json"
+
+-- The start of every managed description, and the name its messages use.
+M.MANAGED_TAG = "[" .. LeaseContract.MANAGED_TAG_LABEL .. ":"
+M.PRODUCT = LeaseContract.MANAGED_TAG_LABEL:match("^%S+")
 
 local LEVELS = { "trace", "debug", "done", "info", "warn", "error" }
 
