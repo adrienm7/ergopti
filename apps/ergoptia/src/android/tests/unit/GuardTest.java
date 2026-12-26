@@ -742,4 +742,35 @@ public class GuardTest {
 		Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(asked[1]);
 		Assert.assertFalse(Captures.allowed(t.k));
 	}
+
+	/** Android 16 lets the keyboard reach under its own bar: the last row stays above it. */
+	@Test
+	public void theLastRowStaysAboveTheBar() {
+		int keys = t.v.getHeight(),
+			all = t.fr.getHeight();
+		t.fr.dispatchApplyWindowInsets(
+			new WindowInsets.Builder()
+				.setInsets(WindowInsets.Type.navigationBars(), android.graphics.Insets.of(0, 0, 0, 144))
+				.build()
+		);
+		t.lay();
+		Assert.assertEquals(keys, t.v.getHeight());
+		Assert.assertEquals(all + 144, t.fr.getHeight());
+		Assert.assertEquals(t.fr.getHeight() - 144, t.v.getBottom());
+	}
+
+	/** Back returns from a page of the settings to their menu, and from the menu leaves them. */
+	@Test
+	public void backReturnsToTheMenu() throws Exception {
+		Reglages a = Robolectric.buildActivity(Reglages.class).setup().get();
+		for (int page : new int[] { Reglages.TYPING, Reglages.MENU }) {
+			a.show(page);
+			Object back = get(a, Reglages.class, "back");
+			boolean taken = (Boolean) get(back, back.getClass(), "taken");
+			Assert.assertEquals(page != Reglages.MENU, taken);
+			if (taken) ((android.window.OnBackInvokedCallback) back).onBackInvoked();
+			Assert.assertEquals(Reglages.MENU, get(a, Reglages.class, "page"));
+		}
+		Assert.assertTrue(manifest().contains("android:enableOnBackInvokedCallback=\"true\""));
+	}
 }
