@@ -2408,17 +2408,19 @@ local PURGE_FORGOTTEN_KEY = Maintenance.TOMBSTONE_ACTION .. "_copies_removed"
 --- @param db userdata The writer's SQLite handle.
 --- @return boolean|nil removed False when a copy stays; nil when no purge is new.
 local function _forget_new_purge(db)
-	local newest, seen = nil, nil
-	for row in db:nrows("SELECT MAX(json_extract(metadata_json, '$.utc')) AS utc FROM events_system WHERE action="
-		.. _sq(Maintenance.TOMBSTONE_ACTION)) do newest = row.utc end
-	if type(newest) ~= "string" then return nil end
+	local mark, seen = nil, nil
+	-- Every purge row counts, not the newest instant: another computer's purge can
+	-- arrive dated before one already handled and still delete rows synced since
+	for row in db:nrows("SELECT COUNT(*) || ':' || MAX(rowid) AS mark FROM events_system WHERE action="
+		.. _sq(Maintenance.TOMBSTONE_ACTION)) do mark = row.mark end
+	if type(mark) ~= "string" then return nil end
 	for row in db:nrows("SELECT value FROM meta WHERE key=" .. _sq(PURGE_FORGOTTEN_KEY)) do seen = row.value end
-	if type(seen) == "string" and seen >= newest then return nil end
+	if seen == mark then return nil end
 	-- A purge another computer made: a word it deleted must not be completed here
 	Aggregator.reset_ngram_ctx()
 	local removed = require("metrics.adapters.private_copies").forget_purged(_paths.sqlite_path, M.kept_cache_copies())
 	if db:exec("INSERT OR REPLACE INTO meta(key, value) VALUES(" .. _sq(PURGE_FORGOTTEN_KEY) .. ", "
-		.. _sq(newest) .. ");") ~= sqlite3.OK then
+		.. _sq(mark) .. ");") ~= sqlite3.OK then
 		Logger.error(LOG, "Cannot record that the purged copies were removed: %s.", tostring(db:errmsg()))
 	end
 	return removed

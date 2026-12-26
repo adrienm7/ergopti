@@ -135,12 +135,14 @@ local function watch_copies(removed)
 end
 
 helpers.describe("a purge from the store or from another computer", function()
-	local NEWEST = { { utc = "2026-03-04 10:00:00.000" } }
+	-- How many purge rows the store holds, and the last one inserted
+	local ONE = { { mark = "1:4" } }
+	local HANDLED = "SELECT value FROM meta WHERE key='metrics_purge_copies_removed'"
 
 	helpers.it("removes this Mac's saved copies for a purge row it did not ask for", function()
 		World.with(nil, function(manager, world)
 			local calls = watch_copies(true)
-			world.rows["MAX(json_extract"] = NEWEST
+			world.rows["COUNT(*)"] = ONE
 			manager.ingest_once()
 			helpers.assert_eq(#calls, 1)
 		end)
@@ -149,11 +151,22 @@ helpers.describe("a purge from the store or from another computer", function()
 	helpers.it("removes them once: a purge already handled is left alone", function()
 		World.with(nil, function(manager, world)
 			local calls = watch_copies(true)
-			world.rows["MAX(json_extract"] = NEWEST
-			world.rows["SELECT value FROM meta WHERE key='metrics_purge_copies_removed'"] = {
-				{ value = "2026-03-04 10:00:00.000" } }
+			world.rows["COUNT(*)"] = ONE
+			world.rows[HANDLED] = { { value = "1:4" } }
 			manager.ingest_once()
 			helpers.assert_eq(#calls, 0)
+		end)
+	end)
+
+	helpers.it("removes them for another computer's purge dated before the one handled", function()
+		World.with(nil, function(manager, world)
+			local calls = watch_copies(true)
+			-- Its row arrives second, so the newest instant in the store has not moved
+			world.rows["MAX(json_extract"] = { { utc = "2026-03-04 10:00:00.000" } }
+			world.rows["COUNT(*)"] = { { mark = "2:9" } }
+			world.rows[HANDLED] = { { value = "2026-03-04 10:00:00.000" } }
+			manager.ingest_once()
+			helpers.assert_eq(#calls, 1)
 		end)
 	end)
 
@@ -161,7 +174,7 @@ helpers.describe("a purge from the store or from another computer", function()
 		World.with(nil, function(manager, world)
 			watch_copies(false)
 			world.rows[TOMBSTONE] = { {} }
-			world.rows["MAX(json_extract"] = NEWEST
+			world.rows["COUNT(*)"] = { { mark = "1:4" } }
 			local replies = {}
 			helpers.assert_eq(request(manager, "purge", replies), true)
 			helpers.assert_eq(replies, { { true, nil, "held" } })
@@ -193,7 +206,7 @@ helpers.describe("a dashboard Purge", function()
 			World.with(nil, function(manager, world)
 				package.loaded["metrics.engine.studio_snapshot"].retire = function() return case[3] end
 				world.rows[TOMBSTONE] = case[2] and { {} } or nil
-				world.rows["MAX(json_extract"] = case[2] and { { utc = "2026-03-04 10:00:00.000" } } or nil
+				world.rows["COUNT(*)"] = case[2] and { { mark = "1:4" } } or nil
 				local replies = {}
 				helpers.assert_eq(request(manager, "purge", replies), true)
 				local purged = case[5]
