@@ -73,4 +73,5 @@ return {
 	"tests.unit.core.ui.webview.test_presentation_utf8_choice",
 	"tests.unit.core.ui.webview.test_reading_preferences_values",
 	"tests.unit.core.ui.webview.window.test_window_title_table",
+	"tests.unit.shortcuts.test_workflow_engine_edges",
 }

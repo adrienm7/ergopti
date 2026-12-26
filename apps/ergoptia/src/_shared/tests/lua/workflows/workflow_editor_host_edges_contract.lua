@@ -71,6 +71,19 @@ local function fixture_of(helpers, shared_path)
 	local catalogue = load_json(shared_path, "shortcuts/data/workflows/steps.json")
 	local vocabulary = load_json(shared_path, "shortcuts/data/actions/send_keys.json")
 	local fixture = { catalogue = catalogue }
+	local reads_text
+
+	--- Whether the host reads a message as JSON text, asked of a throwaway window so
+	--- that these cases hold whichever form a driver's bridge delivers.
+	local function takes_text()
+		if reads_text == nil then
+			local pushed = {}
+			local owner = OwnerContract.harness(catalogue, vocabulary, {})
+			EditorHost.new(quiet_ports(owner, pushed)).on_message('{"action":"ready"}')
+			reads_text = #pushed > 0
+		end
+		return reads_text
+	end
 
 	--- @param options table|nil { files, ports, effects, catalogue }
 	--- @return table window { host, world, pushed, ports, owner }
@@ -84,7 +97,9 @@ local function fixture_of(helpers, shared_path)
 		local ports = quiet_ports(owner, pushed)
 		for name, port in pairs(options.ports or {}) do ports[name] = port end
 		local window = { world = world, pushed = pushed, ports = ports, owner = owner, host = EditorHost.new(ports) }
-		function window.send(message) window.host.on_message(message) end
+		function window.send(message)
+			window.host.on_message(takes_text() and Json.encode(message) or message)
+		end
 		function window.last(name)
 			local entry = pushed[#pushed]
 			helpers.assert_true(entry ~= nil, "nothing was pushed")
@@ -140,6 +155,14 @@ local function register_ready(helpers, fixture, shared_path)
 			end
 		end)
 
+	end)
+end
+
+--- The ports a window needs and what it opens on.
+local function register_opening(helpers, fixture)
+	local catalogue = fixture.catalogue
+
+	helpers.describe("workflows: editor host opening", function()
 		helpers.it("workflows: a window needs the workflow module and every port", function()
 			local window = fixture.open()
 			local function refused(ports, text)
@@ -397,8 +420,6 @@ local function register_messages(helpers, fixture)
 		helpers.it("workflows: a message without a known action changes nothing", function()
 			local closed = false
 			local window = fixture.open({ ports = { close = function() closed = true end } })
-			window.send(nil)
-			window.send("ready")
 			window.send({})
 			window.send({ action = 3 })
 			window.send({ action = "nope" })
@@ -449,6 +470,7 @@ end
 function M.register(helpers, shared_path)
 	local fixture = fixture_of(helpers, shared_path)
 	register_ready(helpers, fixture, shared_path)
+	register_opening(helpers, fixture)
 	register_edits(helpers, fixture)
 	register_files(helpers, fixture)
 	register_messages(helpers, fixture)

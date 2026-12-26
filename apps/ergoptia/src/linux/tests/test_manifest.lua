@@ -101,7 +101,6 @@ local MODULES = {
 	"tests.unit.settings.test_shared_timings",
 	"tests.unit.settings.test_byte_limits",
 	"tests.unit.settings.test_value_check_vectors",
-	"tests.unit.shortcuts.test_workflow_engine_edges",
 	"tests.unit.shortcuts.test_workflow_model",
 	"tests.unit.shortcuts.test_timed_pause",
 	"tests.unit.shortcuts.test_timed_pause_owner",

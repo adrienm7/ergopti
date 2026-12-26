@@ -172,6 +172,14 @@ local function register_fields(helpers, fixture)
 			helpers.assert_eq(steps({ set("a"), set("b"), set("c") }, limits), "too_many_variables /steps/2/name")
 		end)
 
+	end)
+end
+
+--- The numbers, enums, grammars and menu rows of a step.
+local function register_values(helpers, fixture)
+	local steps = fixture.steps
+
+	helpers.describe("workflows: model value bounds", function()
 		helpers.it("workflows: a number is a whole number inside its field's bounds", function()
 			local wait = function(value) return steps({ { kind = "wait", duration_ms = value } }) end
 			helpers.assert_eq(wait(0), "ok")
@@ -231,11 +239,9 @@ local function register_fields(helpers, fixture)
 	end)
 end
 
---- The shape of steps, targets, conditions and images.
+--- The shape of steps, targets and conditions.
 local function register_shapes(helpers, fixture)
 	local steps = fixture.steps
-	local PNG = fixture.catalogue.png_base64_prefix .. "A"
-	local image_step = { kind = "click_target", target = { type = "image", image = "pic" } }
 
 	helpers.describe("workflows: model step shapes", function()
 		helpers.it("workflows: a step is an object of a known kind with only its own keys", function()
@@ -286,7 +292,16 @@ local function register_shapes(helpers, fixture)
 			helpers.assert_eq(when({ type = "matches", source = "clipboard", op = "empty" }), "ok")
 			helpers.assert_eq(when({ type = "app_front", app = "x" }), "ok")
 		end)
+	end)
+end
 
+--- The embedded images and the targets that name them.
+local function register_images(helpers, fixture)
+	local steps = fixture.steps
+	local PNG = fixture.catalogue.png_base64_prefix .. "A"
+	local image_step = { kind = "click_target", target = { type = "image", image = "pic" } }
+
+	helpers.describe("workflows: model images", function()
 		helpers.it("workflows: an image target names one of the workflow's own images", function()
 			helpers.assert_eq(steps({ image_step }, nil, { images = { pic = PNG .. "A" } }), "bad_image /images/pic")
 			local images = { pic = fixture.catalogue.png_base64_prefix .. "A" }
@@ -434,7 +449,9 @@ function M.register(helpers, shared_path)
 	local fixture = fixture_of(shared_path)
 	register_texts(helpers, fixture)
 	register_fields(helpers, fixture)
+	register_values(helpers, fixture)
 	register_shapes(helpers, fixture)
+	register_images(helpers, fixture)
 	register_files(helpers, fixture)
 	register_misuse(helpers, fixture)
 

@@ -56,18 +56,25 @@ local function driver_of(StepValue)
 	return driver, seen
 end
 
---- @param helpers table Driver test API.
-function M.register(helpers)
+--- Registers one case over a fresh module, the loaded one restored after it.
+--- @param helpers table
+--- @return function case(name, body(StepValue, warnings))
+local function case_of(helpers)
+	return function(name, body)
+		helpers.it("workflows: " .. name, function()
+			local StepValue, warnings, restore = load_step_value()
+			local ok, err = pcall(body, StepValue, warnings)
+			restore()
+			if not ok then error(err, 0) end
+		end)
+	end
+end
+
+--- What a step's action reads, and which steps are refused.
+--- @param helpers table
+local function register_values(helpers)
 	helpers.describe("workflows: step values", function()
-		--- Runs a body over a fresh module and restores the loaded one.
-		local function case(name, body)
-			helpers.it("workflows: " .. name, function()
-				local StepValue, warnings, restore = load_step_value()
-				local ok, err = pcall(body, StepValue, warnings)
-				restore()
-				if not ok then error(err, 0) end
-			end)
-		end
+		local case = case_of(helpers)
 
 		case("an action reads its step's value only under its own name and only while it runs", function(StepValue, warnings)
 			local driver, seen = driver_of(StepValue)
@@ -106,6 +113,14 @@ function M.register(helpers)
 			helpers.assert_eq(warnings[1].text, "A workflow step gives a value to 'select_all', which takes none here.")
 			helpers.assert_eq(warnings[1].tag, "workflows")
 		end)
+	end)
+end
+
+--- How a step's action ends.
+--- @param helpers table
+local function register_outcomes(helpers)
+	helpers.describe("workflows: step value outcomes", function()
+		local case = case_of(helpers)
 
 		case("an action that does not answer true failed", function(StepValue)
 			local driver = driver_of(StepValue)
@@ -142,7 +157,11 @@ function M.register(helpers)
 			helpers.assert_eq(StepValue.read("open_url"), "")
 		end)
 	end)
+end
 
+--- Which steps wait for an approval.
+--- @param helpers table
+local function register_approval(helpers)
 	helpers.describe("workflows: approval", function()
 		local Approval = require(APPROVAL_MODULE)
 
@@ -167,6 +186,13 @@ function M.register(helpers)
 				Sha256.hex("wf_9\0run_program\1/bin/true\0run_command\1\0echo then\0echo else"))
 		end)
 	end)
+end
+
+--- @param helpers table Driver test API.
+function M.register(helpers)
+	register_values(helpers)
+	register_outcomes(helpers)
+	register_approval(helpers)
 end
 
 return M
