@@ -450,6 +450,16 @@ local function publish_shell_timeout(entry)
 	return true
 end
 
+--- Revokes a process whose start is refused, and follows it to its end.
+--- @param entry table Process entry holding its handle.
+--- @return boolean started Always false.
+local function abandon_shell_start(entry)
+	entry.discard = true
+	observe_shell(entry)
+	terminate_shell(entry)
+	return false
+end
+
 local function start_shell(method, payload, label, callback, parent, strict, admit, deadline)
 	local admitted, scope = admission_open(parent)
 	if not admitted then return false end
@@ -502,22 +512,14 @@ local function start_shell(method, payload, label, callback, parent, strict, adm
 		or type(handle.terminate) ~= "function"
 		or type(handle.isSettled) ~= "function"
 		or type(handle.onSettled) ~= "function" or not authorized(entry) then
-		entry.discard = true
-		if type(handle) == "table" then
-			observe_shell(entry)
-			terminate_shell(entry)
-		else
-			release_shell(entry)
-		end
+		if type(handle) == "table" then return abandon_shell_start(entry) end
+		release_shell(entry)
 		return false
 	end
 	if not shell_task_is_settled(entry)
 		and not arm_shell_timer(entry, "deadline_handle", entry.deadline,
 			function() publish_shell_timeout(entry) end) then
-		entry.discard = true
-		observe_shell(entry)
-		terminate_shell(entry)
-		return false
+		return abandon_shell_start(entry)
 	end
 	entry.committed = true
 	if entry.terminal_args ~= nil and entry.terminal_delivered ~= true and authorized(entry) then
