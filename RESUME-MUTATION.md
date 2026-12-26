@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:51 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 00:57 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -36,6 +36,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
+| `mutation/actions-macos-engine-tests` | 27/12 00:00 | 47 | `408b87d4c4` | test(actions): reuse one answer for refused typing |
 | `mutation/actions-macos-shortcuts-tests` | 26/12 23:02 | 1 | `5eb13162c2` | test(actions): measure every shortcut engine test folder |
 | `mutation/actions-workflows-lua-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
