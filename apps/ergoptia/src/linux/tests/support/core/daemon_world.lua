@@ -130,7 +130,7 @@ local function boot(world)
 	end
 	environment = setmetatable({ arg = world.args,
 		os = setmetatable({ getenv = getenv,
-			execute = function(command) Ports.note(world, "execute", command); return 0 end,
+			execute = function(command) Ports.note(world, "execute", command); return world.execute_result or 0 end,
 			exit = function(code)
 				-- The first status is the process's: a real exit never returns.
 				if world.exit == nil then world.exit = code end

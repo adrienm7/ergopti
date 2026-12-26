@@ -1029,7 +1029,7 @@
 			"file": "{hotstrings}/src/linux/engine/loader.lua",
 			"source": "or device ~= device or inode ~= inode or device < 0 or inode == 0",
 			"original": "-",
-			"replacement": "(removed)",
+			"replacement": "",
 			"reason": "-infinity % 1 is NaN, so the integer check refuses it anyway"
 		},
 		{
@@ -1134,7 +1134,7 @@
 			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
 			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
 			"original": "-",
-			"replacement": "(removed)",
+			"replacement": "",
 			"reason": "a path ending /input/input<digits> can never compare equal to \"/\" at that position"
 		},
 		{
@@ -1618,13 +1618,6 @@
 			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
 			"original": "or",
 			"replacement": "and",
-			"reason": "stop_with drops the tracker on the next line and nothing reads what observe wrote; tried failing captures with and without a reason, same refusal"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
-			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
-			"original": "capture_unavailable",
-			"replacement": "",
 			"reason": "stop_with drops the tracker on the next line and nothing reads what observe wrote; tried failing captures with and without a reason, same refusal"
 		},
 		{
@@ -2114,7 +2107,7 @@
 			"file": "{hotstrings}/src/linux/engine/loader.lua",
 			"source": "or device == math.huge or inode == math.huge or inode == -math.huge",
 			"original": "-",
-			"replacement": "(removed)",
+			"replacement": "",
 			"reason": "-math.huge is also refused by inode % 1 ~= 0; tried inode = -math.huge"
 		},
 		{
@@ -2142,7 +2135,7 @@
 			"file": "{hotstrings}/src/linux/engine/device_finder.lua",
 			"source": "or not path:match(\"/input/input%d+$\") or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) or path:find(\"[%z\\1-\\31\\127]\") then return false end",
 			"original": "-",
-			"replacement": "(removed)",
+			"replacement": "",
 			"reason": "the /input/inputN$ pattern already refuses a trailing slash and the path cannot be \"/\"; tried .../input/input3/"
 		},
 		{
@@ -2396,6 +2389,20 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "request then invalidate (timer cancel accepted and refused): the ticket is already retired, so done(false) commits and reports nothing"
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
+			"original": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },\n\t\t\t\t\tports.now_ms(), limits)",
+			"replacement": "do end",
+			"reason": "The tracker is dropped by the next call and nothing reads what was observed: failing captures with and without a reason gave the same refusal."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/expander/game_chat_look.lua",
+			"source": "Vision.observe(tracker, ports.state(), { reason = capture_reason or \"capture_unavailable\" },",
+			"original": "\"capture_unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The tracker is dropped by the next call and nothing reads what was observed: failing captures with and without a reason gave the same refusal."
 		}
 	]
 }
