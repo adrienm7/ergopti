@@ -213,7 +213,7 @@ helpers.describe("lease controller guardian registration", function()
 				rig.tasks[1].exit(0, case[1], "")
 				rig:expect("registration answered " .. case[1], {
 					"info | Registering", "spawn 1 /helper --register-remap-guardian", "register_guardian = handle nil",
-					case[3] and "info | " .. case[2] .. " | (" .. case[3] .. ")" or "info | " .. case[2],
+					case[3] and "info | " .. case[2] .. " | (" .. case[3] .. ")" or "info | answered '" .. case[2] .. "'.",
 					"guardian registration -> registered " .. case[2] .. " nil",
 				})
 				rig:call("guardian_registration_note")

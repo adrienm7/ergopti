@@ -127,7 +127,13 @@ helpers.describe("lease controller failure of a generation others rely on", func
 			})
 		end)
 	end)
+end)
 
+
+
+
+
+helpers.describe("lease controller failure beside another generation", function()
 	helpers.it("notes the exposure of rules a late READY had switched on", function()
 		Rig.run_ready(function(rig, controller)
 			controller.start()

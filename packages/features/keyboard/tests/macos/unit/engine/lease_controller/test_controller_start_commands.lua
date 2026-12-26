@@ -32,6 +32,22 @@ helpers.describe("lease controller commands accepted before READY", function()
 		end
 	end)
 
+	helpers.it("blocks no activation for a resume that waits", function()
+		Rig.run_ready(function(rig, controller)
+			local seen = {}
+			local function blocked()
+				local _, snapshot = controller.status()
+				seen[#seen + 1] = snapshot.activation_blocked
+			end
+			controller.start(blocked)
+			controller.resume()
+			blocked()
+			rig.tasks[1].out("READY\n")
+			helpers.assert_true(helpers.deep_equal(seen, { false, false }),
+				"neither the queued resume nor the one held during READY blocks")
+		end)
+	end)
+
 	helpers.it("settles an intent the initial state already satisfies", function()
 		Rig.run_ready(function(rig, controller)
 			controller.start(rig:client("started"))

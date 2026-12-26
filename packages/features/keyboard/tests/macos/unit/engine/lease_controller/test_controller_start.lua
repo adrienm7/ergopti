@@ -28,7 +28,7 @@ helpers.describe("lease controller start", function()
 				"lease.phase -> phase starting A",
 				"spawn 1 /helper --karabiner-lease-worker /cli ergopti_mode_A ergopti_revoked_A 1 5 env=inode 12",
 				"after 11.5s",
-				"success | A",
+				"success | A | awaiting READY",
 				"start = true",
 				"status starting mode=ergopti_mode_A phase=starting revoked=ergopti_revoked_A token=A",
 			})
@@ -178,7 +178,7 @@ helpers.describe("lease controller start answered inside the launch", function()
 				"lease.phase -> phase active A",
 				"info | A | active",
 				"lease.start -> started true ready",
-				"success | A",
+				"success | A | acknowledged READY",
 				"start = true",
 			})
 		end)

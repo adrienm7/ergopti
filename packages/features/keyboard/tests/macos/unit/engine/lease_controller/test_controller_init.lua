@@ -59,7 +59,7 @@ helpers.describe("lease controller before its initialization", function()
 		Rig.run(function(rig)
 			rig:call("open_guardian_settings", rig:client("opened"))
 			rig:expect("a settings request before init() is refused through its callback", {
-				"error | open_guardian_settings",
+				"error | 'open_guardian_settings' called before",
 				"lease.open_guardian_settings -> opened false uninitialized",
 				"open_guardian_settings = false",
 			})
@@ -70,7 +70,7 @@ helpers.describe("lease controller before its initialization", function()
 		Rig.run(function(rig, controller)
 			rig:status()
 			rig:expect("an unexpected status call is an error", {
-				"error | status",
+				"error | 'status' called before",
 				"status uninitialized phase=uninitialized",
 			})
 			local phase, snapshot = controller.status({ before_init = "uninitialized" })
