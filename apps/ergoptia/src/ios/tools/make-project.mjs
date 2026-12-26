@@ -15,13 +15,14 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import repoPaths from '#paths';
+import productNames from '#products';
 
 const IOS = repoPaths.abs('ergoptia.ios');
 const OUT = path.join(IOS, 'out');
 
 const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-const products = json(repoPaths.abs('manifest', 'products.json'));
 const release = json(path.join(IOS, 'data', 'release.json'));
+const { manifest: products } = productNames;
 const id = `${products.reverse_dns.current}.clavier`;
 
 const values = {
@@ -31,7 +32,8 @@ const values = {
 	APP_VERSION: release.name,
 	APP_BUILD: String(release.code),
 	APP_TEAM: process.env.APPLE_TEAM_ID ?? '',
-	APP_ROOT: IOS
+	// From out/, where the project stands.
+	APP_ROOT: '..'
 };
 
 fs.mkdirSync(OUT, { recursive: true });
