@@ -221,4 +221,4 @@ function entry(count, more = {}) {
 	};
 }
 
-module.exports = { loadTablePage, entry };
+module.exports = { loadTablePage, entry, listeningNode };

@@ -111,6 +111,27 @@ assert.deepEqual(counts(), {
 assert.equal(item('[LEFT]').avg, 100, 'a lone key keeps its delays');
 assert.equal(item('[RIGHT]').avg, 100);
 
+// A lone marker key outside the named ones is a character; a lone letter logged
+// as a shortcut is not typed text.
+draw('c', { sc: { '[F16]': entry(2), q: entry(9) } });
+assert.deepEqual(counts(), { '[F16]': 2 });
+
+// A sequence holding a control character is left out whole, not character by one.
+for (const control of ['\u0000', '\u001f', '\u007f', '\ufeff']) {
+	draw('c', { c: { [`q${control}`]: entry(3), '\u0080': entry(1), ' ': entry(2) } });
+	assert.deepEqual(counts(), { '\u0080': 1, ' ': 2 }, escape(control));
+}
+
+// Counters a source does not hold add nothing.
+draw('c', { c: { '[bs]': { count: 2, time: 100 }, '[BS]': { count: 3 }, z: {} } });
+assert.deepEqual([item('[BS]').avg, item('[BS]').count, item('z').count], [20, 5, 0]);
+
+// A layout of a single named key is used too.
+page.context.window.keycode_layout = { 9999: 'End' };
+draw('c', { kc: { 9999: entry(3) } });
+assert.deepEqual(counts(), { '[END]': 3 });
+page.context.window.keycode_layout = {};
+
 // The user's layout names the key codes first, the standard names the rest.
 page.context.window.keycode_layout = { 0: 'Home', 9999: 'End' };
 draw('c', { kc: { 0: entry(2), 9999: entry(3), 126: entry(4), 5000: entry(5) } });
