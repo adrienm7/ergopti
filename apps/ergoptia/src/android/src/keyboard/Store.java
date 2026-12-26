@@ -109,13 +109,17 @@ final class Store {
 	}
 
 	static String asset(Context c, String path) throws IOException {
+		return new String(bytes(c, path), "UTF-8");
+	}
+
+	static byte[] bytes(Context c, String path) throws IOException {
 		InputStream in = c.getAssets().open(path);
 		try {
 			ByteArrayOutputStream o = new ByteArrayOutputStream();
 			byte[] b = new byte[16384];
 			int n;
 			while ((n = in.read(b)) > 0) o.write(b, 0, n);
-			return o.toString("UTF-8");
+			return o.toByteArray();
 		} finally {
 			in.close();
 		}

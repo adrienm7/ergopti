@@ -58,11 +58,14 @@ _TTK_WithHooks(Hooks, Body) {
 			Fn.DefineProp("Call", { Call: HasProp(Replacement, "Direct") ? Replacement.Direct
 				: _TTK_Forward.Bind(Replacement) })
 			Installed.Push(Fn)
+			TestTimersHold(Fn, true)
 		}
 		return Body.Call()
 	} finally {
-		for Fn in Installed
+		for Fn in Installed {
 			Fn.DeleteProp("Call")
+			TestTimersHold(Fn, false)
+		}
 	}
 }
 
