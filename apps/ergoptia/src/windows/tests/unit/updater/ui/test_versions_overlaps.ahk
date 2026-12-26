@@ -105,3 +105,16 @@ _UVX_LateMessage(State, Browser) {
 	AssertEqual(UVB_REJECTED, _UVB_LogOfPost(Browser.Page, Wrong(Browser.Page)), "it does not hide what the next window refuses")
 }
 _UVX_Test("a late refused message hides no other", _UVX_LateMessage)
+
+; What the reader sees until the browser has drawn the page, or if it never does.
+_UVX_NothingWritten(State, Browser) {
+	global _CLW_Gui
+	Changelog_Open("main")
+	Controls := 0
+	for , Control in _CLW_Gui {
+		Controls += 1
+		AssertEqual("", Control.Text)
+	}
+	AssertEqual(1, Controls, "the window holds only the place of its page")
+}
+_UVX_Test("nothing is written behind a page that is not drawn yet", _UVX_NothingWritten)
