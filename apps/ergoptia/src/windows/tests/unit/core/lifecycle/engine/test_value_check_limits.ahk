@@ -136,6 +136,8 @@ _VCL_TheMessages() {
 		_VCL_Thrown(() => ValueCheckRenderMessage([Map("key", "dialog.value_check.empty", "args", [])], (*) => "")))
 	for Row in [[3, "3"], [3.0, "3"], [-2.0, "-2"], [0.25, "0.25"], [0.1 + 0.2, "0.3"], [1.0e20, "1e+20"], [2 ** 53, "9007199254740992"]]
 		AssertEqual(Row[2], ValueCheckFormatNumber(Row[1]))
+	for Row in [["", 0], ["ab", 2], [Chr(0x1F600) . "a", 2], [Chr(0x10000), 1], [Chr(0xFFFF) . "a", 2]]
+		AssertEqual(Row[2], _ValueCheckCharCount(Row[1]), "a character is counted once, however many units it takes")
 	for Row in [[0.001, 1000, 1], [0.0015, 1000, 1.5], [2, 1, 2], [0.0000001, 1, 0]] {
 		AssertEqual(Row[3], _ValueCheckScaled(Row[1], Row[2]))
 		AssertEqual(Row[3] == 1.5 ? "Float" : "Integer", Type(_ValueCheckScaled(Row[1], Row[2])), "a whole bound is shown whole")
