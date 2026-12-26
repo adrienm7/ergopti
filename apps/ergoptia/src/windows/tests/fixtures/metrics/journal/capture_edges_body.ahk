@@ -92,11 +92,13 @@ Case_Timers() {
 	KL_Hook_Tick()
 	Same("timer -1500", Calls("timer"))
 	Same(Keystats.row_activity_tick, KLHook.live_push_activity)
+	Waiting := KLHook.live_push_timer
 	KL_Hook_Tick()
 	Same("", Calls("timer"), "without a new key the wait goes on")
 	Keystats.row_activity_tick -= 1
 	KL_Hook_Tick()
 	Same("timer -1500", Calls("timer"), "a new key starts it again")
+	Same(true, KLHook.live_push_timer == Waiting, "the same wait, not a second one beside it")
 }
 
 ; A stop begun inside another one, at each step of the first.

@@ -24,7 +24,7 @@
 Case_Start() {
 	Generation := KLHook.capture_generation, Epoch := Keystats.scalar_epoch
 	KLHook.last_vk := 5, KLHook.last_sc := 5, KLHook.capture_stopping := true, KLHook.control_char_echo := 5
-	Keystats.scalar_fragment := 5, Keystats.scalar_history := 5
+	Keystats.scalar_fragment := 5, Keystats.scalar_history := 5, KLHook.context_at := A_TickCount
 	KL_Hook_Start()
 	try {
 		Same("register char Keystats, register down Keystats, register up Keystats, span KL.Flush, roi-context editor.exe, "

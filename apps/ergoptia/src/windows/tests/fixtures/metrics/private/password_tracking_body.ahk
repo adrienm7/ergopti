@@ -128,6 +128,8 @@ Case_Callback() {
 	Same("free 500", Calls())
 	KL_RetainPasswordFocusCallback(500)
 	Same("0 0 500, 7 10", Held())
+	KL_RetainPasswordFocusCallback(0)
+	Same("0 0 500, 7 10", Held(), "none to keep forgets none")
 	KeepsCritical(() => KL_RetainPasswordFocusCallback(500))
 	Same(true, InOneStep(KLPasswordCache, "focus_callback", () => KL_RetainPasswordFocusCallback(500)))
 }
