@@ -47,5 +47,6 @@ return {
 	"tests.unit.shortcuts.sequences.test_sequence_release_owner",
 	"tests.unit.shortcuts.sequences.test_sequence_session_effects",
 	"tests.unit.shortcuts.sequences.test_sequences_adapter_keys",
+	"tests.unit.shortcuts.slots.test_physical_admission",
 	"tests.unit.shortcuts.slots.test_slot_identity",
 }
