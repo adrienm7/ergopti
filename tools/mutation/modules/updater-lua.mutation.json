@@ -241,6 +241,335 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A slash is not a pattern character, so the search is the same."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "local generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality, so its first value is never seen."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "local action_revision = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter is only compared for equality, so its first value is never seen."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "action_revision = action_revision + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Only equality is read: counting down or by two still gives a new value each time."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "action_revision = action_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only equality is read: counting down or by two still gives a new value each time."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Only equality is read: counting down or by two still gives a new value each time."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only equality is read: counting down or by two still gives a new value each time."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/check_session.lua",
+			"source": "if retired or expected ~= generation or revision ~= action_revision then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Retiring and restarting both cancel the report, which moves the revision: that test alone decides."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "local operation_serial, failure_serial = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A serial only names an operation for equality: its first value and step are never read."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "failure_serial = failure_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A serial only names an operation for equality: its first value and step are never read."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "operation_serial = operation_serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A serial only names an operation for equality: its first value and step are never read."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "local retired, retirement_revision = false, 0",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An install clears retired before anything reads it, and the revision is only compared for equality."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "local retired, retirement_revision = false, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An install clears retired before anything reads it, and the revision is only compared for equality."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "retirement_revision = retirement_revision + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The revision is only compared for equality: any new value tells a retirement."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "retirement_revision = retirement_revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The revision is only compared for equality: any new value tells a retirement."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if retired or terminal ~= current or running ~= nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The return after the native probe repeats all three conditions, so no stale operation passes."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not operation or running ~= operation or last_operation ~= operation then return end",
+			"original": "not operation or running ~= operation or last_operation ~= operation",
+			"replacement": "false",
+			"reason": "Every caller fails the running operation once, behind its own settled or completed flag."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not operation or running ~= operation or last_operation ~= operation then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller fails the running operation once, behind its own settled or completed flag."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not publication_current() or terminal ~= current then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The operation is current exactly while it is still the terminal one, so both sides agree."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if type(ports.acceptance_owner) ~= \"function\" or type(ports.acceptance_current) ~= \"function\" then return false end",
+			"original": "type(ports.acceptance_owner) ~= \"function\" or type(ports.acceptance_current) ~= \"function\"",
+			"replacement": "false",
+			"reason": "A missing owner port is refused by the protected calls below (only one port given: tried both)."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if type(ports.acceptance_owner) ~= \"function\" or type(ports.acceptance_current) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A missing owner port is refused by the protected calls below (only one port given: tried both)."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "local function execution_current() return running == current and last_operation == current end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "No port can replace the running operation: a second install is refused while one runs."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if running == current then running = nil end",
+			"original": "running == current",
+			"replacement": "true",
+			"reason": "No port can replace the running operation: a second install is refused while one runs."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if running ~= current or last_operation ~= current or retired then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "No port can replace the running operation: a second install is refused while one runs."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"reason": "No port can replace the running operation: a second install is refused while one runs."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No port can replace the running operation: a second install is refused while one runs."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not execution_current() then return end",
+			"original": "not execution_current()",
+			"replacement": "false",
+			"reason": "No port can replace the running operation: a second install is refused while one runs."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if settled or not execution_current() then return end",
+			"original": "settled or not execution_current()",
+			"replacement": "false",
+			"reason": "The outcome flags above already admit one outcome, and the operation cannot be replaced meanwhile."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if settled or not execution_current() then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The outcome flags above already admit one outcome, and the operation cannot be replaced meanwhile."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if install_completed or not execution_current() then return end",
+			"original": "install_completed or not execution_current()",
+			"replacement": "false",
+			"reason": "The outcome flags above already admit one outcome, and the operation cannot be replaced meanwhile."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if install_completed or not execution_current() then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The outcome flags above already admit one outcome, and the operation cannot be replaced meanwhile."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "install_completed = true",
+			"original": "install_completed = true",
+			"replacement": "do end",
+			"reason": "The outcome flags above already admit one outcome, and the operation cannot be replaced meanwhile."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "install_completed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The outcome flags above already admit one outcome, and the operation cannot be replaced meanwhile."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "local constructing, admitted, seen, early = true, false, false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "admitted is assigned after the port returns and read only after construction ended."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "elseif admitted then",
+			"original": "admitted",
+			"replacement": "true",
+			"reason": "A refused admission already completed the install, so a late completion is ignored."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "elseif admitted then finish_download(path, reason, detail, failure_receipt) end",
+			"original": "admitted",
+			"replacement": "true",
+			"reason": "A refused download is already settled as failed, so a late outcome is ignored."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "else installed_done(false, dispatched) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The raised error is logged and the install reason chosen the same way either way (tried with a raise)."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "if not settled then",
+			"original": "not settled",
+			"replacement": "true",
+			"reason": "Nothing settles a download whose dispatch was refused: its early outcome is discarded."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "settled = true",
+			"original": "settled = true",
+			"replacement": "do end",
+			"reason": "After the refusal the operation is no longer running, so late progress is ignored anyway."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "After the refusal the operation is no longer running, so late progress is ignored anyway."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_install.lua",
+			"source": "or type(id) ~= \"string\" or not owner_current(current) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The action list, the epoch and the live owner are all checked again before the dispatch."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_parser.lua",
+			"source": "while pos <= #trimmed do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The last character of a valid array is its bracket or a blank: it closes no release."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_parser.lua",
+			"source": "if depth == 0 and start > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A span starts at position 2 or later, after the opening bracket."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_sources.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{owner}/{repo}\", 1, true) then return nil end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A template starting with the placeholder is refused by the https rule anyway."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_sources.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{owner}/{repo}\", 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The placeholder holds no magic character: a plain and a pattern search agree."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_sources.lua",
+			"source": "local updated = entry:match(\"<updated[^>]*>%s*([^<]-)%s*</updated>\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any fallback without a digit timestamp is emptied by the next check."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/release_sources.lua",
+			"source": "status = tonumber(status) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is a rate-limit status."
+		},
+		{
+			"file": "{updater.package}/src/common/engine/schedule.lua",
+			"source": "{ \"last_notified_tag\", \"tag\" },",
+			"original": "\"tag\"",
+			"replacement": "\"\"",
+			"reason": "Any kind other than time, count and seed takes the plain-text rule."
 		}
 	]
 }

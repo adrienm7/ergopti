@@ -165,6 +165,7 @@ helpers.describe("installed release waiting for its restart", function()
 		w.ports.restart = function() return true end
 		helpers.assert_eq(w.session.complete_restart(), true)
 		helpers.assert_eq({ w.last().phase, w.session.pending(), changes }, { "restarting", nil, 2 })
+		helpers.assert_eq(w.said("could not be told"), false)
 		helpers.assert_true(w.said("info tag Restarting on installed release v2."))
 		helpers.assert_eq(w.session.complete_restart(), false)
 		helpers.assert_true(w.said("warn tag Refused a restart request: no installed release waits for one."))

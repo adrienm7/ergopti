@@ -69,6 +69,11 @@ helpers.describe("managed-network failure of an install", function()
 		end })
 		helpers.assert_eq({ w.last().reason_key, w.last().operation }, { Install.REASON.download })
 		helpers.assert_true(w.said("error tag Managed-network native capability inspection failed"))
+		for operation = 1, 200 do
+			for epoch = 1, 200 do
+				helpers.assert_eq(w.session.failure_action(operation, epoch, "settings"), false)
+			end
+		end
 	end)
 
 end)
