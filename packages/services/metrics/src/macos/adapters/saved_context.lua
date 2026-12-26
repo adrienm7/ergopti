@@ -103,6 +103,8 @@ local function _scrub(db)
 	local decoded_ok, saved = pcall(require("hs.json").decode, stored)
 	if decoded_ok and type(saved) == "table" and not _holds_text(saved) then return true end
 	local value = M.encode(decoded_ok and type(saved) == "table" and saved or {})
+	-- The replaced words are overwritten in the file, not only unlinked
+	db:exec(require("metrics.engine.privacy.text_migration_core").SECURE_DELETE_SQL)
 	return db:exec("UPDATE meta SET value='" .. Literal.escape(value) .. "' WHERE key='ngram_ctx_json';")
 		== hs.sqlite3.OK
 end

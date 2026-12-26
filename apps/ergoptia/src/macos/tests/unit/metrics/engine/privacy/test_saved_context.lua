@@ -132,10 +132,12 @@ helpers.describe("a row an older version wrote", function()
 		with_walker(function(_, _, _, _, saved_context)
 			local db = database(old_row())
 			helpers.assert_true(saved_context.scrub_all(db, {}))
-			helpers.assert_eq(#db.written, 1)
-			helpers.assert_eq(db.written[1]:find("secre", 1, true), nil, db.written[1])
-			helpers.assert_eq(db.written[1]:find('"my"', 1, true), nil, db.written[1])
-			helpers.assert_true(db.written[1]:find('"cut":true', 1, true) ~= nil, db.written[1])
+			-- The words are overwritten in the file, not only replaced
+			helpers.assert_eq({ #db.written, db.written[1] }, { 2, "PRAGMA secure_delete = ON;" })
+			local update = db.written[2]
+			helpers.assert_eq(update:find("secre", 1, true), nil, update)
+			helpers.assert_eq(update:find('"my"', 1, true), nil, update)
+			helpers.assert_true(update:find('"cut":true', 1, true) ~= nil, update)
 		end)
 	end)
 
@@ -163,7 +165,7 @@ helpers.describe("a row an older version wrote", function()
 				_G.hs.sqlite3.open = function(path)
 					opened[#opened + 1] = path
 					local db = database(old_row())
-					function db:close() rows[#rows + 1] = self.written[1] end
+					function db:close() rows[#rows + 1] = self.written[#self.written] end
 					return db
 				end
 				local ok, clean = pcall(fresh.scrub_stores, "/cache/")
