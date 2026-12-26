@@ -289,10 +289,11 @@ _KALO_EveryExpansionPathImpl() {
 				Layout . ": the atomic expansion burst must go out through the AltGr owner")
 
 			_KALO_Sent := []
-			AssertTrue(_HotstringDispatch("Z", " ", "{BackSpace 2}", "a", true, false, 0),
-				Layout . ": the recorder-path expansion must fire")
-			AssertEqual(_KALO_AroundOwnedHold(Kana, "SendNewResult|SendNewResult|SendNewResult", Scenario[2]), _KALO_Joined(),
-				Layout . ": the recorder-path erase, replacement and end-char must go out through the AltGr owner")
+			HSE_Buffer := "xxab "
+			_PrefixBuffer := "xxab "
+			AssertTrue(HSE_DispatchMatch(_AHK04_NormalSpec(), " "), Layout . ": the end-character expansion must fire")
+			AssertEqual(_KALO_AroundOwnedHold(Kana, "SendFinalResult", Scenario[2]), _KALO_Joined(),
+				Layout . ": the erase, replacement and end character must go out together through the AltGr owner")
 
 			_KALO_Sent := []
 			AssertTrue(_HSE_SendTerminalPaced(2, "Z", 1,
@@ -328,11 +329,16 @@ _KALO_EveryExpansionPathImpl() {
 			AssertEqual(UserHeldBefore, _TH_SyntheticUserHeldKeys.Count, Layout . ": completion preserves user hold ownership")
 			AssertEqual(PendingBefore, _TH_SyntheticReleasePendingKeys.Count, Layout . ": completion creates no release debt")
 
+			; Keys cannot be a native edit: Notepad receives them as an ordinary burst.
 			_KALO_Sent := []
-			AssertTrue(_HotstringDispatch("Z", " ", "{BackSpace 2}", "a", true, false, 0),
-				Layout . ": the recorder-path Notepad expansion must fire")
-			AssertEqual(_KALO_AroundOwnedHold(Kana, "SendInstant", Scenario[2]), _KALO_Joined(),
-				Layout . ": the recorder-path Notepad paste must go out through the AltGr owner")
+			HSE_Buffer := "ab"
+			_PrefixBuffer := "ab"
+			Keys := _AHK04_NormalSpec()
+			Keys.OnlyText := false
+			Keys.Replacement := '""{Left}'
+			AssertTrue(HSE_DispatchMatch(Keys, ""), Layout . ": the Notepad expansion of keys must fire")
+			AssertEqual(_KALO_AroundOwnedHold(Kana, "SendFinalResult", Scenario[2]), _KALO_Joined(),
+				Layout . ": the Notepad keys must go out through the AltGr owner")
 		} finally _KALO_End(Saved)
 	}
 }
@@ -442,7 +448,7 @@ _KALO_NoRawAltGrReleaseOutsideTheOwner() {
 		"the scan must reach the boot-time phantom AltGr release it allows, or its pattern matches nothing")
 	AssertEqual("", Offenders,
 		"a raw {SC138 Up} bypasses the synthetic ledger and ends a tap-hold's AltGr; use TapHoldSendWithKeyUp or TapHoldReleaseUnlessOwned")
-	for Name, Outputs in Map("HSE_DispatchMatch", 1, "_HotstringDispatch", 1, "_HSE_SendTerminalPaced", 1) {
+	for Name, Outputs in Map("HSE_DispatchMatch", 1, "_HSE_SendTerminalPaced", 1) {
 		Body := _StripFullLineComments(_DriverFuncBody(Name))
 		Assert(Body != "", Name . " must exist")
 		AssertEqual(Outputs, _KALO_Count(Body, "_HSE_SendWithAltGrUp("),

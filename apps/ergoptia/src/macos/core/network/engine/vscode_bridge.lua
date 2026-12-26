@@ -50,7 +50,7 @@ local _extension_cleanup = nil
 -- consecutive calls to estimate_position() (one per streaming token) do not
 -- each stall the Hammerspoon main thread (vscode-bridge-blocking-ax-call).
 local _ax_frame_cache  = nil
-local _ax_frame_ts     = 0
+local _ax_frame_ts     = nil
 -- Validity is tracked separately from the cached VALUE because nil is a
 -- legitimate result (no focused element, or an editor frame too small to use).
 -- Keying freshness on `_ax_frame_cache ~= nil` therefore never cached a negative
@@ -158,13 +158,11 @@ module.exports = { activate, deactivate };
 -- =========================================
 
 --- Formats one protected native-operation failure without losing its detail.
---- @param call_ok boolean Whether the protected call returned.
 --- @param result any Primary native result or thrown error.
 --- @param native_error any Secondary native error.
 --- @param fallback string Fallback detail.
 --- @return string detail Failure detail.
-local function native_failure_detail(call_ok, result, native_error, fallback)
-	if not call_ok then return tostring(result) end
+local function native_failure_detail(result, native_error, fallback)
 	return tostring(native_error or result or fallback)
 end
 
@@ -178,7 +176,7 @@ local function read_file_with_status(path)
 	if open_ok and handle == nil and error_code == 2 then return true, nil, nil end
 	if not open_ok or handle == nil or handle == false then
 		return false, nil,
-			native_failure_detail(open_ok, handle, open_error, "open refused")
+			native_failure_detail(handle, open_error, "open refused")
 	end
 
 	local read_ok, content, read_error = pcall(handle.read, handle, "*a")
@@ -190,11 +188,11 @@ local function read_file_with_status(path)
 	local failures = {}
 	if not read_committed then
 		failures[#failures + 1] = "read: "
-			.. native_failure_detail(read_ok, content, read_error, "read refused")
+			.. native_failure_detail(content, read_error, "read refused")
 	end
 	if not close_committed then
 		failures[#failures + 1] = "close: "
-			.. native_failure_detail(close_ok, close_result, close_error, "close refused")
+			.. native_failure_detail(close_result, close_error, "close refused")
 	end
 	return false, nil, table.concat(failures, "; ")
 end
@@ -217,7 +215,7 @@ local function close_owned_handle(entry, role, context)
 	Logger.error(LOG, "Extension %s could not close '%s': %s.",
 		context,
 		tostring(entry[role .. "_path"]),
-		native_failure_detail(close_ok, close_result, close_error, "close refused"))
+		native_failure_detail(close_result, close_error, "close refused"))
 	return false
 end
 
@@ -231,7 +229,7 @@ local function remove_owned_path(path, context)
 	Logger.error(LOG, "Extension %s could not remove '%s': %s.",
 		context,
 		path,
-		native_failure_detail(remove_ok, remove_result, remove_error, "remove refused"))
+		native_failure_detail(remove_result, remove_error, "remove refused"))
 	return false
 end
 
@@ -261,7 +259,7 @@ local function stage_payload(entry, role, content)
 	local path = entry[role .. "_path"]
 	local open_ok, handle, open_error = pcall(io.open, path, "wb")
 	if not open_ok or handle == nil or handle == false then
-		return false, native_failure_detail(open_ok, handle, open_error, "open refused")
+		return false, native_failure_detail(handle, open_error, "open refused")
 	end
 
 	entry[role .. "_handle"] = handle
@@ -269,7 +267,7 @@ local function stage_payload(entry, role, content)
 
 	local write_ok, write_result, write_error = pcall(handle.write, handle, content)
 	local write_committed = write_ok and write_result == handle
-	local flush_ok, flush_result, flush_error = false, nil, nil
+	local flush_ok, flush_result, flush_error
 	if write_committed then
 		flush_ok, flush_result, flush_error = pcall(handle.flush, handle)
 	end
@@ -277,10 +275,10 @@ local function stage_payload(entry, role, content)
 	local close_committed = close_owned_handle(entry, role, "staging")
 
 	if not write_committed then
-		return false, native_failure_detail(write_ok, write_result, write_error, "write refused")
+		return false, native_failure_detail(write_result, write_error, "write refused")
 	end
 	if not flush_committed then
-		return false, native_failure_detail(flush_ok, flush_result, flush_error, "flush refused")
+		return false, native_failure_detail(flush_result, flush_error, "flush refused")
 	end
 	if not close_committed then return false, "close refused" end
 	return true
@@ -295,7 +293,7 @@ end
 local function rename_owned_path(source, destination, context)
 	local rename_ok, rename_result, rename_error = pcall(os.rename, source, destination)
 	if rename_ok and rename_result == true then return true end
-	local detail = native_failure_detail(rename_ok, rename_result, rename_error, "rename refused")
+	local detail = native_failure_detail(rename_result, rename_error, "rename refused")
 	Logger.error(LOG, "Extension %s rename '%s' -> '%s' failed: %s.",
 		context, source, destination, detail)
 	return false, detail
@@ -372,7 +370,6 @@ local function new_extension_entry(path, content, original, existed)
 		stage_owned = false,
 		backup_owned = false,
 		restore_owned = false,
-		published = false,
 	}
 end
 
@@ -383,9 +380,10 @@ end
 --- @return table transaction Owned transaction.
 local function new_extension_transaction(paths, package_original, extension_original)
 	local transaction = {
-		phase = "pre_journal",
+		-- "recovery" while the journal is live, "commit_pending" once the pair is
+		-- published; nil when only sidecars no journal protects may remain
+		phase = nil,
 		journal_path = paths.journal_path,
-		journal_published = false,
 		journal = {
 			stage_path = paths.journal_stage_path,
 			stage_owned = false,
@@ -416,7 +414,6 @@ end
 local function new_recovery_transaction(paths, facts)
 	local transaction = new_extension_transaction(paths, nil, nil)
 	transaction.phase = "recovery"
-	transaction.journal_published = true
 	transaction.entries[1].existed = facts.package_existed
 	transaction.entries[2].existed = facts.extension_existed
 	transaction.journal.stage_owned = true
@@ -460,9 +457,7 @@ end
 --- @return boolean restored Whether the exact initial state was restored.
 local function restore_extension_entry(entry, index)
 	if not entry.existed then
-		local removed = remove_owned_path(entry.path, "rollback " .. tostring(index))
-		if removed then entry.published = false end
-		return removed
+		return remove_owned_path(entry.path, "rollback " .. tostring(index))
 	end
 
 	local read_safe, original, read_error = read_file_with_status(entry.backup_path)
@@ -480,10 +475,7 @@ local function restore_extension_entry(entry, index)
 	end
 	local restored = rename_owned_path(entry.restore_path, entry.path,
 		"rollback " .. tostring(index))
-	if restored then
-		entry.restore_owned = false
-		entry.published = false
-	end
+	if restored then entry.restore_owned = false end
 	return restored
 end
 
@@ -504,27 +496,25 @@ local function recover_extension_transaction(transaction)
 	if not remove_owned_path(transaction.journal_path, "rollback journal commit") then
 		return false
 	end
-	transaction.journal_published = false
-	transaction.phase = "cleanup_only"
+	transaction.phase = nil
 	local cleaned = cleanup_extension_sidecars(transaction, "rollback cleanup")
-	if cleaned and _extension_cleanup == transaction then _extension_cleanup = nil end
+	if cleaned then _extension_cleanup = nil end
 	return cleaned
 end
 
 --- Commits a fully published pair by deleting its recovery journal first.
 --- @param transaction table Fully published transaction.
 --- @return boolean durable Whether the logical commit point was reached.
---- @return boolean settled Whether post-commit sidecars also settled.
+--- @return boolean|nil settled Whether post-commit sidecars also settled, once durable.
 local function finalize_extension_commit(transaction)
 	if not remove_owned_path(transaction.journal_path, "commit journal") then
 		Logger.error(LOG, "Extension pair is published but its journal still requires retry.")
-		return false, false
+		return false
 	end
-	transaction.journal_published = false
-	transaction.phase = "cleanup_only"
+	transaction.phase = nil
 	local cleaned = cleanup_extension_sidecars(transaction, "post-commit cleanup")
 	if cleaned then
-		if _extension_cleanup == transaction then _extension_cleanup = nil end
+		_extension_cleanup = nil
 	else
 		Logger.warn(LOG, "Extension pair committed with retryable orphan cleanup debt.")
 	end
@@ -535,22 +525,16 @@ end
 --- @param transaction table Owned transaction.
 --- @return boolean settled Whether a new transaction may start.
 local function settle_extension_transaction(transaction)
-	local settled = false
+	local settled
 	if transaction.phase == "recovery" then
 		settled = recover_extension_transaction(transaction)
 	elseif transaction.phase == "commit_pending" then
 		local durable, cleaned = finalize_extension_commit(transaction)
 		settled = durable and cleaned
-	elseif transaction.phase == "pre_journal" then
-		transaction.phase = "cleanup_only"
-		settled = cleanup_extension_sidecars(transaction, "pre-journal cleanup")
-	elseif transaction.phase == "cleanup_only" then
-		settled = cleanup_extension_sidecars(transaction, "orphan cleanup retry")
 	else
-		Logger.error(LOG, "Extension transaction has unknown phase '%s'.",
-			tostring(transaction.phase))
+		settled = cleanup_extension_sidecars(transaction, "orphan cleanup retry")
 	end
-	if settled and _extension_cleanup == transaction then _extension_cleanup = nil end
+	if settled then _extension_cleanup = nil end
 	if not settled then
 		Logger.error(LOG, "Extension transaction cleanup remains pending; installation is blocked.")
 	end
@@ -606,11 +590,10 @@ local function abort_extension_transaction(transaction, stage, detail)
 	if transaction.phase == "recovery" then
 		settled = recover_extension_transaction(transaction)
 	else
-		transaction.phase = "cleanup_only"
 		settled = cleanup_extension_sidecars(transaction, "pre-journal abort cleanup")
 	end
 	if settled then
-		if _extension_cleanup == transaction then _extension_cleanup = nil end
+		_extension_cleanup = nil
 	else
 		Logger.error(LOG, "Extension install recovery remains pending after %s failure.", stage)
 	end
@@ -638,7 +621,6 @@ local function publish_extension_journal(transaction)
 		return abort_extension_transaction(transaction, "journal publication", publish_error)
 	end
 	transaction.journal.stage_owned = false
-	transaction.journal_published = true
 	transaction.phase = "recovery"
 	return true
 end
@@ -666,7 +648,6 @@ local function publish_extension_transaction(transaction)
 			return abort_extension_transaction(transaction, "publication", publish_error)
 		end
 		entry.stage_owned = false
-		entry.published = true
 	end
 
 	transaction.phase = "commit_pending"
@@ -707,7 +688,7 @@ function M.install_extension()
 	local pkg_entry = transaction.entries[1]
 	local ext_entry = transaction.entries[2]
 	local ok_pkg, pkg_error = stage_payload(pkg_entry, "stage", pkg_entry.content)
-	local ok_ext, ext_error = false, "package staging did not commit"
+	local ok_ext, ext_error
 	if ok_pkg then ok_ext, ext_error = stage_payload(ext_entry, "stage", ext_entry.content) end
 	if not ok_pkg or not ok_ext then
 		return abort_extension_transaction(
@@ -756,8 +737,8 @@ end
 --- ==================================
 
 local _caret  = nil
+-- Owned from its construction, before its bind is proven, until its stop is proven
 local _server = nil
-local _server_cleanup = nil
 
 --- Handles one request from the local VS Code extension.
 --- @param method string HTTP method.
@@ -778,19 +759,13 @@ local function handle_server_request(method, path, _headers, body)
 	return "{}", 200, { ["Content-Type"] = "application/json" }
 end
 
---- Stops the exact committed server or uncommitted cleanup candidate.
+--- Stops the exact owned server, whether its start was committed or not.
 --- Ownership is released only after the native result and listening port both
 --- prove settlement, so a throw, refusal, or still-live socket remains retryable.
 --- @param context string Lifecycle context for diagnostics.
 --- @return boolean stopped Exact settlement result.
 local function stop_owned_server(context)
-	if _server and _server_cleanup and _server ~= _server_cleanup then
-		Logger.error(LOG, "HTTP server %s found conflicting native owners.", context)
-		return false
-	end
-	local owned = _server_cleanup or _server
-	if not owned then return true end
-
+	local owned = _server
 	local stopped, stop_result = xpcall(function() return owned:stop() end, debug.traceback)
 	if not stopped or stop_result ~= owned then
 		Logger.error(LOG, "HTTP server %s did not stop transactionally: %s.",
@@ -804,8 +779,7 @@ local function stop_owned_server(context)
 		return false
 	end
 
-	if _server == owned then _server = nil end
-	if _server_cleanup == owned then _server_cleanup = nil end
+	_server = nil
 	return true
 end
 
@@ -816,7 +790,7 @@ end
 local function reject_server_candidate(stage, detail)
 	Logger.error(LOG, "HTTP server %s failed on port %d: %s.",
 		stage, PORT, tostring(detail))
-	if _server_cleanup and stop_owned_server("startup rollback") ~= true then
+	if stop_owned_server("startup rollback") ~= true then
 		Logger.error(LOG, "HTTP server cleanup remains pending after %s failure.", stage)
 	end
 	return false
@@ -825,9 +799,7 @@ end
 --- Starts the HTTP server listening for caret payloads.
 --- @return boolean started Exact commitment result.
 function M.start_server()
-	if _server or _server_cleanup then
-		if M.stop_server() ~= true then return false end
-	end
+	if M.stop_server() ~= true then return false end
 	Logger.debug(LOG, "Starting HTTP server on port %d…", PORT)
 
 	local constructed, candidate = xpcall(function()
@@ -838,9 +810,9 @@ function M.start_server()
 			PORT, tostring(candidate))
 		return false
 	end
-	-- Publish cleanup ownership before the first native configuration call;
-	-- `_server` itself remains unpublished until the socket proves its bind
-	_server_cleanup = candidate
+	-- Take ownership before the first native configuration call, so a refused
+	-- candidate that also refuses to stop is still stopped by the next call
+	_server = candidate
 
 	local interface_set, interface_result = xpcall(function()
 		return candidate:setInterface(SERVER_INTERFACE)
@@ -870,8 +842,6 @@ function M.start_server()
 		return reject_server_candidate("bind verification", bound_port)
 	end
 
-	_server = candidate
-	_server_cleanup = nil
 	Logger.info(LOG, "HTTP server started on %s:%d.", SERVER_INTERFACE, PORT)
 	return true
 end
@@ -879,7 +849,7 @@ end
 --- Stops the HTTP server.
 --- @return boolean stopped Exact settlement result.
 function M.stop_server()
-	if not _server and not _server_cleanup then return true end
+	if not _server then return true end
 	Logger.debug(LOG, "Stopping HTTP server…")
 	if stop_owned_server("shutdown") ~= true then return false end
 	_caret = nil
@@ -979,13 +949,13 @@ function M.estimate_position()
 	local relative_line = caret.line - caret.visibleStartLine
 	if relative_line < 0 then return nil end
 
-	local x = editor_frame.x + M.GUTTER_WIDTH + (caret.character * M.CHAR_WIDTH)
+	local x = math.min(
+		editor_frame.x + M.GUTTER_WIDTH + (caret.character * M.CHAR_WIDTH),
+		editor_frame.x + editor_frame.w - 20
+	)
 	local y = editor_frame.y + (relative_line * M.LINE_HEIGHT)
 
 	if y > editor_frame.y + editor_frame.h - M.LINE_HEIGHT then return nil end
-	if x > editor_frame.x + editor_frame.w - 20 then
-		x = editor_frame.x + editor_frame.w - 20
-	end
 
 	return { x = x, y = y, h = M.LINE_HEIGHT, type = "vscode_caret" }
 end

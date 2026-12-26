@@ -3,10 +3,8 @@
 // ===========================================================================
 // MODULE: DOM Utilities
 // DESCRIPTION:
-// Shared DOM helpers used by all webview apps. Provides a single, canonical
-// escapeHtml() implementation (replaces three divergent copies) and a
-// domReady() helper that avoids duplicating the readyState guard pattern.
-// Load before any app script that uses these functions.
+// The one escapeHtml() of every webview app. Load it before any script that
+// uses it.
 // ===========================================================================
 
 /**
@@ -22,17 +20,4 @@ function escapeHtml(s) {
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;')
 		.replace(/'/g, '&#039;');
-}
-
-/**
- * Runs fn after the DOM is ready. Safe to call when the document may already
- * be fully parsed (avoids the DOMContentLoaded event firing too early).
- * @param {function} fn - The callback to execute.
- */
-function domReady(fn) {
-	if (document.readyState === 'loading') {
-		document.addEventListener('DOMContentLoaded', fn);
-	} else {
-		fn();
-	}
 }

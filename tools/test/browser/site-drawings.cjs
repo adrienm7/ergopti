@@ -35,7 +35,7 @@ async function expectWholeKeyboard(page, open, routes) {
 		);
 	}
 	await open('/playground');
-	const reach = await page.locator('.board .scroll').evaluate((box) => {
+	const reach = await page.locator('.board.tappable .keyviz-root').evaluate((box) => {
 		box.scrollLeft = box.scrollWidth;
 		return box.getBoundingClientRect().right;
 	});

@@ -203,12 +203,15 @@ function startDisplay() {
 /**
  * Whether a variable of the host is passed on to the Wine desktops.
  * @param {string} name Variable name.
- * @returns {boolean} False for the two kinds that break a run.
+ * @returns {boolean} False for the kinds that break a run.
  */
 function reachesWindows(name) {
 	// Another cloud host reported Wine 9 aborting at start with TMPDIR set
 	// (« free(): invalid pointer »); a desktop has its own temporary folder.
 	if (name === 'TMPDIR') return false;
+	// A Wine desktop is no Windows runner of CI: told it was one, the driver's tests
+	// asked for the layouts and the certificate store that the Windows lane sets up.
+	if (name === 'CI' || name.startsWith('GITHUB_')) return false;
 	// The proxy a cloud host needs is not the tested machine's: the driver reads
 	// these variables, and its network tests refuse to run under an inherited one.
 	return !/^(?:https?|all|no)_proxy$/i.test(name);

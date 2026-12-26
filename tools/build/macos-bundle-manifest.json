@@ -55,7 +55,7 @@
 		{
 			"group": "launcher-sources",
 			"reason": "The Swift launcher is compiled into Contents/MacOS; its sources, package manifest and XCTests are never read by the running app.",
-			"patterns": ["ergoptia/src/macos/launcher/**", "ergoptia/src/macos/shortcuts/native/**"]
+			"patterns": ["ergoptia/src/macos/launcher/**", "ergoptia/src/macos/platform/script_native/**"]
 		},
 		{
 			"group": "tests",

@@ -32,6 +32,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 // The Windows driver's anchor, found by its role so its product name stays out.
 const WINDOWS_DRIVER_ID = Object.keys(repoPaths.manifest.anchors).find((id) =>
@@ -45,13 +46,7 @@ const HELPER_CALL =
 const FULL_LINE_COMMENT = /^\s*;/;
 
 function ahkFiles(directory) {
-	const files = [];
-	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-		const full = path.join(directory, entry.name);
-		if (entry.isDirectory()) files.push(...ahkFiles(full));
-		else if (entry.isFile() && entry.name.toLowerCase().endsWith('.ahk')) files.push(full);
-	}
-	return files;
+	return filesUnder(directory).filter((file) => file.toLowerCase().endsWith('.ahk'));
 }
 
 function codeLines(text) {

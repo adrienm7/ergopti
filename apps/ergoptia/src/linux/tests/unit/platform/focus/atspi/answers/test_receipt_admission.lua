@@ -57,6 +57,15 @@ helpers.describe("focus receipt admission", function()
 		helpers.assert_eq({ ask("get_snapshot", nil) }, { nil, false }, "no output at all")
 	end)
 
+	helpers.it("refuses every record where no decoder can be loaded", function()
+		local name = "core.text.engine.json"
+		local loaded, preload, output = package.loaded[name], package.preload[name], "FOCUS:" .. Json.encode(GOOD)
+		package.loaded[name], package.preload[name] = nil, function() error("no decoder here") end
+		local called, answer, conclusive = pcall(ask, "get_snapshot", output)
+		package.loaded[name], package.preload[name] = loaded, preload
+		helpers.assert_eq({ called, answer, conclusive }, { true, nil, false })
+	end)
+
 	helpers.it("copies plain identity fields and nothing else", function()
 		local answer = ask("get_snapshot", { role = 5, attributes = { id = "q", class = 7 }, active_scope = "true",
 			native_bus_name = 7, native_object_path = false, secret = "x" })

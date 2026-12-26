@@ -62,7 +62,6 @@
 				"keystats/query_results.json": ["macos", "linux"],
 				"layer_editor/layer_keys.json": ["linux"],
 				"layouts/installed_record_outdated.json": ["macos", "linux"],
-				"layouts/number_row_levels.json": ["linux"],
 				"layouts/source/context_emulation.json": ["windows"],
 				"menu_row_text_allowlist.json": ["windows"],
 				"native_presentations/original_captions.json": ["linux"],

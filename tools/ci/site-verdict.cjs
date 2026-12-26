@@ -9,7 +9,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { siteLots, resolveSiteContext } = require('../dev/site-context.cjs');
+const { siteLots, resolveSiteContext } = require('../dev/site/site-context.cjs');
 const { selectSiteJobs, readCurrentRun } = require('./site-deploy-admission.cjs');
 
 function refuse(ok, detail) {

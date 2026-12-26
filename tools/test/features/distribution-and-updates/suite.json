@@ -21,10 +21,10 @@
 		{
 			"id": "js-0095",
 			"ordinal": 107,
-			"name": "website stable downloads survive a page of newer prereleases",
+			"name": "every website build names its branch and its commit, and a received build must match them",
 			"cmd": "node",
-			"args": ["tools/test/test-site-github-release.cjs"],
-			"repro": "node tools/test/test-site-github-release.cjs"
+			"args": ["tools/test/test-site-build-identity.cjs"],
+			"repro": "node tools/test/test-site-build-identity.cjs"
 		},
 		{
 			"id": "js-0096",
@@ -699,7 +699,7 @@
 		},
 		{
 			"id": "update-asset-signature",
-			"ordinal": 686,
+			"ordinal": 685,
 			"name": "update asset signatures sign and verify the canonical record, refuse enforcement without a key and reach both release lanes with the signing secret",
 			"cmd": "node",
 			"args": ["tools/test/test-update-asset-signature.cjs"],
@@ -707,7 +707,7 @@
 		},
 		{
 			"id": "linux-appimage-container-path",
-			"ordinal": 694,
+			"ordinal": 693,
 			"name": "the oldest-LTS AppImage container fronts the runner's node executable alone on its PATH, so no runner program is staged",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-appimage-container-path.cjs"],
@@ -715,7 +715,7 @@
 		},
 		{
 			"id": "linux-appimage-self-update",
-			"ordinal": 695,
+			"ordinal": 694,
 			"name": "Linux AppImage self-update: one asset name, published checksum and signature, the sha256sum record format, refusal wording in every locale and an AppImage no longer refused as an origin",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-appimage-self-update.cjs"],
@@ -723,7 +723,7 @@
 		},
 		{
 			"id": "macos-app-icon-shape",
-			"ordinal": 719,
+			"ordinal": 718,
 			"name": "macOS app icon is built from the shaped master so macOS 26 shows it in its own rounded shape",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-app-icon-shape.cjs"],
@@ -731,7 +731,7 @@
 		},
 		{
 			"id": "app-metadata",
-			"ordinal": 720,
+			"ordinal": 719,
 			"name": "every package shows the LICENSE copyright, the website and the description from one metadata source",
 			"cmd": "node",
 			"args": ["tools/test/test-app-metadata.cjs"],
@@ -739,7 +739,7 @@
 		},
 		{
 			"id": "shipped-av-surface",
-			"ordinal": 755,
+			"ordinal": 754,
 			"name": "no file the Windows, macOS or Linux packages ship carries an encoded executable, a dropper or loader pattern, or a temp-staged script outside its reasoned allow-list",
 			"cmd": "node",
 			"args": ["tools/test/test-shipped-av-surface.cjs"],
@@ -748,7 +748,7 @@
 		},
 		{
 			"id": "windows-script-assemblies",
-			"ordinal": 756,
+			"ordinal": 755,
 			"name": "the shipped PowerShell workers load their C# from assemblies built at build time and compile none at run time",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-script-assemblies.cjs"],
@@ -756,7 +756,7 @@
 		},
 		{
 			"id": "linux-release-aliases",
-			"ordinal": 781,
+			"ordinal": 780,
 			"name": "Linux release aliases: every Linux asset is also published under its former name with a checksum record, signature and .zsync a 1.1.x updater accepts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-linux-release-aliases.cjs"],
@@ -764,7 +764,7 @@
 		},
 		{
 			"id": "js-field-test-shortcut-name",
-			"ordinal": 819,
+			"ordinal": 818,
 			"name": "the macOS field run's Shortcuts shortcut is named after the app, derived from the product names, never typed",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-field-test-shortcut-name.cjs"],
@@ -773,7 +773,7 @@
 		},
 		{
 			"id": "site-compact-scripts",
-			"ordinal": 878,
+			"ordinal": 877,
 			"name": "the site publishes the shared pages' scripts without comments and spacing, with the same global names, texts and analysis results, and lighter",
 			"cmd": "node",
 			"args": ["tools/test/test-site-compact-scripts.cjs"],
@@ -781,7 +781,7 @@
 		},
 		{
 			"id": "site-locale-packs",
-			"ordinal": 880,
+			"ordinal": 878,
 			"name": "each Lab page the site frames gets a locale file with its own families of keys in every language, complete and within its share of the whole locale",
 			"cmd": "node",
 			"args": ["tools/test/test-site-locale-packs.cjs"],
@@ -789,7 +789,7 @@
 		},
 		{
 			"id": "site-layout-library",
-			"ordinal": 906,
+			"ordinal": 903,
 			"name": "on the site, Essayer and the trainer read the library's layouts as names, and the script that completes them gives back the analysis data exactly",
 			"cmd": "node",
 			"args": ["tools/test/test-site-layout-library.cjs"],
@@ -797,7 +797,7 @@
 		},
 		{
 			"id": "site-library-ranking",
-			"ordinal": 907,
+			"ordinal": 904,
 			"name": "the ranking the site publishes for the editor's default analysis holds the engine's exact numbers and serves no other corpus, keyboard or setting",
 			"cmd": "node",
 			"args": ["tools/test/test-site-library-ranking.cjs"],
@@ -805,7 +805,7 @@
 		},
 		{
 			"id": "minimum-system",
-			"ordinal": 939,
+			"ordinal": 936,
 			"name": "every release states the minimum system the drivers, the Sparkle feed and the native declarations share",
 			"cmd": "node",
 			"args": ["tools/test/test-minimum-system.cjs"],
@@ -813,7 +813,7 @@
 		},
 		{
 			"id": "changelog-minimum-system",
-			"ordinal": 941,
+			"ordinal": 938,
 			"name": "the Versions page greys a release this computer cannot run and says which system it needs",
 			"cmd": "node",
 			"args": ["tools/test/test-changelog-minimum-system.cjs"],
@@ -821,7 +821,7 @@
 		},
 		{
 			"id": "js-scratch-copies",
-			"ordinal": 942,
+			"ordinal": 939,
 			"name": "test:scratch-copies",
 			"cmd": "node",
 			"args": ["tools/test/test-scratch-copies.cjs"],

@@ -208,17 +208,16 @@ test('the frame takes ?layout= and the former anchors, in the page’s language,
 		assert.ok(source.includes(`id="${anchor}"`), `the page has #${anchor}`);
 });
 
-test('the site lists the tab, frames the page and redirects the former page there', async () => {
+test('the site offers the layout to try, frames the page and redirects the former page there', async () => {
 	const nav = await import(
 		pathToFileURL(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js')).href
 	);
-	const essayer = nav.LAYOUT_PAGES.find((entry) => entry.label === 'Essayer');
-	assert.deepEqual([essayer.route, essayer.query], ['/fr/lab/essayer', 'layout=ergopti']);
-	assert.equal(nav.LEGACY_PAGES['/ergopti/utilisation'].target, '/fr/lab/essayer?layout=ergopti');
-	assert.equal(
-		nav.legacyTarget(nav.LEGACY_PAGES['/utilisation'], '#input-text'),
-		'/fr/lab/essayer?layout=ergopti#input-text'
+	const addresses = fs.readFileSync(
+		path.join(repoPaths.abs('site'), 'lib', 'navigation.js'),
+		'utf8'
 	);
+	assert.match(addresses, /TRY_LAYOUT = `\$\{ROUTES\.labTry\}\?layout=ergopti`/);
+	assert.equal(nav.LEGACY_PAGES['/ergopti/utilisation'].target, '/fr/lab/essayer?layout=ergopti');
 	assert.equal(
 		nav.resolveWithQuery('/fr/lab/essayer?layout=ergopti', (route) => '/dev' + route),
 		'/dev/fr/lab/essayer?layout=ergopti'

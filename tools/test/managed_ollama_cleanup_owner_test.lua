@@ -3,7 +3,7 @@
 local root = assert(arg[1])
 package.path = root .. "/apps/ergoptia/src/macos/?.lua;" .. root .. "/apps/ergoptia/src/macos/?/init.lua;"
 	.. root .. "/apps/ergoptia/src/_shared/?.lua;" .. root .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
-local with_fixture = require("tests.support.ai.ollama_pull_fixture").with_fixture
+local with_fixture = require("tests.support.ai.ollama.ollama_pull_fixture").with_fixture
 local Json = require("core.text.engine.json")
 local ORIGINAL = "12345678-abcd-4321-abcd-123456789abc"
 local FRESH = "abcdef12-abcd-4321-abcd-123456789abc"

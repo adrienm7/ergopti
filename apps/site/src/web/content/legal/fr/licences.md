@@ -21,8 +21,6 @@ Toutes sous licence SIL Open Font License 1.1, et servies par ce site.
 
 - [Svelte et SvelteKit](https://svelte.dev) : MIT
 - [Pagefind](https://pagefind.app) : MIT
-- [AOS](https://github.com/michalsnik/aos) : MIT
-- [tocbot](https://tscanlin.github.io/tocbot/) : MIT
 
 ## L’application et le Lab
 

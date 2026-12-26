@@ -156,6 +156,7 @@ check('every generated output Prettier would format is ignored', () => {
 	const coverFolders = folders.filter((folder) => {
 		if (![...outputs].some((output) => underFolder(folder, output))) return false;
 		const tracked = spawnSync('git', ['ls-files', '--', `:(glob)${folder}**`], {
+			maxBuffer: 64 * 1024 * 1024,
 			cwd: ROOT,
 			encoding: 'utf8'
 		});

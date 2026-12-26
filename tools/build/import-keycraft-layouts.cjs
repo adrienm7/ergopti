@@ -51,7 +51,6 @@ const SOURCE = {
 };
 const TYPES = ['rowstag', 'anglemod', 'ortho', 'colstag'];
 const ROW_KEYS = [12, 12, 12, 6];
-const KEYS = 42;
 const EMPTY = ' ';
 // keycraft's escapes for the characters its notation uses (layout.go keyMap).
 const ESCAPES = { '~': EMPTY, _: EMPTY, '~~': '~', __: '_', '##': '#' };
@@ -88,7 +87,9 @@ function readKlf(file) {
 		if (tokens.length !== expected)
 			throw new Error(`${file}: row ${r + 1} has ${tokens.length} keys, expected ${expected}`);
 		for (const token of tokens) {
-			const escaped = ESCAPES[token.toLowerCase()];
+			const name = token.toLowerCase();
+			// Own keys only: « constructor » is a long key, not an escape.
+			const escaped = Object.hasOwn(ESCAPES, name) ? ESCAPES[name] : undefined;
 			// Its reader takes the key's first byte and refuses a longer key, so a
 			// key outside ASCII is refused too.
 			if (escaped === undefined && Buffer.byteLength(token, 'utf8') !== 1)
@@ -101,7 +102,6 @@ function readKlf(file) {
 			keys.push(char);
 		}
 	});
-	if (keys.length !== KEYS) throw new Error(`${file}: ${keys.length} keys`);
 	return { type, keys: keys.join(''), credit: comment ? comment.trim().replace(/^#\s*/, '') : '' };
 }
 

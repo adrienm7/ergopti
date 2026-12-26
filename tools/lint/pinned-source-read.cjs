@@ -38,6 +38,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 // A quoted path naming a file inside one of a driver's source trees, or the
 // driver-root init.lua. Deliberately unanchored to any concatenation syntax.
@@ -77,17 +78,11 @@ function findPinnedPaths(src, driverRoot) {
 /**
  * Collects every test_*.lua file under a directory.
  * @param {string} dir - Absolute directory to walk.
- * @param {string[]} acc - Accumulator for matched absolute file paths.
  * @returns {string[]} The accumulator, populated with absolute paths.
  */
-function collectLuaTests(dir, acc) {
-	if (!fs.existsSync(dir)) return acc;
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) collectLuaTests(full, acc);
-		else if (entry.isFile() && /^test_.*\.lua$/.test(entry.name)) acc.push(full);
-	}
-	return acc;
+function collectLuaTests(dir) {
+	if (!fs.existsSync(dir)) return [];
+	return filesUnder(dir).filter((file) => /^test_.*\.lua$/.test(path.basename(file)));
 }
 
 module.exports = { SOURCE_PATH_LITERAL, literalMatcher, findPinnedPaths, collectLuaTests };

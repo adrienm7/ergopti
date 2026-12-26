@@ -34,6 +34,7 @@ function fail(message) {
 
 function git(cwd, args, options = {}) {
 	const result = spawnSync('git', args, {
+		maxBuffer: 64 * 1024 * 1024,
 		cwd,
 		encoding: options.encoding === null ? null : 'utf8',
 		input: options.input

@@ -5,7 +5,7 @@
  * MODULE: Windows Script Assemblies Contract Test
  * DESCRIPTION:
  * The shipped PowerShell workers never compile C# at run time: each former
- * Add-Type block is a source of windows/shortcuts/native/script_assemblies, built by
+ * Add-Type block is a source of windows/platform/script_native/script_assemblies, built by
  * tools/build/build_windows_script_assemblies.ps1 into the assembly its script
  * loads from beside it (assemblies.json). This test keeps the four owners of
  * that contract in step: the scripts load exactly their assemblies and compile
@@ -67,6 +67,7 @@ for (const item of MANIFEST.assemblies) {
 	const ignored = spawnSync('git', ['-C', ROOT, 'check-ignore', '-q', item.output]);
 	assert.equal(ignored.status, 0, `${item.output} is git-ignored`);
 	const tracked = execFileSync('git', ['-C', ROOT, 'ls-files', '--', item.output], {
+		maxBuffer: 64 * 1024 * 1024,
 		encoding: 'utf8'
 	});
 	assert.equal(tracked, '', `${item.output} is not tracked`);

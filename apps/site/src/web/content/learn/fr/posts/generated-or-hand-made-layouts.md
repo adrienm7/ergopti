@@ -2,7 +2,7 @@
 type: post
 slug: generated-or-hand-made-layouts
 locale: fr
-translates: '54063c310825'
+translates: '2bf076248787'
 title: 'Calculées ou faites à la main ? Halmak, Graphite et Gallium'
 summary: Certaines dispositions sortent d’un calcul, d’autres sont faites à la main, et la plupart mêlent les deux. Halmak vient d’un algorithme génétique, Graphite d’un analyseur puis de mois de retouches, Gallium d’un travail sur les colonnes. Le calcul place bien les lettres, l’humain décide du reste.
 description: Quelle part de Halmak, de Graphite et de Gallium vient d’un optimiseur, où le travail à la main l’emporte, et ce que l’optimiseur d’Ergopti laisse choisir.

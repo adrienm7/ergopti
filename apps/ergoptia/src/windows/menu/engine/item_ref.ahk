@@ -104,11 +104,8 @@ MenuItemRef_ForPlatform(Item, Platform) {
 
 /** A manifest scalar as the reference spells it. */
 MenuItemRef_ValueText(Value) {
-	if Value is Float {
-		Text := RTrim(RTrim(Format("{:.15g}", Value), "0"), ".")
-		return Text == "" ? "0" : Text
-	}
-	return String(Value)
+	; %g writes no trailing zero of its own: those it leaves are digits of the number.
+	return Value is Float ? Format("{:.15g}", Value) : String(Value)
 }
 
 /**
@@ -425,7 +422,7 @@ _MenuItemRefTrayWalk(Handle, Path, ByIdentity, Found, Seen, Visited, Entries := 
 		for Part in Path
 			Text .= Part . " › "
 		Flags := TrayMenuHandleItemState(Handle, Position)
-		Disabled := Flags != 0xFFFFFFFF && (Flags & 0x3) ? true : false
+		Disabled := (Flags & 0x3) ? true : false
 		Reason := Disabled ? _MenuItemRefGreyedReasons.Get(Identity, "") : ""
 		Found.Push({Ref: Entry.Ref, Type: Entry.Type, Label: Text . Label, Path: Path.Clone(), Leaf: Label,
 			Disabled: Disabled, Hint: Reason != "" ? t(Reason) : ""})

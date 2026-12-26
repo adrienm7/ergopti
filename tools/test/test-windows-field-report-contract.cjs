@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Field Report Collector Tests
  * DESCRIPTION:
- * Pins tools/dev/collect-windows-field-report.ps1 to the contract of the macOS
+ * Pins tools/dev/field-report/collect-windows-field-report.ps1 to the contract of the macOS
  * and Linux collectors, in two layers:
  * 1. source: the field report names come from identifiers.json and the log
  *    names from app_dirs.toml, the branch is derived from the current one, the
@@ -27,6 +27,8 @@
 
 'use strict';
 
+const { today } = require('./lib/away-from-midnight.cjs');
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
@@ -41,16 +43,16 @@ const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const { escapeRegExp } = require('../lib/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/collect-windows-field-report.ps1';
+const SCRIPT = 'tools/dev/field-report/collect-windows-field-report.ps1';
 const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
 const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml';
-const LOG_SCRUB = 'tools/dev/field-log-scrub.py';
-const REPORT_REDACT = 'tools/dev/field-report-redact.py';
-const COLLISIONS = 'tools/dev/hotstring-collisions.py';
+const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
+const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
+const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
 // The analyser and the declarations it reads its budgets from.
-const ANALYSER = 'tools/dev/field-log-analyse.py';
+const ANALYSER = 'tools/dev/field-report/field-log-analyse.py';
 // The machine facts and timeline builder the analysis reads first.
-const FACTS = 'tools/dev/field-report-facts.py';
+const FACTS = 'tools/dev/field-report/field-report-facts.py';
 // The field run protocol every driver shares, and the Windows steps.
 const FIELD_RUN_PROTOCOL = 'apps/ergoptia/src/_shared/diagnostics/data/field_run_protocol.json';
 const FIELD_RUN_STEPS = 'apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json';
@@ -202,7 +204,7 @@ check('Ctrl-C still commits what was collected, marked interrupted', () => {
 check('the shared analyser reads the scrubbed copies, after every other step', () => {
 	assert.match(
 		code,
-		/\(Join-Path \$DevTools 'field-log-analyse\.py'\), '--repo', \$RepoRoot, '--out', \$script:Out/
+		/\(Join-Path \$ReportTools 'field-log-analyse\.py'\), '--repo', \$RepoRoot, '--out', \$script:Out/
 	);
 	assert.match(code, /& \$script:Python @Analyser @DayLogs/);
 	assert.match(code, /\$DayLog = Join-Path \$script:Out "\$MainPrefix\$Day\$Extension"/);
@@ -392,16 +394,6 @@ function git(cwd, ...args) {
 function fileUrl(folder) {
 	const slashed = folder.split(path.sep).join('/');
 	return process.platform === 'win32' ? `file:///${slashed}` : `file://${slashed}`;
-}
-
-/** Today in the collector's date format. */
-function today() {
-	const now = new Date();
-	return [
-		now.getFullYear(),
-		String(now.getMonth() + 1).padStart(2, '0'),
-		String(now.getDate()).padStart(2, '0')
-	].join('-');
 }
 
 const interpreter =

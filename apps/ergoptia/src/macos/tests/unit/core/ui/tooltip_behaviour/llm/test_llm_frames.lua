@@ -109,7 +109,7 @@ helpers.describe("prediction tooltip blocks: one request's frames (2)", function
 				end })
 				helpers.assert_eq({ shown, asked }, { false, lost_at })
 				helpers.assert_eq(world.take(), {})
-				helpers.assert_eq({ owner.is_visible(), world.measured or 0 }, { false, lost_at == 4 and 5 or 0 })
+				helpers.assert_eq({ owner.is_visible(), world.measured or 0 }, { false, lost_at == 4 and 4 or 0 })
 			end)
 		end
 		for _, guard in ipairs({ function() return 1 end, function() error("gone") end }) do

@@ -82,6 +82,8 @@ helpers.describe("window_info: the desktop's own focus source", function()
 		local session = started(GNOME, { family = "weston", window = { class = "a", title = "b", id = "1" } })
 		helpers.assert_eq({ session.window.focused_snapshot() }, { info("", "") })
 		helpers.assert_eq(session.lines[1].level, "error")
+		helpers.assert_eq(session.window.getFocused(), info("", ""))
+		helpers.assert_true(session.lines[2].text:find("without an identity prefix", 1, true) ~= nil, "the reason is written")
 	end)
 end)
 
@@ -91,7 +93,9 @@ helpers.describe("window_info: the life of the desktop's focus source", function
 	helpers.it("starts once, with the family and the caller's options", function()
 		local session, source, ok = started(KDE, {}, { decode = "own decoder" })
 		helpers.assert_eq({ ok, source.created }, { true, { { family = "kde", decode = "own decoder" } } })
-		helpers.assert_throws(function() session.window.start_compositor_focus() end, "a second start is a caller's mistake")
+		local accepted, failure = pcall(session.window.start_compositor_focus)
+		helpers.assert_eq(accepted, false, "a second start is a caller's mistake")
+		helpers.assert_true(tostring(failure):find("already started", 1, true) ~= nil, tostring(failure))
 		helpers.assert_eq({ session.window.compositor_focus_status(), session.window.compositor_script_state(),
 			session.window.compositor_extension_problem() }, { "ready", "loaded", "absent" })
 	end)
@@ -203,6 +207,11 @@ helpers.describe("window_info: the privacy context of a field", function()
 		end
 		helpers.assert_nil(context(nil, "frame"))
 		helpers.assert_nil(context(nil, nil, "field"))
+		for _, value in ipairs({ false, 7 }) do
+			local session = started({ kind = "wayland", desktop = "GNOME" }, {})
+			helpers.assert_nil(session.window._privacy_context_from_snapshot(FIELD, value), "no frame to compare")
+			helpers.assert_nil(session.window._privacy_context_from_snapshot(value, frame()), "no field to compare")
+		end
 	end)
 
 	helpers.it("needs a conclusive reading of the bus", function()

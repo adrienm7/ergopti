@@ -520,7 +520,7 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 			continue
 		CategoryLower := StrLower(Category)
 		CurrentSection := ""
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 			Line := Trim(A_LoopField, " `t")
 			if (Line == "" or SubStr(Line, 1, 1) == "#")
 				continue
@@ -536,7 +536,7 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 				continue
 			}
 			; Skip the metadata blocks — they never carry hotstring entries.
-			if (CurrentSection == "" or CurrentSection == "_meta" or InStr(CurrentSection, "_meta."))
+			if (CurrentSection == "" or TomlIsMetaTable(CurrentSection))
 				continue
 			if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
 				continue

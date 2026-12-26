@@ -427,6 +427,15 @@
 			}
 		},
 		{
+			"id": "default_end_past_the_last_year",
+			"raw": "ACTIONS: [{\"type\":\"calendar\",\"title\":\"T\",\"start\":\"9999-12-31T23:30\"}]",
+			"expected": {
+				"actions": [],
+				"readable": true,
+				"rejected": 1
+			}
+		},
+		{
 			"id": "end_before_start",
 			"raw": "ACTIONS: [{\"type\":\"calendar\",\"title\":\"T\",\"start\":\"2026-10-01T14:00\",\"end\":\"2026-10-01T13:00\"}]",
 			"expected": {

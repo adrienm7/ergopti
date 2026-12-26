@@ -97,6 +97,13 @@ local function register_variants(helpers)
 			})
 		end)
 
+		helpers.it("(trigger-malformed-bytes) trig_upper keeps the bytes that form no character", function()
+			for _, case in ipairs({
+				{ "\128a", "\128A" }, { "a\255b", "A\255B" }, { "\192é\245", "\192É\245" }, { "a\195", "A\195" }, { "\128\129", "\128\129" },
+				{ "\0a", "\0A" },
+			}) do helpers.assert_eq(TextUtils.trig_upper(case[1]), { case[2] }, ("%q"):format(case[1])) end
+		end)
+
 		helpers.it("trig_title raises the first scalar and lowers the rest", function()
 			helpers.assert_eq(TextUtils.trig_title("éCOLE"), { "École" })
 			helpers.assert_eq(TextUtils.trig_title("a"), { "A" })

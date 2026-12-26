@@ -180,20 +180,6 @@ const DISPLAYS = Object.freeze([
 		pages: [`${LAB_UI}/keyboards_editor/index.html`]
 	},
 	{
-		id: 'site-keyboard',
-		file: `${SITE}/lib/keyboard/SiteKeyboard.svelte`,
-		mounts: /import \{ mountKeyviz \} from '@ergopti\/keyviz';[\s\S]*\bmountKeyviz\(/,
-		pages: [],
-		page: []
-	},
-	{
-		id: 'site-illustration',
-		file: `${SITE}/lib/keyboard/KeyvizIllustration.svelte`,
-		mounts: /import \{[^}]*\bmountKeyviz\b[^}]*\} from '@ergopti\/keyviz';[\s\S]*\bmountKeyviz\(/,
-		pages: [],
-		page: []
-	},
-	{
 		id: 'site-picture',
 		file: `${SITE}/lib/server/layout-keys.server.js`,
 		mounts: /from '@ergopti\/keyviz';[\s\S]*\brenderSvg\(/,

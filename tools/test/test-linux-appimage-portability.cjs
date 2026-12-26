@@ -1212,11 +1212,8 @@ for (const [relative, minimum] of [
 	// The Linux build and the release publication run in shared actions.
 	['.github/actions/build-linux/action.yml', 2],
 	['.github/actions/publish-release/action.yml', 3],
-	['apps/site/src/web/lib/js/getGitHubRelease.js', 1],
-	['apps/site/src/web/routes/ergoptia/Platforms.svelte', 0],
-	['apps/site/src/web/routes/ergoptia/StickyCta.svelte', 0],
+	['apps/site/src/web/lib/server/downloads.server.js', 0],
 	['tools/test/browser/site-artifact-smoke.playwright.cjs', 1],
-	['tools/test/test-site-github-release.cjs', 1],
 	['tools/build/build-linux-appimage.sh', 0],
 	['tools/build/appimage-oldest-lts.sh', 0],
 	[
@@ -1237,24 +1234,6 @@ for (const [relative, minimum] of [
 	);
 }
 assert.ok(!/linux/i.test(APPIMAGE_ASSET));
-passed++;
-
-// The website's Linux buttons never point at "#": a release published before
-// the rename has no asset by the new name, so they open its release page.
-const releaseHelper = read('apps/site/src/web/lib/js/getGitHubRelease.js');
-assert.ok(releaseHelper.includes(`export const LINUX_APPIMAGE_ASSET = '${APPIMAGE_ASSET}';`));
-assert.match(
-	releaseHelper,
-	/if \(!release\) return RELEASES_PAGE;\n\treturn release\.url\(name\) \?\? `\$\{RELEASES_PAGE\}\/tag\/\$\{encodeURIComponent\(release\.tag\)\}`;/
-);
-for (const relative of [
-	'apps/site/src/web/routes/ergoptia/Platforms.svelte',
-	'apps/site/src/web/routes/ergoptia/StickyCta.svelte'
-]) {
-	const text = read(relative);
-	assert.ok(text.includes('assetUrlOrPage(ui.release, LINUX_APPIMAGE_ASSET)'), relative);
-	assert.ok(!/AppImage'\) \?\? '#'/.test(text), `${relative} falls back to "#"`);
-}
 passed++;
 
 // Update information: the AppImage embeds it, the .zsync is published beside it

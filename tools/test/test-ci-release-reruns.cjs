@@ -259,16 +259,12 @@ function repository(name, branch) {
 		'tools/build/release-channel.cjs',
 		// The plan's dev numbering rule, which it sources.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh'),
-		'tools/ci/dev-release-qualification.cjs',
+		'tools/lib/closed-json.cjs',
 		'tools/ci/windows-stable-signing.cjs',
-		'.github/ci/dev_release_qualification_exceptions.json',
-		'.github/ci/stable_release_qualification_exception.json',
-		'.github/ci/stable_v102_macos_native_qualification_exception.json',
-		// Each is absent once retired; its loader then requires that absence.
-		...[
-			'.github/ci/stable_v103_macos_native_qualification_exception.json',
-			'.github/ci/stable_windows_signing_exception.json'
-		].filter((file) => fs.existsSync(path.join(ROOT, file))),
+		// Absent once retired; its loader then requires that absence.
+		...['.github/ci/stable_windows_signing_exception.json'].filter((file) =>
+			fs.existsSync(path.join(ROOT, file))
+		),
 		'tools/build/publish-verified-release.cjs',
 		// The publication gate reads the release listings through it.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'github-api-read.cjs'),
@@ -1154,135 +1150,6 @@ function uploadPaths(stepBody) {
 	return listed;
 }
 
-/** Requires complete predecessor metadata, not caller or step-provided routing. */
-function assertMacLotSource(job) {
-	const stage = job.id === 'launch' ? 'testbuild' : job.id === 'e2e-hs' ? 'e2e' : null;
-	assert.ok(stage, 'Only genuine Mac matrix stage owners may select metadata.');
-	const predecessor = stage === 'e2e' ? 'integration-hs' : 'package-macos';
-	const matrixOutput = stage + '_matrix';
-	const metadataOutput = stage + '_metadata';
-	const map = 'needs.' + predecessor + '.outputs.' + metadataOutput;
-	// Each stage waits for the one before it and reads its lot plan from it.
-	assert.deepEqual(pipeline.needsOf(job.body), [predecessor]);
-	assert.equal(
-		pipeline.field(job.body, 'runs-on'),
-		'${{ fromJSON(' + map + ')[matrix.lot].runner }}'
-	);
-	assert.equal(
-		pipeline.field(job.body, 'timeout-minutes'),
-		'${{ fromJSON(' + map + ')[matrix.lot].timeout_minutes }}'
-	);
-	const lines = [
-		'      matrix: ${{ fromJSON(needs.' + predecessor + '.outputs.' + matrixOutput + ') }}',
-		'      MACOS_STAGE_LOT: ${{ matrix.lot }}',
-		'      MACOS_STAGE_METADATA: ${{ ' + map + ' }}',
-		'      MACOS_STAGE_CELL: ${{ toJSON(fromJSON(' + map + ')[matrix.lot]) }}',
-		...['role', 'runner', 'architecture', 'scenario'].map(
-			(field) =>
-				'      MACOS_STAGE_' +
-				field.toUpperCase() +
-				': ${{ fromJSON(' +
-				map +
-				')[matrix.lot].' +
-				field +
-				' }}'
-		)
-	];
-	for (const line of lines)
-		assert.equal(
-			job.body.split('\n').filter((actual) => actual === line).length,
-			1,
-			'Exact single lot metadata binding: ' + line
-		);
-	const admission = pipeline.step(job.body, 'Admit complete successful predecessor stage');
-	assert.equal(pipeline.stepField(admission, 'id'), 'stage-admission');
-	assert.deepEqual(pipeline.runOf(admission), [
-		'node tools/ci/macos-stage-roles.cjs admit ' +
-			stage +
-			' "$RUNNER_TEMP/macos-stage-inputs" "$RUNNER_TEMP/macos-stage-prior.json"'
-	]);
-	const producer = pipeline.job(predecessor);
-	for (const output of [matrixOutput, metadataOutput])
-		assert.equal(
-			producer
-				.split('\n')
-				.filter(
-					(line) => line === '      ' + output + ': ${{ steps.stage-plan.outputs.' + output + ' }}'
-				).length,
-			1
-		);
-}
-
-/** Expands only the owned launch receipt's two admitted metadata coordinates. */
-function uploadMatrixPaths(listedPath, entry, job, candidate) {
-	if (
-		!/\$\{\{\s*matrix\b/.test(listedPath) &&
-		!listedPath.includes('MACOS_STAGE_') &&
-		!listedPath.includes('stable-macos-launch-appleevents-')
-	)
-		return [listedPath];
-	assert.equal(entry.rel, '.github/workflows/ci-macos.yml');
-	assert.equal(job.id, 'launch');
-	assertMacLotSource(job);
-	assert.equal(candidate.name, 'Retain source-bound AppleEvent launch qualification receipt');
-	// A launch lot lists each AppleEvent scenario it may hold; its runner comes from metadata.
-	const scenario = ['clean', 'karabiner_config'].find(
-		(name) =>
-			listedPath ===
-			'${{ runner.temp }}/stable-macos-launch-appleevents-' +
-				name +
-				'-${{ env.MACOS_STAGE_RUNNER }}.json'
-	);
-	assert.ok(scenario, 'Unknown AppleEvent launch receipt path');
-	assert.equal(
-		pipeline.stepField(candidate.body, 'if'),
-		MacStage.condition(
-			'launch',
-			"contains(format('__{0}__', env.MACOS_STAGE_SCENARIO), '__clean__') || contains(format('__{0}__', env.MACOS_STAGE_SCENARIO), '__karabiner_config__')"
-		)
-	);
-	assert(
-		job.body.includes('      matrix: ${{ fromJSON(needs.package-macos.outputs.testbuild_matrix) }}')
-	);
-	const producer = pipeline.job('package-macos');
-	const planStep = pipeline.step(producer, 'Resolve exact test-build stage roles');
-	assert.equal(pipeline.stepField(planStep, 'id'), 'stage-plan');
-	assert.equal(pipeline.stepField(planStep, 'if'), null);
-	assert.deepEqual(pipeline.runOf(planStep), [
-		'node tools/ci/macos-stage-roles.cjs plan testbuild'
-	]);
-	assert(planStep.includes('MACOS_LAUNCH_SCENARIOS: ${{ steps.profile.outputs.scenarios }}'));
-	assert(
-		producer.includes('      testbuild_matrix: ${{ steps.stage-plan.outputs.testbuild_matrix }}')
-	);
-	const context = {
-		source_sha: 'a'.repeat(40),
-		run_id: '1',
-		event_name: 'push',
-		release: true,
-		scenarios: ['clean', 'karabiner_config', 'upgraded']
-	};
-	// The Apple silicon lots run these very steps, in the job beside the stage.
-	const rows = ['plan', 'applePlan']
-		.flatMap((plan) => MacRoles[plan]('testbuild', context))
-		.filter((row) => row.role === 'launch');
-	// The AppleEvent scenarios stay on the macOS 15 runners their receipts name;
-	// the last Apple silicon lot, which holds neither, runs on macOS 26.
-	assert.deepEqual(
-		rows.map((row) => [row.runner, row.scenario]),
-		[
-			['macos-15-intel', 'clean__karabiner_config'],
-			['macos-15-intel', 'upgraded'],
-			['macos-15', 'clean__karabiner_config'],
-			['macos-latest', 'upgraded']
-		]
-	);
-
-	return rows
-		.filter((row) => MacRoles.lotScenarios(row.scenario).includes(scenario))
-		.map((row) => listedPath.replace('${{ env.MACOS_STAGE_RUNNER }}', row.runner));
-}
-
 /**
  * Where each required asset lands in release-assets, as the real upload steps
  * lay it out: upload-artifact keeps a file's path below the deepest directory
@@ -1297,9 +1164,7 @@ function uploadedLayout(channel) {
 			for (const candidate of pipeline.steps(job.body)) {
 				if (!/uses:\s*actions\/upload-artifact/.test(candidate.body)) continue;
 				if (!/^ {10}name:\s*assets-/m.test(candidate.body)) continue;
-				const listed = uploadPaths(candidate.body).flatMap((listedPath) => {
-					return uploadMatrixPaths(listedPath, entry, job, candidate);
-				});
+				const listed = uploadPaths(candidate.body);
 				const dirs = listed.map((listedPath) => listedPath.split('/').slice(0, -1));
 				const common = [];
 				for (
@@ -1397,16 +1262,12 @@ function preflight(
 		'tools/build/release-channel.cjs',
 		// The plan's dev numbering rule, which it sources.
 		require('../lib/repo-paths.cjs').rel('tools.ci', 'dev-release-series.sh'),
-		'tools/ci/dev-release-qualification.cjs',
+		'tools/lib/closed-json.cjs',
 		'tools/ci/windows-stable-signing.cjs',
-		'.github/ci/dev_release_qualification_exceptions.json',
-		'.github/ci/stable_release_qualification_exception.json',
-		'.github/ci/stable_v102_macos_native_qualification_exception.json',
-		// Each is absent once retired; its loader then requires that absence.
-		...[
-			'.github/ci/stable_v103_macos_native_qualification_exception.json',
-			'.github/ci/stable_windows_signing_exception.json'
-		].filter((file) => fs.existsSync(path.join(ROOT, file))),
+		// Absent once retired; its loader then requires that absence.
+		...['.github/ci/stable_windows_signing_exception.json'].filter((file) =>
+			fs.existsSync(path.join(ROOT, file))
+		),
 		// The preflight asks the signing owner whether the assets must carry a .sig.
 		'tools/build/update-asset-signature.cjs',
 		repoPaths.rel('updater', 'data/asset_signing.json'),
@@ -2397,93 +2258,6 @@ for (const name of MANAGED_PUBLICATION_ASSETS) {
 		assert.deepEqual(result.ghCalls, [], 'refused bytes cause no publication lookup');
 	});
 }
-check('actual AppleEvent upload expands four closed matrix receipt paths', () => {
-	const entry = pipeline.files().find((file) => file.rel === '.github/workflows/ci-macos.yml');
-	const job = pipeline.jobs(entry.rel).find((row) => row.id === 'launch');
-	const candidate = pipeline
-		.steps(job.body)
-		.find((row) => row.name === 'Retain source-bound AppleEvent launch qualification receipt');
-	const listed = uploadPaths(candidate.body);
-	assert.equal(listed.length, 2);
-	assert.deepEqual(
-		listed.flatMap((path) => uploadMatrixPaths(path, entry, job, candidate)),
-		[
-			'${{ runner.temp }}/stable-macos-launch-appleevents-clean-macos-15-intel.json',
-			'${{ runner.temp }}/stable-macos-launch-appleevents-clean-macos-15.json',
-			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15-intel.json',
-			'${{ runner.temp }}/stable-macos-launch-appleevents-karabiner_config-macos-15.json'
-		]
-	);
-	for (const [changedPath, changedEntry, changedJob, changedCandidate] of [
-		[listed[0].replace('env.MACOS_STAGE_RUNNER', 'matrix.foreign'), entry, job, candidate],
-		[listed[0].replace('-clean-', '-upgraded-'), entry, job, candidate],
-		["${{ matrix['foreign'] }}/receipt.json", entry, job, candidate],
-		["${{ env['MACOS_STAGE_FOREIGN'] }}/receipt.json", entry, job, candidate],
-		...[
-			[
-				'needs.package-macos.outputs.testbuild_metadata',
-				'needs.foreign.outputs.testbuild_metadata'
-			],
-			['[matrix.lot].scenario', '[matrix.lot].foreign'],
-			['[matrix.lot].runner', '[matrix.lot].foreign'],
-			['[matrix.lot].timeout_minutes', '[matrix.lot].foreign'],
-			['MACOS_STAGE_CELL: ${{ toJSON(', 'MACOS_STAGE_CELL: ${{ toJsonForeign(']
-		].map(([from, to]) => {
-			assert.ok(job.body.includes(from), 'Metadata inverse must withdraw actual source.');
-			return [listed[0], entry, { ...job, body: job.body.replaceAll(from, to) }, candidate];
-		}),
-		[listed[0], { ...entry, rel: '.github/workflows/foreign.yml' }, job, candidate],
-		[listed[0], entry, { ...job, id: 'package-macos' }, candidate],
-		[listed[0], entry, job, { ...candidate, name: 'Foreign uploader' }],
-		[
-			listed[0],
-			entry,
-			job,
-			{
-				...candidate,
-				body: candidate.body.replace(
-					"env.MACOS_STAGE_ROLE == 'launch'",
-					"env.MACOS_STAGE_ROLE == 'foreign'"
-				)
-			}
-		],
-		[
-			listed[0],
-			entry,
-			job,
-			{
-				...candidate,
-				body: candidate.body.replace("steps.stage-admission.outcome == 'success'", 'true')
-			}
-		],
-		[listed[0], entry, job, { ...candidate, body: candidate.body.replace("'__clean__'", "'__'") }],
-		[
-			listed[0],
-			entry,
-			{
-				...job,
-				body: job.body.replace(
-					'needs.package-macos.outputs.testbuild_matrix',
-					'needs.foreign.outputs.testbuild_matrix'
-				)
-			},
-			candidate
-		],
-		[
-			listed[0],
-			entry,
-			{
-				...job,
-				body: job.body.replace(
-					'fromJSON(needs.package-macos.outputs.testbuild_matrix)',
-					'fromJSON(inputs.foreign)'
-				)
-			},
-			candidate
-		]
-	])
-		assert.throws(() => uploadMatrixPaths(changedPath, changedEntry, changedJob, changedCandidate));
-});
 check('both actual native matrix uploads resolve to their exact archive filenames', () => {
 	const layout = uploadedLayout('dev');
 	for (const name of MANAGED_PUBLICATION_ASSETS) {
@@ -2609,48 +2383,6 @@ check("each script's env carries the plan output or preflight decision it reads"
 });
 
 check(
-	'real qualification helper closes publication on foreign context and preserves full defaults',
-	() => {
-		const work = repository('qualification-publication', 'main');
-		const marker = path.join(work, 'publication-marker');
-		const script =
-			'set -euo pipefail\nnode tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null\nprintf published > publication-marker';
-		const foreign = {
-			ERGOPTI_NATIVE_QUALIFICATION_PROFILE: 'stable-v1-20261009-macos-native-deferred',
-			GITHUB_ACTIONS: 'true',
-			GITHUB_REPOSITORY: 'adrienm7/ergopti',
-			GITHUB_EVENT_NAME: 'push',
-			GITHUB_REF: 'refs/heads/main',
-			GITHUB_SHA: 'a'.repeat(40),
-			RELEASE_SHA: 'a'.repeat(40),
-			ERGOPTI_DEV_RELEASE_RELEASE: 'true',
-			ERGOPTI_DEV_RELEASE_PRERELEASE: 'false',
-			ERGOPTI_DEV_RELEASE_CHANNEL: 'main',
-			ERGOPTI_DEV_RELEASE_TAG: 'v1.0.1',
-			ERGOPTI_DEV_RELEASE_VERSION: '1.0.1'
-		};
-		const refused = runScript(script, work, foreign);
-		assert.notEqual(refused.status, 0);
-		assert.match(refused.stderr, /not authorized/);
-		assert.equal(
-			fs.existsSync(marker),
-			false,
-			'refused admission cannot reach the publication port'
-		);
-		const ordinary = runScript(script, work, {
-			...foreign,
-			ERGOPTI_NATIVE_QUALIFICATION_PROFILE: ''
-		});
-		assert.equal(ordinary.status, 0, ordinary.stdout + ordinary.stderr);
-		assert.equal(
-			fs.readFileSync(marker, 'utf8'),
-			'published',
-			'full default must execute the real copied helper'
-		);
-	}
-);
-
-check(
 	'real unsigned publication helper refuses a missing receipt before its publication port',
 	() => {
 		const work = repository('unsigned-publication', 'main');
@@ -2689,9 +2421,7 @@ check(
 		);
 
 		const signing = require(path.join(work, 'tools/ci/windows-stable-signing.cjs'));
-		const context = require(
-			path.join(work, 'tools/ci/dev-release-qualification.cjs')
-		).environmentContext(env);
+		const context = signing.environmentContext(env);
 		const assets = path.join(work, 'release-assets');
 		fs.mkdirSync(assets, { recursive: true });
 		const bytes = Buffer.from('owned unsigned publication fixture');
@@ -2746,8 +2476,8 @@ check(
 // "the newest dev tag" by the highest N alone would install v1.0.10-dev.179
 // instead of v1.0.11-dev.1. Both macOS tools must order by core first.
 for (const tool of [
-	'tools/dev/install-macos-dev-prerelease.sh',
-	'tools/dev/collect-macos-field-report.sh'
+	'tools/dev/run-app/install-macos-dev-prerelease.sh',
+	'tools/dev/field-report/collect-macos-field-report.sh'
 ]) {
 	const source = fs.readFileSync(path.join(ROOT, tool), 'utf8');
 	const pipeline = source.match(/awk '\{ t = \$0;[^\n]*\n?[^\n]*cut -d' ' -f5/);

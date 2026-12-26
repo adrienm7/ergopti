@@ -52,6 +52,11 @@ for (const values of [[5], [5, 0]]) {
 		);
 	}
 }
+// The two circles of a full ring are separate outlines, so no seam joins them;
+// a part of several is one outline with both edges.
+assert.match(AnswerCharts.donut(chartOf([5])), /d="M[^"ML]*ZM[^"ML]*A47[^"]*Z"/);
+assert.doesNotMatch(AnswerCharts.donut(chartOf([5, 5])), /ZM/);
+
 assert.equal(arcsOf([5, 5]).length, 2, 'a part of several keeps one arc on each side');
 
 console.log('[OK] a donut of one part is a full ring');

@@ -50,9 +50,26 @@ helpers.describe("native accessibility walk", function()
 		helpers.assert_eq({ snapshot, conclusive }, { { role = 0, name = "", attributes = {}, active_scope = false }, true })
 	end)
 
+	helpers.it("copies the attributes a field states, whichever they are", function()
+		local snapshot = walk((Library.desktop(field({ attributes = { class = "box" } }))))
+		helpers.assert_eq(snapshot.attributes, { class = "box" })
+	end)
+
+	helpers.it("names a process only by a positive number that came without an error", function()
+		for _, case in ipairs({ { 77, nil, 77 }, { 1, nil, 1 }, { 0 }, { -1 }, { 77, { keep = true } } }) do
+			Library.with_field({ pid = case[1] }, function(reader, node, native)
+				native.faults.atspi_accessible_get_process_id = case[2]
+				helpers.assert_eq(reader.process_id(node), case[3], "process " .. case[1])
+			end)
+		end
+	end)
+
 	helpers.it("answers the role alone", function()
 		Library.with_focus((Library.desktop(field({ role = 40 }))), function(Focus)
 			helpers.assert_eq({ (Focus._get_native_role()), (select(2, Focus._get_native_role())) }, { 40, true })
+		end)
+		Library.with_focus(nil, function(Focus)
+			helpers.assert_eq({ Focus._get_native_role() }, { nil, false }, "no desktop")
 		end)
 	end)
 
@@ -99,6 +116,8 @@ helpers.describe("native accessibility walk with a failed answer", function()
 		refuses("atspi_accessible_get_child_count", { nth = 3, value = 0 })
 		refuses("atspi_accessible_get_child_count", { nth = 3, value = -1, silent = true }, "a negative count")
 		refuses("atspi_accessible_get_child_count", { nth = 3, silent = true }, "no count")
+		refuses("atspi_accessible_get_child_count", { nth = 4, value = -1, silent = true }, "a negative count beside the field")
+		refuses("atspi_accessible_get_child_count", { nth = 4, keep = true }, "a failed count beside the field")
 		refuses("atspi_accessible_get_child_at_index", { nth = 4 }, "the second child of the window")
 		refuses("atspi_accessible_get_state_set", { nth = 3, silent = true }, "no states of a child")
 	end)
@@ -118,7 +137,7 @@ helpers.describe("native accessibility backend without its means", function()
 			for index = 1, 2 do
 				local role, conclusive = Focus._get_native_role()
 				helpers.assert_nil(role)
-				verdicts[index] = conclusive
+				verdicts[index] = conclusive == false and conclusive
 			end
 			helpers.assert_eq({ Focus._get_native_watch_snapshot() }, { nil, false, nil, false })
 		end)

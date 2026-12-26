@@ -1,10 +1,10 @@
 --- tests/test_manifest_meta.lua
 
 --- ==============================================================================
---- MODULE: Linux Meta Test Module Manifest
+--- MODULE: Linux Test Module Manifest, Last Part
 --- DESCRIPTION:
---- The source and harness checks of test_manifest.lua (tests/meta), which joins
---- them after the unit modules.
+--- The end of the list of test_manifest.lua, which joins it: the last unit
+--- modules (the pages), then the source and harness checks (tests/meta).
 --- ==============================================================================
 
 return {
@@ -24,6 +24,7 @@ return {
 	"tests.meta.corpus.test_corpus_keystats_aggregation",
 	"tests.meta.corpus.test_corpus_keystats_token_encoding",
 	"tests.meta.corpus.test_corpus_ledger_rows",
+	"tests.meta.corpus.test_corpus_ledger_version",
 	"tests.meta.corpus.test_corpus_transfer_job",
 	"tests.meta.corpus.test_corpus_vault_codec",
 	"tests.meta.corpus.test_corpus_vault_commands",

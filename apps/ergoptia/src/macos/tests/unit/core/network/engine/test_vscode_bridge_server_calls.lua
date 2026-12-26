@@ -109,15 +109,20 @@ end
 --- @return table rig Bridge, recorded calls and logs, clock and callback getter.
 local function load_rig(replies)
 	replies = replies or {}
-	local rig = { calls = {}, announced = 0, levels = {}, messages = {}, now = 1000, servers = 0 }
+	local rig = { calls = {}, lines = {}, announced = 0, levels = {}, messages = {}, now = 1000, servers = 0 }
 	local logger = helpers.make_logger_stub()
 	for _, level in ipairs({ "warn", "error" }) do
-		logger[level] = function(_, format, ...)
+		logger[level] = function(tag, format, ...)
+			rig.lines[#rig.lines + 1] = level .. " " .. tag
 			rig.levels[#rig.levels + 1] = level
 			rig.messages[#rig.messages + 1] = string.format(format, ...)
 		end
 	end
-	logger.info = function() rig.announced = rig.announced + 1 end
+	logger.debug = function(tag) rig.lines[#rig.lines + 1] = "debug " .. tag end
+	logger.info = function(tag)
+		rig.lines[#rig.lines + 1] = "info " .. tag
+		rig.announced = rig.announced + 1
+	end
 	package.loaded["core.logger.engine.logger"] = logger
 
 	--- Records one native call and applies its next queued reply.
@@ -185,7 +190,8 @@ helpers.describe("vscode_bridge server native calls", function()
 		helpers.assert_eq(rig.bridge.stop_server(), true, "a settled stop has nothing left to do")
 		helpers.assert_eq(rig.calls, joined(START_CALLS, STOP_CALLS))
 		helpers.assert_eq(rig.announced, 2, "a stop that stops nothing announces nothing")
-		helpers.assert_eq(rig.levels, {}, "the nominal lifecycle reports no problem")
+		helpers.assert_eq(rig.lines, { "debug vscode_bridge", "info vscode_bridge",
+			"debug vscode_bridge", "info vscode_bridge" }, "each step is opened, then concluded, without a problem")
 	end)
 
 	case("a stop before any start touches nothing", function()
@@ -233,6 +239,8 @@ helpers.describe("vscode_bridge server refused start", function()
 	end)
 
 	case("each refused step stops there and closes the candidate at once", function()
+		local stages = { setInterface = "interface configuration", setPort = "port configuration",
+			setCallback = "callback configuration", start = "activation", getPort = "bind verification" }
 		for index, method in ipairs({ "setInterface", "setPort", "setCallback", "start", "getPort" }) do
 			for _, refusal in ipairs({
 				{ label = "throw", reply = { throws = "native refusal" }, detail = "native refusal" },
@@ -246,6 +254,7 @@ helpers.describe("vscode_bridge server refused start", function()
 				helpers.assert_eq(rig.calls, joined(start_calls_until(index + 1), STOP_CALLS), label)
 				helpers.assert_eq(rig.levels, { "error" }, label)
 				assert_logged(rig, refusal.detail, label)
+				assert_logged(rig, stages[method] .. " failed", label)
 				helpers.assert_eq(rig.bridge.stop_server(), true, label)
 				helpers.assert_eq(rig.calls, joined(start_calls_until(index + 1), STOP_CALLS),
 					label .. ": the closed candidate must not be stopped twice")
@@ -264,6 +273,8 @@ helpers.describe("vscode_bridge server refused start", function()
 		helpers.assert_eq(rig.levels, { "error", "error", "error" },
 			"the refusal, the failed stop and the pending cleanup are three facts")
 		assert_logged(rig, "stop exploded", "rollback")
+		assert_logged(rig, "startup rollback did not stop", "rollback")
+		assert_logged(rig, "after port configuration failure", "rollback")
 		helpers.assert_eq(rig.bridge.start_server(), false)
 		helpers.assert_eq(rig.servers, 1, "no second server while the first may still listen")
 		helpers.assert_eq(rig.bridge.start_server(), true)
@@ -295,6 +306,7 @@ helpers.describe("vscode_bridge server refused stop", function()
 			helpers.assert_eq(rig.calls, joined(START_CALLS, refusal.calls), refusal.label)
 			helpers.assert_eq(rig.levels, { "error" }, refusal.label)
 			assert_logged(rig, refusal.detail, refusal.label)
+			assert_logged(rig, "HTTP server shutdown ", refusal.label)
 			helpers.assert_eq(rig.bridge.get_caret(5).line, 7,
 				refusal.label .. ": a server still up keeps its caret")
 			helpers.assert_eq(rig.bridge.stop_server(), true, refusal.label)

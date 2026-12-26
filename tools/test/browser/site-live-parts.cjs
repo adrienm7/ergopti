@@ -30,12 +30,13 @@ const RELEASE = Object.freeze({
 	[`${APP_FILE}.exe`]: 28_580_352,
 	[`${APP_FILE}.exe.sig`]: 89,
 	'Former.app.zip': 40_828_577,
+	[`${APP_FILE}-android.apk`]: 2_512_000,
 	'Former.app.tar.xz': 24_000_744,
 	[`${LAYOUT_FILE}_windows.exe`]: 1_662_976,
 	[`${LAYOUT_FILE}_macOS.zip`]: 309_047,
 	[`${LAYOUT_FILE}_xkb.zip`]: 54_118
 });
-const SIZES = ['28.6 MB', '40.8 MB', '1.7 MB', '309 kB', '54 kB'];
+const SIZES = ['28.6 MB', '40.8 MB', '2.5 MB', '1.7 MB', '309 kB', '54 kB'];
 /** Longer than any delay the app uses. */
 const HELD_MS = 700;
 
@@ -110,7 +111,7 @@ async function exerciseDownloads(page, address) {
 		'No answer, no size'
 	);
 	assert.ok(
-		refused.every(({ href }) => href.includes('/releases/latest')),
+		refused.every(({ href }) => href.includes('/adrienm7/ergopti/releases')),
 		'The links remain'
 	);
 	assert.deepEqual(
@@ -165,10 +166,7 @@ function justified(page) {
 
 /** Paragraphs fill their lines on a wide screen: never a title, a phone, nor a reader who refused it. */
 async function exerciseJustification(page, address) {
-	const pages = [
-		['/fr/legal/privacy', 'a new page'],
-		['/ergopti/presentation', 'a former page']
-	];
+	const route = '/fr/legal/privacy';
 	const size = page.viewportSize();
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.goto(`${address}/`, { waitUntil: 'networkidle' });
@@ -177,23 +175,20 @@ async function exerciseJustification(page, address) {
 		.evaluateAll((texts) => texts.map((text) => getComputedStyle(text).textAlign));
 	assert.ok(centred.length > 0, 'The home page has centred texts');
 	assert.deepEqual([...new Set(centred)], ['center'], 'Justification leaves centred texts alone');
-	for (const [route, name] of pages) {
-		await page.setViewportSize({ width: 1280, height: 900 });
-		// Once its keyboards came: leaving during their request would log a failure.
-		await page.goto(`${address}${route}`, { waitUntil: 'networkidle' });
-		const wide = await justified(page);
-		assert.ok(wide.includes('p'), `The paragraphs of ${name} are justified on a wide screen`);
-		assert.deepEqual(
-			wide.filter((text) => !['p', 'li', 'dd'].includes(text)),
-			[],
-			`Only the running text of ${name} is justified`
-		);
-		await page.evaluate(() => document.documentElement.setAttribute('data-a11y-align', 'start'));
-		assert.deepEqual(await justified(page), [], `The reader's setting aligns ${name} to the start`);
-		await page.evaluate(() => document.documentElement.removeAttribute('data-a11y-align'));
-		await page.setViewportSize({ width: 390, height: 844 });
-		assert.deepEqual(await justified(page), [], `Nothing is justified on a phone, on ${name}`);
-	}
+	await page.setViewportSize({ width: 1280, height: 900 });
+	await page.goto(`${address}${route}`, { waitUntil: 'networkidle' });
+	const wide = await justified(page);
+	assert.ok(wide.includes('p'), `The paragraphs of a page are justified on a wide screen`);
+	assert.deepEqual(
+		wide.filter((text) => !['p', 'li', 'dd'].includes(text)),
+		[],
+		`Only the running text of a page is justified`
+	);
+	await page.evaluate(() => document.documentElement.setAttribute('data-a11y-align', 'start'));
+	assert.deepEqual(await justified(page), [], `The reader's setting aligns a page to the start`);
+	await page.evaluate(() => document.documentElement.removeAttribute('data-a11y-align'));
+	await page.setViewportSize({ width: 390, height: 844 });
+	assert.deepEqual(await justified(page), [], `Nothing is justified on a phone`);
 	await page.setViewportSize(size);
 }
 

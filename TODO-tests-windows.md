@@ -19,7 +19,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
    (`--rerun-failures`), the twelfth, the OS-call purity ratchet, was fixed. The owned daemon's proxy (743181a933)
    has still not run live.
 2. Field report: run with Windows PowerShell 5.1 on 2026-11-23 beside a developer driver
-   (`powershell -ExecutionPolicy Bypass -File tools/dev/collect-windows-field-report.ps1 -NoPush`): network,
+   (`powershell -ExecutionPolicy Bypass -File tools/dev/field-report/collect-windows-field-report.ps1 -NoPush`): network,
    composer and `driver_reload` (3,890 ms) pass, no error; the idle CPU of 7.9 % was the developer source watcher
    (fixed, 2.1 % after); the commit left a stale index (fixed). Left: the `pwsh` run (PowerShell 7 is not installed
    on the PC), and the boot cost (3,010 ms at start, 3,895 ms after the reload, budget 2,500 ms) measured on an idle
@@ -73,6 +73,8 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: custom_layout_resave --> **The Lab's custom layout in the emulation picker (d2b9c734):** a
       layout saved before this change is greyed (« saved without its compiled form »): open it in the Lab and save it
       again, then « Disposition à émuler » lists it under its title after the built-in rows; choose it: it types.
+      « Partir de » (2026-12-25): save two layouts, choose « Nouvelle »: both are first in the list, « Ouvrir cette
+      disposition » opens one under its own name and saving updates that file, not a copy.
 - [ ] <!-- field-point: deferred_submenu_probe --> **Slow AI and layout submenus (2026-12-21):** open the IA and
       Disposition submenus after a reload, then export the logs: send the `Deferred submenu '<list>' probe:` lines,
       which name the slowest parts of a `Menu.deferred_build` over its budget (no cause is known yet).
@@ -237,7 +239,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: studio_windows_installer --> **Layout editor's Windows installer (2026-11-15):** from the Studio (site or app), « Format » « Windows
       installer (.zip) » then « Download » on Ergopti, unzip, run `kbdergop-setup.exe` as administrator: the layout is
       listed and types as with the tool's own installer; edit `layout.ini` (a space, an extra key or line) and run it
-      again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key. See
+      again: it refuses before writing anything; uninstall from Settings → Apps leaves no `a0nn040c` key, and
+      `HKCU\Keyboard Layout\Substitutes` and `Preload` no longer name it. Use a build after 2026-12-24: every
+      earlier one (v1.0.10 to v1.2.0) stopped with « The recorded keyboard layout identifier is out of range ». The
+      fix was run under Wine from a 64-bit build only, so this is the shipped 32-bit file's first run. See
       packages/layout/generator/docs/layout-windows-dll.md « Windows check », step 6.
 - [ ] <!-- field-point: layout_capabilities --> Layout capabilities (2026-11-19): with French AZERTY selected and no layout emulated, « Couches émulées »
       AltGr on types Ergopti's AltGr symbols over AZERTY, Ctrl+é sends the chosen letter's chord and the number
@@ -720,7 +725,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: github_issue_signed_in --> "Create a GitHub issue" signed in opens the form with no "Whoops" page (4e63c54c8a).
 - [ ] <!-- field-point: developer_mode --> Developer mode: a source-mode driver ignores `taskkill /PID` without `/F` (2026-11-17; File > Exit closes it
       cleanly), and `run-windows-dev.ps1` closes the exe with the same `taskkill /IM`: check that the exe does close.
-      `tools\dev\run-windows-dev.ps1` with the exe running closes the exe, the tray appears, saving
+      `tools\dev\run-app\run-windows-dev.ps1` with the exe running closes the exe, the tray appears, saving
       an `.ahk` reloads once; `npm run dev:windows` from Git Bash and cmd; double-click `ErgoptiPlus.ahk` with and
       without the exe (expected lines in `apps/ergoptia/docs/design/developer-mode.md`).
 - [ ] <!-- field-point: corporate_network --> Corporate network (item 62; 1d15b51e66, 7c001b2456): Debug > diagnostics (`github_api`, `proxy_pac`), a model

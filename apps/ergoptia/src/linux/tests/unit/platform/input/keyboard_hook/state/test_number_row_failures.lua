@@ -97,6 +97,7 @@ helpers.describe("keyboard hook: a digit the desktop refuses half-way", function
 				helpers.assert_eq(s.writer.output_view(s.output), nil, message .. ": so the virtual keyboard is destroyed")
 				helpers.assert_eq(Rows.typed(row), "", message)
 				helpers.assert_eq(Rows.count(row, "commit"), 0, message)
+				helpers.assert_eq({ s.hook.release_remapped(), Rows.count(row, "close") }, { true, 1 }, message .. ": the rows owe it nothing more")
 			end)
 		end
 	end)

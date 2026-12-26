@@ -4,6 +4,7 @@
 ; Source: _shared/metrics/data/ledger_rows.json.
 
 global LEDGER_ROW_FORMAT_VERSION := 2
+global LEDGER_VERSION := 1
 global LEDGER_ROW_IDLE_CUT_MS := 5000
 global LEDGER_ROW_MAX_EVENTS := 256
 global LEDGER_ROW_MAX_EVENTS_JSON_BYTES := 30
