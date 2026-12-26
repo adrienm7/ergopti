@@ -1338,8 +1338,8 @@ final class KeyboardView extends View {
 		GLOW_REST_MS = 60000;
 	/** When it glows: only while ★ would write a hotstring, blue and still the rest of the time; or always. */
 	static final String GLOW_WHEN = "glowWhen";
-	static final String[] GLOW_WHENS = { "useful", "always" },
-		GLOW_WHEN_NAMES = { "Quand un raccourci existe", "Toujours" };
+	static final String[] GLOW_WHENS = Shared.Choices.GLOW_WHEN_ID,
+		GLOW_WHEN_NAMES = Shared.Choices.GLOW_WHEN_NAME;
 	private static final float GLOW_IN_MS = 700;
 	/** When the text before the cursor became one that ★ completes; 0 while it is not. */
 	private long readied;

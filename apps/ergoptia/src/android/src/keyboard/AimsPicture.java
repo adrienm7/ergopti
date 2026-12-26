@@ -148,14 +148,7 @@ final class AimsPicture extends FrameLayout {
 	// ----- In the settings -----
 
 	/** @param keys A keyboard to draw, as the user has it on this screen. */
-	static void settings(final Ui ui, final KeyboardView keys, final Act again) {
-		boolean on = ui.prefs.getBoolean(Aims.ON, true);
-		ui.card(
-			"Zones apprises",
-			"Le clavier retient où se pose le doigt sur chaque touche, puis décale les zones, jamais le dessin. Tout reste sur l’appareil ; rien n’est appris dans un mot de passe."
-		);
-		ui.toggle("Apprendre où se posent les doigts", "", Aims.ON, true, again);
-		if (!on) return;
+	static void learned(final Ui ui, final KeyboardView keys, final Act again) {
 		AimsPicture picture = new AimsPicture(ui.a, keys);
 		FrameLayout around = new FrameLayout(ui.a);
 		around.setPadding(0, ui.px(10), 0, ui.px(6));

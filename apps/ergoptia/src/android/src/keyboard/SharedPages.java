@@ -39,7 +39,11 @@ final class SharedPages {
 		}
 	}
 
-	void draw(String page) {
+	/** The mode whose settings are shown, for those that each mode has of its own. */
+	private Mode mode;
+
+	void draw(Mode mode, String page) {
+		this.mode = mode;
 		try {
 			JSONArray sections = pages.getJSONArray(page);
 			for (int i = 0; i < sections.length(); i++) {
@@ -58,7 +62,7 @@ final class SharedPages {
 		String type = r.getString("type"),
 			name = r.optString("label"),
 			help = r.optString("help"),
-			key = r.optString("id");
+			key = r.optString("id") + (r.optBoolean("perMode") ? mode.key : "");
 		Act then = r.optBoolean("redraws") ? again : null;
 		if (type.equals("slot")) slots.fill(r.getString("slot"));
 		else if (type.equals("switch")) ui.toggle(name, help, key, r.getBoolean("default"), then);
@@ -66,7 +70,7 @@ final class SharedPages {
 			name,
 			r.optString("unit"),
 			key,
-			r.getInt("default"),
+			r.has("follows") ? prefs.getInt(r.getString("follows"), r.getInt("default")) : r.getInt("default"),
 			r.getInt("min"),
 			r.getInt("max"),
 			r.getInt("step")
@@ -95,10 +99,13 @@ final class SharedPages {
 		JSONObject when = it.optJSONObject("when");
 		if (when == null) return true;
 		String key = when.getString("id");
-		Object usual = usual(key),
-			now = prefs.getAll().get(key);
-		JSONArray in = when.getJSONArray("in");
-		for (int i = 0; i < in.length(); i++) if (in.get(i).equals(now == null ? usual : now)) return true;
+		Object value = prefs.getAll().get(key);
+		if (value == null) value = when.has("default") ? when.get("default") : usual(key);
+		return when.has("in") ? holds(when.getJSONArray("in"), value) : !holds(when.getJSONArray("notIn"), value);
+	}
+
+	private static boolean holds(JSONArray values, Object value) throws JSONException {
+		for (int i = 0; i < values.length(); i++) if (values.get(i).equals(value)) return true;
 		return false;
 	}
 

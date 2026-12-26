@@ -129,11 +129,22 @@ for (const row of rows) {
 		const ids = lists[file][name].map(({ id, count }) => id ?? count);
 		assert.ok(ids.includes(row.default), `${row.id}: « ${row.default} » is none of its choices`);
 	} else assert.equal(typeof row.default, TYPES[row.type], row.id);
+	if (row.follows) assert.ok(settings.has(row.follows), `${row.id}: no setting ${row.follows}`);
 	if (row.type === 'slider')
 		assert.ok(row.min <= row.default && row.default <= row.max, `${row.id}: beyond its ends`);
 }
 for (const { when } of [...rows, ...Object.values(pages).flat()])
-	if (when) assert.ok(settings.has(when.id), `when: no setting « ${when.id} »`);
+	if (when)
+		assert.ok(
+			settings.has(when.id) || when.default !== undefined,
+			`when: no setting « ${when.id} »`
+		);
+const themes = lists.look.themes.map(({ id }) => id);
+for (const { when } of [...rows, ...Object.values(pages).flat()])
+	if (when?.id === 'theme') {
+		assert.equal(when.default, themes[0], 'the first theme is the one until the user chooses');
+		for (const id of when.in ?? when.notIn) assert.ok(themes.includes(id), `when: no theme ${id}`);
+	}
 
 /**
  * The defaults the Android code reads a setting with, when it writes them as plain values.
