@@ -104,7 +104,7 @@ local function cancel_over_new_pull(world, after_start)
 	helpers.assert_eq(#world.pulls, 2)
 end
 
-helpers.describe("Ollama model download: a pull started while an old one is cancelled", function()
+helpers.describe("Ollama model download: a pull started while an old one is canceled", function()
 	helpers.it("keeps the new running pull", function()
 		World.run(function(world)
 			cancel_over_new_pull(world, function() end)

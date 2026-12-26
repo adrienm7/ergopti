@@ -111,7 +111,7 @@ end)
 -- =====================================
 
 helpers.describe("model inventory: a settled request", function()
-	case("is cancelled once when the list is cancelled as it is logged", function(world)
+	case("is canceled once when the list is canceled as it is logged", function(world)
 		local request = answered(world)
 		world.on_log = function()
 			world.on_log = nil

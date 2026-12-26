@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import scripts from '../../../../dev/ahk-reload-scripts.cjs';
+import scripts from '../../../../dev/ahk/ahk-reload-scripts.cjs';
 import { APP, harness } from './lib/reload-machine.js';
 
 /** A trace module that records its calls and reports one loss. */

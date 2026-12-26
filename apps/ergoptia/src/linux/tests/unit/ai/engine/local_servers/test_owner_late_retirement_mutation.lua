@@ -75,7 +75,7 @@ helpers.describe("local server owners that retire after their check", function()
 		World.run(function(Servers, world)
 			local first
 			on_cancel(world, function(operation)
-				-- Whichever request is cancelled second closes both
+				-- Whichever request is canceled second closes both
 				if not first then first = operation; return end
 				first.settled = true
 				first.observer()

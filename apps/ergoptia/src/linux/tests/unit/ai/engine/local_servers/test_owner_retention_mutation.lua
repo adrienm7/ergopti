@@ -31,7 +31,7 @@ end
 -- =====================================
 
 helpers.describe("local server deferred probes", function()
-	helpers.it("let go of their caller once cancelled", function()
+	helpers.it("let go of their caller once canceled", function()
 		World.run(function(Servers, world)
 			local held = Steps.watch(function(admit) queue(Servers, world, admit) end)
 			Servers.cancel()

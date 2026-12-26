@@ -600,7 +600,8 @@ local function handle_message(msg, owner)
 		end,
 		read_store = function() return FileSystem.read_with_status(EditorRequests.store_path(_toml_path)) end,
 		write_store = function(text)
-			return FileSystem.write(EditorRequests.store_path(_toml_path), text) == true
+			if SaveValidation.write_drafts(FileSystem, EditorRequests.store_path(_toml_path), text, owner.save_refused) then return true end
+			pcall(notifications.notify, i18n.get("editor.hotstrings.save_error"), nil, "error")
 		end,
 	}, action, data) then return end
 

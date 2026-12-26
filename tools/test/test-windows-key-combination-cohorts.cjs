@@ -445,9 +445,9 @@ const pacFixture = (callback) => {
 			'apps/ergoptia/src/_shared/core/network/data/pac_helpers.js',
 			'apps/ergoptia/src/_shared/core/network/native/pac_runtime.c',
 			'apps/ergoptia/src/_shared/core/network/native/pac_runtime.h',
-			'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac_platform.c',
-			'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac_platform.h',
-			'apps/ergoptia/src/windows/shortcuts/native/ergopti_network_pac.c',
+			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.c',
+			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac_platform.h',
+			'apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c',
 			'tools/build/build_windows_nav_owner.ps1',
 			'tools/build/build_windows_network_pac.ps1',
 			'tools/build/prepare_network_pac_sources.py'

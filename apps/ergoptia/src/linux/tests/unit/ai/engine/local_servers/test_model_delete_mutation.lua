@@ -94,7 +94,7 @@ helpers.describe("Ollama model delete: admission and races", function()
 		end)
 	end)
 
-	helpers.it("stays silent about a late result of a cancelled removal", function()
+	helpers.it("stays silent about a late result of a canceled removal", function()
 		run(function(world)
 			-- The settlement notice is delivered after cancel has returned.
 			world.quiet_cancel = true
@@ -107,7 +107,7 @@ helpers.describe("Ollama model delete: admission and races", function()
 		end)
 	end)
 
-	helpers.it("keeps the slot of a removal started while the cancelled one retires", function()
+	helpers.it("keeps the slot of a removal started while the canceled one retires", function()
 		run(function(world)
 			helpers.assert_true(world.Delete.start(URL, "qwen:2b", noop))
 			world.during_cancel = function()

@@ -9,7 +9,7 @@
 //   4. Section spacing — major sections need 5 blank lines before, minor 3
 //   5. Banner alignment — = counts must match title line length exactly
 //   6. Hex colour literals — only the theme files may spell a colour; the others are held to
-//      tools/lint/hex-literal-baseline.json, which can only shrink
+//      tools/lint/baselines/hex-literal-baseline.json, which can only shrink
 //
 // Every check takes the checkout it reads, so the tests run the lint on planted
 // trees.
@@ -475,7 +475,7 @@ const THEME_OWNER_FILES = new Set([
 	// The pages' canvas, from the same scale, for the Linux windows.
 	repoExpand('{ergoptia.linux}/_generated/page_canvas.lua')
 ]);
-const HEX_BASELINE = '{tools}/lint/hex-literal-baseline.json';
+const HEX_BASELINE = '{tools}/lint/baselines/hex-literal-baseline.json';
 
 // The literals each file may still spell, from before the theme existed. A file
 // may only go down: a rise is a new literal outside the theme, and a drop must

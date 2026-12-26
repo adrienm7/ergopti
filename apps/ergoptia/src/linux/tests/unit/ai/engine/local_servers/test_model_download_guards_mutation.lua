@@ -91,7 +91,7 @@ helpers.describe("Ollama model download: consent lost around settlement", functi
 			end
 			world.pulls[1].done({ ok = true })
 			helpers.assert_eq(world.window.retired_session, 11)
-			helpers.assert_eq(world.window.completions[1][2], false, "a revoked success is shown as cancelled")
+			helpers.assert_eq(world.window.completions[1][2], false, "a revoked success is shown as canceled")
 		end)
 	end)
 
@@ -149,7 +149,7 @@ helpers.describe("Ollama model download: repeated and late completions", functio
 			end })
 			world.answer({ ok = true })
 			helpers.assert_eq(#world.pulls, 2, "one retry is dispatched")
-			helpers.assert_eq(world.pulls[2].op.cancels, 0, "the retry is not cancelled")
+			helpers.assert_eq(world.pulls[2].op.cancels, 0, "the retry is not canceled")
 			helpers.assert_eq(#world.window.completions, 0)
 			helpers.assert_eq(done, 0)
 			helpers.assert_true(world.Download.is_active())
@@ -192,7 +192,7 @@ helpers.describe("Ollama model download: repeated and late completions", functio
 	end)
 end)
 
-helpers.describe("Ollama model download: dispatch over an unsettled or cancelled request", function()
+helpers.describe("Ollama model download: dispatch over an unsettled or canceled request", function()
 	helpers.it("does not dispatch a digest retry over a shutdown the window refused", function()
 		World.run(function(world)
 			helpers.assert_true(world.start())

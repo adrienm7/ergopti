@@ -1234,7 +1234,7 @@ function M.bind_wrap_text_if_selected(get_wrap_pairs, admission_guard)
 		if pair ~= nil and (type(pair) ~= "table" or type(pair.left) ~= "string"
 			or type(pair.right) ~= "string") then
 			SyntheticInput.defer_after_callback("wrap-pair validation diagnostic", function()
-				Logger.error(LOG, "Invalid active wrap pair for key %q.", ch)
+				Logger.error(LOG, "Invalid active wrap pair for the typed symbol (key withheld).")
 			end)
 			return finish_tap(false, fence_events)
 		end
@@ -1245,8 +1245,8 @@ function M.bind_wrap_text_if_selected(get_wrap_pairs, admission_guard)
 		local sel = pair and read_wrap_ax_selection_cached() or nil
 		local decision = M.wrap_event_decision(flags, ch, pairs_tbl, sel ~= nil)
 		if ch:match("%w") == nil and ch:match("%s") == nil then
-			Logger.debug(LOG, "wrap key=%q alt=%s match=%s sel=%s => %s",
-				ch, tostring(flags.alt == true), tostring(pair ~= nil),
+			Logger.debug(LOG, "wrap alt=%s match=%s sel=%s => %s",
+				tostring(flags.alt == true), tostring(pair ~= nil),
 				tostring(sel ~= nil), decision)
 		end
 

@@ -31,15 +31,28 @@ the same vectors. `src/<os>/engine/` also holds each driver's layer, which
 decides when the engine is asked: after the hotstrings, outside the applications
 where the user wants nothing corrected.
 
+`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.
+`WordEngine` predicts the next word, completes and corrects from the words before the cursor;
+`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives
+it a password field. It asks from a thread of its own, never from the one that draws the keys.
+
 ## Data
 
 - `catalog/common/constants.toml`: every threshold and edit cost, read by the
   build and by the three drivers.
 - `catalog/common/charset.txt`: the letters, their capitals and their base form.
 - `catalog/common/excluded_apps.json`: where the layer stays silent.
-- `catalog/common/dictionaries/`: the word lists with their sources, licences and
+- `catalog/common/dictionaries/`: the word lists with their sources, licenses and
   notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and
   `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.
+
+- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user
+  chooses from. `context_sources.json` pins the sentences and states their license.
+- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by
+  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.
+  `never_suggested.txt` beside it lists the words that are never offered.
+
+These are not mounted in the desktop applications.
 
 ## Tests
 
@@ -49,13 +62,15 @@ Run the module's test from the repository root:
 npm run test:dictionaries
 ```
 
-It rebuilds the lists and refuses a changed byte. `tests/common/unit/` holds the
+It rebuilds the lists and refuses a changed byte. `npm run test:word-context` (needs a JDK)
+compiles the Java engine, replays `tests/android/unit/context.cases.json` and measures the quality
+on sentences the data never learned from, against the floors of `context_quality.json`. `tests/common/unit/` holds the
 vectors every driver replays; each driver's own tests still live in its `tests/`
 folder and run on its own system.
 
 ## How to add…
 
-- A language: add its source and licence to
+- A language: add its source and license to
   `catalog/common/dictionaries/sources.json`, teach
   `tools/build/build-dictionaries.cjs` to read it, then rebuild.
 - A rule: change `src/common/engine/` and `src/windows/engine/dictionary.ahk`
@@ -70,7 +85,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
 
 - **[aText](https://www.trankynam.com/atext/)**, compared with aText 3.21 (macOS), 1.41 (Windows) on 2026-12-21 (macOS, Windows; proprietary, 21-day free trial; $4.99/year or $29.99 lifetime).
   Shared facts: [packages/features/hotstrings](../hotstrings/competitors.json).
-  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behaviour
+  - [aText documentation](https://trankynam.com/atext/doc/): Expansion, boundary, clipboard and Secure Input behavior
   - [aText site](https://www.trankynam.com/atext/): Auto-correction and sync features
   - [Third-party listing](https://techyorker.com/products/atext/): Price figures
   - Deliberate difference: Our layer looks every word up in a word list and corrects a letter or an accent.

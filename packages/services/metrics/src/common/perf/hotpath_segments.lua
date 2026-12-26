@@ -120,7 +120,7 @@ function M.new_slow_gate()
 end
 
 -- The WARNING line of one slow segment, the same on both Lua drivers
--- (tools/dev/field-log-analyse.py reads it).
+-- (tools/dev/field-report/field-log-analyse.py reads it).
 M.SLOW_LINE = "Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line)."
 
 --- Creates the slow-segment reporter a nesting tracker calls: one WARNING per

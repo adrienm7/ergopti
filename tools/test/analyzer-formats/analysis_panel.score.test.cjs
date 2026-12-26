@@ -57,7 +57,7 @@ function controlsShown(view) {
 	for (const [id, label] of [
 		['corpus', 'Text'],
 		['keyboard', 'Keyboard'],
-		['heat', 'Key colours'],
+		['heat', 'Key colors'],
 		['rank', 'Rank among']
 	]) {
 		const select = $(`.la-panel-controls select#la-panel-${id}`);
@@ -79,7 +79,7 @@ function controlsShown(view) {
 	assert.deepEqual(values('la-panel-rank'), ['library', 'selection']);
 	assert.deepEqual(texts(node.querySelectorAll('#la-panel-rank option')), [
 		'Every library layout',
-		'The layouts ticked in the comparison'
+		'The layouts checked in the comparison'
 	]);
 	assert.deepEqual(texts(node.querySelectorAll('#la-panel-heat option')).slice(0, 4), [
 		'None',
@@ -107,7 +107,7 @@ function emptyPanel(view) {
 	assert.equal(headline.textContent, '', 'nothing is shown before a document');
 	assert.ok(
 		texts(node.querySelectorAll('p.la-panel-note')).includes(
-			'Scored with the weights and ideal finger load set in “Analyse”.'
+			'Scored with the weights and ideal finger load set in “Analyze”.'
 		),
 		'the panel says what it scores with from the start'
 	);
@@ -148,9 +148,9 @@ function headlineShown(view) {
 	assert.equal($('.la-panel-incomplete').textContent, '');
 	const notes = node.querySelectorAll('.la-panel-column p.la-panel-note');
 	assert.ok(
-		texts(notes).includes('Scored with the weights and ideal finger load set in “Analyse”.')
+		texts(notes).includes('Scored with the weights and ideal finger load set in “Analyze”.')
 	);
-	const rankNote = notes.find((p) => p.textContent.startsWith('No layout is ticked'));
+	const rankNote = notes.find((p) => p.textContent.startsWith('No layout is checked'));
 	assert.equal(rankNote.hidden, true);
 	assert.equal($('#la-panel-fingers-title').textContent, 'Finger load (%)');
 	assert.equal($('#la-panel-ngrams-title').textContent, 'Worst n-grams');
@@ -160,7 +160,7 @@ function headlineShown(view) {
 	);
 	assert.equal($('.la-panel-ngrams-box').getAttribute('aria-labelledby'), 'la-panel-ngrams-title');
 	assert.ok($('#la-panel-ngrams.la-panel-ngrams .la-ngram'), 'the worst n-grams are listed');
-	assert.ok(texts(node.querySelectorAll('h3')).includes('Other analysers'));
+	assert.ok(texts(node.querySelectorAll('h3')).includes('Other analyzers'));
 }
 
 /** The columns, the classes the stylesheet lays out and the shortcuts option. */

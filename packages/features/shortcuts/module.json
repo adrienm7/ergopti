@@ -13,7 +13,7 @@
 	},
 	"where": [
 		{
-			"task": "Change how a shortcut sequence is recognised",
+			"task": "Change how a shortcut sequence is recognized",
 			"path": "src/common/engine/sequences/engine.lua"
 		},
 		{

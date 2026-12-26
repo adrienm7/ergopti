@@ -1,4 +1,4 @@
-// shortcuts/native/SystemSwitcherState.swift
+// platform/script_native/SystemSwitcherState.swift
 // Read-only hardware snapshot for the product switcher input owner.
 // This trusted finite executable never posts input, creates children, or grants TCC.
 import ApplicationServices

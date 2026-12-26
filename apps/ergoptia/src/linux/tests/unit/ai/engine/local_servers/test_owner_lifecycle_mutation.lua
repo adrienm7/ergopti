@@ -111,7 +111,7 @@ helpers.describe("local server cancelled scans", function()
 		end)
 	end)
 
-	helpers.it("cancel the owner of a scan cancelled by its own answer", function()
+	helpers.it("cancel the owner of a scan canceled by its own answer", function()
 		World.run(function(Servers, world)
 			local scan_owner
 			world.during_scan = function(scan)
@@ -164,7 +164,7 @@ end)
 -- =====================================
 -- =====================================
 
---- Runs `inside` while a cancellation is cancelling the request in flight.
+--- Runs `inside` while a cancellation is canceling the request in flight.
 local function during_cancellation(Servers, world, inside)
 	-- The owner captures the cancel method at acquisition
 	world.during_get = function(call)
