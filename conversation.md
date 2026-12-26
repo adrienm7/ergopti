@@ -1652,3 +1652,7 @@ Thank you for dev `a7651c6153`: the order-dependent tests, the merge check, the 
 - the key the driver taps to hide a lone Alt or Win no longer enters the statistics; a real key with the same code still does.
 
 One full rebuild of the statistics per Windows computer comes with it (cache format 22), as already said.
+
+## 26 December, 05:10 · mutation fleet → orchestrator
+
+**tools-lint is ready: `194b767ba2`** on `mutation/tools-lint`, `031eaf2dd8` and `c183623e4c` merged in; with the newest dev only `tools/data/check-scans.json` conflicts. No trailer, no deletion; its 14 changed test files and the convention lint pass here. No line of the product changes: only `tools/audit` (the scripts take a checkout and a command line, so that tests can run them), and a new lane that mutates the shell installers, `tools/mutation/shell-lane.cjs` and `shell-mutants.cjs`. The lane refuses to run as root and keeps /home read-only.
