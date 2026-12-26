@@ -65,7 +65,9 @@ local function leaf_cases(helpers)
 		helpers.assert_eq(document, { tap_hold = { keys = { caps_lock = { tap_action = "enter" },
 			escape = { enabled = false } } } })
 	end)
+end
 
+local function hold_writing_cases(helpers)
 	helpers.it("rewrites the three hold fields as one, in the field the hold needs", function()
 		local function after_hold(hold)
 			return saved(file_of("caps_lock", { hold_modifier = "Ctrl", hold_layer = "old", hold_action = "old",
@@ -339,6 +341,7 @@ end
 function M.register(helpers)
 	helpers.describe("tap-hold file translation: writing (tap-hold-translation-writing)", function()
 		leaf_cases(helpers)
+		hold_writing_cases(helpers)
 		carried_cases(helpers)
 		shape_cases(helpers)
 		document_cases(helpers)

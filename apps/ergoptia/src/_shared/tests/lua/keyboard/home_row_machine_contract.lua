@@ -216,7 +216,9 @@ local function hold_cases(helpers)
 		helpers.assert_eq(r.left(), "+ctrl LShift -LShift")
 		helpers.assert_eq(r.machine:close(1400), { "A" }, "a key let go of while down is swallowed")
 	end)
+end
 
+local function one_shot_cases(helpers)
 	helpers.it("passes Escape on when nothing is armed", function()
 		local r = rig()
 		r.down("A", 1000); r.machine:tick(1200); r.down("Esc", 1300)
@@ -329,6 +331,7 @@ function M.register(helpers, driver)
 		decision_cases(helpers)
 		routing_cases(helpers)
 		hold_cases(helpers)
+		one_shot_cases(helpers)
 		stop_cases(helpers)
 	end)
 end
