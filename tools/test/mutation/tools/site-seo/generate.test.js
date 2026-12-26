@@ -103,3 +103,25 @@ test('the base path reaches the page reader', async (t) => {
 	await generate(C, root, { base: '/dev' });
 	assert.match(read(root, 'sitemap-images.xml'), /<image:loc>https:\/\/seo\.test\/dev\/i\.png</);
 });
+
+test('a base path decides which images belong to the build, also after the share images', async (t) => {
+	const made = config((c) => {
+		c.share_image.width = 60;
+		c.share_image.height = 30;
+	});
+	const share = '<meta property="og:image" content="https://seo.test/og/home.png">';
+	const images = '<p><img src="in.png" alt="i"><img src="/out.png" alt="o"></p>';
+	const files = { 'index.html': page('/', share).replace('<p>x</p>', images) };
+	const listed = async (options) => {
+		const root = folder(t, files);
+		await generate(made, root, options);
+		const text = read(root, 'sitemap-images.xml');
+		return [...text.matchAll(/<image:loc>([^<]*)<\/image:loc>/g)].map((match) => match[1]);
+	};
+	const inside = ['https://seo.test/og/home.png', 'https://seo.test/in.png'];
+	assert.deepEqual(await listed(), [...inside, 'https://seo.test/out.png']);
+	assert.deepEqual(await listed({ base: '/dev' }), [
+		'https://seo.test/og/home.png',
+		'https://seo.test/dev/in.png'
+	]);
+});

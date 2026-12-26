@@ -202,7 +202,7 @@ _TLEF_GroupMetadata(Folder) {
 		['s:meta: | a-b: Delay=f:1.5 Color=s:c ShowTooltip=i:0 Priority=i:3 Description=s:d"e', '[_meta.sections.A-b]`ndelay = 1.5`ncolor = "c"`nshow_tooltip = false`npriority = 3`ndescription = "d\"e"`nglyph = "x"'],
 		["s:meta: | a: Delay=i:4294967 ShowTooltip=i:1", "[_meta.sections.a]`ndelay = 4294967`npriority = 101`nshow_tooltip = true"], ["s:meta: | a:", "[_meta.sections.a]`ndelay = 4294968"],
 		["s:meta: | a: Delay=i:2 | b: Delay=f:0.5 | c:", "[_meta.section_delays]`nA = 2`nb = 0.5`nc = 4294968`nd = x"], ["s:meta: | a: Delay=i:2 Priority=i:1", "[_meta.section_delays]`na = 2`n[_meta.sections.a]`npriority = 1"],
-		["s:meta: Priority=i:1 | a: Delay=i:2", "[_meta.sections.a]`ndelay = 2`n[_meta]`npriority = 1"], ["s:meta: Delay=i:1", "[_meta]`ndelay = 1`n[plain]`ndelay = 5`n[[words]]`n[_meta]`ndelay = 9"], ["s:meta: | a: Delay=i:1", "[_meta.sections.a]`ndelay = 1`n[plain]`ndelay = 5"]])
+		["s:meta: Priority=i:1 | a: Delay=i:2", "[_meta.sections.a]`ndelay = 2`n[_meta]`npriority = 1"], ["s:meta: Delay=i:9", "[_meta]`ndelay = 1`n[plain]`ndelay = 5`n[[words]]`n[_meta]`ndelay = 9"], ["s:meta: | a: Delay=i:1", "[_meta.sections.a]`ndelay = 1`n[plain]`ndelay = 5"]])
 	Path := Folder . "\kept.toml", Broken := Folder . "\folder", Missing := Folder . "\none.toml"
 	FileAppend("[_meta]`ndelay = 1", Path, "UTF-8-RAW")
 	DirCreate(Broken)

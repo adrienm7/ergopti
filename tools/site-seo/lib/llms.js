@@ -57,7 +57,8 @@ export function buildLlmsTxt(config, pages) {
 	}
 	const titles = [...groups.keys()].sort((a, b) => {
 		const rank = (title) => (order.includes(title) ? order.indexOf(title) : order.length);
-		return rank(a) - rank(b) || (a < b ? -1 : a > b ? 1 : 0);
+		// Titles are Map keys, so two of them are never equal.
+		return rank(a) - rank(b) || (a < b ? -1 : 1);
 	});
 	const lines = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
 	if (home)
@@ -96,7 +97,7 @@ function inline(node, page, config) {
 	if (BLOCK_SKIP.has(node.tag) || isHidden(node)) return '';
 	const inner = node.children.map((child) => inline(child, page, config)).join('');
 	if (node.tag === 'a' && node.attrs.href) {
-		const label = inner.replace(/\s+/g, ' ').trim();
+		const label = inner.replace(/\s/g, ' ').trim();
 		if (!label) return '';
 		const resolved = resolveLink(page, node.attrs.href, config);
 		if (resolved === null)
@@ -154,7 +155,7 @@ export function pageMarkdown(config, page) {
 				if (text)
 					blocks.push(child.tag === 'blockquote' ? `> ${text.replace(/\n/g, '\n> ')}` : text);
 			} else if (child.tag === 'ul' || child.tag === 'ol') {
-				const items = child.children.filter((item) => item.type === 'element' && item.tag === 'li');
+				const items = child.children.filter((item) => item.tag === 'li');
 				const lines = items
 					.map((item, index) => {
 						const text = clean(inline(item, page, config)).replace(/\n+/g, ' ');
@@ -175,9 +176,7 @@ export function pageMarkdown(config, page) {
 							if (part.tag === 'tr')
 								rows.push(
 									part.children
-										.filter(
-											(cell) => cell.type === 'element' && (cell.tag === 'td' || cell.tag === 'th')
-										)
+										.filter((cell) => cell.tag === 'td' || cell.tag === 'th')
 										.map((cell) =>
 											clean(inline(cell, page, config))
 												.replace(/\n+/g, ' ')

@@ -73,17 +73,6 @@ local function saved_choices(opts, current)
 	return result
 end
 
---- The current choice of the settings, in the vocabulary of the choices.
---- @param settings table layouts/engine/emulation/settings.lua's resolve result.
---- @param emulated_layout string|nil The registry id chosen outside the built-in variants.
---- @return string "none", "ergopti", "ergopti_plus" or a registry id.
-local function current_choice(settings, emulated_layout)
-	if type(emulated_layout) == "string" and emulated_layout ~= "" then return emulated_layout end
-	-- The selection alone: the layer switches select no layout.
-	if settings.id == nil then return "none" end
-	return settings.id == "ergopti_plus" and "ergopti_plus" or "ergopti"
-end
-
 --- Every choice, the choice in force and its label.
 --- @param opts table { t, settings, snapshot = layout registry snapshot,
 ---   fold = text_fold.json's folding map, which orders the registry layouts }
@@ -111,10 +100,8 @@ local function all_choices(opts)
 	-- The order Windows reads with StrCompare(..., "Locale"): « bépo » among the b.
 	table.sort(registry_ids, FoldCollation.comparator(opts.fold,
 		function(entry) return entry.name end, function(entry) return entry.id end))
-	-- The id stored in emulated_layout tells a registry choice from a built-in one.
-	local emulated_layout = settings.id ~= nil and settings.id ~= "ergopti" and settings.id ~= "ergopti_plus"
-		and settings.id or nil
-	local current = current_choice(settings, emulated_layout)
+	-- The selection alone: the layer switches select no layout.
+	local current = settings.id or "none"
 	local choices, shown = {}, nil
 	local function add(value, label, download_first)
 		if value == current then shown = label end
