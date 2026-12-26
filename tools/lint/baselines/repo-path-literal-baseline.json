@@ -2,8 +2,8 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2164,
-		"total": 9504,
-		"slash": 8096,
+		"total": 9502,
+		"slash": 8094,
 		"hop": 915,
 		"piecewise": 454,
 		"backslash": 39
@@ -4742,7 +4742,7 @@
 		},
 		"tools/test/test-ahk-suite-manifest.cjs": {
 			"hop": 1,
-			"slash": 22
+			"slash": 20
 		},
 		"tools/test/test-ahk-tap-follower.cjs": {
 			"slash": 3
