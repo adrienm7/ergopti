@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:23 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 00:27 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -45,3 +45,4 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/web-dialogs-tests` | 26/12 23:53 | 30 | `27dce56a6d` | test(ui): register the dialog page tests |
 | `mutation/web-hotstring-editor-tests` | 26/12 23:54 | 47 | `40869015c0` | docs(repo): record the state of the hotstring editor mutation lot |
 | `mutation/web-imports-palette-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/web-layout-editor-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
