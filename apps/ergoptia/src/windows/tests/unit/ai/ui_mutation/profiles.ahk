@@ -20,3 +20,7 @@
 #Include profiles/test_editor_host.ahk
 #Include profiles/test_editor_context.ahk
 #Include profiles/test_editor_persist.ahk
+#Include profiles/test_g7kill_menu.ahk
+#Include profiles/test_g7kill_hotkeys.ahk
+#Include profiles/test_g7kill_editor.ahk
+#Include profiles/test_g7kill_fresh.ahk
