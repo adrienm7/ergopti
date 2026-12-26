@@ -255,7 +255,7 @@ test('another list of the picker order is left alone', () => {
 test('an action macOS has before the heading does not count for the group', () => {
 	const source = SOURCE.replace(
 		'    "##edition",\n    "copy",\n    "paste",\n',
-		'    "copy",\n    "##edition",\n    "other_1",\n'
+		'    "mid",\n    "##edition",\n    "other_1",\n'
 	);
 	assert.throws(() => planner().plan(tree(source), request), /macOS has no action before zz_1/);
 });
