@@ -41,6 +41,8 @@ final class Hotstrings {
 		end = new HashMap<String, List<Entry>>();
 	final List<Entry> all = new ArrayList<Entry>();
 	private int longest = 0;
+	/** The letters from which a word announces its hotstrings. */
+	static final int SHORTEST = 2;
 
 	void add(String trigger, String output, int flags, int priority) {
 		Entry e = new Entry();
@@ -59,7 +61,7 @@ final class Hotstrings {
 			m.put(k, l);
 		}
 		l.add(e);
-		Collections.sort(
+		if (l.size() > 1) Collections.sort(
 			l,
 			new Comparator<Entry>() {
 				public int compare(Entry a, Entry b) {
@@ -70,9 +72,19 @@ final class Hotstrings {
 		longest = Math.max(longest, trigger.length());
 	}
 
+	/** Under this, a character has one capital and one small letter, whatever stands around it. */
+	private static final char SIMPLE = '\u0130';
+
 	private static String map(String s, boolean up) {
-		StringBuilder b = new StringBuilder();
-		for (int i = 0; i < s.length(); ) {
+		int same = 0;
+		while (same < s.length() && s.charAt(same) < SIMPLE && s.charAt(same) == simple(s.charAt(same), up)) same++;
+		if (same == s.length()) return s;
+		StringBuilder b = new StringBuilder(s.length()).append(s, 0, same);
+		for (int i = same; i < s.length(); ) {
+			if (s.charAt(i) < SIMPLE) {
+				b.append(simple(s.charAt(i++), up));
+				continue;
+			}
 			int c = s.codePointAt(i),
 				n = Character.charCount(c);
 			String p = s.substring(i, i + n),
@@ -81,6 +93,10 @@ final class Hotstrings {
 			i += n;
 		}
 		return b.toString();
+	}
+
+	private static char simple(char c, boolean up) {
+		return up ? Character.toUpperCase(c) : Character.toLowerCase(c);
 	}
 
 	static String lower(String s) {
@@ -205,7 +221,7 @@ final class Hotstrings {
 	/** Up to `max` entries whose trigger begins with the word being typed. */
 	List<Entry> suggest(String word, int max) {
 		List<Entry> r = new ArrayList<Entry>();
-		if (word.length() < 2) return r;
+		if (word.length() < SHORTEST) return r;
 		String w = lower(word);
 		List<Entry> c = new ArrayList<Entry>();
 		for (Entry e : all)

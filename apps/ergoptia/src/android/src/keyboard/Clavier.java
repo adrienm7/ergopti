@@ -19,6 +19,8 @@ import android.widget.ListView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 
 /** The keyboard Android shows in every application. */
 public class Clavier
@@ -46,14 +48,15 @@ public class Clavier
 	/** Whether the application says that some of its text is selected. */
 	private boolean chosen;
 	private Layout layout;
-	private Hotstrings hot;
+	private Future<Hotstrings> hotstrings;
+	/** Whether the application in use is set apart without hotstrings. */
+	private boolean hotless;
 	/** Read at the first word that ends while the training is on. */
 	private Lessons lessons;
 	/** The hotstring to learn from the word just ended, and what a hotstring wrote last. */
 	private Hotstrings.Entry lesson;
 	private String written = "";
-	private boolean secret,
-		dirty = true;
+	private boolean secret, dirty;
 	private Hotstrings.Edit last;
 	private long lastAt;
 	private Captures captures;
@@ -68,6 +71,7 @@ public class Clavier
 	public void onCreate() {
 		setTheme(R.style.App);
 		super.onCreate();
+		hotstrings = Store.reading(this);
 		captures = new Captures(this, this);
 		readEmojis();
 		clips = new Clips(this, this);
@@ -121,12 +125,25 @@ public class Clavier
 			SharedPreferences p = Store.prefs(this);
 			String id = PerApp.get(p, app, PerApp.LAYOUT, p.getString("layout", Store.LAYOUT));
 			layout = Store.layout(this, id);
-			hot = PerApp.off(p, app, PerApp.HOT) ? new Hotstrings() : Store.hotstrings(this);
+			boolean off = PerApp.off(p, app, PerApp.HOT);
+			if (dirty || off != hotless) hotstrings = off ? Store.none() : Store.reading(this);
+			hotless = off;
 			lessons = null;
 			dirty = false;
 			// A layout for another language: its words are unknown here, so nothing may be called a mistake.
-			knownWords = Store.known(this, id);
+			knownWords = Store.known(layout);
 			if (view != null) view.setLayout(layout);
+		}
+	}
+
+	/** The hotstrings, waited for when a word needs them while they are still being read. */
+	private Hotstrings hot() {
+		try {
+			return hotstrings.get();
+		} catch (InterruptedException e) {
+			throw new IllegalStateException("hotstrings", e);
+		} catch (ExecutionException e) {
+			throw new IllegalStateException("hotstrings", e);
 		}
 	}
 
@@ -370,7 +387,7 @@ public class Clavier
 		if (!plain || before.isEmpty() || Character.isLetterOrDigit(ch.codePointAt(0)) || "'’-_@".contains(ch)) return;
 		if (!Store.prefs(this).getBoolean(Lessons.ON, false) || ch.equals(Hotstrings.MAGIC)) return;
 		if (!written.isEmpty() && before.endsWith(written)) return;
-		if (lessons == null) lessons = new Lessons(hot);
+		if (lessons == null) lessons = new Lessons(hot());
 		lesson = lessons.of(before);
 	}
 
@@ -400,7 +417,7 @@ public class Clavier
 		}
 		if (!secret) {
 			String b = before();
-			Hotstrings.Edit e = hot.match(b, ch);
+			Hotstrings.Edit e = hot().match(b, ch);
 			if (e == null && accept(b, ch)) return true;
 			if (e == null) teach(b, ch);
 			if (e == null && correct(b, ch)) return true;
@@ -501,7 +518,7 @@ public class Clavier
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		remember();
 		if (!secret && !mailField && current().indexOf('@') < 0) {
-			Hotstrings.Edit e = hot.match(before(), "\n");
+			Hotstrings.Edit e = hot().match(before(), "\n");
 			if (e != null) {
 				String s = e.insert;
 				put(e.remove, s.endsWith("\n") ? s.substring(0, s.length() - 1) : s);
@@ -760,7 +777,7 @@ public class Clavier
 	private void offer() {
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
-		view.ready(!secret && typing == null && hot.match(before(), Hotstrings.MAGIC) != null);
+		view.ready(!secret && typing == null && hot().match(before(), Hotstrings.MAGIC) != null);
 		if (selected.making()) {
 			selected.ask(l);
 			return;
@@ -832,7 +849,7 @@ public class Clavier
 		int start = l.size();
 		// What the star writes now comes first; a hotstring with letters left to type waits behind the likeliest words.
 		List<Tip> later = new ArrayList<Tip>();
-		for (Hotstrings.Entry e : hot.suggest(w, most)) {
+		if (w.length() >= Hotstrings.SHORTEST) for (Hotstrings.Entry e : hot().suggest(w, most)) {
 			final String text = Hotstrings.cased(e, w);
 			Tip t = new Tip(Hotstrings.shown(e, w), text, null) {
 				public void run() {

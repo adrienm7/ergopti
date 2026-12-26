@@ -10,6 +10,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -98,7 +101,7 @@ final class Store {
 	}
 
 	/** Whether a hotstring family is on: the user's choice, or that of data/families.json. */
-	static boolean family(Context c, String id) {
+	static synchronized boolean family(Context c, String id) {
 		try {
 			if (families == null) families = new JSONObject(asset(c, "families.json"));
 			return prefs(c).getBoolean("family_" + id, families.getBoolean(id));
@@ -245,10 +248,9 @@ final class Store {
 		return r;
 	}
 
-	/** Whether a layout writes a language whose words are all known here. */
-	static boolean known(Context c, String id) {
-		for (Item t : items(c)) if (t.id.equals(id)) return t.lang.equals("fr") || t.lang.equals("en");
-		return false;
+	/** Whether a layout writes a language whose words are all known here; an imported one counts as French, as in items(). */
+	static boolean known(Layout l) {
+		return l.id.startsWith("own-") || l.lang.equals("fr") || l.lang.equals("en");
 	}
 
 	static void choose(Context c, String id) {
@@ -262,6 +264,32 @@ final class Store {
 	/** The user's own hotstrings, one « abréviation = texte » per line. */
 	static String mine(Context c) {
 		return prefs(c).getString("mine", "mel = Je te rappelle dans cinq minutes.\n");
+	}
+
+	/** The hotstrings, read on a thread of their own: nothing needs them before the second letter of a word. */
+	static Future<Hotstrings> reading(final Context c) {
+		FutureTask<Hotstrings> r = new FutureTask<Hotstrings>(
+			new Callable<Hotstrings>() {
+				public Hotstrings call() {
+					return hotstrings(c);
+				}
+			}
+		);
+		new Thread(r, "hotstrings").start();
+		return r;
+	}
+
+	/** No hotstring at all, for an application set apart without them. */
+	static Future<Hotstrings> none() {
+		FutureTask<Hotstrings> r = new FutureTask<Hotstrings>(
+			new Callable<Hotstrings>() {
+				public Hotstrings call() {
+					return new Hotstrings();
+				}
+			}
+		);
+		r.run();
+		return r;
 	}
 
 	static Hotstrings hotstrings(Context c) {
