@@ -326,8 +326,10 @@ function M.on_flags_changed(keycode, flags)
 	end
 	local role = ROLE_OF_MODIFIER_KEYCODE[keycode]
 	if role == nil then return end
+	-- A release is reported while paused too, or the modifier stays held for the
+	-- session and the first lone tap after the pause is ignored. It cannot fire:
+	-- every role key passed key_down() above, so it is no lone tap.
 	local down = flags[FLAG_OF_ROLE[role]] == true
-	if not down and not deps.active() then return end
 	session:modifier(role, down, { app = deps.app, claimed = has_tap_action(keycode) })
 end
 
