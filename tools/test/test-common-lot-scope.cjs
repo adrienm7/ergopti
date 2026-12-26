@@ -75,7 +75,7 @@ function otherLotsFollowTheFilesTheyCover() {
 	for (const file of [...code, 'c.sh'].map((name) => `a/${name}`))
 		for (const suite of ['properties', 'mutation-rehearsal'])
 			assert.equal(scope(suite, record('a.md'), record(file)), Scope.FULL, file);
-	const baseline = rel('tools.lint', 'code-quality-baseline.json');
+	const baseline = rel('tools.lint', 'baselines/code-quality-baseline.json');
 	assert.ok(Classes.BASELINE.test(baseline));
 	const still = ['a/c.md', 'a/c.jsx', 'a/test/c.js', 'a/tests/c.js', 'a/locales/c.json', baseline];
 	for (const file of still) assert.deepEqual(scope('properties', record(file)), [], file);

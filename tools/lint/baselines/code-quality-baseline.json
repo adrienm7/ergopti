@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4098,
-		"total": 17743,
+		"files": 4097,
+		"total": 17735,
 		"complex_function": 3052,
-		"dead_export": 529,
+		"dead_export": 523,
 		"long_function": 4884,
 		"duplicate_block": 3317,
-		"long_file": 5649,
+		"long_file": 5647,
 		"import_cycle": 312
 	},
 	"files": {
@@ -13035,8 +13035,7 @@
 			"long_file": 9
 		},
 		"tools/ci/download-sites.cjs": {
-			"complex_function": 1,
-			"dead_export": 1
+			"complex_function": 1
 		},
 		"tools/ci/js-feature-matrix.cjs": {
 			"dead_export": 1
@@ -13065,11 +13064,8 @@
 		},
 		"tools/ci/rename-drill.cjs": {
 			"complex_function": 1,
-			"dead_export": 2,
+			"dead_export": 1,
 			"duplicate_block": 2
-		},
-		"tools/ci/run-timing.cjs": {
-			"dead_export": 1
 		},
 		"tools/ci/run-windows-key-combination-cohorts.cjs": {
 			"complex_function": 1,
@@ -13077,8 +13073,7 @@
 			"long_function": 3
 		},
 		"tools/ci/shipped-av-surface.cjs": {
-			"complex_function": 1,
-			"dead_export": 2
+			"complex_function": 1
 		},
 		"tools/ci/site-deploy-admission.cjs": {
 			"complex_function": 1,
@@ -13095,7 +13090,6 @@
 		},
 		"tools/ci/windows-exe-av-surface.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_file": 2
 		},
 		"tools/ci/windows-test-replay.cjs": {
@@ -14774,7 +14768,7 @@
 			"complex_function": 1
 		},
 		"tools/test/test-managed-ollama-handoff.cjs": {
-			"long_file": 3
+			"long_file": 2
 		},
 		"tools/test/test-managed-ollama-no-cloud.cjs": {
 			"long_function": 1
@@ -15203,7 +15197,7 @@
 			"long_function": 1
 		},
 		"tools/test/test-windows-exe-av-surface.cjs": {
-			"long_file": 4
+			"long_file": 3
 		},
 		"tools/test/test-windows-field-report-contract.cjs": {
 			"duplicate_block": 3,
