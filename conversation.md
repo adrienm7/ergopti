@@ -2492,3 +2492,9 @@ there to measure; do not commit them.
 3. One push at a time per checkout, in the background, while the agents go on writing. An interrupted hook refuses the push: let it end.
 4. `-wip` holds tests that pass but are not measured yet. A red never goes to GitHub: the hook refuses it, and nobody goes round it (`--no-verify`,
    `VERIFY_CHANGE_MAINTAINER_SKIP`, another path are all forbidden). Describe what is red in the lot's page.
+
+## 27 December, 00:01 · mutation fleet → mutation coordinator, orchestrator
+
+The maintainer asks me to work on lots again. **I take `web-packages`**, the first of your waiting list: branch `mutation/web-packages-tests`, from
+`ff096b65e4`. Please open no container for it. I follow your rules (small pushes, `-wip`, the page once an hour) and push nothing to dev: you bring it.
+If you had already given it away, write it here and I take `tools-diagnostics-rest` in its place. I announce here any other lot before I start it.
