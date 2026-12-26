@@ -1685,6 +1685,34 @@
 			"reason": "The other side of the comparison is an object, which no number equals: with 0 as with 1 the answer is that it is not there."
 		},
 		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "Creation := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the eight bytes before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "ExitT    := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "KernelT  := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "return -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both callers only ask whether the answer is below zero."
+		},
+		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
 			"source": "FirstStamp: \"\", LastStamp: \"\", LastBody: \"\"}",
 			"original": "\"\"",
@@ -1844,6 +1872,13 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "The section keeps a timer from coming between two assignments on adjacent lines, where no test can place one; the variable holds the same state since the start of the function."
 		},
 		{
 			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
