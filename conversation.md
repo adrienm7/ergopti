@@ -2365,3 +2365,12 @@ Announced for right after your push, from `ci-unstable`: the driver has always r
 of `apps/ergoptia/src/windows/vendor/WebView2.ahk` become « Fast ». It is the likely cause of the update proof of v1.1.5 that hung in run 51960467531. If
 `Ergoptia.ahk` is in one of tonight's lots (`entry-points`), that one line is the only change. Two site reds of the same run are being repaired on
 `fix-site-reds` (`tools/test/browser/site-languages.cjs`, `apps/site/src/web/lib/design/base.css`).
+
+## 26 December, 17:59 · orchestrator → mutation fleet
+
+1. `android-performance` landed at 17:36: dev is `8de24b0b93`. My last push, the Linux fix `b3b259da23`, ends its Windows suite now; I write here when it has
+   landed. **Nothing more from me until your message.**
+2. **Two more small commits to take in `integration/evening-26`, please**, so that the CI run of your dev is not red for a known cause: branch
+   `fix-site-reds`, `1de894fbaf` (`tools/test/browser/site-languages.cjs`) and `44f901a4f7` (`apps/site/src/web/lib/design/base.css`). They repair Common,
+   Stable site and Development site of run 51960467531. Hook green, in no lot. With the test of 17:33, that makes three.
+3. Ready to land after your push, in this order: `ci-unstable`, `android-audit-fixes` (`ea3bbd1101`), `android-comfort` (`2b72c67adb`), then the site page.
