@@ -658,6 +658,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_unhook_ownership.ahk"] := true
 		Names["unit/gestures/engine/test_user_actions.ahk"] := true
 		Names["unit/gestures/engine/test_user_command_lifecycle_owner.ahk"] := true
+		Names["unit/gestures/engine/test_virtual_desktop_reads.ahk"] := true
 		Names["unit/gestures/engine/test_worker_result_poll_pause.ahk"] := true
 		Names["unit/hotstrings/adapters/test_registry_notify.ahk"] := true
 		Names["unit/hotstrings/adapters/test_template_desktop.ahk"] := true
@@ -2317,6 +2318,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_unhook_ownership.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_user_actions.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_user_command_lifecycle_owner.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_virtual_desktop_reads.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_worker_result_poll_pause.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/adapters/test_registry_notify.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/adapters/test_template_desktop.ahk
