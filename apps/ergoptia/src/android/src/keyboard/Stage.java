@@ -154,7 +154,7 @@ final class Stage extends FrameLayout {
 				Ui.shape(Palette.WHITE, px(ROUND))
 			)
 		);
-		b.setOnClickListener(act);
+		Ui.tap(b, act);
 		to.addView(b, new LinearLayout.LayoutParams(px(BUTTON), px(BUTTON)));
 		return b;
 	}

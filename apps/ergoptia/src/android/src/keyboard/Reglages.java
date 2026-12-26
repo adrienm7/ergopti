@@ -213,7 +213,7 @@ public final class Reglages
 		);
 		ui.press(peek, ui.hot, ui.px(PEEK / 2));
 		peek.setElevation(ui.px(6));
-		peek.setOnClickListener(
+		Ui.tap(peek,
 			new Act() {
 				void run() {
 					prefs.edit().putBoolean(PREVIEW, !prefs.getBoolean(PREVIEW, false)).apply();

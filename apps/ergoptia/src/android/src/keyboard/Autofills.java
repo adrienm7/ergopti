@@ -123,7 +123,7 @@ final class Autofills {
 				}
 			};
 			close.setContentDescription("Revenir aux suggestions du clavier");
-			close.setOnClickListener(
+			Ui.tap(close,
 				new View.OnClickListener() {
 					public void onClick(View x) {
 						clear();
