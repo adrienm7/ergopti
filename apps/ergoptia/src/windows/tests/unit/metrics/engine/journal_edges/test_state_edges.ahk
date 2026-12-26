@@ -68,11 +68,17 @@ _KSE_Forgets(Home) {
 	Before := FileGetTime(Path), FileSetTime("20250101", Path)
 	AssertTrue(KL_ForgetTypedState(Path))
 	AssertEqual("20250101000000", FileGetTime(Path), "a clean file is not written again")
-	for Text in ["not json", "[1]"] {
-		_KSE_Write(Text)
+	; What a power cut left is worth no more than no file, and may hold them too
+	for Text in [SubStr(_KSE_OLD, 1, -3), "[1]", ""] {
+		_KSE_Write(Text), JournalHome_ForgetLines(Home)
 		AssertTrue(KL_ForgetTypedState(Path))
-		AssertEqual(Text, FileRead(Path, "UTF-8"))
+		AssertEqual(0, FSExists(Path), "a state that cannot be read is removed " . A_Index)
+		AssertEqual(1, JournalHome_Logged(Home, "The journal state cannot be read and is removed: its positions are found again in the history."))
 	}
+	_KSE_Write(_KSE_OLD), Held := FileOpen(Path, "r-r")
+	try AssertFalse(KL_ForgetTypedState(Path), "one that another program holds stays, and is said to")
+	finally Held.Close()
+	AssertEqual(1, FSExists(Path))
 	; It is open: the positions reached since are kept
 	Keystats.initialized := true, _KSE_Write(_KSE_OLD), Keystats.today_log_offset := 90
 	AssertTrue(KL_ForgetTypedState(Path))

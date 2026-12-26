@@ -1124,13 +1124,8 @@ KL_Init(metrics_dir, DeferIngest := false) {
     KL_ResolvePaths(metrics_dir, Keystats.device_id)
     KL_MkdirP(Keystats.by_device_dir)
     KL_MkdirP(KL_ResolveTmpdir() . "ergopti_metrics\" . Keystats.device_id)
-    ; What cannot be looked for never keeps the journal closed.
-    try {
-        KL_ForgetTypedState(Keystats.state_json_path)
-        KL_Transfer_ReapImports(metrics_dir)
-        KLPF_ReapLeftCopies(metrics_dir)
-    } catch as Err
-        LoggerError("Keystats", "The files a stopped driver left could not all be looked for ({1}).", Err.Message)
+    _KL_Clean("the journal state", KL_ForgetTypedState.Bind(Keystats.state_json_path))
+    _KL_CleanLeft(metrics_dir)
     KL_EnsureGitignore()
     KL_WriteDeviceJson(obj)
     ; The metrics vault's file sits at the folder's root, shared by every
@@ -1338,21 +1333,33 @@ KL_LiveStop() {
  * @param MetricsDir {String} The metrics folder.
  */
 KL_CleanWhileOff(MetricsDir) {
+	if !DirExist(MetricsDir)
+		return
+	_KL_CleanLeft(MetricsDir)
+	Host := KL_HostSignature()
+	loop files MetricsDir . "\by_device\*", "D" {
+		Device := KL_JsonDecode(FSRead(A_LoopFileFullPath . "\device.json"))
+		; Another computer writes its own state.
+		if Device is Map && Device.Get("host_signature", "") == Host
+			_KL_Clean("by_device\" . A_LoopFileName . "\state.json", KL_ForgetTypedState.Bind(A_LoopFileFullPath . "\state.json"))
+	}
+}
+
+; What a stopped driver left in the metrics folder and beside the saved copies.
+_KL_CleanLeft(MetricsDir) {
+	_KL_Clean("the cut imports", KL_Transfer_ReapImports.Bind(MetricsDir))
+	_KL_Clean("the saved copies", KLPF_ReapLeftCopies.Bind(MetricsDir))
+}
+
+; Runs one clean-up. One that fails keeps neither the others nor the journal from going on.
+; @param Name {String} What it cleans, for the log.
+; @param CleanFn {Func} Answers false when something is left.
+_KL_Clean(Name, CleanFn) {
 	try {
-		if !DirExist(MetricsDir)
-			return
-		KL_Transfer_ReapImports(MetricsDir)
-		KLPF_ReapLeftCopies(MetricsDir)
-		Host := KL_HostSignature()
-		loop files MetricsDir . "\by_device\*", "D" {
-			Document := A_LoopFileFullPath . "\device.json"
-			Device := FSExists(Document) ? KL_JsonDecode(FSRead(Document)) : 0
-			; Another computer writes its own state.
-			if Device is Map && Device.Get("host_signature", "") == Host
-				KL_ForgetTypedState(A_LoopFileFullPath . "\state.json")
-		}
+		if CleanFn.Call() == false
+			throw Error("a file is in use")
 	} catch as Err
-		LoggerError("Keystats", "The files a stopped driver left could not all be looked for ({1}).", Err.Message)
+		LoggerError("Keystats", "The clean-up of {1} failed ({2}).", Name, Err.Message)
 }
 
 /** Emits shutdown stage resources without including event contents or foreground context. */

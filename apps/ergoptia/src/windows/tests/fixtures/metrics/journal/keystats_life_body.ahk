@@ -98,15 +98,39 @@ Case_TypedState() {
 	Same(Folder, LeftCopiesOf)
 	Child.logs := [], KL_CleanWhileOff(Folder . "\absent")
 	Same(0, Child.logs.Length, "metrics that never ran")
-	Child.answers["left-copies"] := "a file is missing", KL_CleanWhileOff(Folder)
-	Same("error Keystats The files a stopped driver left could not all be looked for (a file is missing).", Child.logs[1])
+	; One that fails keeps none of the others from being cleaned
+	Third := Folder . "\by_device\zother"
+	DirCopy(RTrim(Mine, "\"), Third)
+	for Device in [Path, Third . "\state.json"]
+		FileOpen(Device, "w", "UTF-8-RAW").Write(Old)
+	DirCreate(Cut), FileSetTime("20250101", Cut, "M", "D"), Child.answers["left-copies"] := "a file is missing"
+	Keystats.initialized := false, Held := FileOpen(Path, "r-wd")
+	try KL_CleanWhileOff(Folder)
+	finally Held.Close()
+	Same("1 0", (InStr(FileRead(Path), "secret") ? 1 : 0) . " " . (InStr(FileRead(Third . "\state.json"), "secret") ? 1 : 0))
+	Same("-", FileExist(Cut) || "-")
+	Lines := Child.logs.Clone(), Said(Text) => (Child.logs := Lines.Clone(), Logged(Text))
+	Same("1 1 0", Said("error Keystats The clean-up of the saved copies failed (a file is missing).") . " "
+		. Said("error Keystats The clean-up of by_device\" . Keystats.device_id . "\state.json failed (") . " " . Said("secret"),
+		"each is named, never what it holds")
+	Child.logs := [], Held := FileOpen(Path, "r-r")
+	try KL_CleanWhileOff(Folder)
+	finally Held.Close()
+	Same(1, Logged("error Keystats The clean-up of by_device\" . Keystats.device_id . "\state.json failed (a file is in use)."))
+	FileDelete(Path), DirDelete(Third, true)
+	; The start with the metrics on goes on as well
+	Keystats.initialized := false, DirCreate(Cut), FileSetTime("20250101", Cut, "M", "D")
+	Write(Old), Held := FileOpen(Path, "r-wd")
+	try KL_Init(Folder, true)
+	finally Held.Close(), StopTimers()
+	Same("-", FileExist(Cut) || "-", "what follows a state that is held")
 }
 
 Case_Deferred() {
 	Same(false, (Keystats.initialized := false) || KL_IngestStart(), "metrics are off")
 	Child.answers["left-copies"] := "a file is missing"
 	Same(true, KL_Init(Closed_(), true), "it opens whatever could not be cleaned")
-	Same("error Keystats The files a stopped driver left could not all be looked for (a file is missing).", Child.logs[1])
+	Same("error Keystats The clean-up of the saved copies failed (a file is missing).", Child.logs[1])
 	Same("111 1", HasTimers() . " " . Keystats._ingest_deferred)
 	Same("categories-ready, span KL.IngestTick", Calls())
 	Critical(23)

@@ -53,18 +53,29 @@ KL_LoadState() {
 
 ; Removes from a state file the last characters typed in each application, which an older
 ; version kept there in clear, and what an unfinished write of it left.
+; One that cannot be read may hold them as well. It is worth no more than a missing one,
+; whose positions are found again in the history, so it is removed.
 ; @param Path {String} A state.json of this computer.
 ; @returns {Boolean} True when none is left.
+; @throws {Error} When it cannot be written.
 KL_ForgetTypedState(Path) {
 	Gone := _KLPF_DropLeftWrites(Path)
 	if !FSExists(Path)
 		return Gone
-	State := KL_JsonDecode(FSRead(Path))
-	if !(State is Map) || !State.Has("ngram_ctx")
+	Text := FSRead(Path)
+	if !(Text is String)
+		return false
+	State := KL_JsonDecode(Text)
+	Readable := State is Map && State.Count > 0
+	if Readable && !State.Has("ngram_ctx")
 		return Gone
 	; An open journal knows newer positions than its file.
 	if Keystats.initialized && Path = Keystats.state_json_path
 		return KL_SaveState() && Gone
+	if !Readable {
+		LoggerWarn("Keystats", "The journal state cannot be read and is removed: its positions are found again in the history.")
+		return FSDelete(Path) && Gone
+	}
 	State.Delete("ngram_ctx")
 	KL_WriteAtomic(Path, KL_JsonEncode(State))
 	LoggerInfo("Keystats", "The characters an older version kept in the journal state are removed.")
