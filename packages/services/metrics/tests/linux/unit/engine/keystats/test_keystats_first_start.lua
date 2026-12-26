@@ -99,6 +99,19 @@ helpers.describe("keystats keeps its own store when the shared folder refuses th
 end)
 
 helpers.describe("keystats numbers and separates its runs", function()
+	World.it("neither reads nor writes a store before it is started", function(w)
+		local restore = helpers.keep_loaded({ KEYSTATS })
+		package.loaded[KEYSTATS] = nil
+		local ok, failure = pcall(function()
+			local unstarted = require(KEYSTATS)
+			helpers.assert_eq(unstarted.flush(), false)
+			helpers.assert_eq(unstarted.get_dashboard_payload().metrics_manifest_incomplete, true)
+		end)
+		restore()
+		if not ok then error(failure, 0) end
+		helpers.assert_eq({ #w.operations, w.reads.manifest, w.reads.range }, { 0, 0, 0 })
+	end)
+
 	World.it("counts each start as a new generation", function(w)
 		local first = w.kl.get_flush_status().generation
 		helpers.assert_eq(first, 1)

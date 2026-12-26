@@ -81,6 +81,35 @@ helpers.describe("keystats credits the application in front with its own time", 
 		helpers.assert_eq(app_time(w, APP), 15000)
 	end)
 
+	World.it("keeps the single millisecond a write took before a pause", function(w)
+		w.kl.on_app_focus(APP, w.advance(0))
+		w.advance(1)
+		w.kl.flush()
+		w.kl.set_script_paused(true)
+		w.kl.set_script_paused(false)
+		w.kl.on_app_focus(APP, w.now)
+		w.advance(10)
+		helpers.assert_eq(app_time(w, APP), 11)
+	end)
+
+	World.it("records nothing under a clock that does not say when", function(w)
+		local Calendar = require("metrics.engine.calendar")
+		local capture = Calendar.capture
+		for _, field in ipairs({ "wall_ms", "mono_ms", "date" }) do
+			Calendar.capture = function()
+				local clock = capture()
+				clock[field] = nil
+				return clock
+			end
+			local ok, failure = pcall(w.kl.on_app_focus, APP, w.now)
+			Calendar.capture = capture
+			helpers.assert_eq(ok, false, field)
+			helpers.assert_true(failure:find("Invalid metrics calendar observation", 1, true) ~= nil, failure)
+		end
+		w.kl.flush()
+		helpers.assert_eq(#w.upserts("app_day"), 0)
+	end)
+
 	World.it("cuts the day where the clock was seen to move back", function(w)
 		w.kl.on_app_focus(APP, w.advance(0))
 		w.advance(1000)
