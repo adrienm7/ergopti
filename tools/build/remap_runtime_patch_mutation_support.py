@@ -81,14 +81,12 @@ def soon():
 
 
 def owned_headers():
-    """The three headers the parent stage admits, from the checked-in sources."""
+    """The headers the parent stage admits: the rendered identity and two sources."""
     here = Path(__file__).parent
-    headers = {}
-    for path, _ in SUBJECT.PARENT_HEADER_PREIMAGES:
-        source = here / Path(path).name
-        headers[path] = (
-            source.read_bytes() if source.is_file() else SUBJECT.render_identity_header(soon())
-        )
+    identity, *written = (path for path, _ in SUBJECT.PARENT_HEADER_PREIMAGES)
+    headers = {identity: SUBJECT.render_identity_header(soon())}
+    for path in written:
+        headers[path] = (here / Path(path).name).read_bytes()
     return headers
 
 

@@ -107,6 +107,8 @@ class Releases(unittest.TestCase):
     def test_the_checked_in_headers_are_the_admitted_ones(self):
         headers = owned_headers()
         self.assertEqual(digests(headers), HEADERS)
+        for path, data in headers.items():
+            self.assertEqual(data, Path(__file__).with_name(Path(path).name).read_bytes(), path)
         self.assertEqual(keyed(dict(SUBJECT.PARENT_HEADER_PREIMAGES)), HEADERS)
 
 
