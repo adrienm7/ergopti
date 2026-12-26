@@ -121,7 +121,7 @@
 		{
 			"lane": "windows",
 			"mutate": [
-				"{ergoptia.windows}/Ergoptia.ahk",
+				"{ergoptia.windows}/*.ahk",
 				"{ergoptia.shared}/settings/data/features/{caps_word_auto_off,number_row,layout_rows,pause_switch}_policy.ahk",
 				"{ergoptia.shared}/core/network/data/failure.ahk",
 				"{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
