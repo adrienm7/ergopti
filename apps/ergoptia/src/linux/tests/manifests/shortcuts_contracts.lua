@@ -20,6 +20,7 @@ return {
 	"tests.unit.shortcuts.keyboard.test_keyboard_physical_delivery",
 	"tests.unit.shortcuts.keyboard.test_keyboard_slots_catalogue",
 	"tests.unit.shortcuts.keyboard.test_keyboard_slots_configuration",
+	"tests.unit.shortcuts.keyboard.test_keyboard_slots_edges",
 	"tests.unit.shortcuts.keyboard.test_keyboard_slots_editing",
 	"tests.unit.shortcuts.keyboard.test_star_key_source_custody",
 	"tests.unit.shortcuts.keyboard.test_tap_keys_claims",
