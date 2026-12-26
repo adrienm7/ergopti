@@ -141,7 +141,9 @@ helpers.describe("shortcuts manager: wrapping the selection", function()
 			helpers.assert_eq(world.transforms, {})
 		end)
 	end)
+end)
 
+helpers.describe("shortcuts manager: wrapping refused", function()
 	helpers.it("is refused without a text field", function()
 		Fixture.with(nil, function(world, manager)
 			world.current = false

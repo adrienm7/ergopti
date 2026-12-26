@@ -172,7 +172,9 @@ local function matching(helpers)
 		local same = together(line(1, "abz"), line(2, "abz"))
 		helpers.assert_eq(described(find(same, { "abc" }, 1)), "abc|abz|1|0,100 30x20", "reading order")
 	end)
+end
 
+local function answers(helpers)
 	helpers.it("text target: between a longer and a shorter run, the one read first wins", function()
 		-- Two words wanted: one glued word and three split ones are one edit away each.
 		local glued, split = line(1, "abcdefghijkl"), line(2, "abcdef", "ghi", "jkl")
@@ -197,7 +199,7 @@ local function matching(helpers)
 
 	helpers.it("text target: a malformed list or target is refused", function()
 		local target = { id = "t", variants = { "a" }, max_distance = 0 }
-		assert_refuses(helpers, function() TextTarget.find("x", target) end, "the recognized words are a list", "words")
+		assert_refuses(helpers, function() TextTarget.find("x", target) end, "words are a list", "words")
 		for _, broken in ipairs({ 1, { variants = "a", max_distance = 0 }, { variants = {}, max_distance = 0 } }) do
 			assert_refuses(helpers, function() TextTarget.find({}, broken) end,
 				"a text target needs at least one variant", "a target without variant")
@@ -230,6 +232,7 @@ function M.register(helpers, shared)
 	helpers.describe("text target: characters", function() characters(helpers) end)
 	helpers.describe("text target: comparison", function() normalisation(helpers) end)
 	helpers.describe("text target: the hit", function() matching(helpers) end)
+	helpers.describe("text target: what is answered", function() answers(helpers) end)
 end
 
 return M

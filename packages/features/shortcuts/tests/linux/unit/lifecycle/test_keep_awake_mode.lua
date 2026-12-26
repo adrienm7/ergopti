@@ -187,7 +187,9 @@ helpers.describe("Linux anti-sleep mode: pause and resume", function()
 			restore()
 		end
 	end)
+end)
 
+helpers.describe("Linux anti-sleep mode: ownership and shutdown", function()
 	helpers.it("(mutation-keep-awake) a pause and resume with the mode off start nothing", function()
 		local KeepAwake, seen = fixture({ plan = { keep_awake = true, auto_click = true } })
 		helpers.assert_eq(KeepAwake.set_paused(true), true, "no inhibitor yet")

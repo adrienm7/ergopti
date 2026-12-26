@@ -79,7 +79,9 @@ helpers.describe("shortcuts manager: line, word and paste actions", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("shortcuts manager: the retained field and plain paste", function()
 	helpers.it("keys carry the retained field", function()
 		Fixture.with(nil, function(world, manager)
 			manager.select_line()

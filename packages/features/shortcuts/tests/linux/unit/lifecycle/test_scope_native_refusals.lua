@@ -111,7 +111,9 @@ helpers.describe("shortcut scope: the pair owner's refusals (Linux)", function()
 			helpers.assert_eq(Sandbox.read_bytes(path), source)
 		end)
 	end)
+end)
 
+helpers.describe("shortcut scope: the pair receipt and lease (Linux)", function()
 	for _, stage in ipairs({ "before the first release", "after the last release" }) do
 		helpers.it("(mutation-scope) a pair receipt that disagrees " .. stage .. " refuses the request", function()
 			local armed, spent = false, false
@@ -168,7 +170,9 @@ helpers.describe("shortcut scope: the pair owner's refusals (Linux)", function()
 			helpers.assert_eq(scope.pending(), false)
 		end)
 	end)
+end)
 
+helpers.describe("shortcut scope: a pair lease that cannot be read (Linux)", function()
 	for _, moment in ipairs({ "after the refusal", "after taking the pairs back" }) do
 		helpers.it("(mutation-scope) a pair lease that cannot be read " .. moment .. " stays pending", function()
 			local state = { refused = false, unreadable = moment == "after the refusal" and 1 or 2 }
@@ -194,7 +198,9 @@ helpers.describe("shortcut scope: the pair owner's refusals (Linux)", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("shortcut scope: what a retry and an undo keep (Linux)", function()
 	helpers.it("(mutation-scope) a retry after a refusal stops no program a second time", function()
 		local blocked, stops = true, 0
 		faulted(function(owners)
@@ -249,7 +255,9 @@ helpers.describe("shortcut scope: the pair owner's refusals (Linux)", function()
 			helpers.assert_eq(seen[1], true)
 		end)
 	end)
+end)
 
+helpers.describe("shortcut scope: a retry that stays refused (Linux)", function()
 	for _, port in ipairs({ "release_configuration", "release_delivery_fence" }) do
 		helpers.it("(mutation-scope) two refusals of " .. port .. " still leave the retry its pair lease", function()
 			local refusals = 2
@@ -271,7 +279,9 @@ helpers.describe("shortcut scope: the pair owner's refusals (Linux)", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("shortcut scope: an owner that does not come back (Linux)", function()
 	helpers.it("(mutation-scope) a retry that cannot read the pair lease answers no", function()
 		local refused, unreadable = false, false
 		faulted(function(owners)

@@ -62,7 +62,9 @@ helpers.describe("shortcuts manager: the wrap catalogue", function()
 			helpers.assert_eq(manager.get_wrap_pair_list()[1].left, "A")
 		end)
 	end)
+end)
 
+helpers.describe("shortcuts manager: an unusable wrap catalogue", function()
 	local failures = {
 		["a JSON module without a decoder"] = { error = "JSON decoder unavailable", change = function()
 			package.loaded["core.text.engine.json"] = {}

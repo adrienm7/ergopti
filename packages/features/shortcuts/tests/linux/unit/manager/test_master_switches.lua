@@ -68,7 +68,9 @@ helpers.describe("shortcuts manager: the state read at start", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("shortcuts manager: the start over an unusable file", function()
 	helpers.it("fails closed when the read is not acknowledged", function()
 		Fixture.with_config(nil, function(path)
 			Fixture.with({ init = false, prepare = Writers.prepare }, function(world, manager)
@@ -182,7 +184,9 @@ helpers.describe("shortcuts manager: saving the master and wrap switches", funct
 			helpers.assert_true(world.logged("error", "Could not persist shortcut state: native failure."))
 		end)
 	end)
+end)
 
+helpers.describe("shortcuts manager: saving without persistence or reload", function()
 	helpers.it("changes nothing on disk when not persisting", function()
 		Fixture.with({ prepare = Writers.prepare }, function(world, manager)
 			world.on_write = function() error("must not write") end

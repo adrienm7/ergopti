@@ -197,7 +197,9 @@ helpers.describe("Linux sequences: how long and when a tap is alone", function()
 			restore()
 		end
 	end)
+end)
 
+helpers.describe("Linux sequences: what ends a modifier tap", function()
 	helpers.it("(mutation-sequences) letting go of a letter under Shift does not end the tap", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"double-shift" = "select_line"\n')
 		for _, at in ipairs({ 1000, 1100 }) do
@@ -252,7 +254,9 @@ helpers.describe("Linux sequences: how long and when a tap is alone", function()
 		helpers.assert_eq(seen.executed, {})
 		restore()
 	end)
+end)
 
+helpers.describe("Linux sequences: taps around a pause", function()
 	-- The release of a paused tap was dropped, so the adapter kept the key as
 	-- held and ignored the first tap after the resume.
 	helpers.it("(paused-modifier-tap) the first tap after a paused one counts", function()
@@ -355,7 +359,9 @@ helpers.describe("Linux sequences: what a press is", function()
 		helpers.assert_eq(seen.executed, {})
 		restore()
 	end)
+end)
 
+helpers.describe("Linux sequences: running and logging", function()
 	helpers.it("(mutation-sequences) the action runs on the very next tick", function()
 		local Sequences, seen = fixture('[shortcuts.sequences]\n"seq-primary_k-s" = "select_line"\n')
 		Sequences.on_key(key("k", { ctrl = true }))
