@@ -1,0 +1,24 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools}/diagnostics/item36_xctest_evidence.cjs",
+				"{tools}/diagnostics/native_pac_source_evidence.cjs",
+				"{tools}/diagnostics/lease_silence_xctest_evidence.cjs",
+				"{tools}/diagnostics/tis_evidence_transport.cjs",
+				"{tools}/diagnostics/swift_xctest_evidence.cjs",
+				"{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs",
+				"{tools}/diagnostics/sdk_permission_xctest_evidence.cjs",
+				"{tools}/diagnostics/apple_shortcuts_probe/discover.js",
+				"{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs",
+				"{tools}/diagnostics/owned_program_xctest_notice.cjs",
+				"{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs",
+				"{tools}/diagnostics/windows_group7_receipt.cjs"
+			],
+			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
+		}
+	],
+	"equivalents": []
+}
