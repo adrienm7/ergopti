@@ -127,7 +127,9 @@ local function pair_cases(helpers)
 		helpers.assert_eq(r.send("b", 0, 50), "taken release_hold:a_then_b tap:a_then_b")
 		helpers.assert_eq(r.send("zz", 1, 60), "passed")
 	end)
+end
 
+local function choice_cases(helpers)
 	helpers.it("picks the first key pressed earliest, on any keyboard, unless it is blocked", function()
 		local r = rig()
 		r.send("c", 1, 0, { source = "other" }); r.send("a", 1, 5)
@@ -176,6 +178,7 @@ function M.register(helpers, driver)
 	helpers.describe("ordered key pair owner (" .. driver .. ") (key-pair-owner)", function()
 		admission_cases(helpers)
 		pair_cases(helpers)
+		choice_cases(helpers)
 	end)
 end
 
