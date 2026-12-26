@@ -144,17 +144,23 @@ async function focusedStop() {
 		await settle();
 	}
 	// Not hidden (WCAG 2.4.11): one of five points of the element's box shows
-	// the element itself, not the sticky header or another box over it.
+	// the element itself, not the sticky header or another box over it. They are
+	// those of its part in the window: a table taller than the window can fill it
+	// with its middle and its corners all outside.
 	let obscured = false;
 	let coveredBy = '';
 	if (visible) {
-		const inset = Math.min(4, rect.width / 4, rect.height / 4);
+		const left = Math.max(rect.left, 0);
+		const top = Math.max(rect.top, 0);
+		const right = Math.min(rect.right, innerWidth);
+		const bottom = Math.min(rect.bottom, innerHeight);
+		const inset = Math.min(4, (right - left) / 4, (bottom - top) / 4);
 		const points = [
-			[rect.left + rect.width / 2, rect.top + rect.height / 2],
-			[rect.left + inset, rect.top + inset],
-			[rect.right - inset, rect.top + inset],
-			[rect.left + inset, rect.bottom - inset],
-			[rect.right - inset, rect.bottom - inset]
+			[(left + right) / 2, (top + bottom) / 2],
+			[left + inset, top + inset],
+			[right - inset, top + inset],
+			[left + inset, bottom - inset],
+			[right - inset, bottom - inset]
 		];
 		const hits = points.map(([x, y]) => document.elementFromPoint(x, y));
 		obscured = !hits.some(
@@ -478,6 +484,36 @@ async function phoneProblems(browser, origin, basePath, route) {
 }
 
 /**
+ * Proves the reading of a hidden stop on a region five windows tall, scrolled where its
+ * middle and its corners are all outside: in view it is shown, under a fixed box it is not.
+ */
+async function hiddenStopProofs(browser) {
+	const page = await browser.newPage({ viewport: { ...VIEWPORT } });
+	try {
+		await page.setContent(
+			'<body style="margin:0"><style>#tall:focus{outline:3px solid}</style>' +
+				'<section id="tall" tabindex="0" style="height:500vh;background:#eee">Tall</section>' +
+				'<div id="over" hidden style="position:fixed;inset:0;background:#fff"></div>'
+		);
+		const read = async (covered) => {
+			await page.evaluate((shown) => {
+				document.getElementById('over').hidden = !shown;
+				document.getElementById('tall').focus({ preventScroll: true });
+				scrollTo(0, innerHeight / 2);
+			}, covered);
+			return page.evaluate(focusedStop);
+		};
+		const [inView, under] = [await read(false), await read(true)];
+		const problems = [];
+		if (inView.obscured) problems.push('a tall region in view is read as hidden');
+		if (!under.obscured) problems.push('a region under a fixed box is read as shown');
+		return { problems };
+	} finally {
+		await page.close();
+	}
+}
+
+/**
  * Checks every route, several browsers at once: a page is walked alone in its browser,
  * whose window has the keyboard focus. One page after the other took 22 minutes on one
  * of the runner's four cores.
@@ -499,7 +535,8 @@ async function checkSite(site, basePath, chromium, routes = ROUTES) {
 		);
 	const scenarios = [
 		...routes.map((route) => scenario(route, pageProblems, route)),
-		scenario('/ (phone)', phoneProblems, '/')
+		scenario('/ (phone)', phoneProblems, '/'),
+		scenario('proof: a hidden stop', hiddenStopProofs)
 	];
 	await withSite(site, basePath, (origin) =>
 		runScenarios(scenarios, { launch: () => chromium.launch({ headless: true }), origin })
