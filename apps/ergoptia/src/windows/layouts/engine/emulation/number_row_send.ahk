@@ -102,7 +102,7 @@ _DigitRowSwapSend(Sc, ForegroundFn := 0, *) {
 _DigitShiftSend(Symbol, *) {
 	; Critical("On") so this shifted-symbol emit shares the one atomicity
 	; contract with _RemapEmit / _DigitRowDown and cannot interleave with a
-	; neighbouring remap's SendEvent (remap-emit-critical-uneven).
+	; neighboring remap's SendEvent (remap-emit-critical-uneven).
 	Critical("On")
 	; SendEvent {Text} bypasses the keyboard hook and sends the Unicode
 	; character directly, so the SC002–SC00B digit remaps never interfere.

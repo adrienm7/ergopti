@@ -18,8 +18,8 @@ import sys
 import tempfile
 import types
 
-OLD = "7e518faa752e71dce07575b61c91306bf208ff8e9931c4962aeb99eeca8c6a64"
-HELPER = "c0f88415f1d11cd68dd6fd01eb7b8ff975dc6e4a948127bb09fb6145369263a9"
+OLD = "55e5aff04af27212c20872ce9d6d28af9278204f3fc2d291956027732452adae"
+HELPER = "66c7a892203c9ce91f23fd40071d4d7054738fefa1cbf12649684d2485c28cbd"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
 W = "apps/ergoptia/src/windows/"
@@ -28,12 +28,12 @@ PAC = sorted(
     W + "vendor/ergopti_network_pac" + suffix for suffix in (".exe", ".json", ".LICENSE.txt")
 )
 ENROLLMENT = {
-    "tools/ci/run-windows-key-combination-cohorts.cjs",
-    "tools/ci/prepare_windows_key_combination_cohort_inputs.py",
+    "tools/ci/windows/run-windows-key-combination-cohorts.cjs",
+    "tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py",
     "tools/test/test-windows-key-combination-cohorts.cjs",
     "tools/test/test_windows_key_combination_source_roster.py",
     "tools/test/validate-ahk-suite-manifest.cjs",
-    "tools/ci/windows-key-combination-cohort-original-inputs.json",
+    "tools/ci/windows/windows-key-combination-cohort-original-inputs.json",
     "tools/test/portable-control-inputs.json",
 }
 BUILDS = {
@@ -45,7 +45,7 @@ BUILDS = {
     "tools/build/windows_bundle_manifest.json",
     "tools/build/build-features-manifest.js",
     "tools/lib/paths.cjs",
-    "tools/lib/configuration-scopes.cjs",
+    "tools/lib/features/configuration-scopes.cjs",
     "tools/build/build_windows_nav_owner.ps1",
     "tools/build/build_windows_network_pac.ps1",
     "tools/build/prepare_network_pac_sources.py",
@@ -389,7 +389,7 @@ def preparer_controls(root, commit, legacy, source, expected_sha, private_parent
         dangling.symlink_to(temp / "absent")
         refused("dangling output symlink", lambda: invoke(args(dangling)))
         refused("unsafe source traversal", lambda: model.disk_image(temp, "../escape"))
-        real_name = "apps/ergoptia/src/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk"
+        real_name = "packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_key_combinations.ahk"
         real_image = git(root, "show", commit + ":" + real_name)
         changed = temp / "changed-source"
         changed.write_bytes(real_image + b"; private altered source\n")

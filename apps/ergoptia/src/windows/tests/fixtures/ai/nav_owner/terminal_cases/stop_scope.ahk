@@ -118,7 +118,7 @@ _LNQT_AcceptCase() {
 	_LNQT_InStop(Map(), (Scope) => _LNQF_With(&_LLM_NavEventOwnerTerminalRouteUnknown, 0,
 		() => AssertEqual(0, Scope["accept"].Call(), "a foreign frame is not the retained one")))
 }
-Test("terminal stop scope: an acknowledgement needs the same lifetime", () => _LNQF_WithState(_LNQT_AcceptCase))
+Test("terminal stop scope: an acknowledgment needs the same lifetime", () => _LNQF_WithState(_LNQT_AcceptCase))
 
 
 

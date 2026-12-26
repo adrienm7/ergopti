@@ -15,7 +15,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 import { load } from './lib/load-module.js';
 
 const ROOT = repoPaths.REPO_ROOT;
@@ -98,7 +98,7 @@ function run({ step = {}, drift = [], missing = [], gitThrows = false } = {}) {
 				}
 			},
 			'./run-generator.cjs': { generatorEnvironment: () => ENV },
-			'../lib/git-bash.cjs': { bashExecutable: () => '/fake/bash' }
+			'../lib/host/git-bash.cjs': { bashExecutable: () => '/fake/bash' }
 		}
 	});
 	return { out: tool.out, exit: tool.exit, calls, checked };

@@ -19,7 +19,7 @@ const path = require('node:path');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { makeTree } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-second-launch.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-second-launch.cjs`;
 const LOCALES = repoPaths.rel('i18n', 'data', 'locales');
 const ORDER = repoPaths.rel('i18n', 'data', 'locale_order.json');
 const OUTPUT = repoPaths.rel('ergoptia.windows', '_generated', 'second_launch.ahk');
@@ -60,7 +60,7 @@ function project(t, locales = { en: EN, fr: FR }, order = ['fr', 'en']) {
 	return makeTree(t, {
 		copy: [
 			SCRIPT,
-			`${repoPath('{tools.lib}')}/products.cjs`,
+			`${repoPath('{tools.lib}')}/product/products.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
 			'manifest/paths.json'
 		],

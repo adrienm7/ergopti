@@ -197,7 +197,7 @@ WPMTrayReadout_BootStart() {
 WPMTrayReadout_Stop() {
 	if WPMTrayReadout._timer {
 		if !TimerCancel(WPMTrayReadout._timer) {
-			LoggerError("WPMTrayReadout", "The readout refresh could not be cancelled.")
+			LoggerError("WPMTrayReadout", "The readout refresh could not be canceled.")
 			return false
 		}
 		WPMTrayReadout._timer := 0

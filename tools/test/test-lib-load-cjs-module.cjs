@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-cjs-'));
 try {

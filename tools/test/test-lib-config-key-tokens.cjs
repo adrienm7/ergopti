@@ -22,8 +22,8 @@ const {
 	collapseConfigKeys,
 	expandConfigKeys,
 	expandAhkConfigKeys
-} = require('../lib/config-key-tokens.cjs');
-const { scriptTokens } = require('../lib/script-source.cjs');
+} = require('../lib/drivers/config-key-tokens.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 
 const REQUIRE = 'require("settings.engine.keys")';
 const tokens = (source) => scriptTokens(source, '.lua');

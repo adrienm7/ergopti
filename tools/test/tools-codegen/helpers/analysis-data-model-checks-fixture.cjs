@@ -15,7 +15,7 @@
 const { load } = require('./memory-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 const { shared } = require('../../../lib/paths.cjs');
-const KeyboardForms = require('../../../lib/keyboard-forms.cjs');
+const KeyboardForms = require('../../../lib/layouts/keyboard-forms.cjs');
 
 const catalog = (name) => repoPaths.abs('analyzer', 'catalog', 'common', name);
 
@@ -45,11 +45,12 @@ function codegen(fixtures = {}, derivedForms = null) {
 	const modules = {};
 	// The real reader, fed the fixture boards instead of keyboard_forms.json.
 	if (derivedForms)
-		modules['../lib/keyboard-forms.cjs'] = {
+		modules['../../lib/layouts/keyboard-forms.cjs'] = {
 			...KeyboardForms,
 			readForms: (registryData) => KeyboardForms.readForms(registryData, derivedForms)
 		};
-	return load('codegen-layout-analysis-data-js.cjs', { files, modules, expose: EXPOSED }).internals;
+	return load('layouts/codegen-layout-analysis-data-js.cjs', { files, modules, expose: EXPOSED })
+		.internals;
 }
 
 // =================================

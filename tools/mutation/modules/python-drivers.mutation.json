@@ -6,7 +6,7 @@
 			"mutate": ["{ergoptia.linux}/layouts/adapters/xkb_installation/*.py"],
 			"tests": [
 				"{ergoptia.linux}/layouts/adapters/xkb_installation/tests/test_*.py",
-				"{ergoptia.linux}/tests/unit/layouts/xkb_installation/test_*.py"
+				"{layouts}/tests/linux/unit/xkb_installation/test_*.py"
 			]
 		},
 		{

@@ -289,7 +289,7 @@ local function new_world()
 		return function(...)
 			world.note(name .. " ready" .. (select("#", ...) > 0 and " +args" or ""))
 		end, function(reason)
-			world.note(name .. " cancelled " .. tostring(reason))
+			world.note(name .. " canceled " .. tostring(reason))
 		end
 	end
 	--- Drops the trace and the logs recorded so far.

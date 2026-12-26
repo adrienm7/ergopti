@@ -874,7 +874,7 @@ KL_Mig_Cancel() {
 				_KL_Mig_Release()
 				if !resumable
 						_KL_Mig_DiscardStage(stage)
-				try LoggerInfo("Keystats", "At-rest migration cancelled after {1} converted row(s).",
+				try LoggerInfo("Keystats", "At-rest migration canceled after {1} converted row(s).",
 						KLMigration.converted)
 		}
 		if (KLMigration.commitPending is Map) {

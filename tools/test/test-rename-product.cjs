@@ -24,7 +24,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const {
 	parseArgs,
 	planRename,
@@ -216,7 +216,7 @@ for (const kind of ['.md', '.yml', '.lua', '.ahk', '.swift', '.sh'])
 		written.some((rel) => rel.endsWith(kind)),
 		`${kind} files follow a rename`
 	);
-const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const asWritten = [...repoPaths.manifest.history, ...products.manifest.literal_holders.exclude].map(
 	(glob) => globToRegExp(repoPaths.expand(glob))
 );

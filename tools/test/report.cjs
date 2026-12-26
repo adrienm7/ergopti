@@ -34,7 +34,7 @@ const fs = require('fs');
 const { StringDecoder } = require('node:string_decoder');
 const { TextDecoder } = require('node:util');
 const { NOT_EXECUTED_MARKER } = require('./validate-ahk-suite-manifest.cjs');
-const { escapeTableCell } = require('../lib/text-escape.cjs');
+const { escapeTableCell } = require('../lib/text/text-escape.cjs');
 
 // =====================================
 // ======= 1/ Argument parsing =========

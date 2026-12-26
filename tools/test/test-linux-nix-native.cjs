@@ -342,7 +342,7 @@ check('hosted registration is mandatory and additive', () => {
 // Independent literal help tail from the retained real AppImage --help receipt.
 const retainedHelp =
 	'Usage: luajit ergopti_hotstrings.lua [OPTIONS]\n\n  --config <path>     TOML file or directory of definitions.\n                      Default: ~/.config/' +
-	require('../lib/products.cjs').name('app', 'folder') +
+	require('../lib/product/products.cjs').name('app', 'folder') +
 	'/hotstrings/\n  --device <path>     evdev device (e.g. /dev/input/event3).\n                      Default: auto-detected.\n  --pointer <path>    Also watch this evdev pointer, even a virtual one.\n  --layout <name>     Keyboard layout: qwerty | azerty.\n                      Default: $XKBLAYOUT, else qwerty.\n  --tray              Enable the system tray icon.\n  --no-grab           Do NOT take an exclusive grab on the device.\n                      Physical keys then reach the application while an\n                      expansion is being typed, which can scramble it.\n                      Use only if the grab misbehaves on your hardware.\n  --dry-run           Log matches without injecting.\n  --verbose           Log at debug level for this run.\n  --help              Show this message.\n';
 const normalHelp = { status: 0, signal: null, error: null, stdout: retainedHelp, stderr: '' };
 check('real unchanged driver help tail', () => assert.equal(helpReceipt(normalHelp), true));
@@ -927,7 +927,7 @@ async function inventoryPhaseControls() {
 		'tools/test/run-linux-nix-git-inventory.py',
 		'tools/test/run-linux-managed-http-phase.py',
 		'tools/build/stage-linux-network-runtime.py',
-		'tools/lib/git_bash.py',
+		'tools/lib/host/git_bash.py',
 		'tools/__init__.py'
 	];
 	const hashes = {};

@@ -429,8 +429,6 @@ KL_Watchers_IdleTick(Now := unset) {
 		if KL_Hook_HasPendingInput()
 			return false
 		_KL_Watchers_SystemDrain()
-		if !KLHook.HasOwnProp("last_tick")
-				return
 		ObservationCritical := Critical("On")
 		try {
 			; A pointer advances the authorized tick alone: KLHook.last_tick times keys.
@@ -441,8 +439,6 @@ KL_Watchers_IdleTick(Now := unset) {
 				SessionGeneration: KLWatch.session_generation,
 				IdleGeneration: KLWatch.idle_generation}
 		} finally Critical(ObservationCritical)
-		if LastTick == 0 && !KLWatch.is_session_active
-				return
 		now := IsSet(Now) ? Now : A_TickCount
 		gap := TickElapsed64(LastTick, now)
 

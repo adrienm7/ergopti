@@ -194,7 +194,7 @@ def main():
     inputs = [
         (pins_path, pins_raw),
         (owner_path, owner_raw),
-        (repo / "tools/lib/git_bash.py", regular_bytes(repo / "tools/lib/git_bash.py")),
+        (repo / "tools/lib/host/git_bash.py", regular_bytes(repo / "tools/lib/host/git_bash.py")),
         (repo / "tools/__init__.py", regular_bytes(repo / "tools/__init__.py")),
         (Path(__file__).absolute(), regular_bytes(Path(__file__).absolute())),
     ]

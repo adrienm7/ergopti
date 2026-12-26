@@ -188,3 +188,46 @@ _FLW_ReadState() {
 	}
 }
 Test("feature reader: the menu sees the stored properties (feature-read)", _FLW_ReadState)
+
+_FLW_DesiredWorld(Body) {
+	global Features
+	Had := IsSet(Features)
+	Saved := Had ? Features : 0
+	State := MasterGateState()
+	Kept := State.Clone()
+	try {
+		Features := _FLW_Switches()
+		State["initialized"] := true, State["features"] := _FLW_Switches()
+		_FLW_WithConfig(Body)
+	} finally {
+		for Key, Value in Kept
+			State[Key] := Value
+		if Had
+			Features := Saved
+	}
+}
+
+_FLW_DesiredEmptyBatch() {
+	global Features
+	Written := [], Notices := []
+	AssertEqual(0, WriteFeatureBatchV2(Features, [], _FLW_Writer.Bind(Written, 1),
+		_FLW_Notify.Bind(Notices)))
+	AssertEqual(0, Written.Length, "an empty batch writes nothing")
+	AssertEqual(0, Notices.Length)
+}
+Test("feature writer: an empty batch on the live tree writes nothing (feature-write-empty)",
+	_FLW_DesiredWorld.Bind(_FLW_DesiredEmptyBatch))
+
+; A path only one of the two trees has is refused by name, before any write.
+_FLW_DesiredHalfResolved() {
+	global Features
+	Features["layout"]["only_live"] := false
+	Message := ""
+	try _FeatureBuildDesiredPlan(Features, [Map("path", "layout.only_live", "value", true)],
+		{ applied: 0 })
+	catch Error as Err
+		Message := Err.Message
+	AssertContains(Message, "layout.only_live", "the refusal names the path")
+}
+Test("feature writer: a path the desired tree lacks is refused by name (feature-write-half)",
+	_FLW_DesiredWorld.Bind(_FLW_DesiredHalfResolved))

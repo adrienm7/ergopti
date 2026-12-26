@@ -21,8 +21,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { loadModules } = require('../lib/modules.cjs');
-const Plan = require('../ci/package-publication-plan.cjs');
+const { loadModules } = require('../lib/modules/modules.cjs');
+const Plan = require('../ci/publishing/package-publication-plan.cjs');
 
 const WORKFLOW_REL = repoPaths.rel('github.workflows', 'publish-packages.yml');
 
@@ -212,7 +212,7 @@ function plantPackages(folder, planted) {
 	}));
 	write(
 		'preload.cjs',
-		`const registry = ${JSON.stringify(require.resolve('../lib/modules.cjs'))};
+		`const registry = ${JSON.stringify(require.resolve('../lib/modules/modules.cjs'))};
 const real = require(registry);
 require.cache[registry].exports = { ...real, loadModules: () => ${JSON.stringify(modules)} };
 globalThis.fetch = async (url) => ({ status: url.endsWith('%2Fzz-known') ? 200 : 404 });
@@ -235,7 +235,7 @@ function commandLine() {
 			[
 				'--require',
 				path.join(folder, 'preload.cjs'),
-				require.resolve('../ci/package-publication-plan.cjs'),
+				require.resolve('../ci/publishing/package-publication-plan.cjs'),
 				...args
 			],
 			{ encoding: 'utf8', env: { ...process.env, GITHUB_OUTPUT: '', ...env } }
@@ -271,7 +271,10 @@ function commandLine() {
 		// Another gate imports the plan; importing it runs no command.
 		const imported = spawnSync(
 			process.execPath,
-			['-e', `require(${JSON.stringify(require.resolve('../ci/package-publication-plan.cjs'))})`],
+			[
+				'-e',
+				`require(${JSON.stringify(require.resolve('../ci/publishing/package-publication-plan.cjs'))})`
+			],
 			{ encoding: 'utf8' }
 		);
 		assert.deepEqual([imported.status, imported.stdout, imported.stderr], [0, '', '']);
@@ -376,7 +379,7 @@ async function documentsAsked(realFetch) {
 	const jobs = workflow.split(/^ {2}(?=[a-z]+:\n)/m).slice(1);
 	const idToken = jobs.filter((job) => /id-token: write/.test(job)).map((job) => job.split(':')[0]);
 	assert.deepEqual(idToken, ['npm', 'pypi'], 'only the two upload jobs may mint an OIDC token');
-	assert.match(workflow, /node tools\/ci\/pack-package\.cjs "\$PACKAGE_DIR" /);
+	assert.match(workflow, /node tools\/ci\/publishing\/pack-package\.cjs "\$PACKAGE_DIR" /);
 	assert.match(workflow, /npm publish "\$TARBALL" --provenance --access public/);
 	assert.match(workflow, /uses: pypa\/gh-action-pypi-publish@release\/v1/);
 	// Both packers add the LICENSE, which test-package-tarballs.cjs and test-package-python.cjs check.

@@ -45,6 +45,8 @@ const terminator = 'main().catch((error) => {\n\tconsole.error(error);\n\tproces
 const helperSource = helperBytes.toString('utf8');
 assert.ok(helperSource.endsWith(terminator), 'exact launch suffix; never execute helper main');
 assert.equal(helperSource.split(terminator).length, 2, 'unique launch suffix');
+const helperDirectory = path.dirname(path.join(__dirname, pins.helper.path));
+const validatorFile = path.join(__dirname, pins.validator.path);
 const fixtureModule = { exports: {} };
 const forbidChild = () => {
 	throw new Error('portable receiver controls must never allocate a child or inspect Git');
@@ -55,7 +57,7 @@ vm.runInNewContext(
 	{
 		require: (name) => {
 			if (name === 'node:child_process') return { spawn: forbidChild, execFileSync: forbidChild };
-			if (name === '../test/validate-ahk-suite-manifest.cjs') return validatorModule.exports;
+			if (path.resolve(helperDirectory, name) === validatorFile) return validatorModule.exports;
 			if (name === './windows-key-combination-cohort-inputs.json') return JSON.parse(inputBytes);
 			assert.ok(
 				['node:fs', 'node:path', 'node:crypto'].includes(name),

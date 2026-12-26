@@ -14,7 +14,7 @@
 'use strict';
 
 const fs = require('node:fs');
-const products = require('../../../lib/products.cjs');
+const products = require('../../../lib/product/products.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 
 const LAYOUT_PLACEHOLDER = '{@layout_plus}';

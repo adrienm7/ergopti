@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const LISTS = `/${products.name('app', 'route')}/text-expansion`;
 const ACTIONS = `/${products.name('app', 'route')}/actions`;

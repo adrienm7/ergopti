@@ -31,14 +31,14 @@ const os = require('node:os');
 const path = require('node:path');
 const { setTimeout } = require('node:timers/promises');
 const { spawn, spawnSync } = require('node:child_process');
-const { app } = require('../lib/identifiers.cjs');
+const { app } = require('../lib/product/identifiers.cjs');
 const { createDriver } = require('../dev/ahk/bench-ahk-reload.cjs');
 const { interpreterPath, launchCommand } = require('../dev/ahk/bench-ahk-keystroke.cjs');
 const { benchmarkFixturePaths } = require('../dev/ahk/bench-ahk-startup.cjs');
 const { STARTUP_SCRATCH_REMOVAL } = require('./lib/ahk-startup-fixture.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const LABEL = 'a Windows boot that has not taken over yet';
 const BOOT_TIMEOUT_MS = 90_000;

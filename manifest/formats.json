@@ -304,13 +304,19 @@
 		{
 			"id": "dictionary-context-rules",
 			"files": ["{dictionary.package}/catalog/languages/context.toml"],
-			"version": 1,
+			"version": 2,
+			"migrations": {
+				"2": "The least number of occurrences of a pair and of a triple moves from [pairs] and [triples] to the pairs and triples of each language. A file of version 1 gives every language the ones of its two tables."
+			},
 			"data_keys": ["languages"]
 		},
 		{
 			"id": "dictionary-context-sources",
 			"files": ["{dictionary.package}/catalog/languages/context_sources.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "input, one text, becomes inputs, a list of texts with a weight. A file of version 1 has one text, of weight 1."
+			}
 		},
 		{
 			"id": "dictionary-dictionaries-sources",

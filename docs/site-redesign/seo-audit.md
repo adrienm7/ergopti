@@ -46,7 +46,7 @@ Measured on the live site (curl) and by web search on 2026-12-21.
   FAQ or a procedure, never as decoration.
 - **hreflang**: every page lists every language variant including itself,
   reciprocally, plus `x-default`; canonical is self-referencing per language
-  (`/fr/x` never canonicalises to `/x`). We emit it in the `<head>` and repeat it
+  (`/fr/x` never canonicalizes to `/x`). We emit it in the `<head>` and repeat it
   in the sitemap (`xhtml:link`) from the same data.
 - **Sitemaps**: `priority` and `changefreq` are ignored; `lastmod` is used only
   when consistently true, so it comes from the page's own modification date and
@@ -75,7 +75,7 @@ Measured on the live site (curl) and by web search on 2026-12-21.
 | Amazonbot / Amzn-SearchBot                            | Amazon AI / Alexa search                        | allow      |
 | DuckAssistBot, MistralAI-User, MistralAI-Index, CCBot | DuckAssist, Le Chat, Common Crawl               | allow      |
 
-An open-source project wants to be learnt and cited: every token is allowed and
+An open-source project wants to be learned and cited: every token is allowed and
 named explicitly, so a later blanket rule elsewhere cannot silently exclude one,
 and the purpose of each is written next to it in `robots.txt`.
 
@@ -104,10 +104,10 @@ How sources get picked:
 | colemak.com           | benefit pages (/Ergonomic, /Fast), /FAQ, /Compare, per-OS install pages; 20 years of links       | no description, OG, JSON-LD or sitemap                    |
 | colemakmods.github.io | `/analyze.html` is _the_ answer for "keyboard layout analyzer"                                   | no metadata                                               |
 | bepo.fr               | AFNOR standard, press, Wikipedia; printable brochure                                             | no description, OG, JSON-LD, robots or sitemap            |
-| ergol.org             | closest competitor: "Ergo-L ou Bépo ?" page, alternatives, FAQ, glossary, analyser, lessons, RSS | no lang, canonical or JSON-LD; one og:title for all pages |
+| ergol.org             | closest competitor: "Ergo-L ou Bépo ?" page, alternatives, FAQ, glossary, analyzer, lessons, RSS | no lang, canonical or JSON-LD; one og:title for all pages |
 | optimot.fr            | canonical, descriptions, OG/Twitter, release notes, compare page                                 | duplicated titles, no JSON-LD                             |
 | monkeytype.com        | brand and links                                                                                  | one title and description for every route (SPA)           |
-| keybr.com             | 39 localised URL sets with hreflang and x-default; already supports Ergopti                      | no JSON-LD or canonical                                   |
+| keybr.com             | 39 localized URL sets with hreflang and x-default; already supports Ergopti                      | no JSON-LD or canonical                                   |
 | karabiner-elements    | task-titled docs ("Change a key to another key")                                                 | relative `<loc>` in its sitemap: the sitemap is invalid   |
 | kanata                | the GitHub README ranks, with a comparison with KMonad                                           | 400 KB single-page config guide without description       |
 | espanso.org           | canonical, hreflang, task titles; its package hub ranks for long-tail queries                    | home page without description                             |
@@ -184,13 +184,13 @@ same slug (one translation table, reciprocal hreflang). Every page opens with a
 | `/app/install`                                                     | how to install the app                                        | HowTo                                      |
 | `/app/hotstrings`, `/app/tap-hold`, `/app/ai`                      | the three features, one query each                            | TechArticle, BreadcrumbList                |
 | `/app/faq`                                                         | real user questions, answered visibly                         | FAQPage                                    |
-| `/lab`, `/lab/try`, `/lab/compare`, `/lab/optimise`, `/lab/typing` | try, analyse, optimise, practise; static text above each tool | SoftwareApplication (WebApplication)       |
+| `/lab`, `/lab/try`, `/lab/compare`, `/lab/optimise`, `/lab/typing` | try, analyze, optimize, practice; static text above each tool | SoftwareApplication (WebApplication)       |
 | `/compare`                                                         | which layout to choose, neutral, numbers from the Lab         | Article, BreadcrumbList                    |
 | `/compare/ergopti-vs-{bepo,ergo-l,optimot,azerty,colemak-dh}`      | each "X vs Y" with a table and a verdict                      | FAQPage, BreadcrumbList                    |
 | `/alternatives/{espanso,karabiner,autohotkey,textexpander}`        | "X alternative" with an honest table                          | SoftwareApplication, FAQPage               |
 | `/glossary`                                                        | SFB, roll, scissor, dead key, layer, tap-hold, hotstring…     | DefinedTermSet                             |
 | `/changelog` (+ `/changelog.xml`, `/changelog.atom`)               | what changed and when                                         | —                                          |
-| `/about`                                                           | who makes it, licence, history, links                         | Organization, Person, ProfilePage          |
+| `/about`                                                           | who makes it, license, history, links                         | Organization, Person, ProfilePage          |
 | `/accessibility`                                                   | the accessibility statement                                   | WebPage                                    |
 
 Former French URLs stay as `noindex` redirect pages (already the site's

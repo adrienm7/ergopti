@@ -38,12 +38,12 @@ const path = require('path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { selectGates } = require('./verify-change.cjs');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const {
 	commandPlan: swiftLauncherCommandPlan,
 	run: runSwiftLauncherGate
 } = require('./run-macos-swift-launcher.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LAUNCHER_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'launcher');

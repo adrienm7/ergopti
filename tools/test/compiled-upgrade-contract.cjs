@@ -441,7 +441,9 @@ if (require.main === module) {
 				'utf8'
 			)
 		);
-		process.stdout.write(require('../lib/products.cjs').name('app', appDirs.app.folder_name_field));
+		process.stdout.write(
+			require('../lib/product/products.cjs').name('app', appDirs.app.folder_name_field)
+		);
 		process.exit(0);
 	}
 	if (command === 'prepare-installed-user-profile') {

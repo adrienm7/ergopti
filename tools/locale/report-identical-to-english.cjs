@@ -23,7 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LOCALES = path.join(ROOT, repoPaths.rel('i18n'), 'data', 'locales');

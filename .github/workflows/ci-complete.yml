@@ -4,7 +4,7 @@
 # readers, the rename drill, the Linux layout installer on every distribution and
 # the update of the published macOS applications. A dev push never waits for them.
 # ci.yml calls this on main, when a prerelease was requested and on a manual run
-# (tools/ci/change-impact.cjs decides and tells a dev push what it leaves out), and
+# (tools/ci/scope/change-impact.cjs decides and tells a dev push what it leaves out), and
 # Publish waits for all of them.
 
 name: 'Complete checks'

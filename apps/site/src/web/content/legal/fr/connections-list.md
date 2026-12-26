@@ -28,6 +28,8 @@ Ces sites confient leurs gros fichiers à leurs propres serveurs de stockage, do
 
 **Les statistiques de frappe** (désactivées par défaut). Sur macOS et Linux, pendant l’enregistrement, l’application cherche à résoudre le nom `dns.msftncsi.com`, pour savoir si Internet est joignable. Seul le nom est demandé : rien n’est envoyé à cette adresse. Les statistiques elles-mêmes ne partent nulle part.
 
+**Les GIF et mèmes du clavier de téléphone** (désactivés par défaut, Android). À l’ouverture de la recherche, les derniers mots écrits (quatre au plus) ou ceux tapés dans la recherche partent vers le site choisi, avec la clé de ce site : `api.klipy.com`, `api.giphy.com` ou `api.imgflip.com`. Les images viennent ensuite des serveurs de stockage que ces sites indiquent. Rien n’est envoyé avant l’ouverture de la recherche.
+
 **L’IA en ligne** (désactivée par défaut). Un modèle local tourne sur l’ordinateur. Quand un fournisseur en ligne est ajouté, {app} lui envoie sa clé, le nom du modèle et la demande. Selon la fonction, cette demande contient :
 
 - pour les prédictions, le texte en cours de frappe, jusqu’à la longueur de contexte réglée ;

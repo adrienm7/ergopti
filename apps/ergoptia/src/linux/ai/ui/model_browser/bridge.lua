@@ -6,7 +6,7 @@
 --- Projects the shared catalogue, the installed models, the API entries and the
 --- local servers into the shared model selector page, and runs its actions
 --- through the tray's own transactions (the menu binds them; see bind()).
---- Ollama is the local backend; MLX is listed greyed with its reason.
+--- Ollama is the local backend; MLX is listed grayed with its reason.
 --- ==============================================================================
 
 local M = {}

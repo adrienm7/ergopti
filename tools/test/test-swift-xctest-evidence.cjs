@@ -24,7 +24,7 @@ const validateTIS = (root, session) =>
 		: nativeValidateTIS(root, session);
 const pipeline = require('./ci-full-default.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
 const repository = path.resolve(__dirname, '../..');
 const file = path.join(

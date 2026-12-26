@@ -15,7 +15,7 @@ the operation executors) are delivered on the three systems: see "The macOS
 driver", "The Linux driver" and "The Windows driver". A driver without an
 executor would refuse a template entry with `executor_missing` instead of
 typing its braces, and the registry's `pending_executors` (empty today) would
-grey its editor panel.
+gray its editor panel.
 
 ## One source of truth
 
@@ -148,7 +148,7 @@ they compose in any order and work on every value (`{clipboard|...}`,
 
 What the less obvious ones do exactly:
 
-- `title` capitalises each word (after white space or a hyphen) and lowers the
+- `title` capitalizes each word (after white space or a hyphen) and lowers the
   rest; `capitalize` raises the first letter and touches nothing else; `sentence`
   lowers everything, then raises the first letter of the text, of each line and
   after `. ! ? …`.
@@ -489,7 +489,7 @@ How a template fires:
    `workflow` (the `run_workflow` owner) run in their own turn. A failure stops
    the sequence with an ERROR naming the operation index.
 5. Counters are persisted on the first timer turn after the sequence ended,
-   never inside the key callback and never for a refused or cancelled run.
+   never inside the key callback and never for a refused or canceled run.
 6. The end character that completed the trigger follows a template that only
    types text, as it follows any replacement. A template that presses a key,
    moves the caret (`{cursor}`), waits or acts consumes it: replaying it after

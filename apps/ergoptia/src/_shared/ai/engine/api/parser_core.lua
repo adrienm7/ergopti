@@ -28,6 +28,8 @@
 
 local M = {}
 
+local TablesData = require("ai.engine.tables_data")
+
 local utils  = require("core.text.engine.utils_core")
 local UnicodeCase = require("core.text.engine.unicode_case")
 local Overlap = require("ai.engine.api.parser_overlap")
@@ -275,25 +277,10 @@ end
 -- ======================================
 -- ======================================
 
-local diff_limits
+local DIFF_LIMITS = TablesData.parser_limits()
 local function diff_within_limits(original, corrected)
-	if not diff_limits then
-		local source = debug.getinfo(1, "S").source
-		assert(source:sub(1, 1) == "@", "parser resource policy requires its shipped source location")
-		local directory = assert(require("core.fs.engine.native_path").dirname(source:sub(2)), "parser source directory is unavailable")
-		local file = assert(io.open(directory .. "/../../data/parser_limits.json", "rb"))
-		local text = file:read("*a")
-		file:close()
-		local limits = assert(require("core.text.engine.json").decode(text), "invalid shared parser resource policy")
-		assert(type(limits) == "table", "shared parser resource policy must be an object")
-		for _, name in ipairs({ "max_operand_bytes", "max_grid_cells", "max_repeated_words" }) do
-			local value = limits[name]
-			assert(type(value) == "number" and value >= 1 and value < math.huge and value == math.floor(value), "invalid shared parser limit: " .. name)
-		end
-		diff_limits = limits
-	end
-	return #original <= diff_limits.max_operand_bytes and #corrected <= diff_limits.max_operand_bytes
-		and (#original + 1) * (#corrected + 1) <= diff_limits.max_grid_cells
+	return #original <= DIFF_LIMITS.max_operand_bytes and #corrected <= DIFF_LIMITS.max_operand_bytes
+		and (#original + 1) * (#corrected + 1) <= DIFF_LIMITS.max_grid_cells
 end
 
 
@@ -823,7 +810,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 
 		if nw:find("www%.") or nw:find("http") or nw:find("</") then return nil end
 		
-		nw = Overlap.strip_repeated(full_text, nw, diff_limits.max_repeated_words)
+		nw = Overlap.strip_repeated(full_text, nw, DIFF_LIMITS.max_repeated_words)
 		nw = nw:gsub("%s*%]$", "")
 		nw = enforce_word_limits(nw, max_w)
 

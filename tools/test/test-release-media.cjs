@@ -20,7 +20,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 (async () => {
 	const { releaseAsset, releaseMediaUrl } = await import(
@@ -60,14 +60,14 @@ const products = require('../lib/products.cjs');
 
 	const cli = spawnSync(
 		process.execPath,
-		[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'promo_film'],
+		[repoPaths.abs('tools.ci', 'release/release-media.cjs'), 'asset', 'promo_film'],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(cli.status, 0, cli.stderr);
 	assert.equal(cli.stdout.trim(), film);
 	const unknown = spawnSync(
 		process.execPath,
-		[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'nothing'],
+		[repoPaths.abs('tools.ci', 'release/release-media.cjs'), 'asset', 'nothing'],
 		{ encoding: 'utf8' }
 	);
 	assert.equal(unknown.status, 1, 'an unknown medium fails the workflow step');

@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\paths_editor_startup_window_checks.ahk
 
 _PWSO_Require(Condition, Message) {
 	if !Condition
@@ -23,7 +24,6 @@ WebView_TakeFocus(Controller) => (Controller.MoveFocus(0), true)
 ; The shared WebView2 refusal, recorded instead of shown: there is no native form.
 global _PWSO_Refusals := []
 Ui_MsgBox(Text, *) => (_PWSO_Refusals.Push(Text), "")
-WebView_SharedEnvironment(Loader) => { Passive: true }
 
 Gui_Create(Options := "", Title := "") {
 	global _PWSO
@@ -33,17 +33,9 @@ Gui_Create(Options := "", Title := "") {
 	return Window
 }
 
-class WebView2 {
-	static create(Hwnd, Callback?, Environment := 0) {
-		_PWSO_Require(!IsSet(Callback) && Environment.Passive,
-			"The production call must use its synchronous constructor contract.")
-		return _PWSO_Create(Hwnd)
-	}
-}
-
 class _PWSO_View {
 	__New() {
-		this.Settings := {}, this.Subscriptions := 0, this.Navigations := 0
+		this.Settings := {}, this.Subscriptions := 0, this.Navigations := 0, this.Scripts := []
 	}
 	WebMessageReceived(Callback) {
 		global _PWSO
@@ -61,7 +53,16 @@ class _PWSO_View {
 			return _PWSO_Subscription(Callback)
 		return { Callback: Callback }
 	}
-	SetVirtualHostNameToFolderMapping(*) => 0
+	ExecuteScriptAsync(Js) {
+		this.Scripts.Push(Js)
+		return { onSettled: (*) => 0 }
+	}
+	SetVirtualHostNameToFolderMapping(*) {
+		global _PWSO
+		; A COM call pumps messages: the window can close during this one.
+		if _PWSO.Mode == "close-mapping"
+			_PathsEdWeb_Close()
+	}
 	; The boot script the page runs first: its locale and reading seed (LTP-09).
 	AddScriptToExecuteOnDocumentCreated(Js) {
 		_PWSO_Require(InStr(Js, "window._i18n_locale=") == 1 && InStr(Js, "window.__ergopti_reading="),
@@ -75,7 +76,7 @@ class _PWSO_View {
 
 class _PWSO_Controller {
 	__New() {
-		this.CoreWebView2 := _PWSO_View(), this.Closed := 0, this.Fills := 0
+		this.CoreWebView2 := _PWSO_View(), this.Closed := 0, this.Fills := 0, this.Focuses := 0
 	}
 	Close() {
 		global _PWSO
@@ -91,6 +92,7 @@ class _PWSO_Controller {
 		}
 	}
 	MoveFocus(Reason) {
+		this.Focuses += 1
 	}
 	Fill() {
 		this.Fills += 1
@@ -110,7 +112,7 @@ _PWSO_Create(Hwnd) {
 	}
 	Controller := _PWSO_Controller()
 	_PWSO.Controllers.Push(Controller)
-	if _PWSO.Controllers.Length > 1 || _PWSO.Mode == "current" || InStr(_PWSO.Mode, "subscription-") == 1 || InStr(_PWSO.Mode, "factory-error-") == 1
+	if _PWSO.Controllers.Length > 1 || _PWSO.Mode == "current" || _PWSO.Mode == "close-mapping" || InStr(_PWSO.Mode, "subscription-") == 1 || InStr(_PWSO.Mode, "factory-error-") == 1
 		return Controller
 	_PWSO.Pending := Promise.withResolvers()
 	; The timer port has an independent settlement consumer so Promise.task does
@@ -208,6 +210,10 @@ _PWSO_Check() {
 		_PWSO_CheckSubscription()
 		return
 	}
+	if _PWSO.Mode == "close-mapping" {
+		_PWSO_CheckCloseOnMapping()
+		return
+	}
 	if _PWSO.Mode == "current" {
 		_PWSO_Require(_PWSO.Controllers.Length == 1 && _PWSO.Windows.Length == 1,
 			"The public current editor must open exactly one browser host without native fallback.")
@@ -219,6 +225,7 @@ _PWSO_Check() {
 			&& _PWSO.Controllers[1].CoreWebView2.Navigations == 1
 			&& _PWSO.Controllers[1].Fills > 0 && !_PathsEdWeb_ResetDone,
 			"A current public editor must subscribe, navigate and fill its exact browser.")
+		_PWSO_CheckCurrentWindow()
 	} else {
 		Reopened := InStr(_PWSO.Mode, "reopen") != 0
 		_PWSO_Require(_PWSO.CloseSent == 1 && _PWSO.Windows.Length == (Reopened ? 2 : 1),
@@ -250,23 +257,6 @@ _PWSO_Check() {
 				"A canceled constructor must leave no published browser or subscriptions.")
 		}
 	}
-}
-
-; Reset is plumbing-only: the HWND survives until an explicit later Close.
-_PWSO_CheckResetRetain() {
-	global _PWSO, _PathsEdWeb_Gui
-	Ready := _PWSO.ResetRetained && _PWSO.AliveAtReturn && _PWSO.Windows.Length == 1
-		&& _PWSO.Controllers.Length == 1 && _PathsEdWeb_Gui == _PWSO.Windows[1]
-		&& DllCall("IsWindow", "Ptr", _PWSO.Hwnds[1], "Int")
-		&& _PWSO.CloseCalls == 1 && _PWSO.ActiveAtClose == 0 && _PWSO.AliveAtClose
-		&& _PWSO.CreatedSubscriptions == 1 && _PWSO.ReleasedSubscriptions == 1 && !_PWSO.ReleasedInFlight
-	FileAppend("OBSERVATION paths-subscription-retain ready=" . Ready . " reset=" . _PWSO.ResetRetained
-		. " add_alive=" . _PWSO.AliveAtReturn . " closed=" . _PWSO.CloseCalls
-		. " active_at_close=" . _PWSO.ActiveAtClose . "`n", "*", "UTF-8")
-	_PWSO_Require(Ready, "Reset during add must retain this GUI after the returned handle and controller retire")
-	_PathsEdWeb_Close(_PWSO.Windows[1])
-	_PWSO_Require(!IsObject(_PathsEdWeb_Gui) && !DllCall("IsWindow", "Ptr", _PWSO.Hwnds[1], "Int")
-		&& _PWSO.CloseCalls == 1, "later exact Close must destroy the retained GUI without a second controller close")
 }
 
 ; The Paths owner propagates a current add_Event exception, unlike its separate
@@ -390,7 +380,7 @@ _PWSO_Main() {
 		ReleasedSubscriptions: 0, ReleasedInFlight: false, CloseObserved: false,
 		AliveAtReturn: false, AliveAtClose: false, ActiveAtClose: -1, CloseCalls: 0,
 		ResetRetained: false, ErrorReopen: false, OpenError: 0, SdkFailure: Error("private Paths SDK refusal"),
-		FactoryFailed: false, FactoryReopen: false, FactoryRefused: false, RetrySuccessorClosed: false, FactoryResult: "unset", FactoryDestroy: 0 }
+		FactoryFailed: false, FactoryReopen: false, FactoryRefused: false, RetrySuccessorClosed: false, FactoryResult: "unset", FactoryDestroy: 0, PickRoots: [] }
 	global _VendorDir := A_Args[2], _SharedDir := A_Args[2], _I18nLocale := "en"
 	global _ConfigDir := A_Args[2] . "\", _PathsFile := A_Args[2] . "\unwritten-paths.toml"
 	Primary := 0
@@ -398,7 +388,11 @@ _PWSO_Main() {
 	_PWSO.FactoryDestroy := DestroyDescriptor.Call
 	OnError(_PWSO_OnError)
 	try {
-		if InStr(_PWSO.Mode, "factory-error-") == 1 {
+		if _PWSO.Mode == "unavailable" {
+			_PWSO_CheckUnavailable()
+		} else if _PWSO.Mode == "close-environment" {
+			_PWSO_CheckCloseOnEnvironment()
+		} else if InStr(_PWSO.Mode, "factory-error-") == 1 {
 			if _PWSO.Mode == "factory-error-reopen" || _PWSO.Mode == "factory-error-destroy-refuse"
 					|| _PWSO.Mode == "factory-error-retry-current" || _PWSO.Mode == "factory-error-retry-reentry" || _PWSO.Mode == "factory-error-destroy-after"
 				Gui.Prototype.DefineProp("Destroy", {Call: _PWSO_FactoryDestroy})
@@ -412,7 +406,7 @@ _PWSO_Main() {
 				_PWSO.OpenError := Failure
 		} else
 			FilePathsEditor()
-		if InStr(_PWSO.Mode, "factory-error-") != 1 {
+		if InStr(_PWSO.Mode, "factory-error-") != 1 && _PWSO.Mode != "unavailable" && _PWSO.Mode != "close-environment" {
 			_PWSO_Observe()
 			_PWSO_Check()
 		}

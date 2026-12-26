@@ -48,6 +48,11 @@ if not ok_locale then locale = nil end
 -- ====================================
 
 local GROUP_NAME = "dynamichotstrings"
+
+--- The local day the date rules write, one reading for all its components.
+--- @return table day
+local function local_day() return os.date("*t") end
+
 local ResolutionOwner = require("hotstrings.engine.dynamic.resolution_owner").new(GROUP_NAME)
 
 local _km             = nil
@@ -605,7 +610,7 @@ end
 --- Builds the menu metadata without publishing it into the keymap registry.
 --- @return table[] sections
 local function build_sections()
-	local dates = SharedEngine.today_date_strings()
+	local dates = SharedEngine.today_date_strings(local_day)
 	local function loc(key) return locale and locale.get(key) or "" end
 	local desc_datefr = loc("dynamichotstrings.datefr")
 	if desc_datefr == "" then desc_datefr = "dt" .. _trigger .. " inserts current date ({date})" end
@@ -806,7 +811,7 @@ function M.start(keymap_module)
 	end
 
 	local rules_ok = run_start_step("shared date-rule registration", function()
-		require_void_commit("shared date-rule registration", SharedEngine.register_date_rules, _trigger)
+		require_void_commit("shared date-rule registration", SharedEngine.register_date_rules, _trigger, local_day)
 		return true
 	end)
 	if not rules_ok then

@@ -37,7 +37,7 @@ small applications on macOS (`src/macos/*.app`), and `cloner_core` and
 `encryptor/format.json` (the encrypted file's layout), `secure_apps.json` (the
 protected applications) and `linux_app_identities.json` (the other names of a
 Linux application). `_generated/engine/` holds the Lua form of the last two,
-written by `node tools/codegen/codegen-secure-apps.cjs`; never edit it by hand.
+written by `node tools/codegen/app/codegen-secure-apps.cjs`; never edit it by hand.
 
 ## Tests
 
@@ -59,14 +59,14 @@ macOS applications. Each driver's own tests still live in its `tests/` folder.
   `catalog/common/app_cloner/families.json`, and teach
   `src/macos/App Cloner.app/Contents/Resources/clone_app.sh` the same names.
 - A protected application: add it to `catalog/common/secure_apps.json`, then run
-  `node tools/codegen/codegen-secure-apps.cjs`.
+  `node tools/codegen/app/codegen-secure-apps.cjs`.
 
 ## Competitors
 
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[Parall](https://parall.app)**, compared with current release, no version shown on 2026-12-24 (macOS; proprietary, $10.99 on the US App Store).
   - Does better: It publishes a table of the apps it was tested with, and what each one supports.

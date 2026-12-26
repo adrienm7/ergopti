@@ -26,7 +26,7 @@ if ((Get-Item -LiteralPath $taskRoot).Attributes -band [IO.FileAttributes]::Repa
 $taskEncoding = [Text.UTF8Encoding]::new($false, $true)
 # Framework assemblies are loaded by strong name: loading them through the
 # type compiler cmdlet counts toward the antivirus surface of the exe
-# (tools/ci/windows-exe-av-surface.json) although nothing is compiled.
+# (tools/ci/security/windows-exe-av-surface.json) although nothing is compiled.
 $taskFormsAssembly = 'System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089'
 $taskDrawingAssembly = 'System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'
 $taskUiaAssemblies = @('UIAutomationClient.dll', 'UIAutomationTypes.dll')

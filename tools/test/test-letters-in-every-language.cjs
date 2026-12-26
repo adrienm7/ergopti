@@ -29,7 +29,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
 const RANGE = /\[[^\]\n]*(?:a-z|A-Z)/;

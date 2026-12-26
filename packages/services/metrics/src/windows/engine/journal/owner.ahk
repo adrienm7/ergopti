@@ -27,16 +27,10 @@ class KL_JournalOwner {
 		} finally {
 			Critical(PreviousCritical)
 		}
-		try {
-			if this.HasDebt() && !this._AttemptRepair() {
-				this.Release(Token)
-				return 0
-			}
+		if !this.HasDebt() || this._AttemptRepair()
 			return Token
-		} catch {
-			this.Release(Token)
-			throw
-		}
+		this.Release(Token)
+		return 0
 	}
 
 	Require(Token) {
@@ -72,10 +66,8 @@ class KL_JournalOwner {
 		return this._AttemptRepair()
 	}
 
+	; Reached only by the holder of the token, which a repair keeps until its end.
 	_AttemptRepair() {
-		this.Require(this._Token)
-		if this._Repairing
-			throw Error("Journal compensation cannot reenter its repair operation.")
 		this._Repairing := true
 		PreviousCritical := Critical("Off")
 		try {

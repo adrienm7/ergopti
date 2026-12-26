@@ -13,6 +13,7 @@ local helpers = require("tests.helpers")
 local MODULE = "diagnostics.ui.healthcheck.appleevents"
 local SCOPE = { MODULE, "core.process.adapters.shell_runner", "core.events.timer_scheduler", "core.logger.engine.logger" }
 local NONCE = "0123456789abcdef0123456789abcdef"
+local ENGINE = require("core.text.engine.identifiers").app.engine_executable
 local APP = "/owned/Example.app"
 local OK_LINE = "OK:41:" .. NONCE .. "\n"
 
@@ -27,7 +28,7 @@ local function install_runtime(options, world)
 	}
 	hs = {
 		processInfo = { processID = 41, bundlePath = APP, bundleID = "owned.example",
-			executablePath = APP .. "/Contents/MacOS/Hammerspoon" },
+			executablePath = APP .. "/Contents/MacOS/" .. ENGINE },
 		host = { uuid = function()
 			if options.uuid ~= nil then return options.uuid end
 			return "01234567-89AB-CDEF-0123-456789ABCDEF"
@@ -148,7 +149,7 @@ helpers.describe("healthcheck AppleEvent diagnostic: command", function()
 	case("compiles against the exact escaped bundle path", {}, function(_, world)
 		local path = '/A "q"\\dir/Example.app'
 		hs.processInfo.bundlePath = path
-		hs.processInfo.executablePath = path .. "/Contents/MacOS/Hammerspoon"
+		hs.processInfo.executablePath = path .. "/Contents/MacOS/" .. ENGINE
 		world.start()
 		local task = world.tasks[1]
 		helpers.assert_eq(task.executable, "/usr/bin/osascript")
@@ -265,9 +266,9 @@ helpers.describe("healthcheck AppleEvent diagnostic: admission", function()
 
 	case("refuses each malformed runtime identity", {}, function(probe, world)
 		local good = { processID = 41, bundlePath = APP, bundleID = "owned.example",
-			executablePath = APP .. "/Contents/MacOS/Hammerspoon" }
+			executablePath = APP .. "/Contents/MacOS/" .. ENGINE }
 		local function moved(path)
-			return { bundlePath = path, executablePath = path .. "/Contents/MacOS/Hammerspoon" }
+			return { bundlePath = path, executablePath = path .. "/Contents/MacOS/" .. ENGINE }
 		end
 		for index, change in ipairs({
 			{ processID = 2 ^ 53 }, { processID = 0 / 0 }, moved("owned/Example.app"), moved("/owned/Example.ap"),
@@ -417,7 +418,7 @@ helpers.describe("healthcheck AppleEvent diagnostic: identity and clock at the r
 			world.start()
 			if field == "bundlePath" then
 				hs.processInfo.bundlePath = "/other/Example.app"
-				hs.processInfo.executablePath = "/other/Example.app/Contents/MacOS/Hammerspoon"
+				hs.processInfo.executablePath = "/other/Example.app/Contents/MacOS/" .. ENGINE
 			else
 				hs.processInfo.bundleID = "other.example"
 			end

@@ -29,7 +29,7 @@
 
 'use strict';
 
-const { kbdDll } = require('../lib/generator.cjs');
+const { kbdDll } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

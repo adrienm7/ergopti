@@ -59,7 +59,8 @@ end
 local function build()
 	local Desktop = require("hotstrings.adapters.template_desktop")
 	local TemplateEntry = require("hotstrings.engine.template.entry")
-	local engine = TemplateEntry.shared_engine(require("core.fs.engine.paths").shared)
+	local engine = TemplateEntry.shared_engine(require("core.fs.engine.paths").shared,
+		require("core.fs.engine.file_head").read)
 	local Timings = require("core.timing.engine.timings")
 	local utils = require("hotstrings.engine.expander.utils")
 	return require("hotstrings.engine.template.executor").new({

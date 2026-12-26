@@ -39,6 +39,7 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { rel: repoRel } = require('#paths');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const {
@@ -46,11 +47,11 @@ const {
 	bashExecutable,
 	gitForWindowsRoot,
 	spawnBashScript
-} = require('../lib/git-bash.cjs');
+} = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TOOLS = path.join(ROOT, 'tools');
-const RESOLVERS = new Set(['tools/lib/git-bash.cjs', 'tools/lib/git_bash.py']);
+const RESOLVERS = new Set(['tools/lib/host/git-bash.cjs', 'tools/lib/host/git_bash.py']);
 // This guard's own fixtures spell every rejected shape on purpose.
 const SELF = 'tools/test/test-bash-resolution.cjs';
 // The resolver's own test plants a fake Git for Windows, so it names the program.
@@ -154,7 +155,7 @@ const COMMAND_LINE_CASES = [
 	['bash tools/build/build-linux-driver.sh --skip-smoke', true],
 	["cd apps/ergoptia/src/linux && bash -c 'luajit tests/run.lua' --", true],
 	['sh ./tools/dev/install.sh', true],
-	['node ./tools/lib/git-bash.cjs tools/build/build-linux-driver.sh --skip-smoke', false],
+	['node ./tools/lib/host/git-bash.cjs tools/build/build-linux-driver.sh --skip-smoke', false],
 	['node ./tools/test/run-linux-lua.cjs tests/run.lua', false],
 	['shx rm -rf build && node ./tools/x.cjs', false]
 ];
@@ -229,7 +230,7 @@ function code(file) {
 
 const BASH_EXE = /bash\.exe/;
 const PY_WHICH_BASH = /\bwhich\s*\(\s*(['"])bash\1/;
-const JS_CONSUMER = /require\(\s*['"][./]*(?:lib|tools\/lib)\/git-bash\.cjs['"]\s*\)/;
+const JS_CONSUMER = /require\(\s*['"][./]*(?:lib|tools\/lib)\/host\/git-bash\.cjs['"]\s*\)/;
 const PY_CONSUMER = /\bbash_executable\s*\(\s*\)/;
 
 let jsConsumers = 0;
@@ -240,23 +241,25 @@ for (const file of scanned) {
 	const text = code(file);
 	if (file.endsWith('.py')) {
 		if (PY_WHICH_BASH.test(text))
-			errors.push(`${file}: asks PATH for bash; use tools.lib.git_bash.bash_executable()`);
+			errors.push(`${file}: asks PATH for bash; use tools.lib.host.git_bash.bash_executable()`);
 		if (spawnsBareShell(text, PY_SPAWN_ARGUMENT))
-			errors.push(`${file}: spawns a bare "bash"/"sh"; use tools.lib.git_bash.bash_executable()`);
+			errors.push(
+				`${file}: spawns a bare "bash"/"sh"; use tools.lib.host.git_bash.bash_executable()`
+			);
 		if (BASH_EXE.test(text))
 			errors.push(
-				`${file}: names a bash executable itself; use tools.lib.git_bash.bash_executable()`
+				`${file}: names a bash executable itself; use tools.lib.host.git_bash.bash_executable()`
 			);
 		if (PY_CONSUMER.test(text)) pyConsumers++;
 		continue;
 	}
 	if (spawnsBareShell(text, JS_SPAWN_ARGUMENT))
 		errors.push(
-			`${file}: spawns a bare "bash"/"sh"; use bashExecutable() from tools/lib/git-bash.cjs`
+			`${file}: spawns a bare "bash"/"sh"; use bashExecutable() from tools/lib/host/git-bash.cjs`
 		);
 	if (BASH_EXE.test(text))
 		errors.push(
-			`${file}: names a bash executable itself, a second resolver; use tools/lib/git-bash.cjs`
+			`${file}: names a bash executable itself, a second resolver; use tools/lib/host/git-bash.cjs`
 		);
 	if (JS_CONSUMER.test(text)) jsConsumers++;
 }
@@ -276,7 +279,7 @@ for (const [name, commandLine] of npmScripts) {
 	if (runsBareShell(commandLine))
 		errors.push(
 			`package.json "${name}": starts a bare "bash"/"sh" through npm's shell, WSL's from PowerShell; ` +
-				'start a bash script with node ./tools/lib/git-bash.cjs, or spawn the program from a node script'
+				'start a bash script with node ./tools/lib/host/git-bash.cjs, or spawn the program from a node script'
 		);
 }
 
@@ -286,7 +289,7 @@ if (scanned.length < MIN_SCANNED)
 	errors.push(`scanned only ${scanned.length} tools/ file(s) (floor ${MIN_SCANNED})`);
 if (jsConsumers < MIN_JS_CONSUMERS) {
 	errors.push(
-		`only ${jsConsumers} script(s) use tools/lib/git-bash.cjs (floor ${MIN_JS_CONSUMERS}): the scan is broken or a script lost its resolver`
+		`only ${jsConsumers} script(s) use tools/lib/host/git-bash.cjs (floor ${MIN_JS_CONSUMERS}): the scan is broken or a script lost its resolver`
 	);
 }
 if (pyConsumers < MIN_PY_CONSUMERS) {
@@ -483,6 +486,12 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 		}
 		for (const prefix of ['ordinary', 'literal\\backslash', 'literal\nnewline']) {
 			const checkout = path.join(temporary, prefix);
+			// The runners also look for the tests the modules keep.
+			fs.mkdirSync(checkout);
+			fs.symlinkSync(
+				path.join(ROOT, repoRel('packages')),
+				path.join(checkout, repoRel('packages'))
+			);
 			for (const name of ['linux', 'macos']) {
 				const driver = path.join(checkout, 'apps/ergoptia/src', name);
 				fs.mkdirSync(driver, { recursive: true });

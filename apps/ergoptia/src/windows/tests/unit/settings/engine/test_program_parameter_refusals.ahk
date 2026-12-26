@@ -87,3 +87,22 @@ _PPR_Refused() {
 }
 Test("program parameter: each malformed descriptor is refused at its stage (program-refused)",
 	_PPR_Refused)
+
+_PPR_Raise(Failure, *) {
+	throw Failure
+}
+
+_PPR_NativeKinds() {
+	Descriptor := '{"version":1}'
+	for Kind, Failure in Map("Error", Error(), "IndexError", IndexError(),
+		"TargetError", TargetError(), "other", ZeroDivisionError()) {
+		Seams := _TXM_Seams()
+		try {
+			Seams.Stub(JsonParse, _PPR_Raise.Bind(Failure))
+			AssertEqual(0, _ProgramParameterParseWithStage(Descriptor, &Stage))
+		} finally Seams.Restore()
+		AssertEqual("version-number:" . Kind, Stage)
+	}
+}
+Test("program parameter: a decoder failure reports its stage and its native type only (program-kinds)",
+	_PPR_NativeKinds)

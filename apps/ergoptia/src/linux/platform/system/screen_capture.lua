@@ -12,9 +12,9 @@
 ---    Wayland ones first: grim + slurp on wlroots compositors, then
 ---    gnome-screenshot, spectacle and maim. Under Wayland the X11 tools talk to
 ---    nothing, so the order matters for the same reason it does there.
---- 2. A region is interactive: only ONE drawing tool runs, so cancelling it
----    cannot open the next one. slurp and maim say "cancelled"; gnome-screenshot
----    and spectacle exit without writing the file. Both read as cancelled.
+--- 2. A region is interactive: only ONE drawing tool runs, so canceling it
+---    cannot open the next one. slurp and maim say "canceled"; gnome-screenshot
+---    and spectacle exit without writing the file. Both read as canceled.
 --- 3. The whole screen is the pointer's monitor with spectacle (--current);
 ---    grim, gnome-screenshot and maim have no such option and capture every
 ---    monitor.
@@ -83,7 +83,7 @@ M.UNSCALED_MARKER = "ergopti-unscaled"
 -- The desktop's own screenshot portal, tried last before maim and only under
 -- Wayland (platform/system/portal_screenshot.lua): GNOME 42+ and Plasma 6 ship
 -- none of the tools above. Its exit codes are the script's: 0 captured, 3 the
--- user cancelled.
+-- user canceled.
 local PORTAL_GUARD = '[ -n "$WAYLAND_DISPLAY" ] && has @{gdbus} && has @{gio}'
 local function portal_command(interactive)
 	return require("platform.system.portal_screenshot").command(interactive) .. ' "$out"'
@@ -151,7 +151,7 @@ M.SCRIPT = table.concat({
 --- @param code integer|nil Exit code, nil when the child did not exit (timeout).
 --- @param stdout string|nil What the script printed.
 --- @param err string|nil The runner's error.
---- @return table { status = "ok"|"cancelled"|"failed", scaled = boolean, reason = string|nil (an adapter_errors id), detail = any|nil (the exit code or the runner's error) }
+--- @return table { status = "ok"|"canceled"|"failed", scaled = boolean, reason = string|nil (an adapter_errors id), detail = any|nil (the exit code or the runner's error) }
 function M.classify(mode, code, stdout, err)
 	if code == 0 then
 		if err ~= nil then

@@ -812,19 +812,19 @@
 			"id": "signpath_application",
 			"title": "SignPath application",
 			"checks": [],
-			"not_testable": "An account action of the maintainer, not a driver behaviour."
+			"not_testable": "An account action of the maintainer, not a driver behavior."
 		},
 		{
 			"id": "update_signing_key",
 			"title": "Update-signing key",
 			"checks": [],
-			"not_testable": "An account action of the maintainer and a release, not a driver behaviour."
+			"not_testable": "An account action of the maintainer and a release, not a driver behavior."
 		},
 		{
 			"id": "virustotal_submissions",
 			"title": "VirusTotal, Defender and vendor submissions",
 			"checks": [],
-			"not_testable": "An account action of the maintainer with vendors, not a driver behaviour."
+			"not_testable": "An account action of the maintainer with vendors, not a driver behavior."
 		},
 		{
 			"id": "tester_followups",
@@ -836,13 +836,13 @@
 			"id": "appimage_retest",
 			"title": "/retest on appimage.github.io#10422",
 			"checks": [],
-			"not_testable": "A GitHub action of the maintainer, not a driver behaviour."
+			"not_testable": "A GitHub action of the maintainer, not a driver behavior."
 		},
 		{
 			"id": "screen_reader_previews_switch",
 			"title": "Screen-reader switch of the previews",
 			"checks": [],
-			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row ticked and unticked."
+			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row checked and unchecked."
 		},
 		{
 			"id": "typography_while_typing",
@@ -950,13 +950,13 @@
 			"id": "real_scene_clips",
 			"title": "Re-record the film's Real scene clips",
 			"checks": [],
-			"not_testable": "A screen recording made with the installed driver, a maintainer task rather than a driver behaviour."
+			"not_testable": "A screen recording made with the installed driver, a maintainer task rather than a driver behavior."
 		},
 		{
 			"id": "studio_speed_bounds",
 			"title": "Studio speed bounds measured on a quiet PC",
 			"checks": [],
-			"not_testable": "A measurement of the Studio tests on a quiet PC, not a driver behaviour."
+			"not_testable": "A measurement of the Studio tests on a quiet PC, not a driver behavior."
 		},
 		{
 			"id": "layout_dll_signing",
@@ -968,7 +968,7 @@
 			"id": "msvc_native_rebuild",
 			"title": "Rebuild the native binaries with MSVC",
 			"checks": [],
-			"not_testable": "A rebuild in the official MSVC environment by the maintainer, not a driver behaviour."
+			"not_testable": "A rebuild in the official MSVC environment by the maintainer, not a driver behavior."
 		},
 		{
 			"id": "provider_flags_live_key",
@@ -980,13 +980,13 @@
 			"id": "plain_language_ja_zh",
 			"title": "Japanese and Chinese plain language read by a native speaker",
 			"checks": [],
-			"not_testable": "A native speaker's judgement of the Studio catalogue, not a driver behaviour."
+			"not_testable": "A native speaker's judgment of the Studio catalogue, not a driver behavior."
 		},
 		{
 			"id": "optimot_download",
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
-			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the greyed row and the download are unit-tested."
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the grayed row and the download are unit-tested."
 		}
 	]
 }

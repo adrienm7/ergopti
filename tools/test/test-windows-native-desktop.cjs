@@ -9,7 +9,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
-const { stripComments } = require('../lib/script-source.cjs');
+const { stripComments } = require('../lib/drivers/script-source.cjs');
+const { keptPath } = require('../lib/drivers/driver-tests.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const runner = fs.readFileSync(path.join(__dirname, 'run-windows-native-desktop.ps1'), 'utf8');
@@ -112,9 +113,9 @@ function checkNativeEntry(source) {
 	]) {
 		assert.equal(code.split('#Include ../' + owner + '\n').length, 2);
 	}
-	assert.deepEqual(code.match(/^#Include unit\/.*$/gm), [
+	assert.deepEqual(code.match(/^#Include (?:unit|support)\/.*$/gm), [
 		'#Include unit/diagnostics/adapters/test_console_window.ahk',
-		'#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
+		'#Include support/key_combinations_test.ahk'
 	]);
 	assert.doesNotMatch(code, /#Include .*run_all\.ahk|#Include .*Ergoptia\.ahk/);
 	assert.match(code, /Arguments\[1\] != "--interactive"/);
@@ -139,10 +140,7 @@ for (const [before, after] of [
 		'#Include unit/diagnostics/adapters/test_console_window.ahk',
 		'#Include unit/diagnostics/adapters/test_console_window.ahk\n#Include unit/core/text/toml/test_numeric_strings.ahk'
 	],
-	[
-		'#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk',
-		'#Include unit/missing_key_combinations.ahk'
-	],
+	['#Include support/key_combinations_test.ahk', '#Include unit/missing_key_combinations.ahk'],
 	['Arguments[3] != "todo91-altgr-suffix"', 'false'],
 	['global _AHK_INTERACTIVE := true', 'global _AHK_INTERACTIVE := false'],
 	['RunTests()', 'ExitApp(0)']
@@ -192,7 +190,7 @@ const registrations = [
 	'unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
 ].map((file) =>
 	stripComments(
-		fs.readFileSync(path.join(root, 'apps/ergoptia/src/windows/tests', file), 'utf8'),
+		fs.readFileSync(path.join(root, keptPath(`apps/ergoptia/src/windows/tests/${file}`)), 'utf8'),
 		'.ahk'
 	)
 );

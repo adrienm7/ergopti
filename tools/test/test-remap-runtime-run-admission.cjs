@@ -17,7 +17,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
-const { WORKFLOW, REQUIRED, FORGIVEN, refusals } = require('../ci/remap-runtime-run-admission.cjs');
+const {
+	WORKFLOW,
+	REQUIRED,
+	FORGIVEN,
+	refusals
+} = require('../ci/release/remap-runtime-run-admission.cjs');
 
 const read = (relative) => fs.readFileSync(path.join(REPO_ROOT, relative), 'utf8');
 
@@ -120,7 +125,7 @@ for (const [what, from, to] of [
 // 4. The publication asks that judge, before it downloads or releases anything.
 const publish = read(rel('github.workflows', 'publish-remap-runtime.yml'));
 const admitted = publish.indexOf(
-	`head_sha=$(node ${rel('tools', 'ci/remap-runtime-run-admission.cjs')})`
+	`head_sha=$(node ${rel('tools', 'ci/release/remap-runtime-run-admission.cjs')})`
 );
 assert.ok(admitted > 0 && admitted < publish.indexOf('gh run download'));
 assert.ok(admitted < publish.indexOf('gh release create'));

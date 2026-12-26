@@ -102,7 +102,7 @@ function generator(over = {}, options = {}) {
 			'node:fs': fs,
 			'../lib/repo-paths.cjs': fakeRepoPaths,
 			'../lib/paths.cjs': fakePaths,
-			'../codegen/codegen-hotstring-catalogue-js.cjs': {
+			'../codegen/hotstrings/codegen-hotstring-catalogue-js.cjs': {
 				buildCatalogue: () => over.catalogue ?? CATALOGUE
 			}
 		}

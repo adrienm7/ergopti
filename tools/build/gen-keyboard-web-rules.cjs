@@ -38,7 +38,7 @@ const vm = require('vm');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { KEY } = require('../lib/_generated/config_keys.cjs');
 const { shared } = require('../lib/paths.cjs');
-const { parseManifest, readLuaTable } = require('../lib/feature-requirements.cjs');
+const { parseManifest, readLuaTable } = require('../lib/features/feature-requirements.cjs');
 
 // ============================
 // ======= 1/ Constants =======

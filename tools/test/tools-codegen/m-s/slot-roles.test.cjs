@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { makeTree, loadLua } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-slot-roles.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-slot-roles.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const ROLES = `${SHARED}/shortcuts/data/actions/slot_roles.json`;
 const CHORDS = `${SHARED}/shortcuts/data/actions/modifier_chords.json`;

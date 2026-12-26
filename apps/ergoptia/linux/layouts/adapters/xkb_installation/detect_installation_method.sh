@@ -16,7 +16,7 @@
 # console), the legacy method is chosen because it works everywhere.
 #
 # The detector is strictly read-only: it never installs nor compiles anything.
-# The previous behaviour of offering to build libxkbcommon into /usr/local was
+# The previous behavior of offering to build libxkbcommon into /usr/local was
 # removed on purpose: a second library copy changes the registry paths seen by
 # applications and produced hard-to-diagnose setups (issue #84 class).
 # ==============================================================================

@@ -20,7 +20,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const owner = require('../lib/driver-source-owner.cjs');
+const owner = require('../lib/drivers/driver-source-owner.cjs');
 
 const { REPO_ROOT } = repoPaths;
 const LEFT_OUT = ['tests', '_generated', 'vendor', 'build', 'docs'];
@@ -91,10 +91,10 @@ assert.throws(() => owner.driverFileDefining('linux', '.lua', /\blocal\b/), /fou
 assert.throws(() => owner.driverProductionFiles('nowhere'), /nowhere/);
 // The folders left out, one of each, and a driver whose every file is left out.
 let listed;
-const gitPaths = require.cache[require.resolve('../lib/git-paths.cjs')];
+const gitPaths = require.cache[require.resolve('../lib/host/git-paths.cjs')];
 gitPaths.exports = { ...gitPaths.exports, gitPaths: () => listed };
-delete require.cache[require.resolve('../lib/driver-source-owner.cjs')];
-const planted = require('../lib/driver-source-owner.cjs');
+delete require.cache[require.resolve('../lib/drivers/driver-source-owner.cjs')];
+const planted = require('../lib/drivers/driver-source-owner.cjs');
 const linux = repoPaths.rel('ergoptia.linux');
 const names = [...LEFT_OUT, 'core', 'tests_kept'].map((folder) => `${linux}/${folder}/build/x.lua`);
 listed = names.map((name) => name.split('/').join(path.sep));

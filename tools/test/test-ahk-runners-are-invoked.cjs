@@ -32,8 +32,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');

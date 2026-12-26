@@ -36,7 +36,7 @@ local LOG = "layouts.engine.layers.terminators"
 
 -- French macOS layouts deliver spaced punctuation as one multi-codepoint
 -- keyDown payload. Keep the exact carrier spellings beside the terminator
--- matcher so every magic-key consumer recognises the same physical action.
+-- matcher so every magic-key consumer recognizes the same physical action.
 local NBSP  = "\xC2\xA0"      -- U+00A0 NO-BREAK SPACE
 local NNBSP = "\xE2\x80\xAF"  -- U+202F NARROW NO-BREAK SPACE
 local ERGOPTI_SPACED_OUTPUTS = {

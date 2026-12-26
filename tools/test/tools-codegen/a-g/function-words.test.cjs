@@ -19,7 +19,7 @@ const path = require('node:path');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 
-const SCRIPT = 'codegen-function-words.cjs';
+const SCRIPT = 'hotstrings/codegen-function-words.cjs';
 const { render, select } = load(SCRIPT).exports;
 
 const source = (more = {}) => ({

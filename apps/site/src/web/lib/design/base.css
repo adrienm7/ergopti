@@ -114,6 +114,10 @@
 		text-underline-offset: 0.18em;
 	}
 
+	summary {
+		min-block-size: var(--target);
+	}
+
 	code,
 	pre {
 		font-family: var(--mono);

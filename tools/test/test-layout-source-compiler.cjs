@@ -16,15 +16,15 @@
 
 'use strict';
 
-const { kbdDll } = require('../lib/generator.cjs');
+const { kbdDll } = require('../lib/layouts/generator.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
-const { exportXkb } = require('../lib/layout-source-xkb.cjs');
-const { exportKlc } = require('../lib/layout-source-klc.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
+const { exportXkb } = require('../lib/layouts/layout-source-xkb.cjs');
+const { exportKlc } = require('../lib/layouts/layout-source-klc.cjs');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
 const Source = loadLayoutSource();
@@ -531,7 +531,7 @@ const golden = read(path.join(corpus, 'source.keylayout'));
 								.map((key) => [key, norm(value[key])])
 						)
 					: value;
-	const { runLua } = require('../lib/layout-source-xkb.cjs');
+	const { runLua } = require('../lib/layouts/layout-source-xkb.cjs');
 	for (const [id, document] of [...structured, ['fixture', fixture]])
 		for (const platform of ['linux', 'windows']) {
 			const plain = Source.read(Source.write(document));

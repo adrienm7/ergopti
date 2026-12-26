@@ -15,11 +15,11 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { isRed, judge } = require('../ci/macos-apple-verdict.cjs');
+const { isRed, judge } = require('../ci/verdicts/macos-apple-verdict.cjs');
 const { admitted, complete, context, host } = require('./fixtures/macos-stage-chain.cjs');
 const pipeline = require('./ci-full-default.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
-const macPlans = require('../ci/macos-stage-roles.cjs');
+const macPlans = require('../ci/verdicts/macos-stage-roles.cjs');
 const { run } = require('./run-macos-tooltip-canvas-tests.cjs');
 const { selectGates, GATE_COMMANDS } = require('./verify-change.cjs');
 

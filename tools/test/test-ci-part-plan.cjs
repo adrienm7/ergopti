@@ -19,14 +19,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { rel, expand } = require('#paths');
 const { TREES_REL } = require('../lib/paths.cjs');
-const Impact = require('../ci/change-impact.cjs');
-const PartPlan = require('../ci/part-plan.cjs');
-const CommonLots = require('../ci/common-lots.cjs');
-const Classes = require('../ci/impact-classes.cjs');
-const CommonScope = require('../ci/common-scope.cjs');
-const Ledger = require('../ci/job-ledger.cjs');
-const UnitScope = require('../ci/unit-scope.cjs');
-const UnitVerdict = require('../ci/unit-verdict.cjs');
+const Impact = require('../ci/scope/change-impact.cjs');
+const PartPlan = require('../ci/scope/part-plan.cjs');
+const CommonLots = require('../ci/scope/common-lots.cjs');
+const Classes = require('../ci/scope/impact-classes.cjs');
+const CommonScope = require('../ci/scope/common-scope.cjs');
+const Ledger = require('../ci/verdicts/job-ledger.cjs');
+const UnitScope = require('../ci/scope/unit-scope.cjs');
+const UnitVerdict = require('../ci/verdicts/unit-verdict.cjs');
 const Verify = require('./verify-change.cjs');
 const Scans = require('./lib/check-scans.cjs');
 const { checkSources } = require('./lib/check-sources.cjs');
@@ -270,7 +270,7 @@ held(() => {
 		tracked.filter((file) => Impact.classifyFile(file, ports).kind === 'unclassified'),
 		[],
 		'unclassified paths run every lane: give each a class in ' +
-			rel('tools.ci', 'impact-classes.cjs')
+			rel('tools.ci', 'scope/impact-classes.cjs')
 	);
 });
 
@@ -430,7 +430,7 @@ held(() => {
 });
 // A lane without its later stages ends green only on the persisted plan's word.
 held(() => {
-	const { create } = require('../ci/publication-plan.cjs');
+	const { create } = require('../ci/release/publication-plan.cjs');
 	const env = {
 		GITHUB_REPOSITORY: 'adrienm7/ergopti',
 		GITHUB_SHA: sha('a'),

@@ -30,11 +30,14 @@ Test("boot: DriverPid is the single PID source, A_Pid is never read", _DPSS_Sing
 ; at startup on CI. This file names the token in its own assertions.
 _DPSS_TestsNeverReadUnsetBuiltin() {
 	Readers := []
+	Sources := ModuleTestFiles("windows", "ahk")
 	Loop Files, A_ScriptDir . "\*.ahk", "FR" {
-		if A_LoopFileName = "test_driver_pid_single_source.ahk"
-			continue
-		if InStr(_StripFullLineComments(FileRead(A_LoopFileFullPath, "UTF-8")), "A_Pid")
-			Readers.Push(A_LoopFileFullPath)
+		if A_LoopFileName != "test_driver_pid_single_source.ahk"
+			Sources.Push(A_LoopFileFullPath)
+	}
+	for Source in Sources {
+		if InStr(_StripFullLineComments(FileRead(Source, "UTF-8")), "A_Pid")
+			Readers.Push(Source)
 	}
 	Assert(Readers.Length = 0,
 		"no test may read A_Pid -- use DriverPid; readers: " . (Readers.Length ? Readers[1] : ""))

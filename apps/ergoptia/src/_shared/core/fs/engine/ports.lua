@@ -21,7 +21,7 @@
 ---    cooperative write locks and a receipt chain; Linux publishes through
 ---    toml_codec.writer inside the single-threaded daemon, so it holds no lease
 ---    and issues no receipt. Absence is a capability the caller branches on.
---- 3. Windows cannot load this file: tools/codegen/codegen-file-system-ports.cjs
+--- 3. Windows cannot load this file: tools/codegen/app/codegen-file-system-ports.cjs
 ---    projects the method names for its owner (core/fs/adapters/file_system.ahk), which
 ---    checks itself against them when it loads.
 ---

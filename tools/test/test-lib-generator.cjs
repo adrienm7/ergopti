@@ -30,7 +30,7 @@ require.cache[SOURCE] = {
 	exports: { SourceMappingError, toSource: answer('to'), fromSource: answer('from') }
 };
 try {
-	const { kbdSource, physicalKeys, generator, kbdDll } = require('../lib/generator.cjs');
+	const { kbdSource, physicalKeys, generator, kbdDll } = require('../lib/layouts/generator.cjs');
 	const keys = JSON.parse(
 		fs.readFileSync(shared('layouts', 'data', 'keycodes', 'physical_keys.json'), 'utf8')
 	);

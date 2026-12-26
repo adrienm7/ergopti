@@ -21,8 +21,8 @@ const os = require('node:os');
 const path = require('node:path');
 const YAML = require('yaml');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
-const roles = require('../ci/macos-stage-roles.cjs');
-const { isRed, judge, lastProven, report } = require('../ci/macos-apple-verdict.cjs');
+const roles = require('../ci/verdicts/macos-stage-roles.cjs');
+const { isRed, judge, lastProven, report } = require('../ci/verdicts/macos-apple-verdict.cjs');
 const { admitted, complete, context, host } = require('./fixtures/macos-stage-chain.cjs');
 const { toleranceOf } = require('./fixtures/macos-stage-source.cjs');
 
@@ -230,7 +230,7 @@ async function verdict(kept, jobs, { branch = 'dev', result = 'success' } = {}) 
 			const child = spawn(
 				process.execPath,
 				[
-					path.join(REPO_ROOT, rel('tools.ci', 'macos-apple-verdict.cjs')),
+					path.join(REPO_ROOT, rel('tools.ci', 'verdicts/macos-apple-verdict.cjs')),
 					path.join(scratch, 'receipts'),
 					path.join(scratch, 'evidence')
 				],

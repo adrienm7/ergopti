@@ -151,7 +151,7 @@ From the BEAKL theory section on Deskthority [1]:
   2021, CC BY 4.0) on building an English and code corpus and synthetic texts
   from bigram chains. The record holds data and code but not the source texts,
   which were left out for copyright reasons [11].
-- **Metrics the theory names:** distance, finger usage favouring strong fingers,
+- **Metrics the theory names:** distance, finger usage favoring strong fingers,
   same-finger and same-hand rates, alternation, and the per-column limits above
   [1].
 

@@ -30,7 +30,7 @@ childProcess.spawnSync = (command, args, options) => {
 	if (answer.output !== undefined) fs.writeSync(options.stdio[1], answer.output);
 	return { status: 0, signal: null, stderr: '', ...answer.result };
 };
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-git-paths-test-'));
 const read = (output, result) => {
 	answer = { output, result };

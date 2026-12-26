@@ -64,8 +64,8 @@ function M.describe_window(window, atk, rows, screen_reader)
 	return SystemA11y.name_window(window, atk, notify and "NOTIFICATION" or "TOOL_TIP", M.accessible_text(rows))
 end
 
---- The panel colour under the desktop's high-contrast setting: opaque, so
---- the text stands on its own colour, not on whatever lies behind.
+--- The panel color under the desktop's high-contrast setting: opaque, so
+--- the text stands on its own color, not on whatever lies behind.
 --- @param background table { red, green, blue, alpha }
 --- @param high_contrast boolean
 --- @return table

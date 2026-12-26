@@ -31,7 +31,7 @@ const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
 const pipeline = require('./ci-full-default.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const Mac = require('./fixtures/macos-stage-source.cjs');
-const MacRoles = require('../ci/macos-stage-roles.cjs');
+const MacRoles = require('../ci/verdicts/macos-stage-roles.cjs');
 const { guardianReceipt, guardianRecord } = require('./fixtures/macos-guardian-receipt.cjs');
 
 /** Checks actual stage metadata and the typed matrix producer used by that stage. */
@@ -160,7 +160,7 @@ function macRoleBody(body, role, expectedCount) {
 	assert.equal(planners.length, 1);
 	assert.equal(
 		pipeline.stepField(planners[0].body, 'run'),
-		`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs plan ` + stage
+		`node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs plan ` + stage
 	);
 	assert.equal(pipeline.stepField(planners[0].body, 'if'), null);
 	assert.equal(pipeline.stepField(planners[0].body, 'continue-on-error'), null);
@@ -169,7 +169,9 @@ function macRoleBody(body, role, expectedCount) {
 	assert.ok(
 		pipeline
 			.stepField(admission, 'run')
-			.startsWith(`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs admit ` + stage + ' ')
+			.startsWith(
+				`node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs admit ` + stage + ' '
+			)
 	);
 	assert.equal(pipeline.stepField(admission, 'if'), null);
 	assert.equal(pipeline.stepField(admission, 'continue-on-error'), null);
@@ -183,7 +185,9 @@ function macRoleBody(body, role, expectedCount) {
 	assert.ok(
 		pipeline
 			.stepField(record, 'run')
-			.startsWith(`node ${repoPaths.rel('tools.ci')}/macos-stage-roles.cjs record ` + stage + ' ')
+			.startsWith(
+				`node ${repoPaths.rel('tools.ci')}/verdicts/macos-stage-roles.cjs record ` + stage + ' '
+			)
 	);
 	const context = {
 		source_sha: 'a'.repeat(40),
@@ -225,7 +229,7 @@ function macRoleBody(body, role, expectedCount) {
 	return '    steps:\n' + steps.map((step) => step.body).join('\n');
 }
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
-const { displayPlan } = require('../ci/js-feature-matrix.cjs');
+const { displayPlan } = require('../ci/scope/js-feature-matrix.cjs');
 const {
 	healthyUpgrade,
 	runContractCases,
@@ -845,7 +849,7 @@ function checkCore(
 	);
 	assert.deepEqual(
 		pipeline.runOf(pipeline.step(prepare, 'Plan every canonical feature and additional suite')),
-		['set -euo pipefail', `node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs plan`]
+		['set -euo pipefail', `node ${repoPaths.rel('tools.ci')}/scope/js-feature-matrix.cjs plan`]
 	);
 	const inventory = loadInventory(path.resolve(__dirname, '../..'));
 	for (const ref of ['refs/heads/main', 'refs/heads/dev']) {
@@ -883,7 +887,7 @@ function checkCore(
 	assert.equal(pipeline.stepField(admission, 'if'), null);
 	assert.equal(pipeline.stepField(admission, 'continue-on-error'), null);
 	assert.deepEqual(pipeline.runOf(admission), [
-		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs select unit`
+		`node ${repoPaths.rel('tools.ci')}/scope/js-feature-matrix.cjs select unit`
 	]);
 	assert.ok(
 		body.indexOf(admission) <
@@ -921,7 +925,7 @@ function checkCore(
 	assert.ok(steps.some((step) => pipeline.stepField(step.body, 'run') === 'npm ci'));
 	assert.match(
 		body,
-		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" -y lua5\.4 lua-luv libxml2-utils/
+		/sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" -y lua5\.4 lua-luv libxml2-utils/
 	);
 	// Every stage starts with the lane; the verdict requires each of them.
 	assert.deepEqual(pipeline.needsOf(integration), []);
@@ -939,7 +943,7 @@ function checkCore(
 	assert.equal(pipeline.stepField(integrationAdmission, 'id'), 'common-lot');
 	assert.equal(pipeline.stepField(integrationAdmission, 'if'), null);
 	assert.deepEqual(pipeline.runOf(integrationAdmission), [
-		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs select integration`
+		`node ${repoPaths.rel('tools.ci')}/scope/js-feature-matrix.cjs select integration`
 	]);
 	const integrationRun = pipeline.step(integration, 'Run shared integration suite');
 	assert.equal(pipeline.stepField(integrationRun, 'if'), null);
@@ -964,7 +968,7 @@ function checkCore(
 	for (const [name, command] of [
 		[
 			'Install shared UI browsers',
-			`node ${repoPaths.rel('tools.ci')}/install-playwright.cjs chromium webkit`
+			`node ${repoPaths.rel('tools.ci')}/runner/install-playwright.cjs chromium webkit`
 		],
 		['Test shared hotstring editor rendering', 'npm run test:browser:hotstring-editor'],
 		['Test shared Versions installation rendering', 'npm run test:browser:changelog-install'],
@@ -1031,8 +1035,8 @@ for (const [from, to] of [
 	['COMMON_PLAN: ${{ inputs.common_plan }}', 'COMMON_PLAN: {}'],
 	['id: common-lot', 'id: common-lot\n        if: false'],
 	[
-		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs select`,
-		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs plan`
+		`node ${repoPaths.rel('tools.ci')}/scope/js-feature-matrix.cjs select`,
+		`node ${repoPaths.rel('tools.ci')}/scope/js-feature-matrix.cjs plan`
 	],
 	['id: hotstrings-format', 'id: foreign-format'],
 	[
@@ -1055,8 +1059,8 @@ for (const [from, to] of [
 for (const [from, to] of [
 	['plan: ${{ steps.plan.outputs.plan }}', 'plan: ${{ steps.plan.outputs.matrix }}'],
 	[
-		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs plan`,
-		`node ${repoPaths.rel('tools.ci')}/js-feature-matrix.cjs select`
+		`node ${repoPaths.rel('tools.ci')}/scope/js-feature-matrix.cjs plan`,
+		`node ${repoPaths.rel('tools.ci')}/scope/js-feature-matrix.cjs select`
 	]
 ]) {
 	const changed = corePrepare.replace(from, to);
@@ -1071,7 +1075,7 @@ for (const [from, to] of [
 		'continue-on-error: true\n        run: npm run test:browser:changelog-install'
 	],
 	[
-		`node ${repoPaths.rel('tools.ci')}/install-playwright.cjs chromium webkit`,
+		`node ${repoPaths.rel('tools.ci')}/runner/install-playwright.cjs chromium webkit`,
 		'npx playwright install chromium'
 	],
 	[
@@ -1164,7 +1168,7 @@ function checkManagedOllamaNative(body, buildBody) {
 	);
 	assert.match(
 		seal,
-		/^          node tools\/ci\/managed-ollama-handoff\.cjs seal "\$RUNNER_TEMP\/managed-ollama-handoff"$/m
+		/^          node tools\/ci\/release\/managed-ollama-handoff\.cjs seal "\$RUNNER_TEMP\/managed-ollama-handoff"$/m
 	);
 	const hand = pipeline.step(producer, 'Hand the clean native source build to its receiving cell');
 	assert.match(
@@ -1184,7 +1188,7 @@ function checkManagedOllamaNative(body, buildBody) {
 	);
 	assert.match(
 		admission,
-		/^          node tools\/ci\/managed-ollama-handoff\.cjs receive "\$RUNNER_TEMP\/managed-ollama-handoff"$/m
+		/^          node tools\/ci\/release\/managed-ollama-handoff\.cjs receive "\$RUNNER_TEMP\/managed-ollama-handoff"$/m
 	);
 	assert.match(admission, /^          GITHUB_TOKEN: \$\{\{ github\.token \}\}$/m);
 	assert.doesNotMatch(role, /tools\/build\/build-macos-managed-ollama\.py/);
@@ -1248,7 +1252,7 @@ checkManagedOllamaNative(managedOllamaNative, managedOllamaBuild);
 assert.deepEqual(pipeline.needsOf(pipeline.job('macos-ok')), ['launch']);
 assert.match(
 	pipeline.step(pipeline.job('macos-ok'), 'Require the complete source-bound stage chain'),
-	/node tools\/ci\/macos-stage-roles\.cjs verdict/
+	/node tools\/ci\/verdicts\/macos-stage-roles\.cjs verdict/
 );
 assert.ok(pipeline.job('macos').includes('tag: ${{ needs.validate.outputs.tag }}'));
 for (const [from, to] of [
@@ -3051,7 +3055,7 @@ console.log(
 		'managed-ollama-native'
 	);
 	const compile = pipeline.step(body, 'Build the actual launcher native transport roles');
-	const resolve = `bash ${repoPaths.rel('tools.ci')}/swiftpm-resolve.sh ${repoPaths.rel('ergoptia.macos')}/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"`;
+	const resolve = `bash ${repoPaths.rel('tools.ci')}/runner/swiftpm-resolve.sh ${repoPaths.rel('ergoptia.macos')}/launcher "$ERGOPTI_OLLAMA_BUILD_ROOT/swift"`;
 	assert.ok(compile.includes(resolve), 'the launcher build resolves through the bounded retry');
 	assert.ok(
 		compile.indexOf(resolve) < compile.indexOf('swift build -c release'),
@@ -3062,7 +3066,7 @@ console.log(
 		/swiftpm-resolve\.sh[^\n]*\|\|/,
 		'a failed resolve is never swallowed'
 	);
-	const script = path.join(pipeline.ROOT, `${repoPaths.rel('tools.ci')}/swiftpm-resolve.sh`);
+	const script = path.join(pipeline.ROOT, `${repoPaths.rel('tools.ci')}/runner/swiftpm-resolve.sh`);
 	const source = fs.readFileSync(script, 'utf8');
 	assert.match(source, /^MAX_ATTEMPTS=3$/m, 'the retry is bounded to three attempts');
 	const owned = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-swiftpm-resolve-'));
@@ -3092,7 +3096,7 @@ console.log(
 			'PATH="$FAKE:$PATH"; ';
 		const spawnFake = (command, args, failures) =>
 			require('node:child_process').spawnSync(
-				require('../lib/git-bash.cjs').bashExecutable(),
+				require('../lib/host/git-bash.cjs').bashExecutable(),
 				['--noprofile', '--norc', '-c', fakeFirst + command, ...args],
 				{
 					encoding: 'utf8',
@@ -3166,7 +3170,7 @@ console.log(
 // retry first; the manual item 36 diagnostic keeps its frozen nine steps.
 {
 	const workflow = pipeline.file(`${repoPaths.rel('github.workflows')}/ci-macos.yml`);
-	const resolve = `run: bash ${repoPaths.rel('tools.ci')}/swiftpm-resolve.sh ${repoPaths.rel('ergoptia.macos')}/launcher "$RUNNER_TEMP/swift-launcher-ci"`;
+	const resolve = `run: bash ${repoPaths.rel('tools.ci')}/runner/swiftpm-resolve.sh ${repoPaths.rel('ergoptia.macos')}/launcher "$RUNNER_TEMP/swift-launcher-ci"`;
 	const swift =
 		/\bswift (?:test|build)\b[^\n]*(?:\\\n[^\n]*)*--scratch-path "\$RUNNER_TEMP\/swift-launcher-ci"/g;
 	// The package job runs no role matrix, so its whole job body is the lot.

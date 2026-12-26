@@ -1,0 +1,14 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/diagnostics/**/*.ahk", "{ergoptia.windows}/platform/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{ergoptia.windows}/tests/meta/corpus/**/*.ahk"
+			]
+		}
+	],
+	"equivalents": []
+}

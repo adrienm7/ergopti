@@ -40,7 +40,7 @@ a task list.
   [`apps/ergoptia/docs/tooling/`](../apps/ergoptia/docs/tooling/).
 - [`audits/`](audits/): the three 28 October audit handovers (their evidence
   archives are in Git history: `git show 6d46dc93:<path>`), two data files that a test or a tool reads, and
-  the [study of the public layout analysers](../packages/analysis/analyzer/docs/layout-analysers/report.md).
+  the [study of the public layout analyzers](../packages/analysis/analyzer/docs/layout-analysers/report.md).
 
 Older handovers, prompts and reports were removed on 29 October; they stay in
 Git history at commit `49c62d77a1`.

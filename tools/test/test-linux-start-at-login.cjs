@@ -18,7 +18,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { createHash } = require('node:crypto');
-const { bashExecutable, spawnBashScript } = require('../lib/git-bash.cjs');
+const { bashExecutable, spawnBashScript } = require('../lib/host/git-bash.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 
 const root = path.resolve(__dirname, '../..');

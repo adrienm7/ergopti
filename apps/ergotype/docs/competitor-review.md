@@ -22,10 +22,10 @@ gap analysis and a prioritized backlog.
   served at <https://xn--bpote-6rae.fr/> (entry `js/index-b816050d.js` and
   its lazy chunks) and reading its UI labels and settings store. Labels are
   quoted verbatim in French. This shows what the code ships, not how it
-  feels in use; behaviours inferred from code are marked "(from code)".
+  feels in use; behaviors inferred from code are marked "(from code)".
 - `web.archive.org` and `colemak.club` were unreachable from the sandbox.
   Colemak Club is covered from its GitHub mirror and DreymaR's list.
-- Scores are this review's own judgement, 0 (absent) to 5 (best in class),
+- Scores are this review's own judgment, 0 (absent) to 5 (best in class),
   on: **L** layout flexibility, **E** exercises, **A** adaptivity,
   **S** stats, **U** UX/design, **X** accessibility, **O** offline/open.
   Accessibility was not audited with assistive technology for any tool;
@@ -146,7 +146,7 @@ fetched 20 December 2026. The HTML description is
   "Verrouillé", "Roman", "Sans entraînement".
 - **Text sources.** Quotes with a length filter ("Très court", "Court",
   "Moyen", "Normal", "Long", "Très long", "Tous", "Citation aléatoire"),
-  favourites ("Ajouter aux favoris"); code snippets highlighted with
+  favorites ("Ajouter aux favoris"); code snippets highlighted with
   highlight.js (the section says it is still thin); novels flagged
   "Roman"; generated lessons from a custom character set.
 - **Lesson generator.** "Personnalisé": pick characters from a
@@ -164,16 +164,16 @@ fetched 20 December 2026. The HTML description is
   "Durée session". Stats are computed in a Web Worker.
 - **Data.** Stored locally in IndexedDB (Dexie); "Mode hors ligne - données
   en cache"; export CSV or JSON; backup and "Restaurer une sauvegarde";
-  reset lesson cursors, reset all data, reset keyboard colours.
+  reset lesson cursors, reset all data, reset keyboard colors.
 - **Character table.** "Table des caractères" listing each character with
-  Unicode name, code point and the shortcut, plus a favourites list with
+  Unicode name, code point and the shortcut, plus a favorites list with
   copy-to-clipboard and per-OS availability ("Disponibilité : Mac, Linux").
   A printable layout cheat sheet ("Télécharger l'aide-mémoire en PDF").
 - **Rewards.** OpenMoji badges (trophy, medal, star...) on results.
 - **Accessibility.** No ARIA work stood out in the bundle; the viewport
   meta disables zoom (`user-scalable=no, maximum-scale=1`), which fails
   WCAG 1.4.4 on mobile. Not audited with a screen reader (unverified).
-- **Licence/offline.** No licence or repository link found in the bundle
+- **Licence/offline.** No license or repository link found in the bundle
   (unverified). Works offline from cache once loaded (from code).
 
 ### Bépoète option inventory
@@ -181,52 +181,52 @@ fetched 20 December 2026. The HTML description is
 "Value" is value for Ergotype; "Cheap" is a rough cost estimate for our
 codebase (yes = under a day, medium = a few days, no = a week or more).
 
-| Option (verbatim label)                                                                                               | What it does                                                                                                                                                                                                            | Value  | Cheap?     |
-| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
-| Gestion des erreurs: "Poursuivre" / "S'arréter"                                                                       | Continue past an error or stop until the right key is typed (`stopOnError`). We have both as strict/insert modes.                                                                                                       | high   | yes (have) |
-| Backspace: "Corriger le caractère" / "Corriger tout le mot" / "Pas de correction"                                     | Backspace deletes one char, the whole word, or is disabled.                                                                                                                                                             | high   | yes        |
-| Obfuscation: "Afficher / Cacher les caractères"                                                                       | Hides the characters of the word being typed (blind mode) so you cannot watch your output.                                                                                                                              | medium | yes        |
-| Omission de caractères (missed)                                                                                       | Whether skipped characters are corrected/counted (`missedEnabled`).                                                                                                                                                     | medium | medium     |
-| Excès de caractères (overtyped)                                                                                       | Whether extra characters are corrected/counted (`overtypedEnabled`).                                                                                                                                                    | medium | medium     |
-| Progression "activée / désactivée"                                                                                    | Whether a session is recorded in stats (except where the lesson forces it off).                                                                                                                                         | high   | yes        |
-| Post-lesson "Entraînement activé / désactivé"                                                                         | Offers a drill of the session's mistyped words after each lesson.                                                                                                                                                       | high   | yes        |
-| Mode fantôme / "Curseur fantôme"                                                                                      | Ghost caret racing at a set speed in MPM (slider and +/−), with a colour picker.                                                                                                                                        | high   | yes        |
-| Métronome "activée / désactivé"                                                                                       | Metronome to build regularity; tempo slider 10–100, "Temps par mesure" 0–99 (accent beat).                                                                                                                              | medium | yes        |
-| "Son du métronome": Métronome, Cymbale (hi-hat), Machine à écrire, Clavier mécanique                                  | Metronome sound theme.                                                                                                                                                                                                  | medium | yes        |
-| "Son de la frappe": "Son activé / désactivé", theme (Machine à écrire, Clavier mécanique), "Volume" %, preview button | Per-keystroke sound with themes and volume (assets `typewriter-fastson.mp3`, `mechanical.mp3`, `mechanical2.mp3`).                                                                                                      | high   | yes        |
-| Other sounds                                                                                                          | `success-bell.mp3`, `royal-ping.mp3`, `screenshot.mp3` on events (from code).                                                                                                                                           | medium | yes        |
-| "Comportement du curseur": "Animé" / "Non animé"                                                                      | Smooth caret animation on/off.                                                                                                                                                                                          | high   | yes        |
-| "Type de curseur": block, side line, underline, outline                                                               | Caret shape.                                                                                                                                                                                                            | medium | yes        |
-| "Caractère pour l'espace": none / dot / underline                                                                     | Makes spaces visible in the text.                                                                                                                                                                                       | high   | yes        |
-| "Taille de la police d'affichage"                                                                                     | Font size slider for the text.                                                                                                                                                                                          | high   | yes        |
-| "Vitesse affichée / cachée"                                                                                           | Hide live speed during typing.                                                                                                                                                                                          | high   | yes        |
-| "Durée activée / désactivée"                                                                                          | Show today's training time in the header.                                                                                                                                                                               | medium | yes        |
-| "Objectif quotidien", "Durée session", "Remettre à zéro"                                                              | Daily time goal and session timer with reset.                                                                                                                                                                           | medium | yes        |
-| Header toggles "Frappe affichée/masquée", "Progression", "Curseur animé", "Clavier affiché/masqué"                    | Quick toggles in the training bar for the same display options.                                                                                                                                                         | high   | yes        |
-| "Recommencer", "Réduire / Étendre", "Arrêter / Poursuivre"                                                            | Restart, collapse/expand panel, pause/resume.                                                                                                                                                                           | high   | yes        |
-| Text option "Apostrophe typographique"                                                                                | When off, `’` becomes `'` in texts (from code).                                                                                                                                                                         | high   | yes        |
-| Text option "Majuscules accentuées"                                                                                   | When off, `À É È Ê Ë Î Ï Ô Û Ù Ü` become unaccented capitals.                                                                                                                                                           | high   | yes        |
-| Text option "Ligatures (æ, œ)"                                                                                        | When off, `œ`→`oe`, `æ`→`ae` (and capitals).                                                                                                                                                                            | high   | yes        |
-| Text option "Guillemets français « »"                                                                                 | When off, `«`/`»` with their inner spaces become `"`.                                                                                                                                                                   | high   | yes        |
-| Text option "Points de suspension « … »"                                                                              | When off, `…` becomes `...`.                                                                                                                                                                                            | high   | yes        |
-| Text option "Espaces insécables"                                                                                      | When off, U+00A0 and U+202F become plain spaces; when on, the no-break space must be typed.                                                                                                                             | high   | yes        |
-| Per-layout defaults for those six options                                                                             | Bépo defaults all on; Optimot defaults all on except `’` (from code `setDefaultOptions`).                                                                                                                               | high   | yes        |
-| Case handling                                                                                                         | No "ignore case" option found: capitals are always required, only accented capitals can be removed.                                                                                                                     | —      | —          |
-| Accent handling                                                                                                       | No "ignore accents" option found beyond accented capitals and ligatures.                                                                                                                                                | —      | —          |
-| "Émulation <layout>" / "Disposition système"                                                                          | Emulate the layout from key codes, or trust the OS layout. We have both.                                                                                                                                                | high   | yes (have) |
-| "Modèle de clavier": ISO / ANSI / ortho; "Classique" / "Avancé"                                                       | Keyboard geometry and renderer; KLE presets for 14 boards.                                                                                                                                                              | high   | medium     |
-| "Couleurs du clavier"                                                                                                 | Per-finger colours for each hand (Pouce, Index, Majeur, Annulaire, Auriculaire), colours for "Touche active (prochaine touche)" and "Touche erreur (mauvaise touche)": key top, key border, outline. Reset to defaults. | medium | yes        |
-| Lesson families Bases / Trigrammes / Textes / Citations / Codes                                                       | Graded path from key groups to trigram drills, texts, quotes and code.                                                                                                                                                  | high   | medium     |
-| Quote length filter and favourites                                                                                    | Pick quotes by length bucket, random quote, star favourites.                                                                                                                                                            | medium | yes        |
-| "Personnalisé" lesson generator                                                                                       | Choose a character subset, get real words made only of those letters.                                                                                                                                                   | high   | medium     |
-| "Entraînement personnalisé" (weak chars)                                                                              | Drill built from your weakest characters.                                                                                                                                                                               | high   | medium     |
-| Per-character progress chart                                                                                          | Click a letter's bar to start training it.                                                                                                                                                                              | high   | medium     |
-| Graphs Performance / Erreurs / Régularité / Manqués                                                                   | Time series per session and globally.                                                                                                                                                                                   | high   | medium     |
-| "Table des caractères" and favourites                                                                                 | Searchable list of every character with Unicode name and how to type it.                                                                                                                                                | high   | medium     |
-| "Télécharger l'aide-mémoire en PDF"                                                                                   | Printable cheat sheet of the layout.                                                                                                                                                                                    | medium | medium     |
-| Export CSV / JSON, backup / restore, resets                                                                           | Local data ownership.                                                                                                                                                                                                   | high   | yes        |
-| Offline cache                                                                                                         | Lessons cached for offline use.                                                                                                                                                                                         | medium | medium     |
-| Badges (OpenMoji)                                                                                                     | Light gamification on results.                                                                                                                                                                                          | low    | yes        |
+| Option (verbatim label)                                                                                               | What it does                                                                                                                                                                                                          | Value  | Cheap?     |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------- |
+| Gestion des erreurs: "Poursuivre" / "S'arréter"                                                                       | Continue past an error or stop until the right key is typed (`stopOnError`). We have both as strict/insert modes.                                                                                                     | high   | yes (have) |
+| Backspace: "Corriger le caractère" / "Corriger tout le mot" / "Pas de correction"                                     | Backspace deletes one char, the whole word, or is disabled.                                                                                                                                                           | high   | yes        |
+| Obfuscation: "Afficher / Cacher les caractères"                                                                       | Hides the characters of the word being typed (blind mode) so you cannot watch your output.                                                                                                                            | medium | yes        |
+| Omission de caractères (missed)                                                                                       | Whether skipped characters are corrected/counted (`missedEnabled`).                                                                                                                                                   | medium | medium     |
+| Excès de caractères (overtyped)                                                                                       | Whether extra characters are corrected/counted (`overtypedEnabled`).                                                                                                                                                  | medium | medium     |
+| Progression "activée / désactivée"                                                                                    | Whether a session is recorded in stats (except where the lesson forces it off).                                                                                                                                       | high   | yes        |
+| Post-lesson "Entraînement activé / désactivé"                                                                         | Offers a drill of the session's mistyped words after each lesson.                                                                                                                                                     | high   | yes        |
+| Mode fantôme / "Curseur fantôme"                                                                                      | Ghost caret racing at a set speed in MPM (slider and +/−), with a color picker.                                                                                                                                       | high   | yes        |
+| Métronome "activée / désactivé"                                                                                       | Metronome to build regularity; tempo slider 10–100, "Temps par mesure" 0–99 (accent beat).                                                                                                                            | medium | yes        |
+| "Son du métronome": Métronome, Cymbale (hi-hat), Machine à écrire, Clavier mécanique                                  | Metronome sound theme.                                                                                                                                                                                                | medium | yes        |
+| "Son de la frappe": "Son activé / désactivé", theme (Machine à écrire, Clavier mécanique), "Volume" %, preview button | Per-keystroke sound with themes and volume (assets `typewriter-fastson.mp3`, `mechanical.mp3`, `mechanical2.mp3`).                                                                                                    | high   | yes        |
+| Other sounds                                                                                                          | `success-bell.mp3`, `royal-ping.mp3`, `screenshot.mp3` on events (from code).                                                                                                                                         | medium | yes        |
+| "Comportement du curseur": "Animé" / "Non animé"                                                                      | Smooth caret animation on/off.                                                                                                                                                                                        | high   | yes        |
+| "Type de curseur": block, side line, underline, outline                                                               | Caret shape.                                                                                                                                                                                                          | medium | yes        |
+| "Caractère pour l'espace": none / dot / underline                                                                     | Makes spaces visible in the text.                                                                                                                                                                                     | high   | yes        |
+| "Taille de la police d'affichage"                                                                                     | Font size slider for the text.                                                                                                                                                                                        | high   | yes        |
+| "Vitesse affichée / cachée"                                                                                           | Hide live speed during typing.                                                                                                                                                                                        | high   | yes        |
+| "Durée activée / désactivée"                                                                                          | Show today's training time in the header.                                                                                                                                                                             | medium | yes        |
+| "Objectif quotidien", "Durée session", "Remettre à zéro"                                                              | Daily time goal and session timer with reset.                                                                                                                                                                         | medium | yes        |
+| Header toggles "Frappe affichée/masquée", "Progression", "Curseur animé", "Clavier affiché/masqué"                    | Quick toggles in the training bar for the same display options.                                                                                                                                                       | high   | yes        |
+| "Recommencer", "Réduire / Étendre", "Arrêter / Poursuivre"                                                            | Restart, collapse/expand panel, pause/resume.                                                                                                                                                                         | high   | yes        |
+| Text option "Apostrophe typographique"                                                                                | When off, `’` becomes `'` in texts (from code).                                                                                                                                                                       | high   | yes        |
+| Text option "Majuscules accentuées"                                                                                   | When off, `À É È Ê Ë Î Ï Ô Û Ù Ü` become unaccented capitals.                                                                                                                                                         | high   | yes        |
+| Text option "Ligatures (æ, œ)"                                                                                        | When off, `œ`→`oe`, `æ`→`ae` (and capitals).                                                                                                                                                                          | high   | yes        |
+| Text option "Guillemets français « »"                                                                                 | When off, `«`/`»` with their inner spaces become `"`.                                                                                                                                                                 | high   | yes        |
+| Text option "Points de suspension « … »"                                                                              | When off, `…` becomes `...`.                                                                                                                                                                                          | high   | yes        |
+| Text option "Espaces insécables"                                                                                      | When off, U+00A0 and U+202F become plain spaces; when on, the no-break space must be typed.                                                                                                                           | high   | yes        |
+| Per-layout defaults for those six options                                                                             | Bépo defaults all on; Optimot defaults all on except `’` (from code `setDefaultOptions`).                                                                                                                             | high   | yes        |
+| Case handling                                                                                                         | No "ignore case" option found: capitals are always required, only accented capitals can be removed.                                                                                                                   | —      | —          |
+| Accent handling                                                                                                       | No "ignore accents" option found beyond accented capitals and ligatures.                                                                                                                                              | —      | —          |
+| "Émulation <layout>" / "Disposition système"                                                                          | Emulate the layout from key codes, or trust the OS layout. We have both.                                                                                                                                              | high   | yes (have) |
+| "Modèle de clavier": ISO / ANSI / ortho; "Classique" / "Avancé"                                                       | Keyboard geometry and renderer; KLE presets for 14 boards.                                                                                                                                                            | high   | medium     |
+| "Couleurs du clavier"                                                                                                 | Per-finger colors for each hand (Pouce, Index, Majeur, Annulaire, Auriculaire), colors for "Touche active (prochaine touche)" and "Touche erreur (mauvaise touche)": key top, key border, outline. Reset to defaults. | medium | yes        |
+| Lesson families Bases / Trigrammes / Textes / Citations / Codes                                                       | Graded path from key groups to trigram drills, texts, quotes and code.                                                                                                                                                | high   | medium     |
+| Quote length filter and favorites                                                                                     | Pick quotes by length bucket, random quote, star favorites.                                                                                                                                                           | medium | yes        |
+| "Personnalisé" lesson generator                                                                                       | Choose a character subset, get real words made only of those letters.                                                                                                                                                 | high   | medium     |
+| "Entraînement personnalisé" (weak chars)                                                                              | Drill built from your weakest characters.                                                                                                                                                                             | high   | medium     |
+| Per-character progress chart                                                                                          | Click a letter's bar to start training it.                                                                                                                                                                            | high   | medium     |
+| Graphs Performance / Erreurs / Régularité / Manqués                                                                   | Time series per session and globally.                                                                                                                                                                                 | high   | medium     |
+| "Table des caractères" and favorites                                                                                  | Searchable list of every character with Unicode name and how to type it.                                                                                                                                              | high   | medium     |
+| "Télécharger l'aide-mémoire en PDF"                                                                                   | Printable cheat sheet of the layout.                                                                                                                                                                                  | medium | medium     |
+| Export CSV / JSON, backup / restore, resets                                                                           | Local data ownership.                                                                                                                                                                                                 | high   | yes        |
+| Offline cache                                                                                                         | Lessons cached for offline use.                                                                                                                                                                                       | medium | medium     |
+| Badges (OpenMoji)                                                                                                     | Light gamification on results.                                                                                                                                                                                        | low    | yes        |
 
 ## Other French alternative-layout trainers
 
@@ -246,7 +246,7 @@ URL <https://legatino.maeker.fr>. Source: its home page
   pairs, capitals, punctuation, accents, digits, AltGr, real text,
   endurance), coached sessions, bonus games, timed test. Exercises are
   generated on the fly.
-- Errors: classified in seven families (neighbour key, early keystroke,
+- Errors: classified in seven families (neighbor key, early keystroke,
   word boundary, repeated letter, missed accent, Shift/case, mirrored key)
   plus "autre", each charged to the expected key. Strict mode holds the
   caret; "Clavier borgne" hides feedback until the end.
@@ -259,7 +259,7 @@ URL <https://legatino.maeker.fr>. Source: its home page
   rests after heavy use, light/dark/system theme, text size, hideable
   keyboard and finger hints.
 - Offline: installable PWA, local storage, export/import, optional free
-  account for sync and duels. MIT licence, v5.8, by Éric Maeker; layouts from
+  account for sync and duels. MIT license, v5.8, by Éric Maeker; layouts from
   Kalamine and Unicode CLDR; corpora from KTouch.
 
 ### Duck Typist (Ergo-L)
@@ -273,11 +273,11 @@ URL <https://ergol.org/dactylo/>. Source: that page.
 - Progression keybr-style: two new letters unlock after four "ducks"; a duck
   needs over 98 % accuracy at 20 WPM; more than two mistakes costs one. You
   can force the letter count by clicking a letter (useful on a new machine).
-- Finger colours on the drawing; progress in the browser; credits
+- Finger colors on the drawing; progress in the browser; credits
   x-keyboard, keyzen, keybr and Monkeytype word data. Open source on GitHub
-  (licence not stated on the page, unverified).
+  (license not stated on the page, unverified).
 - Ergo-L also offers an article on learning a layout
-  (<https://ergol.org/articles/apprendre_a_taper/>) and a layout analyser
+  (<https://ergol.org/articles/apprendre_a_taper/>) and a layout analyzer
   (<https://ergol.org/stats/>) (<https://ergol.org/>).
 
 ### Dactylotest and Bépodactyl
@@ -302,7 +302,7 @@ lesson page), Keybr (`FR_OPTIMOT_ERGO`) and Monkeytype (`optimot`)
 
 The bépo wiki (<https://bepo.fr/wiki/Apprentissage>) also lists Klavaro,
 KTouch, Tipp10, TypeFaster, Amphetype, Tap'Touche (paid, any layout but
-optimised for AZERTY), Lecturel, 10FastFingers (French mostly verbs),
+optimized for AZERTY), Lecturel, 10FastFingers (French mostly verbs),
 Typing Test HQ (formerly Key Hero), Dvorak.nl (French exercises), the
 hi-games Java applet comparing layouts by finger distance, and the
 Epistory game (supports bépo).
@@ -400,7 +400,7 @@ design and accessibility; offline and pricing. Scores are in the summary.
   modules; free with ads, ad-free paid; strong K-12 teacher tools.
 - Publishes accessibility accommodations (screen-reader, contrast,
   dyslexia-friendly options; unverified details). Nitro Type is the
-  car-racing multiplayer game of the same publisher. QWERTY-centred.
+  car-racing multiplayer game of the same publisher. QWERTY-centered.
 
 ### Tipp10
 
@@ -410,7 +410,7 @@ design and accessibility; offline and pricing. Scores are in the summary.
 - Lessons react to errors by repeating mistyped characters more often;
   error rate per character and per finger; virtual keyboard with finger
   hints; open lessons and own lessons; configurable duration and error
-  behaviour (<https://www.linuxlinks.com/tipp10-touch-typing-tutor/>).
+  behavior (<https://www.linuxlinks.com/tipp10-touch-typing-tutor/>).
 - Layout set limited to national layouts (French AZERTY available;
   alternative layouts unverified).
 
@@ -470,8 +470,8 @@ open-source tutors.
 
 - Drills top bigrams, trigrams, tetragrams or words, or custom data; you set
   minimum WPM and accuracy to pass, "Combination" (items per lesson) and
-  "Repetition"; rounds reshuffle. English-centred; Colemak-DH oriented;
-  licence not shown on the page (unverified).
+  "Repetition"; rounds reshuffle. English-centered; Colemak-DH oriented;
+  license not shown on the page (unverified).
 
 ### Keyzen and Keyzen-Colemak-DH
 
@@ -497,7 +497,7 @@ progressive unlock, minimal full-screen "mindful" mode
 <https://typecelerate.com>, <https://www.typinggym.com>,
 <https://www.burst-type.pro>. Typecelerate tests you and then drills your
 weak n-grams; TypingGym auto-adjusts difficulty; Burst-Type trains bursts on
-common words (<https://dreymar.colemak.org/training.html>). English-centred,
+common words (<https://dreymar.colemak.org/training.html>). English-centered,
 online.
 
 ### TypingMaster
@@ -526,7 +526,7 @@ online.
 
 <https://www.typesy.com>, <https://www.kaz-type.com>. Paid commercial
 courses: Typesy (adaptive, video lessons, school dashboards), KAZ ("learn in
-90 minutes" phrase-based method). QWERTY-centred (unverified details).
+90 minutes" phrase-based method). QWERTY-centered (unverified details).
 
 ### Typing Study, Sense-Lang, The Typing Cat
 
@@ -611,7 +611,7 @@ French game detecting AZERTY/QWERTY/QWERTZ,
 
 ### Cyanophage layout playground
 
-<https://cyanophage.github.io>. Layout analyser (SFB, effort, rolls,
+<https://cyanophage.github.io>. Layout analyzer (SFB, effort, rolls,
 per-finger usage, hard words) with an editable playground per layout
 (<https://cyanophage.github.io/>); a typing mode in the playground is
 unverified. Shows how to present layout metrics next to training.
@@ -629,7 +629,7 @@ empty or unreliable there; a hardware keyboard on a tablet works.
 | Area              | Ergotype now                                                                    | Best competitors                                                         | Gap                                                               |
 | ----------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | Layout choice     | ~800 layouts + import, emulation from `code`, "system already uses this layout" | Monkeytype ~240, Keybr ~100 (both include Ergopti), Bépoète KLE geometry | We lead on breadth; lag on physical geometry (ortho, split, KLE). |
-| French typography | French corpus                                                                   | Bépoète's six text options per layout                                    | Missing: per-option typography normalisation.                     |
+| French typography | French corpus                                                                   | Bépoète's six text options per layout                                    | Missing: per-option typography normalization.                     |
 | Drills            | rows, hands, finger, bigrams, top words, public-domain texts                    | Legatino 35 steps, Bépoète trigrams/quotes/code/custom set               | Missing: trigrams, custom letter-set generator, quotes by length. |
 | Adaptivity        | none                                                                            | Keybr, Legatino, Tipp10, Amphetype                                       | Missing: weak-key and weak-n-gram drills, unlock ladder.          |
 | Error modes       | strict, insert                                                                  | Monkeytype stop letter/word, confidence, Bépoète backspace modes         | Missing: word-level stop, Backspace policy, blind mode.           |
@@ -643,7 +643,7 @@ empty or unreliable there; a hardware keyboard on a tablet works.
 Take the features and their reasoning; never copy any look, asset, sound
 file, text or code.
 
-1. **Typography options per layout** (Bépoète): six toggles that normalise
+1. **Typography options per layout** (Bépoète): six toggles that normalize
    `’`, accented capitals, `œ/æ`, `« »`, `…`, no-break spaces (U+00A0 and
    U+202F), with defaults chosen from what the selected layout can type. For
    us, derive the default from the layout data itself: if the layout cannot
@@ -655,7 +655,7 @@ file, text or code.
    errors only / keys only / all; Bépoète; Monkeytype). Record or license
    our own sounds.
 4. **Smooth caret on/off and caret shape** (Bépoète, Monkeytype, Keybr),
-   honouring `prefers-reduced-motion`.
+   honoring `prefers-reduced-motion`.
 5. **Visible space marker** none/dot/underline (Bépoète, Keybr whitespace
    style), essential to see no-break spaces.
 6. **Per-key heatmap on the keyboard drawing** from our existing
@@ -672,7 +672,7 @@ file, text or code.
    made only of chosen letters from our corpus.
 10. **Ghost/pace caret and metronome** (Bépoète, Monkeytype, Legatino
     "Lièvre"): train regularity at a target speed.
-11. **Error taxonomy** (Legatino): neighbour key, early key, word boundary,
+11. **Error taxonomy** (Legatino): neighbor key, early key, word boundary,
     missed accent, Shift, mirrored hand. Cheap to compute from our layout
     model and very useful for alternative-layout learners.
 12. **Backspace policy** (Bépoète: char / word / none; Monkeytype
@@ -701,7 +701,7 @@ each is roughly a day or less.
 | Ignore case toggle                                                                     | gap in all tools             | Compare with `toLocaleLowerCase('fr')`; count separately in stats.                 |
 | Ignore accents toggle                                                                  | Monkeytype `lazyMode`        | Compare NFD base letters; keep `œ/æ` under the ligature option.                    |
 | Treat no-break spaces (U+00A0, U+202F) as space                                        | Bépoète "Espaces insécables" | Default from layout capability.                                                    |
-| Typographic apostrophe, `« »`, `…`, accented capitals, ligatures toggles               | Bépoète                      | One text-normalisation pipeline, one source of defaults.                           |
+| Typographic apostrophe, `« »`, `…`, accented capitals, ligatures toggles               | Bépoète                      | One text-normalization pipeline, one source of defaults.                           |
 | Visible space marker (none/dot/underline)                                              | Bépoète, Keybr               | Distinguish no-break space visually.                                               |
 | Smooth caret on/off and caret shape                                                    | Bépoète, Monkeytype          | Off when `prefers-reduced-motion`.                                                 |
 | Hide live speed; hide keyboard; font size                                              | Bépoète, Legatino            | Reduces anxiety; helps low vision.                                                 |
@@ -717,13 +717,13 @@ each is roughly a day or less.
 | ---------------------------------------------------------------------------- | ----------------------------- |
 | Letter unlock ladder with speed/accuracy thresholds and manual override      | Keybr, Duck Typist, Legatino  |
 | Per-key latency and confidence; history charts; local export/import JSON/CSV | Keybr, Bépoète, Legatino      |
-| Error taxonomy (neighbour, mirrored, Shift, accent, early, boundary)         | Legatino                      |
+| Error taxonomy (neighbor, mirrored, Shift, accent, early, boundary)          | Legatino                      |
 | Trigram and custom letter-set word drills                                    | Bépoète, ngram-type           |
 | Ghost/pace caret and metronome with accent beat                              | Bépoète, Monkeytype, Legatino |
 | Pass thresholds (min WPM, min accuracy) for drills                           | ngram-type, Monkeytype        |
 | Blind/obfuscation mode                                                       | Bépoète, Monkeytype           |
 | Keyboard geometry presets (ISO, ANSI, ortho, split, KLE import)              | Bépoète, Duck Typist          |
-| Quotes/texts by length bucket and favourites                                 | Bépoète, Monkeytype           |
+| Quotes/texts by length bucket and favorites                                  | Bépoète, Monkeytype           |
 | Weighted multi-language mix (already planned)                                | Monkeytype `customPolyglot`   |
 
 ### P2: larger or lower priority
@@ -742,12 +742,12 @@ each is roughly a day or less.
 
 ### Recommended for the first version
 
-Apply now, in this order: (1) one text-normalisation pipeline with toggles
+Apply now, in this order: (1) one text-normalization pipeline with toggles
 for ignore case, ignore accents, no-break space as space, typographic
 apostrophe, French quotes, ellipsis, accented capitals and ligatures, with
 defaults derived from the selected layout; (2) visible space marker;
 (3) sounds off by default with two or three themes, volume and an
-errors-only mode; (4) smooth caret toggle and caret shape, honouring
+errors-only mode; (4) smooth caret toggle and caret shape, honoring
 reduced motion; (5) hide speed, hide keyboard, font size; (6) per-key
 heatmap on the keyboard drawing with a table alternative; (7) "replay
 mistyped words" and a first weakest-key drill; (8) Backspace policy and a

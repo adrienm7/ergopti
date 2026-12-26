@@ -19,7 +19,7 @@
  *   [--check], the folder holding a full clone of each repository of
  *   REPOSITORIES under its key (`git clone <url> <folder>/<key>`); then
  *   `node tools/lint/format.cjs --write` (the library) and
- *   `node tools/codegen/codegen-layout-analysis-data-js.cjs`. With --check it
+ *   `node tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`. With --check it
  *   writes nothing and fails when the library differs from the files. A
  *   source written as TOML is built to Kalamine JSON with `kalamine build`
  *   (Kalamine 0.40 on the PATH, or the KALAMINE variable), the command the
@@ -51,7 +51,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const identifiers = require('../lib/identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadReaders } = require('./import-kla-layouts.cjs');
 

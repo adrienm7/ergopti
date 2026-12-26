@@ -21,6 +21,9 @@ if _VERSION == "Lua 5.1" then
 	assert(type(jit) == "table" and jit.os == "Linux", "Actual Linux LuaJIT required")
 end
 
+-- The updater keeps its tests beside its own code.
+require("tests.lua.core_lifecycle.driver_tests").install(assert(require("luv").fs_realpath(driver_root)))
+
 local helpers = require("tests.helpers")
 local get_results = assert(helpers.get_results)
 local initial = get_results()

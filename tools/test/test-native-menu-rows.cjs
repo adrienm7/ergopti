@@ -41,8 +41,8 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const products = require('../lib/products.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const products = require('../lib/product/products.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
@@ -202,7 +202,7 @@ function admittedSourceRetirements(driver, traversed) {
 	]);
 	// The menu declarations live in the tray-menu source, beside the compiled file.
 	const compiled = appPath('_shared/menu/data/menu_manifest.json');
-	const toml = require('../lib/menu-source.cjs').readMenuSource();
+	const toml = require('../lib/menu/menu-source.cjs').readMenuSource();
 	assert.ok(toml.trim(), 'retired live-menu admission requires nonempty source declarations');
 	const manifest = JSON.parse(fs.readFileSync(compiled, 'utf8'));
 	assert.ok(
@@ -236,7 +236,7 @@ function admittedSourceRetirements(driver, traversed) {
 			}
 	};
 	checkManifest(manifest);
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	// AHK identifiers preserve their language's case-insensitive identity.
 	const windowsIdentifiers = new Set([...symbols].map((symbol) => symbol.toLowerCase()));
 	for (const [platform, ext] of [
@@ -278,7 +278,7 @@ function admittedSourceRetirements(driver, traversed) {
  */
 function admittedMagicKeySourceMenuRetirement() {
 	const retired = 'macos/hotstrings/ui/menu/magic_key_source_menu.lua';
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	for (const file of sourceFiles(appPath('macos'), '.lua'))
 		for (const token of scriptTokens(fs.readFileSync(file, 'utf8'), '.lua'))
 			assert.ok(
@@ -298,7 +298,7 @@ function admittedMagicKeySourceMenuRetirement() {
 function admittedRemapSwitchRetirement(manifest) {
 	const retired = 'macos/ui/menu/remap_switch.lua';
 	const ids = new Set(['karabiner_integration', 'remove_from_karabiner']);
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	for (const file of sourceFiles(appPath('macos/ui'), '.lua'))
 		for (const token of scriptTokens(fs.readFileSync(file, 'utf8'), '.lua'))
 			assert.ok(
@@ -349,7 +349,7 @@ function admittedWindowsRetirements() {
 
 function admittedSelectorRetirement() {
 	const retired = 'macos/ui/menu/menu_llm/models_selector.lua';
-	const { scriptTokens } = require('../lib/script-source.cjs');
+	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	for (const file of sourceFiles(appPath('macos/ui'), '.lua'))
 		for (const token of scriptTokens(fs.readFileSync(file, 'utf8'), '.lua'))
 			assert.ok(

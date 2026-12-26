@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { shared } = require('../lib/paths.cjs');
-const { driverNames } = require('../lib/driver-roots.cjs');
+const { driverNames } = require('../lib/drivers/driver-roots.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCHEMA_PATH = shared('settings/data/config_schema/config.schema.json');
@@ -382,7 +382,7 @@ if (DRIVERS.length < MIN_DRIVERS) {
 // reject an undeclared key, and must not require a key a driver may omit.
 {
 	const assert = require('node:assert/strict');
-	const { generate } = require('../codegen/codegen-config-schema-metrics.cjs');
+	const { generate } = require('../codegen/metrics/codegen-config-schema-metrics.cjs');
 	const { current, next } = generate();
 	assert.equal(current, next, 'run npm run codegen:config-schema-metrics');
 	const typo = [];

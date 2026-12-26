@@ -101,7 +101,7 @@ The public entry is `src/common/index.js`. It exports `windowsKeyboardLayout`
 per DLL writer module (`klc`, `model`, `source`, `peWriter`, `build`,
 `installer`, `reader`, `compare` and the rest). No module reads a repository
 file: `kbdDll.source.toSource` and `fromSource` take the physical-key registry
-as `physicalKeys`. In this repository, `tools/lib/generator.cjs` binds them.
+as `physicalKeys`. In this repository, `tools/lib/layouts/generator.cjs` binds them.
 The layout editor page bundles the same files through its codegen, so they
 require only each other.
 

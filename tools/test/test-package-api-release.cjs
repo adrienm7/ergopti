@@ -21,14 +21,14 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Release = require('../ci/package-api-release.cjs');
+const Release = require('../ci/publishing/package-api-release.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 const { preloadPatch } = require('./lib/preload-patch.cjs');
 const { plantedRepo } = require('./lib/planted-repo.cjs');
 
 const { MANIFEST_REL, rel } = require('../lib/repo-paths.cjs');
 
-const CLI = path.join(__dirname, '..', 'ci', 'package-api-release.cjs');
+const CLI = path.join(__dirname, '..', 'ci', 'publishing/package-api-release.cjs');
 const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'api-release-'));
 const scratch = path.join(root, '.scratch');
 const installed = path.join(root, '.installed');
@@ -150,9 +150,12 @@ function command(modules, majors, args = []) {
 	fs.rmSync(installed, { force: true });
 	const patched = preloadPatch([
 		[require.resolve('../lib/repo-paths.cjs'), `{ REPO_ROOT: ${JSON.stringify(root)} }`],
-		[require.resolve('../lib/modules.cjs'), `{ loadModules: () => ${JSON.stringify(modules)} }`],
 		[
-			require.resolve('../ci/package-changesets.cjs'),
+			require.resolve('../lib/modules/modules.cjs'),
+			`{ loadModules: () => ${JSON.stringify(modules)} }`
+		],
+		[
+			require.resolve('../ci/publishing/package-changesets.cjs'),
 			`{ check: () => ({ majors: new Set(${JSON.stringify(majors)}) }) }`
 		]
 	]);

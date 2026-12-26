@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import zlib from 'node:zlib';
 import loader from './lib/tool-loader.cjs';
-import Analysis from '../../../../codegen/codegen-layout-analysis-data-js.cjs';
+import Analysis from '../../../../codegen/layouts/codegen-layout-analysis-data-js.cjs';
 import { tarEntry, zipOf } from './lib/archives.cjs';
 
 const { loadTool, memoryFs } = loader;

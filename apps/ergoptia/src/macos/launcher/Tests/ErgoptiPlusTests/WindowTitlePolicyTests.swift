@@ -128,7 +128,7 @@ final class WindowTitlePolicyTests: XCTestCase {
 		}
 		process.stdout.write(String(policies.length));
 		""".write(to: bootstrap, atomically: true, encoding: .utf8)
-		let generator = Self.repositoryURL.appendingPathComponent("tools/codegen/codegen-window-titles.cjs")
+		let generator = Self.repositoryURL.appendingPathComponent("tools/codegen/menu/codegen-window-titles.cjs")
 		XCTAssertEqual(try runChild("/usr/bin/env", arguments: ["node", bootstrap.path, generator.path, root.path], root: root),
 			"\(cases.count)", "The real generator must emit every private policy")
 		for (index, policy) in cases.enumerated() {

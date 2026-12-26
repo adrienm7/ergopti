@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { figuresOf } = require('../lib/figures.cjs');
+const { figuresOf } = require('../lib/text/figures.cjs');
 
 for (const [text, language, expected] of [
 	['no figure', 'en', []],

@@ -32,7 +32,7 @@ Karabiner, Kinesis Advantage 2, Type Fu and Android integrations [1]. The
 - **Versions.** The comparison script defines four Halmak layouts: Halmak1,
   Halmak2, Halmak21 and Halmak22 [6]. Halmak1 has `h s n t m y a e o i` on the
   home row, with `'` on the right pinky. From Halmak2 onwards, the home row is
-  the familiar `s n t` plus `,` `.` in the centre and `a e o i`, with only
+  the familiar `s n t` plus `,` `.` in the center and `a e o i`, with only
   `H`/`S` order changing [6]. The README links an article titled
   "Halmak Reborn", dated 20 December 2016, for a detailed breakdown [1]. Its
   content is **unverified** here: nikolay.rocks did not resolve, and
@@ -92,7 +92,7 @@ f m v c /  g p x k y
 
 The comparison script gives Halmak22 with its Shift layer. It shows `(` and
 `)` on Shift `,` and `.`, `<` and `>` on Shift `9` and `0`, and the
-bottom-centre key as `?` unshifted with `/` shifted [6]. The README's
+bottom-center key as `?` unshifted with `/` shifted [6]. The README's
 Karabiner mapping instead sends `/` from that key [1].
 
 - **`a e o i` on the right home row, `s h n t` on the left.** This splits
@@ -103,7 +103,7 @@ Karabiner mapping instead sends `/` from that key [1].
   that `t` and `h` "must be under the same hand" [7]. This makes `th` a
   same-hand bigram, which costs only the small ×1 overhead, rather than an
   alternation.
-- **Punctuation in the centre columns.** `,` and `.` sit on the QWERTY `G` and
+- **Punctuation in the center columns.** `,` and `.` sit on the QWERTY `G` and
   `H` keys and `/` on QWERTY `B`. A user credits this with removing sideways
   finger motion [1][18].
 - **`C` and `V` swapped compared with QWERTY.** This follows from the
@@ -217,7 +217,7 @@ Reproducibility notes:
   fetch the page itself.
 - **Shortcuts.** The `C`/`V` swap and the moved `X` and `Z` break the
   Ctrl/Cmd shortcuts. One user had to fork the layout for consistent
-  shortcut behaviour across applications [18].
+  shortcut behavior across applications [18].
 - **Unreproducible corpus.** The text used for evolution was never
   published [2].
 

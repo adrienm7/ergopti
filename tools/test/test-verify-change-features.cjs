@@ -27,6 +27,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { expand: repoExpand, rel } = require('#paths');
+const { keptPath } = require('../lib/drivers/driver-tests.cjs');
 const Features = require('./lib/change-features.cjs');
 
 const APP = Features.APP_ROOT;
@@ -236,8 +237,9 @@ const layerScope = selectGates([`${APP}/_shared/layouts/data/layers.recommended.
 check(
 	layerScope
 		.get('linux')
-		?.files?.includes(`${APP}/linux/tests/unit/keyboard/tap_hold/test_manager_lifecycle.lua`) ===
-		true,
+		?.files?.includes(
+			keptPath(`${APP}/linux/tests/unit/keyboard/tap_hold/test_manager_lifecycle.lua`)
+		) === true,
 	'shared data runs the tests of other features that read it through a helper'
 );
 for (const [gate, driver] of Object.entries(DRIVER_OF))
@@ -251,7 +253,9 @@ check(
 		menuScope.get('js').checks.length < inventory.checks.length / 2,
 	'a data file runs the JS checks that read it, not the complete JS suite'
 );
-const macTest = `${APP}/macos/tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua`;
+const macTest = keptPath(
+	`${APP}/macos/tests/unit/keyboard/engine/config/test_tap_hold_shared_file.lua`
+);
 assert(tracked.includes(macTest), `${macTest} moved; name another macOS test here`);
 check(
 	JSON.stringify(selectGates([macTest]).get('hs')?.files) === JSON.stringify([macTest]),
@@ -292,7 +296,7 @@ check(!selectGates([]).has('cross-cutting'), 'an empty change runs nothing');
 // 2026-12-21 it carried none, and a tools/ change ran no ratchet).
 for (const file of [
 	TOOLS_TEST + '/verify-change.cjs',
-	repoExpand('{tools.lib}/literal-ratchet.cjs')
+	repoExpand('{tools.lib}/quality/literal-ratchet.cjs')
 ]) {
 	const gates = selectGates([file]);
 	const ran = new Set([

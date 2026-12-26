@@ -28,8 +28,17 @@ local function with_widget(callback, position)
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.fs.engine.paths"] = { shared = helpers.shared }
 		-- Writes and deletions are recorded in state.stored / state.deleted.
+		-- state.refuse_set(key) answers true for a write the settings refuse.
 		package.loaded["core.fs.adapters.storage"] = { get = function(key) return position and position[key] end,
-			set = function(key, value) state.stored[key] = value end,
+			read_exact = function(key)
+				if state.stored[key] ~= nil then return true, state.stored[key] end
+				return true, position and position[key]
+			end,
+			set = function(key, value)
+				if state.refuse_set and state.refuse_set(key) then return false end
+				state.stored[key] = value
+				return true
+			end,
 			delete = function(key) state.deleted[key] = true end }
 		package.loaded["metrics.engine"] = { get_live_stats = function()
 			phase("stats")

@@ -5,9 +5,9 @@
 			"lane": "windows",
 			"mutate": ["{ai.package}/src/windows/**/*.ahk"],
 			"tests": [
-				"{ergoptia.windows}/tests/unit/ai/**/*.ahk",
+				"{ai.package}/tests/windows/unit/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_*.ahk",
-				"{ergoptia.windows}/tests/unit/keyboard/engine/keys/test_ai_action_gate.ahk"
+				"{keyboard.package}/tests/windows/unit/engine/keys/test_ai_action_gate.ahk"
 			]
 		}
 	],

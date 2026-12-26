@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: CC BY 2.0 FR. Attribution: Tatoeba contributors; the author of each sentence is named in the file.
+// License of these tables: CC BY 2.0 FR. Attribution: Tatoeba contributors; the author of each sentence is named in the file.
 
 /**
  * One table: token → count, in the order of the tokens.

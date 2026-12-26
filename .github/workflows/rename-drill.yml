@@ -1,6 +1,6 @@
 # .github/workflows/rename-drill.yml
 #
-# The rename drill (tools/ci/rename-drill.cjs) on Windows and macOS. The Common
+# The rename drill (tools/ci/drills/rename-drill.cjs) on Windows and macOS. The Common
 # lane runs it on Linux with the Node gates and the site build. Here a Linux
 # job moves the same roots and regenerates (some generators need Linux tools,
 # such as the pinned Debian makensis), keeps the moved tree, and the Windows
@@ -23,7 +23,7 @@ on:
       # BEGIN GENERATED path filter: rename-drill
       - 'manifest/**'
       - 'tools/maintainer/**'
-      - 'tools/ci/rename-drill.cjs'
+      - 'tools/ci/drills/rename-drill.cjs'
       - '.github/workflows/rename-drill.yml'
       # END GENERATED path filter: rename-drill
   workflow_call:
@@ -58,10 +58,10 @@ jobs:
 
       - name: Install the generators' native tools
         timeout-minutes: 10
-        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 nsis
+        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 nsis
 
       - name: Move every ready root and keep the moved tree
-        run: node tools/ci/rename-drill.cjs --skip-build --emit "$RUNNER_TEMP/moved.tar"
+        run: node tools/ci/drills/rename-drill.cjs --skip-build --emit "$RUNNER_TEMP/moved.tar"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -71,7 +71,7 @@ jobs:
           if-no-files-found: error
 
       - name: Rename the application to a dummy name, run the product and Linux migration gates
-        run: node tools/ci/rename-drill.cjs --product --platform linux --scratch "$RUNNER_TEMP/renamed" --emit "$RUNNER_TEMP/renamed.tar"
+        run: node tools/ci/drills/rename-drill.cjs --product --platform linux --scratch "$RUNNER_TEMP/renamed" --emit "$RUNNER_TEMP/renamed.tar"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -107,7 +107,7 @@ jobs:
 
       - name: Export the manifest paths
         shell: pwsh
-        run: node tools/ci/paths-env.cjs >> $env:GITHUB_ENV
+        run: node tools/ci/runner/paths-env.cjs >> $env:GITHUB_ENV
 
       - name: Install the AutoHotkey runtime of the release contract
         shell: pwsh
@@ -126,7 +126,7 @@ jobs:
 
       - name: Windows gates in the moved tree
         shell: pwsh
-        run: node tools/ci/rename-drill.cjs --moved "$env:RUNNER_TEMP\moved\moved.tar" --platform windows
+        run: node tools/ci/drills/rename-drill.cjs --moved "$env:RUNNER_TEMP\moved\moved.tar" --platform windows
 
       - uses: actions/download-artifact@v4
         with:
@@ -135,7 +135,7 @@ jobs:
 
       - name: Windows folder migration in the renamed tree
         shell: pwsh
-        run: node tools/ci/rename-drill.cjs --product --moved "$env:RUNNER_TEMP\renamed\renamed.tar" --platform windows --scratch "$env:RUNNER_TEMP\renamed-tree"
+        run: node tools/ci/drills/rename-drill.cjs --product --moved "$env:RUNNER_TEMP\renamed\renamed.tar" --platform windows --scratch "$env:RUNNER_TEMP\renamed-tree"
 
   macos:
     name: 'Rename drill (macOS)'
@@ -176,7 +176,7 @@ jobs:
       - name: macOS gates in the moved tree
         run: |
           lua5.4 -e 'require("lfs"); require("luv")'
-          node tools/ci/rename-drill.cjs --moved "$RUNNER_TEMP/moved/moved.tar" --platform macos
+          node tools/ci/drills/rename-drill.cjs --moved "$RUNNER_TEMP/moved/moved.tar" --platform macos
 
       - uses: actions/download-artifact@v4
         with:
@@ -184,4 +184,4 @@ jobs:
           path: ${{ runner.temp }}/renamed
 
       - name: macOS folder migration in the renamed tree
-        run: node tools/ci/rename-drill.cjs --product --moved "$RUNNER_TEMP/renamed/renamed.tar" --platform macos --scratch "$RUNNER_TEMP/renamed-tree"
+        run: node tools/ci/drills/rename-drill.cjs --product --moved "$RUNNER_TEMP/renamed/renamed.tar" --platform macos --scratch "$RUNNER_TEMP/renamed-tree"

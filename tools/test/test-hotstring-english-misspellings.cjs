@@ -27,9 +27,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
-const { catalogueFile } = require('../lib/hotstring-catalogue.cjs');
-const replay = require('../lib/hotstring-web-replay.cjs');
-const { fold, wordList } = require('../lib/hotstring-word-lists.cjs');
+const { catalogueFile } = require('../lib/hotstrings/hotstring-catalogue.cjs');
+const replay = require('../lib/hotstrings/hotstring-web-replay.cjs');
+const { fold, wordList } = require('../lib/hotstrings/hotstring-word-lists.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const CORPUS = repoPaths.abs('corpus', 'catalog');

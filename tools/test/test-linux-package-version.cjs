@@ -13,13 +13,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 // The system package is named after the application (manifest/products.json).
 const PKG = products.name('app', 'slug');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { stageAppDir } = require('./lib/linux-private-runtime-fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');

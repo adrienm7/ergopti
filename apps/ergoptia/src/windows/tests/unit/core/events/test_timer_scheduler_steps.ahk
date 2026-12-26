@@ -120,7 +120,9 @@ _TimerStep_Cancel() {
 ; Timers whose callback keeps its identity.
 _TimerStep_Native() {
 	P := TimerStepPiece
-	return ["two arguments", "handle Fired=0 | port(5)" . P.One,
+	return ["first timer of the process", "handle ArmEpoch=1 Fired=0 Fn=set Interval=-10000 Kind=after PrimaryArmed=1 Priority=0 RequeueSerial=0 UserCallback=set WrapperEpoch=1 | timer(-10000)" . P.One,
+		"first timer of the process canceled", "1 | timer(-10000) timer(0)" . P.Idle,
+		"two arguments", "handle Fired=0 | port(5)" . P.One,
 		"three arguments", "handle Fired=0 Priority=1 | port(5) port(5,1) | live 2/2 critical 0",
 		"one shot 250", "1 | timer(-250) open" . P.Idle,
 		"one shot -250", "1 | timer(-250) open" . P.Idle,

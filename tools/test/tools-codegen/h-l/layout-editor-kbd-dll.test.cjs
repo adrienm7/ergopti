@@ -20,7 +20,7 @@ const vm = require('node:vm');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const repoPaths = require('../../../lib/repo-paths.cjs');
 
-const SCRIPT = 'codegen-layout-editor-kbd-dll-js.cjs';
+const SCRIPT = 'layouts/codegen-layout-editor-kbd-dll-js.cjs';
 const LIB = repoPaths.abs('generator.kbd_dll');
 
 const STAND_INS = {

@@ -11,7 +11,7 @@ brother-in-law William Learned Dealey [3]. They filed US patent 2,040,248
 ("Typewriter keyboard") on 21 May 1932, and it was granted on 12 May 1936 [1].
 The layout targets English touch typing on the row-staggered typewriter
 keyboard. It was presented in the 1936 textbook _Typewriting Behavior_ [4][5].
-ANSI standardised it as X4.22-1983, later INCITS 207-1991 (R2007) [2].
+ANSI standardized it as X4.22-1983, later INCITS 207-1991 (R2007) [2].
 Colemak's own site still ranks it as the second most popular English
 touch-typing layout after QWERTY [18]. Its claimed speed advantage remains
 disputed, mainly because of the 1944 US Navy study and the 1956 GSA study
@@ -45,7 +45,7 @@ disputed, mainly because of the 1944 US Navy study and the 1956 GSA study
 
 ## Goals and design principles
 
-These are the designers' stated aims, as reported by TIME and summarised by
+These are the designers' stated aims, as reported by TIME and summarized by
 secondary sources:
 
 - Share the work roughly equally between the two hands [3].
@@ -56,7 +56,7 @@ secondary sources:
 - Put as much typing as possible on the home row and the rarest letters on
   the bottom row [2].
 - Avoid digraphs typed with the same finger or with adjacent fingers, and
-  favour strokes that move from the edges toward the centre (inboard) [2].
+  favor strokes that move from the edges toward the center (inboard) [2].
 - Route common letter pairs to stronger fingers and reduce total finger
   travel [10].
 
@@ -89,7 +89,7 @@ A O E U I   D H T N S
 - **Patent and later versions differ.** Wikipedia says the publicly promoted
   layout differs from the 1932 patent application, notably in the position
   of Z [2]. The classic number row was 7531902468, and every punctuation
-  mark except the period moved at least once before ANSI standardisation
+  mark except the period moved at least once before ANSI standardization
   [2]. I could not check the patent drawing, so the patent letter rows are
   unverified.
 
@@ -102,19 +102,19 @@ A O E U I   D H T N S
   words, home-row share, and same-finger and adjacent-finger sequences
   [2][3].
 - **Method:** a manual design guided by frequency counts and observation of
-  typists [2][3]. No algorithmic optimisation was involved.
+  typists [2][3]. No algorithmic optimization was involved.
 
 ## Published metrics claims
 
 | Metric                                | Value                | Tool                        | Corpus                               | Source                |
 | ------------------------------------- | -------------------- | --------------------------- | ------------------------------------ | --------------------- |
-| Digraphs analysed / awkward on QWERTY | 35 M / 10.5 M        | Dvorak's own counts         | unnamed (English digraphs)           | [3]                   |
+| Digraphs analyzed / awkward on QWERTY | 35 M / 10.5 M        | Dvorak's own counts         | unnamed (English digraphs)           | [3]                   |
 | Extra left-hand work on QWERTY        | 47%                  | Dvorak's own counts         | unnamed                              | [3]                   |
 | Home row share (all letters)          | 73.31%               | Malt's count                | Kucera-Francis (1,013,232 words)     | [11]                  |
 | Home row share (100 commonest words)  | 86.25%               | Malt's count                | same, 1,871,000 keystrokes           | [11]                  |
 | Same finger twice in succession       | 83 700               | Malt's count                | Kucera-Francis, 5,930,220 keystrokes | [11]                  |
 | Same-finger hurdles (row skips)       | 3 474                | Malt's count                | same                                 | [11]                  |
-| Index stretches to centre keys L / R  | 9.33% / 7.52%        | Malt's count                | same                                 | [11]                  |
+| Index stretches to center keys L / R  | 9.33% / 7.52%        | Malt's count                | same                                 | [11]                  |
 | Hand balance, 8 fingers L / R         | 44.51% / 55.49%      | Malt's count                | same                                 | [11]                  |
 | Hand balance incl. thumbs L / R       | 36.95% / 63.05%      | Malt's count                | same, incl. space                    | [11]                  |
 | Home / top / bottom row share         | ~70% / 22% / 8%      | not stated                  | not stated                           | [2]                   |
@@ -139,7 +139,7 @@ Notes on reproducibility:
   `mkweb.bcgsc.ca/carpalx?dvorak`. The site returned HTTP 503 and then a TLS
   chain error, so the value is unverified.
 - The Mod-DH tool's author warns that its effort values are their own
-  estimates and that it favours the key positions Mod-DH optimises [13].
+  estimates and that it favors the key positions Mod-DH optimizes [13].
 
 ## Known weaknesses and criticisms
 
@@ -148,10 +148,10 @@ Notes on reproducibility:
   and holder of the patent [6]. In it, 14 typists went from 32 to 56 net wpm
   after 83 hours (+75%), and an 18-typist QWERTY group gained 28% from
   29 wpm. The report claimed that retraining costs were recovered within
-  ten days [6]. They criticise the unexplained selection of the
+  ten days [6]. They criticize the unexplained selection of the
   QWERTY group and the missing IQ and dexterity data. They also note that
   the QWERTY baseline was averaged over four tests, which nearly halved the
-  measured QWERTY gain [6]. A Dvorak user's page summarises the same study
+  measured QWERTY gain [6]. A Dvorak user's page summarizes the same study
   as 52 hours to regain QWERTY speed, 74% faster and 68% more accurate at
   the end. That page calls the study "at best" biased [10].
 - **The 1956 GSA study (Earle Strong).** Ten government typists needed more
@@ -159,7 +159,7 @@ Notes on reproducibility:
   QWERTY group improved faster, so Strong recommended further QWERTY
   training [6]. Wikipedia gives about 100 hours of retraining [2]. The report
   is on the Internet Archive [8]. Jan Noyes (1988), as cited by Wikipedia,
-  criticised Strong's study as biased toward the QWERTY group [2].
+  criticized Strong's study as biased toward the QWERTY group [2].
 - **"The Fable of the Keys"** (Liebowitz and Margolis, _Journal of Law and
   Economics_ 33(1):1–25, April 1990) [7]. The paper argues that the evidence
   for Dvorak's superiority is "flawed and incomplete", as quoted by
@@ -186,7 +186,7 @@ Notes on reproducibility:
 
 Dvorak shows that the original goals still make sense: high hand
 alternation, home-row-first placement and rare letters on the bottom row.
-It also shows the costs of maximising alternation: a heavy right hand,
+It also shows the costs of maximizing alternation: a heavy right hand,
 pinky load and few rolls. The Navy controversy is a warning. Published
 speed claims made by the designer are weak evidence. Ergopti's claims
 should rest on reproducible corpus metrics, such as Malt's Brown-corpus

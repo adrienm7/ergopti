@@ -39,7 +39,7 @@ local LOG = "diagnostics.crash_reporter"
 local MAX_REPORT_FILENAME_ATTEMPTS = 1000
 
 -- The name of a dump written before the shared JSON report existed:
--- crash_<UTC stamp>_<sanitised module>.txt. The retention no longer sees these,
+-- crash_<UTC stamp>_<sanitized module>.txt. The retention no longer sees these,
 -- so they would otherwise stay forever.
 local LEGACY_DUMP_PATTERN = "^crash_%d%d%d%d%-%d%d%-%d%dT%d%d%-%d%d%-%d%d_[%w_.-]+%.txt$"
 
@@ -203,7 +203,7 @@ end
 
 --- Only a fixed failure may bypass the admitted sink through stderr.
 local function refused()
-	pcall(function() io.stderr:write("[crash_reporter] Crash dump refused; privacy or output acknowledgement unavailable.\n") end)
+	pcall(function() io.stderr:write("[crash_reporter] Crash dump refused; privacy or output acknowledgment unavailable.\n") end)
 	_notify(false)
 	return false
 end

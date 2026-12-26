@@ -15,7 +15,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { sandbox, runLua } = require('../helpers/script-tree-lua.cjs');
-const codegen = require('../../../codegen/codegen-personal-file-descriptors.cjs');
+const codegen = require('../../../codegen/hotstrings/codegen-personal-file-descriptors.cjs');
 
 const POLICY = Object.freeze({
 	version: 1,
@@ -198,7 +198,7 @@ test('main writes both modules of the chosen root, the AHK one with a BOM', (t) 
 });
 
 test('running the file refuses an invalid policy before writing', (t) => {
-	const script = 'codegen-personal-file-descriptors.cjs';
+	const script = 'hotstrings/codegen-personal-file-descriptors.cjs';
 	const good = sandbox(t, [script], { [codegen.SOURCE]: JSON.stringify(POLICY) });
 	assert.equal(good.run(script).status, 0);
 	assert.ok(good.exists(codegen.LUA_OUTPUT) && good.exists(codegen.AHK_OUTPUT));
