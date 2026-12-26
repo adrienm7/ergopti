@@ -35,7 +35,7 @@ const products = require('../lib/product/products.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
-const { byClass, measured, readQueue } = require(path.join(TOOLS, 'run-tests.cjs'));
+const { byClass, fallen, measured, raised, readQueue } = require(path.join(TOOLS, 'run-tests.cjs'));
 const { APK: ANDROID_APK } = require(path.join(TOOLS, 'build-apk.cjs'));
 const Bench = require(path.join(TOOLS, 'bench.cjs'));
 const app = (...parts) => repoPaths.rel('ergoptia.android', ...parts);
@@ -285,6 +285,7 @@ function checkCoverage() {
 			branches: { covered: 0, all: 0, share: 100 }
 		}
 	]);
+	checkFloor(csv);
 	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
 	const watched = /OURS = '([^']+)'/.exec(runner)[1].split(':');
 	const engine = repoPaths.abs('dictionary.package', 'src', 'android', 'engine');
@@ -293,6 +294,23 @@ function checkCoverage() {
 			const [, name] = /^package ([\w.]+);/m.exec(fs.readFileSync(path.join(folder, file), 'utf8'));
 			assert.ok(watched.includes(`${name}.*`), `${file}: JaCoCo watches ${name}`);
 		}
+}
+
+/** The floor of the coverage: it holds each class, and only rises. */
+function checkFloor(csv) {
+	const floor = { lines: 80, branches: 60, classes: { Page: { lines: 85, branches: 60 } } };
+	assert.deepEqual(fallen(csv, floor), [], 'Two lines of a small class are no fall');
+	floor.classes.Page.lines = 86;
+	assert.deepEqual(fallen(csv, floor), ['Page lines: 75 %, at least 86 % before']);
+	assert.deepEqual(fallen(csv, { ...floor, classes: {}, branches: 61 }), [
+		'branches: 60 %, at least 61 % before'
+	]);
+	floor.classes.Gone = { lines: 1, branches: 1 };
+	assert.deepEqual(raised(csv, floor), {
+		lines: 87.5,
+		branches: 60,
+		classes: { Page: { lines: 86, branches: 60 }, Rules: { lines: 100, branches: 100 } }
+	});
 }
 
 /** A suite that was lost, is empty, leaves a test out or fails is a red, whatever its worker said. */

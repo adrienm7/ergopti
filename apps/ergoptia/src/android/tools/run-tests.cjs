@@ -11,7 +11,8 @@
  *
  * FEATURES & RATIONALE:
  * 1. Coverage only rises: tests/coverage.json holds the least share of lines and
- *    branches, and --raise raises it to what was measured.
+ *    branches, of the whole and of each class, and --raise raises it to what was
+ *    measured. It also says why some lines cannot run.
  * 2. No network once the libraries are kept: Robolectric runs offline.
  * 3. The keyboard keeps the budgets of tests/budgets.json (bench.cjs), lowered by --raise.
  * 4. A download the network refused has its own exit code (libraries.cjs).
@@ -45,6 +46,9 @@ const FLOOR = path.join(ANDROID, 'tests', 'coverage.json');
 /** Coverage moves by a branch or two with the time of day and the order of the suites. */
 const SLACK = 0.2;
 const PERCENT = 100;
+const KEYS = ['lines', 'branches'];
+/** The lines or branches of one class that may run or not from one run to the next. */
+const VARYING = 2;
 /** The packages of the app: the keyboard, and the word engine of the dictionary module. */
 const OURS = 'keyboard.*:ergopti.dictionary.*';
 /** The quick compiler alone, and the files Android's own classes close through a private field of Java. */
@@ -168,22 +172,50 @@ function printClasses(csv) {
 		console.log(`${name.padEnd(16)}${cell(lines)}${cell(branches)}`);
 }
 
-/** Holds the coverage to its floor, or raises the floor. */
-function judge(coverage, raise) {
-	const floor = JSON.parse(fs.readFileSync(FLOOR, 'utf8'));
-	console.log(
-		`Coverage: ${coverage.lines} % of the lines, ${coverage.branches} % of the branches.`
+/**
+ * What fell under its floor: the whole, then each class, so that none loses its tests while others gain some.
+ * @param {string} csv JaCoCo's table.
+ * @param {{lines: number, branches: number, classes: Object<string, {lines: number, branches: number}>}} floor
+ * @returns {string[]} One line for each fall.
+ */
+function fallen(csv, floor) {
+	const whole = measured(csv);
+	const falls = KEYS.filter((key) => whole[key] < floor[key] - SLACK).map(
+		(key) => `${key}: ${whole[key]} %, at least ${floor[key]} % before`
 	);
-	const keys = ['lines', 'branches'];
-	if (raise) {
-		for (const key of keys) floor[key] = Math.max(floor[key], coverage[key]);
-		fs.writeFileSync(FLOOR, `${JSON.stringify(floor, null, '\t')}\n`);
-	}
-	const fallen = keys.filter((key) => coverage[key] < floor[key] - SLACK);
-	if (fallen.length > 0)
+	for (const { name, ...now } of byClass(csv))
+		for (const key of KEYS) {
+			const least = floor.classes[name]?.[key];
+			// A small class falls by several percent for one branch that hung on the time of day.
+			if (least !== undefined && now[key].covered + VARYING < (least * now[key].all) / PERCENT)
+				falls.push(`${name} ${key}: ${now[key].share} %, at least ${least} % before`);
+		}
+	return falls;
+}
+
+/** The floor with everything that rose; a class that is gone leaves it. */
+function raised(csv, floor) {
+	const higher = (now, before) =>
+		Object.fromEntries(KEYS.map((key) => [key, Math.max(before?.[key] ?? 0, now[key])]));
+	const classes = byClass(csv).map(({ name, lines, branches }) => [
+		name,
+		higher({ lines: lines.share, branches: branches.share }, floor.classes[name])
+	]);
+	classes.sort(([a], [b]) => a.localeCompare(b));
+	return { ...floor, ...higher(measured(csv), floor), classes: Object.fromEntries(classes) };
+}
+
+/** Holds the coverage to its floor, or raises the floor. */
+function judge(csv, raise) {
+	const floor = JSON.parse(fs.readFileSync(FLOOR, 'utf8'));
+	const { lines, branches } = measured(csv);
+	console.log(`Coverage: ${lines} % of the lines, ${branches} % of the branches.`);
+	const falls = fallen(csv, floor);
+	if (falls.length > 0)
 		throw new Error(
-			`Fewer ${fallen.join(' and ')} tested than before (at least ${fallen.map((key) => `${floor[key]} %`).join(' and ')}): add tests for what this change adds`
+			`Fewer tested than before: add tests for what this change adds\n${falls.join('\n')}`
 		);
+	if (raise) fs.writeFileSync(FLOOR, `${JSON.stringify(raised(csv, floor), null, '\t')}\n`);
 }
 
 /**
@@ -313,7 +345,7 @@ async function main() {
 	if (report.status !== 0) throw new Error(`JaCoCo failed: ${report.stderr}`);
 	const csv = fs.readFileSync(table, 'utf8');
 	if (option === '--classes') printClasses(csv);
-	judge(measured(csv), option === '--raise');
+	judge(csv, option === '--raise');
 	const bench = option === '--raise' ? '--tighten' : '--check';
 	run('node', [path.join(__dirname, 'bench.cjs'), '--no-build', bench]);
 }
@@ -326,7 +358,9 @@ module.exports = Object.freeze({
 	byClass,
 	classpath,
 	describeApp,
+	fallen,
 	measured,
+	raised,
 	readQueue,
 	sdkFolder
 });

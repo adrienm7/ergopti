@@ -106,7 +106,7 @@ public class KeptTest extends Bench {
 		sent = null;
 		k.picture(kept);
 		Assert.assertEquals(Partage.uri(k, c.picture(kept)), sent);
-		for (String[] takes : new String[][] { null, {}, { "video/*" } }) {
+		for (String[] takes : new String[][] { null, {}, { "audio/*" } }) {
 			k.i.contentMimeTypes = takes;
 			sent = null;
 			k.picture(kept);
