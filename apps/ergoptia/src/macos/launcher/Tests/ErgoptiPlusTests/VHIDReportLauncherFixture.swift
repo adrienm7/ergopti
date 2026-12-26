@@ -142,7 +142,7 @@ final class VHIDReportLauncherFixture {
 		}
 		system.shape = { !$0.isEmpty }
 		system.request.surroundings = here
-		system.request.helper = { [helper] in .success(helper) }
+		system.helper = { [helper] in .success(helper) }
 		system.request.code = { [unowned self] _, part in part.map { slices[$0] == nil ? nil : parts[$0] } ?? helperFile }
 		system.request.write = { [unowned self] in written.append(String(decoding: $0, as: UTF8.self)) }
 		system.request.log = { [unowned self] in logged.append($0) }

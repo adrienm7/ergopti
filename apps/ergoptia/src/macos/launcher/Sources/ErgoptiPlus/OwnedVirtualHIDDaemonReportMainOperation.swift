@@ -14,6 +14,8 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 		var launcher: () -> OwnedRuntimePublisherIdentity? = { OwnedRuntimePublisherIdentity.currentLauncher() }
 		/// The helper is one closed program for both kinds of Mac.
 		var shape: (Data) -> Bool = { OwnedRuntimeInstallOwner.systemClosedExecutableForInstaller($0) }
+		/// The helper of the verified download only (ADR 011 WP5), never the bundle's copy.
+		var helper: () -> Swift.Result<URL, OwnedRuntimeDownloadedHelper.Refusal> = { OwnedRuntimeDownloadedHelper.current() }
 		/// What runs this AppleScript, whose administrator prompt it opens; nil when it could not be compiled.
 		var prompt: (String) -> (() -> NSDictionary?)? = { source in
 			guard let script = NSAppleScript(source: source) else { return nil }
@@ -96,9 +98,8 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 		guard sourceCurrent() else { lock.lock(); refused = true; lock.unlock(); return }
 		var selfImage = ergopti_vhd_report_self_image()
 		guard ergopti_vhd_report_self_image_capture(&selfImage) == 0, selfImage.pid == creator, sourceCurrent() else { markRefused(); return }
-		// The helper of the verified download only (ADR 011 WP5), never the bundle's copy.
 		let helper: URL
-		switch system.request.helper() {
+		switch system.helper() {
 		case .success(let located): helper = located
 		case .failure(let refusal):
 			system.request.log("owned runtime: installer helper refused (\(refusal.rawValue)): \(refusal.explanation).")

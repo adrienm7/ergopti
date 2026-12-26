@@ -88,7 +88,7 @@ final class VHIDReportLauncherTests: XCTestCase {
 		let changes: [(String, () throws -> Void)] = [
 			("root", { self.fixture.users = (0, 0) }), ("another effective user", { self.fixture.users = (501, 0) }), ("other words", { self.fixture.system.report.arguments = { ["launcher"] } }),
 			("another signer", { self.fixture.signer = Data("another".utf8) }), ("no code", { self.fixture.system.report.surroundings.principal = { (errSecCSStaticCodeNotFound, nil) } }),
-			("no helper", { self.fixture.system.request.helper = { .failure(.downloadAbsent) } }), ("a helper that is gone", { try FileManager.default.removeItem(at: self.fixture.helper) }),
+			("no helper", { self.fixture.system.helper = { .failure(.downloadAbsent) } }), ("a helper that is gone", { try FileManager.default.removeItem(at: self.fixture.helper) }),
 			("a helper that is a file", { try FileManager.default.removeItem(at: self.fixture.helper); try Data("x".utf8).write(to: self.fixture.helper) }),
 			("a helper without its program", { try FileManager.default.removeItem(at: self.fixture.program) }),
 			("a helper of another shape", { self.fixture.system.shape = { _ in false } }), ("a helper without a signature", { self.fixture.system.request.code = { _, _ in nil } }),
