@@ -976,12 +976,8 @@ public class Clavier
 		while (i < s.length() && Character.isWhitespace(s.charAt(i)) && s.charAt(i) != '\n') i++;
 		int from = i;
 		while (Words.letterAfter(s, i) > i) i = Words.letterAfter(s, i);
-		// Signs go together, as before the cursor: half of an emoji made of several would be another one.
-		if (i == from) while (
-				i < s.length() && !Character.isLetterOrDigit(s.codePointAt(i)) && !Character.isWhitespace(s.charAt(i))
-			)
-			i += Character.charCount(s.codePointAt(i));
-		if (i == from && i < s.length()) i++;
+		// One sign, whole: half of an emoji made of several would be another one.
+		if (i == from) i = Words.signAfter(s, i);
 		if (i > 0) {
 			remember(History.DELETE);
 			c.deleteSurroundingText(0, i);
