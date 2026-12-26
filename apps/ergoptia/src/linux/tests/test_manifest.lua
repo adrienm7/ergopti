@@ -593,6 +593,7 @@ local MODULES = {
 	"tests.unit.core.fs.adapters.test_storage_owned",
 	"tests.unit.keyboard.tap_hold.test_writer",
 	"tests.unit.keyboard.tap_hold.test_writer_refusals",
+	"tests.unit.keyboard.tap_hold.test_writer_settings_and_import",
 	"tests.unit.keyboard.tap_hold.test_lone_tap_window",
 	"tests.unit.keyboard.tap_hold.test_one_shot_timeout_setting",
 	"tests.unit.keyboard.tap_hold.test_sticky_modifiers",
