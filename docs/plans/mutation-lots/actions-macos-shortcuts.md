@@ -2,6 +2,32 @@
 
 Text, application, system and mouse actions. Branch `mutation/actions-macos-shortcuts`. Tests: macos. Rules: [README.md](README.md).
 
+## Status, 27 December (to resume from GitHub alone)
+
+Branch `mutation/actions-macos-shortcuts-tests` (this replaces the name above). New tests are in
+`packages/features/shortcuts/tests/macos/unit/engine/{apps_actions,keep_awake,mouse_and_pixel,screenshots,text_actions/transform,text_actions/wrap}/`.
+
+- Tests written and committed: `apps.lua`, `system.lua`, `auto_click.lua`, `screenshot_save.lua`,
+  `screen_capture_flow.lua`, `ocr_capture.lua`.
+- Under way when written: `text.lua`, `text_dispatch.lua`, `text_transform_grace.lua`,
+  `text_continuation.lua`, `system_mouse.lua`, `system_pixel.lua`.
+- Measured: `ocr_capture.lua` 94.87 % (2 alive), `screen_capture_flow.lua` 98.64 % (4), `screenshot_save.lua`
+  88.21 % (110). Most of those left look equivalent (redundant pause generation, return values no
+  caller reads): each still needs an input tried before it is listed in `equivalents`.
+- Still to measure: every other file.
+- Bugs fixed, each with its test: the plain paste replaced a clipboard holding no text (an image, a file)
+  with an empty string and sent Cmd+V; a screen reading never answered when `sips` refused to start.
+  Windows and Linux do not have either.
+
+To measure one file, as a normal user, without the TSV in the working tree:
+
+```bash
+rm docs/plans/mutation-lots/actions-macos-shortcuts.survivors.tsv
+node tools/mutation/run.cjs tools/mutation/modules/actions-macos-shortcuts.mutation.json \
+	--file='packages/features/actions/src/macos/engine/shortcuts/<name>.lua' --report=/tmp/<name>.json
+git checkout docs/plans/mutation-lots/actions-macos-shortcuts.survivors.tsv
+```
+
 ## Work to do
 
 Sources are in `packages/features/actions/src/macos/engine/shortcuts/`. The
