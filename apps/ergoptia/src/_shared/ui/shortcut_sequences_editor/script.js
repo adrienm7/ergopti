@@ -56,8 +56,7 @@
 	};
 	let recording = null;
 	let draft = null;
-	// The triggers of the rows on screen: the host's next list may remove or move
-	// one, so an open panel is found by what its row showed, not by the new state.
+	// What the rows on screen show: the host's next list may remove or move one.
 	let drawn = [];
 	const el = (id) => document.getElementById(id);
 
@@ -426,10 +425,7 @@
 	/** Draws the whole state, the focus kept on the control in use. */
 	function draw() {
 		const focused = document.activeElement && document.activeElement.id;
-		const open = drawn.filter((_, index) => {
-			const details = el(`binding-${index}-details`);
-			return details && details.open;
-		});
+		const open = drawn.filter((_, index) => el(`binding-${index}-details`)?.open);
 		const problems = problemsOf(page.state.bindings);
 		fill(
 			el('bindings'),
