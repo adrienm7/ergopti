@@ -596,9 +596,12 @@ InstallSendNoOps()
 #Include unit/settings/ui/paths_editor/test_paths_editor_bridge.ahk
 #Include unit/settings/ui/paths_editor/test_paths_editor_save.ahk
 #Include unit/settings/ui/paths_editor/test_paths_editor_teardown.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_retention.ahk
 #Include unit/settings/engine/scope/test_scope_state_patches.ahk
 #Include unit/settings/engine/scope/test_scope_commit_live.ahk
+#Include unit/settings/engine/scope/test_scope_receipts.ahk
 #Include unit/settings/engine/test_send_input_parameter.ahk
+#Include unit/settings/engine/test_shortcuts_cache_answers.ahk
 #Include unit/settings/ui/test_cleanup_session.ahk
 #Include unit/diagnostics/ui/healthcheck/test_healthcheck_core.ahk
 #Include unit/diagnostics/ui/healthcheck/test_configuration.ahk
@@ -1672,6 +1675,11 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/migration/test_journal_ai_admission.ahk
 #Include unit/settings/engine/migration/test_journal_settlement.ahk
 #Include unit/settings/engine/migration/test_journal_nul_suffix.ahk
+#Include unit/settings/engine/migration/journal_edges/test_records_cleanup_edges.ahk
+#Include unit/settings/engine/migration/journal_edges/test_transition_journal_edges.ahk
+#Include unit/settings/engine/migration/journal_edges/test_transition_owner_edges.ahk
+#Include unit/settings/engine/migration/journal_edges/test_migrate_boot_edges.ahk
+#Include unit/settings/engine/migration/journal_edges/test_migrate_run_edges.ahk
 #Include unit/settings/engine/persistence/test_partial_load_persistence.ahk
 #Include unit/settings/engine/persistence/test_partial_load_llm.ahk
 #Include unit/core/text/toml/test_numeric_strings.ahk
@@ -2479,6 +2487,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/apps/test_apps_native_gaps.ahk
 #Include unit/apps/test_app_picker_gaps.ahk
 #Include unit/apps/test_bundled_apps_launch.ahk
+#Include unit/apps/test_bundled_apps_ports.ahk
+#Include unit/apps/test_app_picker_rows.ahk
 ; Drift gate: the staged tray root follows the manifest's top level, separators included.
 #Include meta/menu/test_top_level_drift_gate.ahk
 ; Regression: no separator doubles up in any manifest menu.
@@ -2955,6 +2965,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/dictionary/test_dictionary_decision_gaps.ahk
 #Include unit/dictionary/test_dictionary_layer_gaps.ahk
 #Include unit/dictionary/test_dictionary_gate_gaps.ahk
+#Include unit/dictionary/test_dictionary_answer_gaps.ahk
 #Include unit/hotstrings/engine/engine/test_reminder.ahk
 #Include unit/hotstrings/engine/engine/test_injection_plan.ahk
 #Include unit/hotstrings/engine/template/test_vectors.ahk

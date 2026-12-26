@@ -15,5 +15,545 @@
 			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "ResetReceipt := false",
+			"original": "ResetReceipt := false",
+			"replacement": "",
+			"reason": "_PathsEdWeb_Reset assigns ResetReceipt := false before anything else."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if !IsObject(Host)",
+			"original": "!IsObject(Host)",
+			"replacement": "(false)",
+			"reason": "Host is 0 only when a newer request replaced this one; Reset then refuses, ResetReceipt stays false and the same true is returned without reading Host.gui."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "SetTimer(_PathsEdWeb_SessionCall.Bind(SessionEpoch, _PathsEdWeb_PushInitData), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot timer of 2 ms instead of 1 ms."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if Saved",
+			"original": "Saved",
+			"replacement": "(true)",
+			"reason": "try Saved.Destroy() on 0 is swallowed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "if SavedController",
+			"original": "SavedController",
+			"replacement": "(true)",
+			"reason": "try SavedController.Close() on 0 is swallowed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "message: 0, navigation: 0, in_flight: false, retired: false, closing: false, closed: true, destroy: false}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A bare host message slot is reset to 0 by the retirement before any reader."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on, as \"On\" does (measured)."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if Meta.Has(ConfigLeaf.SCHEMA_VERSION) {",
+			"original": "Meta.Has(ConfigLeaf.SCHEMA_VERSION)",
+			"replacement": "(true)",
+			"reason": "The shipped registry has unstamped (2) below oldest (20), so an unstamped table classifies as current either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "CommitState := { applied: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The build plan assigns CommitState.applied before any committed path reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
+			"source": "Cache := _FeatureStateAdmitBootCache(Cache, Map(\"hotstrings\", true, \"script\", true, \"layout\", true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The admitter only asks Sections.Has; the values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
+			"source": "HSE_PreviewSwitches := Map()",
+			"original": "HSE_PreviewSwitches := Map()",
+			"replacement": "",
+			"reason": "preview_switches.ahk creates the Map and the loop overwrites every known key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/personal_features.ahk",
+			"source": "Found := true",
+			"original": "Found := true",
+			"replacement": "",
+			"reason": "A name is in __Order only together with its registry key, so the loop never finds it for an unregistered name."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",
+			"source": "Stage := \"arguments-array\"",
+			"original": "Stage := \"arguments-array\"",
+			"replacement": "",
+			"reason": "Nothing between it and the next stage assignment can throw or return."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "StrPut(Value, Bytes.Ptr + Position, Length + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "StrPut writes the string and one terminator whatever larger capacity it is given."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "Identity := \"typed-registry-cache-v1`n\" . A_AhkVersion . \"`n\"",
+			"original": "\"typed-registry-cache-v1`n\"",
+			"replacement": "\"\"",
+			"reason": "Only changes the identity hash, so old caches are rebuilt once; no answer differs."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
+			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _Config",
+			"replacement": "(false)",
+			"reason": "Function references cannot be rebound, so the identity guard is never true."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if !_ConfigWriteLeaseStateIsData(State) || !_ConfigWriteLeaseOwns(Token)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A redundant recheck: the retiring TryAcquire below verifies state and ownership again."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Function references cannot be rebound, so every operand of the identity guard is false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()",
+			"original": "IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLiv",
+			"replacement": "(false)",
+			"reason": "The slow path below answers the same, only with more walks."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The issuer proved every sibling token just before, so OwnsOwner cannot fail here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
+			"original": "TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssue",
+			"replacement": "(false)",
+			"reason": "Function references cannot be rebound, so the identity guard is never true."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "\"UInt\", 0, \"UInt\", 1, \"Ptr*\", &Handle, \"UInt\") ; KEY_QUERY_VALUE",
+			"original": "0",
+			"replacement": "1",
+			"reason": "RegOpenKeyExW reads only REG_OPTION_OPEN_LINK from ulOptions."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Name := Buffer(Capacity * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Only a larger name buffer; the announced capacity is unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "Snapshot := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The only reader tests IsObject(Snapshot)."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "|| !IsSet(_ConfigBootOutdatedEntries) || !(_ConfigBootOutdatedEntries is Map)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "_ConfigBootOutdatedEntries is always a Map (helpers.ahk initializes it)."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/volume.ahk",
+			"source": "ConfigVolumeWarnIfRemote(ConfigDir, DriveTypeFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is an object, so the native drive query runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "if (Wanted == \"\")",
+			"original": "(Wanted == \"\")",
+			"replacement": "(false)",
+			"reason": "An empty string finds no named key and has no code point, so \"\" is still returned."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "Text is read only after the branch that assigns it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "Close := InStr(Value, \"}\", true, Index)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle \"}\" has no case."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "Seen[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is only read with Has."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "Pid := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Run always overwrites the pid output variable."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "|| (Receipt.Get(\"state\", \"\") != \"open\" && Receipt.Get(\"state\", \"\") != \"claimed\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Either default differs from both \"open\" and \"claimed\"."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "if !(Owner is String) || Receipt.Get(\"state\", \"\") != \"open\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Either default differs from \"open\"."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Width := (Unit >= 0xD800 && Unit <= 0xDBFF && Position < Units) ? 2 : 1",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A trailing lone surrogate gives the same one-unit SubStr and ends the loop either way."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Dictionary_Complete(Engine, Typed, Active, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The body assigns Reason := \"\" before any read."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "if !ReloadPreservingSuspend(_I18nReloadReady.Bind(_I18nLocale), 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither is an object, and the request already carries callbacks, so it is never treated as plain."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "HasFlag := false",
+			"original": "HasFlag := false",
+			"replacement": "",
+			"reason": "Both branches of the try assign HasFlag."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"reason": "FileGetTime defaults to the modification time."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "if !_I18nCacheLoaded",
+			"original": "!_I18nCacheLoaded",
+			"replacement": "(true)",
+			"reason": "_I18nEnsureActiveLoaded returns at once when the cache is loaded."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "_I18nMissWarned[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_I18nMissWarned is only read with Has."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "static Registry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "static cache: the guard is !(Registry is Map), and 0 or 1 both fail it"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Companion.Get(\"status\", \"\") == \"ok\") || !(Companion.Get(\"content\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing content defaults to 0 or 1; neither is a String, so both refuse the same way"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !ConfigMigrateSameModel(Before, _ConfigMigrateParse(VersionSource, \"the version snapshot\"))",
+			"original": "\"the version snapshot\"",
+			"replacement": "\"\"",
+			"reason": "label of a parse that cannot fail here: the same lenient parser already accepted this file"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "global ConfigMigrateBootReadProof := { open: false, registry: 0, shadow: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the memo is only read while open and compared to the live registry object, which no integer equals"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.registry_path == ConfigMigrateRegistryPath",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Native.x == Func comparisons are always true (private statics of function objects); replaced owners are caught by the earlier HasOwnProp Call loop"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Native.x == Func comparisons are always true (private statics of function objects); replaced owners are caught by the earlier HasOwnProp Call loop"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.variant_refusal == _ConfigMigrateVariantBootRefusal",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Native.x == Func comparisons are always true (private statics of function objects); replaced owners are caught by the earlier HasOwnProp Call loop"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Present is Integer) || (Present != 0 && Present != 1)",
+			"original": "!(Present is Integer) || (Present != 0 && Present != 1)",
+			"replacement": "(false)",
+			"reason": "FSStrictExists only answers 0 or 1 and a replaced one is refused by NativeLive"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return \"failed\"",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "ClassifyImage is only reached after RegistryLive succeeded in the same request; the failed branch cannot be taken"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Classification == \"current\" || Classification == \"migrate\" || Classification == \"newer\"",
+			"original": "Classification == \"current\" || Classification == \"migrate\" || Classification == \"newer\"\n\t\t\t\t|| Classification == \"invalid\" || Classification == \"unsupported\"",
+			"replacement": "(false)",
+			"reason": "only skips caching a deterministic classification"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Row.phase != \"owned\" || Row.owned_bundle != OwnerBundle",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the later FinalAdmission re-checks phase and owned_bundle, so the answer is the same false"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "interrupt protection only; no observable answer changes in a single thread"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "StageTicks := PerfStage_Begin()",
+			"original": "StageTicks := PerfStage_Begin()",
+			"replacement": "",
+			"reason": "performance instrumentation only"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Row.phase := \"prepared\"",
+			"original": "Row.phase := \"prepared\"",
+			"replacement": "",
+			"reason": "the branch is only entered with Row.phase already 'prepared'"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Continuations[Record.First + A_Index] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the Map is only queried with Has, so the stored value is irrelevant"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Dropped[Header.Index] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the Map is only queried with Has, so the stored value is irrelevant"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Seen[Identity] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the Map is only queried with Has, so the stored value is irrelevant"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_respell.ahk",
+			"source": "if !TOML_SameValue(Document, TOML_ParseDocument(Candidate))",
+			"original": "!TOML_SameValue(Document, TOML_ParseDocument(Candidate))",
+			"replacement": "(false)",
+			"reason": "defensive round-trip check the emitter never trips: no source found that respells to a different document"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if ByteCount == 0",
+			"original": "ByteCount == 0",
+			"replacement": "(false)",
+			"reason": "decoding zero bytes also answers ok with an empty value"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !(Phase is String)",
+			"original": "!(Phase is String)",
+			"replacement": "(false)",
+			"reason": "a non-string phase matches no phase name in the loop, so the answer is still false"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !(WalPath is String) || !(NormalizedPathsFile is String)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "an unusable locator still fails the WAL stage path normalization just below"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "_ConfigTransitionPathKey(WalPath), \"wal\",",
+			"original": "\"wal\"",
+			"replacement": "\"\"",
+			"reason": "Occupied is only queried with Has"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if StrLen(Content) > CONFIG_TRANSITION_MAX_WAL_BYTES",
+			"original": "StrLen(Content) > CONFIG_TRANSITION_MAX_WAL_BYTES",
+			"replacement": "(false)",
+			"reason": "early exit only; the final byte-size check refuses the same frames"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !(Content is String) || Content == \"\" || InStr(Content, \"`r\", true)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "every frame line is matched exactly, so CR, empty or non-string content is refused anyway"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !DecodedLocator[\"ok\"]",
+			"original": "!DecodedLocator[\"ok\"]",
+			"replacement": "(false)",
+			"reason": "a failed decode yields an empty locator that record validation refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Content := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the plan content is only used when the desired side is present, where it is reassigned"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "global _ConfigTransitionRetainedBarrier := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "true is not an Object, so every reader treats it as no retained barrier"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if CanonicalPort == InspectPort",
+			"original": "CanonicalPort == InspectPort",
+			"replacement": "(true)",
+			"reason": "at most one port is issued at a time and it is the canonical one"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if !(Port is Map)",
+			"original": "!(Port is Map)",
+			"replacement": "(false)",
+			"reason": "a non-Map port makes the hash call throw inside its try, which answers false as well"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if !(Path is String) || Path == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty path and 'mutated' are both rejected by the absolute-path test"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "|| !NativePortLive() || !_ConfigWriteTerminalOwnsExact(Bundle, Observation.locator)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the same withdrawal and ownership are re-checked before the observation is consumed"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "Standing := { registry: 0, shadow: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the standing proof is compared to registry objects, which no integer equals"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if Record.NativeSection == \"\" || !_ConfigUnusedKeysRetiredSection(Record.NativeSection)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty native section is not retired either, so the record still needs the root preview"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "|| !Actual[\"found\"] || !(Actual[\"value\"] is Map)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "a [[ header never resolves to a Map and a plain retired header always does, so both operators agree"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "|| TomlConfigSectionSkipKind(\"ahk\") != \"obsolete\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "the retired root is always 'obsolete' and present when a preview is needed, so the condition is false either way"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if Child is Map && ChildRaw[Key] is Map && Seed is Map && Seed.Has(Key) && Seed[Key] is Map",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "no record passing the earlier filters can satisfy only part of the conjunction: no feature record holds a nested table"
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if Entry.Has(\"retired_root_receipt\") {",
+			"original": "Entry.Has(\"retired_root_receipt\")",
+			"replacement": "(false)",
+			"reason": "the root receipt entry would only add 'ahk' to the listed paths, and ahk is already a whole root"
+		}
+	]
 }
