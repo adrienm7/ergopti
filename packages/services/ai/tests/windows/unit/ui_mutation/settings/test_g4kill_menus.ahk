@@ -11,7 +11,7 @@
 
 
 ; Whether the row at a zero-based position of a native menu is grayed.
-_G4K_IsGreyed(TargetMenu, Position) {
+_G4K_IsGrayed(TargetMenu, Position) {
 	static MF_BYPOSITION := 0x400, MF_GRAYED_OR_DISABLED := 0x3
 	State := DllCall("GetMenuState", "ptr", TargetMenu.Handle, "uint", Position,
 		"uint", MF_BYPOSITION, "uint")
@@ -50,14 +50,14 @@ _G4K_TriggerMenu() {
 					"only the app picker follows the privacy checks")
 				for Key in ["menu.llm.instant_on_word_end", "menu.llm.after_hotstring",
 						"menu.llm.while_hotstring_tooltip", "menu.llm.disable_url_bars", "menu.llm.disable_password_fields"]
-					AssertFalse(_G4K_IsGreyed(Built, _SET_Position(Built, Key)), "usable while the AI is on: " . Key)
+					AssertFalse(_G4K_IsGrayed(Built, _SET_Position(Built, Key)), "usable while the AI is on: " . Key)
 			} finally _CTC_ReleaseMenu(Built)
 			Fx.Menu["enabled"] := false
 			Fx.Match()
 			Off := LLM_Menu_BuildTriggerMenu()
 			try {
 				for Key in ["menu.llm.instant_on_word_end", "menu.llm.after_hotstring"]
-					AssertTrue(_G4K_Isgrayed(Off, _SET_Position(Off, Key)), "grayed while the AI is off: " . Key)
+					AssertTrue(_G4K_IsGrayed(Off, _SET_Position(Off, Key)), "grayed while the AI is off: " . Key)
 			} finally _CTC_ReleaseMenu(Off)
 		}
 	}
@@ -88,7 +88,7 @@ _G4K_DisplayMenu() {
 		_Check(Lines) {
 			Built := LLM_Menu_BuildDisplayMenu()
 			try {
-				AssertFalse(_G4K_IsGreyed(Built, _SET_Position(Built, "menu.llm.show_info_bar")),
+				AssertFalse(_G4K_IsGrayed(Built, _SET_Position(Built, "menu.llm.show_info_bar")),
 					"an agreeing menu, engine and file admit the Info Bar row")
 				AssertEqual(0, _SET_Lines(Lines, "No provider for list item"), "every declared list has its provider")
 			} finally _CTC_ReleaseMenu(Built)
