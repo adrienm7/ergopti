@@ -2,10 +2,10 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2282,
-		"total": 10699,
+		"total": 10697,
 		"app": 10132,
 		"reverse_dns": 222,
-		"lab": 345
+		"lab": 343
 	},
 	"files": {
 		".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -3653,7 +3653,7 @@
 		},
 		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
 			"app": 1,
-			"lab": 3
+			"lab": 1
 		},
 		"packages/services/metrics/src/macos/engine/journal/sqlite_writer.lua": {
 			"app": 1
