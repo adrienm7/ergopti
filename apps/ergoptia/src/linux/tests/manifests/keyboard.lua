@@ -20,6 +20,7 @@ return {
 	"tests.unit.keyboard.layers.test_nav_layer_file_bindings",
 	"tests.unit.keyboard.layers.test_nav_layer_proof_functions",
 	"tests.unit.keyboard.layers.test_nav_layer_source_proof",
+	"tests.unit.keyboard.tap_hold.engine.test_engine_roll_memory",
 	"tests.unit.keyboard.test_busy_pair_engine",
 	"tests.unit.keyboard.test_decided_key_steps",
 	"tests.unit.keyboard.test_pair_chord_settings_read",

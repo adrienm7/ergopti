@@ -68,7 +68,8 @@ local native = KeyTable.native
 local FIRST_OWN_CODE = KeyTable.FIRST_OWN_CODE
 -- Only the installed wrapper supplies the hook-backed port. Pure engine users
 -- have no native authority and can leave it unset.
-local roll_origin_ports = setmetatable({}, { __mode = "k" })
+-- Weak both ways: ports lead back to their engine, and LuaJIT frees no such cycle.
+local roll_origin_ports = setmetatable({}, { __mode = "kv" })
 local roll_replay_origins = setmetatable({}, { __mode = "k" })
 local roll_origins = setmetatable({}, { __mode = "k" })
 local roll_journaling = setmetatable({}, { __mode = "k" })
@@ -81,7 +82,9 @@ function M:set_roll_origin_capture(capture, current)
 		or next(self.one_shot_swallowed) or self.one_shot_until ~= nil
 		or self.sticky ~= nil or next(self.sticky_keys)
 		or roll_origins[self] and next(roll_origins[self]) then return false end
-	roll_origin_ports[self] = { capture = capture, current = current }
+	local ports = { capture = capture, current = current }
+	-- The engine keeps its ports, through a function that does not show them.
+	roll_origin_ports[self], self.keep_roll_origin_ports = ports, function() return ports end
 	return true
 end
 
