@@ -634,6 +634,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/engine/test_gesture_direction_bounds.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_incremental_tracker.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_menu_doors.ahk"] := true
+		Names["unit/gestures/engine/test_gesture_menu_rows.ahk"] := true
 		Names["unit/gestures/engine/test_gesture_setup.ahk"] := true
 		Names["unit/gestures/engine/test_gestures.ahk"] := true
 		Names["unit/gestures/engine/test_incremental_direction_matrix.ahk"] := true
@@ -2304,6 +2305,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_direction_bounds.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_incremental_tracker.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_menu_doors.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_menu_rows.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gesture_setup.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_gestures.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/engine/test_incremental_direction_matrix.ahk
