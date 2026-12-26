@@ -51,14 +51,17 @@
 		if (byte)
 			return written(new TextDecoder('windows-1252').decode(new Uint8Array([parseInt(byte, 16)])));
 		if (symbol === '*') return { text: '', silent: true, fallback: false };
-		if (symbol) return written(Object.hasOwn(SYMBOL_TEXT, symbol) ? SYMBOL_TEXT[symbol] : symbol);
+		if (symbol)
+			return written(
+				Object.prototype.hasOwnProperty.call(SYMBOL_TEXT, symbol) ? SYMBOL_TEXT[symbol] : symbol
+			);
 		if (word === 'u')
 			return {
 				text: String.fromCharCode((Number(number) + 65536) % 65536),
 				silent: false,
 				fallback: true
 			};
-		if (Object.hasOwn(WORD_TEXT, word)) return written(WORD_TEXT[word]);
+		if (Object.prototype.hasOwnProperty.call(WORD_TEXT, word)) return written(WORD_TEXT[word]);
 		return { text: '', silent: SILENT_GROUPS.includes(word), fallback: false };
 	}
 
