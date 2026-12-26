@@ -1279,6 +1279,20 @@
 			"original": "type(capture) ~= \"function\" or type(current) ~= \"function\"",
 			"replacement": "false",
 			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "return _active == nil and _retained == nil and _retry_request == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "M.cancel() returns true only once all three slots are empty, so every operand is true when this line is reached."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if _timer then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only schedule() reads what arm() returns, and it arms after stop() succeeded, with no timer left; the other callers drop the value."
 		}
 	]
 }

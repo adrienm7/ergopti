@@ -26,6 +26,7 @@ return {
 	"tests.unit.ai.engine.local_servers.test_owner_receipts_mutation",
 	"tests.unit.ai.engine.local_servers.test_owner_lifecycle_mutation",
 	"tests.unit.ai.engine.local_servers.test_model_download_report_mutation",
+	"tests.unit.ai.engine.local_servers.test_model_download_retry_mutation",
 	"tests.unit.ai.engine.local_servers.test_model_download_guards_mutation",
 	"tests.unit.ai.engine.local_servers.test_model_delete_mutation",
 	"tests.unit.ai.engine.agent.test_connectors_behaviour",
