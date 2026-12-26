@@ -4,8 +4,8 @@
 ; MODULE: Entry File Refusal Tests
 ; DESCRIPTION:
 ; The boots of the real entry file that do not go the usual way: a detached
-; worker and a part that refuses. Each runs in its own child
-; process with the helpers of test_entry_boot.ahk.
+; worker, a first start and a part that refuses. Each runs in its own
+; child process with the helpers of test_entry_boot.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -21,6 +21,20 @@ _EB_Workers() {
 	}
 }
 Test("entry boot: a detached worker releases the hotkeys and takes a title of its own (entry-boot)", _EB_Workers)
+
+_EB_FirstStart() {
+	Boot := _EB_Boot("first", Map())
+	AssertEqual(0, Boot["code"], Boot["facts"].Has("uncaught") ? Boot["facts"]["uncaught"] : Boot["errors"])
+	Names := StrSplit(Boot["facts"]["revealed_as"], ",")
+	Assert(Names.Length == 2, "a first start shows its icon before the wizard, then once the keys answer: "
+		. Boot["facts"]["revealed_as"])
+	for Name in Names
+		Assert(Name != "" && !InStr(Name, ".ahk"), "the icon is named: " . Name)
+	Log := Boot["log"]
+	_EB_Logged(Log, "(pre-logger) Tray reset + onboarding:",
+		"[AltGrDetect] HKL=0x", "a Kana-style AltGr is set (source=probe) but the layout gives the AltGr key no virtual key")
+}
+Test("entry boot: a first start shows a named icon, and a Kana AltGr without a key is reported (entry-boot)", _EB_FirstStart)
 
 _EB_Halted() {
 	Config := "[script]`nalt_gr_is_kana_remap = true`n"
