@@ -136,6 +136,8 @@ helpers.describe("screen lock", function()
 			helpers.assert_eq(fx.locks, 1)
 			helpers.assert_true(fx.logged("start", "Locking screen"))
 			helpers.assert_true(fx.logged("success", "Screen locked"))
+			helpers.assert_eq(fx.tags, { ["shortcuts.actions.system"] = true },
+				"the lines file under the system actions")
 		end)
 	end)
 
@@ -270,6 +272,43 @@ helpers.describe("mouse action parents", function()
 				end
 				helpers.assert_eq(fx.subject.teleport_mouse(), false)
 				helpers.assert_eq(fx.moves, {})
+			end)
+		end)
+	end
+end)
+
+helpers.describe("resume and the lifecycle's own words", function()
+	helpers.it("leaves a running overlay alone when nothing is paused", function()
+		F.with_mouse(function(fx)
+			helpers.assert_eq(fx.subject.spotlight_mouse(), true)
+			helpers.assert_eq(fx.subject.resume_mouse_actions(), true)
+			helpers.assert_eq(fx.canvases[1].shown, true)
+			helpers.assert_eq(fx.subject.has_pending_mouse_action(), true)
+		end)
+	end)
+
+	helpers.it("closes admission while a resume cannot clear the leftover overlay", function()
+		F.with_mouse(function(fx)
+			fx.subject.spotlight_mouse()
+			fx.canvases[1].delete_result = false
+			fx.timers[2].callback()
+			helpers.assert_eq(fx.subject.is_mouse_actions_paused(), false)
+			helpers.assert_eq(fx.subject.resume_mouse_actions(), false)
+			helpers.assert_eq(fx.subject.is_mouse_actions_paused(), true)
+			helpers.assert_true(fx.logged("error", "mouse action resume cleanup retained spotlight canvas"))
+		end)
+	end)
+
+	for _, case in ipairs({
+		{ call = "pause_mouse_actions", word = "mouse action pause" },
+		{ call = "stop_mouse_actions", word = "mouse action stop" },
+	}) do
+		helpers.it("names the " .. case.word .. " that retained an overlay", function()
+			F.with_mouse(function(fx)
+				fx.subject.spotlight_mouse()
+				fx.canvases[1].delete_result = false
+				helpers.assert_eq(fx.subject[case.call](), false)
+				helpers.assert_true(fx.logged("error", case.word .. " retained spotlight canvas"))
 			end)
 		end)
 	end

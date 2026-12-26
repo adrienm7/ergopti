@@ -37,7 +37,8 @@ helpers.describe("spotlight move watcher", function()
 	for _, case in ipairs({
 		{ name = "has no start", log = "mouse eventtap has no start method",
 			setup = function(tap) tap.start = false end },
-		{ name = "has no state probe", log = "mouse eventtap has no state probe",
+		{ name = "has no state probe", log = "move watcher start refused",
+			detail = "mouse eventtap has no state probe",
 			setup = function(tap) tap.isEnabled = false end },
 		{ name = "answers nil to start", log = "move watcher start refused",
 			setup = function(tap)
@@ -59,7 +60,7 @@ helpers.describe("spotlight move watcher", function()
 					return tap
 				end
 				arm(fx)
-				helpers.assert_true(fx.logged("error", case.log), case.log)
+				helpers.assert_true(fx.logged("error", case.log, case.detail or case.log), case.log)
 				helpers.assert_eq(fx.canvases[1].shown, false)
 			end)
 		end)
@@ -81,6 +82,7 @@ helpers.describe("spotlight move watcher", function()
 
 	for _, case in ipairs({
 		{ name = "a stop answering false", log = "retained the exact spotlight eventtap",
+			detail = "eventtap — false.",
 			setup = function(tap) tap.stop_result, tap.enabled = false, false end },
 		{ name = "a stop answering nil", log = "retained the exact spotlight eventtap",
 			setup = function(tap) tap.stop_result, tap.enabled = nil, false end },
@@ -98,7 +100,7 @@ helpers.describe("spotlight move watcher", function()
 				arm(fx)
 				case.setup(fx.taps[1])
 				helpers.assert_eq(fx.subject.pause_mouse_actions(), false)
-				helpers.assert_true(fx.logged("error", case.log), case.log)
+				helpers.assert_true(fx.logged("error", case.log, case.detail or case.log), case.log)
 				helpers.assert_eq(fx.subject.has_pending_mouse_action(), true)
 				helpers.assert_eq(fx.canvases[1].shown, false)
 			end)
@@ -121,6 +123,22 @@ helpers.describe("pause landing inside a spotlight native call", function()
 			end })
 			helpers.assert_eq(fx.subject.spotlight_mouse(), false)
 			helpers.assert_eq(#fx.canvases, 0)
+			helpers.assert_true(not fx.logged("debug", "spotlight shown"))
+			helpers.assert_eq(fx.subject.has_pending_mouse_action(), false)
+			local dismissals = 0
+			for _, line in ipairs(fx.logs) do
+				if line:find("spotlight dismissed", 1, true) then dismissals = dismissals + 1 end
+			end
+			helpers.assert_eq(dismissals, 1, "the pause already dismissed it")
+		end)
+	end)
+
+	helpers.it("draws no overlay on a lone screen paused while its canvas is built", function()
+		F.with_mouse(function(fx)
+			fx.screens = { fx.screens[1] }
+			fx.on_canvas = function() fx.subject.pause_mouse_actions() end
+			helpers.assert_eq(fx.subject.spotlight_mouse(), false)
+			helpers.assert_true(not fx.logged("debug", "spotlight shown"))
 			helpers.assert_eq(fx.subject.has_pending_mouse_action(), false)
 		end)
 	end)
@@ -148,6 +166,7 @@ helpers.describe("pause landing inside a spotlight native call", function()
 				local canvas = fx.canvases[1]
 				helpers.assert_eq(canvas.shown, false)
 				helpers.assert_eq(#fx.canvases, 1, "no further screen is drawn")
+				helpers.assert_true(not fx.logged("debug", "spotlight shown"))
 				if stage == "construction" then
 					helpers.assert_eq(canvas[1], nil)
 					helpers.assert_true(not fx.logged("error", "failed to show"))
@@ -197,6 +216,57 @@ helpers.describe("pause landing inside a spotlight native call", function()
 			end)
 		end)
 	end
+
+	helpers.it("arms no timer when it lands while the screens are listed", function()
+		F.with_mouse(function(fx)
+			local listed = { fx.screens[1] }
+			local screens = setmetatable({}, { __index = function(_, index)
+				if index == 1 then fx.subject.pause_mouse_actions() end
+				return listed[index]
+			end })
+			fx.screens = screens
+			helpers.assert_eq(fx.subject.spotlight_mouse(), false)
+			helpers.assert_eq(#fx.timers, 0)
+			helpers.assert_eq(fx.spoken, {})
+			helpers.assert_eq(fx.subject.has_pending_mouse_action(), false)
+		end)
+	end)
+
+	helpers.it("refuses a second overlay asked while the first canvas is being built", function()
+		F.with_mouse(function(fx)
+			local nested
+			fx.on_canvas = function()
+				fx.on_canvas = nil
+				nested = fx.subject.spotlight_mouse()
+			end
+			helpers.assert_eq(fx.subject.spotlight_mouse(), false, "the replaced request is revoked")
+			helpers.assert_eq(nested, false, "a canvas in flight cannot be replaced")
+			helpers.assert_true(fx.logged("error", "spotlight replacement left exact spotlight cleanup debt"))
+			helpers.assert_eq(#fx.canvases, 1)
+			helpers.assert_eq(fx.subject.has_pending_mouse_action(), false)
+		end)
+	end)
+
+	helpers.it("deletes each canvas once when a pause lands inside a delete", function()
+		F.with_mouse(function(fx)
+			helpers.assert_eq(fx.subject.spotlight_mouse(), true)
+			local reentered = false
+			for _, canvas in ipairs(fx.canvases) do
+				local native = canvas.delete
+				canvas.delete = function(self)
+					if not reentered then
+						reentered = true
+						fx.subject.pause_mouse_actions()
+					end
+					return native(self)
+				end
+			end
+			fx.timers[2].callback()
+			helpers.assert_eq(fx.canvases[1].deleted + fx.canvases[2].deleted, 3)
+			helpers.assert_true(not fx.logged("error", "cleanup debt"))
+			helpers.assert_eq(fx.subject.has_pending_mouse_action(), false)
+		end)
+	end)
 
 	helpers.it("cannot settle while the watcher is starting, then releases it", function()
 		F.with_mouse(function(fx)

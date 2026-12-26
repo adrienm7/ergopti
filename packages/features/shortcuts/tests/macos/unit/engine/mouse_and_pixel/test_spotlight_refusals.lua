@@ -50,7 +50,8 @@ helpers.describe("spotlight construction refusals", function()
 			setup = function(fx) fx.screens[2].frame = function() error("unplugged") end end },
 		{ name = "a missing cross frame", log = "could not read a cross screen frame",
 			setup = function(fx) fx.screens[2].frame = function() return nil end end },
-		{ name = "a canvas without visibility probe", log = "canvas has no visibility probe",
+		{ name = "a canvas without visibility probe", log = "show circle canvas",
+			detail = "canvas has no visibility probe",
 			setup = canvas_at(1, function(canvas) canvas.isShowing = false end) },
 		{ name = "a canvas that answers a truthy visibility", log = "failed to show circle canvas",
 			setup = canvas_at(1, function(canvas)
@@ -64,9 +65,12 @@ helpers.describe("spotlight construction refusals", function()
 				case.setup(fx)
 				local accepted = fx.subject.spotlight_mouse()
 				helpers.assert_eq(accepted, false)
-				helpers.assert_true(fx.logged("error", case.log), case.log)
-				if fx.canvases[1] and fx.canvases[1].isShowing then assert_clean(fx) end
-				helpers.assert_eq(fx.spoken, {})
+				helpers.assert_true(fx.logged("error", case.log, case.detail or case.log), case.log)
+				if fx.canvases[1] and not fx.canvases[1].isShowing then
+					helpers.assert_eq(fx.subject.has_pending_mouse_action(), true)
+				else
+					assert_clean(fx)
+				end
 			end)
 		end)
 	end
@@ -143,6 +147,7 @@ helpers.describe("spotlight rollback keeps what it could not release", function(
 				case.end_with(fx)
 				helpers.assert_true(fx.logged("error", case.boundary, "retained spotlight canvas 'circle'"))
 				helpers.assert_eq(fx.subject.has_pending_mouse_action(), true)
+				helpers.assert_eq(fx.subject.lock_screen(), false, "retained debt closes admission")
 			end)
 		end)
 	end
@@ -173,10 +178,13 @@ end)
 
 helpers.describe("spotlight timers", function()
 	for _, case in ipairs({
-		{ name = "raises", setup = function(handle) handle.after_result = "throw" end },
+		{ name = "raises", setup = function(handle) handle.after_result = "throw" end,
+			answered = "timer acquisition exploded" },
 		{ name = "returns no handle", setup = function(handle) handle.no_handle = true end },
-		{ name = "is not committed", setup = function(handle) handle.committed = false end, cancels = 1 },
-		{ name = "answers a truthy commit", setup = function(handle) handle.committed = 1 end, cancels = 1 },
+		{ name = "is not committed", setup = function(handle) handle.committed = false end, cancels = 1,
+			answered = "refused — table" },
+		{ name = "answers a truthy commit", setup = function(handle) handle.committed = 1 end, cancels = 1,
+			answered = "— 1." },
 	}) do
 		for index, label in ipairs({ "Spotlight arm", "Spotlight timeout" }) do
 			helpers.it("rolls back when the " .. label .. " timer " .. case.name, function()
@@ -185,13 +193,60 @@ helpers.describe("spotlight timers", function()
 						if position == index then case.setup(handle) end
 					end
 					helpers.assert_eq(fx.subject.spotlight_mouse(), false)
-					helpers.assert_true(fx.logged("error", label .. " timer acquisition refused"))
+					helpers.assert_true(fx.logged("error", label .. " timer acquisition refused", case.answered))
 					helpers.assert_eq(fx.timers[index].cancels, case.cancels or 0)
 					assert_clean(fx)
 				end)
 			end)
 		end
 	end
+
+	helpers.it("retries the cancel of a refused timer before giving it up", function()
+		F.with_mouse(function(fx)
+			fx.on_timer = function(handle)
+				handle.committed = false
+				handle.cancel_result = false
+				setmetatable(handle, { __newindex = rawset, __index = function() end })
+			end
+			local cancels = 0
+			package.loaded["core.events.timer_scheduler"].cancel = function()
+				cancels = cancels + 1
+				return cancels > 1
+			end
+			helpers.assert_eq(fx.subject.spotlight_mouse(), false)
+			helpers.assert_eq(cancels, 2)
+			assert_clean(fx)
+		end)
+	end)
+
+	helpers.it("never runs a refused timer that fires while it is canceled", function()
+		F.with_mouse(function(fx)
+			fx.on_timer = function(handle) handle.committed = false end
+			package.loaded["core.events.timer_scheduler"].cancel = function(handle)
+				handle.callback()
+				return true
+			end
+			helpers.assert_eq(fx.subject.spotlight_mouse(), false)
+			helpers.assert_eq(#fx.taps, 0)
+			assert_clean(fx)
+		end)
+	end)
+
+	helpers.it("leaves a newer overlay alone when an old timer settles late", function()
+		F.with_mouse(function(fx)
+			fx.subject.spotlight_mouse()
+			local old = fx.timers[1]
+			old.cancel_result = false
+			helpers.assert_eq(fx.subject.pause_mouse_actions(), false)
+			old.cancel_result = true
+			helpers.assert_eq(fx.subject.resume_mouse_actions(), true)
+			helpers.assert_eq(fx.subject.spotlight_mouse(), true)
+			old.settle()
+			helpers.assert_eq(fx.subject.has_pending_mouse_action(), true,
+				"the newer overlay keeps its owner")
+			helpers.assert_eq(fx.subject.pause_mouse_actions(), true)
+		end)
+	end)
 
 	helpers.it("cannot settle a pause taken while a timer is being created", function()
 		F.with_mouse(function(fx)
@@ -211,7 +266,8 @@ helpers.describe("spotlight timers", function()
 				if mode == "false" then handle.cancel_result = false
 				else handle.cancel_result = "throw" end
 				helpers.assert_eq(fx.subject.pause_mouse_actions(), false)
-				helpers.assert_true(fx.logged("error", "Spotlight arm timer cleanup retained"))
+				helpers.assert_true(fx.logged("error", "Spotlight arm timer cleanup retained",
+					mode == "false" and "— false." or "timer cancel exploded"))
 				helpers.assert_eq(fx.subject.pause_mouse_actions(), false)
 				helpers.assert_eq(handle.observers, 1, "one settlement observer per handle")
 				handle.settle()
@@ -228,7 +284,8 @@ helpers.describe("spotlight timers", function()
 				if mode == "false" then handle.observe_result = false
 				else handle.observe_result = "throw" end
 				helpers.assert_eq(fx.subject.pause_mouse_actions(), false)
-				helpers.assert_true(fx.logged("error", "timer settlement observer refused"))
+				helpers.assert_true(fx.logged("error", "timer settlement observer refused",
+					mode == "false" and "— false." or "timer observer exploded"))
 				handle.observe_result = true
 				helpers.assert_eq(fx.subject.pause_mouse_actions(), false)
 				helpers.assert_eq(handle.observers, 2)

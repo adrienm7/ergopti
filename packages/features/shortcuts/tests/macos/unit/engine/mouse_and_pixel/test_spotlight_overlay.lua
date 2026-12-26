@@ -92,6 +92,7 @@ helpers.describe("spotlight duration and dismissal", function()
 					helpers.assert_eq({ canvas.deleted, canvas.shown }, { 1, false })
 				end
 				helpers.assert_true(fx.logged("debug", "spotlight dismissed"))
+				helpers.assert_true(not fx.logged("error", ""), "a normal dismissal reports no failure")
 			end)
 		end)
 	end

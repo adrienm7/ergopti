@@ -24,10 +24,11 @@ local MODULES = {
 local LOG_LEVELS = { "trace", "debug", "info", "start", "success", "done", "warn", "error" }
 
 --- Builds a logger double that keeps each line with its level.
-local function recording_logger(lines)
+local function recording_logger(lines, tags)
 	local logger = {}
 	for _, level in ipairs(LOG_LEVELS) do
-		logger[level] = function(_, format, ...)
+		logger[level] = function(tag, format, ...)
+			tags[tag] = true
 			lines[#lines + 1] = level .. " " .. string.format(format, ...)
 		end
 	end
@@ -151,7 +152,7 @@ end
 --- Publishes the doubles of one scenario and loads the real module over them.
 local function load_subject()
 	local fx = {
-		logs = {}, notifications = {}, spoken = {}, canvases = {}, taps = {}, timers = {},
+		logs = {}, tags = {}, notifications = {}, spoken = {}, canvases = {}, taps = {}, timers = {},
 		processes = {}, strokes = {}, moves = {}, offers = {}, locks = 0,
 		python = "/opt/native/python3", stroke_result = true, move_result = true,
 		lock_result = nil, cursor = { x = 250.5, y = 320.25 },
@@ -162,7 +163,7 @@ local function load_subject()
 	}
 	fx.current = fx.screens[1]
 
-	package.loaded["core.logger.engine.logger"] = recording_logger(fx.logs)
+	package.loaded["core.logger.engine.logger"] = recording_logger(fx.logs, fx.tags)
 	package.loaded["core.ui.engine.notifications"] = {
 		notify = function(message, _, level)
 			fx.notifications[#fx.notifications + 1] = { message, level }
