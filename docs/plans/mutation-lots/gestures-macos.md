@@ -107,7 +107,7 @@ many the tests notice.
 | `packages/features/gestures/src/macos/adapters/hidden_files.lua`               |      16 |
 | `packages/features/gestures/src/macos/adapters/focused_window.lua`             |       2 |
 
-## State on 27 December, early morning (Paris)
+## State on 26 December, midnight (Paris)
 
 Branch in use: `mutation/gestures-macos-tests`. All six tasks above have their tests; they pass.
 
