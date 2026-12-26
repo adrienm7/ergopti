@@ -40,7 +40,7 @@ local function pair_cases()
 			e[field] = 1
 			helpers.assert_eq(e:combination_first_available(A), false, field)
 		end
-		for _, field in ipairs({ "held", "native_keys", "instant_down", "layer_keys" }) do
+		for field in ("held native_keys instant_down layer_keys"):gmatch("%S+") do
 			local e = engine()
 			e[field][A] = true
 			helpers.assert_eq(e:combination_first_available(A), false, field)

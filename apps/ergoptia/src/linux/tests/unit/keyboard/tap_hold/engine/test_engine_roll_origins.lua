@@ -57,8 +57,8 @@ local function install_cases()
 		for _, pair in ipairs({ { nil, port.current }, { port.capture, nil }, { "c", port.current }, { port.capture, 3 } }) do
 			helpers.assert_eq(engine():set_roll_origin_capture(pair[1], pair[2]), false)
 		end
-		for _, field in ipairs({ "held", "key_refs", "layer_keys", "instant_down", "native_keys", "passed_down",
-			"physical_down", "one_shot_keys", "one_shot_swallowed", "sticky_keys" }) do
+		for field in ("held key_refs layer_keys instant_down native_keys \z
+			passed_down physical_down one_shot_keys one_shot_swallowed sticky_keys"):gmatch("%S+") do
 			local e = engine()
 			e[field][A] = 1
 			helpers.assert_eq(e:set_roll_origin_capture(port.capture, port.current), false, field)
