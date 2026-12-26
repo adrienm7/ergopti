@@ -1019,6 +1019,62 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-media.cjs"],
 			"repro": "node tools/test/test-mutation-metrics-table-media.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-cards-repetitions",
+			"ordinal": 1249,
+			"name": "Typing Metrics Repetitions Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-cards-repetitions.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-cards-repetitions.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-charmix",
+			"ordinal": 1250,
+			"name": "Typing Metrics Character Mix Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-charmix.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-charmix.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-errors",
+			"ordinal": 1251,
+			"name": "Typing Metrics Errors Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-errors.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-errors.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-lexical",
+			"ordinal": 1252,
+			"name": "Typing Metrics Words Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-lexical.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-lexical.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-records",
+			"ordinal": 1253,
+			"name": "Typing Metrics Personal Records Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-records.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-records.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-rhythm",
+			"ordinal": 1254,
+			"name": "Typing Metrics Rhythm and Sessions Cards",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-rhythm.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-rhythm.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-roi",
+			"ordinal": 1255,
+			"name": "Typing Metrics Saved Typing Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-roi.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-roi.cjs"
 		}
 	]
 }
