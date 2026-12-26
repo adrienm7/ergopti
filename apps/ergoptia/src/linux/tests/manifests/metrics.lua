@@ -121,6 +121,7 @@ return {
 	"tests.unit.metrics.settings.test_scope_runtime",
 	"tests.unit.metrics.settings.test_touchpad_sources",
 	"tests.unit.metrics.ui.test_application_dashboard_answers",
+	"tests.unit.metrics.ui.test_dashboard_edges",
 	"tests.unit.metrics.ui.test_dashboard_write_gate",
 	"tests.unit.metrics.ui.test_dashboard_write_queue",
 	"tests.unit.metrics.ui.test_export_purge_requests",
