@@ -116,6 +116,9 @@ helpers.describe("OCR capture region (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("OCR capture private folder (Linux)", function()
 	helpers.it("captures under TMPDIR, or /tmp without it", function()
 		for _, case in ipairs({ { tmpdir = false, root = "/tmp" }, { tmpdir = true } }) do
 			with_module(function(Capture, state)
