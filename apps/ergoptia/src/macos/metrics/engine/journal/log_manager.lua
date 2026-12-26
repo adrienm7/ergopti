@@ -59,6 +59,7 @@ local LOG     = "keystats.log_manager"
 
 local TextCipher = require("metrics.engine.privacy.text_cipher")
 local RebuildSnapshot = require("metrics.engine.reader.rebuild_snapshot")
+local PurgeRows = require("metrics.engine.journal.purge_rows")
 local SqliteWriter = require("metrics.engine.journal.sqlite_writer")
 local Aggregator   = require("metrics.engine.aggregator.aggregator")
 local Rotation     = require("metrics.engine.journal.rotation")
@@ -2506,28 +2507,6 @@ function M.request_metrics_maintenance(kind, complete)
 	return true
 end
 
---- The rows of a batch whose counts may be added. A purge tombstone in the batch
---- deletes every row up to its instant as it is inserted, so their counts must
---- not be added back afterwards, nor a word they left open be completed.
---- @param entries table Items read from today.log.
---- @return table items
-local function _entries_to_aggregate(entries)
-	local purged_at = nil
-	for _, item in ipairs(entries) do
-		if item.entry.action == Maintenance.TOMBSTONE_ACTION and type(item.entry.timestamp) == "string"
-			and (purged_at == nil or item.entry.timestamp > purged_at) then
-			purged_at = item.entry.timestamp
-		end
-	end
-	if not purged_at then return entries end
-	Aggregator.reset_ngram_ctx()
-	local later = {}
-	for _, item in ipairs(entries) do
-		if type(item.entry.timestamp) == "string" and item.entry.timestamp > purged_at then later[#later + 1] = item end
-	end
-	return later
-end
-
 function M.ingest_once()
 	-- Settle an already-owned rollover before starting a newly required replay;
 	-- no ingest may pass the durable replay fence after its reset commits.
@@ -2652,7 +2631,7 @@ function M.ingest_once()
 		for _, sql in ipairs(statements) do
 			_exec_sqlite_or_error(db, sql, "cannot persist ingest event")
 		end
-		for _, item in ipairs(_entries_to_aggregate(entries)) do
+		for _, item in ipairs(PurgeRows.to_aggregate(entries, Aggregator)) do
 			local et = item.entry.type
 			if et == "typing" then
 				Aggregator.walk_typing(item.entry)

@@ -4,6 +4,40 @@
 --- once its tombstone committed and purged the rows before it, never before,
 --- and an Export once the ingest settled and a VACUUM INTO copy exists. Runs the real log_manager ingest against a
 --- real SQLite through the Python bridge.
+--- Purges while rows wait in the tombstone's batch, types again, then exports.
+local function purge_then_export(manager, writer, db, own, tombstone, batches)
+ local json = require('core.text.engine.json')
+ local replies = {}
+ local function count(sql) local n; for row in db:nrows(sql) do n = row.n end; return n end
+ own({ kind = 'purge', tombstone = { ts = tombstone.timestamp, metadata = { utc = tombstone.utc } }, complete = function(ok, p) replies[#replies + 1] = { ok, p } end })
+ manager.ingest_once()
+ local typing_before = count('SELECT COUNT(*) AS n FROM events_typing')
+ local replies_after_typing = #replies
+ manager.ingest_once()
+ local replies_after_tombstone = #replies
+ manager.ingest_once()
+ local purge_reply = replies[1]
+ local typing_after = count('SELECT COUNT(*) AS n FROM events_typing')
+ local derived_after = count("SELECT COUNT(*) AS n FROM agg_app_day WHERE date <= '2026-11-06'")
+ -- A word begun before the purge must not be completed into it afterwards.
+ local words_after = count("SELECT COUNT(*) AS n FROM ngram_words WHERE date <= '2026-11-06'")
+  + count("SELECT COUNT(*) AS n FROM ngram_chars WHERE date <= '2026-11-06'")
+ table.insert(batches, { { entry = { type = 'typing', timestamp = '2026-11-06 11:00:00.000', app = 'Editor',
+  text = ' ', events = { { ' ', 100, {} } } } } })
+ manager.ingest_once()
+ local old_word = count("SELECT COUNT(*) AS n FROM ngram_words WHERE token IN ('a', 'z', 'az')")
+ own({ kind = 'export', complete = function(ok, p) replies[#replies + 1] = { ok, p } end })
+ manager.ingest_once()
+ local export_reply = replies[2]
+ local copied = export_reply and export_reply[2] and io.open(export_reply[2], 'rb')
+ if copied then copied:close() end
+ assert(writer.close_db())
+ print(json.encode({ kind = 'done', typing_before = typing_before, replies_after_typing = replies_after_typing,
+  replies_after_tombstone = replies_after_tombstone, purge_ok = purge_reply and purge_reply[1],
+  typing_after = typing_after, derived_after = derived_after, words_after = words_after, old_word = old_word, export_ok = export_reply and export_reply[1],
+  export_path = export_reply and export_reply[2], copied = copied ~= nil }))
+end
+
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
  local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/_shared'
@@ -60,35 +94,7 @@ local function child()
   for i = 1, math.huge do local name = debug.getupvalue(advance, i); assert(name)
    if name == '_maintenance_request' then debug.setupvalue(advance, i, request); return end end
  end
- local replies = {}
- local function count(sql) local n; for row in db:nrows(sql) do n = row.n end; return n end
- own({ kind = 'purge', tombstone = { ts = tombstone.timestamp, metadata = { utc = tombstone.utc } }, complete = function(ok, p) replies[#replies + 1] = { ok, p } end })
- manager.ingest_once()
- local typing_before = count('SELECT COUNT(*) AS n FROM events_typing')
- local replies_after_typing = #replies
- manager.ingest_once()
- local replies_after_tombstone = #replies
- manager.ingest_once()
- local purge_reply = replies[1]
- local typing_after = count('SELECT COUNT(*) AS n FROM events_typing')
- local derived_after = count("SELECT COUNT(*) AS n FROM agg_app_day WHERE date <= '2026-11-06'")
- -- A word begun before the purge must not be completed into it afterwards.
- local words_after = count("SELECT COUNT(*) AS n FROM ngram_words WHERE date <= '2026-11-06'")
-  + count("SELECT COUNT(*) AS n FROM ngram_chars WHERE date <= '2026-11-06'")
- table.insert(batches, { { entry = { type = 'typing', timestamp = '2026-11-06 11:00:00.000', app = 'Editor',
-  text = ' ', events = { { ' ', 100, {} } } } } })
- manager.ingest_once()
- local old_word = count("SELECT COUNT(*) AS n FROM ngram_words WHERE token IN ('a', 'z', 'az')")
- own({ kind = 'export', complete = function(ok, p) replies[#replies + 1] = { ok, p } end })
- manager.ingest_once()
- local export_reply = replies[2]
- local copied = export_reply and export_reply[2] and io.open(export_reply[2], 'rb')
- if copied then copied:close() end
- assert(writer.close_db())
- print(json.encode({ kind = 'done', typing_before = typing_before, replies_after_typing = replies_after_typing,
-  replies_after_tombstone = replies_after_tombstone, purge_ok = purge_reply and purge_reply[1],
-  typing_after = typing_after, derived_after = derived_after, words_after = words_after, old_word = old_word, export_ok = export_reply and export_reply[1],
-  export_path = export_reply and export_reply[2], copied = copied ~= nil }))
+ purge_then_export(manager, writer, db, own, tombstone, batches)
 end
 if arg and arg[0] and arg[0]:match('test_maintenance_ingest%.lua$') then child(); return end
 local helpers = require('tests.helpers')
