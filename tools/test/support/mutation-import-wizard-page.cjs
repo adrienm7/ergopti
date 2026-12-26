@@ -19,6 +19,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
 const Loader = require('../../lib/hotstrings/hotstring-import.cjs');
+const APP = require('../../lib/product/products.cjs').name('app', 'display');
 const { makeDocument, outline } = require('./mutation-import-wizard-dom.cjs');
 
 const UI = shared('ui');
@@ -36,7 +37,7 @@ function wizardScripts() {
 
 /** A text of the English locale as the editor resolves it. */
 function english(key) {
-	return Object.hasOwn(EN, key) ? EN[key].split('{@app}').join('Ergopti') : null;
+	return Object.hasOwn(EN, key) ? EN[key].split('{@app}').join(APP) : null;
 }
 
 /** A text of the English locale with its values filled in. */
@@ -194,4 +195,21 @@ function file(name, content, relative) {
 	};
 }
 
-module.exports = { loadPage, file, text, plain };
+/**
+ * Runs a check file. The exit code stays failed until the last check returns: a
+ * promise the page never settles would otherwise end the process in success.
+ * @param {string} passed - The line printed once every check passed.
+ * @param {() => Promise<void>} checks - The checks.
+ */
+function run(passed, checks) {
+	process.exitCode = 1;
+	checks().then(
+		() => {
+			process.exitCode = 0;
+			console.log(passed);
+		},
+		(error) => console.error(error)
+	);
+}
+
+module.exports = { loadPage, file, text, plain, run };

@@ -15,7 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { loadPage, file, text } = require('./support/mutation-import-wizard-page.cjs');
+const { loadPage, file, text, run } = require('./support/mutation-import-wizard-page.cjs');
 
 const csv = (name, ...rows) => file(name, ['trigger,replacement', ...rows, ''].join('\n'));
 
@@ -96,14 +96,10 @@ async function checkTwins() {
 	assert.deepEqual(choices(page), before);
 }
 
-(async () => {
+run('ok - import wizard choices: 5 checks', async () => {
 	await checkRemoval();
 	await checkRedraws();
 	await checkStatusChange();
 	await checkAdviceKeeps();
 	await checkTwins();
-	console.log('ok - import wizard choices: 5 checks');
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
 });

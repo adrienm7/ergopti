@@ -13,7 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { loadPage, file, text } = require('./support/mutation-import-wizard-page.cjs');
+const { loadPage, file, text, run } = require('./support/mutation-import-wizard-page.cjs');
 
 const csv = (name, ...rows) => file(name, ['trigger,replacement', ...rows, ''].join('\n'));
 const JOIN = ' », « ';
@@ -100,6 +100,23 @@ async function checkKeepExisting() {
 	assert.equal(page.$('import-confirm').disabled, true);
 }
 
+/** A trigger the user has under the imported one too is not the one kept. */
+async function checkKeepNotImported() {
+	const page = await previewed(
+		[csv('a.csv', 'zqa,same text', 'zqc,same text')],
+		existing({ trigger: 'zqa', output: 'same text' }, { trigger: 'zqb', output: 'same text' })
+	);
+	await page.press(text('import.advice.keep_one', { trigger: 'zqb' }));
+	assert.deepEqual(triggers(page), []);
+}
+
+/** When an advice takes several with it, the focus goes to the nearest one left. */
+async function checkFocusAfterAdvice() {
+	const page = await previewed([csv('a.csv', 'the,x', 'and,y'), csv('b.csv', 'and,z')]);
+	await page.$('import-advice-2').click();
+	assert.equal(page.doc.activeElement.id, 'import-advice-0');
+}
+
 /** A trigger the other fires before is turned off when new. */
 async function checkTurnOff() {
 	const page = await previewed(
@@ -122,19 +139,18 @@ async function checkTurnOffConflict() {
 	await page.choose('import-resolution-0-0', 'replace');
 	await page.press(text('import.advice.turn_off', { trigger: 'zqadr' }));
 	assert.deepEqual(resolutions(page), ['keep']);
+	assert.equal(page.$('import-confirm').disabled, true, 'nothing is left to import');
 	assert.deepEqual(page.record.saves, []);
 }
 
-(async () => {
+run('ok - import wizard advice: 9 checks', async () => {
 	await checkNone();
 	await checkPanel();
 	await checkUseSuggestion();
 	await checkKeepFirst();
 	await checkKeepExisting();
+	await checkKeepNotImported();
+	await checkFocusAfterAdvice();
 	await checkTurnOff();
 	await checkTurnOffConflict();
-	console.log('ok - import wizard advice: 7 checks');
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
 });

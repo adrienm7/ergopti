@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { loadPage, file, text } = require('./support/mutation-import-wizard-page.cjs');
+const { loadPage, file, text, run } = require('./support/mutation-import-wizard-page.cjs');
 
 const SMALL = 'btn btn-sm btn-s';
 const PLAIN = 'btn btn-s';
@@ -201,6 +201,11 @@ function checkWhereToFind() {
 		const details = page.all('.import-where')[0];
 		assert.equal(details.tagName, 'DETAILS');
 		assert.equal(page.all('summary', details)[0].textContent, text('import.where_title'));
+		assert.deepEqual(page.outline(details).slice(0, 3), [
+			'details class="import-where"',
+			`  summary | ${text('import.where_title')}`,
+			'  ul'
+		]);
 		const lines = page.all('li', details).map((item) => item.textContent);
 		assert.ok(
 			lines.includes(text('import.where_folder', { tool, path: isolated(path) })),
@@ -228,7 +233,7 @@ async function checkCategory() {
 	assert.deepEqual(page.record.saves, []);
 }
 
-(async () => {
+run('ok - import wizard ways in: 9 checks', async () => {
 	checkFirstOpen();
 	await checkClosing();
 	await checkStatusCleared();
@@ -238,8 +243,4 @@ async function checkCategory() {
 	checkNothingDetected();
 	checkWhereToFind();
 	await checkCategory();
-	console.log('ok - import wizard ways in: 9 checks');
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
 });

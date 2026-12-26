@@ -13,7 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { loadPage, file, text } = require('./support/mutation-import-wizard-page.cjs');
+const { loadPage, file, text, run } = require('./support/mutation-import-wizard-page.cjs');
 
 const AHK = '::zq::zed';
 const OTHER = '::xy::why';
@@ -137,6 +137,15 @@ async function checkDroppedEntries() {
 	assert.equal(page.status(), read(2));
 }
 
+/** The folders inside a dropped folder name its categories, as when the folder is picked. */
+async function checkDroppedTree() {
+	const page = opened();
+	const yaml = 'matches:\n  - trigger: ":zz"\n    replace: "zed"\n';
+	const tree = entry('match', [entry('sub', [entry('more.yml', yaml)])]);
+	await drop(page, { items: [droppedEntry(tree)] });
+	assert.equal(page.rows()[0][3], text('import.category_new', { name: 'sub / more' }));
+}
+
 /** A lone dropped file entry is named after itself. */
 async function checkDroppedFileEntry() {
 	const page = opened();
@@ -210,19 +219,16 @@ async function checkHostFiles() {
 	assert.equal(page.status(), failed('big.bin'), 'a canceled pick says nothing new');
 }
 
-(async () => {
+run('ok - import wizard reading: 11 checks', async () => {
 	await checkPickedFiles();
 	await checkUnreadable();
 	await checkPickedFolder();
 	await checkDragOver();
 	await checkDroppedEntries();
+	await checkDroppedTree();
 	await checkDroppedFileEntry();
 	await checkDroppedFiles();
 	await checkDroppedUnreadable();
 	await checkPaste();
 	await checkHostFiles();
-	console.log('ok - import wizard reading: 10 checks');
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
 });

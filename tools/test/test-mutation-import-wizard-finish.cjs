@@ -13,7 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { loadPage, file, text, plain } = require('./support/mutation-import-wizard-page.cjs');
+const { loadPage, file, text, plain, run } = require('./support/mutation-import-wizard-page.cjs');
 
 const csv = (name, ...rows) => file(name, ['trigger,replacement', ...rows, ''].join('\n'));
 const DATA = {
@@ -159,6 +159,22 @@ async function checkRemove() {
 	assert.deepEqual(page.record.saves, []);
 }
 
+/** A redraw leaves a focus it did not take away where it was, and removed notes stay gone. */
+async function checkFocusUntouched() {
+	const page = await previewed([csv('a.csv', 'zqa,1'), csv('b.csv', ',none')]);
+	// The focus is on nothing, as after a click on the page's background.
+	page.doc.focused = null;
+	await page.choose('import-format-0', 'atext');
+	assert.ok(page.doc.activeElement === page.doc.body, 'no focus is taken');
+	const [paste] = page.buttons(text('import.paste_read'));
+	paste.focus();
+	await page.choose('import-category', 'Later');
+	assert.ok(page.doc.activeElement === paste);
+	page.$('import-skipped-1').open = true;
+	await page.$('import-remove-1').click();
+	assert.deepEqual(page.titles().slice(-1), ['a.csv']);
+}
+
 /** A redraw keeps the focused list, the opened notes and a focus that was elsewhere. */
 async function checkPlaceKept() {
 	const page = await previewed([csv('a.csv', 'zqa,1', ',none'), csv('b.csv', ',none')]);
@@ -176,7 +192,7 @@ async function checkPlaceKept() {
 	assert.ok(page.$('import-skipped-1') === null);
 }
 
-(async () => {
+run('ok - import wizard finish: 9 checks', async () => {
 	await checkCount();
 	await checkConfirm();
 	await checkUndo();
@@ -184,9 +200,6 @@ async function checkPlaceKept() {
 	await checkNextImport();
 	await checkCancel();
 	await checkRemove();
+	await checkFocusUntouched();
 	await checkPlaceKept();
-	console.log('ok - import wizard finish: 8 checks');
-})().catch((error) => {
-	console.error(error);
-	process.exit(1);
 });

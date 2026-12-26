@@ -1673,6 +1673,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-dates-locale.cjs"],
 			"repro": "npm run test:mutation-import-dates-locale"
+		},
+		{
+			"id": "mutation-import-wizard-remaps",
+			"ordinal": 1251,
+			"name": "The import dialog shows each remap with what the app can do or why not, and the settings to copy, changing nothing.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-wizard-remaps.cjs"],
+			"repro": "npm run test:mutation-import-wizard-remaps"
 		}
 	]
 }
