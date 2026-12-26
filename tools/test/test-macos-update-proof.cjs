@@ -40,8 +40,8 @@ const LAUNCHER = fs
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 
-const proof = read(path.join(DIAGNOSTICS, 'macos_update_proof.py'));
-const buttons = read(path.join(DIAGNOSTICS, 'macos_update_proof_buttons.m'));
+const proof = read(path.join(DIAGNOSTICS, 'macos/update/macos_update_proof.py'));
+const buttons = read(path.join(DIAGNOSTICS, 'macos/update/macos_update_proof_buttons.m'));
 
 // The window whose default button is pressed, and the log line that is awaited.
 const windowClass = /kUpdateWindowClass = @"(\w+)"/.exec(buttons)[1];
@@ -77,9 +77,13 @@ if (process.platform === 'win32') {
 	reportNotExecuted('macOS update proof decisions', 'the proof runs on a POSIX host');
 	process.exit(0);
 }
-const run = spawnSync('python3', [path.join(DIAGNOSTICS, 'macos_update_proof_test.py')], {
-	encoding: 'utf8'
-});
+const run = spawnSync(
+	'python3',
+	[path.join(DIAGNOSTICS, 'macos/update/tests/macos_update_proof_test.py')],
+	{
+		encoding: 'utf8'
+	}
+);
 assert.equal(run.status, 0, `${run.stdout}${run.stderr}`);
 assert.match(run.stderr, /Ran \d+ tests/, 'the decisions ran');
 console.log('test-macos-update-proof: Publish waits for a proof whose decisions hold.');

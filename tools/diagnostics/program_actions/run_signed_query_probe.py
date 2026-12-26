@@ -369,7 +369,7 @@ def source_paths(root, source_sha):
             "tools/diagnostics/program_actions/run_signed_query_probe.py",
             "tools/diagnostics/program_actions/permission_observation.py",
             "tools/diagnostics/program_actions/test_permission_observation.py",
-            "tools/diagnostics/macos_owned_process.py",
+            "tools/diagnostics/macos/processes/macos_owned_process.py",
             "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
             "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
         }
@@ -515,7 +515,8 @@ def main():
         result["ci_build_provenance_observed"] = True
         result["app_signature_verified"] = True
         spec = importlib.util.spec_from_file_location(
-            "signed_query_native_owner", root / "tools/diagnostics/macos_owned_process.py"
+            "signed_query_native_owner",
+            root / "tools/diagnostics/macos/processes/macos_owned_process.py",
         )
         ownership = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(ownership)

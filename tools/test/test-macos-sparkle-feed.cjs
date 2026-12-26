@@ -1095,7 +1095,7 @@ try {
 	const assert = require('node:assert/strict');
 	const result = spawnSync(
 		process.platform === 'win32' ? 'python' : 'python3',
-		[path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture_test.py')],
+		[path.join(root, 'tools/diagnostics/macos/update/tests/macos_sparkle_archive_fixture_test.py')],
 		{
 			cwd: root,
 			encoding: 'utf8',
@@ -1235,7 +1235,7 @@ try {
 		'utf8'
 	);
 	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift'),
 		'utf8'
 	);
 	assert.match(fixture, /"OUTPUT_PATH=" \+ generated.path/);
@@ -1272,7 +1272,7 @@ try {
 // Bounded server-exit facts must reuse the existing exit ACK and preserve failure.
 try {
 	const assert = require('node:assert/strict');
-	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
+	const { annotation, evaluate } = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const nativeFile = path.join(
 		root,
 		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
@@ -1406,7 +1406,7 @@ try {
 		'utf8'
 	);
 	const helper = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'),
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py'),
 		'utf8'
 	);
 	function assertPhysicalHelperInputs(source) {
@@ -1444,7 +1444,7 @@ try {
 		'utf8'
 	);
 	const helper = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'),
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py'),
 		'utf8'
 	);
 	function assertStartupProjection(source, python) {
@@ -1563,7 +1563,7 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const helper = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'),
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_fixture.py'),
 		'utf8'
 	);
 	function assertNumericLoopbackBinding(python) {
@@ -1616,7 +1616,7 @@ try {
 // Actual signer/exit diagnostics add observations while the original refusal remains mandatory.
 try {
 	const assert = require('node:assert/strict');
-	const { annotation, evaluate } = require('../diagnostics/swift_xctest_evidence.cjs');
+	const { annotation, evaluate } = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const nativeFile = path.join(
 		root,
 		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
@@ -1776,14 +1776,14 @@ try {
 // Closed child refusal facts reuse the original observed exit and cached capture.
 try {
 	const assert = require('node:assert/strict');
-	const { evaluate, annotation } = require('../diagnostics/swift_xctest_evidence.cjs');
+	const { evaluate, annotation } = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const file = path.join(
 		root,
 		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(file, 'utf8');
 	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift'),
 		'utf8'
 	);
 	function assertClosedChildVisibility(source) {
@@ -1895,7 +1895,7 @@ try {
 		'utf8'
 	);
 	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift'),
 		'utf8'
 	);
 	function assertNativeChildPaths(signed, receiver) {
@@ -1946,7 +1946,7 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift'),
 		'utf8'
 	);
 	const fixture = fs.readFileSync(
@@ -2005,7 +2005,7 @@ try {
 try {
 	const assert = require('node:assert/strict');
 	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
+		path.join(root, 'tools/diagnostics/macos/update/macos_sparkle_archive_child.swift'),
 		'utf8'
 	);
 	const fixture = fs.readFileSync(

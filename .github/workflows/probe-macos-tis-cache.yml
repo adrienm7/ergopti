@@ -2,7 +2,7 @@
 
 # Probe for the native keyboard-source fixture refusals: in runs 43277967473
 # and 43276494558 a restore from French to US moved the selected list while the
-# current source stayed French. tools/diagnostics/macos_tis_cache_probe.swift
+# current source stayed French. tools/diagnostics/macos/text-input/macos_tis_cache_probe.swift
 # runs each run-loop mode in its own long-lived process on each hosted macOS
 # image and says, step by step, whether that process saw the change, what a
 # fresh process read, what the HIToolbox preferences held, and whether a stale
@@ -24,7 +24,7 @@ on:
     branches: ['ci/verify-macos-*']
     paths:
       # BEGIN GENERATED path filter: tis-probe
-      - 'tools/diagnostics/macos_tis_cache_probe.swift'
+      - 'tools/diagnostics/macos/text-input/macos_tis_cache_probe.swift'
       - '.github/workflows/probe-macos-tis-cache.yml'
       # END GENERATED path filter: tis-probe
   workflow_dispatch:
@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build the probe
-        run: swiftc -O -o "$RUNNER_TEMP/tis-cache-probe" tools/diagnostics/macos_tis_cache_probe.swift
+        run: swiftc -O -o "$RUNNER_TEMP/tis-cache-probe" tools/diagnostics/macos/text-input/macos_tis_cache_probe.swift
 
       - name: Run each run-loop mode in its own long-lived process
         env:
@@ -62,13 +62,13 @@ jobs:
           mkdir -p "$evidence"
           sw_vers > "$evidence/sw_vers.txt"
           uname -m >> "$evidence/sw_vers.txt"
-          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before
+          bash tools/diagnostics/macos/text-input/macos_text_input_agents.sh "$evidence/text-input-agents.txt" before
           for variant in "default --toggle" "default --toggle --body" "default" "default --body" "tracking" "nsapp" "nsapp --child-select" "none"; do
               read -r -a extra <<< "$variant"
               name="${variant// --/-}"
               "$RUNNER_TEMP/tis-cache-probe" --mode "${extra[@]}" --cycles "$CYCLES" | tee "$evidence/$name.jsonl"
           done
-          bash tools/diagnostics/macos_text_input_agents.sh "$evidence/text-input-agents.txt" after
+          bash tools/diagnostics/macos/text-input/macos_text_input_agents.sh "$evidence/text-input-agents.txt" after
           {
               echo "### TIS cache on ${{ matrix.runner }} ($(sw_vers -productVersion), $(uname -m))"
               echo '```'

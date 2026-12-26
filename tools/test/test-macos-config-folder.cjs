@@ -132,7 +132,10 @@ assert.deepEqual(
 
 // 6. The Python resolvers read "{xdg_app}" like the Node one.
 for (const [script, expression] of [
-	[path.join(ROOT, 'tools', 'diagnostics'), 'import macos_app_dirs as d; print(d.CONFIG_RELATIVE)']
+	[
+		path.join(ROOT, 'tools', 'diagnostics', 'macos/launch'),
+		'import macos_app_dirs as d; print(d.CONFIG_RELATIVE)'
+	]
 ]) {
 	const out = execFileSync('python3', [
 		'-I',

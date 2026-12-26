@@ -5,7 +5,7 @@
  * MODULE: macOS TIS Cache Probe Workflow
  * DESCRIPTION:
  * .github/workflows/probe-macos-tis-cache.yml runs
- * tools/diagnostics/macos_tis_cache_probe.swift, which changes the input source
+ * tools/diagnostics/macos/text-input/macos_tis_cache_probe.swift, which changes the input source
  * of the runner it runs on, so it must stay a manual probe: dispatched by hand
  * or pushed on a temporary ci/verify-macos-* branch only, read-only token, on the hosted macOS images the refusals were seen on.
  * This test holds the workflow to that, and to the probe itself: every run-loop
@@ -25,7 +25,7 @@ const { REPO_ROOT } = require('../lib/paths.cjs');
 
 const WORKFLOWS = path.join(REPO_ROOT, '.github', 'workflows');
 const WORKFLOW = path.join(WORKFLOWS, 'probe-macos-tis-cache.yml');
-const PROBE = 'tools/diagnostics/macos_tis_cache_probe.swift';
+const PROBE = 'tools/diagnostics/macos/text-input/macos_tis_cache_probe.swift';
 let checks = 0;
 
 const text = fs.readFileSync(WORKFLOW, 'utf8');

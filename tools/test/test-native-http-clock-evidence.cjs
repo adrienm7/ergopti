@@ -49,7 +49,7 @@ const RUNTIME = [
 const OWNERS = [
 	'apps/ergoptia/src/macos/tests/support/core/native_http_fixture_builder.py',
 	'apps/ergoptia/src/macos/tests/support/core/native_http_wire_fixture.py',
-	'tools/diagnostics/macos_owned_process.py'
+	'tools/diagnostics/macos/processes/macos_owned_process.py'
 ];
 const RECEIVER = 'apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py';
 const INPUTS = [...SWIFT, ...HEADERS, ...RUNTIME, ...OWNERS, RECEIVER];
@@ -1335,7 +1335,10 @@ try {
 			assert.equal(full.result.status, 0);
 			assert.equal(full.output, 'clock_expected=true\n');
 			assert.equal(full.calls.length, 3);
-			assert.equal(full.calls[0], 'tools/diagnostics/macos_owned_process_native_test.py');
+			assert.equal(
+				full.calls[0],
+				'tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py'
+			);
 			assert.equal(
 				full.calls[1],
 				'apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only'

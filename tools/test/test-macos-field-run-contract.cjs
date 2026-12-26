@@ -403,7 +403,10 @@ function runCollector(paths, onStart, { push = true } = {}) {
  * @returns {string} The file the stand-in records its invocations in.
  */
 function addProbe(paths, withMarker) {
-	const source = path.join(paths.clone, 'tools/diagnostics/macos_tis_register_probe.swift');
+	const source = path.join(
+		paths.clone,
+		'tools/diagnostics/macos/text-input/macos_tis_register_probe.swift'
+	);
 	fs.mkdirSync(path.dirname(source), { recursive: true });
 	fs.writeFileSync(source, '// probe\n');
 	const log = path.join(paths.home, 'probe.log');
@@ -950,7 +953,7 @@ runChecks(
 			'the input-source probe answers every question it declares, without the v4 defects',
 			() => {
 				const probe = fs.readFileSync(
-					path.join(ROOT, 'tools/diagnostics/macos_tis_register_probe.swift'),
+					path.join(ROOT, 'tools/diagnostics/macos/text-input/macos_tis_register_probe.swift'),
 					'utf8'
 				);
 				for (const question of [

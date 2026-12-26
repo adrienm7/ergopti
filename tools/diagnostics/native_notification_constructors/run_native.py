@@ -24,15 +24,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated
 from repo_paths import rel  # noqa: E402  (the generated path projection)
 
 DEPENDENCIES = {
-    "ownership": "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98",
-    "inventory": "24336c0778522a2f407ad8d11db9e7315df5b9d6951aa431365ce846b4b2ca94",
+    "ownership": "fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b",
+    "inventory": "089d8e017a548d2f1a119cdcc45c5b409ed6cbf45f5973931fdfc3ab89b57408",
 }
 PINS = (
     "apps/ergoptia/src/macos/platform/focus/application_notifier.lua",
     "apps/ergoptia/src/_shared/platform/focus/application_notifier_core.lua",
     "apps/ergoptia/src/_shared/core/ui/engine/window_titles.lua",
     rel("lab.ui", "apps.manifest.json"),
-    "tools/diagnostics/macos_owned_process.py",
+    "tools/diagnostics/macos/processes/macos_owned_process.py",
     "tools/diagnostics/native_hs_program_providers/run_native.py",
     "tools/diagnostics/native_notification_constructors/fixture.lua",
     "tools/diagnostics/native_notification_constructors/run_native.py",

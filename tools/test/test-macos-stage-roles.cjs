@@ -1814,12 +1814,12 @@ function checkLaunchLotLoop(workflow) {
 	// The reset runs after every scenario, outside the scenario's own failure.
 	assert.match(
 		body,
-		/scenario_status=\$\?[\s\S]*python3 tools\/diagnostics\/macos_launch_reset\.py restore "\$RUNNER_TEMP\/launch-fresh-runner\.json"\ndone\nexit "\$lot_status"/
+		/scenario_status=\$\?[\s\S]*python3 tools\/diagnostics\/macos\/launch\/macos_launch_reset\.py restore "\$RUNNER_TEMP\/launch-fresh-runner\.json"\ndone\nexit "\$lot_status"/
 	);
 	for (const command of [
 		'--ci-install "$RUNNER_TEMP/package" /Applications "$stamp"',
 		'--scope macos-launch-appleevents',
-		`python3 ${repoPaths.rel('tools')}/diagnostics/macos_launch_gate.py /Applications/Ergoptia.app`,
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_launch_gate.py /Applications/Ergoptia.app`,
 		`node ${repoPaths.rel('tools.test')}/desktop-ci-evidence.cjs record-macos`
 	])
 		assert.equal(run.split(command).length, 2, command + ' runs once per scenario');
@@ -1833,15 +1833,11 @@ function checkLaunchCells() {
 		appleSilicon: ['macos-15', 'macos-latest'],
 		intel: ['macos-15-intel']
 	};
+	const gate = path.resolve(__dirname, '../diagnostics/macos/launch/macos_launch_gate.py');
 	const profile = (name) =>
 		JSON.parse(
 			require('node:child_process')
-				.execFileSync(
-					'python3',
-					[path.resolve(__dirname, '../diagnostics/macos_launch_gate.py'), '--print-matrix', name],
-					{ encoding: 'utf8' }
-				)
-				.trim()
+				.execFileSync('python3', [gate, '--print-matrix', name], { encoding: 'utf8' })
 				.replace(/^scenarios=/, '')
 		);
 	for (const scenarios of [context.scenarios, profile('ci'), profile('release')]) {
@@ -1915,7 +1911,7 @@ check(
 				'no reset after a scenario',
 				(run) =>
 					run.replace(
-						`\n  python3 ${repoPaths.rel('tools')}/diagnostics/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"`,
+						`\n  python3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_launch_reset.py restore "$RUNNER_TEMP/launch-fresh-runner.json"`,
 						''
 					)
 			],
@@ -2053,7 +2049,7 @@ function buildTestProblems(workflow) {
 	const lot = workflow.jobs.launch.steps.filter((step) => step.name === LOT_COLD_RECEIVER);
 	if (
 		lot.length !== 1 ||
-		!/python3 tools\/diagnostics\/macos_cold_bootstrap\.py/.test(lot[0].run ?? '') ||
+		!/python3 tools\/diagnostics\/macos\/launch\/macos_cold_bootstrap\.py/.test(lot[0].run ?? '') ||
 		!/record-cold-macos/.test(lot[0].run ?? '') ||
 		!(lot[0].if ?? '').includes(
 			"env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && "
@@ -2127,7 +2123,7 @@ check(
 				(moved) =>
 					moved.jobs['package-macos'].steps.push({
 						name: 'Receive actual cold native MLX bootstrap',
-						run: `python3 ${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py --app "$PWD/build/macos/Ergoptia.app" --output "$RUNNER_TEMP/native-cold-bootstrap"`
+						run: `python3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.py --app "$PWD/build/macos/Ergoptia.app" --output "$RUNNER_TEMP/native-cold-bootstrap"`
 					})
 			],
 			[
@@ -2136,7 +2132,7 @@ check(
 					const smoke = moved.jobs['package-macos'].steps.find((step) =>
 						BUILD_RECEIVERS.has(step.name)
 					);
-					smoke.run += `\npython3 ${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py --app x --output y\n`;
+					smoke.run += `\npython3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.py --app x --output y\n`;
 				}
 			],
 			[

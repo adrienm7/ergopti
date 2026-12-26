@@ -36,7 +36,7 @@ const EXTRA = [
 	rel('tools.test', 'test-macos-swift-launcher-ci.cjs'),
 	rel('tools.test', 'test-macos-dev-qualification-deferral.cjs')
 ];
-const OWN = rel('tools', 'diagnostics', 'sdk_permission_xctest_evidence.cjs');
+const OWN = rel('tools', 'diagnostics', 'macos/xctest/sdk_permission_xctest_evidence.cjs');
 
 /** A clean checkout with the real observation sources, on a chosen host. */
 function make(t, env = {}) {

@@ -1578,7 +1578,7 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: |
           # The steps above started the application on this runner.
-          python -B tools/diagnostics/windows_update_proof.py run --disposable \
+          python -B tools/diagnostics/updates/windows_update_proof.py run --disposable \
               "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
 
   windows-ok:

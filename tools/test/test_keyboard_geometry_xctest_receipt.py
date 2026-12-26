@@ -7,7 +7,7 @@ from pathlib import Path
 SOURCE = "func testOne() {}\nfunc testTwo() throws {}\n"
 CLASS = "KeyboardGeometryTests"
 ROOT = Path(__file__).resolve().parents[2]
-MODULE = ROOT / "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
+MODULE = ROOT / "tools/diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py"
 SPEC = importlib.util.spec_from_file_location("geometry_receipt", MODULE)
 RECEIPT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(RECEIPT)

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const baseSource = require('../../diagnostics/native_pac_source_evidence.cjs');
+const baseSource = require('../../diagnostics/macos/xctest/native_pac_source_evidence.cjs');
 const { roleLot } = require('./macos-stage-roles.cjs');
 const MAC = 'apps/ergoptia/src/macos/';
 const SWIFT = Object.freeze([
@@ -41,7 +41,7 @@ const RUNTIME = Object.freeze([
 const OWNERS = Object.freeze([
 	MAC + 'tests/support/core/native_http_fixture_builder.py',
 	MAC + 'tests/support/core/native_http_wire_fixture.py',
-	'tools/diagnostics/macos_owned_process.py'
+	'tools/diagnostics/macos/processes/macos_owned_process.py'
 ]);
 const RECEIVER = MAC + 'tests/support/core/native_http_wire_client_receiving.py';
 const INPUTS = Object.freeze([...SWIFT, ...HEADERS, ...RUNTIME, ...OWNERS, RECEIVER]);

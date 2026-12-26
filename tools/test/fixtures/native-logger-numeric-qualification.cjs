@@ -11,7 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../../lib/host/git-bash.cjs');
-const reader = require('../../diagnostics/native_logger_numeric_xctest_evidence.cjs');
+const reader = require('../../diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs');
 const ROOT = path.resolve(__dirname, '../../..');
 const NUMERIC_SOURCE =
 	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift';
@@ -80,7 +80,7 @@ module.exports = function run({
 
 	assert.ok(
 		LOGGER_NUMERIC_COMMAND.startsWith(
-			'          bash tools/diagnostics/run_logger_numeric_native.sh '
+			'          bash tools/diagnostics/macos/xctest/run_logger_numeric_native.sh '
 		)
 	);
 	assert.notEqual(admitNativeSdkSelector(workflow), null);
@@ -154,7 +154,7 @@ module.exports = function run({
 	const inputs = [
 		...new Set([
 			...reader.INPUTS,
-			'tools/diagnostics/managed_http_pac_xctest_evidence.cjs',
+			'tools/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs',
 			'.github/ci/stable_v102_macos_native_qualification_exception.json',
 			...['.github/ci/stable_v103_macos_native_qualification_exception.json'].filter((file) =>
 				fs.existsSync(path.join(ROOT, file))
@@ -193,7 +193,7 @@ module.exports = function run({
 		fs.writeFileSync(transcript, valid);
 		const script = path.join(
 			fixture,
-			'tools/diagnostics/native_logger_numeric_xctest_evidence.cjs'
+			'tools/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs'
 		);
 		let serial = 0;
 		const fresh = (name) => path.join(evidence, `${name}-${++serial}.json`);
@@ -318,7 +318,7 @@ exit "\${NUMERIC_FIXTURE_CAPTURE_STATUS:-0}"
 			const result = spawnSync(
 				bashExecutable(),
 				[
-					'tools/diagnostics/run_logger_numeric_native.sh',
+					'tools/diagnostics/macos/xctest/run_logger_numeric_native.sh',
 					candidate,
 					'12345',
 					'1',

@@ -19,7 +19,7 @@ Run from the repository root, with the genuine pinned upstream source checkout
 and a compiler/runtime supporting Clang Blocks:
 
 ```bash
-python3 -B tools/diagnostics/run_installed_sdk_software_controls.py \
+python3 -B tools/diagnostics/macos/processes/run_installed_sdk_software_controls.py \
     --repository "$PWD" \
     --pristine "$ERGOPTI_PRISTINE_SOURCE" \
     --compiler "$ERGOPTI_BLOCKS_COMPILER" \
@@ -39,9 +39,9 @@ actor without changing its assertions.
 On macOS, run the same software worker through the original process guardian:
 
 ```bash
-python3 -B tools/diagnostics/macos_owned_process.py run \
+python3 -B tools/diagnostics/macos/processes/macos_owned_process.py run \
     "$ERGOPTI_PRIVATE_RECEIPT_DIR/installed-sdk-software.json" 330 -- \
-    python3 -B tools/diagnostics/run_installed_sdk_software_controls.py \
+    python3 -B tools/diagnostics/macos/processes/run_installed_sdk_software_controls.py \
         --repository "$PWD" \
         --pristine "$ERGOPTI_PRISTINE_SOURCE" \
         --compiler "$ERGOPTI_BLOCKS_COMPILER" \

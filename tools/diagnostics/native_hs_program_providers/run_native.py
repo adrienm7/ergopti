@@ -40,7 +40,7 @@ PINS = (
     "apps/ergoptia/src/_shared/settings/engine/program_parameter.lua",
     "apps/ergoptia/src/_shared/core/text/engine/json.lua",
     "apps/ergoptia/src/_shared/core/lifecycle/engine/compat/utf8.lua",
-    "tools/diagnostics/macos_owned_process.py",
+    "tools/diagnostics/macos/processes/macos_owned_process.py",
 )
 DIAGNOSTIC_PINS = (
     "tools/diagnostics/native_hs_program_providers/fixture.lua",
@@ -745,7 +745,7 @@ def main():
     )
     root = args.source_root.resolve()
     spec = importlib.util.spec_from_file_location(
-        "native_group_owner", root / "tools/diagnostics/macos_owned_process.py"
+        "native_group_owner", root / "tools/diagnostics/macos/processes/macos_owned_process.py"
     )
     ownership = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ownership)

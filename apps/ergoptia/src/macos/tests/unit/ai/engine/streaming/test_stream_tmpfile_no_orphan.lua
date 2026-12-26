@@ -39,7 +39,7 @@ helpers.describe("streaming retains its private temporary file", function()
 
 	helpers.it("checks native private modes under an explicit child umask (stream-private-native-receipt)", function()
 		local root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
-		local lines = CommandLines.read("python3 " .. shell_quote(root .. "/tools/diagnostics/macos_stream_payload_mode_test.py")
+		local lines = CommandLines.read("python3 " .. shell_quote(root .. "/tools/diagnostics/macos/processes/tests/macos_stream_payload_mode_test.py")
 			.. " " .. shell_quote(helpers.driver_root()) .. " 2>&1")
 		local receipt = assert(Json.decode(table.concat(lines, "\n")))
 		helpers.assert_eq(receipt.passed, 2, "both backend payload paths must run inside the native control")
@@ -52,7 +52,7 @@ helpers.describe("streaming retains its private temporary file", function()
 			local root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
 			local fixture = helpers.driver_root() .. "tests/support/ai/engine/api/stream_payload_interpreter_fixture.py"
 			local lines = CommandLines.read("python3 " .. shell_quote(fixture)
-				.. " " .. shell_quote(root .. "/tools/diagnostics/macos_stream_payload_mode_test.py")
+				.. " " .. shell_quote(root .. "/tools/diagnostics/macos/processes/tests/macos_stream_payload_mode_test.py")
 				.. " " .. shell_quote(helpers.driver_root())
 				.. " " .. shell_quote(os.getenv("LUA") or "lua")
 				.. " " .. shell_quote(control) .. " " .. shell_quote(helpers.temp_dir()) .. " 2>&1")

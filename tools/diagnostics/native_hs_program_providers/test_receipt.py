@@ -24,7 +24,7 @@ EXPECTED_FILES = (
     "apps/ergoptia/src/_shared/settings/engine/program_parameter.lua",
     "apps/ergoptia/src/_shared/core/text/engine/json.lua",
     "apps/ergoptia/src/_shared/core/lifecycle/engine/compat/utf8.lua",
-    "tools/diagnostics/macos_owned_process.py",
+    "tools/diagnostics/macos/processes/macos_owned_process.py",
 )
 EXPECTED_FULL = (
     "actual_native_runtime",

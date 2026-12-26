@@ -60,8 +60,8 @@ const scenarios = [
 	'translocated'
 ];
 const runners = ['macos-15', 'macos-15-intel'];
-const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
-const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
+const timerContract = require('../diagnostics/macos/hammerspoon/hs_delayed_timer_contract.json');
+const karabinerContract = require('../diagnostics/macos/hammerspoon/hs_karabiner_config_contract.json');
 const { INSTALLED_ENGINE: installedExecutable } = require('./lib/installed-macos-engine.cjs');
 
 /** Returns the startup-file delayed-timer proof a clean launch owes in every profile. */
@@ -401,7 +401,7 @@ try {
 		modelInput,
 		JSON.stringify({
 			receipt,
-			source: path.resolve(__dirname, '../diagnostics/macos_launch_gate.py')
+			source: path.resolve(__dirname, '../diagnostics/macos/launch/macos_launch_gate.py')
 		})
 	);
 	const python = process.platform === 'win32' ? 'python' : 'python3';

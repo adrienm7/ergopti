@@ -638,7 +638,7 @@ def signal_control_caller(root, mode):
     """Keep a refused controlled child owned until the observer permits rescue."""
     from types import SimpleNamespace
 
-    owner = root / "tools/diagnostics/macos_owned_process.py"
+    owner = root / "tools/diagnostics/macos/processes/macos_owned_process.py"
     options = SimpleNamespace(repository=root, output=root, go=sys.executable)
     contract = {
         "native_http_go_test_policy": {
@@ -660,7 +660,11 @@ def signal_control_caller(root, mode):
                 root,
                 dict(os.environ),
                 contract,
-                {"tools/diagnostics/macos_owned_process.py": PRODUCER.sha256(owner)},
+                {
+                    "tools/diagnostics/macos/processes/macos_owned_process.py": PRODUCER.sha256(
+                        owner
+                    )
+                },
                 "arm64",
             )
         except BaseException as error:
@@ -896,7 +900,7 @@ class NativeGoSignalOwnershipTests(unittest.TestCase):
     def run_control(self, signum, mode="normal", repeated=False):
         with tempfile.TemporaryDirectory(prefix="managed-go-signal-") as temporary:
             root = Path(temporary)
-            owner = root / "tools/diagnostics/macos_owned_process.py"
+            owner = root / "tools/diagnostics/macos/processes/macos_owned_process.py"
             owner.parent.mkdir(parents=True)
             owner.write_text(SIGNAL_OWNER_PORT, encoding="utf-8")
             env = dict(

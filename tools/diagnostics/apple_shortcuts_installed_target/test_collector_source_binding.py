@@ -15,7 +15,7 @@ import collect_installed_target as subject
 ORIGINAL = b'MARKER = "validated original bytes"\n'
 FOREIGN = b'MARKER = "foreign code was executed"\n'
 OWNER_ROOT = Path(__file__).parent.parent / "dependencies"
-OWNER_ROLE = "tools/diagnostics/macos_owned_process.py"
+OWNER_ROLE = "tools/diagnostics/macos/processes/macos_owned_process.py"
 
 
 class SourceBindingTests(unittest.TestCase):

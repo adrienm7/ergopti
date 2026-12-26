@@ -25,7 +25,7 @@ in Git). The last one was an `O_NOFOLLOW` open of the final component in the
 native log sink; Hammerspoon reports exit code 0 even after Lua `os.exit(1)`,
 so the launcher could only say "stopped unexpectedly with exit code 0".
 The `launch` job of `.github/workflows/ci-macos.yml` now runs
-`tools/diagnostics/macos_launch_gate.py` on the archive that `package-macos`
+`tools/diagnostics/macos/launch/macos_launch_gate.py` on the archive that `package-macos`
 built in the same run, installed over those user states. A run that does not
 publish uses the `ci` profile on Apple silicon; a release run uses the `release`
 profile on Apple silicon and macos-15-intel, against the archive that ships.
@@ -1010,7 +1010,7 @@ through Launch Services from inside its own bundle. On a first install
 not trust the driver, which started only once `Ergoptia.app` itself was
 added with + and turned on, with "Hammerspoon" left on too. Whether the
 runtime entry is also needed is unproven: read TCC's attribution on a Mac
-(`tools/diagnostics/hs274_accessibility_diagnostics.py`) before narrowing it.
+(`tools/diagnostics/hs274/accessibility/hs274_accessibility_diagnostics.py`) before narrowing it.
 Action: the guided wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
@@ -2035,7 +2035,7 @@ which native window sent a message.
 Launching custom Karabiner core/console paths does not isolate their IPC peers:
 both startup paths invoke installed service-manager apps, and registration can
 undo a launchctl disable. Use the owned disposable registration scope and native
-executable inventories in `tools/diagnostics/hs274-remap.py`; do not remove IPC
+executable inventories in `tools/diagnostics/hs274/session/hs274-remap.py`; do not remove IPC
 authentication or infer cleanup from sudo leader PIDs alone. Native macOS reports
 launchd state as `disabled`, while sudo may report a non-executable file as
 `command not found`; retain raw replies and use the verified exec-refusal probe.
@@ -2068,7 +2068,7 @@ Native context fixtures must use an external target process. Observing the
 consumer's own WebView returned AX `Messaging failed` despite true Accessibility
 trust and a matching foreground PID. The separate Cocoa target passed exact AX
 field/window checks and all four privacy transitions through the same consumer
-modules. Reuse `tools/diagnostics/hs274-context-target.swift` and its owned
+modules. Reuse `tools/diagnostics/hs274/target/hs274-context-target.swift` and its owned
 controller; target command acknowledgements are not substitutes for independent
 AX observations. Native acceptance and its remaining coverage limits are in the
 external target receipt (`docs/audits/hammerspoon/2026_09_09/native-hammerspoon.md, section "external-target-acceptance-on-native-macos"` at 49c62d77a1).

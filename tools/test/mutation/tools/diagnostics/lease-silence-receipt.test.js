@@ -66,12 +66,12 @@ test('the frozen native method and test role are admitted, any change is not', (
 
 const EXTRA = [
 	rel('github.workflows', 'ci-macos.yml'),
-	rel('tools', 'diagnostics', 'lease_silence_xctest_evidence.cjs'),
-	rel('tools', 'diagnostics', 'run_lease_silence_native.sh'),
-	rel('tools', 'diagnostics', 'lease_silence_swift_child.sh'),
+	rel('tools', 'diagnostics', 'macos/xctest/lease_silence_xctest_evidence.cjs'),
+	rel('tools', 'diagnostics', 'macos/xctest/run_lease_silence_native.sh'),
+	rel('tools', 'diagnostics', 'macos/xctest/lease_silence_swift_child.sh'),
 	rel('tools.test', 'test-lease-silence-xctest-evidence.cjs'),
-	rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs'),
-	rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
+	rel('tools', 'diagnostics', 'macos/xctest/swift_xctest_evidence.cjs'),
+	rel('tools', 'diagnostics', 'macos/xctest/native_pac_source_evidence.cjs'),
 	rel('tools.ci', 'release/dev-release-qualification.cjs')
 ];
 const EPOCH = { candidate: r.CANDIDATE, run_id: '7', run_attempt: '2', architecture: 'arm64' };

@@ -136,7 +136,7 @@ helpers.describe("layout manager bounds native controller ownership", function()
 			end)
 		end)
 	end
-	-- The native pool probe (tools/diagnostics/macos_layout_manager_pool_observer.lua)
+	-- The native pool probe (tools/diagnostics/macos/windows/macos_layout_manager_pool_observer.lua)
 	-- reads the open window's owners as upvalues of the public open function: a
 	-- wrapper around the window factory hides them and turns the probe red.
 	helpers.it("exposes the window owners the native pool probe reads (layout-manager-pool-upvalues)", function()

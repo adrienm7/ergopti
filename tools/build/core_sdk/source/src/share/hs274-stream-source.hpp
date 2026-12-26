@@ -1,4 +1,4 @@
-// tools/diagnostics/hs274-stream-source.hpp
+// tools/diagnostics/hs274/native/hs274-stream-source.hpp
 // Dispatcher-owned monitor lifetimes and explicit fixture acquisition readiness.
 #pragma once
 

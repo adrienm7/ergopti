@@ -50,7 +50,7 @@ RUNTIME_INPUTS = (
 OWNER_INPUTS = (
     MAC + "tests/support/core/native_http_fixture_builder.py",
     MAC + "tests/support/core/native_http_wire_fixture.py",
-    "tools/diagnostics/macos_owned_process.py",
+    "tools/diagnostics/macos/processes/macos_owned_process.py",
 )
 SOURCE_INPUTS = SWIFT_INPUTS + HEADER_INPUTS + RUNTIME_INPUTS + OWNER_INPUTS
 MODULE_MAP = (

@@ -80,7 +80,7 @@ def main():
     output.mkdir(mode=0o700)
     original_connect = sqlite3.connect
     original_popen = subprocess.Popen
-    source = root / "tools/diagnostics/hs274_persistence_test.py"
+    source = root / "tools/diagnostics/hs274/session/tests/hs274_persistence_test.py"
     spec = importlib.util.spec_from_file_location("rollover_unmodified_sqlite_bridge", source)
     bridge = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(bridge)

@@ -14,7 +14,10 @@ const { spawnSync } = require('node:child_process');
 const { EventEmitter } = require('node:events');
 const Module = require('node:module');
 const root = path.resolve(__dirname, '../..');
-const wrapper = path.join(root, 'tools/diagnostics/macos_release_stage_native_receiving.cjs');
+const wrapper = path.join(
+	root,
+	'tools/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs'
+);
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const scenarioNames = [
 	'envelope-only',
@@ -43,7 +46,7 @@ const scenarioNames = [
 	'late-after-close',
 	'outer-interruption'
 ];
-const expectedHash = '61c3c73657e951f124477d6ba8f35b48ae2829595349c4383ead78815f3b996c';
+const expectedHash = '554233a581e2a130c23480aab032b3adff81d8990dadd08dd33a10086ee6c059';
 
 /** Install explicit stand-ins only in a fresh controlled child process. */
 function controlledChild() {
@@ -278,7 +281,7 @@ function controlledChild() {
 	}
 	Module._load = function loadControlledBoundary(request, parent, isMain) {
 		if (request === 'node:child_process') return { spawn: spawnControlledGuardian };
-		if (request === '../lib/host/python.cjs' && parent && parent.filename === wrapper)
+		if (request.endsWith('/python.cjs') && parent && parent.filename === wrapper)
 			return {
 				pythonExecutable: () => {
 					if (scenario === 'missing-interpreter')
@@ -294,9 +297,9 @@ function controlledChild() {
 function main() {
 	assert.equal(sha(fs.readFileSync(wrapper)), expectedHash, 'immutable native wrapper preimage');
 	const held = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_release_stage_route_test.py')
+		path.join(root, 'tools/diagnostics/macos/launch/tests/macos_release_stage_route_test.py')
 	);
-	assert.equal(sha(held), '5b512c2674a702e726e49db9c03886ab1e8836b4af36af8a1511aa1d8b49269e');
+	assert.equal(sha(held), '93d73a141f492ca76c9d0022a5a7ec060bc8b7b5bd018d87feda44341dd61362');
 	const directory = fs.mkdtempSync(
 		path.join(process.env.TMPDIR || require('node:os').tmpdir(), 'darwin50-controlled-refusals-')
 	);
@@ -394,7 +397,11 @@ function main() {
 	}
 	assert.equal(sha(fs.readFileSync(wrapper)), expectedHash);
 	assert.equal(
-		sha(fs.readFileSync(path.join(root, 'tools/diagnostics/macos_release_stage_route_test.py'))),
+		sha(
+			fs.readFileSync(
+				path.join(root, 'tools/diagnostics/macos/launch/tests/macos_release_stage_route_test.py')
+			)
+		),
 		sha(held)
 	);
 	fs.writeFileSync(

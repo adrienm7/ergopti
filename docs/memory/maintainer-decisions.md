@@ -2170,7 +2170,7 @@ Decided by the maintainer on 2026-11-21: the renewed image of
 `KeyboardSourceSelectionFixture` and the launcher's headless role instead of
 calling `TISSelectInputSource` in the XCTest process, which left HIToolbox's
 current layout stale 3 times in about 5,900 steps. The pin of
-`tools/diagnostics/number_row_current_test_causal.py` moves with it:
+`tools/diagnostics/macos/number-row/number_row_current_test_causal.py` moves with it:
 `CURRENT_TEST_SHA` 769b8165...d9d64ca, `CURRENT_TEST_BLOB` 7b09f33223,
 `CURRENT_ASSERTION_LINE` 339, the test row of
 `fixtures/number-row-current-test/build-inputs.json.raw` and its

@@ -28,7 +28,7 @@ function executable(file, source) {
 function run(mode, options = {}) {
 	const directory = fs.mkdtempSync(path.join(temporary, 'fixture-'));
 	fixtures.push(directory);
-	const diagnostics = path.join(directory, 'tools/diagnostics');
+	const diagnostics = path.join(directory, 'tools/diagnostics/hs274');
 	const tests = path.join(directory, 'tools/test');
 	fs.mkdirSync(diagnostics, { recursive: true });
 	fs.mkdirSync(tests, { recursive: true });

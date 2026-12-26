@@ -37,7 +37,7 @@
 		},
 		"macos-launch-appleevents": {
 			"kind": "macos_launch",
-			"path": "tools/diagnostics/macos_launch_gate.py",
+			"path": "tools/diagnostics/macos/launch/macos_launch_gate.py",
 			"scenarios": ["clean", "karabiner_config"],
 			"runners": ["macos-15", "macos-15-intel"],
 			"reason": "Both hosted architectures show an unanswered Automation consent dialog for hosted-compute-agent to control ErgoptiPlus. External AppleEvent transport and its dependent timer, Karabiner and ScriptScope feature proofs are DEFERRED and qualified:false. All launch lifecycle checks remain mandatory."

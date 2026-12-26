@@ -74,7 +74,7 @@
 #   folder or the Run key, which the autostart step lists.
 # - No diagnostics export. The Diagnostics collection keeps its own consent and
 #   guided steps in the driver's window, and the local control helper
-#   (tools/diagnostics/open_windows_diagnostics.ps1) only opens that window.
+#   (tools/diagnostics/windows/open_windows_diagnostics.ps1) only opens that window.
 #   The boot diagnostic snapshot (the one [Diagnostics] line) is in the day log
 #   and digest_snapshot.
 # - Not the live checks. tools/maintainer/windows-live-checks.cjs types real

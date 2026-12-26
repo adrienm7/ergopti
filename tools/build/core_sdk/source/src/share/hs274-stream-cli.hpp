@@ -1,4 +1,4 @@
-// tools/diagnostics/hs274-stream-cli.hpp
+// tools/diagnostics/hs274/native/hs274-stream-cli.hpp
 // Experimental CLI: one request and one output batch at a time.
 #pragma once
 

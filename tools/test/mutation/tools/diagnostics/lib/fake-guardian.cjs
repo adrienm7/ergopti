@@ -23,11 +23,11 @@ const CODE = fs.readFileSync(SOURCE, 'utf8');
 const ROOT = path.resolve(TOOLS, '..');
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const INPUTS = [
-	rel('tools', 'diagnostics', 'macos_owned_process.py'),
-	rel('tools', 'diagnostics', 'macos_release_stage_route_test.py'),
+	rel('tools', 'diagnostics', 'macos/processes/macos_owned_process.py'),
+	rel('tools', 'diagnostics', 'macos/launch/tests/macos_release_stage_route_test.py'),
 	rel('ergoptia.macos', 'updater', 'adapters', 'release_stage.sh'),
 	rel('tools.lib', 'host/python.cjs'),
-	rel('tools', 'diagnostics', 'macos_release_stage_native_receiving.cjs')
+	rel('tools', 'diagnostics', 'macos/launch/macos_release_stage_native_receiving.cjs')
 ];
 
 /** A producer may write its fields in any order. */
@@ -264,7 +264,7 @@ function load(faults = {}) {
 		'node:path': path,
 		'node:crypto': crypto,
 		'node:child_process': childProcess,
-		'../lib/host/python.cjs': { pythonExecutable: () => '/usr/bin/python-fake' }
+		'../../../lib/host/python.cjs': { pythonExecutable: () => '/usr/bin/python-fake' }
 	};
 	return new Promise((resolve, reject) => {
 		const timer = setTimeout(() => reject(new Error('the script never reported')), 300);

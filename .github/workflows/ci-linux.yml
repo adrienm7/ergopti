@@ -6075,7 +6075,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LINUX_BUNDLE_ASSET: ${{ inputs.linux_bundle }}
         run: |
-          python3 tools/diagnostics/linux_update_proof.py run \
+          python3 tools/diagnostics/updates/linux_update_proof.py run \
               "pkg/$LINUX_BUNDLE_ASSET" "$RUNNER_TEMP/update-proof"
 
       - name: Record mandatory published update evidence (update)

@@ -506,18 +506,12 @@ const RULES = [
 		gate: 'macos-tooltip-canvas',
 		why: 'native canvas and WebView diagnostic ownership and observer controls require their complete pure Python and Lua observer suites',
 		match: (f) =>
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_tooltip_canvas')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_webview_binding')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_action_picker_pool')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_layout_manager_pool')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_permission_dialog_pool')) ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_metrics_apps_page')) ||
+			f.startsWith(repoExpand('{tools}/diagnostics/macos/windows/')) ||
 			// macos_metrics_apps_page.py pins this page's ordered script census and
 			// its caller's readiness query; a new script tag must re-run its controls.
 			f === repoExpand('{ergoptia.shared}/ui/metrics_apps/index.html') ||
 			f === repoExpand('{ergoptia.macos}/metrics/ui/metrics_apps/init.lua') ||
-			f.startsWith(repoExpand('{tools}/diagnostics/macos_webview_raw_delete')) ||
-			f === repoExpand('{tools}/diagnostics/macos_owned_process.py') ||
+			f === repoExpand('{tools}/diagnostics/macos/processes/macos_owned_process.py') ||
 			f === repoExpand('{tools}/test/run-macos-tooltip-canvas-tests.cjs')
 	},
 	{
@@ -558,7 +552,7 @@ const RULES = [
 		// break a Lua suite, and running one for a README edit trains people to
 		// ignore the tool's answer.
 		match: (f) =>
-			f === repoExpand('{tools}/diagnostics/macos_action_picker_pool_observer.lua') ||
+			f === repoExpand('{tools}/diagnostics/macos/windows/macos_action_picker_pool_observer.lua') ||
 			(f.startsWith(repoExpand('{ergoptia.macos}/')) && !f.endsWith('.md')) ||
 			isCrossDriverContract(f) ||
 			isSharedLuaSource(f)

@@ -20,8 +20,8 @@ import time
 import traceback
 import uuid
 
-BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274_native_build.py"
-BASE_SHA256 = "bebd311d6299529a54f7fc414f1353074ad798ca07ee7494eeb14f2f8fbd9277"
+BASE_PATH = Path(__file__).resolve().parents[1] / "diagnostics/hs274/session/hs274_native_build.py"
+BASE_SHA256 = "2cd96bc55aeafa3c150ed64e7ed8478d33a91409b525eef0d1b90261654a04df"
 PROVIDER_SHA256 = "58b7d57ce76029cf50f05961973faa7f7f278ff0171ced27dd5ceb0da33b2536"
 
 
@@ -2004,7 +2004,7 @@ class _SigningSink(_PreparationSink):
 
 
 PRODUCTION_RELATIVE = "tools/build/owned_runtime_product_build.py"
-PRODUCTION_SHA256 = "043d7cd18277a6b35b869ad1d5209569ef87288ef25a9eded9067df4b40e603c"
+PRODUCTION_SHA256 = "7d3eac4a0638b07a344ab2711ec88e22f2f93422f523bfdc9c61ffde732fdab9"
 
 
 @dataclass(frozen=True, slots=True)
@@ -2249,7 +2249,7 @@ class _DistributionSink(_SigningSink):
             for relative in (
                 "tools/build/remap_runtime_build.py",
                 "tools/build/remap_runtime_source.py",
-                "tools/diagnostics/hs274_native_build.py",
+                "tools/diagnostics/hs274/session/hs274_native_build.py",
             )
         )
         self.current(deadline)
@@ -2822,7 +2822,7 @@ _LIVE_OWNED_RECORD_PROFILE = object()
 _SDK_OWNED_RECORD_PROFILE = object()
 LIVE_OWNED_SOURCE_PROFILE = "owned_vhd_broker_source_v2"
 SDK_OWNED_SOURCE_PROFILE = "owned_installed_sdk_source_v1"
-SDK_SOURCE_SUPPLIER_SHA256 = "187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"
+SDK_SOURCE_SUPPLIER_SHA256 = "54ab2ce2b532eb620ed06885523de904a6af820355814e9057f0c70badab59a9"
 
 
 def validate_owned_record(record):
@@ -3153,7 +3153,7 @@ def observe_products(source, owner, *, repository=None):
     return validate_products(result)
 
 
-SOURCE_FACTORY_SHA256 = "7629d84c5b504b8cfee534bee3a57b8ac937a8a9149ed7a287e8c86acb051f47"
+SOURCE_FACTORY_SHA256 = "a7972d94bd2fd38a86db9a895ed9c8ec412c0ced30502cb1672d4e945c331ec9"
 _SOURCE_FACTORY = None
 
 
@@ -3718,7 +3718,7 @@ def preflight(repository, owner, seconds):
     # These are current executable dependencies, never a loader for an arbitrary
     # script supplied by a caller. Complete source acquisition and staging belong to the explicit compile entry.
     expected = {
-        "tools/diagnostics/hs274_native_build.py": BASE_SHA256,
+        "tools/diagnostics/hs274/session/hs274_native_build.py": BASE_SHA256,
         "tools/build/remap_runtime_patch.py": PROVIDER_SHA256,
     }
     try:

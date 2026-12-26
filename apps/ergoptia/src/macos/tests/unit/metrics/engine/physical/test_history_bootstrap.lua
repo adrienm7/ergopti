@@ -412,7 +412,7 @@ helpers.describe("fresh-lease baseline through real managed source writers", fun
 import importlib.util, os, sys, tempfile
 from pathlib import Path
 root = Path(sys.argv[1]).resolve()
-spec = importlib.util.spec_from_file_location("owned_persistence", root / "tools/diagnostics/hs274_persistence_test.py")
+spec = importlib.util.spec_from_file_location("owned_persistence", root / "tools/diagnostics/hs274/session/tests/hs274_persistence_test.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); m.ROOT = root
 os.environ["ERGOPTI_PHYSICAL_SOURCE_ROOT"] = str(root)
 for case in ("recovery", "stop"):
@@ -500,7 +500,7 @@ helpers.describe("historical bootstrap fixture source scope", function()
 import importlib.util, os, sys, tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location("bootstrap_media",root/"tools/diagnostics/hs274_persistence_test.py")
+spec=importlib.util.spec_from_file_location("bootstrap_media",root/"tools/diagnostics/hs274/session/tests/hs274_persistence_test.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ROOT=root
 os.environ["ERGOPTI_PHYSICAL_SOURCE_ROOT"]=str(root)
 os.environ["ERGOPTI_PERSISTENCE_CASE"]="media"

@@ -16,15 +16,15 @@ const require = createRequire(import.meta.url);
 const { rel } = require('#paths');
 const { load } = require('./lib/fake-guardian.cjs');
 
-const OWNER = rel('tools', 'diagnostics', 'macos_owned_process.py');
-const CORPUS = rel('tools', 'diagnostics', 'macos_release_stage_route_test.py');
+const OWNER = rel('tools', 'diagnostics', 'macos/processes/macos_owned_process.py');
+const CORPUS = rel('tools', 'diagnostics', 'macos/launch/tests/macos_release_stage_route_test.py');
 const STAGE = rel('ergoptia.macos', 'updater', 'adapters', 'release_stage.sh');
 const SOURCES = [
 	OWNER,
 	CORPUS,
 	STAGE,
 	rel('tools.lib', 'host/python.cjs'),
-	rel('tools', 'diagnostics', 'macos_release_stage_native_receiving.cjs')
+	rel('tools', 'diagnostics', 'macos/launch/macos_release_stage_native_receiving.cjs')
 ];
 const PASS =
 	'PASS - Darwin-owned frozen50 corpus and actual TERM/INT guardian retirement; no routing/package acceptance credit';

@@ -19,8 +19,8 @@ module.exports = function run({
 	const { execFileSync, spawnSync } = require('node:child_process');
 	const { canRunSymlinkCase } = require('../lib/host-capabilities.cjs');
 	const repository = path.resolve(__dirname, '../../..');
-	const reader = require('../../diagnostics/native_logger_regression_xctest_evidence.cjs');
-	const seven = require('../../diagnostics/native_daemon_log_xctest_evidence.cjs');
+	const reader = require('../../diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs');
+	const seven = require('../../diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs');
 	const expected = {
 		LoggerDatagramWorkerTests: [
 			'testAcceptedRecordFansOutOnceAndDuplicateOnlyAcknowledges',
@@ -215,12 +215,12 @@ module.exports = function run({
 			fs.existsSync(path.join(repository, file))
 		),
 		'tools/ci/release/dev-release-qualification.cjs',
-		'tools/diagnostics/native_logger_regression_xctest_evidence.cjs',
-		'tools/diagnostics/native_daemon_log_xctest_evidence.cjs',
-		'tools/diagnostics/swift_xctest_evidence.cjs',
-		'tools/diagnostics/managed_http_pac_xctest_evidence.cjs',
-		'tools/diagnostics/native_pac_source_evidence.cjs',
-		'tools/diagnostics/item36_xctest_evidence.cjs',
+		'tools/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs',
+		'tools/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs',
+		'tools/diagnostics/macos/xctest/swift_xctest_evidence.cjs',
+		'tools/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs',
+		'tools/diagnostics/macos/xctest/native_pac_source_evidence.cjs',
+		'tools/diagnostics/macos/xctest/item36_xctest_evidence.cjs',
 		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift',
 		'apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedLogDirectory.swift',
 		...[
@@ -308,7 +308,7 @@ module.exports = function run({
 			fs.mkdirSync(evidence, { mode: 0o700 });
 			const captured = path.join(evidence, 'transcript.log');
 			fs.writeFileSync(captured, transcript, { flag: 'wx', mode: 0o600 });
-			const script = path.join(fixture, 'tools/diagnostics', judge);
+			const script = path.join(fixture, 'tools/diagnostics/macos/xctest', judge);
 			let serial = 0;
 			const fresh = (label) => path.join(evidence, `${label}-${++serial}.json`);
 			const cli = (args) => {

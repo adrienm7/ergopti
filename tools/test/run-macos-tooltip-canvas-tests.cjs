@@ -37,7 +37,16 @@ function run({
 	]) {
 		const result = spawn(
 			python,
-			['-m', 'unittest', 'discover', '-s', 'tools/diagnostics', '-p', pattern, '-v'],
+			[
+				'-m',
+				'unittest',
+				'discover',
+				'-s',
+				'tools/diagnostics/macos/windows/tests',
+				'-p',
+				pattern,
+				'-v'
+			],
 			{ cwd: ROOT, env, encoding: 'utf8' }
 		);
 		if (result.stdout) log(result.stdout);
@@ -89,7 +98,9 @@ function run({
 				lua,
 				[
 					// Lua diagnostic source locators use forward slashes on every host.
-					path.join(ROOT, 'tools', 'diagnostics', script).replaceAll('\\', '/'),
+					path
+						.join(ROOT, 'tools', 'diagnostics', 'macos/windows/tests', script)
+						.replaceAll('\\', '/'),
 					order,
 					path.join(ROOT, 'apps', 'ergoptia', 'src')
 				],

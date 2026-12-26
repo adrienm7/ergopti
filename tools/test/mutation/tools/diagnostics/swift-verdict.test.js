@@ -15,12 +15,12 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { MODULE } = require('./lib/harness.cjs');
-const { TOOLS, fresh, run, text, caseName } = require('./lib/harness.cjs');
+const { TOOLS, diagnostics, fresh, run, text, caseName } = require('./lib/harness.cjs');
 const { EXPIRY, SOURCE, STABLE_ID, fakeQualification } = require('./lib/fake-qualification.cjs');
 
 const state = fakeQualification({ owned: null });
 const swift = fresh('swift_xctest_evidence.cjs');
-const WORKERS = require(TOOLS + '/diagnostics/managed_http_pac_xctest_evidence.cjs').METHODS
+const WORKERS = require(diagnostics('managed_http_pac_xctest_evidence.cjs')).METHODS
 	.ManagedHTTPWorkerTests;
 
 const PASSING = () => run({ S: ['testA', 'testB'] }, { root: 'All tests' });

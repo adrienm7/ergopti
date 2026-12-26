@@ -20,7 +20,7 @@ jobs:
           status=0
           if [ "$mode" = deferred ]; then
               test "$profile" = stable-v1-0-2-20261017-six-macos-native-scopes || test "$profile" = stable-v1-0-3-20261018-macos-native-scopes
-              "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1
+              "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py || status=1
               "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1
               echo "[DEFERRED] macos-native-http: only wire receiver omitted; owned-process and client-only remain mandatory; qualified=false."
           elif [ "$mode" = full ]; then
@@ -31,7 +31,7 @@ jobs:
               mkdir -m 700 "$clock_root" "$clock_root/private-cache"
               clock_status=0
               set +e
-              "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py 2>&1 | tee "$clock_root/owned-process.log"
+              "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py 2>&1 | tee "$clock_root/owned-process.log"
               owned_status=("${PIPESTATUS[@]}")
               "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only 2>&1 | tee "$clock_root/public-native.log"
               public_status=("${PIPESTATUS[@]}")

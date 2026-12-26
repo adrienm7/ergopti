@@ -796,7 +796,7 @@ function environmentContext() {
 	const profile = release === 'true' ? 'release' : 'ci';
 	const raw = execFileSync(
 		'python3',
-		['tools/diagnostics/macos_launch_gate.py', '--print-matrix', profile],
+		['tools/diagnostics/macos/launch/macos_launch_gate.py', '--print-matrix', profile],
 		{ encoding: 'utf8', timeout: 30000 }
 	);
 	assert.match(raw.trim(), /^scenarios=/);

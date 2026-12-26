@@ -390,7 +390,7 @@ class PermissionAdmissionControls(unittest.TestCase):
                 "tools/diagnostics/program_actions/run_signed_query_probe.py",
                 "tools/diagnostics/program_actions/permission_observation.py",
                 "tools/diagnostics/program_actions/test_permission_observation.py",
-                "tools/diagnostics/macos_owned_process.py",
+                "tools/diagnostics/macos/processes/macos_owned_process.py",
                 "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts_native.lua",
                 "apps/ergoptia/src/macos/shortcuts/adapters/apple_shortcuts.lua",
             },
@@ -430,7 +430,7 @@ class PermissionMainAdmissionControls(unittest.TestCase):
                 inspect.getsource(ControlledGroup)
                 + "\nOwnedProcessGroup = ControlledGroup\ndef NativeProcessGroups(): return object()\n"
             )
-            inputs["tools/diagnostics/macos_owned_process.py"] = (
+            inputs["tools/diagnostics/macos/processes/macos_owned_process.py"] = (
                 "import os\n" + owner_code
             ).encode()
             for relative in (

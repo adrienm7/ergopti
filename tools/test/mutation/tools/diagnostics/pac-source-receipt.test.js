@@ -22,8 +22,8 @@ const { pac, CLASS, METHODS, PASSING, judge } = require('./lib/pac-source.cjs');
 const EXTRA = [
 	rel('ergoptia.shared', 'core', 'network', 'data', 'proxy_policy.json'),
 	rel('ergoptia.macos', 'tests', 'support', 'core', 'native_pac_source_fixture.py'),
-	rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
-	rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs')
+	rel('tools', 'diagnostics', 'macos/xctest/native_pac_source_evidence.cjs'),
+	rel('tools', 'diagnostics', 'macos/xctest/swift_xctest_evidence.cjs')
 ];
 const SOURCE_FILE = `${r.TESTS}/${CLASS}.swift`;
 const EPOCH = { candidate: r.CANDIDATE, run_id: '9', run_attempt: '1', architecture: 'amd64' };

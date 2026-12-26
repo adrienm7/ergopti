@@ -11,7 +11,7 @@
  * 1. One declaration: the application, its engine folder and its engine
  *    executable are read from identifiers.json, which names them in the build
  *    and in the diagnostics that write the receipts
- *    ({tools}/diagnostics/macos_engine.py).
+ *    ({tools}/diagnostics/macos/launch/macos_engine.py).
  * ==============================================================================
  */
 

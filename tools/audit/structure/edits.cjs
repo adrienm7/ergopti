@@ -123,13 +123,13 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The trusted guardian controls stage the native receiver beside the
 		// guardian in a bundle tree built on self.platform; S08 moves the receiver
 		// to core/network/adapters, where the respelled guardian now looks.
-		file: 'tools/diagnostics/macos_trusted_native_guardian_test.py',
+		file: 'tools/diagnostics/macos/processes/tests/macos_trusted_native_guardian_test.py',
 		moves: 'macos/platform/network/native_http.py',
 		from: '        (self.platform / "network").mkdir(parents=True)',
 		to: '        self.platform.mkdir(parents=True)\n        (self.platform.parent / "core/network/adapters").mkdir(parents=True)'
 	},
 	{
-		file: 'tools/diagnostics/macos_trusted_native_guardian_test.py',
+		file: 'tools/diagnostics/macos/processes/tests/macos_trusted_native_guardian_test.py',
 		moves: 'macos/platform/network/native_http.py',
 		from: '            self.platform / "network/native_http.py",',
 		to: '            self.platform.parent / "core/network/adapters/native_http.py",'
@@ -404,7 +404,7 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// The serve-command receiving test copies the shared Python the emitted
 		// command loads; S01 splits _shared/python into the ai and network
 		// features, so the one source folder becomes the two it lands in.
-		file: 'tools/diagnostics/macos_ollama_serve_command_receiving_test.py',
+		file: 'tools/diagnostics/macos/ollama/macos_ollama_serve_command_receiving_test.py',
 		empties: '_shared/python',
 		from: '                "apps/ergoptia/src/_shared/python",',
 		to: '                "apps/ergoptia/src/_shared/ai/adapters/python",\n                "apps/ergoptia/src/_shared/core/network/adapters",'

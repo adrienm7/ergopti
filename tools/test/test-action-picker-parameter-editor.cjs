@@ -1332,7 +1332,7 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		parserSource.split('class PermissionPreflightControls(')[0].trimEnd() + '\n';
 	check(
 		require('node:crypto').createHash('sha256').update(originalControls).digest('hex') ===
-			'df1903edc2398f0a5385f2bdc9c8217850ce4a0b9d346977070013c589e81074',
+			'1ebab7444d9df9288401333d883bdb4f4f06e04b40173ce0cad398e9394eef20',
 		'all eighteen original Shortcuts control bodies remain byte-exact'
 	);
 }

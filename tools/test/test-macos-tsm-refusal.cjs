@@ -11,7 +11,7 @@
  * com.apple.tsm.uiserver, did not answer. Stopping that agent on a hosted
  * runner prints the same lines while the cohort still passes, so the state is
  * shared by the refusals but not proven to cause them.
- * tools/diagnostics/macos_tsm_refusal.py
+ * tools/diagnostics/macos/text-input/macos_tsm_refusal.py
  * names that state in a receipt and an error annotation. This test runs it on
  * the verbatim transcript lines of job 127206005395 and proves each state can
  * fail: the unanswered state needs the line before the refusal, a refusal
@@ -37,7 +37,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const OWNER = path.join(ROOT, 'tools/diagnostics/macos_tsm_refusal.py');
+const OWNER = path.join(ROOT, 'tools/diagnostics/macos/text-input/macos_tsm_refusal.py');
 const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const TEST = (name) => `Test Case '-[ErgoptiPlusTests.NumberRowSourceProbeTests ${name}]'`;
 // The CI lines name the runner's checkout; the classifier reads only the message.

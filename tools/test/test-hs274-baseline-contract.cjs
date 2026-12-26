@@ -19,7 +19,7 @@
  * aligning the producer and Python reader alone must not admit that CLI.
  *
  * WHAT IS CHECKED:
- * 1. tools/diagnostics/hs274_baseline_contract.py refuses a mismatched tree
+ * 1. tools/diagnostics/hs274/baseline/hs274_baseline_contract.py refuses a mismatched tree
  *    with exit 3 and the reason consumer_baseline_version_mismatch, and accepts
  *    an aligned one.
  * 2. It reads the real tree without error and reports a verdict.
@@ -34,7 +34,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPT = path.join(ROOT, 'tools', 'diagnostics', 'hs274_baseline_contract.py');
+const SCRIPT = path.join(ROOT, 'tools', 'diagnostics', 'hs274/baseline/hs274_baseline_contract.py');
 const REASON = 'consumer_baseline_version_mismatch';
 const REFUSED = 3;
 
@@ -51,9 +51,9 @@ function check(root) {
 function fixture(dir, consumer, producer, reader, cli) {
 	const files = {
 		'apps/ergoptia/src/macos/metrics/engine/capture/physical_baseline.lua': `local M = {}\nM.VERSION = ${consumer}\nreturn M\n`,
-		'tools/diagnostics/hs274-stream-source.hpp': `opened["baseline"] = {{"version", ${producer}u}, {"rows", 1}};\n`,
-		'tools/diagnostics/hs274_baseline_frames.py': `integer(descriptor["version"], "baseline version", ${reader}, ${reader})\n`,
-		'tools/diagnostics/hs274-stream-baseline-client.hpp': `if (descriptor.at("version") != ${cli}u) throw std::invalid_argument("Invalid capture baseline descriptor");\n`
+		'tools/diagnostics/hs274/native/hs274-stream-source.hpp': `opened["baseline"] = {{"version", ${producer}u}, {"rows", 1}};\n`,
+		'tools/diagnostics/hs274/baseline/hs274_baseline_frames.py': `integer(descriptor["version"], "baseline version", ${reader}, ${reader})\n`,
+		'tools/diagnostics/hs274/native/hs274-stream-baseline-client.hpp': `if (descriptor.at("version") != ${cli}u) throw std::invalid_argument("Invalid capture baseline descriptor");\n`
 	};
 	for (const [rel, text] of Object.entries(files)) {
 		fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
@@ -69,7 +69,7 @@ function fixture(dir, consumer, producer, reader, cli) {
 
 if (!fs.existsSync(SCRIPT)) {
 	fail(
-		'tools/diagnostics/hs274_baseline_contract.py is missing — nothing refuses a mismatched run'
+		'tools/diagnostics/hs274/baseline/hs274_baseline_contract.py is missing — nothing refuses a mismatched run'
 	);
 } else {
 	const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hs274-contract-'));
@@ -103,15 +103,15 @@ if (!fs.existsSync(SCRIPT)) {
 				'M.VERSION = 1\n'
 			],
 			producer: [
-				'tools/diagnostics/hs274-stream-source.hpp',
+				'tools/diagnostics/hs274/native/hs274-stream-source.hpp',
 				'opened["baseline"] = {{"version", 1u}, {"rows", 1}};\n'
 			],
 			reader: [
-				'tools/diagnostics/hs274_baseline_frames.py',
+				'tools/diagnostics/hs274/baseline/hs274_baseline_frames.py',
 				'integer(descriptor["version"], "baseline version", 1, 1)\n'
 			],
 			cli: [
-				'tools/diagnostics/hs274-stream-baseline-client.hpp',
+				'tools/diagnostics/hs274/native/hs274-stream-baseline-client.hpp',
 				'if (descriptor.at("version") != 1u) throw std::invalid_argument("ambiguous");\n'
 			]
 		};
@@ -131,7 +131,7 @@ if (!fs.existsSync(SCRIPT)) {
 		const missingCli = path.join(temp, 'missing-cli-declaration');
 		fixture(missingCli, 2, 2, 2, 2);
 		fs.writeFileSync(
-			path.join(missingCli, 'tools/diagnostics/hs274-stream-baseline-client.hpp'),
+			path.join(missingCli, 'tools/diagnostics/hs274/native/hs274-stream-baseline-client.hpp'),
 			'// No baseline admission declaration.\n'
 		);
 		const missingRefused = check(missingCli);

@@ -480,7 +480,7 @@ const source = {
 	builder: read('tools/build/build_windows_nav_owner.ps1'),
 	runner: read('tools/test/run-nav-event-owner-portable.cjs'),
 	harness: read('apps/ergoptia/src/windows/tests/hardware/group7_hook_trace.ahk'),
-	supervisor: read('tools/diagnostics/run-windows-group7-trace.ps1')
+	supervisor: read('tools/diagnostics/windows/run-windows-group7-trace.ps1')
 };
 /** Requires process-lifetime DLL custody before a fixture installs native callbacks. */
 function checkModuleCustody(text, prefix) {

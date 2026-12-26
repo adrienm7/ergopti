@@ -32,7 +32,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 # The macOS support root of the application, from its one declaration.
-sys.path.insert(0, str(ROOT / "tools/diagnostics"))
+sys.path.insert(0, str(ROOT / "tools/diagnostics/macos/launch"))
 from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
 
 sys.path.pop(0)

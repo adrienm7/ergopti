@@ -1,7 +1,7 @@
 // tools/test/fixtures/macos-guardian-receipt.cjs
 // Constructed macOS guardian acceptance evidence for portable admission tests;
 // never native proof. The receipt mirrors what
-// tools/diagnostics/macos_helper_registration.py writes on a passing run.
+// tools/diagnostics/macos/launch/macos_helper_registration.py writes on a passing run.
 'use strict';
 
 /** One passing collector receipt. */

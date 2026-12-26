@@ -40,7 +40,7 @@ SOURCE_FILES = (
     rel("ai", "data/managed_ollama_bootstrap.json"),
     rel("ai", "data/managed_ollama_environment.json"),
     "apps/ergoptia/src/_shared/core/network/data/proxy_policy.json",
-    "tools/diagnostics/macos_owned_process.py",
+    "tools/diagnostics/macos/processes/macos_owned_process.py",
     "apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_event_posix.go",
     "apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_event_darwin.go",
     "apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_event_linux.go",

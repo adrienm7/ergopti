@@ -124,7 +124,10 @@ function createPort(root) {
 
 /** Compile byte-exact validator source; its own require.main branch owns the CLI. */
 function loadValidator(root, cli = false) {
-	const filename = path.resolve(__dirname, '../../diagnostics/tis_evidence_transport.cjs');
+	const filename = path.resolve(
+		__dirname,
+		'../../diagnostics/macos/xctest/tis_evidence_transport.cjs'
+	);
 	const { port, outstanding } = createPort(root);
 	const source = fs.readFileSync(filename, 'utf8');
 	const local = { exports: {}, filename };

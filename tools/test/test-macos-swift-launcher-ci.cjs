@@ -228,7 +228,10 @@ check(
 );
 check(
 	/if launcher_log\.exists\(\):\s*\n\s*raise RuntimeError\("Release launch requires a fresh launcher log"\)/.test(
-		fs.readFileSync(path.join(ROOT, 'tools', 'diagnostics', 'macos-release-launch.py'), 'utf8')
+		fs.readFileSync(
+			path.join(ROOT, 'tools', 'diagnostics', 'macos/launch/macos-release-launch.py'),
+			'utf8'
+		)
 	),
 	'the release smoke no longer refuses a stale launcher log; re-derive why the launcher XCTest leaves the build host'
 );
@@ -410,10 +413,10 @@ check(
 check(
 	testStep.includes('swift_pipeline_status=("${PIPESTATUS[@]}")') &&
 		/set \+e\s*\n\s*script -q/.test(testStep) &&
-		/swift_pipeline_status=\([^\n]+\)\s*\n\s*node tools\/diagnostics\/swift_xctest_evidence\.cjs/.test(
+		/swift_pipeline_status=\([^\n]+\)\s*\n\s*node tools\/diagnostics\/macos\/xctest\/swift_xctest_evidence\.cjs/.test(
 			testStep
 		) &&
-		/xctest_evidence_status=\$\?\s*\n\s*node tools\/diagnostics\/owned_program_xctest_notice\.cjs "\$RUNNER_TEMP\/swift-launcher-evidence\/verdict\.json" "\$xctest_log" "\$\(git rev-parse HEAD\)"\s*\n\s*owned_program_evidence_status=\$\?\s*\n\s*node tools\/diagnostics\/tis_evidence_transport\.cjs[^\n]+\n\s*tis_evidence_status=\$\?\s*\n\s*set -e/.test(
+		/xctest_evidence_status=\$\?\s*\n\s*node tools\/diagnostics\/macos\/xctest\/owned_program_xctest_notice\.cjs "\$RUNNER_TEMP\/swift-launcher-evidence\/verdict\.json" "\$xctest_log" "\$\(git rev-parse HEAD\)"\s*\n\s*owned_program_evidence_status=\$\?\s*\n\s*node tools\/diagnostics\/macos\/xctest\/tis_evidence_transport\.cjs[^\n]+\n\s*tis_evidence_status=\$\?\s*\n\s*set -e/.test(
 			testStep
 		) &&
 		testStep.includes(
@@ -921,7 +924,7 @@ check(
 );
 check(
 	pipeline.stepField(profileStep, 'run') ===
-		`python3 ${repoPaths.rel('tools')}/diagnostics/macos_launch_gate.py --print-matrix "$PROFILE" >> "$GITHUB_OUTPUT"`,
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_launch_gate.py --print-matrix "$PROFILE" >> "$GITHUB_OUTPUT"`,
 	'(symlinked-config-dir) the scenario profile must come from macos_launch_gate.py, the one scenario list'
 );
 // The private Sparkle key reaches one step: the one that signs. Anywhere else,
@@ -995,7 +998,7 @@ check(
 	'the installed-app judge scenario must come from the complete adjacent Build metadata'
 );
 const JUDGE_RUN =
-	/^ {12}python3 tools\/diagnostics\/macos_launch_gate\.py \/Applications\/Ergoptia\.app \\\n {16}"\$output" "\$scenario" --seed-tag "\$SEED_TAG" \\\n/m;
+	/^ {12}python3 tools\/diagnostics\/macos\/launch\/macos_launch_gate\.py \/Applications\/Ergoptia\.app \\\n {16}"\$output" "\$scenario" --seed-tag "\$SEED_TAG" \\\n/m;
 const LOT_SCENARIOS = /^ {10}read -r -a scenarios <<< "\$\{MACOS_STAGE_SCENARIO\/\/__\/ \}"$/m;
 check(
 	JUDGE_RUN.test(judge) && LOT_SCENARIOS.test(judge),
@@ -1014,7 +1017,7 @@ check(
 	const assert = require('node:assert/strict');
 	const os = require('node:os');
 	const { execFileSync } = require('node:child_process');
-	const sdk = require('../diagnostics/sdk_permission_xctest_evidence.cjs');
+	const sdk = require('../diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs');
 	const mac = pipeline.file(MACOS_BOX);
 	const stepName = 'Observe the actual no-prompt SDK permission API independently';
 	const method = 'testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata';
@@ -1040,12 +1043,12 @@ check(
 			`          node ${repoPaths.rel('tools.test')}/test-macos-swift-launcher-ci.cjs`,
 			'          transcript="$evidence/sdk-permission-xctest.log"',
 			'          source_receipt="$evidence/sdk-permission-source.json"',
-			`          node ${repoPaths.rel('tools')}/diagnostics/sdk_permission_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"`,
+			`          node ${repoPaths.rel('tools')}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs begin "$GITHUB_SHA" "$source_receipt"`,
 			`          script -q /dev/null swift test --package-path ${repoPaths.rel('ergoptia.macos')}/launcher \\`,
 			'            --scratch-path "$RUNNER_TEMP/swift-launcher-ci" \\',
 			'            --filter \'OwnedAutomationQueryWorkerTests.testActualNoPromptPermissionAPIOnlyPublishesRetiredMetadata\' 2>&1 | tee "$transcript"',
 			'          sdk_statuses=("${PIPESTATUS[@]}")',
-			`          node ${repoPaths.rel('tools')}/diagnostics/sdk_permission_xctest_evidence.cjs judge "$transcript" "\${sdk_statuses[0]}" "\${sdk_statuses[1]}" "$GITHUB_SHA" "$source_receipt" "$evidence/sdk-permission-verdict.json"`,
+			`          node ${repoPaths.rel('tools')}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs judge "$transcript" "\${sdk_statuses[0]}" "\${sdk_statuses[1]}" "$GITHUB_SHA" "$source_receipt" "$evidence/sdk-permission-verdict.json"`,
 			'        timeout-minutes: 3'
 		];
 		if (required.some((line) => step.split('\n').filter((actual) => actual === line).length !== 1))
@@ -1200,7 +1203,7 @@ check(
 			`${repoPaths.rel('github.workflows')}/ci-macos.yml`,
 			`${repoPaths.rel('tools.test')}/test-macos-swift-launcher-ci.cjs`,
 			`${repoPaths.rel('tools.test')}/test-macos-dev-qualification-deferral.cjs`,
-			`${repoPaths.rel('tools')}/diagnostics/sdk_permission_xctest_evidence.cjs`,
+			`${repoPaths.rel('tools')}/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs`,
 			...[
 				'ReleaseArchiveStagingTests',
 				'SparkleArchiveUpdateAcceptanceTests',

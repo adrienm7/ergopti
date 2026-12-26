@@ -1626,7 +1626,7 @@ point a test at 11434 to stand for Ergopti's own daemon:
 
 An installed copy updates with the code it already has, so only running that
 code shows that it still can. The install stage's lot « Update from the
-published releases » (`tools/diagnostics/linux_update_proof.py`) installs
+published releases » (`tools/diagnostics/updates/linux_update_proof.py`) installs
 v1.1.5, the last stable release and the last prerelease as published, and each
 one updates itself to the package of the run. GitHub is a local HTTPS server
 under GitHub's own names, inside private network and mount namespaces, so not a

@@ -9,7 +9,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const reader = require('../diagnostics/native_pac_source_evidence.cjs');
+const reader = require('../diagnostics/macos/xctest/native_pac_source_evidence.cjs');
 const root = path.resolve(__dirname, '../..');
 const sourceDirectory = path.join(
 	root,
@@ -333,7 +333,7 @@ print("PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS")
 	assert.equal(recipe.error, undefined);
 	assert.equal(recipe.stdout.trim(), 'PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS');
 	const model = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_managed_ollama_receiving.py'),
+		path.join(root, 'tools/diagnostics/macos/ollama/macos_managed_ollama_receiving.py'),
 		'utf8'
 	);
 	assert.match(model, /\("ManagedPACSource\.swift", pac_source\)/);

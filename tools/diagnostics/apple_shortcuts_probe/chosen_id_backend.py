@@ -46,7 +46,7 @@ class NativeShortcuts:
         )
         if ownership is None:
             require(sys.platform == "darwin" and sys.version_info >= (3, 13), "native_unavailable")
-            path = self.root / "tools/diagnostics/macos_owned_process.py"
+            path = self.root / "tools/diagnostics/macos/processes/macos_owned_process.py"
             spec = importlib.util.spec_from_file_location("chosen_id_native_owner", path)
             ownership = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(ownership)

@@ -36,7 +36,9 @@ class Construction(Refusals):
             with self.subTest(platform=platform, version=version):
                 self.refused("native_unavailable", self.build, platform, version)
         backend, loaded, owner = self.build("darwin", (3, 13))
-        owner_source = Path(__file__).resolve().parents[1] / "macos_owned_process.py"
+        owner_source = (
+            Path(__file__).resolve().parents[1] / "macos/processes/macos_owned_process.py"
+        )
         self.assertEqual(loaded, [owner_source, owner])
         self.assertIs(backend.ownership, owner)
         self.assertEqual(backend.native, "created")

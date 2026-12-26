@@ -746,7 +746,7 @@ check(
 
 const artifactVerification = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/diagnostics/hs274_helper_environment_test.py'],
+	['tools/diagnostics/hs274/target/hs274_helper_environment_test.py'],
 	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(
@@ -756,7 +756,7 @@ check(
 
 const registrationJudge = spawnSync(
 	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/diagnostics/macos_helper_registration_test.py'],
+	['tools/diagnostics/macos/launch/tests/macos_helper_registration_test.py'],
 	{ cwd: ROOT, encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 check(

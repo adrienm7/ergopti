@@ -1701,7 +1701,7 @@ function scanFile(file, text, ctx) {
 	const code = /\.(lua|ahk)$/.test(file) ? stripComments(text, path.extname(file)) : null;
 	const inTree = file.startsWith(PREFIX) ? file.slice(PREFIX.length).split('/')[0] : null;
 	// A tool that names no driver but requires a module only one driver has
-	// (tools/diagnostics/hs_karabiner_config_native.lua: adapters.json_codec)
+	// (tools/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua: adapters.json_codec)
 	// runs on that driver's package.path.
 	// The modules a file loads: required, or stubbed by their package.loaded /
 	// package.preload key (tools/test/metrics-histogram-native.lua stubs the

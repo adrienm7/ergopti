@@ -90,7 +90,10 @@ module.exports = function createInputSourceQualification(guardedStep) {
 		console.log('PASS: native input-source closed-cohort controls=3; native execution UNRUN.');
 		for (const [from, to] of [
 			['for phase in forward reverse; do', 'for phase in forward; do'],
-			['tools/diagnostics/input_source_xctest_isolation.py', 'tools/diagnostics/foreign.py'],
+			[
+				'tools/diagnostics/macos/number-row/input_source_xctest_isolation.py',
+				'tools/diagnostics/foreign.py'
+			],
 			[
 				'--phase "$phase"; then\n              overall_status=1',
 				'--phase "$phase"; then\n              overall_status=0'

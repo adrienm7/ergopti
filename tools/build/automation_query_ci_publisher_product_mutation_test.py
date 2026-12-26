@@ -319,7 +319,10 @@ class Native(unittest.TestCase):
         self.assertEqual(P._RETAINED_COMPILERS, {})
         self.assertEqual(
             self.loaded,
-            (Path("/r") / DIAGNOSTICS / "macos_owned_process.py", "query_compiler_custody"),
+            (
+                Path("/r") / DIAGNOSTICS / "macos/processes/macos_owned_process.py",
+                "query_compiler_custody",
+            ),
         )
         ((arguments, native, options),) = self.acquired
         self.assertEqual((arguments, native, options["stdout"]), (["swift"], "native", "out"))

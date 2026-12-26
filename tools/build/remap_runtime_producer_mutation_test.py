@@ -33,7 +33,7 @@ SUBJECT = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = SUBJECT
 SPEC.loader.exec_module(SUBJECT)
 
-DIAGNOSTICS = Path(__file__).resolve().parents[1] / "diagnostics"
+DIAGNOSTICS = Path(__file__).resolve().parents[1] / "diagnostics" / "hs274" / "native"
 SEPARATOR = "// --\n"
 REFUSAL = "Expected one fixed owned producer anchor"
 
@@ -128,19 +128,19 @@ PROJECTED = {
 HEADERS = {
     "owned_stream_runtime": (
         "hs274-stream-runtime.hpp",
-        "37c3c03b92b343cc55df565cb8e6e0cea6970679a355d2f356e8afd097a85475",
+        "219d623098ad73bb440e7220eecfb08070ba945f158bcc8988a38cde0e68d48a",
     ),
     "owned_stream_baseline_probe": (
         "hs274-stream-baseline-probe.hpp",
-        "d2622075492c85d5cde1c12ddaccc1bb671d168fed90f4728776a5a923a94181",
+        "8168451ab4c208bcfe1de1643644467af251a783c55aebb0f9bd6dc7856c3f1e",
     ),
     "owned_stream_record": (
         "hs274-raw-capture.hpp",
-        "db613df93372cad2734d1d8afdf9e1ca181d2d87dd0bb675466fb3c41fdcd7bb",
+        "170c966b6a037ee760e2176f8e51ad5eb1946b81a1f9992981e171d43b4243d4",
     ),
     "owned_inventory_source": (
         "hs274-stream-source.hpp",
-        "4ebcd7324e1039ce019252762e827f0739d6de94075365a3a5f9826b6750d3e8",
+        "dff17b41f1721e23de5ca6bc253536d71006d23bcb64da1fcf92ddbcc18b888e",
     ),
 }
 

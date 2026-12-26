@@ -27,7 +27,7 @@ class OwnerLoad(unittest.TestCase):
     def test_the_committed_guardian_is_admitted_by_digest(self):
         self.addCleanup(sys.modules.pop, "core_sdk_original_native_process_guardian", None)
         module, (path, before, data) = RECEIVE._load_owner(ROOT)
-        self.assertEqual(path, ROOT / f"{DIAGNOSTICS}/macos_owned_process.py")
+        self.assertEqual(path, ROOT / f"{DIAGNOSTICS}/macos/processes/macos_owned_process.py")
         self.assertEqual(data, path.read_bytes())
         self.assertEqual(before.st_ino, path.stat().st_ino)
         self.assertEqual(module.__file__, str(path))
@@ -35,9 +35,9 @@ class OwnerLoad(unittest.TestCase):
 
     def test_redirected_or_changed_guardian_is_refused(self):
         repository = temporary(self)
-        target = repository / f"{DIAGNOSTICS}/macos_owned_process.py"
+        target = repository / f"{DIAGNOSTICS}/macos/processes/macos_owned_process.py"
         target.parent.mkdir(parents=True)
-        real = ROOT / f"{DIAGNOSTICS}/macos_owned_process.py"
+        real = ROOT / f"{DIAGNOSTICS}/macos/processes/macos_owned_process.py"
         target.symlink_to(real)
         with self.assertRaisesRegex(RuntimeError, "^Process guardian redirects$"):
             RECEIVE._load_owner(repository)

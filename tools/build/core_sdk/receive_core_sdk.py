@@ -16,7 +16,7 @@ import signal
 import sys
 import time
 
-SOURCE_SHA = "d0fb3449e9f349042afd4b6811661fa33846d77a0fc61f202862f556ce0c69e2"
+SOURCE_SHA = "d8d93e5121f59e238c23c0161116993382bf8ef3588e597f7016a90c5b305bcb"
 _source_path = Path(__file__).resolve().with_name("operational_core_source.py")
 _source_info = _source_path.lstat()
 _source_bytes = _source_path.read_bytes()
@@ -46,7 +46,7 @@ source.__file__ = str(_source_path)
 sys.modules[_source_name] = source
 exec(compile(_source_bytes, str(_source_path), "exec"), source.__dict__)
 
-OWNER_SHA = "9b985af7e8bf549cb843b289885a2bea38a67ea3ce44defaf389dab1001fef98"
+OWNER_SHA = "fbdf5edcfd985df89ad7adf806d6124b4ce8f7d100a83571cdd48259c46e0c8b"
 CONTROLS = (
     "real_owned_child_exit",
     "live_child_socket_EOF",
@@ -59,7 +59,7 @@ _REFUSED = []
 
 
 def _load_owner(repository):
-    path = repository / "tools/diagnostics/macos_owned_process.py"
+    path = repository / "tools/diagnostics/macos/processes/macos_owned_process.py"
     require = source.require
     require(path.resolve(strict=True) == path and path.is_file(), "Process guardian redirects")
     before = path.lstat()

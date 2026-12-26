@@ -13260,87 +13260,87 @@
 			"long_file": 3,
 			"long_function": 1
 		},
-		"tools/diagnostics/hs274-context.lua": {
+		"tools/diagnostics/hs274/target/hs274-context.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/hs274-hammerspoon.lua": {
+		"tools/diagnostics/hs274/target/hs274-hammerspoon.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/hs_delayed_timer_native.lua": {
+		"tools/diagnostics/macos/hammerspoon/hs_delayed_timer_native.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/hs_karabiner_config_native.lua": {
+		"tools/diagnostics/macos/hammerspoon/hs_karabiner_config_native.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/hs_native_bootstrap.lua": {
+		"tools/diagnostics/macos/hammerspoon/hs_native_bootstrap.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/hs_script_scope_native.lua": {
+		"tools/diagnostics/macos/hammerspoon/hs_script_scope_native.lua": {
 			"complex_function": 2,
 			"long_function": 2
 		},
-		"tools/diagnostics/item36_xctest_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/item36_xctest_evidence.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 2,
 			"long_function": 1
 		},
-		"tools/diagnostics/lease_silence_xctest_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/lease_silence_xctest_evidence.cjs": {
 			"complex_function": 2,
 			"duplicate_block": 1
 		},
-		"tools/diagnostics/macos_action_picker_pool.lua": {
+		"tools/diagnostics/macos/windows/macos_action_picker_pool.lua": {
 			"duplicate_block": 7,
 			"long_function": 1
 		},
-		"tools/diagnostics/macos_cold_bootstrap.lua": {
+		"tools/diagnostics/macos/launch/macos_cold_bootstrap.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/macos_layout_manager_pool.lua": {
+		"tools/diagnostics/macos/windows/macos_layout_manager_pool.lua": {
 			"complex_function": 1,
 			"duplicate_block": 7,
 			"long_function": 1
 		},
-		"tools/diagnostics/macos_layout_manager_pool_observer.lua": {
+		"tools/diagnostics/macos/windows/macos_layout_manager_pool_observer.lua": {
 			"duplicate_block": 3
 		},
-		"tools/diagnostics/macos_layout_manager_pool_observer_test.lua": {
+		"tools/diagnostics/macos/windows/tests/macos_layout_manager_pool_observer_test.lua": {
 			"complex_function": 1,
 			"duplicate_block": 3
 		},
-		"tools/diagnostics/macos_metrics_apps_page.lua": {
+		"tools/diagnostics/macos/windows/macos_metrics_apps_page.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/macos_permission_dialog_pool.lua": {
+		"tools/diagnostics/macos/windows/macos_permission_dialog_pool.lua": {
 			"complex_function": 1,
 			"duplicate_block": 4,
 			"long_function": 1
 		},
-		"tools/diagnostics/macos_permission_dialog_pool_observer.lua": {
+		"tools/diagnostics/macos/windows/macos_permission_dialog_pool_observer.lua": {
 			"complex_function": 1,
 			"duplicate_block": 3
 		},
-		"tools/diagnostics/macos_permission_dialog_pool_observer_test.lua": {
+		"tools/diagnostics/macos/windows/tests/macos_permission_dialog_pool_observer_test.lua": {
 			"complex_function": 1,
 			"duplicate_block": 3
 		},
-		"tools/diagnostics/macos_release_stage_native_receiving.cjs": {
+		"tools/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/diagnostics/macos_tooltip_canvas.lua": {
+		"tools/diagnostics/macos/windows/macos_tooltip_canvas.lua": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"tools/diagnostics/macos_webview_binding.lua": {
+		"tools/diagnostics/macos/windows/macos_webview_binding.lua": {
 			"long_function": 1
 		},
-		"tools/diagnostics/managed_http_pac_xctest_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs": {
 			"complex_function": 2,
 			"duplicate_block": 5,
 			"import_cycle": 1,
 			"long_function": 1
 		},
-		"tools/diagnostics/native_daemon_log_xctest_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/native_daemon_log_xctest_evidence.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 2,
 			"long_function": 1
@@ -13359,12 +13359,12 @@
 		"tools/diagnostics/native_hs_program_providers/fixture_shim.lua": {
 			"duplicate_block": 2
 		},
-		"tools/diagnostics/native_logger_numeric_xctest_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/native_logger_numeric_xctest_evidence.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 3,
 			"long_function": 1
 		},
-		"tools/diagnostics/native_logger_regression_xctest_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/native_logger_regression_xctest_evidence.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 3,
 			"long_function": 1
@@ -13372,33 +13372,33 @@
 		"tools/diagnostics/native_notification_constructors/fixture.lua": {
 			"duplicate_block": 1
 		},
-		"tools/diagnostics/native_pac_source_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/native_pac_source_evidence.cjs": {
 			"complex_function": 2,
 			"duplicate_block": 6,
 			"long_function": 1
 		},
-		"tools/diagnostics/owned_program_xctest_notice.cjs": {
+		"tools/diagnostics/macos/xctest/owned_program_xctest_notice.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"tools/diagnostics/sdk_permission_xctest_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/sdk_permission_xctest_evidence.cjs": {
 			"complex_function": 1,
 			"duplicate_block": 2
 		},
-		"tools/diagnostics/swift_xctest_evidence.cjs": {
+		"tools/diagnostics/macos/xctest/swift_xctest_evidence.cjs": {
 			"complex_function": 3,
 			"import_cycle": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"tools/diagnostics/test_windows_group7_trace.cjs": {
+		"tools/diagnostics/windows/test_windows_group7_trace.cjs": {
 			"long_function": 1
 		},
-		"tools/diagnostics/tis_evidence_transport.cjs": {
+		"tools/diagnostics/macos/xctest/tis_evidence_transport.cjs": {
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"tools/diagnostics/windows_group7_trace.cjs": {
+		"tools/diagnostics/windows/windows_group7_trace.cjs": {
 			"complex_function": 1,
 			"long_function": 1
 		},

@@ -173,12 +173,12 @@ Must be verified on the maintainer's Mac (none of this can run on Linux):
 | M5  | Does `TISDisableInputSource` plus deleting the file of the old build leave no ghost in System Settings, and does it survive a logout?                  | The stale-source bound                                                                                                   |
 | M6  | Is the selected source preserved when the previous one is disabled after the new one is selected?                                                      | Step 5 and 7 ordering                                                                                                    |
 
-The probe is a runnable file, `tools/diagnostics/macos_tis_register_probe.swift`
+The probe is a runnable file, `tools/diagnostics/macos/text-input/macos_tis_register_probe.swift`
 (written without a Mac or a Swift toolchain; the first version compiled and ran on
 the maintainer's Mac on 27 October). From the repository root:
 
 ```
-swiftc -O -o /tmp/ep_tis_probe tools/diagnostics/macos_tis_register_probe.swift && /tmp/ep_tis_probe
+swiftc -O -o /tmp/ep_tis_probe tools/diagnostics/macos/text-input/macos_tis_register_probe.swift && /tmp/ep_tis_probe
 ```
 
 Result of the first version (arm64, current source `com.apple.keyboardlayout.ergopti.plus`):

@@ -155,7 +155,7 @@ process.stdout.write(result.stderr);
 
 const coldReceipt = spawnSync(
 	pythonExecutable(),
-	['tools/diagnostics/macos_cold_bootstrap_test.py'],
+	['tools/diagnostics/macos/launch/tests/macos_cold_bootstrap_test.py'],
 	{ cwd: path.resolve(__dirname, '../..'), encoding: 'utf8', timeout: HANG_BOUND_MS }
 );
 assert.equal(coldReceipt.error, undefined, 'the independent cold receipt receiver must start');
@@ -170,8 +170,11 @@ process.stdout.write(coldReceipt.stderr);
 // (retired-stock-cold-ollama-lane) The stock installer's cold lane is retired: no
 // product path calls ollama_deps_checker.install_for_selection() since
 // bc09e4584c, so no CI receiver may drive it and prove a path users never take.
-for (const name of fs.readdirSync(path.resolve(__dirname, '../diagnostics'))) {
-	if (!/\.(lua|py)$/.test(name)) continue;
+const receivers = fs
+	.readdirSync(path.resolve(__dirname, '../diagnostics'), { recursive: true })
+	.filter((name) => /\.(lua|py)$/.test(name));
+assert(receivers.length >= 200, 'the diagnostics are read in their folders');
+for (const name of receivers) {
 	const text = fs.readFileSync(path.resolve(__dirname, '../diagnostics', name), 'utf8');
 	assert(
 		!(/ollama_deps_checker/.test(text) && /\.install_for_selection\(/.test(text)),

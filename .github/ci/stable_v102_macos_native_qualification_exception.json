@@ -58,7 +58,7 @@
 		},
 		"macos-launch-appleevents": {
 			"kind": "macos_launch",
-			"path": "tools/diagnostics/macos_launch_gate.py",
+			"path": "tools/diagnostics/macos/launch/macos_launch_gate.py",
 			"scenarios": ["clean", "karabiner_config"],
 			"runners": ["macos-15", "macos-15-intel"],
 			"reason": "Only external AppleEvent transport and its dependent native delayed-timer, Karabiner and ScriptScope feature qualifications are DEFERRED and qualified:false for clean/karabiner_config on macos-15/macos-15-intel after unchanged hosted transport timeouts and unanswered consent. Actual installation, quarantine, logger, startup, alive, Quit, user-state and the complete launch matrix remain mandatory; no permission or runtime workaround is authorized."

@@ -15,8 +15,10 @@ const {
 	annotation,
 	cleanTranscript,
 	evaluate
-} = require('../diagnostics/swift_xctest_evidence.cjs');
-const { validate: nativeValidateTIS } = require('../diagnostics/tis_evidence_transport.cjs');
+} = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
+const {
+	validate: nativeValidateTIS
+} = require('../diagnostics/macos/xctest/tis_evidence_transport.cjs');
 const { loadValidator, verifyPort } = require('./fixtures/tis_fixture_metadata_port.cjs');
 const validateTIS = (root, session) =>
 	process.platform === 'win32'
@@ -31,7 +33,7 @@ const file = path.join(
 	repository,
 	'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift'
 );
-const owner = path.join(repository, 'tools/diagnostics/swift_xctest_evidence.cjs');
+const owner = path.join(repository, 'tools/diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 const passed = [
 	"Test Suite 'All tests' started at 2026-10-02 01:00:00.000.",
 	"Test Case '-[ErgoptiPlusTests.CatalogUpdateUserDriverTests testNativeCaption]' started.",
@@ -378,11 +380,11 @@ function fixtureCheckpointHarness(commands, directory) {
 	assert.equal(publishers.length, 1, 'the actual workflow owns one literal checkpoint publisher');
 	fs.writeFileSync(path.join(directory, 'workflow-publisher.py'), publishers[0][1] + '\n');
 	return (
-		'node() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "tools/diagnostics/tis_evidence_transport.cjs" ]; then shift; "$SWIFT_FIXTURE_NODE" "$SWIFT_FIXTURE_TIS_PORT" "$@"; else "$SWIFT_FIXTURE_NODE" "$@"; fi; }\n' +
+		'node() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "tools/diagnostics/macos/xctest/tis_evidence_transport.cjs" ]; then shift; "$SWIFT_FIXTURE_NODE" "$SWIFT_FIXTURE_TIS_PORT" "$@"; else "$SWIFT_FIXTURE_NODE" "$@"; fi; }\n' +
 		// Only the stdin checkpoint publisher has a Windows port; the refusal receipt runs as is.
 		'python3() { if [ "$SWIFT_FIXTURE_PLATFORM" = "win32" ] && [ "$1" = "-" ]; then "$SWIFT_FIXTURE_PYTHON" "$SWIFT_FIXTURE_PYTHON_PORT" "$@"; else "$SWIFT_FIXTURE_PYTHON" "$@"; fi; }\n' +
 		// launchctl exists only on macOS; the fixture host answers with an empty agent phase.
-		'bash() { if [ "$1" = "tools/diagnostics/macos_text_input_agents.sh" ]; then printf "phase=%s now_epoch=0 machine=fixture\\n" "$3" >> "$2"; else command bash "$@"; fi; }\n'
+		'bash() { if [ "$1" = "tools/diagnostics/macos/text-input/macos_text_input_agents.sh" ]; then printf "phase=%s now_epoch=0 machine=fixture\\n" "$3" >> "$2"; else command bash "$@"; fi; }\n'
 	);
 }
 
@@ -805,7 +807,7 @@ console.log(
 		archiveAnnotation,
 		archiveOutcomes,
 		main
-	} = require('../diagnostics/swift_xctest_evidence.cjs');
+	} = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const brewCase =
 		'-[ErgoptiPlusTests.HomebrewArchiveAcceptanceTests testRealBrewZIPInstallXZUpgradeAndRefusalsPreserveInstalledState]';
 	const sparkleCase =
@@ -1037,7 +1039,7 @@ console.log(
 
 // The duplicate PAC family uses its existing scope; every other XCTest receipt stays mandatory.
 {
-	const evidence = require('../diagnostics/swift_xctest_evidence.cjs');
+	const evidence = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const qualification = require('../ci/release/dev-release-qualification.cjs');
 	const configuration = JSON.parse(fs.readFileSync(qualification.STABLE_POLICY_PATH, 'utf8'));
 	const now = new Date(Date.parse(configuration.expires_at) - 60000);
@@ -1086,7 +1088,7 @@ console.log(
 	assert.equal(result.qualification.scope, 'macos-native-pac');
 	assert.deepEqual(
 		result.qualification.classes,
-		Object.keys(require('../diagnostics/managed_http_pac_xctest_evidence.cjs').METHODS)
+		Object.keys(require('../diagnostics/macos/xctest/managed_http_pac_xctest_evidence.cjs').METHODS)
 	);
 	const pattern = new RegExp(evidence.pacSkipPattern(admission));
 	const bootstrapMethod = 'testActualNativeBootstrapTLSFullURLPACAndArtifactPublication';
@@ -1182,7 +1184,7 @@ console.log(
 			.outcome,
 		'PASS'
 	);
-	const owned = require('../diagnostics/owned_program_xctest_notice.cjs').judge(
+	const owned = require('../diagnostics/macos/xctest/owned_program_xctest_notice.cjs').judge(
 		result,
 		selected,
 		admission
@@ -1190,7 +1192,8 @@ console.log(
 	assert.equal(owned.own_qualified, true);
 	assert.equal(owned.root_qualified, false);
 	assert.equal(
-		require('../diagnostics/owned_program_xctest_notice.cjs').judge(result, selected).own_qualified,
+		require('../diagnostics/macos/xctest/owned_program_xctest_notice.cjs').judge(result, selected)
+			.own_qualified,
 		false
 	);
 	assert.equal(evidence.evaluate(selected, 17, 0, undefined, admission).exit_status, 17);
@@ -1265,8 +1268,8 @@ function stableV101PackageCollectorControls(repository) {
 	const assert = require('node:assert/strict');
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const evidence = require('../diagnostics/swift_xctest_evidence.cjs');
-	const notice = require('../diagnostics/owned_program_xctest_notice.cjs');
+	const evidence = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
+	const notice = require('../diagnostics/macos/xctest/owned_program_xctest_notice.cjs');
 	const q = require('../ci/release/dev-release-qualification.cjs');
 	const now = new Date('2026-10-10T20:00:00Z');
 	const source = '0123456789abcdef0123456789abcdef01234567';
@@ -1518,8 +1521,8 @@ stableV101PackageCollectorControls(repository);
 
 /** v1.0.3 keeps PAC mandatory and defers Brew and owned-runtime methods independently. */
 function stableV103PackageCollectorControls(repository) {
-	const evidence = require('../diagnostics/swift_xctest_evidence.cjs');
-	const notice = require('../diagnostics/owned_program_xctest_notice.cjs');
+	const evidence = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
+	const notice = require('../diagnostics/macos/xctest/owned_program_xctest_notice.cjs');
 	const q = require('../ci/release/dev-release-qualification.cjs');
 	const V103 = require('./fixtures/stable-v103-profile.cjs');
 	const now = new Date('2026-10-19T10:00:00Z');

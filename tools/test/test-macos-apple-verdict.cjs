@@ -180,7 +180,7 @@ for (const isStrict of [false, true]) {
 const scenarios = JSON.parse(
 	execFileSync(
 		'python3',
-		[rel('tools') + '/diagnostics/macos_launch_gate.py', '--print-matrix', 'ci'],
+		[rel('tools') + '/diagnostics/macos/launch/macos_launch_gate.py', '--print-matrix', 'ci'],
 		{
 			cwd: REPO_ROOT,
 			encoding: 'utf8'

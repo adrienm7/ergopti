@@ -25,8 +25,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
-const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
+const timerContract = require('../diagnostics/macos/hammerspoon/hs_delayed_timer_contract.json');
+const karabinerContract = require('../diagnostics/macos/hammerspoon/hs_karabiner_config_contract.json');
 const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
 const pipeline = require('./ci-full-default.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
@@ -373,11 +373,11 @@ function coldBootstrapRecord() {
 			},
 			sources,
 			diagnostics: {
-				[`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.lua`]: hash(
-					`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.lua`
+				[`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.lua`]: hash(
+					`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.lua`
 				),
-				[`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py`]: hash(
-					`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py`
+				[`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.py`]: hash(
+					`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.py`
 				)
 			},
 			fingerprint: sources['macos/pyproject.toml'] + ':' + sources['macos/uv.lock'],
@@ -1230,7 +1230,7 @@ function checkManagedOllamaNative(body, buildBody) {
 		'Receive actual native model create, pull, inference and retirement'
 	);
 	assert.match(receive, /for profile in pac-inline pac-url explicit-proxy/);
-	assert.match(receive, /tools\/diagnostics\/macos_managed_ollama_receiving\.py/);
+	assert.match(receive, /tools\/diagnostics\/macos\/ollama\/macos_managed_ollama_receiving\.py/);
 	assert.match(
 		receive,
 		/--archive "\$ERGOPTI_OLLAMA_ASSET" --catalogue "\$ERGOPTI_OLLAMA_CATALOGUE"/
@@ -2593,8 +2593,9 @@ rejectCold((records) => {
 	delete records[0].receipt.sources['macos/ai/adapters/python_interpreter.lua'];
 });
 rejectCold((records) => {
-	records[0].receipt.diagnostics[`${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.lua`] =
-		'0'.repeat(64);
+	records[0].receipt.diagnostics[
+		`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.lua`
+	] = '0'.repeat(64);
 });
 rejectCold((records) => {
 	records[0].receipt.official_hammerspoon.sha256 = '0'.repeat(64);
@@ -2711,7 +2712,7 @@ function checkColdJob(body) {
 		role,
 		/--native-helper-only|brew install|gh release|TCC\.db|tccutil|continue-on-error|sudo rm|rm -rf.*(?:uv|python)/
 	);
-	assert.match(receive, /python3 tools\/diagnostics\/macos_cold_bootstrap.py/);
+	assert.match(receive, /python3 tools\/diagnostics\/macos\/launch\/macos_cold_bootstrap.py/);
 	assert.match(receive, /--app "\$PWD\/build\/macos\/Ergoptia.app"/);
 	assert.match(receive, /record-cold-macos/);
 	const upload = pipeline.step(role, 'Retain native cold bootstrap evidence');
@@ -2750,7 +2751,7 @@ for (const [from, to] of [
 		`bash ${repoPaths.rel('tools.build')}/build_macos_app.sh --native-helper-only`
 	],
 	[
-		`python3 ${repoPaths.rel('tools')}/diagnostics/macos_cold_bootstrap.py`,
+		`python3 ${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.py`,
 		'echo skipped cold receiving'
 	],
 	['record-cold-macos', 'record-macos'],
@@ -2814,7 +2815,7 @@ function checkLotColdSteps(job) {
 		pipeline.stepField(receive, 'if'),
 		Mac.condition('launch', LOT_COLD + "!cancelled() && steps.lot-cold-app.outcome == 'success'")
 	);
-	assert.match(receive, /python3 tools\/diagnostics\/macos_cold_bootstrap.py/);
+	assert.match(receive, /python3 tools\/diagnostics\/macos\/launch\/macos_cold_bootstrap.py/);
 	assert.match(receive, /--app "\$PWD\/build\/macos\/Ergoptia.app"/);
 	assert.match(receive, /node tools\/test\/desktop-ci-evidence.cjs record-cold-macos/);
 	for (const step of [prerequisites, build, receive]) {

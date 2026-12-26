@@ -20,8 +20,8 @@ const { execFileSync } = require('node:child_process');
 const qualification = require('../ci/release/dev-release-qualification.cjs');
 const macRoles = require('../ci/verdicts/macos-stage-roles.cjs');
 const { partitionRecords, readRecords, recordKeys } = require('./lib/macos-launch-records.cjs');
-const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
-const karabinerContract = require('../diagnostics/hs_karabiner_config_contract.json');
+const timerContract = require('../diagnostics/macos/hammerspoon/hs_delayed_timer_contract.json');
+const karabinerContract = require('../diagnostics/macos/hammerspoon/hs_karabiner_config_contract.json');
 const { INSTALLED_ENGINE } = require('./lib/installed-macos-engine.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 
@@ -268,7 +268,10 @@ function verifyColdBootstrap(report, sha) {
 		);
 	assert.deepEqual(
 		Object.keys(report.diagnostics).sort(),
-		['tools/diagnostics/macos_cold_bootstrap.lua', 'tools/diagnostics/macos_cold_bootstrap.py'],
+		[
+			'tools/diagnostics/macos/launch/macos_cold_bootstrap.lua',
+			'tools/diagnostics/macos/launch/macos_cold_bootstrap.py'
+		],
 		'Cold diagnostic source census differs'
 	);
 	for (const [relative, digest] of Object.entries(report.diagnostics))
@@ -473,7 +476,7 @@ const GUARDIAN_INVOCATIONS = {
 };
 
 /**
- * Checks one receipt of tools/diagnostics/macos_helper_registration.py: the
+ * Checks one receipt of tools/diagnostics/macos/launch/macos_helper_registration.py: the
  * installed helper registered the remap guardian headless, read it back,
  * refused a foreign identity for both verbs, retired it, and left no job.
  * The collector refuses each wrong step itself; this re-reads the receipt so a
@@ -833,7 +836,7 @@ if (require.main === module) {
 						execFileSync(
 							'python3',
 							[
-								'tools/diagnostics/macos_launch_gate.py',
+								'tools/diagnostics/macos/launch/macos_launch_gate.py',
 								'--print-matrix',
 								release ? 'release' : 'ci'
 							],

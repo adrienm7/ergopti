@@ -146,8 +146,8 @@ def report_module_map(repository):
 
 
 LUA_ARCHIVE_SHA256 = "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
-NATIVE_BACKEND = "tools/diagnostics/hs274_native_build.py"
-NATIVE_BACKEND_SHA256 = "bebd311d6299529a54f7fc414f1353074ad798ca07ee7494eeb14f2f8fbd9277"
+NATIVE_BACKEND = "tools/diagnostics/hs274/session/hs274_native_build.py"
+NATIVE_BACKEND_SHA256 = "2cd96bc55aeafa3c150ed64e7ed8478d33a91409b525eef0d1b90261654a04df"
 HAMMERSPOON_COMMIT = "1469832361b4c3687ec7d589c1b4efe4d3b742ee"
 # Actual Hammerspoon1.1.1 vendored source, not a standard-Lua ABI assumption.
 HAMMERSPOON_HEADERS = (
@@ -741,8 +741,8 @@ REPORT_MODULE_MAP_MODE = 0o644
 INSTALLER_ID = "fr.ergopti.ergoptia.runtime-installer"
 MODULE_ID = "fr.ergopti.ergoptia.installed-physical-source"
 CORE_IDLE_FACTORY_SHA256 = "d30b414066703652ed8d59cf668c0db4f6d8fed0aeebb1f9eb7ac5ed46f6fc22"
-CURRENT_SOURCE_FACTORY_SHA256 = "7629d84c5b504b8cfee534bee3a57b8ac937a8a9149ed7a287e8c86acb051f47"
-SDK_SOURCE_SUPPLIER_SHA256 = "187701681500e33d8b8afe849ecf6dc38ef62046b8ada3bc3905179fadbf74d7"
+CURRENT_SOURCE_FACTORY_SHA256 = "a7972d94bd2fd38a86db9a895ed9c8ec412c0ced30502cb1672d4e945c331ec9"
+SDK_SOURCE_SUPPLIER_SHA256 = "54ab2ce2b532eb620ed06885523de904a6af820355814e9057f0c70badab59a9"
 
 
 def _snapshot(root, deadline, *, resource_owner=None):

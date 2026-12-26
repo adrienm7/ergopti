@@ -88,7 +88,7 @@ local function write_report(kind, stage, detail, message, log_paths, deps)
 		exact_message = Logger.redact_message(exact_message)
 	end
 	-- The boot wording is matched by the packaged launch gate; the runtime
-	-- wording must never contain it (tools/diagnostics/macos_launch_gate.py).
+	-- wording must never contain it (tools/diagnostics/macos/launch/macos_launch_gate.py).
 	local where = kind == M.KIND_RUNTIME
 		and string.format("in runtime component '%s'", exact_stage)
 		or string.format("at boot stage '%s'", exact_stage)

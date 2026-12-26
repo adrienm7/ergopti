@@ -10,10 +10,10 @@ Run from the repository root, with the existing genuine core and positive receiv
 
 ```sh
 number_row_control_receiving="$(mktemp -d)"
-python3 -B tools/diagnostics/test_number_row_current_network_companion.py \
-  --receiver tools/diagnostics/number_row_current_network_causal.py \
-  --core-receiver tools/diagnostics/number_row_native_causal.py \
-  --positive-receiver tools/diagnostics/keyboard_geometry_xctest_receipt.py \
+python3 -B tools/diagnostics/macos/number-row/tests/test_number_row_current_network_companion.py \
+  --receiver tools/diagnostics/macos/number-row/number_row_current_network_causal.py \
+  --core-receiver tools/diagnostics/macos/number-row/number_row_native_causal.py \
+  --positive-receiver tools/diagnostics/macos/number-row/keyboard_geometry_xctest_receipt.py \
   --recipe tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw \
   --base-approval tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw \
   --network-approval tools/diagnostics/fixtures/number-row-current-network/http-source-approvals.json.raw \

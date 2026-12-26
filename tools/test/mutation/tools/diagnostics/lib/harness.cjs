@@ -33,7 +33,14 @@ childProcess.execFileSync = (command, args, options) => {
 };
 
 const TOOLS = abs('tools');
-const diagnostics = (name) => abs('tools', 'diagnostics', name);
+/** Each diagnostic's folder, by its name: they are sorted by subject. */
+const folders = new Map(
+	fs
+		.readdirSync(abs('tools', 'diagnostics'), { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => [entry.name, entry.parentPath])
+);
+const diagnostics = (name) => path.join(folders.get(name), name);
 const QUALIFICATION = abs('tools.ci', 'release/dev-release-qualification.cjs');
 
 /** Replaces one resolved module in the require cache with a fake. */

@@ -35,7 +35,7 @@ const os = require('os');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DIAGNOSTICS = path.join(ROOT, 'tools', 'diagnostics');
+const DIAGNOSTICS = path.join(ROOT, 'tools', 'diagnostics', 'hs274');
 const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const CXX = process.env.CXX || 'c++';
 const EXCLUDED = Object.freeze({
@@ -109,7 +109,14 @@ function run(label, command, args) {
 	return true;
 }
 
-const entries = fs.readdirSync(DIAGNOSTICS);
+/** Each suite's folder, by name: the suites stand beside their subject. */
+const folders = new Map(
+	fs
+		.readdirSync(DIAGNOSTICS, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => [entry.name, path.relative(ROOT, entry.parentPath)])
+);
+const entries = [...folders.keys()];
 for (const name of Object.keys(EXCLUDED)) {
 	if (!entries.includes(name))
 		failures.push({
@@ -121,7 +128,7 @@ const suites = entries.filter((name) => /^hs274_.+_test\.py$/.test(name) && !EXC
 if (suites.length === 0)
 	failures.push({
 		kind: 'inventory',
-		label: 'no hs274_*_test.py suite found in tools/diagnostics'
+		label: 'no hs274_*_test.py suite found in tools/diagnostics/hs274'
 	});
 for (const suite of suites) {
 	run(`${PYTHON} -m unittest ${suite}`, PYTHON, [
@@ -129,7 +136,7 @@ for (const suite of suites) {
 		'unittest',
 		'discover',
 		'-s',
-		'tools/diagnostics',
+		folders.get(suite),
 		'-p',
 		suite
 	]);
@@ -145,7 +152,7 @@ try {
 			'-Wextra',
 			'-Werror',
 			'-pthread',
-			path.join('tools', 'diagnostics', source),
+			path.join(folders.get(source), source),
 			'-o',
 			binary
 		]);

@@ -17,7 +17,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '../..');
 const source = fs.readFileSync(
-	path.join(root, 'tools/diagnostics/apple_shortcuts_cold_cli_probe.py'),
+	path.join(root, 'tools/diagnostics/macos/apple-events/apple_shortcuts_cold_cli_probe.py'),
 	'utf8'
 );
 assert.ok(source.length > 0);
@@ -35,7 +35,7 @@ const controls = spawnSync(
 		'unittest',
 		'discover',
 		'-s',
-		'tools/diagnostics',
+		'tools/diagnostics/macos/apple-events',
 		'-p',
 		'apple_shortcuts_cold_cli_probe_test.py',
 		'-v'

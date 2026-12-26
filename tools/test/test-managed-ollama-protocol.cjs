@@ -84,7 +84,7 @@ function assertNativeHTTPClockWorkflow(workflow, expected) {
 			{
 				name: 'Receive actual managed HTTP native clients',
 				if: macRole.condition('launcher-native'),
-				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
+				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos/processes/tests/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/release/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
 				'timeout-minutes': 5
 			}
 		],
@@ -478,31 +478,37 @@ if (process.platform !== 'win32') {
 	process.stdout.write(clockResult.stdout);
 	process.stdout.write(clockResult.stderr);
 	cases.push(['tools/test/macos_managed_ollama_explicit_stream_test.py', 6]);
-	cases.push(['tools/diagnostics/macos_managed_ollama_receiving_test.py', 44]);
+	cases.push(['tools/diagnostics/macos/ollama/macos_managed_ollama_receiving_test.py', 44]);
 	cases.push(['tools/test/managed_ollama_sessions_test.py', 11]);
 	cases.push(['tools/test/managed_ollama_proxy_relay_test.py', 16]);
-	cases.push(['tools/diagnostics/macos_ollama_alias_selector_test.py', 8]);
-	cases.push(['tools/diagnostics/macos_ollama_hint_metadata_test.py', 19]);
-	cases.push(['tools/diagnostics/macos_ollama_serve_command_receiving_test.py', 2]);
-	cases.push(['tools/diagnostics/macos_native_python_probe_io_test.py', 3]);
+	cases.push(['tools/diagnostics/macos/ollama/macos_ollama_alias_selector_test.py', 8]);
+	cases.push(['tools/diagnostics/macos/ollama/macos_ollama_hint_metadata_test.py', 19]);
+	cases.push(['tools/diagnostics/macos/ollama/macos_ollama_serve_command_receiving_test.py', 2]);
+	cases.push(['tools/diagnostics/macos/processes/tests/macos_native_python_probe_io_test.py', 3]);
 	cases.push(['tools/test/macos_managed_ollama_pull_caller_test.py', 19]);
 	cases.push(['tools/test/macos_managed_ollama_cleanup_test.py', 37]);
 	cases.push(['tools/test/managed_source_alias_test.py', 23]);
-	cases.push(['tools/diagnostics/macos_owned_image_alias_test.py', 28]);
+	cases.push(['tools/diagnostics/macos/processes/tests/macos_owned_image_alias_test.py', 28]);
 	cases.push(['tools/test/macos_native_ollama_alias_api_test.py', 5]);
-	cases.push(['tools/diagnostics/macos_source_alias_owner_test.py', 19]);
-	cases.push(['tools/diagnostics/macos_listener_path_identity_test.py', 12]);
-	cases.push(['tools/diagnostics/macos_owned_private_session_test.py', 5]);
+	cases.push(['tools/diagnostics/macos/processes/tests/macos_source_alias_owner_test.py', 19]);
+	cases.push(['tools/diagnostics/macos/processes/tests/macos_listener_path_identity_test.py', 12]);
+	cases.push(['tools/diagnostics/macos/processes/tests/macos_owned_private_session_test.py', 5]);
 	cases.push(['tools/test/macos_bootstrap_tls_numeric_binding_test.py', 8]);
 	cases.push(['tools/test/owned_suspended_image_portable_test.py', 3]);
-	cases.push(['tools/diagnostics/macos_suspended_image_owner_test.py', 44]);
-	cases.push(['tools/diagnostics/macos_ollama_bootstrap_owner_test.py', 24]);
-	cases.push(['tools/diagnostics/macos_trusted_native_guardian_test.py', 10]);
-	cases.push(['tools/diagnostics/macos_guardian_retirement_order_test.py', 6]);
-	cases.push(['tools/diagnostics/macos_ollama_daemon_authority_test.py', 14]);
-	cases.push(['tools/diagnostics/macos_managed_ollama_serve_test.py', 50]);
-	cases.push(['tools/diagnostics/macos_ollama_daemon_authority_reader_test.py', 13]);
-	cases.push(['tools/diagnostics/macos_native_wire_swift_dependencies_test.py', 11]);
+	cases.push(['tools/diagnostics/macos/processes/tests/macos_suspended_image_owner_test.py', 44]);
+	cases.push(['tools/diagnostics/macos/ollama/macos_ollama_bootstrap_owner_test.py', 24]);
+	cases.push(['tools/diagnostics/macos/processes/tests/macos_trusted_native_guardian_test.py', 10]);
+	cases.push([
+		'tools/diagnostics/macos/processes/tests/macos_guardian_retirement_order_test.py',
+		6
+	]);
+	cases.push(['tools/diagnostics/macos/ollama/macos_ollama_daemon_authority_test.py', 14]);
+	cases.push(['tools/diagnostics/macos/ollama/macos_managed_ollama_serve_test.py', 50]);
+	cases.push(['tools/diagnostics/macos/ollama/macos_ollama_daemon_authority_reader_test.py', 13]);
+	cases.push([
+		'tools/diagnostics/macos/processes/tests/macos_native_wire_swift_dependencies_test.py',
+		11
+	]);
 	// Preserve the original 37 controls, seven atomic-result receiving laws and
 	// the failure summary that names a failed native Go test in the job log,
 	// plus the frozen Linux receipt's refusal of the identities added since and

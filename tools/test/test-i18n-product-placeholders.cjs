@@ -183,7 +183,7 @@ const PATH_ONLY = {
 	[`${repoPaths.rel('tools.build')}/generators.cjs`]: 'declares the folder as a generator input',
 	[`${repoPaths.rel('tools.codegen')}/menu/codegen-linux-menu-icons.cjs`]:
 		'reads the flags, not texts',
-	[`${repoPaths.rel('tools')}/diagnostics/macos_metrics_apps_page.py`]:
+	[`${repoPaths.rel('tools')}/diagnostics/macos/windows/macos_metrics_apps_page.py`]:
 		'hands the folder to the page',
 	[`${repoPaths.rel('tools.lib')}/menu/menu-native-startup-binding.cjs`]:
 		'checks the generator source; codegen-startup-tray fills',

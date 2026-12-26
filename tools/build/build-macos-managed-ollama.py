@@ -449,8 +449,13 @@ def _run_native_go_tests(
     options, candidate, env, contract, fingerprint, architecture, cancellation
 ) -> None:
     """Hold the actual Darwin test PGID until native retirement precedes build."""
-    owner_path = options.repository.resolve() / "tools/diagnostics/macos_owned_process.py"
-    if sha256(owner_path) != fingerprint["tools/diagnostics/macos_owned_process.py"]:
+    owner_path = (
+        options.repository.resolve() / "tools/diagnostics/macos/processes/macos_owned_process.py"
+    )
+    if (
+        sha256(owner_path)
+        != fingerprint["tools/diagnostics/macos/processes/macos_owned_process.py"]
+    ):
         raise ValueError("The native Go process owner source changed")
     spec = importlib.util.spec_from_file_location("ergopti_go_test_owner", owner_path)
     owner = importlib.util.module_from_spec(spec)

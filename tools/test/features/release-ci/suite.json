@@ -7,8 +7,8 @@
 			"ordinal": 9,
 			"name": "Windows Group 7 receipt parser refuses incomplete and malformed native evidence",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/diagnostics/test_windows_group7_receipt.cjs"],
-			"repro": "node tools/diagnostics/test_windows_group7_receipt.cjs"
+			"args": ["tools/diagnostics/windows/test_windows_group7_receipt.cjs"],
+			"repro": "node tools/diagnostics/windows/test_windows_group7_receipt.cjs"
 		},
 		{
 			"id": "js-0003",

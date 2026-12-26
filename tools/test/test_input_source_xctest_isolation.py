@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import Mock, call, patch
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/diagnostics"))
+sys.path.insert(0, str(ROOT / "tools/diagnostics/macos/number-row"))
 try:
     isolation = importlib.import_module("input_source_xctest_isolation")
 finally:
@@ -242,7 +242,7 @@ class IsolationControls(unittest.TestCase):
                 print("real parent exit0 refused; exact descendant retired")
         """)
         result = isolation.subprocess.run(
-            [sys.executable, "-c", controller, str(ROOT / "tools/diagnostics")],
+            [sys.executable, "-c", controller, str(ROOT / "tools/diagnostics/macos/number-row")],
             capture_output=True,
             text=True,
             timeout=15,

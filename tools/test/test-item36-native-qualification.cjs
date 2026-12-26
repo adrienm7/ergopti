@@ -12,9 +12,9 @@ module.exports = function run({ workflow, admitItem36Selector, ITEM36_FILTER }) 
 	const path = require('node:path');
 	const { execFileSync } = require('node:child_process');
 	const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
-	const reader = require('../diagnostics/item36_xctest_evidence.cjs');
+	const reader = require('../diagnostics/macos/xctest/item36_xctest_evidence.cjs');
 	const stageSource = require('./fixtures/macos-stage-source.cjs');
-	const full = require('../diagnostics/swift_xctest_evidence.cjs');
+	const full = require('../diagnostics/macos/xctest/swift_xctest_evidence.cjs');
 	const repository = path.resolve(__dirname, '../..');
 	const classes = [
 		'ReleaseArchiveStagingTests',

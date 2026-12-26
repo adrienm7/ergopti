@@ -18,8 +18,8 @@
 			"{tools.build}/build_macos_app.sh",
 			"{tools.build}/macos-release-*.cjs",
 			"{tools.build}/macos-update-identity.*",
-			"{tools}/diagnostics/macos_update_proof*",
-			"{tools}/diagnostics/published_releases.py",
+			"{tools}/diagnostics/macos/update/**",
+			"{tools}/diagnostics/updates/published_releases.py",
 			"{github.workflows}/macos-update-proof.yml"
 		]
 	},
@@ -36,7 +36,7 @@
 	"remap-runtime-build.yml": {
 		"remap-runtime": [
 			"{github.workflows}/remap-runtime-build.yml",
-			"{tools}/diagnostics/hs274*",
+			"{tools}/diagnostics/hs274/**",
 			"{tools}/diagnostics/fixtures/hs274*",
 			"{tools.build}/remap_runtime*",
 			"{tools.build}/owned_runtime*",
@@ -45,7 +45,7 @@
 	},
 	"probe-macos-tis-cache.yml": {
 		"tis-probe": [
-			"{tools}/diagnostics/macos_tis_cache_probe.swift",
+			"{tools}/diagnostics/macos/text-input/macos_tis_cache_probe.swift",
 			"{github.workflows}/probe-macos-tis-cache.yml"
 		]
 	},
