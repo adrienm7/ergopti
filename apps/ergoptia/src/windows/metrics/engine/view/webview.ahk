@@ -531,10 +531,14 @@ KLWV_AbortOpen(gui, controller, udir) {
 }
 
 KLWV_IsCurrent(which, Epoch := 0) {
-	if !KLWV.windows.Has(which)
-		return false
-	entry := KLWV.windows[which]
-	return (Epoch = 0 || (entry.Has("epoch") && entry["epoch"] = Epoch))
+	; Nothing closes the window between two looks at the table
+	PreviousCritical := Critical("On")
+	try {
+		if !KLWV.windows.Has(which)
+			return false
+		entry := KLWV.windows[which]
+		return (Epoch = 0 || (entry.Has("epoch") && entry["epoch"] = Epoch))
+	} finally Critical(PreviousCritical)
 }
 
 KLWV_IsAlive(entry) {
