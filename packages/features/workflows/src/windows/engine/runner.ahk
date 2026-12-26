@@ -289,6 +289,10 @@ class WorkflowRunner {
 					State.CancelTimer := this.Ports["after"].Call(Effect["deadline_ms"],
 						ObjBindMethod(this, "Expire", State, Token, Effect))
 				this.Ports["on_step"].Call(State.Workflow, Effect)
+				; Escape or the deadline may have landed while the step was announced:
+				; its effect is already canceled, so it must not be performed.
+				if State.Token != Token || !this.Current(State)
+					continue
 				this.Ports["perform"].Call(Effect, ObjBindMethod(this, "Answer", State, Token), State.Workflow)
 				if !State.Again
 					break

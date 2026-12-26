@@ -21,7 +21,8 @@
 ; ============================================
 
 _TWRC_World() {
-	World := { Effects: [], Dones: [], Timers: [], Canceled: [], Ends: [], Lines: [], OnPerform: 0, Runner: 0 }
+	World := { Effects: [], Dones: [], Timers: [], Canceled: [], Ends: [], Lines: [], OnPerform: 0,
+		OnStep: 0, Runner: 0 }
 	World.Runner := WorkflowRunner(Map("catalogue", WorkflowCatalogue(),
 		"timeouts", Map("step_timeout_ms", 10, "screen_step_timeout_ms", 20, "shell_timeout_ms", 30,
 			"wait_for_poll_ms", 5),
@@ -29,7 +30,7 @@ _TWRC_World() {
 		"perform", _TWRC_Perform.Bind(World),
 		"cancel", (Effect) => World.Canceled.Push(Effect),
 		"approval", (Id) => "",
-		"on_step", (*) => 0,
+		"on_step", (Workflow, Effect) => IsObject(World.OnStep) ? World.OnStep.Call(Effect) : 0,
 		"on_end", (Workflow, Outcome) => World.Ends.Push(Outcome)))
 	return World
 }
@@ -220,6 +221,28 @@ _TWRC_AbortWhileDriving(World) {
 	AssertEqual(1, World.Effects.Length)
 }
 _TWRC_Test("an abort from inside a step takes effect at once", _TWRC_AbortWhileDriving)
+
+; Escape can land while the editor is told that a step starts.
+_TWRC_AbortOnStep(World) {
+	World.OnStep := (Effect) => World.Runner.Abort("w")
+	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a"), _TWRC_Set("b")]))
+	AssertEqual(0, World.Effects.Length, "the step of a canceled run is not performed")
+	AssertEqual(1, World.Ends.Length)
+	AssertEqual("aborted", World.Ends[1]["op"])
+	AssertEqual("aborted", World.Ends[1]["reason"])
+	AssertFalse(World.Runner.IsRunning())
+	AssertEqual(1, World.Timers[1].Stops)
+}
+_TWRC_Test("an abort as a step starts performs nothing", _TWRC_AbortOnStep)
+
+_TWRC_DeadlineOnStep(World) {
+	World.OnStep := (Effect) => World.Timers[World.Timers.Length].Fn.Call()
+	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a"), _TWRC_Set("b")]))
+	AssertEqual(0, World.Effects.Length, "an effect already past its deadline is not performed")
+	AssertEqual(1, World.Ends.Length)
+	AssertEqual("timeout", World.Ends[1]["reason"])
+}
+_TWRC_Test("a deadline as a step starts performs nothing", _TWRC_DeadlineOnStep)
 
 _TWRC_AbortEverything(World) {
 	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a")], "one"))
