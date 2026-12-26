@@ -46,4 +46,8 @@ return {
 	"tests.unit.gestures.engine.actions.test_terminal_watch_emitting",
 	"tests.unit.gestures.engine.programs.test_program_owner_emitting",
 	"tests.unit.gestures.adapters.actions.test_pointer_command_emitting",
+	"tests.unit.gestures.test_menu_gesture_rows",
+	"tests.unit.gestures.test_desktop_overlap_notice",
+	"tests.unit.gestures.test_binding_source_stores",
+	"tests.unit.gestures.test_gesture_scope_owner",
 }
