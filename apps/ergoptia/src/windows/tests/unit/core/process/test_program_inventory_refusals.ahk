@@ -152,6 +152,10 @@ _PINR_RefusedLook() {
 			AssertEqual("file 0 0", _PINV_Is(Said.Info), "a file the user may not read, at reading " . Nth)
 			AssertEqual("Program read eligibility unavailable.", Said("CreateFileW", Nth, 32, -1))
 		}
+		Closed := []
+		NativeCalls_With([["kernel32\CloseHandle", (Args*) => (Closed.Push(Args[2]), NativeCalls_Real("kernel32\CloseHandle", Args*))]],
+			() => Said("CreateFileW", 2, 5, -1))
+		AssertEqual(2, Closed.Length, "a refused reading has nothing to close")
 		AssertEqual("Program metadata handle retirement refused.", Said("CloseHandle", 1, 6))
 		AssertEqual(1, Inventory.Debts.Length, "the handle is kept for the next look")
 		AssertEqual(true, Inventory.Retire())

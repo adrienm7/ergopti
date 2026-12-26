@@ -15,6 +15,27 @@
 	"equivalents": [
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "global PLC_LastProcesses   := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a list of programs, 0 and 1 are both none: tried with the first list after a start"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "global PLC_PROCESS_SNAPSHOT_DRIVER := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "global PLC_TIMER_DRIVER    := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -23,11 +44,152 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "PLC_Running := false",
+			"original": "PLC_Running := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "a start only fails while nothing runs, so the value is already false: tried with a refused and a failing timer"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "ExitCode := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the code before it is read, and a refusal raises: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Result := Map(\"Value\", 0xFFFFFFFF, \"Error\", 0, \"Exception\", \"\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the reason of Windows replaces it whether the call answers or raises: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "PLC_LastProcesses := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a list of programs, 0 and 1 are both none: tried with a pause"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Entry := Buffer(A_PtrSize == 8 ? 568 : 556, 0)",
+			"original": "556",
+			"replacement": "557",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Entry := Buffer(A_PtrSize == 8 ? 568 : 556, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with the list of this machine"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Names[StrGet(Entry.Ptr + (A_PtrSize == 8 ? 44 : 36), 260, \"UTF-16\")] := true",
+			"original": "36",
+			"replacement": "37",
+			"reason": "only a 32-bit driver takes it, and the driver is built for 64 bits: tried with the shipped interpreter"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Names[StrGet(Entry.Ptr + (A_PtrSize == 8 ? 44 : 36), 260, \"UTF-16\")] := true",
+			"original": "260",
+			"replacement": "261",
+			"reason": "a name ends before the 260 letters Windows gives it: tried with the list of this machine"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Names[StrGet(Entry.Ptr + (A_PtrSize == 8 ? 44 : 36), 260, \"UTF-16\")] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name is read: tried with a program that starts and stops"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "32",
+			"replacement": "33",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Time := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Time := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Path := Buffer(65536, 0)",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Path := Buffer(65536, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with this process"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Row := Rows[4], Started := A_TickCount, CanStop := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library writes it before it is read, and a refusal answers -1: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "if _HSE_TerminalOwner is Map && !(_HSE_TerminalOwner.Get(\"Port\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a port, 0 and 1 are both none: tried with and without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "else if _HSE_TerminalReplayPending is Map && !(_HSE_TerminalReplayPending.Get(\"Port\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a port, 0 and 1 are both none: tried with and without one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Row := Rows[3], Started := A_TickCount, Snapshot := Buffer(28, 0)",
+			"original": "28",
+			"replacement": "29",
+			"reason": "the library writes every byte that is read: tried with a capture in progress"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "Row := Rows[3], Started := A_TickCount, Snapshot := Buffer(28, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the library writes every byte that is read: tried with a capture in progress"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
