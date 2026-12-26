@@ -23,7 +23,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
-- [ ] **Bring back the lint and CI commits of `android-alpha`** (`0f92e5c158`, `a6fc43daf1`, still in its history).
+- [ ] **Bring back the lint and CI commits of the phone keyboard** (`0f92e5c158`, `a6fc43daf1`).
 - [ ] **More languages in the word engine:** German first, then Spanish, Italian, Portuguese and Dutch. Afterwards, one
       learning core shared by the phone and the computers.
 - [ ] **Land `v2-reorg-tools-7`** (it holds ranges 5 and 7) after a complete CI run on the three systems, then split
