@@ -1883,588 +1883,588 @@
 			"reason": "The renderer maps every reason outside its closed list, the empty one included, to provider_unavailable."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "\"toggle word expander\", function()",
 			"original": "\"toggle word expander\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; refused and accepted clicks give the same rows, state and notice."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ctx.keymap or type(ctx.keymap.set_terminator_enabled) ~= \"function\" then",
 			"original": "not ctx.keymap or type(ctx.keymap.set_terminator_enabled) ~= \"function\"",
 			"replacement": "false",
 			"reason": "Without the engine method the mutant calls nil; commit_mutation catches it and refuses as before (method removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ctx.keymap or type(ctx.keymap.set_terminator_enabled) ~= \"function\" then",
 			"original": "or",
 			"replacement": "and",
 			"reason": "Without the engine method the mutant calls nil; commit_mutation catches it and refuses as before (method removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if type(def) == \"table\" and not def.custom and def.type ~= \"separator\" and def.key then",
 			"original": "\"separator\"",
 			"replacement": "\"\"",
 			"reason": "Catalogue separators carry no key, so def.key already excludes them; the built list was compared."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "local committed = KeymapLifecycle.commit_mutation(ctx, \"toggle delimiter consumption\", function()",
 			"original": "\"toggle delimiter consumption\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; refused and accepted clicks give the same rows, state and notice."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ctx.keymap or type(ctx.keymap.set_terminators_consume) ~= \"function\" then return false end",
 			"original": "not ctx.keymap or type(ctx.keymap.set_terminators_consume) ~= \"function\"",
 			"replacement": "false",
 			"reason": "Without the engine method the mutant calls nil; commit_mutation catches it and refuses as before (method removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ctx.keymap or type(ctx.keymap.set_terminators_consume) ~= \"function\" then return false end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "Without the engine method the mutant calls nil; commit_mutation catches it and refuses as before (method removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "\"remove custom word expander\", function()",
 			"original": "\"remove custom word expander\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; refused and accepted clicks give the same rows, state and notice."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not word_expanders_ready() then return false end",
 			"original": "not word_expanders_ready()",
 			"replacement": "false",
 			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not word_expanders_ready() then return false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "\"add custom word expander\", function()",
 			"original": "\"add custom word expander\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; refused and accepted clicks give the same rows, state and notice."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "or type(ctx.keymap.add_custom_terminator) ~= \"function\" then",
 			"original": "or",
 			"replacement": "and",
 			"reason": "Without the engine method the mutant calls nil; commit_mutation catches it and refuses as before (method removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if is_base then return true end",
 			"original": "is_base",
 			"replacement": "true",
 			"reason": "The click return of an engine delay row is ignored by the menu; state, engine and redraw are unchanged."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ok or not win or type(win.open) ~= \"function\" then return end",
 			"original": "not ok or not win or type(win.open) ~= \"function\"",
 			"replacement": "false",
 			"reason": "A missing or unopenable window ends in pcall(win.open) or an early return; clicking was tried with both."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ok or not win or type(win.open) ~= \"function\" then return end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "A missing or unopenable window ends in pcall(win.open) or an early return; clicking was tried with both."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "\"change magic key\", function()",
 			"original": "\"change magic key\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; refused and accepted clicks give the same rows, state and notice."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "local restored = ctx.keymap.set_trigger_char(previous) == true",
 			"original": "==",
 			"replacement": "~=",
 			"reason": "Only the wording of the rollback log line changes; the engine is restored by the same call."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "local restored = ctx.keymap.set_trigger_char(previous) == true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only the wording of the rollback log line changes; the engine is restored by the same call."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "restored and \"committed\" or \"FAILED\")",
 			"original": "and",
 			"replacement": "or",
 			"reason": "Only the wording of the rollback log line changes."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "restored and \"committed\" or \"FAILED\")",
 			"original": "or",
 			"replacement": "and",
 			"reason": "Only the wording of the rollback log line changes."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ctx.keymap or type(ctx.keymap.set_repeat_feature_enabled) ~= \"function\" then return false end",
 			"original": "not ctx.keymap or type(ctx.keymap.set_repeat_feature_enabled) ~= \"function\"",
 			"replacement": "false",
 			"reason": "Without the setter the mutant pcalls nil, which is refused and returns false like the guard (setter removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ctx.keymap or type(ctx.keymap.set_repeat_feature_enabled) ~= \"function\" then return false end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "Without the setter the mutant pcalls nil, which is refused and returns false like the guard (setter removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ctx.keymap or type(ctx.keymap[setter]) ~= \"function\" then return false end",
 			"original": "not ctx.keymap or type(ctx.keymap[setter]) ~= \"function\"",
 			"replacement": "false",
 			"reason": "Without the setter the mutant pcalls nil, which is refused and returns false like the guard (setter removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not ctx.keymap or type(ctx.keymap[setter]) ~= \"function\" then return false end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "Without the setter the mutant pcalls nil, which is refused and returns false like the guard (setter removed in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not exp_item then return {} end",
 			"original": "not exp_item",
 			"replacement": "false",
 			"reason": "The item is always set: build_management returns nil earlier when its frame is missing (each frame refused in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not exp_item then return {} end",
 			"original": "{}",
 			"replacement": "nil",
 			"reason": "The item is always set: build_management returns nil earlier when its frame is missing (each frame refused in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not bubble_item then return {} end",
 			"original": "not bubble_item",
 			"replacement": "false",
 			"reason": "The item is always set: build_management returns nil earlier when its frame is missing (each frame refused in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not bubble_item then return {} end",
 			"original": "{}",
 			"replacement": "nil",
 			"reason": "The item is always set: build_management returns nil earlier when its frame is missing (each frame refused in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not delays_item then return {} end",
 			"original": "not delays_item",
 			"replacement": "false",
 			"reason": "The item is always set: build_management returns nil earlier when its frame is missing (each frame refused in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/management.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
 			"source": "if not delays_item then return {} end",
 			"original": "{}",
 			"replacement": "nil",
 			"reason": "The item is always set: build_management returns nil earlier when its frame is missing (each frame refused in test)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "return KeymapLifecycle.commit_mutation(ctx, \"admit personal file section\", function() return false end)",
 			"original": "\"admit personal file section\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; the refused click behaves the same (refusals tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "return KeymapLifecycle.commit_mutation(ctx, \"admit canonical personal section choice\", function() return false end)",
 			"original": "\"admit canonical personal section choice\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; the refused click behaves the same (refusals tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "if will_enable and not KeymapLifecycle.ensure_started(ctx, \"enable custom hotstring section\") then return end",
 			"original": "\"enable custom hotstring section\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; the refused click behaves the same (refusals tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "KeymapLifecycle.commit_mutation(ctx, \"toggle custom hotstring section\", function()",
 			"original": "\"toggle custom hotstring section\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; the refused click behaves the same (refusals tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "assert(id == \"personal_info\", \"selected hotstring module has no scope owner\")",
 			"original": "\"selected hotstring module has no scope owner\"",
 			"replacement": "\"\"",
 			"reason": "Assertion message only; the refused switch answers false either way."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "and type(owner.is_enabled) == \"function\", \"hotstring module acknowledgement owner is unavailable\")",
 			"original": "\"hotstring module acknowledgement owner is unavailable\"",
 			"replacement": "\"\"",
 			"reason": "Assertion message only; the refused switch answers false either way."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "assert(type(enabled) == \"boolean\", \"hotstring module snapshot must be boolean\")",
 			"original": "\"hotstring module snapshot must be boolean\"",
 			"replacement": "\"\"",
 			"reason": "Assertion message only; the refused switch answers false either way."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "local committed = KeymapLifecycle.commit_mutation(ctx, \"set hotstring category scope\", function()",
 			"original": "\"set hotstring category scope\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; the refused click behaves the same (refusals tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "KeymapLifecycle.commit_mutation(ctx, \"restore hotstring module choices\", function()",
 			"original": "\"restore hotstring module choices\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; the refused click behaves the same (refusals tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "{ hotstring_scope_all_sections = function() return false end },",
 			"original": "false",
 			"replacement": "true",
 			"reason": "The row action is replaced right after admission, so the declared command is never run."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "local has_real = false",
 			"original": "false",
 			"replacement": "true",
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "if type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder then",
 			"original": "type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder",
 			"replacement": "true",
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "if type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder then",
 			"original": "and",
 			"replacement": "or",
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "if type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder then",
 			"original": "\"-\"",
 			"replacement": "\"\"",
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "if has_real then",
 			"original": "has_real",
 			"replacement": "true",
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/custom.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
 			"source": "if not has_real then return true end",
 			"original": "not has_real",
 			"replacement": "false",
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "local LOG = \"menu.hotstrings_scope\"",
 			"original": "\"menu.hotstrings_scope\"",
 			"replacement": "\"\"",
 			"reason": "Log tag only; the rows and answers built over real inputs are identical with an empty tag."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "for section in pairs(left.sections or {}) do sections[section] = true end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The set is walked with pairs over its keys, so a false value still visits the section."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "for section in pairs(right.sections or {}) do sections[section] = true end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The set is walked with pairs over its keys, so a false value still visits the section."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "table.sort(groups, function(left, right) return left.id < right.id end)",
 			"original": "<",
 			"replacement": "<=",
 			"reason": "Group identities are unique keys of the inventory, so < and <= order them identically."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "base_after = mode == \"recommended\" and Manifest.recommended_for(require(\"settings.engine.keys\").KEY.HOTSTRINGS_EXPANSION_DELAY)",
 			"original": "==",
 			"replacement": "~=",
 			"reason": "Recommended and default expansion delay are both 0.75 s today (read from the manifest)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "base_after = mode == \"recommended\" and Manifest.recommended_for(require(\"settings.engine.keys\").KEY.HOTSTRINGS_EXPANSION_DELAY)",
 			"original": "\"recommended\"",
 			"replacement": "\"\"",
 			"reason": "Recommended and default expansion delay are both 0.75 s today (read from the manifest)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "if #names == 0 then return true end",
 			"original": "#names == 0",
 			"replacement": "false",
 			"reason": "Reloading an empty list runs a registry transaction that does nothing and answers true."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "return keymap.registry_transaction(\"hotstrings scope priorities\", function()",
 			"original": "\"hotstrings scope priorities\"",
 			"replacement": "\"\"",
 			"reason": "Transaction label only, used in diagnostics."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "for key in pairs(before) do if not after[key] then groups[Conflicts.parse_entry_key(key) or \"\"] = true end end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Changed groups are read as keys of the set; a false value or another fallback name reloads the same groups."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "for key in pairs(before) do if not after[key] then groups[Conflicts.parse_entry_key(key) or \"\"] = true end end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "Changed groups are read as keys of the set; a false value or another fallback name reloads the same groups."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "for key in pairs(after) do if not before[key] then groups[Conflicts.parse_entry_key(key) or \"\"] = true end end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Changed groups are read as keys of the set; a false value or another fallback name reloads the same groups."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "for key in pairs(after) do if not before[key] then groups[Conflicts.parse_entry_key(key) or \"\"] = true end end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "Changed groups are read as keys of the set; a false value or another fallback name reloads the same groups."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "groups[\"\"] = nil",
 			"original": "groups[\"\"] = nil",
 			"replacement": "do end",
 			"reason": "Only an unparsable word key reaches the empty name; no registered group has it, so nothing reloads."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "groups[\"\"] = nil",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Only an unparsable word key reaches the empty name; no registered group has it, so nothing reloads."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "local document = assert(Codec.decode(content or \"\"), \"hotstring preferences are malformed\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An absent file has no leaves; the placeholder text is never written (absent source tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "local document = assert(Codec.decode(content or \"\"), \"hotstring preferences are malformed\")",
 			"original": "\"hotstring preferences are malformed\"",
 			"replacement": "\"\"",
 			"reason": "An absent file has no leaves; the placeholder text is never written (absent source tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/scope.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
 			"source": "return Writer.prepare_batch(path, LeafRows.prepare(content or \"\", operations), files, source)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An absent file has no leaves; the placeholder text is never written (absent source tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/hotstrings.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
 			"source": "local LOG           = \"menu_hotstrings\"",
 			"original": "\"menu_hotstrings\"",
 			"replacement": "\"\"",
 			"reason": "Log tag only; refused clicks draw the same menu."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/hotstrings.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
 			"source": "if will_enable and not KeymapLifecycle.ensure_started(ctx, \"enable hotstring group\") then return end",
 			"original": "\"enable hotstring group\"",
 			"replacement": "\"\"",
 			"reason": "Reason text for the start diagnostic; the user notice is the same (failed start tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/hotstrings.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
 			"source": "if will_enable and not KeymapLifecycle.ensure_started(ctx, \"enable hotstring section\") then return end",
 			"original": "\"enable hotstring section\"",
 			"replacement": "\"\"",
 			"reason": "Reason text for the start diagnostic; the user notice is the same (failed start tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/hotstrings.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
 			"source": "if enable and not KeymapLifecycle.ensure_started(ctx, \"enable language sections\") then return end",
 			"original": "\"enable language sections\"",
 			"replacement": "\"\"",
 			"reason": "Reason text for the start diagnostic; the user notice is the same (failed start tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/hotstrings.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
 			"source": "if enabled and not KeymapLifecycle.ensure_started(ctx, \"enable extension hotstrings\") then return false end",
 			"original": "\"enable extension hotstrings\"",
 			"replacement": "\"\"",
 			"reason": "Reason text for the start diagnostic; the user notice is the same (failed start tried)."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/language_rows.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/language_rows.lua",
 			"source": "local LOG = \"hotstrings.language_rows\"",
 			"original": "\"hotstrings.language_rows\"",
 			"replacement": "\"\"",
 			"reason": "Log tag only; the rows and answers built over real inputs are identical with an empty tag."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/status.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/status.lua",
 			"source": "local LOG = \"hotstrings.ui.menu.status\"",
 			"original": "\"hotstrings.ui.menu.status\"",
 			"replacement": "\"\"",
 			"reason": "Log tag only; the rows and answers built over real inputs are identical with an empty tag."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/status.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/status.lua",
 			"source": "if type(keymap.taps_down) == \"function\" then",
 			"original": "type(keymap.taps_down) == \"function\"",
 			"replacement": "true",
 			"reason": "A missing reader is pcalled and fails, adding no condition; the empty engine was tried."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/status.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/status.lua",
 			"source": "if not ok then",
 			"original": "not ok",
 			"replacement": "false",
 			"reason": "A failing reader leaves an error string that matches no condition; only the log line differs."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/status.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/status.lua",
 			"source": "if type(keymap.text_automation_state) == \"function\" then",
 			"original": "type(keymap.text_automation_state) == \"function\"",
 			"replacement": "true",
 			"reason": "A missing reader is pcalled and fails, adding no condition; the empty engine was tried."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/status.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/status.lua",
 			"source": "if #conditions == 0 then return nil, nil end",
 			"original": "nil, nil",
 			"replacement": "nil",
 			"reason": "Callers read two values; a missing second value and nil are the same to them."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/typography_rows.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/typography_rows.lua",
 			"source": "local LOG = \"hotstrings.typography_rows\"",
 			"original": "\"hotstrings.typography_rows\"",
 			"replacement": "\"\"",
 			"reason": "Log tag only; the rows and answers built over real inputs are identical with an empty tag."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/typography_rows.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/typography_rows.lua",
 			"source": "if not applied then Logger.error(LOG, \"hotstrings.typography.%s was saved but not applied.\", name) end",
 			"original": "not applied",
 			"replacement": "true",
 			"reason": "Only whether the not-applied log line is written; the click answers the same."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/typography_rows.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/typography_rows.lua",
 			"source": "if not applied then Logger.error(LOG, \"hotstrings.typography.%s was saved but not applied.\", name) end",
 			"original": "not applied",
 			"replacement": "false",
 			"reason": "Only whether the not-applied log line is written; the click answers the same."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/typography_rows.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/typography_rows.lua",
 			"source": "if not applied then Logger.error(LOG, \"hotstrings.typography.%s was saved but not applied.\", name) end",
 			"original": "not",
 			"replacement": "",
 			"reason": "Only whether the not-applied log line is written; the click answers the same."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/typography_rows.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/typography_rows.lua",
 			"source": "if not applied then Logger.error(LOG, \"hotstrings.typography.%s was saved but not applied.\", name) end",
 			"original": "Logger.error(LOG, \"hotstrings.typography.%s was saved but not applied.\", name)",
 			"replacement": "do end",
 			"reason": "Only whether the not-applied log line is written; the click answers the same."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/programmatic_hotstrings.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/programmatic_hotstrings.lua",
 			"source": "if Publication.pending() then",
 			"original": "Publication.pending()",
 			"replacement": "true",
 			"reason": "Only whether the retained-inverse log line is written."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/programmatic_hotstrings.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/programmatic_hotstrings.lua",
 			"source": "if Publication.pending() then",
 			"original": "Publication.pending()",
 			"replacement": "false",
 			"reason": "Only whether the retained-inverse log line is written."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/programmatic_hotstrings.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/programmatic_hotstrings.lua",
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The continuation always ran first, so the policy returns its outcome and ignores this value."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/counter.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/counter.lua",
 			"source": "local LOG    = \"hotstring_counter\"",
 			"original": "\"hotstring_counter\"",
 			"replacement": "\"\"",
 			"reason": "Log tag only; the rows and answers built over real inputs are identical with an empty tag."
 		},
 		{
-			"file": "apps/ergoptia/src/macos/hotstrings/ui/menu/counter.lua",
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/counter.lua",
 			"source": "error(\"The menu context carries a malformed extension catalogue\", 0)",
 			"original": "0",
 			"replacement": "1",
