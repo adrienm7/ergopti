@@ -29,7 +29,7 @@ cost_neighbour = 4
 cost_doubled = 4
 cost_swapped = 5
 cost_missing = 9
-cost_other = 18
+cost_other = 34
 # A word stopped before its end (« bonj »): the longer word it starts competes
 # at this cost, and wins by leaving it alone.
 cost_unfinished = 15
@@ -52,7 +52,7 @@ min_times = 2
 gain = 6
 new_word_score = 55
 # The least a word scores after the word it was learned to follow.
-pair_score = 76
+pair_score = 84
 # The most words and pairs remembered; the least used go first.
 max_entries = 5000
 # Longer than this is no word.
@@ -67,8 +67,6 @@ min_count_unlisted = 20
 capital_share = 0.7
 
 [pairs]
-min_context = 5
-min_count = 3
 max_words = 40
 # What the context must bring over the score without it.
 min_gain = 3
@@ -76,8 +74,6 @@ discount = 0.5
 doubt = 5
 
 [triples]
-min_context = 20
-min_count = 4
 max_words = 6
 min_gain = 3
 discount = 0.5
@@ -91,6 +87,11 @@ sentences = 2000
 key_word_min_length = 4
 
 [languages.fr]
+# How often a context, and a word after it, must have been seen to be kept.
+# Occurrences count with the weight of their text (context_sources.json).
+pairs = { min_context = 5, min_count = 6 }
+triples = { min_context = 40, min_count = 8 }
+vocabulary = { min_count_unlisted = 60 }
 ligature = true
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
@@ -98,6 +99,8 @@ elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "qu
 stock_names = ["boston", "john", "ken", "marie", "mary", "sami", "tom", "yanni", "ziri"]
 
 [languages.en]
+pairs = { min_context = 5, min_count = 3 }
+triples = { min_context = 20, min_count = 4 }
 ligature = false
 elisions = []
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]

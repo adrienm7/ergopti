@@ -37,7 +37,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { parse } = require('smol-toml');
 
-const { withLigature } = require('./build-dictionaries.cjs');
+const { normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const LANGUAGES_DIR = repoPaths.abs('dictionary.package', 'catalog/languages');
@@ -124,7 +124,7 @@ function isHeldOut(tokens, rule, names) {
 // =========================================
 // =========================================
 
-const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+const bump = (map, key, by) => map.set(key, (map.get(key) || 0) + by);
 
 /** Counts what follows each context. */
 class Followers {
@@ -136,18 +136,19 @@ class Followers {
 	/**
 	 * @param {string} context One or two words.
 	 * @param {string} word The word that follows.
+	 * @param {number} weight What one occurrence counts for.
 	 * @returns {void}
 	 */
-	add(context, word) {
-		bump(this.totals, context);
+	add(context, word, weight) {
+		bump(this.totals, context, weight);
 		if (!this.words.has(context)) this.words.set(context, new Map());
-		bump(this.words.get(context), word);
+		bump(this.words.get(context), word, weight);
 	}
 }
 
 /**
  * Counts the words, pairs and triples of the learned sentences.
- * @param {string[][]} sentences Tokenized sentences.
+ * @param {{tokens: string[], weight: number}[]} sentences Tokenized sentences.
  * @returns {object} The counts.
  */
 function countWords(sentences) {
@@ -159,22 +160,22 @@ function countWords(sentences) {
 		pairs: new Followers(),
 		triples: new Followers()
 	};
-	for (const tokens of sentences) {
+	for (const { tokens, weight } of sentences) {
 		for (let i = 1; i < tokens.length; i++) {
 			const token = tokens[i];
 			if (token === START || token === BREAK) continue;
 			const word = token.toLowerCase();
 			const before = tokens[i - 1].toLowerCase();
-			counts.total++;
-			bump(counts.words, word);
+			counts.total += weight;
+			bump(counts.words, word, weight);
 			if (before !== START) {
 				if (!counts.inside.has(word)) counts.inside.set(word, new Map());
-				bump(counts.inside.get(word), token);
-				if (token !== word) bump(counts.capitals, word);
+				bump(counts.inside.get(word), token, weight);
+				if (token !== word) bump(counts.capitals, word, weight);
 			}
-			counts.pairs.add(before, word);
+			counts.pairs.add(before, word, weight);
 			if (i > 1 && before !== START && before !== BREAK) {
-				counts.triples.add(`${tokens[i - 2].toLowerCase()} ${before}`, word);
+				counts.triples.add(`${tokens[i - 2].toLowerCase()} ${before}`, word, weight);
 			}
 		}
 	}
@@ -217,8 +218,11 @@ function spelling(word, counts, share) {
  */
 function chooseVocabulary(counts, dictionary, refused, rules) {
 	const chosen = [];
+	const charset = readCharset();
 	for (const [word, count] of counts.words) {
 		if (count < rules.min_count || refused.has(word)) continue;
+		// A foreign name may hold a letter no engine can read.
+		if (normalise(word.replaceAll('’', ''), charset) === null) continue;
 		const shown = spelling(word, counts, rules.capital_share);
 		const unlisted = count >= rules.min_count_unlisted;
 		const elided = word.includes('’');
@@ -321,40 +325,41 @@ function render(language, source, vocabulary, pairs, triples) {
  * Builds a language from its sentences.
  * @param {string} language Language code.
  * @param {object} source Its record.
- * @param {string[]} lines Its sentences.
+ * @param {{lines: string[], weight: number}[]} texts Its inputs; the measured sentences come from the first.
  * @param {object} constants Parsed context.toml.
  * @returns {{context: string, heldOut: string}} The two files.
  */
-function buildLanguage(language, source, lines, constants) {
-	const { elisions, ligature, stock_names: stock } = constants.languages[language];
+function buildLanguage(language, source, texts, constants) {
+	const chosen = constants.languages[language];
+	const { elisions, ligature, stock_names: stock } = chosen;
 	const names = new Set(stock);
 	const refused = new Set([...stock, ...readWords(source.never_suggested)]);
 	const learned = [];
 	const aside = [];
-	for (const line of lines) {
-		const tokens = tokenise(line, elisions, ligature);
-		if (isHeldOut(tokens, constants.held_out, names))
-			aside.push(ligature ? line.replace(/\p{L}+/gu, withLigature) : line);
-		else learned.push(tokens);
+	for (const [i, { lines, weight }] of texts.entries()) {
+		for (const line of lines) {
+			const tokens = tokenise(line, elisions, ligature);
+			if (!isHeldOut(tokens, constants.held_out, names)) learned.push({ tokens, weight });
+			else if (i === 0) aside.push(ligature ? line.replace(/\p{L}+/gu, withLigature) : line);
+		}
 	}
 	const counts = countWords(learned);
-	const vocabulary = chooseVocabulary(
-		counts,
-		readDictionary(language),
-		refused,
-		constants.vocabulary
-	);
+	const vocabulary = chooseVocabulary(counts, readDictionary(language), refused, {
+		...constants.vocabulary,
+		...chosen.vocabulary
+	});
 	const alone = new Map(vocabulary.map(({ word, score: value }) => [word, value]));
 	const known = (word) => alone.has(word);
 	const step = constants.ranking.fallback_cost;
 	const pairs = chooseFollowers(
 		counts.pairs,
-		constants.pairs,
+		{ ...constants.pairs, ...chosen.pairs },
 		known,
 		(_context, word) => alone.get(word) - step
 	);
 	const pairScore = new Map([...pairs].map(([context, words]) => [context, new Map(words)]));
-	const triples = chooseFollowers(counts.triples, constants.triples, known, (context, word) => {
+	const kept = { ...constants.triples, ...chosen.triples };
+	const triples = chooseFollowers(counts.triples, kept, known, (context, word) => {
 		const pair = pairScore.get(context.slice(context.indexOf(' ') + 1))?.get(word);
 		return Math.max(pair ?? 0, alone.get(word) - step) - step;
 	});
@@ -407,21 +412,21 @@ function readDictionary(language) {
 
 /**
  * The sentences of an input, downloaded once and refused unless its digest is the pinned one.
- * @param {object} source The language's record.
+ * @param {object} input One input of a language.
  * @param {string} folder Where the downloads are kept.
  * @returns {Promise<string[]>} Distinct sentences, in order.
  */
-async function readInput(source, folder) {
-	const file = path.join(folder, source.input.file);
+async function readInput(input, folder) {
+	const file = path.join(folder, input.file);
 	if (!fs.existsSync(file)) {
-		const response = await fetch(source.input.url);
-		if (!response.ok) throw new Error(`${source.input.url}: HTTP ${response.status}`);
+		const response = await fetch(input.url);
+		if (!response.ok) throw new Error(`${input.url}: HTTP ${response.status}`);
 		fs.mkdirSync(folder, { recursive: true });
 		fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()));
 	}
 	const bytes = fs.readFileSync(file);
-	if (sha256(bytes) !== source.input.sha256) {
-		throw new Error(`${file}: SHA-256 ${sha256(bytes)}, pinned ${source.input.sha256}`);
+	if (sha256(bytes) !== input.sha256) {
+		throw new Error(`${file}: SHA-256 ${sha256(bytes)}, pinned ${input.sha256}`);
 	}
 	return [...new Set(zlib.gunzipSync(bytes).toString('utf8').split('\n').filter(Boolean))];
 }
@@ -445,8 +450,11 @@ async function main(argv) {
 		);
 		const texts = [];
 		if (folder) {
-			const lines = await readInput(source, folder);
-			const built = buildLanguage(source.language, source, lines, constants);
+			const read = [];
+			for (const input of source.inputs) {
+				read.push({ lines: await readInput(input, folder), weight: input.weight });
+			}
+			const built = buildLanguage(source.language, source, read, constants);
 			texts.push(built.context, built.heldOut);
 		}
 		outputs.forEach((output, i) => {

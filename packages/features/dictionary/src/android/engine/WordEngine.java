@@ -448,6 +448,18 @@ public final class WordEngine {
 		}
 	}
 
+	/** Whether a word is right as it is typed: « Etat » may be a name, « etat » is « état ». */
+	private boolean isRight(String word, Letters.Shape shape) {
+		if (!knows(word)) return false;
+		if (shape != Letters.Shape.LOWER || user.knows(word) || names.contains(word)) return true;
+		boolean hidesAccent = false;
+		for (Vocabulary vocabulary : guards) {
+			if (vocabulary.knows(word) && !vocabulary.isOnlyName(word)) return true;
+			hidesAccent |= vocabulary.accented(word) != null;
+		}
+		return !hidesAccent;
+	}
+
 	/** Whether a lower-case word exists for this user. */
 	public boolean knows(String word) {
 		if (user.knows(word) || names.contains(word)) return true;
@@ -493,7 +505,7 @@ public final class WordEngine {
 		}
 		// A capital inside a sentence is a name.
 		if (shape == Letters.Shape.MIXED || (shape == Letters.Shape.TITLE && !context.startsSentence())) return null;
-		if (typed.indexOf(Letters.APOSTROPHE) >= 0 || knows(typed)) return null;
+		if (typed.indexOf(Letters.APOSTROPHE) >= 0 || isRight(typed, shape)) return null;
 
 		Contest contest = new Contest();
 		String plain = letters.fold(typed);
@@ -511,7 +523,7 @@ public final class WordEngine {
 		for (Vocabulary vocabulary : languages) {
 			Place place = new Place(vocabulary, context, learnedAfter);
 			compareSameLetters(place, plain, contest);
-			compareEdits(place, typed, touches, contest);
+			compareEdits(place, typed, shape != Letters.Shape.LOWER, touches, contest);
 			compareSplits(place, context, typed, contest);
 			compareUnfinished(place, typed, contest);
 		}
@@ -544,7 +556,7 @@ public final class WordEngine {
 		if (best >= 0) contest.add(typed, typed, null, place.score(best) - costUnfinished);
 	}
 
-	private void compareEdits(Place place, String typed, float[] touches, Contest contest) {
+	private void compareEdits(Place place, String typed, boolean capital, float[] touches, Contest contest) {
 		final Vocabulary vocabulary = place.vocabulary;
 		final Map<Integer, Integer> found = new HashMap<Integer, Integer>();
 		collectEdits(typed, vocabulary.alphabet(), touches, new Edit() {
@@ -558,6 +570,8 @@ public final class WordEngine {
 		});
 		for (Map.Entry<Integer, Integer> entry : found.entrySet()) {
 			int word = entry.getKey();
+			// A name is written with its capital: a word without one is no mistake for it.
+			if (!capital && vocabulary.isOnlyName(vocabulary.word(word))) continue;
 			contest.add(vocabulary.word(word), vocabulary.shown(word), Kind.EDIT, place.score(word) - entry.getValue());
 		}
 	}

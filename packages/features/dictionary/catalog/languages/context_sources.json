@@ -1,21 +1,32 @@
 {
-	"description": "The words in context of each language ({dictionary.package}/catalog/languages/<language>/context.txt), built by build-word-context.cjs. Each record names its input, a frozen release pinned by SHA-256, its license and where it was read, and pins the files built from it. The words are filtered by the dictionaries, so the files carry their share-alike license.",
+	"description": "The words in context of each language ({dictionary.package}/catalog/languages/<language>/context.txt), built by build-word-context.cjs. Each record names its inputs, frozen releases pinned by SHA-256, with what one of their occurrences counts for, their license and where it was read, and pins the files built from them. The words are filtered by the dictionaries, so the files carry their share-alike license.",
 	"languages": [
 		{
 			"language": "fr",
 			"spdx": "CC-BY-SA-4.0",
-			"attribution": "Tatoeba contributors (CC BY 2.0 FR), through OPUS (J. Tiedemann, 2012); words and frequencies of Lexique 4 by B. New, C. Pallier and others (CC BY-SA 4.0)",
-			"input": {
-				"file": "tatoeba-v2023-04-12-fr.txt.gz",
-				"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/fr.txt.gz",
-				"sha256": "79a452df4bb738269822dad847ea5db44b8eb5d362d8d9ef7b66305f38098b5d",
-				"licence": "CC BY 2.0 FR",
-				"licence_url": "https://tatoeba.org/en/downloads"
-			},
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words and frequencies of Lexique 4 by B. New, C. Pallier and others (CC BY-SA 4.0)",
+			"inputs": [
+				{
+					"file": "tatoeba-v2023-04-12-fr.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/fr.txt.gz",
+					"sha256": "79a452df4bb738269822dad847ea5db44b8eb5d362d8d9ef7b66305f38098b5d",
+					"licence": "CC BY 2.0 FR",
+					"licence_url": "https://tatoeba.org/en/downloads",
+					"weight": 3
+				},
+				{
+					"file": "globalvoices-v2018q4-fr.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/fr.txt.gz",
+					"sha256": "f8e3769687fd2e79eb741e0a27ffc559521766a7e6e2dff33238febc4e903542",
+					"licence": "CC BY 3.0",
+					"licence_url": "https://globalvoices.org/about/global-voices-attribution-policy/",
+					"weight": 1
+				}
+			],
 			"never_suggested": "{dictionary.package}/catalog/languages/french/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/french/context.txt",
-				"sha256": "8cc88d3eef93863e11fd4b9dff0c4ed39e884206868e60520c18809638acba0f"
+				"sha256": "b460c86f23e68cbbe10753e6378bdb28733d39facf1e9d19eed4ffa9e0ab6a3d"
 			},
 			"held_out": {
 				"path": "{dictionary.package}/tests/android/integration/held_out_fr.txt",
@@ -26,13 +37,16 @@
 			"language": "en",
 			"spdx": "CC-BY-SA-4.0",
 			"attribution": "Tatoeba contributors (CC BY 2.0 FR), through OPUS (J. Tiedemann, 2012); words of 12dicts by A. Beale with the inflections of AGID by K. Atkinson; frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0)",
-			"input": {
-				"file": "tatoeba-v2023-04-12-en.txt.gz",
-				"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/en.txt.gz",
-				"sha256": "a32c5500cd76b9479859764fb78537a4b9b53fab8fa3bdc0fc04dd70f28bf29b",
-				"licence": "CC BY 2.0 FR",
-				"licence_url": "https://tatoeba.org/en/downloads"
-			},
+			"inputs": [
+				{
+					"file": "tatoeba-v2023-04-12-en.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/en.txt.gz",
+					"sha256": "a32c5500cd76b9479859764fb78537a4b9b53fab8fa3bdc0fc04dd70f28bf29b",
+					"licence": "CC BY 2.0 FR",
+					"licence_url": "https://tatoeba.org/en/downloads",
+					"weight": 1
+				}
+			],
 			"never_suggested": "{dictionary.package}/catalog/languages/english/never_suggested.txt",
 			"context": {
 				"path": "{dictionary.package}/catalog/languages/english/context.txt",
