@@ -1075,6 +1075,46 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-data-insights-roi.cjs"],
 			"repro": "node tools/test/test-mutation-metrics-data-insights-roi.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-cards-sfb-table",
+			"ordinal": 1256,
+			"name": "Typing Metrics Same-Finger Table",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-cards-sfb-table.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-cards-sfb-table.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-cards-sfb",
+			"ordinal": 1257,
+			"name": "Typing Metrics Same-Finger Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-cards-sfb.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-cards-sfb.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-apps",
+			"ordinal": 1258,
+			"name": "Typing Metrics Applications Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-apps.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-apps.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-insights-wellness",
+			"ordinal": 1259,
+			"name": "Typing Metrics Wellness Card",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-insights-wellness.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-insights-wellness.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-rest-rows",
+			"ordinal": 1260,
+			"name": "Typing Metrics Table Rows, Characters and Figures",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-rest-rows.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-rest-rows.cjs"
 		}
 	]
 }
