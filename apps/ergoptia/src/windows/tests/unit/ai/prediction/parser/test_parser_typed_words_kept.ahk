@@ -96,3 +96,24 @@ _LPWK_BlankCosts() {
 		AssertEqual(Row[3], _LLM_Parser_TokenSubCost(Row[1], Row[2]), "blank costs, case " . A_Index)
 }
 Test("LLM parser tokens: a no-break space is a blank like another (llm-parser-guillemets)", _LPWK_BlankCosts)
+
+_LPWK_Edges() {
+	Nbsp := Chr(0x00A0)
+	Narrow := Chr(0x202F)
+	for Row in [["", "", ""], ["a", "a", "a"], [" a b ", "a b", "a b"], [Nbsp . "a" . Narrow, "a", "a"], [Narrow . " a" . Nbsp . "`n", "a", "a"],
+			[". … a.b …", ". … a.b …", "a.b"], [Nbsp . ". ", ".", ""], [" " . Nbsp, "", ""]] {
+		AssertEqual(Row[2], _LLM_Parser_TrimSpacing(Row[1]), "blanks, case " . A_Index)
+		AssertEqual(Row[3], _LLM_Parser_StripPadding(Row[1]), "blanks and dots, case " . A_Index)
+	}
+}
+Test("LLM parser: no-break spaces at the ends of an answer are blanks (llm-parser-no-break-edges)", _LPWK_Edges)
+
+_LPWK_BareWords() {
+	for Row in [["Bon", "bon"], ["ÉTÉ,", "été"], ["«" . Chr(0x00A0) . "Bon" . Chr(0x202F) . "!", "bon"], ["bon" . Chr(0x00A0) . "»", "bon"],
+			["l’eau", "l’eau"], ["?!", ""], ["", ""], ["a-b", "ab"]]
+		AssertEqual(Row[2], _LLM_Parser_BareWord(Row[1]), "<" . Row[1] . ">")
+	Typed := "il dit «" . Chr(0x00A0) . "bon"
+	for Row in [["bon courage", "-[] +[ courage]"], ["«" . Chr(0x00A0) . "bon courage", "-[] +[ courage]"], ["bonne nuit", "-[] +[ bonne nuit]"]]
+		AssertEqual(Row[2], _LPWK_Outcome(Typed, Row[1]), Row[1])
+}
+Test("LLM parser: a word stuck to a guillemet is recognized when repeated (llm-parser-no-break-edges)", _LPWK_BareWords)

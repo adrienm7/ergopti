@@ -196,6 +196,36 @@ local VECTORS = {
 		block = "TAIL_CORRECTED: il dit\nNEXT_WORDS: « oui » demain", min_words = 1, max_words = 15,
 	},
 	{
+		id = "raw_trailing_no_break_space",
+		description = "An untagged answer does not type the no-break space it ends with.",
+		full_text = "la", tail_text = "la",
+		block = "la chat\194\160", min_words = 1, max_words = 15,
+	},
+	{
+		id = "raw_leading_no_break_space",
+		description = "An untagged answer brings one space before its first word, whatever blank it starts with.",
+		full_text = "je vois", tail_text = "je vois",
+		block = "\194\160le chat", min_words = 1, max_words = 15,
+	},
+	{
+		id = "raw_repeated_word_after_guillemet",
+		description = "A typed word stuck to a guillemet by a no-break space is recognized when the answer repeats it.",
+		full_text = "il dit «\194\160bon", tail_text = "il dit «\194\160bon",
+		block = "bon courage", min_words = 1, max_words = 15,
+	},
+	{
+		id = "rewrite_no_break_edges",
+		description = "A rewrite starts and ends on its own words, not on the no-break spaces around the answer.",
+		full_text = "Bonjour. Je vais la", tail_text = "Je vais la",
+		block = "REWRITE: \194\160Je vais là\194\160", min_words = 1, max_words = 15,
+	},
+	{
+		id = "rewrite_blank_kept_first",
+		description = "A rewrite that keeps the last words only does not start with the blank before them.",
+		full_text = "le chta noir", tail_text = "le chta noir",
+		block = "REWRITE: \194\160noir", min_words = 1, max_words = 15,
+	},
+	{
 		id = "advanced_multi_word_change",
 		description = "A whole word is replaced (beau -> froid) then new words.",
 		full_text = "il fait beau", tail_text = "il fait beau",

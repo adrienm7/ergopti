@@ -87,6 +87,28 @@ _LLM_Parser_Trim(s) {
 	return Trim(s, " `t`r`n")
 }
 
+/** Removes every blank at both ends, no-break ones included. */
+_LLM_Parser_TrimSpacing(Text) {
+	Blanks := "[\s" . Chr(0x00A0) . Chr(0x202F) . "]+"
+	return RegExReplace(Text, "^" . Blanks . "|" . Blanks . "\z", "")
+}
+
+/** Removes the blanks, periods and ellipses at both ends of a continuation. */
+_LLM_Parser_StripPadding(Text) {
+	Padding := "[\s.…" . Chr(0x00A0) . Chr(0x202F) . "]+"
+	return RegExReplace(Text, "^" . Padding . "|" . Padding . "\z", "")
+}
+
+/**
+ * Reduces a word to what tells it from another: no case, no punctuation, and
+ * none of the no-break spaces and guillemets French typing sticks to it.
+ * @param {String} Word A run without breakable spaces.
+ * @returns {String} Empty for punctuation alone.
+ */
+_LLM_Parser_BareWord(Word) {
+	return StrLower(RegExReplace(Word, "[[:punct:][:cntrl:]«»" . Chr(0x00A0) . Chr(0x202F) . "]", ""))
+}
+
 _LLM_Parser_CleanModelOutput(text) {
 	if (Type(text) != "String")
 		return ""
@@ -649,9 +671,10 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 			return ""
 		}
 		tc := _LLM_Parser_ApplyFrenchTypography(tc)
-		nw := _LLM_Parser_ApplyFrenchTypography(nw)
-		nw := RegExReplace(nw, "^[\s\.…]+", "")
-		nw := RegExReplace(nw, "[\s\.…]+$", "")
+		nw := _LLM_Parser_StripPadding(_LLM_Parser_ApplyFrenchTypography(nw))
+		; The rewritten sentence starts and ends on its own words: blanks of the answer are noise
+		if is_rewrite
+			tc := _LLM_Parser_TrimSpacing(tc)
 		; Word limits constrain the continuation only. The corrected text repeats the
 		; words the model was sent: cut to a limit shorter than them, the missing ones
 		; would be read as words to erase. The shared byte and grid limits below bound
@@ -1056,9 +1079,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		return ""
 	}
 	nw := RegExReplace(nw, "^[-•*]+\s*", "")
-	nw := RegExReplace(nw, "^[\s\.…]+", "")
-	nw := RegExReplace(nw, "[\s\.…]+$", "")
-	nw := _LLM_Parser_ApplyFrenchTypography(nw)
+	nw := _LLM_Parser_ApplyFrenchTypography(_LLM_Parser_StripPadding(nw))
 	if (InStr(nw, "www.") or InStr(nw, "http") or InStr(nw, "</"))
 		return ""
 
@@ -1082,9 +1103,8 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		if (buf_suffix_count <= nw_words.Length) {
 			match := true
 			loop buf_suffix_count {
-				bw := RegExReplace(full_words[i + A_Index - 1], "[[:punct:][:cntrl:]]", "")
-				pw := RegExReplace(nw_words[A_Index], "[[:punct:][:cntrl:]]", "")
-				if (StrLower(bw) != StrLower(pw) or bw = "") {
+				bw := _LLM_Parser_BareWord(full_words[i + A_Index - 1])
+				if !(bw == _LLM_Parser_BareWord(nw_words[A_Index])) or bw == "" {
 					match := false
 					break
 				}

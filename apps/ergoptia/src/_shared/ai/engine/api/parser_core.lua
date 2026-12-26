@@ -110,6 +110,16 @@ local function apply_french_typography(s)
 	return s
 end
 
+--- Reduces a word to what tells it from another: no case, no punctuation, and
+--- none of the no-break spaces and guillemets French typing sticks to it.
+--- @param word string A run without breakable spaces.
+--- @return string bare Empty for punctuation alone.
+local function bare_word(word)
+	local bare = UnicodeCase.lower(word):gsub("[%p%c]", "")
+	for _, mark in ipairs({ NBSP, NNBSP, "«", "»" }) do bare = bare:gsub(mark, "") end
+	return bare
+end
+
 --- Enforces strict maximum word limits by truncating excess.
 --- @param text string The predicted next words.
 --- @param max_w number Maximum allowed words (0 for unlimited).
@@ -377,6 +387,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 		tc = apply_french_typography(tc)
 		nw = apply_french_typography(nw)
 		nw = strip_prediction_padding(nw)
+		-- The rewritten sentence starts and ends on its own words: blanks of the answer are noise
+		if is_rewrite then tc = strip_trailing_spacing(strip_leading_spacing(tc)) end
 
 		if not is_rewrite then
 			nw = enforce_word_limits(nw, max_w)
@@ -832,8 +844,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			if buf_suffix_count <= #nw_words then
 				local match = true
 				for j = 1, buf_suffix_count do
-					local bw = UnicodeCase.lower(full_words[i + j - 1]):gsub("[%p%c]", "")
-					local pw = UnicodeCase.lower(nw_words[j]):gsub("[%p%c]", "")
+					local bw = bare_word(full_words[i + j - 1])
+					local pw = bare_word(nw_words[j])
 					if bw ~= pw or bw == "" then
 						match = false
 						break

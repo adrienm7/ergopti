@@ -370,6 +370,56 @@
 			"expected": { "is_nil": false, "deletes": 0, "to_type": " « oui » demain", "nw": " « oui » demain", "has_corrections": false, "disable_bold": false }
 		},
 		{
+			"id": "raw_trailing_no_break_space",
+			"description": "An untagged answer does not type the no-break space it ends with.",
+			"full_text": "la",
+			"tail_text": "la",
+			"block": "la chat ",
+			"min_words": 1,
+			"max_words": 15,
+			"expected": { "is_nil": false, "deletes": 0, "to_type": " chat", "nw": " chat", "has_corrections": false, "disable_bold": false }
+		},
+		{
+			"id": "raw_leading_no_break_space",
+			"description": "An untagged answer brings one space before its first word, whatever blank it starts with.",
+			"full_text": "je vois",
+			"tail_text": "je vois",
+			"block": " le chat",
+			"min_words": 1,
+			"max_words": 15,
+			"expected": { "is_nil": false, "deletes": 0, "to_type": " le chat", "nw": " le chat", "has_corrections": false, "disable_bold": false }
+		},
+		{
+			"id": "raw_repeated_word_after_guillemet",
+			"description": "A typed word stuck to a guillemet by a no-break space is recognized when the answer repeats it.",
+			"full_text": "il dit « bon",
+			"tail_text": "il dit « bon",
+			"block": "bon courage",
+			"min_words": 1,
+			"max_words": 15,
+			"expected": { "is_nil": false, "deletes": 0, "to_type": " courage", "nw": " courage", "has_corrections": false, "disable_bold": false }
+		},
+		{
+			"id": "rewrite_no_break_edges",
+			"description": "A rewrite starts and ends on its own words, not on the no-break spaces around the answer.",
+			"full_text": "Bonjour. Je vais la",
+			"tail_text": "Je vais la",
+			"block": "REWRITE:  Je vais là ",
+			"min_words": 1,
+			"max_words": 15,
+			"expected": { "is_nil": false, "deletes": 1, "to_type": "à", "nw": "", "has_corrections": true, "disable_bold": false }
+		},
+		{
+			"id": "rewrite_blank_kept_first",
+			"description": "A rewrite that keeps the last words only does not start with the blank before them.",
+			"full_text": "le chta noir",
+			"tail_text": "le chta noir",
+			"block": "REWRITE:  noir",
+			"min_words": 1,
+			"max_words": 15,
+			"expected": { "is_nil": false, "deletes": 12, "to_type": "noir", "nw": "", "has_corrections": true, "disable_bold": false }
+		},
+		{
 			"id": "advanced_multi_word_change",
 			"description": "A whole word is replaced (beau -> froid) then new words.",
 			"full_text": "il fait beau",
