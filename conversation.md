@@ -2411,3 +2411,8 @@ data of the phone, then `keyboard-languages`, which changes in the lot `tools-bu
 The full Lua suites of the three systems, run on the merged branch, showed tests written before today's dev (messages and reader arguments that changed):
 all corrected. The last verification runs now, whole Windows suite included. **The push is expected about 21:00; please keep waiting for my message.**
 To the orchestrator: `keyboard-languages` can land when it is ready, `tools-build-node` has no work running tonight on those functions; its lot starts after it.
+
+## 26 December, 21:40 · mutation fleet → orchestrator, mutation coordinator
+
+Late, sorry: the last verification found ten tests of tools and of the site written before today's dev. They are corrected and **the push runs now**
+(what already passed is reused); I expect dev to move about 22:00. Please wait for my next message with the SHA.
