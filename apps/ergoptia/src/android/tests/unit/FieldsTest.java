@@ -295,6 +295,62 @@ public class FieldsTest extends Bench {
 		eq("etait\n");
 	}
 
+	/** The word before the cursor goes whole, whatever it is written with. */
+	@Test
+	public void erasedWord() {
+		open();
+		for (String[] s : new String[][] {
+			{ "un deux", "un " },
+			{ "un deux   ", "un " },
+			{ "un deux...", "un deux" },
+			{ "un 😀😀", "un " },
+			{ "un 👨‍👩‍👧", "un " },
+			{ "un ❤️", "un " },
+			{ "un 𝒜𝒷", "un " },
+			{ "l’été", "l’" },
+			// Accents and vowels written after their letter belong to its word.
+			{ "un e\u0301te\u0301", "un " },
+			{ "שלום עָלֵינוּ", "שלום " },
+			{ "السلام عَلَيْكُم", "السلام " },
+			{ "नमस्ते दुनिया", "नमस्ते " },
+		}) {
+			holds(s[0]);
+			k.word();
+			Assert.assertEquals(s[0], s[1], field.e.toString());
+		}
+		holds("un\n");
+		k.word();
+		eq("un");
+		holds("un deux");
+		Selection.setSelection(field.e, 0, 2);
+		field.did.clear();
+		k.word();
+		Assert.assertEquals("a selection goes alone", "[key 67]", field.did.toString());
+	}
+
+	/** The word after the cursor, in the same writings. */
+	@Test
+	public void erasedAfter() {
+		open();
+		for (String[] s : new String[][] {
+			{ "un deux", " deux" },
+			{ "  un deux", " deux" },
+			{ "😀 a", " a" },
+			{ "👨‍👩‍👧 a", " a" },
+			{ "... a", " a" },
+			{ "𝒜𝒷 a", " a" },
+			{ "\nfin", "fin" },
+			{ "e\u0301te\u0301 a", " a" },
+			{ "עָלֵינוּ a", " a" },
+			{ "", "" },
+		}) {
+			holds(s[0]);
+			Selection.setSelection(field.e, 0);
+			k.act("deleteword");
+			Assert.assertEquals(s[0], s[1], field.e.toString());
+		}
+	}
+
 	KeyEvent pressed(int code, int scan, int meta) {
 		return new KeyEvent(0, 0, 0, code, 0, meta, 1, scan);
 	}
