@@ -156,9 +156,9 @@ test('the next deadline is the nearest thing waiting', () => {
 
 test('a waiting sequence offers each live next step, sorted', () => {
 	const engine = make([
+		binding('seq-primary_k-a', 'a'),
 		binding('seq-primary_k-z', 'z'),
 		binding('seq-primary_k-b-c', 'c'),
-		binding('seq-primary_k-a', 'a'),
 		binding('seq-primary_k-q', 'q', only('other'))
 	]);
 	assert.deepEqual(plain(engine.hints('app')), []);

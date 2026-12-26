@@ -126,6 +126,7 @@ test('a scope must name a known mode and, unless everywhere, an application', ()
 test('everywhere keeps no list of applications', () => {
 	const [accepted] = Core.check([one({ scope: { mode: 'all', apps: ['code'] } })]).accepted;
 	assert.equal(accepted.scope.apps.size, 0);
+	assert.equal(accepted.scope.mode, 'all');
 	const [listed] = Core.check([one({ scope: { mode: 'only', apps: ['Code'] } })]).accepted;
 	assert.deepEqual([...listed.scope.apps], ['code']);
 });
