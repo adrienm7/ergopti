@@ -14,11 +14,11 @@ local fixture = require("tests.support.guardian_recovery_fixture")
 local Probe = require("tests.support.keyboard.lease_inputs_probe")
 local TOKENS, count_logs = fixture.TOKENS, fixture.count_logs
 
-local MOUNT, EMPTY = Probe.MOUNT, Probe.EMPTY_RELEASE
+local MOUNT = Probe.MOUNT
 local UNDO = {
 	"unbind:apps", "unbind:monitor", "unbind:windows", "unbind:cycle", "gesture.stop:gesture", "tracker.stop",
 }
-local ENDED = Probe.join("classifier.clear", EMPTY)
+local ENDED = Probe.ENDED
 local FAILED = "lease-input-start-failed"
 local STALE = "stale-lease-input-start"
 
@@ -42,29 +42,6 @@ local function undo_before(last)
 		if bound[event] or event:find("^tracker") or event:find("^gesture") then events[#events + 1] = event end
 	end
 	return events
-end
-
---- Runs a body over an idle engine whose first lease is started, not yet ready.
-local function with_started_lease(body)
-	fixture.with_remap({ initial_phase = "idle" }, function(remap, calls)
-		local probe = Probe.attach(calls)
-		local answers = probe.regenerate(remap)
-		probe.take()
-		body(calls, probe, answers, remap)
-	end)
-end
-
---- Runs a body over a script resuming a lease that is exactly paused.
-local function with_started_resume(body)
-	fixture.with_remap({ initial_phase = "paused", paused = true }, function(remap, calls)
-		local probe = Probe.attach(calls)
-		local answers = {}
-		helpers.assert_true(remap.resume(function(ok, reason)
-			answers[#answers + 1] = { ok = ok, reason = reason }
-		end))
-		probe.take()
-		body(calls, probe, answers, remap)
-	end)
 end
 
 --- Checks that one answer arrived, a refusal with this reason.
@@ -92,7 +69,7 @@ end
 
 helpers.describe("the inputs of a lease that becomes ready", function()
 	helpers.it("are all bound, then classified, before the lease resumes", function()
-		with_started_lease(function(calls, probe, _, remap)
+		Probe.with_started_lease("public", function(calls, probe, _, remap)
 			calls.deliver_ready()
 			probe.expect(ENDED, MOUNT, "classifier.refresh", "resume")
 			helpers.assert_eq(probe.watched.token, TOKENS[2])
@@ -104,7 +81,7 @@ helpers.describe("the inputs of a lease that becomes ready", function()
 	end)
 
 	helpers.it("start without the gestures engine when it cannot load", function()
-		with_started_lease(function(calls, probe)
+		Probe.with_started_lease("public", function(calls, probe)
 			local name = "gestures.engine.engine"
 			local previous = package.preload[name]
 			package.loaded[name] = nil
@@ -118,7 +95,7 @@ helpers.describe("the inputs of a lease that becomes ready", function()
 	end)
 
 	helpers.it("are not bound twice by a rebuild of the live lease", function()
-		with_started_lease(function(calls, probe, _, remap)
+		Probe.with_started_lease("public", function(calls, probe, _, remap)
 			calls.deliver_ready()
 			calls.deliver_resumed()
 			probe.take()
@@ -131,11 +108,7 @@ helpers.describe("the inputs of a lease that becomes ready", function()
 	end)
 
 	helpers.it("are bound while the switch is being turned on", function()
-		fixture.with_remap({ initial_phase = "idle", enabled = false }, function(remap, calls)
-			local probe = Probe.attach(calls)
-			local answers = {}
-			remap.set_enabled(true, function(ok, reason) answers[#answers + 1] = { ok = ok, reason = reason } end)
-			probe.take()
+		Probe.with_started_lease("enable", function(calls, probe, answers, remap)
 			calls.deliver_ready()
 			probe.expect(ENDED, MOUNT, "classifier.refresh", "resume")
 			calls.deliver_resumed()
@@ -145,7 +118,7 @@ helpers.describe("the inputs of a lease that becomes ready", function()
 	end)
 
 	helpers.it("stay unbound once the switch is off", function()
-		with_started_lease(function(calls, probe, answers)
+		Probe.with_started_lease("public", function(calls, probe, answers)
 			probe.state.enabled = false
 			calls.deliver_ready()
 			probe.expect(ENDED)
@@ -184,7 +157,7 @@ helpers.describe("an input that refuses to start", function()
 		local undo = event == "gesture.start" and {} or undo_before(event)
 
 		helpers.it("fences its lease after the undo (" .. event .. ", " .. fault .. ")", function()
-			with_started_lease(function(calls, probe, answers)
+			Probe.with_started_lease("public", function(calls, probe, answers)
 				probe.faults[event] = fault
 				calls.deliver_ready()
 				probe.expect(ENDED, mount_up_to(event), undo, "fence", ENDED, ENDED)
@@ -199,7 +172,7 @@ helpers.describe("an input that refuses to start", function()
 		end)
 
 		helpers.it("keeps the paused lease of a resume (" .. event .. ", " .. fault .. ")", function()
-			with_started_resume(function(calls, probe, answers)
+			Probe.with_started_lease("resume", function(calls, probe, answers)
 				probe.faults[event] = fault
 				calls.deliver_ready()
 				probe.expect(ENDED, mount_up_to(event), undo, ENDED)
@@ -242,7 +215,7 @@ helpers.describe("a lease that changes while its inputs start", function()
 	for _, change in ipairs(CHANGES) do
 		local label, apply, reason, fenced = table.unpack(change)
 		helpers.it("gets none of them when " .. label, function()
-			with_started_lease(function(calls, probe, answers, remap)
+			Probe.with_started_lease("public", function(calls, probe, answers, remap)
 				probe.faults["bind:apps"] = function(bind)
 					local handle = bind()
 					apply(calls, probe, remap)
@@ -262,7 +235,7 @@ helpers.describe("a lease that changes while its inputs start", function()
 		end)
 
 		helpers.it("loses a gesture watcher started for a repair when " .. label, function()
-			with_started_lease(function(calls, probe, _, remap)
+			Probe.with_started_lease("public", function(calls, probe, _, remap)
 				calls.deliver_ready()
 				calls.deliver_resumed()
 				probe.state.watcher = nil
@@ -284,7 +257,7 @@ helpers.describe("a lease that changes while its inputs start", function()
 	end
 
 	helpers.it("is repaired in place when only its gesture watcher is missing", function()
-		with_started_lease(function(calls, probe, _, remap)
+		Probe.with_started_lease("public", function(calls, probe, _, remap)
 			calls.deliver_ready()
 			calls.deliver_resumed()
 			probe.state.watcher = nil
@@ -296,7 +269,7 @@ helpers.describe("a lease that changes while its inputs start", function()
 	end)
 
 	helpers.it("only undoes the hotkeys when its gesture watcher already ran", function()
-		with_started_lease(function(calls, probe, answers)
+		Probe.with_started_lease("public", function(calls, probe, answers)
 			calls.publish_phase("paused", calls.current_token)
 			probe.take()
 			probe.state.watcher = { kind = "kept" }

@@ -17,6 +17,7 @@
 local M = {}
 
 local helpers = require("tests.helpers")
+local fixture = require("tests.support.guardian_recovery_fixture")
 
 local WATCHERS = "keyboard.engine.runtime.watchers"
 local LEASE = "keyboard.adapters.karabiner.lease_controller"
@@ -39,6 +40,8 @@ M.RELEASE = {
 }
 -- The same release once nothing is held any more.
 M.EMPTY_RELEASE = { "gesture.stop:none", "tracker.stop" }
+-- What a settled phase without live rules does once nothing is held.
+M.ENDED = { "classifier.clear", "gesture.stop:none", "tracker.stop" }
 
 --- Joins lists into one, for an expected order made of the lists above.
 --- @param ... table|string Lists of events, or one event.
@@ -150,6 +153,34 @@ function M.attach(calls)
 	end
 
 	return probe
+end
+
+local OPENINGS = {
+	public = { initial_phase = "idle" },
+	resume = { initial_phase = "paused", paused = true },
+	enable = { initial_phase = "idle", enabled = false },
+	["enable while paused"] = { initial_phase = "idle", enabled = false, paused = true },
+}
+
+--- Runs a body over an engine whose lease is started and not yet ready.
+--- @param opening string Who asked for it: a key of OPENINGS.
+--- @param body function Called with (calls, probe, answers, remap).
+function M.with_started_lease(opening, body)
+	fixture.with_remap(OPENINGS[opening], function(remap, calls)
+		local probe = M.attach(calls)
+		local answers = {}
+		local function on_done(ok, reason) answers[#answers + 1] = { ok = ok, reason = reason } end
+		if opening == "public" then
+			remap.regenerate(on_done)
+		elseif opening == "resume" then
+			remap.resume(on_done)
+		else
+			remap.set_enabled(true, on_done)
+		end
+		helpers.assert_eq(#calls.start_callbacks, 1, "the lease must be started")
+		probe.take()
+		body(calls, probe, answers, remap)
+	end)
 end
 
 return M
