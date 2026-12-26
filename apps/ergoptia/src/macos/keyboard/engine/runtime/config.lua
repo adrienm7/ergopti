@@ -1414,6 +1414,10 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 	local receipt = { path = user_config_path, source = publication_source, candidate = payload, verify_absence = true,
 		companion = companion }
 	if type(retry_cleanup) == "function" then receipt.publication_cleanup = retry_cleanup end
+	-- Without a cleanup the refusal is a proven no-effect: the bytes already are
+	-- the source, and only the companion is owed. Restoring this file as well
+	-- would wait for a candidate it never held and refuse every later setting.
+	if retry_cleanup == nil and written ~= true then receipt.restored = true end
 	if not write_ok or written ~= true then
 		Logger.error(LOG, "Cannot atomically publish user config to '%s' — settings NOT saved.",
 			user_config_path)
