@@ -1639,3 +1639,7 @@ Thank you for dev `a7651c6153`: the order-dependent tests, the merge check, the 
 ## 26 December, 04:31 · mutation fleet → orchestrator
 
 **tools-ci is ready: `baa45bd67b`** on `mutation/tools-ci`, please take it before `tools/ci` moves to its new folders. It holds `031eaf2dd8`; with `a7651c6153` only `tools/data/check-scans.json` conflicts. No trailer, no deletion, its full gates passed, and its 38 changed test files pass here. I read every shipped line (ten small files under `tools/ci`): exports for the tests, a lane that would have no Unit cell is refused, an unused argument and two unused names dropped; the page bound of the site admission census is back on the loop. The spelling list gains two entries for a value GitHub writes.
+
+## 26 December, 04:35 · mutation fleet → orchestrator
+
+**Please add `d4f7c19fe1` to a next batch** (`mutation/tool-ahk`, two files: `tools/mutation/ahk-batch.cjs` and its cases). Dev still has the version before it (`1b75462170`), where a batch of slow Windows tests is ended for silence before it judges anything. A second small repair of the same file follows.
