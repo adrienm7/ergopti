@@ -198,7 +198,7 @@ Failed() {
 Retire() => (Session.Stop(), 1)
 Run("start", Failed, , true), Run("start, retired meanwhile", Failed, , true, "^(deaf|delete|write|read2|deaf1)", [Retire]), Run("start twice", () => (Start(), Session.Start())), Run("start once retired", () => (New().Stop(), Session.Start())), Run("start with a bad token", Failed, Map("token1", "x")), Run("start, nothing let go", Failed, Map("listen1", Error("no ear"), "deaf1", Error("no end")))
 Before(Text) => (New(), Disk.Files["o.txt"] := StrReplace(Text, '"successor_pid":5', '"successor_pid":' . Own), Session.Start(), Shown(Disk.Files["o.txt"]))
-Run("start owing", () => Before(Left()), , true, "^(token|control|listen|folder)"), Run("start owing, retired meanwhile", () => Before(Left()), , true, "^(token|control|listen|folder|deaf|delete|size|read[2-9])", [Retire]), Run("start owing late", () => Before(Left("successor_pid", "null", "deadline", "9"))), Run("start owing in time", () => Before(Left("successor_pid", "null", "deadline", "99999999999"))), Run("start owing nobody", () => Before(Left("successor_pid", "6")))
+Run("start owing", () => Before(Left()), , true, "^(token|control|listen|folder)"), Run("start owing, retired meanwhile", () => Before(Left()), , true, "^(token|control|listen|folder|deaf|delete|size|read[2-9])", [Retire]), Run("start owing, retired as it reads", () => Before(Left()), Map("read1", () => (Session.Stop(), Disk.Files["o.txt"]))), Run("start owing late", () => Before(Left("successor_pid", "null", "deadline", "9"))), Run("start owing in time", () => Before(Left("successor_pid", "null", "deadline", "99999999999"))), Run("start owing nobody", () => Before(Left("successor_pid", "6")))
 
 ; Requests to a session.
 Quietly(Work) {
