@@ -78,10 +78,6 @@ function files() {
 }
 
 const JSONS = {
-	[`${SHARED}/core/i18n/data/locale_names.json`]: {
-		locales: { fr: { name: 'Français', flag: 'F' }, en: { name: 'English' } }
-	},
-	[`${SHARED}/core/i18n/data/locale_order.json`]: { order: ['fr', 'en'] },
 	[`${UI}/apps.manifest.json`]: { apps: { beta: { width: 10, height: 20 } } }
 };
 
@@ -94,7 +90,7 @@ const FR = {
 const EN = { 'sg_actions.sg_order.header.top': '#Top', 'sg_actions.copy': 'Copy' };
 
 /** The facts read from a stand-in repository. */
-async function facts(change = () => {}) {
+async function facts(change = () => {}, marks = '\uFEFF\uFEFF') {
 	const repo = files();
 	const json = structuredClone(JSONS);
 	const dirs = {
@@ -113,7 +109,9 @@ async function facts(change = () => {}) {
 				readFileSync: (file, encoding) => {
 					assert.equal(encoding, 'utf-8', file);
 					if (!(file in repo)) throw new Error(`ENOENT ${file}`);
-					return JSON.stringify(repo[file]);
+					// The catalogue of actions starts with a doubled byte order mark.
+					const mark = file.endsWith('actions.toml') ? marks : '';
+					return mark + JSON.stringify(repo[file]);
 				},
 				readdirSync: (folder, options) => {
 					assert.equal(Boolean(options?.withFileTypes), folder === UI, folder);
@@ -171,6 +169,7 @@ async function countsHotstrings() {
 
 async function listsLocalesAndWindows() {
 	const found = await facts();
+	// Every locale file counts, what is none does not.
 	assert.equal(found.localesCount, 3);
 	assert.deepEqual(found.webviews, [
 		{ id: 'beta', width: 10, height: 20 },
@@ -221,6 +220,32 @@ async function groupsActions() {
 	assert.deepEqual(early.actionGroups, []);
 }
 
+async function skipsWhatIsNoEntry() {
+	const actions = `${SHARED}/shortcuts/data/actions/actions.toml`;
+	// The metadata of a file and the rows that draw a line are never counted or listed.
+	const meta = await facts(({ repo }) => (repo[`${HOT}/words.toml`]._meta = section(9)));
+	assert.equal(meta.hotstringCategories[1].count, 5);
+	const lines = await facts(({ repo }) => {
+		repo[actions].sg_actions['--'] = {};
+		repo[actions].sg_actions.none = {};
+	});
+	assert.deepEqual(lines.actionGroups, (await facts()).actionGroups);
+	const undeclared = await facts(({ repo }) => (repo[actions] = { sg_order: { items: ['a'] } }));
+	assert.deepEqual(undeclared.actionGroups, []);
+	const early = await facts(({ repo }) => {
+		repo[actions] = { sg_order: { items: ['a'] }, sg_actions: { a: {} } };
+	});
+	assert.deepEqual(early.actionGroups, []);
+	// Only a leading mark and a leading « # » are formatting.
+	const inner = await facts(
+		({ repo }) => (repo[actions].sg_actions.copy.platform = 'a\uFEFFb'),
+		''
+	);
+	assert.equal(inner.actionGroups[0].sections[0].actions[0].platform, 'a\uFEFFb');
+	const sharp = await facts(({ repo }) => (repo[actions].sg_order.items[0] = '#C# keys'));
+	assert.equal(sharp.actionGroups[0].title, 'C# keys');
+}
+
 async function filtersBySystem() {
 	const { isActionOnPlatform } = h.load('scripts/action-platforms.mjs');
 	assert.equal(isActionOnPlatform('all', null), true);
@@ -240,6 +265,7 @@ process.on('exit', () => {
 	await countsHotstrings();
 	await listsLocalesAndWindows();
 	await groupsActions();
+	await skipsWhatIsNoEntry();
 	await filtersBySystem();
 })().then(
 	() => {
