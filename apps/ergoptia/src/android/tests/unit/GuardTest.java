@@ -212,4 +212,15 @@ public class GuardTest {
 		Assert.assertEquals("shown once", 1, sent("one.png"));
 		Assert.assertFalse(old.exists());
 	}
+
+	/** The sites limit the number of searches: Enter spends one. */
+	@Test
+	public void enterSearchesOnce() throws Exception {
+		web((a, n) -> png());
+		field(TEXT, 0);
+		write("chat");
+		gifs().entered();
+		settle();
+		Assert.assertEquals(asked.toString(), 1, sent("q=chat"));
+	}
 }

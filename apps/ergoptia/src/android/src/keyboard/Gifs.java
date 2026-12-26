@@ -189,7 +189,6 @@ final class Gifs extends Page {
 	@Override
 	void entered() {
 		write(false);
-		ask();
 	}
 
 	/** Lets the keys write in the search, or gives the whole page back to the pictures. */
