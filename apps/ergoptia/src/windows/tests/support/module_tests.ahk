@@ -1515,6 +1515,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_probe_decisions.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_pause_lifecycle_owner.ahk"] := true
 		Names["unit/shortcuts/engine/test_accented_shortcuts.ahk"] := true
+		Names["unit/shortcuts/engine/test_auto_click_coarse_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_correlation_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_images_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_matcher.ahk"] := true
@@ -3204,6 +3205,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_probe_decisions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_pause_lifecycle_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_accented_shortcuts.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_coarse_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_correlation_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_images_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_matcher.ahk
