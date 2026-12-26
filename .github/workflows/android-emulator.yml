@@ -81,6 +81,10 @@ jobs:
           done
           node apps/*/src/android/tools/type-in-fields.cjs
 
+      - name: Read what Android said
+        if: always()
+        run: timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > "$RUNNER_TEMP/emulator/logcat.txt"
+
       - name: Keep the pictures and the logs
         if: always()
         uses: actions/upload-artifact@v4
