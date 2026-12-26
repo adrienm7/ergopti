@@ -153,8 +153,8 @@ _GSU_StartLive() {
 		AssertContains(Text, "window hook: active, raw touchpad: unavailable")
 		_GSU_Activate(First)
 		Started := A_TickCount
-		while !_GSU_Listed(First.Hwnd) && TickElapsed(Started) < 3000
-			Sleep(20)
+		while !_GSU_Listed(First.Hwnd) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(10) ; host-bound: the window event is delivered on this thread's message queue
 		AssertTrue(_GSU_Listed(First.Hwnd), "a window brought to the front is remembered")
 	} finally {
 		_GestureReleaseWinHook()
