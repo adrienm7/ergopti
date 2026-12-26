@@ -444,6 +444,7 @@ local MODULES = {
 	"tests.unit.keyboard.tap_hold.test_engine_layout_matrix",
 	"tests.unit.keyboard.tap_hold.test_key_combination_first_key_order",
 	"tests.unit.keyboard.tap_hold.test_engine_under_modifier_layer",
+	"tests.unit.keyboard.tap_hold.test_engine_two_keyboards",
 	"tests.unit.keyboard.tap_hold.test_loader",
 	"tests.unit.keyboard.tap_hold.test_capability",
 	"tests.unit.keyboard.tap_hold.test_capability_fix",
