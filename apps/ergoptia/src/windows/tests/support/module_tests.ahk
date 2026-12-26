@@ -1504,6 +1504,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/capsword/test_capsword_touch.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_release_chord.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_corpus.ahk"] := true
+		Names["unit/shortcuts/engine/sequences/test_sequences_grammar_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/sequences/test_sequences_listing.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_async_job.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_counted_nul.ahk"] := true
@@ -3170,6 +3171,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/capsword/test_capsword_touch.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_release_chord.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_corpus.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_grammar_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/sequences/test_sequences_listing.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_async_job.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_counted_nul.ahk
