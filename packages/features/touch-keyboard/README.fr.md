@@ -33,9 +33,9 @@ n’est téléchargé ni modifié sur le téléphone.
 - `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les
   autres mots qui le trouvent, sans accents ni majuscules.
 - `emoji/license.txt` : la licence des deux, que chaque application emporte.
-- `shapes.json` : les claviers au choix, les touches de chaque rangée par leur place (`KeyboardEvent.code`), les
-  signes de la page ?123, et où un clavier de lettres seules met les touches de ses bords.
-- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres : les touches qui ont une action, les
+- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).
+  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.
+- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les
   dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.
 - `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.

@@ -78,15 +78,7 @@ for (const file of ['shapes', 'arrangements', 'look', 'hotstrings'])
 	}
 const catalog = JSON.parse(
 	fs.readFileSync(
-		repoPaths.abs(
-			'packages',
-			'features',
-			'hotstrings',
-			'_generated',
-			'web',
-			'catalogue',
-			'index.json'
-		),
+		repoPaths.abs('hotstrings', '_generated', 'web', 'catalogue', 'index.json'),
 		'utf8'
 	)
 ).families.flatMap(({ id, sections }) => [id, ...sections.map((s) => `${id}.${s.id}`)]);

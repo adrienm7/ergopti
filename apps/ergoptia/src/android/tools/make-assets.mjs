@@ -100,7 +100,9 @@ function hotstrings() {
 			index,
 			families,
 			// A section offered on its own leaves its family, or it would be on twice.
-			selection.filter((s) => s === family || (s.startsWith(`${family}.`) && !FAMILIES.some(({ id }) => id === s)))
+			selection.filter(
+				(s) => s === family || (s.startsWith(`${family}.`) && !FAMILIES.some(({ id }) => id === s))
+			)
 		).filter((h) => {
 			const { text, cursor } = expandOutput(h.output);
 			return cursor === null && text === h.output;
