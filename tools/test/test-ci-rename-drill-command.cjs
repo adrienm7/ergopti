@@ -364,6 +364,11 @@ function theArgumentsAreClosed(work) {
 	assertSilentImport(SCRIPT);
 }
 
+// The application's root and its Linux folder, found by role so no product name is written here.
+const APP = Object.keys(repoPaths.manifest.anchors).find((id) => id.endsWith('.windows'));
+const APP_ROOT = APP.split('.')[0];
+const APP_LINUX = `${APP_ROOT}.linux`;
+
 /** A literal or a climb in one file, and which roots it keeps from moving. */
 function onlyRealLiteralsBlock(work) {
 	const spelled = movable.map((id) => `const at = '${repoPaths.rel(id)}/a';`).join('\n');
@@ -378,11 +383,11 @@ function onlyRealLiteralsBlock(work) {
 	assert.ok(blocked.stdout.endsWith('No root is ready yet; the drill has nothing to move.\n'));
 	assert.deepEqual(blocked.calls, []);
 	// A climb out of its own root keeps that root, and no other, from moving.
-	const home = repoPaths.rel('ergoptia');
+	const home = repoPaths.rel(APP_ROOT);
 	const climbing = drill(work, ['--list'], {
 		files: { [`${home}/src/x.js`]: `require('${'../'.repeat(2)}x');\n` }
 	});
-	const rest = movable.filter((id) => id !== 'ergoptia').join(', ');
+	const rest = movable.filter((id) => id !== APP_ROOT).join(', ');
 	assert.equal(climbing.stdout.split('\n')[0], `Movable roots ready for the drill: ${rest}`);
 }
 
@@ -398,10 +403,13 @@ function theTargetsAreNamedAfterTheirRoot() {
 	assert.match(drillTarget('tools.test', '9'), /\/zz_drill_tools_test_9$/);
 	// Of two serving folders, the nearer one keeps the root published.
 	const { public: served } = repoPaths.manifest;
-	served.push({ url: 'x', from: 'ergoptia.linux' });
+	served.push({ url: 'x', from: APP_LINUX });
 	try {
-		const target = drillTarget('ergopti.linux.xkb_installation', '9');
-		assert.equal(path.posix.dirname(target), repoPaths.rel('ergoptia.linux'));
+		const inside = Object.keys(repoPaths.ids).find((id) =>
+			repoPaths.rel(id).startsWith(`${repoPaths.rel(APP_LINUX)}/`)
+		);
+		const target = drillTarget(inside, '9');
+		assert.equal(path.posix.dirname(target), repoPaths.rel(APP_LINUX));
 	} finally {
 		served.pop();
 	}
