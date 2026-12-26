@@ -1375,7 +1375,6 @@
 		"html_codesniffer": "2.5.1",
 		"husky": "^8.0.0",
 		"inter-ui": "^4.1.1",
-		"lint-staged": "^16.1.5",
 		"marked": "^18.4.2",
 		"pagefind": "^1.6.0",
 		"playwright": "1.58.2",
