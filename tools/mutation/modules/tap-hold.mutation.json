@@ -301,6 +301,41 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "At a window equal to the threshold both branches return that same number."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"source": "count = 0,      -- the press being counted, or the taps counted in the gap",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is read only while a dance is under way, after a key-down has set it."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"source": "self.stage, self.count, self.at_ms = \"idle\", 0, nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is read only while a dance is under way, after a key-down has set it."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"source": "alone = false,  -- no other key since that key-down",
+			"original": "false",
+			"replacement": "true",
+			"reason": "alone is read only in the stages a key-down leads to, and every key-down sets it first."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/tap_dance.lua",
+			"source": "if shape.taps[later] or shape.holds[later] then return true end",
+			"original": "shape.taps[later] or shape.holds[later]",
+			"replacement": "true",
+			"reason": "last always has an action, so a count below it always finds one further on and both answer the same."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/tap_dance_fields.lua",
+			"source": "local early, last = {}, 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "With one tap a last of 2 asks what supersedes it from a slot with no tap, which nothing does."
 		}
 	]
 }
