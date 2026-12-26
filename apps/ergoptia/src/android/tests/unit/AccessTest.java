@@ -427,5 +427,33 @@ public class AccessTest extends Options {
 		told();
 	}
 
+	/** With the animations of Android off, the tabs of the emojis are at once where they go. */
+	@Test
+	public void nothingGlides() throws Exception {
+		open(1170);
+		java.lang.reflect.Method scale = android.animation.ValueAnimator.class.getDeclaredMethod("setDurationScale", float.class);
+		scale.setAccessible(true);
+		scale.invoke(null, 0f);
+		try {
+			k.emojis();
+			settle();
+			List<ViewGroup> tabs = new ArrayList<>();
+			groups(fr.getChildAt(2), tabs);
+			HorizontalScrollView bar = (HorizontalScrollView) tabs.get(0).getParent();
+			java.lang.reflect.Method scrolled = Emojis.class.getDeclaredMethod("scrolled", int.class);
+			scrolled.setAccessible(true);
+			java.lang.reflect.Field rows = Emojis.class.getDeclaredField("rows");
+			rows.setAccessible(true);
+			int last = ((android.widget.Adapter) rows.get(fr.getChildAt(2))).getCount() - 1;
+			Assert.assertEquals(0, bar.getScrollX());
+			// Just after another move Android jumps by itself.
+			ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+			scrolled.invoke(fr.getChildAt(2), last);
+			Assert.assertEquals(tabs.get(0).getWidth() - bar.getWidth(), bar.getScrollX());
+		} finally {
+			scale.invoke(null, 1f);
+		}
+	}
+
 	private static final int BLACK = 0xff000000;
 }
