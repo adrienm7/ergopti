@@ -1497,6 +1497,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-plan-output.cjs"],
 			"repro": "npm run test:mutation-import-plan-output"
+		},
+		{
+			"id": "mutation-import-plan-core",
+			"ordinal": 1229,
+			"name": "An import source is read by the best reader and a page missing a script is told which one.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-plan-core.cjs"],
+			"repro": "npm run test:mutation-import-plan-core"
 		}
 	]
 }
