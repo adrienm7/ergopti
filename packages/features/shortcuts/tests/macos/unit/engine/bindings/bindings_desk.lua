@@ -78,7 +78,8 @@ local function add_child(desk, facades, child)
 			if answer == "raise" then error("RAISED:" .. child.id .. "." .. query) end
 			if answer == "nil" then return nil end
 			if answer ~= nil then return answer end
-			return query == "is_paused" and state.paused or state.pending
+			if query == "is_paused" then return state.paused end
+			return state.pending
 		end
 	end
 end
@@ -180,6 +181,15 @@ function M.with_bindings(options, scenario)
 		}
 		scenario(helpers.load_with_stubs("shortcuts.engine.bindings"), desk)
 	end)
+end
+
+--- Forgets the calls, handles and lines recorded so far, in place.
+--- @param desk table
+function M.forget(desk)
+	desk.calls, desk.handles = {}, {}
+	for _, lines in ipairs({ desk.errors, desk.warnings }) do
+		for index = #lines, 1, -1 do lines[index] = nil end
+	end
 end
 
 --- The calls made since the last take, comma-separated, without the queries.
