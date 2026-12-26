@@ -184,3 +184,75 @@ _HEE_Rebuilt() {
 	AssertTrue(_HUI_With([[LanguageConflicts_MatchState, () => State]], () => _HSE_LanguageBlocks({ Trigger: "ab" })) == false, "one of no language is never blocked")
 }
 Test("engine edges: the index built again files each hotstring where it was (engine-edges)", _HEE_Rebuilt)
+
+
+
+
+
+; ======================================================
+; ======================================================
+; ======= 4/ Delays, an undo and an adopted file =======
+; ======================================================
+; ======================================================
+
+_HEE_LongestDelay() {
+	global LastSentCharacterKeyTime
+	Saved := LastSentCharacterKeyTime
+	LastSentCharacterKeyTime := Map("a", 1000)
+	Spec := _HRR_Object("Length", 2, "Trigger", "ab", "TimeActivationSeconds", 1, "PrevCharKey", "a")
+	Duration := 0
+	try _HUI_With([[HSE_ComplexDelayMultiplier, (*) => 10000000000]], () => _HSE_EvaluateTimeGate(Spec, "x ab", "", false, &Origin, &Duration, &Left, 1000))
+	finally LastSentCharacterKeyTime := Saved
+	AssertExact(4294967295, Duration, "a wider delay stays one that the clock can count")
+}
+Test("engine edges: a delay is never longer than the clock counts (engine-edges)", _HEE_LongestDelay)
+
+_HEE_UndoWindow() {
+	global HSE_BackspaceRestoreWindowMs
+	Desk := _HTO_Desk(), Asked := []
+	Body() {
+		global HSE_BackspaceRestoreWindowMs
+		Saved := HSE_BackspaceRestoreWindowMs
+		HSE_BackspaceRestoreWindowMs := 9000
+		try {
+			HSE_UndoExpansion(_HUB_Undo("WindowMs", 500), , , , 1200)
+			Other := _HUB_Undo()
+			Other.DeleteProp("WindowMs")
+			HSE_UndoExpansion(Other, , , , 1200)
+		} finally HSE_BackspaceRestoreWindowMs := Saved
+	}
+	Within := (Committed, Now, Window) => (Asked.Push(Window), false)
+	_HUB_With(Desk, () => _HUI_With([[HSE_BackspaceRestoreWithinWindow, Within]], Body))
+	AssertExact("500|9000", _HUI_Join(Asked), "a text erased by hand has its own time, an expansion the setting's")
+}
+Test("engine edges: each undo has its own time (engine-edges)", _HEE_UndoWindow)
+
+_HEE_UndoneLine() {
+	Seen := ""
+	Body() {
+		global HSE_StartIsLineStart
+		HSE_StartIsLineStart := true
+		_HSE_ApplyRestoredBuffer({ BufferBeforeTrigger: "x ", Restored: "ab", BoundaryBefore: true })
+		Seen := HSE_Buffer . "|" . HSE_StartIsLineStart
+	}
+	_HTT_With(() => _HUI_With([[TypographyLayer_Undone, (*) => 0], [_PrefixSetBuffer, (*) => 0]], Body))
+	AssertExact("x ab|0", Seen, "the line has text again")
+}
+Test("engine edges: after an undo the caret is no longer at the start of a line (engine-edges)", _HEE_UndoneLine)
+
+_HEE_AdoptedFile() {
+	Path := A_Temp . "\" . A_TickCount . "_adopted.toml", Source := PersonalFileDescribe(["work", "pack.toml"])
+	FileAppend("[[one]]`n", Path, "UTF-8-RAW")
+	Owner := { Base: PersonalFileAdoptedOwner.Prototype, parsedContent: "[[one]]`n" . _HIR_Row("ab", "x") . "[[two]]`n" . _HIR_Row("cd", "y"), allowed: true, id: "own" }
+	Owner.DefineProp("Authorize", { Call: (This, Given, Descriptor) => This.allowed && Given == Path && Descriptor == Source })
+	Owner.DefineProp("Enabled", { Call: (This, Section) => Section == "two" })
+	Owner.DefineProp("Resolve", { Call: (*) => { Priority: 7 } })
+	Seen := Map()
+	try {
+		AssertEqual(1, _RegisterExtPackTriggers(Path, "p", Map(), Seen, , Source, Owner), "only the section that is on")
+		AssertExact("two", Seen["cd"].Section)
+		Owner.allowed := false
+		_HTRR_Refuses("Error", "owner is unavailable", () => _RegisterExtPackTriggers(Path, "p", Map(), Map(), , Source, Owner), "a file that is no longer the user's choice")
+	} finally FileDelete(Path)
+}
+Test("engine edges: an adopted file offers the sections that are on (engine-edges)", _HEE_AdoptedFile)

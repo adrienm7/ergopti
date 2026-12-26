@@ -1390,8 +1390,6 @@ _HSE_PrepareDispatchDecision(Spec, BufferAfterCompletion, EndChar,
 				CompletionStripLen := StrLen(EndChar) + (TypoNbspStripped ? 1 : 0)
 				TriggerStart := StrLen(BufferAfterCompletion)
 						- CompletionStripLen - Spec.Length + 1
-				if (TriggerStart < 1)
-						return
 				TypedTrigger := SubStr(BufferAfterCompletion, TriggerStart, Spec.Length)
 				Replacement := _HSE_ConformReplacement(ResolvedBase, TypedTrigger, Spec.Trigger,
 						(Spec.HasOwnProp("ConformOneChar") and Spec.ConformOneChar), &DoFire)
