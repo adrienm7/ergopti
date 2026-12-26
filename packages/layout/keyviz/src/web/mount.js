@@ -335,10 +335,13 @@ export function mountKeyviz(container, config) {
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;
 		deadPanel.hidden = view.deadKey === null;
+		// The browser tells an unfolding a moment later: a view chosen meanwhile would
+		// fold the legend again, so the one on the page is asked first.
+		const unfolded = legend.querySelector('.keyviz-key-legend')?.open ?? legendOpen();
 		legend.innerHTML =
 			state.legend === false
 				? ''
-				: renderKeyLegend(view, { colors: state.colorLegend ?? null, open: legendOpen() });
+				: renderKeyLegend(view, { colors: state.colorLegend ?? null, open: unfolded });
 		summary.textContent = view.labels.tableView;
 		// Written for the page that shows it only (config.table).
 		if (config.table !== false) tableHost.innerHTML = renderTable(view);

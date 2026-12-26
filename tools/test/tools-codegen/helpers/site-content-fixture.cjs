@@ -82,7 +82,11 @@ const STUBS = {
 	[`${repoPath('{tools.lib}')}/site-analyzer-data.cjs`]:
 		HEAD + 'exports.hotstrings = () => F.hotstrings;\nexports.layouts = () => F.layouts;\n',
 	[`${repoPath('{tools.codegen}')}/codegen-platform-parity.cjs`]:
-		HEAD + 'exports.build = () => F.parity;\n'
+		HEAD + 'exports.build = () => F.parity;\n',
+	[`${repoPath('{tools.lib}')}/platform-stages.cjs`]:
+		HEAD +
+		'exports.manifest = { systems: { windows: {}, macos: {}, linux: {}, phone: {} } };\n' +
+		'exports.stageOf = (os) => ({ shown: F.stages[os] ?? null });\n'
 };
 
 // ==========================
@@ -260,11 +264,11 @@ const FIXTURE_DATA = {
 			}
 		],
 		parity: {
-			platform_status: { linux: { status: 'beta' } },
 			reasons: { 'why.later': { kind: 'not_yet' }, 'why.impossible': { kind: 'os_limit' } },
 			unowned: { linux: { 'p.unowned': { finding: 'F-1' } } }
 		}
 	},
+	stages: { linux: 'beta', phone: 'draft' },
 	checks: [1, 2, 3],
 	tracked: [
 		`${LOCALES}/fr.json`,

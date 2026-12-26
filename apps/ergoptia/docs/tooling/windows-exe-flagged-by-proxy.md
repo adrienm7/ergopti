@@ -237,7 +237,7 @@ SHA-256 and release URL, asking for an allow-list or re-scan).
   step if the count must drop again.
 - Done (2026-12-04, maintainer decision): those 10 stages are prebuilt too, so the bundle's
   `Add-Type` and `DllImport` ceilings are 0. Each former block is a source of
-  `windows/shortcuts/native/script_assemblies` (listed by its `assemblies.json`), compiled by
+  `windows/platform/script_native/script_assemblies` (listed by its `assemblies.json`), compiled by
   `tools/build/build_windows_script_assemblies.ps1` with the same compiler into one assembly per
   block, beside the script that loads it with `LoadFrom` (one assembly per block keeps each
   script's « define the type when absent » contract, which some tests use to put a double first).

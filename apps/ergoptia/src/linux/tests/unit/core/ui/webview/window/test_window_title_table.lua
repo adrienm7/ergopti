@@ -33,9 +33,13 @@ local function with_upvalue(fn, name, value, case)
 	for index = 1, 30 do
 		local found, original = debug.getupvalue(fn, index)
 		if found == name then
+			-- LuaJIT compiles in an upvalue nothing assigns: a function already compiled
+			-- would keep the original.
 			debug.setupvalue(fn, index, value)
+			if type(jit) == "table" then jit.flush() end
 			local ok, err = pcall(case, original)
 			debug.setupvalue(fn, index, original)
+			if type(jit) == "table" then jit.flush() end
 			if not ok then error(err, 0) end
 			return
 		end

@@ -136,9 +136,9 @@ function tests() {
 		leaves('copies/' + file);
 		leaves(`${TREES_REL}/${lane}/hotstrings/a.lua`);
 	}
-	const baseline = rel('tools') + '/lint/a-baseline.json';
+	const baseline = rel('tools') + '/lint/baselines/a-baseline.json';
 	gives(baseline, 'tools', [], 'a ratchet Common checks');
-	gives(rel('tools') + '/lint/a-exceptions.json', 'tools', [], 'a ratchet Common checks');
+	gives(rel('tools') + '/lint/baselines/a-exceptions.json', 'tools', [], 'a ratchet Common checks');
 	leaves('copies/' + baseline);
 }
 

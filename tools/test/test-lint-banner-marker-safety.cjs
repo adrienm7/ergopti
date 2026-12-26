@@ -59,6 +59,8 @@ function prepareLintFixture() {
 		// The hex-colour rule reads the keyviz bundle's path from its generator.
 		path.relative(REPO_ROOT, require.resolve('../codegen/codegen-keyviz-bundle.cjs')),
 		'tools/lib/paths.cjs',
+		Paths.rel('tools.lib', 'driver-files.cjs'),
+		Paths.rel('tools.lib', 'git-paths.cjs'),
 		// The manifest and its reader, which the lint's '#paths' import loads.
 		path.relative(REPO_ROOT, require.resolve('../lib/repo-paths.cjs')),
 		Paths.MANIFEST_REL
@@ -74,7 +76,9 @@ function prepareLintFixture() {
 	);
 	// The hex-colour rule lists the tracked sources of the tree it lints, so the
 	// miniature tree is a repository with an empty baseline.
-	fs.writeFileSync(path.join(FIXTURE_ROOT, 'tools/lint/hex-literal-baseline.json'), '{}\n');
+	const baselines = path.join(FIXTURE_ROOT, 'tools/lint/baselines');
+	fs.mkdirSync(baselines, { recursive: true });
+	fs.writeFileSync(path.join(baselines, 'hex-literal-baseline.json'), '{}\n');
 	// Every tree the lint reads for Lua and AutoHotkey holds one file, taken from
 	// the lint itself: a fixed list here fell behind what the lint scanned.
 	const planted = { lua: 0, ahk: 0 };

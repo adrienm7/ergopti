@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Developer Driver Runner Tests
  * DESCRIPTION:
- * tools/dev/run-windows-dev.ps1 starts Ergoptia.ahk from this clone with
+ * tools/dev/run-app/run-windows-dev.ps1 starts Ergoptia.ahk from this clone with
  * AutoHotkey v2 and names the clone in the shared developer variable, which
  * core/lifecycle/engine/dev_source.ahk checks. Actual PowerShell AST selection runs against real
  * private files on every host. Entry-body controls observe only process effects;
@@ -24,7 +24,7 @@ const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = path.join(ROOT, 'tools/dev/run-windows-dev.ps1');
+const SCRIPT = path.join(ROOT, 'tools/dev/run-app/run-windows-dev.ps1');
 const IDENTIFIERS = JSON.parse(
 	fs.readFileSync(
 		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),

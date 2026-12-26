@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: No licence stated (shipped by the maintainer's decision, 2026-11-21). Attribution: Peter Norvig, « Natural Language Corpus Data », Beautiful Data (O'Reilly, 2009), norvig.com/ngrams; counts derived from the Google Web Trillion Word Corpus (T. Brants and A. Franz, Web 1T 5-gram Version 1, LDC2006T13).
+// Licence of these tables: No license stated (shipped by the maintainer's decision, 2026-11-21). Attribution: Peter Norvig, « Natural Language Corpus Data », Beautiful Data (O'Reilly, 2009), norvig.com/ngrams; counts derived from the Google Web Trillion Word Corpus (T. Brants and A. Franz, Web 1T 5-gram Version 1, LDC2006T13).
 
 /**
  * One table: token → count, in the order of the tokens.

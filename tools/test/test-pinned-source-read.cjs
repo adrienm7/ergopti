@@ -90,10 +90,10 @@ try {
 	plant('tests/deep/my_test_d.lua');
 	const tests = path.join(root, 'tests');
 	assert.deepEqual(
-		collectLuaTests(tests, []).sort(),
+		collectLuaTests(tests).sort(),
 		['deep/er/test_b.lua', 'test_a.lua'].map((file) => path.join(tests, file))
 	);
-	assert.deepEqual(collectLuaTests(path.join(root, 'absent'), ['kept']), ['kept']);
+	assert.deepEqual(collectLuaTests(path.join(root, 'absent')), []);
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }

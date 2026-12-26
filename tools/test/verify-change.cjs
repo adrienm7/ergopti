@@ -42,6 +42,7 @@ const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
 const { runStaticFirst } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
 const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
@@ -1123,16 +1124,10 @@ let trackedCache = null;
  */
 function trackedFiles() {
 	if (trackedCache !== null) return trackedCache;
-	const files = [];
-	const walk = (relative) => {
-		for (const entry of fs.readdirSync(path.join(REPO_ROOT, relative), { withFileTypes: true })) {
-			if (SCOPE_SKIPPED.has(entry.name)) continue;
-			const child = `${relative}/${entry.name}`;
-			if (entry.isDirectory()) walk(child);
-			else if (entry.isFile()) files.push(child);
-		}
-	};
-	for (const tree of SCOPE_TREES) if (fs.existsSync(path.join(REPO_ROOT, tree))) walk(tree);
+	const files = SCOPE_TREES.map((tree) => path.join(REPO_ROOT, tree))
+		.filter(fs.existsSync)
+		.flatMap((tree) => filesUnder(tree, (name) => SCOPE_SKIPPED.has(name)))
+		.map((file) => path.relative(REPO_ROOT, file).split(path.sep).join('/'));
 	trackedCache = files.sort();
 	return trackedCache;
 }

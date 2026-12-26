@@ -29,7 +29,7 @@ const { parse: parseToml } = require('smol-toml');
 const products = require('../lib/products.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SCRIPTS = repoPaths.abs('video', 'src', 'common', 'scripts');
+const SCRIPTS = repoPaths.abs('video', 'src', 'node', 'scripts');
 const HELPER = path.join(SCRIPTS, 'action-platforms.mjs');
 const CATALOGUE = path.join(ROOT, 'apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml');
 const LOCALES_ROOT = repoPaths.abs('i18n', 'data/locales');

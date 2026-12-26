@@ -104,7 +104,7 @@ for (const key of [
 	assert.ok(typeof en[key] === 'string' && en[key].length > 20, `${key} has English text`);
 assert.match(en['menu.gestures.recommended_note'], /remove the system/i);
 assert.match(en['menu.gestures.recommended_reason_macos'], /Look up/);
-assert.match(en['menu.gestures.recommended_reason_windows'], /greyed out/i);
+assert.match(en['menu.gestures.recommended_reason_windows'], /grayed out/i);
 assert.match(en['menu.gestures.recommended_reason_windows'], /no double action/i);
 // The Infos text says how each driver gets the gesture (maintainer, 2026-11-03):
 // Windows cannot be told what a gesture does, so each one sends a rare key

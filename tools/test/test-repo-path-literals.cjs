@@ -12,7 +12,7 @@
  *   piecewise  'apps', 'ergoptia'  or  ROOT, 'tools'
  *   hop        a ../ chain, a '..' argument run, parents[N] or nested dirname
  *              that climbs above the root folder holding the file
- * and holds them to tools/lint/repo-path-literal-baseline.json, which may only
+ * and holds them to tools/lint/baselines/repo-path-literal-baseline.json, which may only
  * shrink. Exempt: the manifest, generated outputs (tools/build/generators.cjs),
  * the manifest's literal_holders and history globs, lockfiles, the Claude
  * skill mirror and the test suite registries (a path list by nature). Two
@@ -34,7 +34,7 @@ const { allOutputs } = require('../build/generators.cjs');
 const { compare, runCli } = require('../lib/literal-ratchet.cjs');
 
 const { manifest } = repoPaths;
-const BASELINE_REL = repoPaths.rel('tools.lint', 'repo-path-literal-baseline.json');
+const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
 
 /** Escapes a literal for a regular expression. */
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

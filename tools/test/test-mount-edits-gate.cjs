@@ -28,6 +28,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { mountList, writeMounts } = require('../build/build-module-mounts.cjs');
 const {
 	stagedMismatches,
+	stagedBase,
 	rangeMismatches,
 	refusal,
 	run
@@ -57,9 +58,14 @@ const MANIFEST = {
 };
 const MOUNTS = mountList(MANIFEST);
 
-withScratchRepository(({ root, git, write, remove, commit }) => {
-	const files = (list) => list.map(({ file, source }) => [file, source]);
+const files = (list) => list.map(({ file, source }) => [file, source]);
 
+/**
+ * Commits an ordinary folder, then its move into a package.
+ * @param {object} repository The scratch repository.
+ * @returns {string} The commit of the move.
+ */
+function commitMove({ root, write, commit }) {
 	// Before the move, app/engine is an ordinary folder a commit may edit.
 	write(repoPaths.MANIFEST_REL, JSON.stringify({ ...MANIFEST, mounts: [] }));
 	write('app/engine/core.lua', 'zero\n');
@@ -74,6 +80,12 @@ withScratchRepository(({ root, git, write, remove, commit }) => {
 	writeMounts(root, MOUNTS);
 	const moved = commit('the move');
 	assert.deepEqual(rangeMismatches(root, `${start}..HEAD`), [], 'sound history');
+	return moved;
+}
+
+withScratchRepository((repository) => {
+	const { root, git, write, remove } = repository;
+	commitMove(repository);
 
 	// Staged: an edit, a new file and a deletion made in the mount only.
 	write('app/engine/core.lua', 'two\n');
@@ -94,6 +106,11 @@ withScratchRepository(({ root, git, write, remove, commit }) => {
 	git('add', '-A');
 	assert.deepEqual(stagedMismatches(root, MOUNTS), []);
 	git('reset', '-q', '--hard');
+});
+
+withScratchRepository((repository) => {
+	const { root, git, write, commit } = repository;
+	const moved = commitMove(repository);
 
 	// A branch born before the move edits the old path; its commit cherry-picks cleanly.
 	git('checkout', '-q', '-b', 'older', `${moved}^`);
@@ -103,6 +120,19 @@ withScratchRepository(({ root, git, write, remove, commit }) => {
 	git('cherry-pick', older);
 	const picked = git('rev-parse', 'HEAD');
 	const lost = [['app/engine/core.lua', 'pkg/src/common/core.lua']];
+	// The pick ran no hook: amending it, or any commit after it, is refused, since the
+	// regeneration of that commit would undo the picked edit without a word.
+	assert.deepEqual(files(stagedMismatches(root, MOUNTS)), lost);
+	const base = stagedBase(root, stagedMismatches(root, MOUNTS));
+	assert.equal(
+		git('rev-parse', base),
+		moved,
+		'the back-port compares with the tree before the pick'
+	);
+	write('pkg/catalog/other.json', '{}\n');
+	git('add', 'pkg');
+	assert.ok(files(stagedMismatches(root, MOUNTS)).some(([file]) => file === lost[0][0]));
+	git('reset', '-q', '--hard');
 	assert.deepEqual(files(rangeMismatches(root, `${moved}..HEAD`)), lost);
 	// The regeneration makes the final tree sound and the loss invisible in it.
 	writeMounts(root, MOUNTS);
@@ -110,11 +140,29 @@ withScratchRepository(({ root, git, write, remove, commit }) => {
 	const [found] = rangeMismatches(root, `${moved}..HEAD`);
 	assert.equal(found.commit, picked, 'the commit that lost its edit is named');
 	assert.match(refusal([found], 'x').join('\n'), /backport-mount-edits\.cjs --base=x/);
+	// Another edit of the package file, as a folder move makes, carries nothing over.
+	write('pkg/src/common/core.lua', 'one\nan edit of its own\n');
+	writeMounts(root, MOUNTS);
+	commit('change the package file for another reason');
+	assert.deepEqual(files(rangeMismatches(root, `${moved}..HEAD`)), lost);
+	write('pkg/src/common/core.lua', 'one\n');
+	writeMounts(root, MOUNTS);
+	commit('and back');
 	// Carried over later in the range: nothing is lost.
 	write('pkg/src/common/core.lua', 'one\nadded by the older branch\n');
 	writeMounts(root, MOUNTS);
 	commit('carry it over');
 	assert.deepEqual(rangeMismatches(root, `${moved}..HEAD`), []);
+	// One commit edits both files, the copy laid out otherwise: the edit is in the package.
+	const carried = git('rev-parse', 'HEAD');
+	write('pkg/src/common/core.lua', 'one\nf(a, b)\n');
+	write('app/engine/core.lua', 'one\nf(\n\ta, b)\n');
+	commit('edit both, laid out apart');
+	assert.deepEqual(rangeMismatches(root, `${carried}..HEAD`), []);
+	// The same difference made in the copy alone is an edit nothing carries over.
+	write('app/engine/core.lua', 'one\nf(\n\ta,\n\tb)\n');
+	const alone = commit('lay the copy out again');
+	assert.deepEqual(files(rangeMismatches(root, `${alone}^..HEAD`)), lost);
 	assert.throws(() => rangeMismatches(root, 'HEAD'), /is no <base>\.\.<head> range/);
 });
 
