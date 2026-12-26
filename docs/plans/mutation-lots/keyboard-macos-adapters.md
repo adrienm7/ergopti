@@ -7,45 +7,46 @@ Karabiner files, key remapping and its runtime. Branch `mutation/keyboard-macos-
 Measured in a non-root copy, with the test folders of the configuration (those whose tests name a
 keyboard adapter or engine module), not the whole suite: before writing a test for a survivor, check
 that no test elsewhere already kills it. « sample » is one mutant in eight (`--shard=1/8`): its
-survivor count is about an eighth of the file's. « full » is every mutant of the file. No mutant of
+survivor count is about an eighth of the file's. « full » is every mutant of the file (« not run » ones were
+cut off by the end of the session; the others are all judged). No mutant of
 the sample is out of the tests' reach: the lines run, the assertions are missing. The survivors are
 in [keyboard-macos-adapters.survivors.tsv](keyboard-macos-adapters.survivors.tsv).
 
-| File                                       | Run    | Judged | Score | Survivors | No test reaches |
-| ------------------------------------------ | ------ | -----: | ----: | --------: | --------------: |
-| `karabiner/lease_controller.lua`           | sample |    329 |  62 % |       125 |               0 |
-| `karabiner/ke_variables.lua`               | sample |    119 |  47 % |        63 |               0 |
-| `runtime/managed_rule_removal.lua`         | sample |     90 |  58 % |        38 |               0 |
-| `karabiner/ke_lifecycle.lua`               | sample |     53 |  43 % |        30 |               0 |
-| `runtime/owner.lua`                        | sample |     78 |  73 % |        21 |               0 |
-| `system_switcher_sampler.lua`              | sample |     50 |  60 % |        20 |               0 |
-| `runtime/artifact_fetch.lua`               | sample |     50 |  64 % |        18 |               0 |
-| `runtime/launcher_identity_diagnostic.lua` | sample |     36 |  58 % |        15 |               0 |
-| `system_switcher_input.lua`                | sample |     71 |  80 % |        14 |               0 |
-| `karabiner/lease_helper.lua`               | sample |     27 |  52 % |        13 |               0 |
-| `runtime/vhid_update.lua`                  | sample |     41 |  71 % |        12 |               0 |
-| `runtime/install.lua`                      | sample |     52 |  83 % |         9 |               0 |
-| `runtime/activation.lua`                   | sample |     27 |  67 % |         9 |               0 |
-| `runtime/custody_diagnostic.lua`           | sample |     32 |  75 % |         8 |               0 |
-| `system_switcher_runtime.lua`              | sample |      7 |   0 % |         7 |               0 |
-| `capsword_touch.lua`                       | sample |     15 |  53 % |         7 |               0 |
-| `one_shot_shift.lua`                       | sample |     21 |  71 % |         6 |               0 |
-| `event_tap_gate.lua`                       | sample |     22 |  73 % |         6 |               0 |
-| `capsword_keys.lua`                        | sample |     14 |  57 % |         6 |               0 |
-| `runtime/vhid.lua`                         | sample |     16 |  69 % |         5 |               0 |
-| `connected_keyboards.lua`                  | sample |      8 |  50 % |         4 |               0 |
-| `runtime/owner_ports.lua`                  | sample |      7 |  57 % |         3 |               0 |
-| `runtime/approval_watch.lua`               | sample |     12 |  75 % |         3 |               0 |
-| `karabiner/lease_contract.lua`             | sample |     28 |  89 % |         3 |               0 |
-| `runtime/manifest.lua`                     | sample |     23 |  91 % |         2 |               0 |
-| `runtime/guardian_notice.lua`              | sample |     12 |  83 % |         2 |               0 |
-| `runtime/deploy_pacing.lua`                | sample |      4 |  50 % |         2 |               0 |
-| `karabiner/ke_paths.lua`                   | sample |      8 |  75 % |         2 |               0 |
-| `karabiner/coexistence.lua`                | sample |     16 |  88 % |         2 |               0 |
-| `runtime/token_reuse.lua`                  | sample |      3 |  67 % |         1 |               0 |
-| `karabiner/lease_memory_snapshot.lua`      | sample |      5 |  80 % |         1 |               0 |
+| File                                       | Run               | Judged | Score | Survivors | No test reaches |
+| ------------------------------------------ | ----------------- | -----: | ----: | --------: | --------------: |
+| `runtime/managed_rule_removal.lua`         | full              |    720 |  63 % |       265 |               0 |
+| `karabiner/lease_controller.lua`           | sample            |    329 |  62 % |       125 |               0 |
+| `karabiner/ke_variables.lua`               | sample            |    119 |  47 % |        63 |               0 |
+| `one_shot_shift.lua`                       | full              |    169 |  73 % |        45 |               0 |
+| `capsword_keys.lua`                        | full              |    110 |  66 % |        37 |               0 |
+| `event_tap_gate.lua`                       | full (47 not run) |    124 |  73 % |        33 |               0 |
+| `karabiner/ke_lifecycle.lua`               | sample            |     53 |  43 % |        30 |               0 |
+| `runtime/owner.lua`                        | sample            |     78 |  73 % |        21 |               0 |
+| `system_switcher_sampler.lua`              | sample            |     50 |  60 % |        20 |               0 |
+| `runtime/artifact_fetch.lua`               | sample            |     50 |  64 % |        18 |               0 |
+| `runtime/launcher_identity_diagnostic.lua` | sample            |     36 |  58 % |        15 |               0 |
+| `system_switcher_input.lua`                | sample            |     71 |  80 % |        14 |               0 |
+| `karabiner/lease_helper.lua`               | sample            |     27 |  52 % |        13 |               0 |
+| `runtime/vhid_update.lua`                  | sample            |     41 |  71 % |        12 |               0 |
+| `runtime/install.lua`                      | sample            |     52 |  83 % |         9 |               0 |
+| `runtime/activation.lua`                   | sample            |     27 |  67 % |         9 |               0 |
+| `runtime/custody_diagnostic.lua`           | sample            |     32 |  75 % |         8 |               0 |
+| `system_switcher_runtime.lua`              | sample            |      7 |   0 % |         7 |               0 |
+| `capsword_touch.lua`                       | sample            |     15 |  53 % |         7 |               0 |
+| `runtime/vhid.lua`                         | sample            |     16 |  69 % |         5 |               0 |
+| `connected_keyboards.lua`                  | sample            |      8 |  50 % |         4 |               0 |
+| `runtime/owner_ports.lua`                  | sample            |      7 |  57 % |         3 |               0 |
+| `runtime/approval_watch.lua`               | sample            |     12 |  75 % |         3 |               0 |
+| `karabiner/lease_contract.lua`             | sample            |     28 |  89 % |         3 |               0 |
+| `runtime/manifest.lua`                     | sample            |     23 |  91 % |         2 |               0 |
+| `runtime/guardian_notice.lua`              | sample            |     12 |  83 % |         2 |               0 |
+| `runtime/deploy_pacing.lua`                | sample            |      4 |  50 % |         2 |               0 |
+| `karabiner/ke_paths.lua`                   | sample            |      8 |  75 % |         2 |               0 |
+| `karabiner/coexistence.lua`                | sample            |     16 |  88 % |         2 |               0 |
+| `runtime/token_reuse.lua`                  | sample            |      3 |  67 % |         1 |               0 |
+| `karabiner/lease_memory_snapshot.lua`      | sample            |      5 |  80 % |         1 |               0 |
 
-Total: 1276 judged, score 64.2 %, 457 survivors, 0 no test reaches, 0 not run.
+Total: 2252 judged, score 65.3 %, 781 survivors, 0 no test reaches, 47 not run.
 
 Across files, three kinds of survivor recur: a removed or blanked log line (assert the variant and
 the message's facts through the logger port), a dropped or emptied refusal reason (assert the second

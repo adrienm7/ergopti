@@ -1,10 +1,41 @@
 file	line	state	operator	original	replacement
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	33	survived	string	"tab"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	34	survived	string	"enter"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	34	survived	number	49	50
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	34	survived	string	"space"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	38	survived	string	"f2"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	38	survived	number	99	100
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	38	survived	string	"f3"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	38	survived	string	"f4"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	38	survived	number	96	97
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	38	survived	string	"f5"	""
 {keyboard.package}/src/macos/adapters/capsword_keys.lua	38	survived	number	97	98
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	38	survived	string	"f6"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	number	98	99
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	string	"f7"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	number	100	101
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	string	"f8"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	number	101	102
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	string	"f9"	""
 {keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	number	109	110
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	string	"f10"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	number	103	104
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	39	survived	string	"f11"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	45	survived	boolean	true	false
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	45	survived	boolean	true	false
 {keyboard.package}/src/macos/adapters/capsword_keys.lua	46	survived	boolean	true	false
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	47	survived	boolean	true	false
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	51	survived	boolean	false	true
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	60	survived	assignment	_command_tap = false	do end
 {keyboard.package}/src/macos/adapters/capsword_keys.lua	69	survived	return	ControlSentinels.is_sentinel(code) or code == Keycodes.F16_LLM_CHAIN_SIGNAL	nil
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	69	survived	logic	or	and
 {keyboard.package}/src/macos/adapters/capsword_keys.lua	80	survived	boolean	true	false
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	81	survived	comparison	==	~=
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	81	survived	boolean	true	false
 {keyboard.package}/src/macos/adapters/capsword_keys.lua	82	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	92	survived	string	"shortcut"	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	93	survived	string	"key "	""
+{keyboard.package}/src/macos/adapters/capsword_keys.lua	111	survived	string	"tap-hold command"	""
 {keyboard.package}/src/macos/adapters/capsword_touch.lua	32	survived	string	"vendor.hs_asm.undocumented.touchdevice"	""
 {keyboard.package}/src/macos/adapters/capsword_touch.lua	67	survived	condition	not called or result == false	true
 {keyboard.package}/src/macos/adapters/capsword_touch.lua	68	survived	number	1	2
@@ -17,10 +48,37 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/macos/adapters/connected_keyboards.lua	53	survived	boolean	false	true
 {keyboard.package}/src/macos/adapters/connected_keyboards.lua	55	survived	negation	not	
 {keyboard.package}/src/macos/adapters/event_tap_gate.lua	35	survived	string	"keyboard.event_tap_gate"	""
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	43	survived	string	"k"	""
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	44	survived	number	0	1
 {keyboard.package}/src/macos/adapters/event_tap_gate.lua	75	survived	comparison	<	<=
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	86	survived	return	false, ok and "macOS did not enable it" or tostring(err)	nil
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	86	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	86	survived	string	"macOS did not enable it"	""
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	86	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	94	survived	condition	not ok	true
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	94	survived	condition	not ok	false
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	94	survived	negation	not	
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	94	survived	statement	Logger.error(LOG, "Event tap gate listener '%s' failed: %s.", name, tostring(err))	do end
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	116	survived	string	"userdata"	""
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	120	survived	boolean	false	true
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	121	survived	number	0	1
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	127	survived	number	1	2
 {keyboard.package}/src/macos/adapters/event_tap_gate.lua	129	survived	return	tap	nil
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	139	survived	return	result	nil
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	167	survived	statement	assert(type(name) == "string" and name ~= "", "event_tap_gate.on_change needs a listener name")	do end
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	167	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	167	survived	string	""	"mutated"
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	167	survived	string	"event_tap_gate.on_change needs a listener name"	""
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	168	survived	statement	assert(type(callback) == "function", "event_tap_gate.on_change needs a callback")	do end
 {keyboard.package}/src/macos/adapters/event_tap_gate.lua	168	survived	string	"event_tap_gate.on_change needs a callback"	""
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	177	survived	condition	not _open	false
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	177	survived	boolean	false	true
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	179	survived	number	0	1
 {keyboard.package}/src/macos/adapters/event_tap_gate.lua	182	survived	condition	ok and not native_enabled(record.native)	true
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	182	survived	condition	ok and not native_enabled(record.native)	false
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	182	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	182	survived	negation	not	
+{keyboard.package}/src/macos/adapters/event_tap_gate.lua	183	survived	assignment	released = released + 1	do end
 {keyboard.package}/src/macos/adapters/event_tap_gate.lua	203	survived	condition	ok	false
 {keyboard.package}/src/macos/adapters/karabiner/coexistence.lua	132	survived	statement	Logger.debug(LOG, "Optional Karabiner quit step %s answered %s.", step.argument, tostring(code))	do end
 {keyboard.package}/src/macos/adapters/karabiner/coexistence.lua	154	survived	statement	Logger.error(LOG, "The official Karabiner's agents helper is missing; it cannot be restored.")	do end
@@ -261,12 +319,51 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/macos/adapters/karabiner/lease_helper.lua	159	survived	return	nil, "running launcher did not export its exact helper path"	nil
 {keyboard.package}/src/macos/adapters/karabiner/lease_helper.lua	163	survived	string	"running launcher did not export a canonical helper file identity"	""
 {keyboard.package}/src/macos/adapters/karabiner/lease_memory_snapshot.lua	57	survived	comparison	<	<=
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	19	survived	string	"backspace"	""
 {keyboard.package}/src/macos/adapters/one_shot_shift.lua	19	survived	string	"delete"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	20	survived	string	"enter"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	20	survived	string	"enter"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	21	survived	string	"tab"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	21	survived	string	"escape"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	29	survived	condition	data == nil	true
 {keyboard.package}/src/macos/adapters/one_shot_shift.lua	31	survived	string	"one-shot Shift results are unreadable"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	32	survived	string	"one-shot Shift results are malformed"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	36	survived	number	1e9	1000000001
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	41	survived	return	event:getProperty(autorepeat_property) ~= 0	nil
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	41	survived	comparison	~=	==
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	41	survived	number	0	1
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	43	survived	statement	assert(type(deps.magic) == "function", "one-shot Shift requires the live magic-key reader")	do end
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	43	survived	string	"one-shot Shift requires the live magic-key reader"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	52	survived	boolean	false	true
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	63	survived	condition	type(text) == "string" and text ~= ""	true
 {keyboard.package}/src/macos/adapters/one_shot_shift.lua	63	survived	condition	type(text) == "string" and text ~= ""	false
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	63	survived	comparison	==	~=
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	63	survived	string	"string"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	63	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	63	survived	comparison	~=	==
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	63	survived	string	""	"mutated"
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	63	survived	statement	event:setUnicodeString(text)	do end
 {keyboard.package}/src/macos/adapters/one_shot_shift.lua	73	survived	statement	owner:disarm()	do end
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	78	survived	statement	owner:reset()	do end
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	79	survived	assignment	pending = nil	do end
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	84	survived	condition	next(owner.absorbed) == nil	false
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	93	survived	condition	code ~= nil	true
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	98	survived	statement	assert(pending == nil, "one-shot callback ownership was not settled")	do end
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	98	survived	string	"one-shot callback ownership was not settled"	""
 {keyboard.package}/src/macos/adapters/one_shot_shift.lua	103	survived	string	"shortcut"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	104	survived	boolean	false	true
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	104	survived	string	""	"mutated"
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	105	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	105	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	105	survived	string	""	"mutated"
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	108	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	108	survived	number	127	128
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	108	survived	comparison	<=	<
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	108	survived	number	0xF8FF	63744
 {keyboard.package}/src/macos/adapters/one_shot_shift.lua	108	survived	string	"nontext"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	120	survived	boolean	false	true
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	123	survived	string	"consume"	""
+{keyboard.package}/src/macos/adapters/one_shot_shift.lua	138	survived	condition	current.kind == "text"	true
 {keyboard.package}/src/macos/adapters/runtime/activation.lua	42	survived	string	"remap.runtime_activation"	""
 {keyboard.package}/src/macos/adapters/runtime/activation.lua	46	survived	boolean	true	false
 {keyboard.package}/src/macos/adapters/runtime/activation.lua	63	survived	string	"Missing closed-Karabiner marker"	""
@@ -333,43 +430,270 @@ file	line	state	operator	original	replacement
 {keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua	215	survived	statement	M.log_result(result, guard)	do end
 {keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua	230	survived	condition	_ran	false
 {keyboard.package}/src/macos/adapters/runtime/launcher_identity_diagnostic.lua	236	survived	boolean	true	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	42	survived	string	"karabiner"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	44	survived	boolean	true	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	46	survived	string	'"'	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	46	survived	string	'"'	""
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	46	survived	string	"\\"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	46	survived	string	"\\"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	46	survived	string	"/"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	47	survived	string	"\b"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	47	survived	string	"\f"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	47	survived	string	"\n"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	47	survived	string	"\r"	""
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	47	survived	string	"\t"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	49	survived	number	0xD800	55297
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	50	survived	number	0xDC00	56321
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	51	survived	number	0xDFFF	57344
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	52	survived	number	0x10000	65537
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	69	survived	string	"invalid JSON at byte %d: %s"	""
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	69	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	91	survived	condition	byte == nil	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	91	survived	statement	fail_at(cursor, "unterminated string")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	91	survived	string	"unterminated string"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	93	survived	condition	byte < FIRST_PRINTABLE_BYTE	false
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	93	survived	statement	fail_at(cursor, "control character in string")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	93	survived	string	"control character in string"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	94	survived	condition	byte == 92	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	94	survived	number	92	93
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	98	survived	condition	not hex:match("^%x%x%x%x$")	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	98	survived	string	"^%x%x%x%x$"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	98	survived	statement	fail_at(cursor, "invalid \\u escape")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	98	survived	string	"invalid \\u escape"	""
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	99	survived	number	16	17
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	100	survived	number	6	7
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	101	survived	condition	code_point >= HIGH_SURROGATE_FIRST and code_point < LOW_SURROGATE_FIRST	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	101	survived	comparison	>=	>
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	101	survived	comparison	<	<=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	101	survived	comparison	<	>=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	102	survived	string	"^\\u(%x%x%x%x)"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	103	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	103	survived	number	16	17
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	103	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	condition	not low or low < LOW_SURROGATE_FIRST or low > LOW_SURROGATE_LAST	true
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	condition	not low or low < LOW_SURROGATE_FIRST or low > LOW_SURROGATE_LAST	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	negation	not	
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	comparison	<	<=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	comparison	<	>=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	comparison	>	>=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	104	survived	comparison	>	<=
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	105	survived	statement	fail_at(cursor, "unpaired surrogate")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	105	survived	string	"unpaired surrogate"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	107	survived	assignment	code_point = SURROGATE_OFFSET + (code_point - HIGH_SURROGATE_FIRST) * 0x400 + (low - LOW_SURROGATE_FIRST)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	108	survived	arithmetic	+	-
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	108	survived	arithmetic	-	+
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	108	survived	arithmetic	*	/
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	108	survived	number	0x400	1025
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	108	survived	arithmetic	+	-
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	108	survived	arithmetic	-	+
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	109	survived	assignment	cursor = cursor + 6	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	109	survived	arithmetic	+	-
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	109	survived	number	6	7
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	110	survived	condition	code_point >= LOW_SURROGATE_FIRST and code_point <= LOW_SURROGATE_LAST	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	110	survived	comparison	>=	>
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	110	survived	comparison	<=	<
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	110	survived	comparison	<=	>
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	111	survived	statement	fail_at(cursor, "unpaired surrogate")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	111	survived	string	"unpaired surrogate"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	113	survived	assignment	parts[#parts + 1] = utf8.char(code_point)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	113	survived	arithmetic	+	-
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	113	survived	number	1	2
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	116	survived	condition	not decoded	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	116	survived	statement	fail_at(cursor, "invalid escape")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	116	survived	string	"invalid escape"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	117	survived	assignment	parts[#parts + 1] = decoded	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	117	survived	arithmetic	+	-
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	117	survived	number	1	2
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	118	survived	number	2	3
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	122	survived	condition	true	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	122	survived	boolean	true	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	124	survived	condition	next_byte == nil or next_byte == 34 or next_byte == 92 or next_byte < FIRST_PRINTABLE_BYTE	true
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	124	survived	comparison	==	~=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	124	survived	comparison	==	~=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	124	survived	number	92	93
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	125	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	125	survived	comparison	<	<=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	125	survived	comparison	<	>=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	156	survived	condition	separator ~= ","	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	156	survived	statement	fail_at(cursor, "expected ',' or ']'")	do end
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	156	survived	string	"expected ',' or ']'"	""
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	168	survived	condition	text:sub(cursor, cursor) == "}"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	168	survived	string	"}"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	169	survived	assignment	node.last = cursor	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	170	survived	return	node	nil
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	173	survived	condition	text:sub(cursor, cursor) ~= '"'	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	173	survived	statement	fail_at(cursor, "expected a member name")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	173	survived	string	"expected a member name"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	176	survived	condition	text:sub(cursor, cursor) ~= ":"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	176	survived	statement	fail_at(cursor, "expected ':'")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	176	survived	string	"expected ':'"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	187	survived	condition	separator ~= ","	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	187	survived	statement	fail_at(cursor, "expected ',' or '}'")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	187	survived	string	"expected ',' or '}'"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	202	survived	string	"string"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	209	survived	condition	first == "-" or first:match("^%d$")	true
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	209	survived	comparison	==	~=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	209	survived	string	"-"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	209	survived	string	"^%d$"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	210	survived	string	"-"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	210	survived	arithmetic	+	-
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	210	survived	number	1	2
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	212	survived	condition	not integer	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	212	survived	statement	fail_at(position, "invalid number")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	212	survived	string	"invalid number"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	218	survived	string	"number"	""
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	220	survived	statement	fail_at(position, "unexpected character")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	220	survived	string	"unexpected character"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	230	survived	condition	values == nil	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	232	survived	string	"duplicate '%s' member in %s"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	232	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	286	survived	condition	decode_err ~= nil	false
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	287	survived	statement	error({ scan_error = label .. " does not decode: " .. tostring(decode_err) }, 0)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	287	survived	string	" does not decode: "	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	287	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	300	survived	condition	type(text) ~= "string"	false
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	300	survived	return	nil, "karabiner.json content must be a string"	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	300	survived	string	"karabiner.json content must be a string"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	304	survived	number	1	2
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	304	survived	comparison	<=	<
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	305	survived	arithmetic	+	-
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	305	survived	number	1	2
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	305	survived	string	"trailing content"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	307	survived	condition	root.kind ~= "object"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	308	survived	statement	error({ scan_error = "karabiner.json must be a JSON object" }, 0)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	308	survived	string	"karabiner.json must be a JSON object"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	308	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	310	survived	string	"the root object"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	311	survived	condition	profiles == nil	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	311	survived	return	text, 0	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	311	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	312	survived	condition	profiles.kind ~= "array"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	313	survived	statement	error({ scan_error = "profiles must be an array" }, 0)	do end
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	313	survived	string	"profiles must be an array"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	313	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	320	survived	condition	profile.kind ~= "object"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	321	survived	statement	error({ scan_error = string.format("profile %d must be an object", profile_index) }, 0)	do end
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	321	survived	string	"profile %d must be an object"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	321	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	323	survived	string	"profile %d"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	325	survived	condition	complex ~= nil	true
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	326	survived	condition	complex.kind ~= "object"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	327	survived	statement	error({ scan_error = path .. " complex_modifications must be an object" }, 0)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	327	survived	string	" complex_modifications must be an object"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	327	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	329	survived	string	" complex_modifications"	""
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	330	survived	condition	rules ~= nil	true
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	331	survived	condition	rules.kind ~= "array"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	332	survived	statement	error({ scan_error = path .. " complex_modifications.rules must be an array" }, 0)	do end
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	332	survived	string	" complex_modifications.rules must be an array"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	332	survived	number	0	1
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	338	survived	string	"%s rule %d must be an object"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	339	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	342	survived	string	"%s rule %d"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	348	survived	condition	removed_here > 0	true
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	348	survived	comparison	>	>=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	356	survived	condition	total == 0	false
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	358	survived	comparison	>	>=
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	368	survived	string	"the original karabiner.json"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	375	survived	string	"the stripped karabiner.json"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	376	survived	condition	not deep_equal(expected, actual)	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	377	survived	statement	error({ scan_error = "the stripped document differs beyond the selected rules" }, 0)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	377	survived	string	"the stripped document differs beyond the selected rules"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	377	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	382	survived	condition	type(result) == "table" and result.scan_error	true
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	382	survived	condition	type(result) == "table" and result.scan_error	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	382	survived	comparison	==	~=
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	382	survived	string	"table"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	382	survived	logic	and	or
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	383	survived	return	nil, "managed-rule scan raised: " .. tostring(result)	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	383	survived	string	"managed-rule scan raised: "	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	415	survived	statement	Logger.start(LOG, "Removing ErgoptiPlus rules from karabiner.json…")	do end
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	416	survived	condition	type(karabiner_out) ~= "string" or karabiner_out == ""	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	416	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	416	survived	string	""	"mutated"
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	417	survived	statement	Logger.error(LOG, "Managed-rule removal refused: the karabiner.json path is not resolved.")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	418	survived	return	false, "karabiner.json path is not resolved", 0	nil
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	418	survived	boolean	false	true
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	418	survived	string	"karabiner.json path is not resolved"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	418	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	423	survived	statement	Logger.success(LOG, "No karabiner.json at '%s' — no ErgoptiPlus rule to remove.", karabiner_out)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	424	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	426	survived	condition	status ~= "ok" or type(raw) ~= "string"	false
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	426	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	427	survived	string	"karabiner.json could not be read: "	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	427	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	428	survived	statement	Logger.error(LOG, "Managed-rule removal refused — %s.", detail)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	429	survived	return	false, detail, 0	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	429	survived	boolean	false	true
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	429	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	434	survived	statement	Logger.error(LOG, "Managed-rule removal refused — %s. karabiner.json was left untouched.", tostring(removed_or_error))	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	436	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	439	survived	statement	Logger.success(LOG, "karabiner.json holds no ErgoptiPlus rule — nothing to remove.")	do end
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	440	survived	number	0	1
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	446	survived	string	"karabiner.json publication refused: "	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	447	survived	string	"write failed"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	448	survived	statement	Logger.error(LOG, "Managed-rule removal failed — %s.", detail)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	451	survived	statement	Logger.success(LOG, "Removed %d ErgoptiPlus rule(s) from karabiner.json; personal rules are byte-identical.", removed_or_error)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	457	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	467	survived	assignment	_legacy_backup_serial = _legacy_backup_serial + 1	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	467	survived	arithmetic	+	-
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	467	survived	number	1	2
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	469	survived	string	"%Y%m%d-%H%M%S"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	472	survived	condition	not create_ok	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	473	survived	return	nil, "backup creation raised: " .. tostring(created)	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	473	survived	string	"backup creation raised: "	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	475	survived	condition	created ~= true	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	476	survived	return	nil, string.format("backup '%s' was not created (%s): %s", backup_path, tostring(create_status), tostring(create_detail))	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	476	survived	string	"backup '%s' was not created (%s): %s"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	480	survived	condition	observed_status ~= "ok" or observed ~= raw	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	480	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	481	survived	return	nil, string.format("backup '%s' does not read back as the original bytes (%s)", backup_path, tostring(observed_status))	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	481	survived	string	"backup '%s' does not read back as the original bytes (%s)"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	500	survived	statement	Logger.start(LOG, "Removing legacy ErgoptiPlus rules from karabiner.json…")	do end
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	502	survived	statement	Logger.error(LOG, "Legacy-rule removal refused — %s. karabiner.json was left untouched.", detail)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	505	survived	condition	type(karabiner_out) ~= "string" or karabiner_out == ""	false
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	505	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	505	survived	string	""	"mutated"
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	506	survived	return	refuse("the karabiner.json path is not resolved")	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	506	survived	string	"the karabiner.json path is not resolved"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	508	survived	condition	type(legacy_context) ~= "table"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	513	survived	condition	status == "absent"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	513	survived	string	"absent"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	514	survived	statement	Logger.success(LOG, "No karabiner.json at '%s' — no legacy ErgoptiPlus rule to remove.", karabiner_out)	do end
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	515	survived	return	true, "absent", 0	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	515	survived	boolean	true	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	515	survived	string	"absent"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	515	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	517	survived	condition	status ~= "ok" or type(raw) ~= "string"	false
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	517	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	518	survived	return	refuse("karabiner.json could not be read: " .. tostring(read_detail or status))	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	518	survived	string	"karabiner.json could not be read: "	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	518	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	523	survived	condition	decode_err ~= nil or type(tree) ~= "table"	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	523	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	524	survived	string	"karabiner.json is not valid JSON: "	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	524	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	524	survived	string	"not an object"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	529	survived	string	"karabiner.json cannot be classified: "	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	532	survived	statement	Logger.success(LOG, "karabiner.json holds no legacy ErgoptiPlus rule — nothing to remove.")	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	545	survived	condition	LeaseContract.parse_managed_description(rule.description) or tostring(rule.description) ~= description	false
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	546	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	547	survived	statement	error({ scan_error = string.format( "profile %d rule %d is not the classified legacy rule", profile_index, rule_index) }, 0)	do end
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	548	survived	string	"profile %d rule %d is not the classified legacy rule"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	548	survived	number	0	1
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	552	survived	condition	stripped == nil	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	552	survived	return	refuse(tostring(removed_or_error))	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	553	survived	condition	removed_or_error ~= #conflicts	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	554	survived	return	refuse(string.format("the byte scan found %d of the %d legacy rules", removed_or_error, #conflicts))	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	554	survived	string	"the byte scan found %d of the %d legacy rules"	""
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	559	survived	condition	not backup_path	false
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	559	survived	return	refuse(backup_err)	nil
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	565	survived	logic	and	or
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	565	survived	logic	or	and
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	565	survived	string	"write failed"	""
+{keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	565	survived	logic	or	and
 {keyboard.package}/src/macos/adapters/runtime/managed_rule_removal.lua	567	survived	statement	Logger.success(LOG, "Removed %d legacy ErgoptiPlus rule(s) from karabiner.json; the original is kept at '%s'.", #conflicts, backup_path)	do end
 {keyboard.package}/src/macos/adapters/runtime/manifest.lua	66	survived	string	"^%x+$"	""
 {keyboard.package}/src/macos/adapters/runtime/manifest.lua	134	survived	comparison	>	>=
