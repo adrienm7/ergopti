@@ -862,17 +862,12 @@ local function reject_unlaunched_generation(generation, reason)
 	generation.failure_reason = reason
 	cancel_ack_timer(generation)
 	cancel_heartbeat_timer(generation)
-	set_phase(generation, "failed")
-	if _state.current == generation then _state.current = nil end
-	settle_callbacks("lease.start", generation.start_callbacks, false, reason)
-	if generation.command then
-		settle_callbacks("lease.command", generation.command.callbacks, false, reason)
-		generation.command = nil
-	end
-	if generation.queued_command then
-		settle_callbacks("lease.command", generation.queued_command.callbacks, false, reason)
-		generation.queued_command = nil
-	end
+	-- Detach first: a listener's stop would otherwise retire this already safe
+	-- generation, and no fence ever completes to forget it.
+	_state.current = nil
+	_state.last_phase = "failed"
+	set_phase(generation, "failed", true)
+	settle_generation_failure_callbacks(generation)
 	Logger.error(LOG, "Karabiner lease %s worker did not launch: %s",
 		generation.token, tostring(reason))
 end
