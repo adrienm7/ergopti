@@ -235,14 +235,20 @@ const GATES = {
 	}
 };
 
+/** The folder a gate starts in, by the short name the table above gives it. */
+function folderOf(name) {
+	if (name === 'build') return repoPaths.rel('tools.build');
+	const root = Object.keys(repoPaths.manifest.anchors).find((id) => id.endsWith('.windows'));
+	return repoPaths.rel(`${root.split('.')[0]}.${name}`);
+}
+
 /** The commands of one platform's gates in the moved copy. */
 function expectGates(done, gates, from) {
 	const ran = done.calls.slice(from, from + gates.length);
 	assert.deepEqual(
-		ran.map((call) => [path.basename(call.cwd), [call.cmd, ...call.args].join(' '), call.lua]),
-		gates.map(([folder, line]) => [folder, line, 'lua5.4'])
+		ran.map((call) => [call.cwd, [call.cmd, ...call.args].join(' '), call.lua]),
+		gates.map(([folder, line]) => [path.join(done.scratch, folderOf(folder)), line, 'lua5.4'])
 	);
-	for (const call of ran) assert.ok(call.cwd.startsWith(`${done.scratch}${path.sep}`), call.cwd);
 }
 
 function aMovedTreeRunsOnlyItsPlatformGates(work) {
@@ -320,6 +326,7 @@ function aProductRenameRunsItsGates(work) {
 	]);
 	expectGates(done, GATES.product.linux, 13);
 	linked(done);
+	assert.match(lines[0], /^git archive --format=tar -o .*rename-drill-head-\d+\.tar HEAD$/);
 	const archived = done.calls[0].args[3];
 	assert.ok(!fs.existsSync(path.join(path.dirname(done.scratch), path.basename(archived))));
 	const after = 13 + GATES.product.linux.length;
@@ -399,6 +406,22 @@ function theLayoutIsChecked(work) {
 	assert.match(two.stderr, /Expected one \.windows driver anchor, found 2\./);
 }
 
+/** A layout without its Linux driver, and a name that is not one word. */
+function theLinuxDriverAndTheNameAreRead(work) {
+	const layout = JSON.stringify(require.resolve('../lib/repo-paths.cjs'));
+	const without = drill(work, ['--list'], {
+		extra: `delete require(${layout}).manifest.anchors[${JSON.stringify(APP_LINUX)}];\n`
+	});
+	assert.notEqual(without.status, 0);
+	assert.match(without.stderr, /Expected one Linux driver anchor, found 0\./);
+	const named = drill(work, ['--product'], {
+		// The shared preload helper is already declared in the preload this test writes.
+		extra: `require.cache[${JSON.stringify(require.resolve('../lib/products.cjs'))}] = { loaded: true, exports: { name: () => 'Ab+ 1c' } };\n`
+	});
+	assert.equal(named.status, 0, named.stderr);
+	assert.match(named.stdout, /the application is now Cba in the scratch copy\./);
+}
+
 function theTargetsAreNamedAfterTheirRoot() {
 	assert.match(drillTarget('tools.test', '9'), /\/zz_drill_tools_test_9$/);
 	// Of two serving folders, the nearer one keeps the root published.
@@ -435,6 +458,7 @@ try {
 	theArgumentsAreClosed(work);
 	onlyRealLiteralsBlock(work);
 	theLayoutIsChecked(work);
+	theLinuxDriverAndTheNameAreRead(work);
 	theTargetsAreNamedAfterTheirRoot();
 	aScratchFolderIsMadeWhenNoneIsGiven(work);
 	console.log('PASS rename drill: the commands it chains in each mode, and what stops it');

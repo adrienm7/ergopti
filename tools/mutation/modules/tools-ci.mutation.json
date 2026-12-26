@@ -1254,6 +1254,34 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "UTF-16 decoding drops a trailing odd byte, so one more byte reads the same name."
+		},
+		{
+			"file": "{tools}/ci/rename-drill.cjs",
+			"source": "(id) => id.endsWith('.linux') && repoPaths.rel(id) === `${parent}/linux`",
+			"original": "'.linux'",
+			"replacement": "''",
+			"reason": "Only one anchor of the manifest names the Linux driver folder, so the role suffix changes nothing."
+		},
+		{
+			"file": "{tools}/ci/rename-drill.cjs",
+			"source": "(id) => id.endsWith('.linux') && repoPaths.rel(id) === `${parent}/linux`",
+			"original": "===",
+			"replacement": "!==",
+			"reason": "Only one anchor of the manifest names the Linux driver folder, so the role suffix changes nothing."
+		},
+		{
+			"file": "{tools}/ci/rename-drill.cjs",
+			"source": "`--platform ${opts.platform} has no ${opts.product ? 'product' : 'folder'} gates.`",
+			"original": "opts.product",
+			"replacement": "false",
+			"reason": "Every platform with folder gates also has product gates, so this branch never words a product refusal."
+		},
+		{
+			"file": "{tools}/ci/rename-drill.cjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(scratch, repoPaths.MANIFEST_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding returns a buffer, which the parser then decodes as UTF-8."
 		}
 	]
 }
