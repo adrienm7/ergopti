@@ -1,0 +1,10 @@
+# Sent to the driver by keyboard-group-scope
+group: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+group: start
+group: run rows ["^Enable shortcuts"]
+group: run click ["re:Shortcuts$","re:Restore recommended"]
+group: quiesce 100
+group: run click ["re:Shortcuts$","re:^Win shortcuts \\(","re:Clear all"]
+group: quiesce 100
+group: run click ["re:Shortcuts$","re:^Win shortcuts \\(","re:Restore recommended"]
+group: quiesce 100
