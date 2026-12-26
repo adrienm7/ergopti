@@ -50,6 +50,27 @@ function M.value(db, query)
 	return (M.sql(db, query):match("^([^\n]*)"))
 end
 
+--- Holds the store's lock in another sqlite3 until the returned pipe is closed.
+--- @param db string The store.
+--- @param kind string "EXCLUSIVE" (no reader) or "IMMEDIATE" (no second writer).
+--- @return table holder
+function M.hold_lock(db, kind)
+	local probe = assert(io.popen("command -v sqlite3"))
+	assert(probe:read("*l"), "sqlite3 is needed to hold the lock")
+	probe:close()
+	local marker = db .. ".locked"
+	os.remove(marker)
+	local holder = assert(io.popen("sqlite3 '" .. db .. "' >/dev/null", "w"))
+	assert(holder:write("BEGIN " .. kind .. ";\n.system touch '" .. marker .. "'\n") and holder:flush())
+	local uv = require("luv")
+	for _ = 1, 500 do
+		if uv.fs_stat(marker) then return holder end
+		uv.sleep(10)
+	end
+	holder:close()
+	error("sqlite3 did not take the lock")
+end
+
 --- Records every line the shared logger receives while the body runs.
 --- @param body function Receives the list of "level message" lines.
 --- @return table lines

@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Timings = require("core.timing.engine.timings")
 local Store = require("tests.support.metrics.engine.storage.real_store")
 
 local DEVICE = Store.DEVICE
@@ -53,15 +54,8 @@ local function child()
 	return require("metrics.engine.journal.sqlite_child")
 end
 
-local function lock(db, dir)
-	local marker = dir .. "/locked"
-	local holder = assert(io.popen("sqlite3 '" .. db .. "' >/dev/null", "w"))
-	assert(holder:write("BEGIN EXCLUSIVE;\n.system touch '" .. marker .. "'\n") and holder:flush())
-	local uv = require("luv")
-	for _ = 1, 500 do
-		if uv.fs_stat(marker) then break end
-		uv.sleep(10)
-	end
+local function lock(db)
+	local holder = Store.hold_lock(db, "EXCLUSIVE")
 	return function() holder:close() end
 end
 
@@ -144,7 +138,7 @@ helpers.describe("metrics writer: what a failed or closed open leaves behind", f
 	helpers.it("bootstraps the next store after a reopen that found the store locked", function()
 		unopened(function(writer, db, dir)
 			assert(writer.open_db(db))
-			local release = lock(db, dir)
+			local release = lock(db)
 			helpers.assert_eq(writer.open_db(db), false)
 			release()
 			assert_new_store_works(writer, dir .. "/next.sqlite")
@@ -164,14 +158,7 @@ helpers.describe("metrics writer: what a failed or closed open leaves behind", f
 				Store.sql(db, case[2])
 				local holder
 				if case[3] then
-					local marker = dir .. "/reserved"
-					holder = assert(io.popen("sqlite3 '" .. db .. "' >/dev/null", "w"))
-					assert(holder:write("BEGIN IMMEDIATE;\n.system touch '" .. marker .. "'\n") and holder:flush())
-					local uv = require("luv")
-					for _ = 1, 500 do
-						if uv.fs_stat(marker) then break end
-						uv.sleep(10)
-					end
+					holder = Store.hold_lock(db, "IMMEDIATE")
 				end
 				helpers.assert_eq({ writer.open_db(db) }, { false, "store_refused" })
 				if holder then holder:close() end
@@ -293,10 +280,10 @@ helpers.describe("metrics writer: the flush worker", function()
 		end
 	end
 
-	--- Releases until the end is observed, within ten seconds.
+	--- Releases until the end is observed, within the store's own operation timeout.
 	local function release(writer)
 		local uv = require("luv")
-		local deadline = uv.hrtime() + 10e9
+		local deadline = uv.hrtime() + Timings.ms("keystats", "sqlite_operation_timeout_ms") * 1000000
 		local ended = writer.release_flush_transport()
 		while ended == false and uv.hrtime() < deadline do
 			uv.run("nowait")

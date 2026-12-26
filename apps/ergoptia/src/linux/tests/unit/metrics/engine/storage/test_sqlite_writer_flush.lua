@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Timings = require("core.timing.engine.timings")
 local Store = require("tests.support.metrics.engine.storage.real_store")
 
 local DEVICE = Store.DEVICE
@@ -69,7 +70,7 @@ end
 --- Runs the event loop until the flush settles or asks to be retried.
 local function drive(operation)
 	local uv = require("luv")
-	local deadline = uv.hrtime() + 30e9
+	local deadline = uv.hrtime() + Timings.ms("keystats", "sqlite_operation_timeout_ms") * 1000000
 	while not operation:is_settled() and not operation:is_retryable() do
 		assert(uv.hrtime() < deadline, "the flush neither settled nor asked for a retry: " .. operation:phase())
 		uv.run("nowait")
@@ -216,14 +217,7 @@ helpers.describe("metrics writer: a flush SQLite refuses", function()
 
 	helpers.it("waits for another process's lock by asking for retries, losing nothing", function()
 		with_writer(function(writer, db, dir)
-			local marker = dir .. "/locked"
-			local holder = assert(io.popen("sqlite3 '" .. db .. "' >/dev/null", "w"))
-			assert(holder:write("BEGIN EXCLUSIVE;\n.system touch '" .. marker .. "'\n") and holder:flush())
-			local uv = require("luv")
-			for _ = 1, 500 do
-				if uv.fs_stat(marker) then break end
-				uv.sleep(10)
-			end
+			local holder = Store.hold_lock(db, "EXCLUSIVE")
 			local operation = assert(writer.start_flush(DEVICE, small_payload()))
 			drive(operation)
 			helpers.assert_eq(operation:phase(), "reservation_retry")

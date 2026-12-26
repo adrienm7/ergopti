@@ -182,14 +182,7 @@ helpers.describe("metrics writer: a store that is not one it can open", function
 		unopened(function(writer, db, dir)
 			assert(writer.open_db(db))
 			writer.close_db()
-			local marker = dir .. "/locked"
-			local holder = assert(io.popen("sqlite3 '" .. db .. "' >/dev/null", "w"))
-			assert(holder:write("BEGIN EXCLUSIVE;\n.system touch '" .. marker .. "'\n") and holder:flush())
-			local uv = require("luv")
-			for _ = 1, 500 do
-				if uv.fs_stat(marker) then break end
-				uv.sleep(10)
-			end
+			local holder = Store.hold_lock(db, "EXCLUSIVE")
 			local options = { persistent_child = mode == "child" }
 			local answers
 			local lines = Store.logged(function() answers = { writer.open_db(db, options) } end)

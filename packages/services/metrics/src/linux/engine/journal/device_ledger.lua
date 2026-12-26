@@ -44,9 +44,6 @@ local _store = nil
 --- Removes the collector's saved copies of the statistics (reset gives it).
 local _on_purge = nil
 
---- The meta row counting the purges whose saved copies are gone.
-local SWEPT_KEY = "purges_swept"
-
 
 
 
@@ -220,8 +217,9 @@ local function forget_purged()
 	local rows = _store.query_rows(string.format("SELECT count(*) FROM events_system WHERE action='%s';",
 		require("metrics.engine.maintenance").TOMBSTONE_ACTION))
 	local count = rows and tonumber(rows[1])
-	if not count or count == 0 or _store.get_meta(SWEPT_KEY) == tostring(count) then return end
-	if _on_purge() then _store.set_meta(SWEPT_KEY, count) end
+	-- The meta row counts the purges whose saved copies are gone.
+	if not count or count == 0 or _store.get_meta("purges_swept") == tostring(count) then return end
+	if _on_purge() then _store.set_meta("purges_swept", count) end
 end
 
 --- Imports the next bounded slice of the other devices' ledgers. Runs only

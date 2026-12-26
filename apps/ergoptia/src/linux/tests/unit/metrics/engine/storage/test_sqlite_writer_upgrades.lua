@@ -136,14 +136,7 @@ helpers.describe("metrics writer: an older registry somebody else touched", func
 	Store.it_each_mode("stays as it was while another process is writing the store", function(mode)
 		unopened(old_store(), function(writer, db, dir)
 			local before = snapshot(db)
-			local marker = dir .. "/reserved"
-			local holder = assert(io.popen("sqlite3 '" .. db .. "' >/dev/null", "w"))
-			assert(holder:write("BEGIN IMMEDIATE;\n.system touch '" .. marker .. "'\n") and holder:flush())
-			local uv = require("luv")
-			for _ = 1, 500 do
-				if uv.fs_stat(marker) then break end
-				uv.sleep(10)
-			end
+			local holder = Store.hold_lock(db, "IMMEDIATE")
 			local answers = { writer.open_db(db, { persistent_child = mode == "child" }) }
 			holder:close()
 			helpers.assert_eq(answers, { false, "store_refused" })
@@ -198,14 +191,7 @@ helpers.describe("metrics writer: raw tables without the UTC offset", function()
 			end
 		end
 		unopened(prepare, function(writer, db, dir)
-			local marker = dir .. "/reserved"
-			local holder = assert(io.popen("sqlite3 '" .. db .. "' >/dev/null", "w"))
-			assert(holder:write("BEGIN IMMEDIATE;\n.system touch '" .. marker .. "'\n") and holder:flush())
-			local uv = require("luv")
-			for _ = 1, 500 do
-				if uv.fs_stat(marker) then break end
-				uv.sleep(10)
-			end
+			local holder = Store.hold_lock(db, "IMMEDIATE")
 			local answers
 			local lines = Store.logged(function() answers = { writer.open_db(db) } end)
 			holder:close()

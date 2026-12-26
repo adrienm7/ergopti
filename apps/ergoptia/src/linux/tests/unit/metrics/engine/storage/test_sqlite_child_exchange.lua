@@ -12,57 +12,15 @@
 local helpers = require("tests.helpers")
 local Store = require("tests.support.metrics.engine.storage.real_store")
 
-local CHILD = "metrics.engine.journal.sqlite_child"
-local RUN = 20000
-
--- A stand-in that answers the token of each script, as sqlite3 does.
-local ANSWER_TOKENS = 'while IFS= read -r line; do case "$line" in ".print "*) '
-
---- Runs a body with a fresh folder and a child module of its own.
-local function with_child(body)
-	local dir = Store.temp_dir()
-	local child = helpers.fresh_module(CHILD)
-	local ok, reason = xpcall(function() body(child, dir, dir .. "/metrics.sqlite") end, debug.traceback)
-	child.close(2000)
-	Store.remove(dir)
-	if not ok then error(reason, 0) end
-end
-
---- Writes a shell stand-in for sqlite3 and returns its path.
-local function stand_in(dir, name, body)
-	local path = dir .. "/" .. name
-	local file = assert(io.open(path, "w"))
-	assert(file:write("#!/bin/sh\n" .. body .. "\n") and file:close())
-	assert(require("luv").fs_chmod(path, 493))
-	return path
-end
-
-local function alive(pid)
-	local file = io.open("/proc/" .. pid .. "/stat", "r")
-	if not file then return false end
-	local state = file:read("*a"):match("^.*%)%s+(%a)")
-	file:close()
-	return state ~= "Z" and state ~= "X"
-end
-
---- Whether the process is gone altogether: a zombie has not been waited for.
-local function reaped(pid)
-	return require("luv").fs_stat("/proc/" .. pid) == nil
-end
-
-local function descriptors()
-	local uv, count = require("luv"), 0
-	local scan = assert(uv.fs_scandir("/proc/self/fd"))
-	while uv.fs_scandir_next(scan) do count = count + 1 end
-	return count
-end
-
-local function seconds(body)
-	local uv = require("luv")
-	local started = uv.hrtime()
-	body()
-	return (uv.hrtime() - started) / 1e9
-end
+local Host = require("tests.support.metrics.engine.storage.child_host")
+local RUN = Host.RUN
+local ANSWER_TOKENS = Host.ANSWER_TOKENS
+local with_child = Host.with_child
+local stand_in = Host.stand_in
+local alive = Host.alive
+local reaped = Host.reaped
+local descriptors = Host.descriptors
+local seconds = Host.seconds
 
 if not rawget(_G, "jit") then return end
 
@@ -178,7 +136,7 @@ helpers.describe("sqlite child: a child that fails", function()
 				end)
 			end)
 			helpers.assert_eq(result, { status = "lost", detail = "deadline" })
-			helpers.assert_true(elapsed >= 0.45 and elapsed < 10, "waited " .. elapsed .. " s")
+			helpers.assert_true(elapsed >= 0.45 and elapsed < 10, "waited " .. elapsed .. " s") -- host-bound: the stand-in sleeps 30 s: the 500 ms deadline ended it, not the sleep
 			helpers.assert_eq(Store.count(lines, "error", "missed its 500 ms deadline"), 1)
 			pid = child.pid()
 			helpers.assert_nil(pid)
@@ -245,7 +203,7 @@ helpers.describe("sqlite child: ending it", function()
 				lines = Store.logged(function() ended = child.close(400) end)
 			end)
 			helpers.assert_eq(ended, true)
-			helpers.assert_true(elapsed >= 0.35 and elapsed < 10, "waited " .. elapsed .. " s")
+			helpers.assert_true(elapsed >= 0.35 and elapsed < 10, "waited " .. elapsed .. " s") -- host-bound: the stand-in sleeps 30 s: the 400 ms wait ended it, not the sleep
 			helpers.assert_nil(child.pid())
 			helpers.assert_true(reaped(pid))
 			helpers.assert_eq(Store.count(lines, "warn", "did not end at end of input"), 1)

@@ -4,7 +4,7 @@
 --- MODULE: A Purge From Another Computer Removes The Saved Copies (Linux)
 --- DESCRIPTION:
 --- A purge asked on another computer arrives in its ledger and empties the
---- store here. Ergopti Studio shows its saved read at once, so that file must
+--- store here. The dashboard shows its saved read at once, so that file must
 --- go too, and only once: the read saved afterwards holds no purged word.
 --- A real sqlite3, the real writer and the real importer run.
 --- ==============================================================================
@@ -12,6 +12,7 @@
 local helpers = require("tests.helpers")
 local Home = require("tests.support.metrics.home_fixture")
 local Native = require("tests.support.metrics.native_fixture")
+local Store = require("tests.support.metrics.engine.storage.real_store")
 
 local OTHER = "0b6f4c1e-3a2d-4f5b-9c8e-1d2e3f4a5b6c"
 local WAIT_MS = 20000
@@ -56,14 +57,6 @@ local function type_now(collector, chars)
 	for index, char in ipairs(chars) do
 		collector.on_keydown(char, now - (#chars - index) * 100, "editor")
 	end
-end
-
---- What sqlite3 itself answers on the store.
-local function stored(path, query)
-	local pipe = assert(io.popen("sqlite3 '" .. path .. "' \"" .. query .. "\""))
-	local answer = pipe:read("*a")
-	pipe:close()
-	return answer
 end
 
 --- The sessions a crashed daemon would still be owed.
@@ -125,17 +118,17 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 			Native.flush(collector)
 			require("core.events.input_activity")._reset()
 			local generation = collector.purge_generation()
-			helpers.assert_true(stored(database, OPEN_SESSIONS):find("editor", 1, true) ~= nil, "a session is open")
+			helpers.assert_true(Store.sql(database, OPEN_SESSIONS):find("editor", 1, true) ~= nil, "a session is open")
 
 			purge_elsewhere(metrics_dir, os.date("!%Y-%m-%d %H:%M:%S.000", os.time() + 1))
 			helpers.assert_true(tick(collector, function() return collector.purge_generation() > generation end),
 				"the purge arrives")
-			helpers.assert_nil(stored(database, OPEN_SESSIONS):find("editor", 1, true),
+			helpers.assert_nil(Store.sql(database, OPEN_SESSIONS):find("editor", 1, true),
 				"a daemon killed now would count the purged session again")
 			require("luv").sleep(2100)
 			type_now(collector, { "e", "t", " " })
 			Native.flush(collector)
-			local words = stored(database, "SELECT token FROM ngram_words ORDER BY token;")
+			local words = Store.sql(database, "SELECT token FROM ngram_words ORDER BY token;")
 			helpers.assert_nil(words:find("secr", 1, true), "the purged letters are counted again: " .. words)
 			helpers.assert_true(words:find("et", 1, true) ~= nil, "what is typed after the purge is counted: " .. words)
 		end)

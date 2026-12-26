@@ -67,21 +67,11 @@ local function upserts()
 end
 
 --- Holds the store's exclusive lock in another sqlite3 until `release` is called.
-local function lock(db, dir)
-	local marker = dir .. "/locked"
-	local holder = assert(io.popen("sqlite3 '" .. db .. "' >/dev/null", "w"))
-	assert(holder:write("BEGIN EXCLUSIVE;\n.system touch '" .. marker .. "'\n"))
-	assert(holder:flush())
-	local uv = require("luv")
-	for _ = 1, 500 do
-		if uv.fs_stat(marker) then break end
-		uv.sleep(10)
-	end
-	assert(uv.fs_stat(marker), "the holder never took the lock")
+local function lock(db)
+	local holder = Store.hold_lock(db, "EXCLUSIVE")
 	return function()
 		holder:write("ROLLBACK;\n")
 		holder:close()
-		os.remove(marker)
 	end
 end
 
@@ -98,7 +88,7 @@ end
 helpers.describe("metrics writer: a store another process holds", function()
 	Store.it_each_mode("answers false for every raw batch and stores none of it", function(mode)
 		Store.with({ mode = mode }, function(writer, db, dir)
-			local release = lock(db, dir)
+			local release = lock(db)
 			local answers = {}
 			local lines = Store.logged(function()
 				for _, family in ipairs(families()) do answers[#answers + 1] = writer[family[1]](DEVICE, family[3]) end
@@ -121,7 +111,7 @@ helpers.describe("metrics writer: a store another process holds", function()
 
 	Store.it_each_mode("answers false for every upsert and leaves the aggregates untouched", function(mode)
 		Store.with({ mode = mode }, function(writer, db, dir)
-			local release = lock(db, dir)
+			local release = lock(db)
 			local answers = {}
 			local lines = Store.logged(function()
 				for _, upsert in ipairs(upserts()) do answers[#answers + 1] = writer[upsert[1]](DEVICE, upsert[3]) end
@@ -155,7 +145,7 @@ helpers.describe("metrics writer: reading a store another process holds", functi
 		Store.with({ mode = mode }, function(writer, db, dir)
 			assert(writer.set_meta("probe", "kept"))
 			assert(writer.upsert_open_walk(DEVICE, "[1]"))
-			local release = lock(db, dir)
+			local release = lock(db)
 			local lines = Store.logged(function()
 				helpers.assert_nil(writer.get_revision())
 				helpers.assert_nil(writer.get_meta("probe"))
@@ -185,7 +175,7 @@ end)
 helpers.describe("metrics writer: a call with nothing to write", function()
 	Store.it_each_mode("succeeds for an empty key code map even while the store is held", function(mode)
 		Store.with({ mode = mode }, function(writer, db, dir)
-			local release = lock(db, dir)
+			local release = lock(db)
 			local answer = writer.upsert_scancodes(DEVICE, DAY, "kate", {})
 			release()
 			helpers.assert_eq(answer, true)
