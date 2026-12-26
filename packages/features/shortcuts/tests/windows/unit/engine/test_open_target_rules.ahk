@@ -126,6 +126,10 @@ _OTRL_Unwrap() {
 		"a second opening quote refuses the wrapper")
 	AssertEqual(Open . "a" . Close . "b" . Close, _OpenTarget_Unwrap(Open . "a" . Close . "b" . Close),
 		"an early closing quote refuses the wrapper")
+	; A paired quote or angle bracket nested inside is a second quotation.
+	for _, Text in [Open . "x " . Open . "y" . Close . " z" . Close, "<a<b>c>",
+			Chr(0xAB) . "a" . Chr(0xAB) . "b" . Chr(0xBB) . "c" . Chr(0xBB)]
+		AssertEqual(Text, _OpenTarget_Unwrap(Text), "nested quotes are kept whole")
 }
 Test("copy_selected_path: quotes and brackets around the whole selection are removed", _OTRL_Unwrap)
 

@@ -158,6 +158,12 @@ _OTRA_Hosts() {
 }
 Test("copy_selected_path: a host name opens as https unless it reads as a file", _OTRA_Hosts)
 
+_OTRA_OwnAnswers() {
+	AssertEqual("file_name", _OpenTarget_Address("report.zip")["kind"], "a host that reads as a file")
+	AssertEqual("", _OpenTarget_Token("hello", (Name) => ""), "plain text is no target")
+}
+Test("copy_selected_path: each reading answers for itself", _OTRA_OwnAnswers)
+
 ; The extensions a user's selection may end with: each names a file, never a site.
 _OTRA_Extensions() {
 	Extensions := "txt pdf doc docx xls xlsx ppt pptx odt ods odp rtf csv tsv md json toml yaml yml xml "
