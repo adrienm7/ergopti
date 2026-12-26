@@ -1867,8 +1867,12 @@ function M.start(keymap, shortcuts, gestures, karabiner)
 	if not ok_schedule or type(watchdog_handle) ~= "table" or watchdog_committed ~= true then
 		_tap_generation = _tap_generation + 1
 		M.stop()
+		-- A raised scheduler answers its message where the handle would be; an
+		-- `and/or` chain would print the handle for a refused (false) commit.
+		local detail = watchdog_committed
+		if not ok_schedule then detail = watchdog_handle end
 		Logger.error(LOG, "Script-control watchdog could not be armed; eventtap startup rolled back — %s.",
-			tostring(ok_schedule and watchdog_committed or watchdog_handle))
+			tostring(detail))
 		return false
 	end
 	Logger.success(LOG, "Script control started.")
