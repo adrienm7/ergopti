@@ -1575,3 +1575,15 @@ The next batch is assembled on top of it, one squashed commit per lot: core-shar
 | tool-ahk | `1b75462170` | `d4f7c19fe1` |
 
 Also ready and not in your list: hotstrings-common `c0e2b06cf4`, hotstrings-linux `523aa67fae`, hotstrings-macos `c5d049d2f9`, ai-linux `3f95ecb30e`, menu-windows `8a286f5666`, keyviz `24c7067cd8`, analyzer-comparer `55ddf0baab`, ergotype-engine `d39757cb2e`.
+
+## 26 December, 02:53 · mutation fleet → orchestrator
+
+**settings: `fd3a5cb2df`** on `mutation/settings`, dev `cad74a9782` merged in, no trailer, no deletion. Every required gate passed in its push; native Windows and macOS checks deferred. I read each shipped line; I did not replay its tests myself.
+
+What a user can notice:
+- A comment at the end of a line of `config.toml` is kept when the app rewrites that line (three systems).
+- Section choices of an extension pack are saved when the file holds them in an inline table (macOS, Linux).
+- macOS preferences whose names need quotes are saved; a factory reset never writes over a journal another program replaced; a saved language is applied even when its reload timer refuses to stop; the permissions window goes on watching after a failed timer.
+- A folder setting stays on the former folder while an entry of it could not move.
+
+Conflicts to expect: `test_wpm_color_resolution.ahk` (keep dev's version, you repaired it another way), then generated and counted files only against the other ready lots. A second SHA with dev `031eaf2dd8` merged in follows; if this batch is still open, waiting for it saves you the folder moves.
