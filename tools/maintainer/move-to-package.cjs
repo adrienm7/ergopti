@@ -330,6 +330,26 @@ function changesOf(move) {
 }
 
 /**
+ * Refuses, while nothing is written yet, a change that would fail once the files
+ * have moved: a text a branch removed since the preparation. A file the move
+ * writes or rewrites first can only be checked when it is.
+ * @param {object} move The move.
+ * @param {{from: string, to: string}[]} files The planned file moves.
+ * @returns {void}
+ */
+function refuseStaleChanges(move, files) {
+	const sources = new Map(files.map(({ from, to }) => [to, from]));
+	const lint = `${repoPaths.rel('tools.lint')}/`;
+	const texts = new Map();
+	for (const { file, change } of changesOf(move)) {
+		if (file.endsWith('.md') || file === PRODUCTS_REL || file.startsWith(lint)) continue;
+		const at = path.join(ROOT, sources.get(file) ?? file);
+		if (!texts.has(file) && !fs.existsSync(at)) continue;
+		texts.set(file, change(texts.get(file) ?? fs.readFileSync(at, 'utf8')));
+	}
+}
+
+/**
  * Applies the prepared edits of the files that stay, and the reason of a module
  * that has no comparison file.
  * @param {object} move The move.
@@ -462,6 +482,7 @@ function main(argv) {
 		)
 	);
 	refuseWritten(files, [...stays], allOutputs());
+	refuseStaleChanges(move, files);
 	console.log(`${files.length} files into ${move.dir}:`);
 	for (const { from, to } of move.rules) console.log(`  ${from} -> ${to}`);
 	if (!argv.includes('--apply')) return console.log('Dry run (add --apply to act).');
