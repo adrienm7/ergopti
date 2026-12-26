@@ -48,9 +48,9 @@ for Name, Kind in Map("letters", Letters, "packets", Packets)
 for Name, Kind in Map("letters", Letters, "packets", Packets) {
 	Unsent(Kind) => Kind(0) . Try1(() => World.Consumer.Cancel()) . ", " . Try1(() => World.Consumer.Cancel()) . ", " . Try1(() => World.Consumer.Service())
 	Sent(Kind) => Kind(1, 1) . ", " . Try1(() => World.Consumer.Cancel())
-	Story.Each(Name . " cancelled", Whole.Bind(Unsent.Bind(Kind)), , "^(peek|plan)", Kinds), Story.One(Name . " canceled after a part", Whole.Bind(Sent.Bind(Kind)))
+	Story.Each(Name . " canceled", Whole.Bind(Unsent.Bind(Kind)), , "^(peek|plan)", Kinds), Story.One(Name . " canceled after a part", Whole.Bind(Sent.Bind(Kind)))
 	for Change in Changes
-		Story.One(Name . " cancelled, " . Change . " during cancel1", Whole.Bind(Unsent.Bind(Kind)), Map("cancel1", During.Bind(Change)))
+		Story.One(Name . " canceled, " . Change . " during cancel1", Whole.Bind(Unsent.Bind(Kind)), Map("cancel1", During.Bind(Change)))
 }
 Story.One("an emitter without a port", () => Whole(() => TerminalOutputConsumer(901, "none", 0, Emit)))
 

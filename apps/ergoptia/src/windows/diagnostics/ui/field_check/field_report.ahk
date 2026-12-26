@@ -643,7 +643,7 @@ class FieldReportProgress {
 			return false
 		Cancelled := this.CancelFn.Call() ? true : false
 		if !Cancelled
-			LoggerWarn(FIELD_REPORT_TAG, "The field report run could not be cancelled: it is not going on.")
+			LoggerWarn(FIELD_REPORT_TAG, "The field report run could not be canceled: it is not going on.")
 		return Cancelled
 	}
 

@@ -1208,7 +1208,6 @@ global _AhkSubDir := ""
 #Include unit/core/fs/sqlite/test_clone_page_size.ahk
 #Include meta/metrics/engine/metrics/test_committed_ingest_signal.ahk
 #Include unit/core/fs/sqlite/test_query_failure.ahk
-#Include meta/metrics/engine/metrics/test_committed_ingest_signal.ahk
 #Include unit/core/lifecycle/test_single_instance_gate.ahk
 #Include unit/platform/system/test_worker_tray_icon_hidden.ahk
 #Include unit/platform/system/test_accessibility.ahk

@@ -893,7 +893,7 @@ _GestureConfirmThenInvoke(ActionName, BindingId, Target, Sys) {
 		try {
 			global GESTURE_ACTIONS_ON_ACTIVE_WINDOW
 			if A_IsSuspended {
-					LoggerInfo("gestures", "'{1}' was cancelled before its confirmation: the script is suspended.", ActionName)
+					LoggerInfo("gestures", "'{1}' was canceled before its confirmation: the script is suspended.", ActionName)
 					return false
 			}
 			if GESTURE_ACTIONS_ON_ACTIVE_WINDOW.Has(ActionName) && !_GestureConfirmedTargetIsLive(Target, Sys) {

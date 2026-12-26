@@ -137,10 +137,10 @@ _HWL_Labels() {
 	_HUI_With([[t, (Key) => "[" . Key . "]"]], () => _HWL_WithFolder(Map(), Body))
 	for Row in NativeThemeHotstringPalette()
 		AssertEqual(Row["Hex"], _HCW_PaletteHex(Row["Name"]))
-	try _HCW_PaletteHex("no colour")
+	try _HCW_PaletteHex("no color")
 	catch ValueError as Err
 		AssertEqual("The hotstring palette holds no color named no color.", Err.Message)
-	AssertThrows(() => _HCW_PaletteHex("no colour"), "a missing color is a broken install")
+	AssertThrows(() => _HCW_PaletteHex("no color"), "a missing color is a broken install")
 }
 Test("hotstring window lists: categories and colors carry their translated names (hotstring-window-lists)", _HWL_Labels)
 

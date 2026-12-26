@@ -101,12 +101,14 @@ function render() {
 		'; Loads the tests kept beside their module, and names them for --files lists.',
 		'; ==============================================================================',
 		'',
-		'; Whether a module keeps the test a --files entry names.',
+		// A mutation test's file is not named test_*, and a shared one asked for alone holds none:
+		// both are files a list may name, as they are in the driver's own folder.
+		'; Whether a module keeps the file a --files entry names.',
 		'IsModuleTest(Name) {',
 		'\tstatic Names := Map()',
-		// One statement per test: AutoHotkey bounds the length of a joined line.
+		// One statement per file: AutoHotkey bounds the length of a joined line.
 		'\tif Names.Count == 0 {',
-		...tests.filter(isTest).map(({ name }) => `\t\tNames["${name}"] := true`),
+		...tests.map(({ name }) => `\t\tNames["${name}"] := true`),
 		'\t}',
 		'\treturn Names.Has(Name)',
 		'}',

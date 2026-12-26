@@ -17,7 +17,7 @@
 Privacy(Root := "V:\shared", Again := "") {
 	global _SharedDir := Root
 	State := _LoggerPrivacyState(), State["config"] := 0, State["root"] := ""
-	Config := _LoggerPrivacyConfig(), Answer := Config is Map ? Shown(Config["context"]) . LoggerMaskUserName("me") : Told(Config)
+	Config := _LoggerPrivacyConfig(), Answer := Config is Map ? StrReplace(Shown(Config["context"]), "user=" . A_UserName, "user=runner") . LoggerMaskUserName("me") : Told(Config)
 	if Again != ""
 		_SharedDir := Again, Config := _LoggerPrivacyConfig()
 	return Answer . (IsObject(Config) ? " " . State["root"] : "")

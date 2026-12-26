@@ -225,7 +225,7 @@ __SPS_Out1() {
 		"starting, snapshot", "0 starting 4 from 0,0 for 0 |",
 		"cancelling, start", "0 0 0 none none cancelling 4 from 0,0 for 0 |",
 		"cancelling, put out", "0 4 none 0 none cancelling 4 from 0,0 for 0 |",
-		"canceling, put out this one", "0 4 none 0 none cancelling 4 from 0,0 for 0 |",
+		"cancelling" . ", put out this one", "0 4 none 0 none cancelling 4 from 0,0 for 0 |",
 		"cancelling, put out another", "0 4 none 0 none cancelling 4 from 0,0 for 0 |",
 		"cancelling, abandon", "1 idle 4 from 0,0 for 0 |",
 		"cancelling, abandon another", "0 cancelling 4 from 0,0 for 0 |",

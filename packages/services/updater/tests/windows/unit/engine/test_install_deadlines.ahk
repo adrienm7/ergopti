@@ -36,7 +36,7 @@ _UpdaterTest_ExplicitChannelTransitionUsesReleasePolicy() {
 	ShouldOffer := _UpdaterTest_ResolveFunction("UpdateChannels_ShouldOffer")
 	Publish := _UpdaterTest_ResolveFunction("_Updater_PublishOneClickRelease")
 	; The dev release series script the CI release plan runs builds the tag.
-	Workflow := FileRead(RepoPaths.Abs("tools.ci") . "\dev-release-series.sh", "UTF-8")
+	Workflow := FileRead(RepoPaths.Abs("tools.ci") . "\release\dev-release-series.sh", "UTF-8")
 	; A dev tag is a prerelease of the series' core, by default the patch after the
 	; last stable tag: both templates are instantiated after a 1.0.0 stable tag.
 	CoreTemplate := 'series_core="${maj}.${min}.$((pat + 1))"'
