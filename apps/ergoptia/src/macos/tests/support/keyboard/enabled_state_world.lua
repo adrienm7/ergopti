@@ -67,7 +67,8 @@ local function add_publication(world)
 		world.saved = {}
 		world.config.save_user_config = function(state)
 			local answer = assert(saves[#world.saved + 1], "one save more than the test expects")
-			world.saved[#world.saved + 1] = state.enabled
+			-- A save may carry no decision about the switch; a list holds no nil.
+			world.saved[#world.saved + 1] = state.enabled == nil and "undecided" or state.enabled
 			return answer[1], nil, answer[2]
 		end
 	end
