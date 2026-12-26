@@ -9,7 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local F = require("tests.support.ai.models_mutation.mlx_server_world")
+local F = require("tests.support.ai.models_mutation.server.mlx_server_world")
 
 helpers.describe("MLX ready server output", function()
 	F.it("keeps a ready server running when it logs a request nobody waits for", function(world)

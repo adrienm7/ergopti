@@ -8,8 +8,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Shell = require("tests.support.ai.models_mutation.mlx_server_shell")
-local Launcher = require("tests.support.ai.models_mutation.mlx_server_launcher")
+local Shell = require("tests.support.ai.models_mutation.server.mlx_server_shell")
+local Launcher = require("tests.support.ai.models_mutation.server.mlx_server_launcher")
 
 helpers.describe("MLX launcher log path", function()
 	helpers.it("appends the server output to a log folder holding a space and a quote", function()

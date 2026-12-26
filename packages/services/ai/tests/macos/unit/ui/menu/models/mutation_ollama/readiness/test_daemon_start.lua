@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Runs = require("tests.support.ai.models_mutation.ollama_runs")
+local Runs = require("tests.support.ai.models_mutation.ollama.ollama_runs")
 local Errors = require("diagnostics.engine.adapter_errors")
 
 local HEALTHY = '{"version":"1"}'

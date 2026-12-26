@@ -10,8 +10,8 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Shell = require("tests.support.ai.models_mutation.mlx_server_shell")
-local Launcher = require("tests.support.ai.models_mutation.mlx_server_launcher")
+local Shell = require("tests.support.ai.models_mutation.server.mlx_server_shell")
+local Launcher = require("tests.support.ai.models_mutation.server.mlx_server_launcher")
 
 local PORT_QUERY = "lsof -ti TCP:3460"
 local PROCESS_LIST = "ps -axo pid=,ucomm=,args="

@@ -1,0 +1,2 @@
+file	line	state	operator	original	replacement
+{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua	2337	killed-by-later-test	logic	or	and
