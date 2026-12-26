@@ -195,3 +195,18 @@ helpers.describe("common personal file: a section name the file cannot hold", fu
 		helpers.assert_eq(refusal, "invalid-personal-section")
 	end)
 end)
+
+helpers.describe("common personal file: a last row moved to a new section", function()
+	local content = "[[a]]\n" .. held("k") .. "\n" .. held("x")
+	local moved = row("x", { _origin = { section = "a", trigger = "x" } })
+
+	helpers.it("saves it when it comes first there", function()
+		helpers.assert_eq(body(content, { { "a", { row("k") } }, { "b", { moved, row("y") } } }),
+			lines("[[a]]", held("k"), "[[b]]", rewritten("x"), fresh("y")))
+	end)
+
+	helpers.it("saves it when it comes last there", function()
+		helpers.assert_eq(body(content, { { "a", { row("k") } }, { "b", { row("y"), moved } } }),
+			lines("[[a]]", held("k"), "[[b]]", fresh("y"), rewritten("x")))
+	end)
+end)

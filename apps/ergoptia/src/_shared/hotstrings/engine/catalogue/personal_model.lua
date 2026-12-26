@@ -225,6 +225,7 @@ function M.prepare(source, model, normalize)
 			end
 			text = Codec.encode_value(entry.trigger) .. " = " .. render_value(value, record) .. comment .. eol
 		end
+		if record and relocated[record] and text:sub(-1) ~= "\n" then text = text .. "\n" end
 		return text
 	end
 	local replacements, removed, insertions = {}, {}, {}
