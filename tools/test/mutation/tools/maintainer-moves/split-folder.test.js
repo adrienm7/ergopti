@@ -117,6 +117,62 @@ test('a taken place refuses the split before the first file moves', (t) => {
 	);
 });
 
+test('a move Git refuses stops the split with its words', (t) => {
+	const repo = world(t);
+	repo.put({ '.git/index.lock': '' });
+	const run = repo.run(SCRIPT, ['--map', 'map.tsv', '--apply']);
+	assert.equal(run.status, 1);
+	assert.match(run.stderr, /^split-folder: git mv failed: fatal: .*index\.lock/);
+});
+
+test('a file already at its new place is re-pointed from its old one', (t) => {
+	const repo = world(t, {
+		'kit/one/a.cjs': `require('${UP}/lib/u.cjs');\nread('${UP}/lib');\n`,
+		'lib/u.cjs': '1\n',
+		'map.tsv': MAP
+	});
+	const run = repo.run(SCRIPT, ['--map', 'map.tsv', '--apply']);
+	assert.equal(run.status, 0, run.stderr);
+	assert.equal(
+		repo.read('kit/one/a.cjs'),
+		`require('${UP}/${UP}/lib/u.cjs');\nread('${UP}/${UP}/lib');\n`
+	);
+});
+
+/** Records a range that renamed files, then commits `late` work on top of it. */
+function ranged(t, files, renames, late) {
+	const repo = world(t, files);
+	const base = repo.git('rev-parse', 'HEAD').trim();
+	for (const [from, to] of renames) {
+		repo.put({ [`${to.slice(0, to.lastIndexOf('/'))}/.keep`]: '' });
+		repo.git('mv', from, to);
+	}
+	repo.git('commit', '-qm', 'move');
+	const range = `${base}..${repo.git('rev-parse', 'HEAD').trim()}`;
+	repo.put(late);
+	repo.git('add', ...Object.keys(late));
+	repo.git('commit', '-qm', 'late work');
+	return { repo, range };
+}
+
+test('a late file whose place is taken is listed, not moved', (t) => {
+	const { repo, range } = ranged(t, { 'old/a.js': 'aaaaaaaa\n' }, [['old/a.js', 'new/a.js']], {
+		'old/late.js': 'late\n',
+		'new/late.js': 'other\n'
+	});
+	const run = repo.run(SCRIPT, ['--range', range]);
+	assert.equal(run.status, 0, run.stderr);
+	assert.match(run.stdout, /^ {2}old\/late\.js: new$/m);
+});
+
+test('a file added again at its old place is left to a person', (t) => {
+	const { repo, range } = ranged(t, { 'old/a.js': 'aaaaaaaa\n' }, [['old/a.js', 'new/b.js']], {
+		'old/a.js': 'again\n'
+	});
+	const run = repo.run(SCRIPT, ['--range', range]);
+	assert.equal(run.stderr, 'split-folder: old/a.js and new/b.js both exist: merge them by hand.\n');
+});
+
 test('a command line the splitter cannot follow is refused', (t) => {
 	for (const [args, message] of [
 		[[], 'Give either --map or --range.'],
@@ -175,7 +231,7 @@ test('a range gives the map from the renames Git recorded', (t) => {
  * finds a file whatever its case.
  */
 function onWindows(rows, argv) {
-	const tracked = ['kit/a.cjs', 'map.tsv'];
+	const tracked = ['kit/a.cjs', 'd/map.tsv'];
 	const written = {};
 	const calls = [];
 	const console_ = fakeConsole();
@@ -203,7 +259,7 @@ function onWindows(rows, argv) {
 			'../lib/host/git-paths.cjs': { gitPaths: () => tracked },
 			'../lib/quality/literal-ratchet.cjs': {
 				globToRegExp: () => /(?!)/,
-				readText: (file) => (file === 'map.tsv' ? rows : 'x\n')
+				readText: (file) => (file === 'd/map.tsv' ? rows : 'x\n')
 			}
 		}
 	});
@@ -214,14 +270,14 @@ const winTail = (file) => `\\${file.replaceAll('/', '\\')}`.toLowerCase();
 
 test('on Windows the map given by its drive path is never rewritten', () => {
 	const rows = 'kit/a.cjs\tkit/one/a.cjs\n';
-	const run = onWindows(rows, ['--map', 'C:\\repo\\map.tsv', '--apply']);
+	const run = onWindows(rows, ['--map', 'C:\\repo\\d\\map.tsv', '--apply']);
 	assert.deepEqual(run.console.err, []);
 	assert.deepEqual(Object.keys(run.written), []);
 });
 
 test('a rename that only changes the case is not taken for a taken place', () => {
 	const rows = 'kit/a.cjs\tkit/A.cjs\n';
-	const run = onWindows(rows, ['--map', 'C:\\repo\\map.tsv', '--apply']);
+	const run = onWindows(rows, ['--map', 'C:\\repo\\d\\map.tsv', '--apply']);
 	assert.deepEqual(run.console.err, []);
 	assert.deepEqual(run.calls.at(-1), ['mv', '--', 'kit/a.cjs', 'kit/A.cjs']);
 });
