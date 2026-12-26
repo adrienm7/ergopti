@@ -20,7 +20,7 @@
 			"path": "tests/common/unit/vectors.json"
 		},
 		{
-			"task": "Change how the browser maps the shipped catalogue onto hotstrings-web",
+			"task": "Change how the browser maps the shipped catalog onto hotstrings-web",
 			"path": "src/web/catalogue.js"
 		},
 		{

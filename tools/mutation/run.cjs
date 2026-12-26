@@ -17,12 +17,14 @@
  * 2. A mutant several lanes run (shared Lua) is killed by any one of them.
  * 3. A sample, a shard, a file or a budget never counts as the module's score:
  *    the summary says how many mutants were left out, and the run fails.
+ * 4. A mutant some test that could kill it never judged is no survivor: it is
+ *    « not judged », named with the number of those tests, and the run fails.
  *
  * USAGE:
  *   node run.cjs modules/<name>.mutation.json
  *       [--file=<repository path or glob>] [--sample=<count>] [--shard=<i>/<n>]
  *       [--workers=<count>] [--budget=<seconds>] [--report=<json>] [--list]
- *       [--quick] (AutoHotkey lane: judge with the likeliest tests only)
+ *       [--quick] (AutoHotkey lane: leave out the tests that only load beside a mutant)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -46,7 +48,8 @@ const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
 const PROGRESS_MS = 30000;
 const ALIVE = ['survived', 'uncovered'];
-const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement', 'unrun'];
+const UNJUDGED = 'not judged';
+const REPORTED = ['file', 'line', 'state', 'operator', 'original', 'replacement', 'unrun', 'left'];
 const REPORTED_TESTS = 10;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
@@ -143,8 +146,7 @@ async function judge(lane, { mutant, tests }, worker, root) {
  * Judges what the lane can judge many at a time, and returns the mutants left.
  * A survivor is judged again alone: what a process computes once, such as a
  * table, was computed before the batch turned the mutant on. A quick run keeps
- * to its likeliest tests there: such a verdict can only be too severe, so it is
- * reported but never kept.
+ * to its likeliest tests there: such a verdict is reported but never kept.
  */
 async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
@@ -186,10 +188,10 @@ async function runLane(name, lane, mutants, context) {
 		if (deadline && Date.now() > deadline) mutant.state = mutant.state || 'not run';
 		else if (!job.loads) mutant.state = 'invalid';
 		else {
-			const { state, tests } = await judge(lane, job, worker, roots[worker]);
-			Object.assign(mutant, { state, tests });
+			const { state, tests, left } = await judge(lane, job, worker, roots[worker]);
+			Object.assign(mutant, { state, tests, left });
 			// The other tests can still kill what a quick look let live.
-			if (!quick || state !== 'survived')
+			if (state !== UNJUDGED && (!quick || state !== 'survived'))
 				cache.judged(
 					id,
 					state,
@@ -208,7 +210,7 @@ async function runLane(name, lane, mutants, context) {
 function acceptEquivalents(mutants, equivalents) {
 	const used = new Set();
 	for (const mutant of mutants) {
-		if (!ALIVE.includes(mutant.state)) continue;
+		if (![...ALIVE, UNJUDGED].includes(mutant.state)) continue;
 		const index = equivalents.findIndex(
 			(entry) =>
 				entry.file === mutant.file &&
@@ -244,14 +246,16 @@ function printSurvivors(alive) {
 		console.log(
 			`${mutant.state.toUpperCase().padEnd(9)} ${mutant.file}:${mutant.line} ${mutant.operator}: ` +
 				`${short(mutant.original)} -> ${short(mutant.replacement) || '(removed)'}` +
-				(mutant.unrun?.length ? ` [${mutant.unrun.length} checks not run]` : '')
+				(mutant.unrun?.length ? ` [${mutant.unrun.length} checks not run]` : '') +
+				(mutant.left ? ` [${mutant.left} tests not run]` : '')
 		);
 }
 
 /** Prints the survivors and the score of each file, and writes the JSON report. */
 function report(mutants, total, stale, options) {
 	const alive = mutants.filter(({ state }) => ALIVE.includes(state));
-	printSurvivors(alive);
+	const unjudged = mutants.filter(({ state }) => state === UNJUDGED);
+	printSurvivors([...alive, ...unjudged]);
 	const percent = (value) => (value === null ? 'n/a' : `${value.toFixed(2)} %`);
 	const files = {};
 	for (const file of new Set(mutants.map((mutant) => mutant.file)))
@@ -262,7 +266,7 @@ function report(mutants, total, stale, options) {
 	for (const entry of stale)
 		console.log(`STALE equivalent: ${entry.file}: ${entry.original} -> ${entry.replacement}`);
 	const states = countStates(mutants);
-	const left = total - mutants.length + (states['not run'] || 0);
+	const left = total - mutants.length + (states['not run'] || 0) + unjudged.length;
 	const value = score(states);
 	console.log(
 		`\nMutation score ${percent(value)} over ${mutants.length} of ${total} mutants ` +
@@ -274,12 +278,13 @@ function report(mutants, total, stale, options) {
 		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
 	}
 	if (options.report) {
-		const survivors = alive.map(({ text, tests, ...mutant }) => ({
+		const named = ({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
 			source: text,
 			tests: (tests || []).slice(0, REPORTED_TESTS)
-		}));
-		const content = { score: value, total, left, states, files, survivors };
+		});
+		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named) };
+		const content = { score: value, total, left, states, files, ...lists };
 		fs.writeFileSync(options.report, JSON.stringify(content, null, '\t'));
 	}
 	return alive.length === 0 && left === 0 && stale.length === 0 && value !== null ? 0 : 1;

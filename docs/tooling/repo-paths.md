@@ -30,11 +30,11 @@ All generated files are registered in `tools/build/generators.cjs`, so
 - `tools/test/test-repo-path-literals.cjs`: literal repository paths (slash,
   backslash and piecewise forms of every root and anchor) and `../` chains that
   climb out of the file's root. Baseline:
-  `tools/lint/repo-path-literal-baseline.json`.
+  `tools/lint/baselines/repo-path-literal-baseline.json`.
 - `tools/test/test-product-name-literals.cjs`: every current or former
   spelling of the application name, the reverse-DNS root and the Lab name. The
   bare « Ergopti » is also the project brand, so it is not ratcheted. Baseline:
-  `tools/lint/product-name-literal-baseline.json`.
+  `tools/lint/baselines/product-name-literal-baseline.json`.
 
 A file may only go down; a new file starts at zero. After removing literals,
 run the test with `--shrink` and commit the lower baseline in the same commit.
@@ -102,6 +102,7 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `ergoptia.windows`               | `apps/ergoptia/src/windows`                                              | `{ergoptia}/src/windows`                                   |
 | `ergoptia.macos`                 | `apps/ergoptia/src/macos`                                                | `{ergoptia}/src/macos`                                     |
 | `ergoptia.linux`                 | `apps/ergoptia/src/linux`                                                | `{ergoptia}/src/linux`                                     |
+| `ergoptia.android`               | `apps/ergoptia/src/android`                                              | `{ergoptia}/src/android`                                   |
 | `ergoptia.docs`                  | `apps/ergoptia/docs`                                                     | `{ergoptia}/docs`                                          |
 | `ergoptia.extensions`            | `apps/ergoptia/src/extensions`                                           | `{ergoptia}/src/extensions`                                |
 | `layouts.kalamine`               | `packages/layout/layouts/docs/history/kalamine`                          | `{layouts}/docs/history/kalamine`                          |
@@ -132,8 +133,8 @@ meta group) and a macOS job (`--platform macos`: the Lua meta group and
 | `docs.plans`                     | `docs/plans`                                                             | `{docs}/plans`                                             |
 | `docs.tooling`                   | `docs/tooling`                                                           | `{docs}/tooling`                                           |
 | `github.workflows`               | `.github/workflows`                                                      | `{github}/workflows`                                       |
-| `hotstrings_web`                 | `packages/features/hotstrings-web`                                       | `{packages}/features/hotstrings-web`                       |
 | `hotstrings`                     | `packages/features/hotstrings`                                           | `{packages}/features/hotstrings`                           |
+| `hotstrings_web`                 | `packages/features/hotstrings/web`                                       | `{hotstrings}/web`                                         |
 | `hotstrings.catalog`             | `packages/features/hotstrings/catalog`                                   | `{hotstrings}/catalog`                                     |
 | `actions.catalog`                | `packages/features/actions/catalog`                                      | `{packages}/features/actions/catalog`                      |
 | `keyviz`                         | `packages/layout/keyviz`                                                 | `{packages}/layout/keyviz`                                 |

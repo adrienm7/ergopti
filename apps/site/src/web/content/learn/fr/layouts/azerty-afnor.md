@@ -2,7 +2,7 @@
 type: layout
 slug: azerty-afnor
 locale: fr
-translates: '62e9dab761df'
+translates: '7d8d612b8b9b'
 title: 'L’AZERTY AFNOR : origine, idée, forces et faiblesses'
 layout: AZERTY AFNOR
 summary: L’AZERTY AFNOR est le clavier français amélioré de la norme NF Z71-300, publiée en 2019. Les 26 lettres et les chiffres restent en place ; les accents, les guillemets et d’autres signes bougent pour permettre d’écrire un français correct.

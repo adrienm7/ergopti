@@ -26,6 +26,7 @@ const ctx = require('./context.cjs');
 
 const UI = 'apps/ergoptia/src/_shared/ui/';
 const PAGE = UI + 'layout_editor/editor_page.js';
+const START_LISTS = UI + 'layout_editor/start_lists.js';
 const BOARD_KEYS = UI + 'layout_editor/board_keys.js';
 // The Optimiser's « get it » names the editor's downloads in the editor's words.
 const OPTIMIZER = UI + 'layout_optimizer/optimizer_page.js';
@@ -297,9 +298,9 @@ module.exports = [
 	{
 		prefix: 'layout_editor.start.group_',
 		files: [PAGE],
-		source: 'the ids of the « Start from » groups in editor_page.js',
+		source: 'the ids of the « Start from » groups in start_lists.js',
 		keys: () =>
-			ctx.keysOf('layout_editor.start.group_', ctx.matches(PAGE, /\{ id: '([a-z_]+)', prefix: /g))
+			ctx.keysOf('layout_editor.start.group_', ctx.matches(START_LISTS, /\bgroup\('([a-z_]+)', /g))
 	},
 	{
 		prefix: 'layout_editor.status_kind.',

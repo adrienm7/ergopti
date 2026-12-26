@@ -108,7 +108,7 @@ luajit ergopti_hotstrings.lua --dry-run --verbose
 
 ## Developer mode
 
-`bash tools/dev/run-linux-dev.sh` (from the clone root, or `npm run dev:linux`)
+`bash tools/dev/run-app/run-linux-dev.sh` (from the clone root, or `npm run dev:linux`)
 runs this tree through `install/launch.sh`, the packages' entry point, with the
 tray, the same config folder and the native archive backend built into `bin/`.
 It stops an installed `ergoptia` user unit first. A saved `.lua` of

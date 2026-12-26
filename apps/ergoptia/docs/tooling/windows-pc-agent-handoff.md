@@ -444,7 +444,7 @@ meta tests pin names, not behaviour. Run, in order:
 2. A prediction with Ollama and one with an API provider: the log carries
    `LLM request: kind=local|remote provider=… family=… outcome=ok in N ms.`,
    and `Over budget: llm.… took …` only past `[budgets]`.
-3. Start `tools/dev/run-windows-dev.ps1`; the log shows `Developer field run
+3. Start `tools/dev/run-app/run-windows-dev.ps1`; the log shows `Developer field run
 ready (3 step(s)).` and `build/field-run/ready.json` names the driver's pid.
 4. Run `collect-windows-field-report.ps1` (Windows PowerShell 5.1, then
    `pwsh`): `field_run/` holds `accepted.json`, `01_field_boot_cost.json`,
@@ -573,14 +573,14 @@ The cloud finished the Lua, JS, shell, tools and Swift parts of PAR-79 to PAR-83
   `tools/test/timer-literal-baseline.json`. Read `TimingsGet`/`TimingsGetSec`
   and shrink the baseline.
 - PAR-81: `windows/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk` and `webview.ahk` in
-  `tools/lint/hex-literal-baseline.json` (shrink with
+  `tools/lint/baselines/hex-literal-baseline.json` (shrink with
   `node tools/lint/lint-conventions.js --update-hex-baseline`), from the
   generated `windows/_generated/native_theme.ahk`. The 24 colours of
   `_shared/core/ui/data/tooltip/constants.toml` and `wpm_widget/constants.toml` stay
   literals until the three drivers' readers can resolve a theme token; that
   change starts with the AHK reader. The hotstring TOML category colours are user
   data and stay.
-- PAR-83: the AHK copies in `tools/lint/identifier-literal-baseline.json`, and
+- PAR-83: the AHK copies in `tools/lint/baselines/identifier-literal-baseline.json`, and
   `ollama_managed_files.ps1`, from `windows/_generated/identifiers.ahk` (no
   PowerShell copy is generated yet). Shrink with
   `node tools/test/test-repo-url-single-source.cjs --shrink`.

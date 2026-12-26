@@ -88,7 +88,7 @@
 		color: var(--ink);
 		font-family: var(--sans);
 		font-size: var(--text);
-		line-height: 1.6;
+		line-height: 1.5;
 		overflow-wrap: break-word;
 	}
 

@@ -11,12 +11,18 @@
 #Requires AutoHotkey v2.0
 
 global TEST_FOCUSED_FIELD := 0x4E1D
+global TEST_FOREGROUND_WINDOW := 0x4E1C
 
-; @param {Func} Body Runs while one field keeps the focus.
+; @param {Func} Body Runs while one field of one window keeps the focus.
 ; @returns {Any} What Body returned.
 TestWithFixedFocus(Body) {
 	Assert(!WIGetFocusedControlToken.HasOwnProp("Call"), "another case still holds the focus")
+	Assert(!WIGetForegroundHwnd.HasOwnProp("Call"), "another case still holds the foreground")
 	WIGetFocusedControlToken.DefineProp("Call", { Call: (*) => TEST_FOCUSED_FIELD })
+	WIGetForegroundHwnd.DefineProp("Call", { Call: (*) => TEST_FOREGROUND_WINDOW })
 	try return Body.Call()
-	finally WIGetFocusedControlToken.DeleteProp("Call")
+	finally {
+		WIGetForegroundHwnd.DeleteProp("Call")
+		WIGetFocusedControlToken.DeleteProp("Call")
+	}
 }

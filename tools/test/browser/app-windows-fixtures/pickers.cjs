@@ -149,8 +149,9 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 		states: [
 			{
 				name: 'composing-a-sequence',
-				enter: async (page) => {
+				enter: async (page, speech) => {
 					await page.click('#compose summary');
+					if (speech) await speech.settle();
 					await page.selectOption('#kind', 'sequence');
 					await page.check('#step-0-primary');
 					await page.selectOption('#step-0-key', 'k');
@@ -159,8 +160,11 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 			},
 			{
 				name: 'composing-a-release',
-				enter: async (page) => {
+				enter: async (page, speech) => {
 					await page.click('#compose summary');
+					// The preview is spoken once its panel is open to the reader: a choice
+					// made in the same instant reached Orca with the panel (run 51802845256).
+					if (speech) await speech.settle();
 					await page.selectOption('#kind', 'release');
 				}
 			},

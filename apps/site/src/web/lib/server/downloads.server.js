@@ -11,7 +11,9 @@
 
 import history from '../../content/data/_history/site_history.json' with { type: 'json' };
 import linux from '../../content/downloads/linux.json' with { type: 'json' };
-import { LATEST_RELEASE, REPOSITORY } from '../navigation.js';
+import statuses from '../../content/learn/statuses.json' with { type: 'json' };
+import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
+import { LATEST_RELEASE, RELEASES, REPOSITORY } from '../navigation.js';
 import { IS_COPY } from './build.server.js';
 import { content } from './data.server.js';
 import { appText, repoPaths } from './driver-files.server.js';
@@ -48,7 +50,9 @@ export function latestRelease() {
  * Per system, the app's file and the layout's: the link that works for every
  * release, then the files js/downloads.js looks for in the latest one, by how
  * their name ends. The macOS app has had two names, so its link opens the
- * release page, which always lists the right file.
+ * release page, which always lists the right file. The file of Android is
+ * `optional`: its link opens the list of the releases, since the stable one may
+ * not carry it when a prerelease does. A system without a layout file installs no layout on its own.
  */
 export const DOWNLOADS = Object.freeze({
 	windows: {
@@ -65,25 +69,55 @@ export const DOWNLOADS = Object.freeze({
 		app: file(`${app}-x86_64.AppImage`),
 		appFiles: [`${app}-x86_64.AppImage`],
 		layout: file(`${layout}_xkb.zip`)
+	},
+	android: {
+		app: RELEASES,
+		appFiles: [`${app}-android.apk`],
+		optional: true,
+		layout: null
 	}
 });
 
 /**
+ * The release stage of the app on a system, as the site says it.
+ * @param {string} id The system.
+ * @param {string} [language] The language of the word.
+ * @returns {string|null} Such as « beta », null once stable.
+ */
+export function stageWord(id, language) {
+	const { status } = content.platforms[id];
+	return status && statuses[language ?? DEFAULT_LANGUAGE][status];
+}
+
+/**
  * The app's downloads as the pages list them, with what each system lacks.
- * @param {string} [language] The language of the reasons.
- * @returns {{id: string, app: string, files: string[], status: string|null, gaps: string[]}[]}
+ * @param {string} [language] The language of the status and of the reasons.
+ * @returns {{id: string, app: string, files: string[], optional: boolean, status: string|null,
+ *   gaps: string[]}[]}
  */
 export function appDownloads(language) {
-	return Object.entries(DOWNLOADS).map(([id, { app, appFiles }]) => {
+	return Object.entries(DOWNLOADS).map(([id, { app, appFiles, optional = false }]) => {
 		const { status, gaps } = content.platforms[id];
 		return {
 			id,
 			app,
 			files: appFiles,
-			status,
+			optional,
+			status: stageWord(id, language),
 			gaps: status ? gaps.map(({ reason }) => appText(reason, language)) : []
 		};
 	});
+}
+
+/**
+ * What the first button of a page offers: the file of Windows, and the stage of the Android app
+ * in brackets after its name, nothing once stable.
+ * @param {string} [language] The language of the stage.
+ * @returns {{windows: string, stage: string}} The properties of MainDownload.svelte.
+ */
+export function mainDownload(language) {
+	const stage = stageWord('android', language);
+	return { windows: DOWNLOADS.windows.app, stage: stage ? ` (${stage})` : '' };
 }
 
 const folder = app.toLowerCase();

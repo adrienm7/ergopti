@@ -24,7 +24,14 @@ const { test, run } = createSuite('layout editor workspace store tests');
 // ====================================
 // ====================================
 
-const later = () => new Promise((resolve) => setTimeout(resolve, 5));
+// Every step of the fake database is one turn of the event loop, and an operation
+// takes fewer than these. Turns are counted, not time: a few milliseconds ended
+// before the first step on a loaded machine.
+const SETTLED_TURNS = 50;
+const later = async () => {
+	for (let turn = 0; turn < SETTLED_TURNS; turn += 1)
+		await new Promise((resolve) => setImmediate(resolve));
+};
 const storeFailed = (cause) => refusal('workspace_store_failed', cause);
 
 test('a browser without IndexedDB has no store', () => {

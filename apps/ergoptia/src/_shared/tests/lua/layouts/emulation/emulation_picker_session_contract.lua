@@ -47,7 +47,9 @@ local function message_cases(helpers)
 	helpers.it("needs both ports and gives each window its own token", function()
 		local function f() end
 		for _, opts in ipairs({ "x", { choose = f }, { choices = f }, { choices = f, choose = "x" } }) do
-			helpers.assert_eq(pcall(Session.new, opts), false)
+			local built, reason = pcall(Session.new, opts)
+			helpers.assert_eq(built, false)
+			helpers.assert_contains(tostring(reason), "needs its choices and choose ports")
 		end
 		local first, second = open(true).session.token, open(true).session.token
 		local function serial(token) return tonumber(token:match("^emulation%-picker%-(%d+)$")) end

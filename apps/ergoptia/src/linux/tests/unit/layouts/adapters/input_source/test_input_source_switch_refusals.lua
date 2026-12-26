@@ -118,6 +118,24 @@ local function commands()
 		helpers.assert_eq(calls, { { n = 3, false, "setxkbmap could not start" } })
 	end)
 
+	helpers.it("ends the switch when the GNOME command itself cannot start, and takes the next one", function()
+		local answers, started = { printed(GNOME_LIST), printed(GNOME_LIST) }, true
+		local switcher = Switch.new({ backend = function() return "gnome" end, kde_config = function() end,
+			run = function(_, args, on_done)
+				if args[1] ~= "get" then return started and on_done(printed("(true,)")) == nil end
+				on_done(table.remove(answers, 1))
+				return true
+			end })
+		local record, calls = Fixture.recorder()
+		started = false
+		switcher.select("xkb:fr", record)
+		helpers.assert_eq(calls, { { n = 3, false, "gdbus could not start" } })
+		helpers.assert_eq(switcher.is_settled(), true)
+		answers, started = { printed(GNOME_LIST), printed(GNOME_LIST) }, true
+		switcher.select("xkb:fr", record)
+		helpers.assert_eq(calls[2][1], true)
+	end)
+
 	helpers.it("keeps the answer of a command that finished before it was said to start", function()
 		local switcher = Switch.new({ kde_config = function() end, backend = function() return "x11" end,
 			run = function(_, _, done) done(printed("layout: us\n")) return false end })

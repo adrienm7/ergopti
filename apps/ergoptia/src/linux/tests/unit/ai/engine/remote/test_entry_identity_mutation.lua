@@ -17,7 +17,7 @@ local Identity = require("ai.engine.api.entry_identity")
 --- @param ... any Arguments of next().
 local function assert_refused(message, ...)
 	local args, count = { ... }, select("#", ...)
-	local err = helpers.assert_throws(function() Identity.next(unpack(args, 1, count)) end)
+	local err = helpers.assert_throws(function() Identity.next((table.unpack or unpack)(args, 1, count)) end)
 	helpers.assert_contains(tostring(err), message)
 end
 

@@ -293,7 +293,7 @@ if (require.main === module) {
 		),
 		'the AutoHotkey matcher must hold the fractions 5/4 and 3/2'
 	);
-	const cs = read('windows/shortcuts/native/ergopti_screen_vision_matcher.cs');
+	const cs = read('windows/platform/script_native/ergopti_screen_vision_matcher.cs');
 	check(
 		/1\.25/.test(cs) &&
 			/\{\s*5,\s*4\s*\}/.test(cs) &&
@@ -328,7 +328,9 @@ if (require.main === module) {
 		'the Windows worker must pass capture_scale and answer display_scale'
 	);
 	check(
-		/GetDpiForMonitor/.test(read('windows/shortcuts/native/ergopti_screen_vision_capture.cs')),
+		/GetDpiForMonitor/.test(
+			read('windows/platform/script_native/ergopti_screen_vision_capture.cs')
+		),
 		'Windows must read the monitor DPI'
 	);
 	check(

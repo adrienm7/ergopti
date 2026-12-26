@@ -15,6 +15,7 @@ local helpers = require("tests.helpers")
 local it = helpers.it
 
 local Ledger = require("metrics.engine.ledger")
+local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local Store = require("tests.support.metrics.ledger_store")
 local DEVICE, TS = Store.DEVICE, Store.TS
 local sqlite, new_store, insert_rows, dump = Store.sqlite, Store.new_store, Store.insert_rows, Store.dump
@@ -33,7 +34,7 @@ helpers.describe("Linux metrics ledger export", function()
 		helpers.assert_true(ledger:prepare())
 		run_to_idle(ledger)
 		local text = read(ledger.path)
-		helpers.assert_eq(text:sub(1, #Ledger.header(DEVICE)), Ledger.header(DEVICE))
+		helpers.assert_eq(text:sub(1, #LedgerVersion.header(DEVICE)), LedgerVersion.header(DEVICE))
 		helpers.assert_eq(dump(replay(text)), dump(db))
 	end)
 
@@ -157,6 +158,29 @@ helpers.describe("Linux metrics ledger export", function()
 		helpers.assert_eq(reopened:status().rebuilding, true)
 		run_to_idle(reopened)
 		helpers.assert_eq(read(ledger.path), good)
+	end)
+
+	it("linux-ledger-newer: a ledger of a newer app is neither extended nor regenerated", function()
+		local dir = temp_dir()
+		local db = dir .. "/metrics.sqlite"
+		local store = new_store(db)
+		insert_rows(db, 1, "2026-11-05")
+		local ledger = make_ledger(dir, store)
+		helpers.assert_true(ledger:prepare())
+		run_to_idle(ledger)
+		-- The digit changed in place, and a row of the newer format after it: the
+		-- size no longer matches, which used to regenerate the file.
+		local newer = read(ledger.path):gsub("schema_version %d+", "schema_version " .. (LedgerVersion.VERSION + 1), 1) .. "-- newer row\n"
+		local file = assert(io.open(ledger.path, "wb"))
+		file:write(newer)
+		file:close()
+		local again = make_ledger(dir, store)
+		local ok, reason = again:prepare()
+		helpers.assert_eq(ok, false)
+		helpers.assert_true(reason:find("update the app", 1, true) ~= nil, reason)
+		again:request_rebuild()
+		helpers.assert_eq(again:step(), "failed")
+		helpers.assert_eq(read(ledger.path), newer)
 	end)
 
 	it("linux-ledger-rewrite: rows rewritten in place reach the ledger after a requested rebuild", function()

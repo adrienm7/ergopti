@@ -25,12 +25,17 @@ _AMA_EnablePortFake(Seen) {
 }
 
 _AMA_ToggleAdmitsOllamaEnable() {
-	global _LLM_Menu, _LLM_Menu_EnableAdmission
+	global _LLM_Menu, _LLM_Menu_EnableAdmission, _LLM_AuxCleanupDebt, _LLM_CurlCleanupDebt
 	H := _AMA_Open("[llm]`nenabled = false`n")
 	Saved := _LLM_Menu_EnableAdmission
+	; An enable is refused while a request owes its cleanup. Those of earlier tests are
+	; theirs: on the hosted Windows one was still owed after the longest wait.
+	AuxDebt := _LLM_AuxCleanupDebt, CurlDebt := _LLM_CurlCleanupDebt
 	try {
+		_LLM_AuxCleanupDebt := Map(), _LLM_CurlCleanupDebt := Map()
 		_LLM_Menu_EnableAdmission := 0
 		_LLM_Menu["enabled"] := false
+		AssertFalse(A_IsSuspended, "an earlier test left the driver paused")
 		_AMA_Forget(H)
 		Probes := []
 		AssertTrue(LLM_Menu_OnToggle(_AMA_EnablePortFake(Probes)))
@@ -44,6 +49,7 @@ _AMA_ToggleAdmitsOllamaEnable() {
 		AssertEqual(0, _AMA_Logged(H, "Toggle clicked"))
 	} finally {
 		LLM_Menu_CancelEnableAdmission()
+		_LLM_AuxCleanupDebt := AuxDebt, _LLM_CurlCleanupDebt := CurlDebt
 		_LLM_Menu_EnableAdmission := Saved
 		_AMA_Close(H)
 	}

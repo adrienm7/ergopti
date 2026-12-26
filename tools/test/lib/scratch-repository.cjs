@@ -12,6 +12,7 @@
  * 1. Its own identity: the commits need no user configuration.
  * 2. Isolated: the caller's GIT_DIR (a commit hook sets one) never points the
  *    scratch commands at the real repository.
+ * 3. A body may be asynchronous: the folder then stays until its promise settles.
  * ==============================================================================
  */
 
@@ -34,7 +35,7 @@ const IDENTITY = Object.freeze(['-c', 'user.name=t', '-c', 'user.email=t@example
  *   remove: (rel: string) => void, git: (...args: string[]) => string,
  *   commit: (message: string) => string}) => void} body The test, given the
  * repository's root and helpers; commit() stages everything and returns the id.
- * @returns {void}
+ * @returns {void|Promise<void>} The body's promise, when it returns one.
  */
 function withScratchRepository(body) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'scratch-repository-'));
@@ -44,9 +45,11 @@ function withScratchRepository(body) {
 		assert.equal(run.status, 0, `git ${args[0]}: ${run.stderr}`);
 		return run.stdout.trim();
 	};
+	const clean = () => fs.rmSync(root, { recursive: true, force: true });
+	let pending;
 	try {
 		git('init', '-q');
-		body({
+		pending = body({
 			root,
 			git,
 			write(rel, text) {
@@ -63,8 +66,9 @@ function withScratchRepository(body) {
 			}
 		});
 	} finally {
-		fs.rmSync(root, { recursive: true, force: true });
+		if (!pending?.then) clean();
 	}
+	return pending?.then ? pending.finally(clean) : undefined;
 }
 
 module.exports = { withScratchRepository };
