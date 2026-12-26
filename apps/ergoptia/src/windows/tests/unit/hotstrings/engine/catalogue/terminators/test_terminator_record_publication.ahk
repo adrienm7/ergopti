@@ -74,7 +74,7 @@ _HTRP_Edit(Answers := Map(), Options := Map(), Operation := unset) {
 
 ; The steps of a run since the last look, without the ones every edit starts with.
 _HTRP_Steps(Run) {
-	Text := StrReplace(_HUI_Join(Run.Steps, " "), "refusal(file) acquire(paths, [file], port, 0, 0) read(file) expect(1, source, port)", "...")
+	Text := StrReplace(_HUI_Join(Run.Steps, " "), "refusal(file) acquire(paths, [file], port) read(file) expect(1, source, port)", "...")
 	Run.Steps := []
 	return Text
 }
@@ -120,7 +120,7 @@ Test("delimiter publication: an edit is written, reloaded, then confirmed once (
 
 _HTRP_NoFileYet() {
 	Run := _HTRP_Edit(, Map("path", A_Temp . "\no_configuration_" . A_ScriptHwnd . ".toml"))
-	AssertExact("refusal(file) acquire(paths, [file], port, 0, 0) expect(0, , port) commit(paths, bundle, port) reload(bundle)", _HTRP_Steps(Run),
+	AssertExact("refusal(file) acquire(paths, [file], port) expect(0, , port) commit(paths, bundle, port) reload(bundle)", _HTRP_Steps(Run),
 		"a configuration that does not exist is not read")
 	AssertExact("pending", Run.Receipt["status"])
 	AssertEqual(1, TOML_ParseDocument(Run.Target["new_content"])["hotstrings"]["terminators"].Length)
@@ -163,7 +163,7 @@ _HTRP_BeforeTheFile() {
 	AssertExact("refusal(file)", _HTRP_Steps(Run), "a row that changed takes nothing")
 	AssertExact("status=refused", _HTRP_Said(Run.Receipt))
 	Run := _HTRP_Edit(Map("acquire", Map("status", "retry", "kind", "busy")))
-	AssertExact("refusal(file) acquire(paths, [file], port, 0, 0) failure(HotstringsConfig, <Map>)", _HTRP_Steps(Run))
+	AssertExact("refusal(file) acquire(paths, [file], port) failure(HotstringsConfig, <Map>)", _HTRP_Steps(Run))
 	AssertExact("detail=busy status=refused", _HTRP_Said(Run.Receipt))
 	Run := _HTRP_Edit(, Map("reload", 5))
 	AssertExact("TypeError: Terminator editing requires a callable reload owner.", Run.Fault)
@@ -175,7 +175,7 @@ _HTRP_WithTheFile() {
 	Back := " rollback(paths, bundle, port)", Kept := Map("status", "retry", "kind", "other")
 	Unread := "The terminator source could not be read exactly.", Unknown := "The terminator source precondition could not be established."
 	Run := _HTRP_Edit(Map("read", false))
-	AssertExact("refusal(file) acquire(paths, [file], port, 0, 0) read(file)" . Back . " log(" . Unread . ") release(bundle)", _HTRP_Steps(Run))
+	AssertExact("refusal(file) acquire(paths, [file], port) read(file)" . Back . " log(" . Unread . ") release(bundle)", _HTRP_Steps(Run))
 	AssertExact("detail=absent error=" . Unread . " status=refused", _HTRP_Said(Run.Receipt))
 	Run := _HTRP_Edit(Map("expect", false))
 	AssertExact("..." . Back . " log(" . Unknown . ") release(bundle)", _HTRP_Steps(Run))

@@ -158,7 +158,9 @@ _HTBW_UnreadableLists() {
 		global _HSDT_WriteCalls
 		_HSDT_ResetFakes()
 		HotstringsTerminatorRecordsInit(Source)
-		AssertTrue(HotstringsTerminatorMigrateStrings(".¤", "¤", _HSDT_AcceptWriter) == 0, Source)
+		Told := []
+		_HUI_With([[LoggerError, _HUI_Note(Told, "error")]], () => AssertTrue(HotstringsTerminatorMigrateStrings(".¤", "¤", _HSDT_AcceptWriter) == 0, Source))
+		AssertExact("error:HotstringsConfig|Delimiter migration refused: the record/state namespace is not addressable.", _HUI_Join(Told, ";"))
 		AssertEqual(0, _HSDT_WriteCalls, "a configuration that cannot be read is not written: " . Source)
 	}
 }
@@ -170,10 +172,15 @@ _HTBW_OldStrings() {
 		global _HTBW_WORD, _HSDT_WrittenUpdates, _HSDT_WriteCalls
 		AssertTrue(HotstringsTerminatorMigrateStrings("", "", _HSDT_AcceptWriter) == 1)
 		AssertEqual(0, _HSDT_WriteCalls, "without old strings nothing is written")
-		Broken := Chr(0xD800)
-		AssertTrue(HotstringsTerminatorMigrateStrings(_HTBW_WORD . Broken, "", _HSDT_AcceptWriter) == 1)
+		Broken := Chr(0xD800), Told := []
+		Move(Word, Consumed) => _HUI_With([[LoggerWarn, _HUI_Note(Told, "warning")], [LoggerInfo, _HUI_Note(Told, "info")]],
+			() => AssertTrue(HotstringsTerminatorMigrateStrings(Word, Consumed, _HSDT_AcceptWriter) == 1))
+		Move(_HTBW_WORD . Broken, "")
 		AssertEqual(0, _HSDT_WriteCalls, "half a character is dropped")
-		AssertTrue(HotstringsTerminatorMigrateStrings(_HTBW_WORD . "¤€¤", "★€", _HSDT_AcceptWriter) == 1)
+		AssertExact("warning:HotstringsConfig|A delimiter of the old word_delimiters string is not a single character and is dropped.", _HUI_Join(Told, ";"), "and the log says so")
+		Told.Length := 0
+		Move(_HTBW_WORD . "¤€¤", "★€")
+		AssertExact("info:HotstringsConfig|Delimiter strings of the override file migrated to config.toml leaves.", _HUI_Join(Told, ";"))
 		Records := _HSDT_WrittenUpdates[1]
 		AssertEqual(1, Records.Length, "one list, no leaf")
 		AssertTrue(Records[1].Section == "hotstrings" && Records[1].Key == "terminators")

@@ -202,7 +202,7 @@ HotstringsTerminatorStrings() {
 		if Owner is Object && Owner.Builtin.Has(Definition["key"])
 			State := Owner.Builtin[Definition["key"]]
 		else
-			State := { Enabled: !!Definition["default_enabled"], Consume: !!Definition["consume"] }
+			State := { Enabled: Definition["default_enabled"], Consume: Definition["consume"] }
 		if !State.Enabled
 			continue
 		for Character in Definition["chars"] {
@@ -487,8 +487,7 @@ HotstringsTerminatorRecordsEdit(Operation, Options := unset) {
 		; suspended, and the reload keeps the suspension.
 		if Operation.Has("admission") && !HotstringsTerminatorRecordCurrent(Operation["admission"])
 			return Receipt
-		Acquired := ConfigTransitionAcquireLifecycleBundle(Locator, [Path], Port,
-			Options.Get("acquire", 0), Options.Get("settle", 0))
+		Acquired := ConfigTransitionAcquireLifecycleBundle(Locator, [Path], Port)
 		if !ConfigTransitionResultIs(Acquired, "bundle_acquired") {
 			Receipt["detail"] := Acquired
 			ConfigTransitionLogFailure("HotstringsConfig", Acquired)
@@ -695,10 +694,6 @@ HotstringsTerminatorSetAll(Enable, WriterFn := unset, NotifyFn := unset) {
 
 /** Returns every built-in delimiter to its catalogue state and consumption. */
 HotstringsTerminatorRestoreBuiltin(WriterFn := unset, NotifyFn := unset) {
-	global _HotstringsTerminatorRecords
-	Owner := _HotstringsTerminatorRecords
-	if !(Owner is Object)
-		return 0
 	Defaults := _HotstringsTerminatorDefaults()
 	Changes := Map()
 	for Key, Default in Defaults
