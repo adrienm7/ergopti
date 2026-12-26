@@ -273,7 +273,7 @@ COMPOSITOR_INSTRUCTIONS: dict[str, tuple[str, Callable[[LayoutSpec], list[str]]]
     "labwc": ("~/.config/labwc/environment", _environment_lines),
 }
 
-# Last-resort instruction for any Wayland session we do not recognise: every
+# Last-resort instruction for any Wayland session we do not recognize: every
 # libxkbcommon-based compositor reads these variables at startup.
 GENERIC_WAYLAND_FILE = "~/.config/environment.d/90-ergopti.conf"
 
@@ -838,7 +838,7 @@ def apply_kde(specs: list[LayoutSpec], tokens: set[str]) -> bool:
     """Put the layout first in Plasma's layout list and make Plasma apply it.
 
     Plasma keeps the layout and the variant in two index-aligned lists and only
-    honours them when ``Use=true``; writing ``LayoutList`` alone leaves the
+    honors them when ``Use=true``; writing ``LayoutList`` alone leaves the
     system default active.
     """
     reader = _kde_reader()
@@ -1607,7 +1607,7 @@ def manual_instructions(spec: LayoutSpec, tokens: set[str], kind: str) -> list[s
     we failed to write gets the command to retry by hand, a known wlroots
     compositor gets its own configuration snippet, and anything else on Wayland
     gets the ``environment.d`` fallback that every libxkbcommon-based
-    compositor honours at startup. An X11 session we could not drive gets
+    compositor honors at startup. An X11 session we could not drive gets
     nothing here: ``setxkbmap`` already reported why.
     """
     if is_gnome_session(tokens):
@@ -1871,7 +1871,7 @@ def inspect_keymap(
 def describe_probe(
     keymap: str, required_type: str, probe_key: str = PROBE_KEY, group: int = 1
 ) -> str:
-    """Summarise what the probe key does, for the success line and diagnostics."""
+    """Summarize what the probe key does, for the success line and diagnostics."""
     symbols = keymap_key_symbols(keymap, probe_key, group)
     level = keymap_type_level(keymap, required_type, CONTROL_MODIFIER)
     control = ""

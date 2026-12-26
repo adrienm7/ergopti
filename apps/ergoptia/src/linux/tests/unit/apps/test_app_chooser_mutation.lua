@@ -122,12 +122,12 @@ local function register_pick_dialog()
 
 	helpers.it("states why nothing was chosen and stays silent about a cancel", function()
 		for _, case in ipairs({
-			{ { false, ENTRY }, "application selection was cancelled or refused" },
-			{ { 1, ENTRY }, "application selection was cancelled or refused" },
-			{ { true }, "application selection was cancelled or refused" },
-			{ { true, 4 }, "application selection was cancelled or refused" },
-			{ { true, "" }, "application selection was cancelled" },
-			{ { true, "\n" }, "application selection was cancelled" },
+			{ { false, ENTRY }, "application selection was canceled or refused" },
+			{ { 1, ENTRY }, "application selection was canceled or refused" },
+			{ { true }, "application selection was canceled or refused" },
+			{ { true, 4 }, "application selection was canceled or refused" },
+			{ { true, "" }, "application selection was canceled" },
+			{ { true, "\n" }, "application selection was canceled" },
 		}) do
 			local seen = pick({ case[1] }, { resolve = found })
 			helpers.assert_eq(seen.result, { nil, case[2] })
@@ -232,9 +232,9 @@ helpers.describe("Application chooser: paths", function()
 		local ran = 0
 		local function modal(fn) ran = ran + 1; return fn() end
 		with_modules(doubles({ [MODAL] = { run = function() error("the port replaces it") end } }), function()
-			local refused = "path selection was cancelled or refused"
+			local refused = "path selection was canceled or refused"
 			for _, case in ipairs({ { { false, "/a" }, refused }, { { true }, refused }, { { true, 2 }, refused },
-				{ { true, "" }, "path selection was cancelled" }, { { true, "\n" }, "path selection was cancelled" } }) do
+				{ { true, "" }, "path selection was canceled" }, { { true, "\n" }, "path selection was canceled" } }) do
 				local runner = shell(case[1])
 				helpers.assert_eq({ Chooser.pick_path(runner, "T", false, "/s", modal) }, { nil, case[2] })
 			end

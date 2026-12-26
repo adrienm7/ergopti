@@ -17,7 +17,7 @@ local AT_FDCWD, AT_SYMLINK_NOFOLLOW, STATX_INO = -100, 256, 256 -- Exclusive cre
 -- been recycled. Retain one opaque debt and refuse further diagnostic leases.
 local diagnostic_close_debt
 
---- Whether a diagnostic descriptor close lacks a definitive native acknowledgement.
+--- Whether a diagnostic descriptor close lacks a definitive native acknowledgment.
 --- @return boolean pending
 function M.diagnostic_pin_close_pending()
 	return diagnostic_close_debt ~= nil

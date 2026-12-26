@@ -32,8 +32,8 @@ function M.new(dependencies)
 	if dependencies.output ~= nil and type(next_output) ~= "function" then return nil, "managed-http-initialization-invalid" end
 	local resume = dependencies.resume
 	local owned, records = {}, {}
-	-- Once stopping, every enrolled record is cancelled before the first native
-	-- callback, so a stage asks only whether its own operation is cancelled.
+	-- Once stopping, every enrolled record is canceled before the first native
+	-- callback, so a stage asks only whether its own operation is canceled.
 	local stopping, cancelling_all = false, false
 	local coordinator = {}
 	local start_curl
@@ -48,7 +48,7 @@ function M.new(dependencies)
 		return owned[record.owner] == record or record.predecessor ~= nil
 	end
 
-	--- Whether a request is still wanted: running or queued, neither cancelled
+	--- Whether a request is still wanted: running or queued, neither canceled
 	--- nor settled.
 	--- @param record table
 	--- @return boolean
@@ -118,7 +118,7 @@ function M.new(dependencies)
 		return record.deadline - dependencies.clock()
 	end
 
-	--- Whether a record still owns its slot in one stage, neither cancelled nor
+	--- Whether a record still owns its slot in one stage, neither canceled nor
 	--- settled. Asked again after every port that may reenter the coordinator.
 	--- @param record table
 	--- @param generation integer The stage's own generation.
@@ -711,7 +711,7 @@ function M.new(dependencies)
 	--- @param record table
 	--- @param route table
 	dispatch_route = function(record, route)
-		-- A request cancelled on the way here is ended by this question too.
+		-- A request canceled on the way here is ended by this question too.
 		if not source_admitted(record) then return end
 		if route.mode ~= "system" then
 			record.choices, record.choice = { route }, 1
@@ -816,7 +816,7 @@ function M.new(dependencies)
 			-- Reserve before caller source/preflight metadata. Unlike boolean
 			-- successors, this owner never cancels or probes a predecessor source.
 			local incumbent = owned[record.owner]
-			-- A positively cancelled, actually started BOOLEAN curl child may
+			-- A positively canceled, actually started BOOLEAN curl child may
 			-- accept one reservation while retaining every physical retirement debt.
 			local cancelled_receipt = incumbent and incumbent.cancelled_boolean_receipt
 			local cancelled_incumbent = incumbent and cancelled_boolean_current(incumbent, cancelled_receipt)
@@ -924,7 +924,7 @@ function M.new(dependencies)
 				local cancellation_accepted
 				if record.cancelled_predecessor_receipt then
 					-- Revalidate after metadata/environment/timer reentry. The old
-					-- positive ACK is not permission to signal an already cancelled child again.
+					-- positive ACK is not permission to signal an already canceled child again.
 					cancellation_accepted = cancelled_boolean_budget_current(incumbent, record.cancelled_predecessor_receipt)
 					-- A clock callback may complete the old exact physical owner;
 					-- its settled adoption is the ordinary standalone admission path.

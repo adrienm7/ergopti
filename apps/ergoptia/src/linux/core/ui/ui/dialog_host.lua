@@ -24,7 +24,7 @@ end
 ---    while the daemon waits for this child (keyboard_hook.while_released).
 --- 3. The command line is the subset of zenity's the driver used, so every call
 ---    site keeps its arguments and its exit-status reading: 0 accepted, 1
----    cancelled or closed, 2 refused arguments, 69 no display or no GTK 3.
+---    canceled or closed, 2 refused arguments, 69 no display or no GTK 3.
 --- 4. Text is plain unless the caller omits --no-markup, in which case it is
 ---    Pango markup, as zenity read it.
 --- 5. Importing the module (tests) parses only; it never opens a display.
@@ -360,7 +360,7 @@ local function label(lib, given, stock)
 	return lib.ffi.string(lib.glib.g_dgettext("gtk30", stock))
 end
 
---- Sets the window title and centres it.
+--- Sets the window title and centers it.
 --- @param lib table
 --- @param window userdata
 --- @param request table
@@ -397,7 +397,7 @@ local function content_with_text(lib, dialog, request)
 end
 
 --- Makes the caption the accessible name of the field it introduces (ATK
---- « labelled by »): Orca otherwise reads an unnamed text field or table.
+--- « labeled by »): Orca otherwise reads an unnamed text field or table.
 --- @param lib table
 --- @param caption userdata|nil
 --- @param field userdata

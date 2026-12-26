@@ -37,7 +37,7 @@
 ---    control keys come from platform/input/evdev_codes.lua; printable text comes from
 ---    layouts/adapters/xkb_capture.lua, using the server's complete keymap and every
 ---    down/up transition. Static QWERTY/AZERTY tables cannot represent locks,
----    groups, AltGr, Compose or compositor customisations.
+---    groups, AltGr, Compose or compositor customizations.
 --- 5. Nothing blocks. pump() drains what is ready and returns; the descriptor is
 ---    O_NONBLOCK, so an idle daemon costs one failed read per loop rather than a
 ---    stalled event loop.
@@ -877,7 +877,7 @@ local function _input_cleanup_current(ctx)
 	return true
 end
 
--- The cancelled suffix comes from this controller's original delivery iterator.
+-- The canceled suffix comes from this controller's original delivery iterator.
 -- A missing holder by itself never proves that a DOWN was not issued.
 local function _capture_input_retirement(ctx)
 	local called, rows = pcall(ctx.engine_release_all, ctx.engine)
@@ -1552,7 +1552,7 @@ local function build_row_owners(rows, broker, emitter, owner_current, event_curr
 			record.row_attempted = true
 			local ack = ports.edge(record.owner, record.code, value, emitter)
 			if not receipt(ack) then return false, "row-prefix-unknown" end
-			-- The KEY/SYN acknowledgement is transport evidence, not desktop text.
+			-- The KEY/SYN acknowledgment is transport evidence, not desktop text.
 			local emitted = ack.native_writes == 1
 			if record.shift_attempted then
 				if not admitted_shift(record, ev) then return false, "row-restore-source-refused" end
@@ -2482,7 +2482,7 @@ local function _dispatch_event(ev, source)
 	-- the physical event was never consumed, and re-emitting would type it twice.
 	if ev.type == EVDEV_TYPE_SYN then
 		if ev.code == SYN_DROPPED then
-			if _number_row.retire() ~= true then M.emergency_stop("native number-row source desynchronised"); return end
+			if _number_row.retire() ~= true then M.emergency_stop("native number-row source desynchronized"); return end
 			if not _sync_dropped[source] then
 				_sync_dropped[source] = true
 				if _on_desync and not _call_callback(
@@ -2490,7 +2490,7 @@ local function _dispatch_event(ev, source)
 			end
 		elseif ev.code == SYN_REPORT and _sync_dropped[source] then
 			local synced, sync_err = _source_recovery.run({ source })
-			if not synced then M.emergency_stop("evdev resynchronisation failed: " .. tostring(sync_err))
+			if not synced then M.emergency_stop("evdev resynchronization failed: " .. tostring(sync_err))
 			else _sync_dropped[source] = nil; _number_row.construct() end
 		end
 		return
@@ -2598,7 +2598,7 @@ local function _dispatch_event(ev, source)
 				local accepted = _deliver_owned_rows(exact, out, delivery_source, frame)
 				if frame.ack(accepted) ~= true then
 					if frame.buffered and (_broker.has_debt() or _broker.output_retired()==true) then _retired_input_context=_buffered_record(frame.buffered) end
-					if _armed_input then M.emergency_stop("owned input delivery acknowledgement refused") end
+					if _armed_input then M.emergency_stop("owned input delivery acknowledgment refused") end
 					return
 				end
 				for _,token in ipairs(frame.orphans or {}) do
@@ -3017,7 +3017,7 @@ local function _dispatch_pointer(ev, slot)
 	-- A grabbed mouse may have lost a button release. Retire its output and
 	-- ungrab it before any untrustworthy reports can reach the desktop.
 	if ev.type == EVDEV_TYPE_SYN and ev.code == SYN_DROPPED and slot ~= nil and LayerPointer.slots[slot] then
-		M.emergency_stop("grabbed pointer queue desynchronised")
+		M.emergency_stop("grabbed pointer queue desynchronized")
 		return
 	end
 	if slot ~= nil then
@@ -3383,7 +3383,7 @@ end
 
 --- The layout-level modifiers the user is physically holding right now.
 ---
---- Injection asks before it starts, and neutralises what it finds. Under a grab
+--- Injection asks before it starts, and neutralizes what it finds. Under a grab
 --- the application has already seen the press we re-emitted, so it believes the
 --- modifier is down; an injected "e" would arrive as "E", or as "€" under AltGr.
 --- Releasing them for the duration and pressing them back afterwards is
@@ -4656,7 +4656,7 @@ function M.start(opts)
 	-- especially before grabbing) a device if that state is missing or cannot be
 	-- recreated cleanly. A guessed QWERTY path is silent text corruption.
 	if not XkbCapture.is_ready() then
-		Logger.error(LOG, "start(): live XKB capture is not initialised — refusing the keyboard device.")
+		Logger.error(LOG, "start(): live XKB capture is not initialized — refusing the keyboard device.")
 		return
 	end
 	local reset_ok, reset_err = XkbCapture.reset_state()
@@ -4755,7 +4755,7 @@ function M.start(opts)
 	
 		-- The pointer is opened last and its failure is not fatal: a machine with no
 		-- pointer, or one whose node this user cannot read, still expands hotstrings.
-		-- It simply cannot notice a click, which is the behaviour this driver had for
+		-- It simply cannot notice a click, which is the behavior this driver had for
 		-- its whole life until now.
 		-- Managed capture must also retain its complete original cleanup cohort.
 		if LayerPointer.wants_sources() and _acquire_pointers(pointers, tx) == false then return false end
@@ -5058,7 +5058,7 @@ function M.while_released(fn, opts)
 			if _intercept and EvdevReader.grab(slot) ~= true then return false, "regrab_failed" end
 		end
 		-- Observe mode receives the same queued evdev input while the blocking
-		-- dialog owns the desktop. Discard it and resynchronise without grabbing
+		-- dialog owns the desktop. Discard it and resynchronize without grabbing
 		-- or creating the native transaction reserved for intercepted sources.
 		if not _source_recovery.run(paths, true, modal_tx) then return false, "resynchronisation_failed" end
 		return true

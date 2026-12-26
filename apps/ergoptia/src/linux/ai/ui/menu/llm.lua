@@ -227,7 +227,7 @@ local function _build_llm(ctx)
 	local group_builders = {}
 
 	-- Inactivity and privacy controls. Unlike the model and generation lists,
-	-- this is one labelled submenu, so the manifest keeps its cross-driver
+	-- this is one labeled submenu, so the manifest keeps its cross-driver
 	-- declared group and this driver supplies only the runtime child contents.
 	group_builders["llm_trigger"] = function()
 		local origin = choice_origin()
@@ -1005,7 +1005,7 @@ local function _build_llm(ctx)
 		})
 		if not row then return {} end
 		-- The button stays enabled when config.toml refuses writes: the page it
-		-- opens greys every backend with that cause, as on Windows and macOS.
+		-- opens grays every backend with that cause, as on Windows and macOS.
 		return { row }
 	end
 
@@ -1191,9 +1191,9 @@ local function _build_llm(ctx)
 		return type(llm.toggle) == "function" and Preferences.admit() == true
 			and (not paused or (type(llm.is_enabled) == "function" and llm.is_enabled() == true))
 	end
-	-- The AI rows that write config.toml: greyed, and their retained clicks
+	-- The AI rows that write config.toml: grayed, and their retained clicks
 	-- refused, while paused or while the configuration refuses writes.
-	-- A pause does not grey them: a pause stops typing, not configuration (EDD-1).
+	-- A pause does not gray them: a pause stops typing, not configuration (EDD-1).
 	local function scope_ready()
 		return Preferences.admit() == true
 	end
@@ -1207,7 +1207,7 @@ local function _build_llm(ctx)
 	end
 	-- The restore alone: the AI menu's clear row was retired.
 	llm_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function()
-		-- A retained row rechecks what greyed it when it was built.
+		-- A retained row rechecks what grayed it when it was built.
 		if not scope_ready() then
 			Logger.warn(LOG, "AI settings restore refused: the configuration is protected from writes.")
 			return false
@@ -1227,7 +1227,7 @@ local function _build_llm(ctx)
 	llm_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do llm_ctx.state_getters[key] = value end
 	llm_ctx.state_getters["llm_enabled"] = function() return enabled end
-	-- The same source/scope admission greys the row and fences retained clicks.
+	-- The same source/scope admission grays the row and fences retained clicks.
 	llm_ctx.state_getters["llm_toggle_ready"] = toggle_ready
 	llm_ctx.state_getters["llm_scope_ready"] = scope_ready
 	llm_ctx.state_getters["config_newer_schema"] = newer_schema

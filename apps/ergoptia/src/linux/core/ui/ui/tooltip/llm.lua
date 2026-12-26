@@ -36,7 +36,7 @@ local settle_cleanup
 -- covered = fn }. rows() answers the preview rows to draw above the
 -- suggestions (llm.trigger.while_hotstring_tooltip = "both"), nil otherwise.
 local _companion = nil
--- An offer's lifetime, armed at its first shown answer and cancelled by hide():
+-- An offer's lifetime, armed at its first shown answer and canceled by hide():
 -- { handle, token }, and the owner told when it runs out (the engine's dismiss).
 local _expiry = nil
 local _on_expire = nil
@@ -66,9 +66,9 @@ end
 
 --- Builds renderer rows without touching GTK.
 ---
---- A prediction row is a prefix and coloured segments, as on macOS: the mark
---- in front of the selected line, the typed text grey, the corrections green
---- and the continuation orange on it, every other line grey, and the chord
+--- A prediction row is a prefix and colored segments, as on macOS: the mark
+--- in front of the selected line, the typed text gray, the corrections green
+--- and the continuation orange on it, every other line gray, and the chord
 --- that inserts each line right-aligned in a muted column
 --- (_shared/core/ui/data/tooltip/constants.toml [llm_ui]).
 --- @param candidates table Array of { to_type, chunks?, nw?, has_corrections? }.
@@ -132,7 +132,7 @@ function M.build_rows(candidates, active_index, meta)
 	return rows
 end
 
---- Initialises the presentation adapter.
+--- Initializes the presentation adapter.
 --- @param opts table { style, renderer?, anchor_provider?, screen_provider?, companion?,
 ---   on_expire?, lifetime_override? (answers the user's llm_prediction delay, nil when unset) }
 --- @return boolean
@@ -151,7 +151,7 @@ function M.init(opts)
 	_on_expire = type(opts.on_expire) == "function" and opts.on_expire or nil
 	_lifetime_override = type(opts.lifetime_override) == "function" and opts.lifetime_override or nil
 	if type(_style) ~= "table" or type(_renderer) ~= "table" then
-		Logger.error(LOG, "Suggestion overlay initialisation failed: style or renderer unavailable.")
+		Logger.error(LOG, "Suggestion overlay initialization failed: style or renderer unavailable.")
 		return false
 	end
 	return true
@@ -498,7 +498,7 @@ function M.is_showing()
 end
 
 --- Whether these exact candidates are the ones presented: an owner that shows
---- its own offer (the dictionary completion) recognises it after another
+--- its own offer (the dictionary completion) recognizes it after another
 --- owner may have replaced or hidden it.
 --- @param candidates table The table given to show().
 --- @return boolean

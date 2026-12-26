@@ -6,7 +6,7 @@
 --- The three questions the owned process adapter asks before it goes on: did
 --- libuv accept the call, does the caller still authorize the request, and has
 --- the child's input settled. Each answers a literal true only on an explicit
---- acknowledgement, never on a missing answer or a raised error.
+--- acknowledgment, never on a missing answer or a raised error.
 --- ==============================================================================
 
 local M = {}

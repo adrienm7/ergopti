@@ -10,7 +10,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The answer arrives once, in the callback, whatever closed the dialog.
---- 2. A dialog that could not open answers like a cancelled one, after an error
+--- 2. A dialog that could not open answers like a canceled one, after an error
 ---    in the log: nobody was there to accept anything.
 --- 3. A secret is never an argument, which every account can list: it reaches
 ---    the dialog in a private file the dialog deletes as it reads it.

@@ -4,12 +4,12 @@
 --- MODULE: SQLite Script Framing (Linux)
 --- DESCRIPTION:
 --- How a script is sent to a long-lived `sqlite3 -bail` and how its end is
---- recognised. The synchronous child of the metrics store and the flush
+--- recognized. The synchronous child of the metrics store and the flush
 --- transport share it, so both refuse the same scripts and trust the same
---- acknowledgement.
+--- acknowledgment.
 ---
 --- FEATURES & RATIONALE:
---- 1. The acknowledgement is a `.print` of a random token drawn after the
+--- 1. The acknowledgment is a `.print` of a random token drawn after the
 ---    script is known and absent from it: neither the script nor a stored row
 ---    can forge it.
 --- 2. `BEGIN;` after the script fails, and so refuses it, when the script left
@@ -49,11 +49,11 @@ function M.payload(script, token)
 	return script .. "\n;\n.output stdout\nBEGIN;\nROLLBACK;\n.print " .. token .. "\n"
 end
 
---- Splits the standard output of one script at its acknowledgement.
+--- Splits the standard output of one script at its acknowledgment.
 --- @param output string Bytes received since the script was sent.
 --- @param token string The script's token.
 --- @return string|nil body What the script printed, nil while the token has not come.
---- @return string|nil trailing Bytes after the acknowledgement, which belong to no script.
+--- @return string|nil trailing Bytes after the acknowledgment, which belong to no script.
 function M.split(output, token)
 	local ack = token .. "\n"
 	local first = output:sub(1, #ack) == ack and 1 or nil

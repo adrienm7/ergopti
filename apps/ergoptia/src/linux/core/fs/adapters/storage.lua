@@ -10,7 +10,7 @@
 --- and reboots without depending on D-Bus or gconf.
 ---
 --- FEATURES & RATIONALE:
---- 1. XDG-compliant path: respects XDG_CONFIG_HOME so containerised environments
+--- 1. XDG-compliant path: respects XDG_CONFIG_HOME so containerized environments
 ---    and users with non-standard home directories work out of the box.
 --- 2. Atomic write: data is written to a per-process .tmp file then renamed so a crash during
 ---    a write never corrupts the main store.
@@ -141,7 +141,7 @@ M.pending_owned, M.forget_owned = _owned.pending, _owned.forget
 -- ========================================
 -- ========================================
 
---- Closes a file and normalises Lua's protected-call return shape.
+--- Closes a file and normalizes Lua's protected-call return shape.
 --- @param fh file*
 --- @return boolean
 local function _close(fh)
@@ -291,7 +291,7 @@ local function _flush(staged, prepared)
 	local open_ok, fh = pcall(_open_owned_temp)
 	if not open_ok or not fh then
 		-- Create the directory only after a direct open proved it is needed. This
-		-- keeps an already-existing directory independent of shell flavour while
+		-- keeps an already-existing directory independent of shell flavor while
 		-- still requiring mkdir's exact result on a first write. The path comes
 		-- from the environment and is quoted as one inert POSIX word.
 		if not prepare_config_dir(_config_dir()) then
@@ -332,7 +332,7 @@ local function _flush(staged, prepared)
 	return true, snapshot
 end
 
---- Initialises the ordinary cache only while native recovery is permitted.
+--- Initializes the ordinary cache only while native recovery is permitted.
 --- Cached reads stay read-only. A refused initialization leaves the cache unset,
 --- so release and actual source repair can admit a later fresh ordinary read.
 --- @param ordinary_init boolean|nil Private unclaimed ordinary bootstrap only.
@@ -684,7 +684,7 @@ function M.publish_owned(owner, receipt, updates, backup_path, files)
 		if not latest or not owned_store_current(record, latest_document, latest_proof) or latest.status ~= source.status
 			or latest.content ~= source.content then record.pending, gate.debt = false, nil; return false end
 		-- Retain compensation authority before invoking the actual publisher: a
-		-- false acknowledgement may still need native cleanup/readback resolution.
+		-- false acknowledgment may still need native cleanup/readback resolution.
 		record.forward = { path = _STORE_PATH, source = source, candidate = candidate }
 		local written, _, forward_cleanup = owned_writer().publish_if_unchanged(_STORE_PATH, candidate, record.files, source)
 		record.forward.publication_cleanup = type(forward_cleanup) == "function" and forward_cleanup or nil

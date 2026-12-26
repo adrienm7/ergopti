@@ -244,7 +244,7 @@ function M.on_message(payload, _state)
 		if _pending ~= pending then return { closed = false, stale = true } end
 		if not closed then return { closed = false } end
 		_pending = nil
-		Logger.debug(LOG, "Prompt cancelled.")
+		Logger.debug(LOG, "Prompt canceled.")
 		return { closed = true }
 	end
 

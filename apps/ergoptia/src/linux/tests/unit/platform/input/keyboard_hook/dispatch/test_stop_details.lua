@@ -49,12 +49,12 @@ end
 helpers.describe("stop detail: the queues and their recovery", function()
 	helpers.it("names the number row that could not follow a lost queue", function()
 		assert_eq(outcome(nil, function(s, rows) rows.on.close = refuse; s.keyboard(DROPPED); rows.on.close = nil end, Rows.session),
-			emergency("native number-row source desynchronised"))
+			emergency("native number-row source desynchronized"))
 	end)
 
 	helpers.it("names the reconciliation that was refused", function()
 		assert_eq(outcome(nil, function(s) s.on.reader.reconcile_sources = refuse; s.keyboard(DROPPED, FRAME) end),
-			emergency("evdev resynchronisation failed: native state reconciliation refused"))
+			emergency("evdev resynchronization failed: native state reconciliation refused"))
 	end)
 
 	helpers.it("names what kept an unplugged keyboard from being let go", function()
@@ -155,7 +155,7 @@ helpers.describe("stop detail: the mouse", function()
 
 	helpers.it("names a report it could not relay and a queue it lost", function()
 		assert_eq(layered(function(s) s.mouse({ EV_REL, 0, 1 }) end, { relay = refuse }), emergency("grabbed mouse relative output failed"))
-		assert_eq(layered(function(s) s.mouse(DROPPED) end), emergency("grabbed pointer queue desynchronised"))
+		assert_eq(layered(function(s) s.mouse(DROPPED) end), emergency("grabbed pointer queue desynchronized"))
 	end)
 
 	helpers.it("names a held mouse that failed, whether its reports are heard or not", function()

@@ -27,7 +27,7 @@
 ---    notice names the missing component (lgi, WebKitGTK 4.1), or, with both
 ---    present, a notice says the window could not open and where to look.
 --- 6. While the start check recorded a component missing (gui_stack), the
----    tray rows that open a window without such a delivery are drawn greyed,
+---    tray rows that open a window without such a delivery are drawn grayed,
 ---    naming it (command_unavailable_reason, read by the menu renderer).
 --- ==============================================================================
 
@@ -298,7 +298,7 @@ local SOURCE = debug.getinfo(1, "S").source
 --- @return string Absolute path to the linux driver root.
 local function _driver_root()
 	-- One level up from ui/, not three: the manager moved out of modules/ui/ when
-	-- the driver's UI was reorganised by feature to match macOS and Windows, and a
+	-- the driver's UI was reorganized by feature to match macOS and Windows, and a
 	-- stale depth here resolves to a directory that exists but holds nothing —
 	-- which is how every other wrong-depth path in this driver failed.
 	-- Without a folder in its name, the module was found from the driver root.
@@ -472,7 +472,7 @@ local UNAVAILABLE_REASON_KEYS = {
 }
 
 --- The page each tray command opens, by manifest command id. A row whose page
---- cannot open is drawn greyed with the missing component's reason; the
+--- cannot open is drawn grayed with the missing component's reason; the
 --- webview manager tests hold every page here to a registered one.
 M.TRAY_COMMAND_PAGES = require("core.ui.ui.tray_command_pages")
 
@@ -1109,7 +1109,7 @@ end
 local _placements = {}
 
 --- Opens the next window of an app at its smallest size where `place` says, instead of
---- centred at its usual size. Nil gives the app its usual opening back.
+--- centered at its usual size. Nil gives the app its usual opening back.
 --- @param app_name string
 --- @param place function|nil ({ w, h }) -> { x, y }|nil
 function M.set_placement(app_name, place) _placements[app_name] = place end
@@ -1596,7 +1596,7 @@ end
 
 -- =========================================
 -- =========================================
--- ======= 8/ Initialisation ===============
+-- ======= 8/ Initialization ===============
 -- =========================================
 -- =========================================
 
@@ -1605,13 +1605,13 @@ end
 --- @return boolean available
 function M.native_available() return _native_ready and _gtk_available == true end
 
---- Initialises the webview manager. Probes for GTK availability.
+--- Initializes the webview manager. Probes for GTK availability.
 function M.init()
 	local query = {}
 	_native_query, _native_ready = query, false
 	local native_probe_ready
 	_gtk_available, native_probe_ready = _probe_gtk()
-	Logger.info(LOG, "WebView manager initialised (GTK available: %s).", tostring(_gtk_available))
+	Logger.info(LOG, "WebView manager initialized (GTK available: %s).", tostring(_gtk_available))
 	if _gtk_available then
 		SystemAppearance.ensure_started(_lgi, require("core.events.loop"), require("core.timing.engine.timings"))
 	end

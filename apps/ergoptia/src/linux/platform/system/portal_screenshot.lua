@@ -13,7 +13,7 @@
 --- FEATURES & RATIONALE:
 --- 1. A shell step, like every other candidate of the cascade: it takes the
 ---    destination as its second argument and fails (non-zero, no file) when the
----    portal or its client is absent, refused or cancelled, so the cascade and
+---    portal or its client is absent, refused or canceled, so the cascade and
 ---    its callers read it as they read any tool. The interactive request lets
 ---    the desktop draw the region selector itself (the only way a Wayland
 ---    client may ask for a region); a whole-screen request is not interactive.
@@ -48,8 +48,8 @@ M.RESPONSE_CANCELLED = 1
 
 -- The script. $1 is "true" (interactive, a region) or "false" (whole screen),
 -- $2 the destination PNG. It contains no single quote: command() wraps it in
--- one. Exit 0 with a non-empty file on success; 3 when the user cancelled
--- (the cascade's cancelled code); 1 otherwise.
+-- one. Exit 0 with a non-empty file on success; 3 when the user canceled
+-- (the cascade's canceled code); 1 otherwise.
 M.SCRIPT = table.concat({
 	'interactive=$1; out=$2',
 	'[ -n "$WAYLAND_DISPLAY" ] || exit 1',

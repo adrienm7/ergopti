@@ -742,7 +742,7 @@ function M.push_init(state, context)
 	if not pushed_ok then return false end
 	if pushed == true and opening_current(opening, state, context) then
 		_opening = opening
-		Logger.success(LOG, "Hotstring editor initialised (%d byte(s), mode '%s').", #encoded, _pending_mode)
+		Logger.success(LOG, "Hotstring editor initialized (%d byte(s), mode '%s').", #encoded, _pending_mode)
 	else
 		Logger.warn(LOG, "The editor reported ready but its window is gone — initData() not pushed.")
 	end

@@ -24,7 +24,7 @@ local _contract = nil
 
 -- The page's kinds (_shared/ui/download_window/script.js) a Linux producer
 -- uses: its heading and layout, and the line a cancel leaves in the window
--- (UPD-02: an app update cancelled read « Ollama download cancelled »)
+-- (UPD-02: an app update canceled read « Ollama download cancelled »)
 -- An install kind lays the page out as a step line, a detail line and a bar
 -- (no log, no buttons), so its text and outcome go to those lines.
 local KINDS = {
@@ -445,7 +445,7 @@ function M.on_window_closed(page_epoch)
 	return true
 end
 
---- Retires a native operation's retained actions without signalling another owner.
+--- Retires a native operation's retained actions without signaling another owner.
 --- @param session_id number
 --- @return boolean
 function M.retire(session_id)

@@ -13,7 +13,7 @@
 --- 2. `-bail` ends the worker on the first refused statement and rolls its
 ---    batch back, as one process per script did. A script whose worker ended
 ---    before the token is not acknowledged, and the next one starts a worker.
---- 3. A script past its deadline, a cancelled one and an answer out of frame
+--- 3. A script past its deadline, a canceled one and an answer out of frame
 ---    end the worker: its state is unknown. Their request settles only with
 ---    that native process.
 --- 4. Only the caller's small protocol stdout is staged; native errors and
@@ -143,7 +143,7 @@ local function start_worker(path)
 	if not pipe then return nil end
 	local limit = require("ai.engine.policy.process_limits").defaults().max_output_bytes
 	local worker = { path = path, input = new_input(pipe), printed = 0, recycle_bytes = limit * RECYCLE_FRACTION }
-	-- A cancelled operation can end inside its own start.
+	-- A canceled operation can end inside its own start.
 	worker.operation = { cancel = function() worker.cancel_early = true end }
 	worker.operation = OwnedProcess.start(executable, {
 		Paths.driver_root() .. "/core/process/adapters/sqlite_process_worker.lua", string.format("%d", Native.os_getpid()),

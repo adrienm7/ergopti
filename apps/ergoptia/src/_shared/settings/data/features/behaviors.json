@@ -57,7 +57,7 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/ergopti_hotstrings.lua",
 			"symbol": "local undo = _undoable",
-			"sha256": "a91f8e64a89b81e2a593a4837a4f48db1cc74ee910110ba8d500daee130880d0"
+			"sha256": "be53090c2b2b99c7df83c8ad0beafcadee4f28d519dc0ab054f64d88214d1ad2"
 		},
 		{
 			"id": "windows-dead-legacy",
@@ -85,14 +85,14 @@
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/layouts/adapters/xkb_capture.lua",
 			"symbol": "local function resolve_press(keycode)",
-			"sha256": "73a8e9bb7af8bbce56ddd54767c052d9c325d96715231c287cdd1eaad65647c2"
+			"sha256": "bb6c8ac00fc7edecba4b605aef992414469aaeae983990ba34723de21ce69a79"
 		},
 		{
 			"id": "linux-dead-consume",
 			"platform": "linux",
 			"file": "apps/ergoptia/src/linux/platform/input/keyboard_hook.lua",
 			"symbol": "local function _dispatch_post_remap(ev, source)",
-			"sha256": "ab81072b0045a0966f7a3835f2f2ee15fc2d163548246ad828a68f6a44416466"
+			"sha256": "7a76ac542706d4aa51e08ab265f506531103882d5a91937f510225a62a493b83"
 		},
 		{
 			"id": "windows-layout-emulation",

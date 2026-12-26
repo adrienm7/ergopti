@@ -44,7 +44,7 @@ local function aliases()
 end
 
 --- Returns the native alias names alone, without loading their field owners,
---- for the start adoption that runs before those owners initialise.
+--- for the start adoption that runs before those owners initialize.
 --- @return table aliases Canonical path -> { alias }.
 function M.alias_names()
 	local names = {}

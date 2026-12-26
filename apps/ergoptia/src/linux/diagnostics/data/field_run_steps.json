@@ -29,7 +29,7 @@
 			"kind": "field_check",
 			"check": "tray",
 			"deadline_seconds": 90,
-			"proves": "The tray menu a panel reads over D-Bus (dbusmenu) shows « Suspendre » right above « Recharger », the script chords beside them, the Configuration titles, the Débogage logs rows and the red problem rows; a panel's hover keeps the Hotstrings and Shortcuts ticks; « Layout to emulate » is one radio group whose click applies at once and is put back; « Suspendre » ticks and unticks."
+			"proves": "The tray menu a panel reads over D-Bus (dbusmenu) shows « Suspendre » right above « Recharger », the script chords beside them, the Configuration titles, the Débogage logs rows and the red problem rows; a panel's hover keeps the Hotstrings and Shortcuts ticks; « Layout to emulate » is one radio group whose click applies at once and is put back; « Suspendre » ticks and unchecks."
 		},
 		{
 			"id": "field_session",

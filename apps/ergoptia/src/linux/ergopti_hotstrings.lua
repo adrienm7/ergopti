@@ -807,7 +807,7 @@ local function parse_args()
 		-- reach the application while the daemon is mid-expansion, which is the
 		-- "abcd" -> "acd" corruption: the user's next keys interleave with the
 		-- synthetic backspaces. --no-grab is the escape hatch, not the default,
-		-- because the default has to be the correct behaviour.
+		-- because the default has to be the correct behavior.
 		grab    = true,
 	}
 	local i = 1
@@ -1171,7 +1171,7 @@ local function main()
 	-- leave them out of their history (clipboard/adapters/clipboard.lua).
 	require("clipboard.adapters.clipboard").arm_transient_hint()
 
-	-- 8.1) Initialise the hotstring engine.
+	-- 8.1) Initialize the hotstring engine.
 	local engine = engine_mod.new()
 	-- The last word typed starts a new hotstring when nothing else does.
 	require("hotstrings.ui.hotstring_editor.opening").init(engine)
@@ -1181,7 +1181,7 @@ local function main()
 		is_active = function() return prediction_engine ~= nil and prediction_engine.is_enabled() end,
 	}))
 
-	-- 8.2) Initialise hotstrings_config and load all mappings.
+	-- 8.2) Initialize hotstrings_config and load all mappings.
 	local config_path = resolve_config_path(opts.config)
 	-- Forward-declared so hotstrings_config can call it: the menu is built much
 	-- later (section 8.9), and a `local` declared after this closure would be
@@ -1215,7 +1215,7 @@ local function main()
 
 	-- Dynamic hotstrings come up BEFORE the catalogue is loaded, not after, because
 	-- the prefix expansions they build from personal_info.toml are part of what
-	-- load_all() assembles. Initialising them afterwards would need a second full
+	-- load_all() assembles. Initializing them afterwards would need a second full
 	-- load — magickey.toml alone is 305 KB — to pick the mappings up.
 	--
 	-- The magic key is declared once, in the shared feature manifest, and every
@@ -1227,7 +1227,7 @@ local function main()
 	-- reading it here would ignore a key the user chose from the menu.
 	if dyn_hotstrings then
 		dyn_hotstrings.init({ trigger_char = MagicKey.get() })
-		Logger.info(LOG, "Dynamic hotstrings initialised (%d rule(s)).",
+		Logger.info(LOG, "Dynamic hotstrings initialized (%d rule(s)).",
 			dyn_hotstrings.get_rules_count())
 
 		-- Rebuilt on every load rather than cached: the user can edit
@@ -1263,7 +1263,7 @@ local function main()
 	BootProfiler.stage_done("config", string.format("%d mapping(s), %d parse error(s), log level %s",
 		mapping_count, hotstrings_config.parse_error_count(), ScriptSettings.current()))
 
-	-- 8.3) Initialise the full keystats.
+	-- 8.3) Initialize the full keystats.
 	BootProfiler.stage("keystats")
 	-- Its background tasks (ledger export, text migration) wait for the loop.
 	local metrics_initialized = keystats.init({ defer = event_loop.defer, persistent_sqlite = true })
@@ -1362,7 +1362,7 @@ local function main()
 	require("tap_hold.engine.writer").migrate_file(
 		require("settings.engine.paths").config(require("tap_hold.engine.writer").FILE_NAME))
 	local TapHold = require("tap_hold.engine.manager")
-	-- Every feature the menu marks `requires = ["remap_runtime"]` greys while the
+	-- Every feature the menu marks `requires = ["remap_runtime"]` grays while the
 	-- capture cannot remap (tap_hold/ui/remap_capability.lua).
 	require("tap_hold.ui.remap_capability").register(keyboard_hook)
 	-- When the buffer forgets the current word: after a pause and on a click.
@@ -1489,7 +1489,7 @@ local function main()
 		notify = notifier and function(key, level)
 			return notifier.send(require("core.i18n.engine.i18n").get(key), { level = level })
 		end or nil,
-		-- The tray greys every feature row while paused and its title row
+		-- The tray grays every feature row while paused and its title row
 		-- resumes; without a rebuild here the menu kept showing the old state.
 		on_pause_change = function(paused)
 			-- A pause or resume by hand ends a running timed pause's claim on it.
@@ -1621,7 +1621,7 @@ local function main()
 	-- and its first answer is read below, before anything polls the focus.
 	local focus_watch_started = privacy_owners.watch.start()
 	local physical_privacy_admission = nil
-	if input_capture_gate ~= nil then error("input capture gate already initialised") end
+	if input_capture_gate ~= nil then error("input capture gate already initialized") end
 	input_capture_gate = InputCaptureGate.new({
 		on_block = function()
 			if privacy_owners.end_wrap_selection then privacy_owners.end_wrap_selection() end
@@ -1807,7 +1807,7 @@ local function main()
 		-- hotstrings_config.resolve() had no production caller at all, so the whole
 		-- five-rung cascade, the shared DelayResolver and every override the
 		-- settings window persisted resolved into nothing, and setting a delay
-		-- saved it to disk and changed no behaviour.
+		-- saved it to disk and changed no behavior.
 		--
 		-- The semantics are macOS's and Windows's: the delay is the time between the
 		-- LAST LETTER OF THE INPUT and the EXPANDER (the magic key when the trigger
@@ -2110,7 +2110,7 @@ local function main()
 		-- engine. Without the buffer arg, prediction_engine.on_char early-returns
 		-- (it needs the buffer to detect its trigger sequences) so the LLM never
 		-- predicted anything.
-		-- Materialise the buffer ONCE per keystroke and pass the same string to
+		-- Materialize the buffer ONCE per keystroke and pass the same string to
 		-- both consumers — table.concat over up to 256 codepoints is O(buffer)
 		-- heap allocation, and the buffer does not change between the two calls.
 		if prediction_engine or (dyn_hotstrings and dyn_hotstrings.is_enabled()) then
@@ -2141,7 +2141,7 @@ local function main()
 			-- Must run AFTER the static hotstring matcher so explicit triggers
 			-- take precedence over dynamic expansions.
 			if not opts.dry_run and hotstrings_on and dyn_hotstrings and dyn_hotstrings.is_enabled() and not (result or waiting) then
-				-- The built-in dates, @-tags and @-combos honour the expansion delay
+				-- The built-in dates, @-tags and @-combos honor the expansion delay
 				-- like every other source: the tail they would erase, the trigger
 				-- included, is timed by this engine and judged by the same gate.
 				local function dynamic_within_delay(group, section, count)
@@ -2297,7 +2297,7 @@ local function main()
 		end
 	end
 
-	-- 8.6) Initialise the LLM prediction engine if available. The context
+	-- 8.6) Initialize the LLM prediction engine if available. The context
 	-- length is read from its settings, which the menu writes.
 	if prediction_engine then
 		privacy_owners.selection = require("clipboard.adapters.selection_transaction").new({
@@ -2457,7 +2457,7 @@ local function main()
 		end
 	end
 
-	-- 8.6a) Initialise dynamic hotstrings (@-tag expansions).
+	-- 8.6a) Initialize dynamic hotstrings (@-tag expansions).
 	-- 8.7) Define the control-key callback.
 	local function handle_control(key_name, detail)
 		-- Read first: a chord that starts CapsWord must not end it.
@@ -2958,14 +2958,14 @@ local function main()
 	-- by forking `ydotool key` ONCE PER EVENT, on the input path. Writing struct
 	-- input_event straight to /dev/uinput is what a grab can pay for; a fork per
 	-- keystroke is not, which is why the open is a precondition of the start
-	-- below and not an optimisation applied later.
+	-- below and not an optimization applied later.
 	--
 	-- The two daemons are coordinated through names, not luck: the generated
 	-- remap config excludes our uinput device by exact name, and device_finder
 	-- asks for the remap daemon's output device before it ranks anything else. So
 	-- the grab lands on the stream carrying POST-remap keycodes — the same ones
 	-- the application receives — and neither daemon can grab the other's output.
-	-- STILL UNVERIFIED ON HARDWARE. `--no-grab` restores the old behaviour without
+	-- STILL UNVERIFIED ON HARDWARE. `--no-grab` restores the old behavior without
 	-- a rebuild, which is why that flag exists — but observe mode is a
 	-- known-corrupting default, so it is the escape hatch and not the norm.
 	-- Open the non-forking re-emit channel BEFORE the grab, never after. The
@@ -3166,7 +3166,7 @@ local function main()
 		capture_owned_scancodes[scancode] = nil
 	end)
 
-	-- 8.8b) Initialise i18n (loads persisted locale, enables ★ substitution).
+	-- 8.8b) Initialize i18n (loads persisted locale, enables ★ substitution).
 	--
 	-- BEFORE the tray, and this ordering is the whole point. init() is what reads
 	-- the locale the user chose; until it runs, i18n answers in the default, which
@@ -3176,7 +3176,7 @@ local function main()
 	local ok_i18n, i18n_mod = pcall(require, "core.i18n.engine.i18n")
 	if ok_i18n and i18n_mod then
 		i18n_mod.init()
-		-- Every localised label shows the magic key « ★ (ù) », never a bare ★
+		-- Every localized label shows the magic key « ★ (ù) », never a bare ★
 		-- for another character nor that character alone (the shared rule).
 		-- Read on every lookup rather than captured once, so changing the key
 		-- from the menu relabels the 21 locales without a restart.
@@ -3242,7 +3242,7 @@ local function main()
 		-- runtimes, SYS): a missing one is named here rather than leaving an
 		-- invisible daemon or windows that never open.
 		local refusal = require("core.ui.engine.gui_stack").check_at_start({ i18n = ok_i18n and i18n_mod or nil, notifier = notifier,
-			-- The tray then greys the rows whose window cannot open, naming why.
+			-- The tray then grays the rows whose window cannot open, naming why.
 			on_windows_missing = require("core.ui.engine.gui_stack").record_windows_missing })
 		if refusal then os.exit(refusal) end
 		if not tray_menu.start() then
@@ -3280,14 +3280,14 @@ local function main()
 			return {
 				_version      = Version.VERSION,
 				-- Read at every rebuild: the pause toggle rebuilds the menu, which
-				-- greys the feature rows and turns the title row into « resume ».
+				-- grays the feature rows and turns the title row into « resume ».
 				paused        = script_actions.is_paused(),
 				is_paused     = script_actions.is_paused,
 				on_toggle_pause = script_actions.toggle_pause,
 				config        = hotstrings_config,
 				engine        = engine,
 				-- The dynamic-hotstrings manager, so its category can be a real row
-				-- rather than the greyed "(no group loaded)" the manifest's
+				-- rather than the grayed "(no group loaded)" the manifest's
 				-- hotstring_categories_dynamic used to resolve to: this driver's
 				-- groups come from TOML file stems, and there is no dynamic TOML.
 				dyn_hotstrings = dyn_hotstrings,
@@ -3503,7 +3503,7 @@ local function main()
 		-- Read ahead, in the background: a build no longer waits for bash and systemctl.
 		require("onboarding.ui.menu_start_at_login").watch(function() rebuild_tray_menu() end)
 		-- Drawn by the loop's first turn. Drawn here, before the keyboard is captured,
-		-- the menu greyed every remap row and that turn built it all again.
+		-- the menu grayed every remap row and that turn built it all again.
 		rebuild_tray_menu()
 
 		if not privacy_owners.startup_checkpoint() then return end
@@ -3547,7 +3547,7 @@ local function main()
 
 	BootProfiler.stage("services")
 
-	-- 8.9b) Initialise the preview tooltip.
+	-- 8.9b) Initialize the preview tooltip.
 	--
 	-- Fail-fast on the STYLE and soft on the renderer: a missing key in the
 	-- shared constants is a broken install and must be loud, while an absent lgi
@@ -3588,7 +3588,7 @@ local function main()
 			})
 			if not privacy_owners.startup_checkpoint() then return end
 			-- Placed where the hotstring preview goes: without these the
-			-- suggestions were centred on an assumed 1920x1080 screen.
+			-- suggestions were centered on an assumed 1920x1080 screen.
 			if llm_overlay and not llm_overlay.init({
 				style = style,
 				anchor_provider = tooltip_preview.resolve_anchor,
@@ -3619,7 +3619,7 @@ local function main()
 					return nil
 				end,
 			}) then llm_overlay = nil end
-			Logger.info(LOG, "Preview tooltip initialised (renderer available: %s).",
+			Logger.info(LOG, "Preview tooltip initialized (renderer available: %s).",
 				tostring(require("core.ui.adapters.graphics_renderer").is_available()))
 		else
 			Logger.error(LOG, "Tooltip style unreadable — no preview. %s", tostring(style))
@@ -3631,10 +3631,10 @@ local function main()
 	if not privacy_owners.startup_checkpoint() then return end
 	-- 8.9c) Apply the user's four preview toggles.
 	--
-	-- Until 2026-08-05 nothing did. preview.lua initialises its switch table to
+	-- Until 2026-08-05 nothing did. preview.lua initializes its switch table to
 	-- four `true`s at load and exposes set_enabled() to change them; no caller
 	-- existed, so the manifest declared the four features for this driver, the
-	-- renderer honoured them on the hot path, and the values could never be
+	-- renderer honored them on the hot path, and the values could never be
 	-- anything but the load-time ones. The stored choice is pushed in once here
 	-- and again on every menu change, rather than read inside M.show — that runs
 	-- on the keystroke that might fire a hotstring, and a file read belongs
@@ -3668,8 +3668,8 @@ local function main()
 
 	if not privacy_owners.startup_checkpoint() then return end
 	-- 8.10b') Put the WPM widget back the way the user left it. Its visibility and
-	-- colour mode were not stored at all until now, so a user who turned it on
-	-- found it gone after the next restart with the menu row unticked — which
+	-- color mode were not stored at all until now, so a user who turned it on
+	-- found it gone after the next restart with the menu row unchecked — which
 	-- reads as a control that does not work rather than one whose answer is not
 	-- kept.
 	if wpm_widget and type(wpm_widget.restore) == "function" then
@@ -3688,7 +3688,7 @@ local function main()
 	end
 
 	if not privacy_owners.startup_checkpoint() then return end
-	-- 8.10c) Initialise the gestures manager (trackpad/mouse gesture recognition).
+	-- 8.10c) Initialize the gestures manager (trackpad/mouse gesture recognition).
 	if gestures then
 		-- Required here, not at file scope: main() sits near LuaJIT's 60-upvalue limit.
 		local ActionHandlers = require("shortcuts.engine.action_handlers")
@@ -3699,14 +3699,14 @@ local function main()
 			window_shortcuts = { hotstring_editor = require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut },
 			is_paused = function() return opts.dry_run or script_actions.is_paused() end,
 		})
-		Logger.info(LOG, "Gestures manager initialised.")
+		Logger.info(LOG, "Gestures manager initialized.")
 	end
 
 	if not privacy_owners.startup_checkpoint() then return end
-	-- 8.10d) Initialise the shortcuts manager (wrap symbols, CapsWord, text transforms).
+	-- 8.10d) Initialize the shortcuts manager (wrap symbols, CapsWord, text transforms).
 	if shortcuts then
 		shortcuts.init({ persist = true, capture_text_owner = secure_focus_guard.capture_text_owner })
-		Logger.info(LOG, "Shortcuts manager initialised.")
+		Logger.info(LOG, "Shortcuts manager initialized.")
 		-- The named parts the personal file registers (Windows'
 		-- RegisterPersonalFeature): their switches live in the manager's
 		-- [shortcuts.personal], and a registration or a toggle redraws the tray.
@@ -3840,7 +3840,7 @@ local function main()
 			on_checked = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
 	end
 	-- The user's programmable personal source runs last among the services,
-	-- once everything it may require is initialised (Windows includes its
+	-- once everything it may require is initialized (Windows includes its
 	-- personal .ahk, macOS runs its personal_shortcuts.lua, the same way).
 	if not opts.dry_run then require("shortcuts.engine.personal_shortcuts").load() end
 	BootProfiler.stage_done("services")
@@ -3985,7 +3985,7 @@ local function main()
 		shutdown.request_failure("runtime callback failure", "runtime callback failure")
 	end
 
-	-- Summarises the repeat streaks that are due, so a source that fell silent
+	-- Summarizes the repeat streaks that are due, so a source that fell silent
 	-- keeps no withheld count waiting for an unrelated line (logger SPEC § 4.2).
 	local function flush_due_repeats() Logger.flush_repeats(false) end
 
@@ -4370,7 +4370,7 @@ local function main()
 					return
 				end
 			end
-			-- A capture that stops or comes back greys or restores the remap features.
+			-- A capture that stops or comes back grays or restores the remap features.
 			require("tap_hold.ui.remap_capability").poll(rebuild_tray_menu)
 			-- The tray keeps running while a restart waits, so Quit still answers.
 			if tray_menu then
@@ -4385,7 +4385,7 @@ local function main()
 			local wpm_surface = require("metrics.adapters.wpm_surface")
 			RuntimeGuard.call("WPM surface pump", wpm_surface.pump)
 			privacy_owners.watch.pump()
-			RuntimeGuard.call("metrics SQLite flush acknowledgement", keystats.pump_flush)
+			RuntimeGuard.call("metrics SQLite flush acknowledgment", keystats.pump_flush)
 			-- Consume owned results promptly; fresh dispatch/retry stays periodic.
 			if secure_focus_guard.has_context_operation() then refresh_admitted_focus(false) end
 			if hook_down then return end
@@ -4419,7 +4419,7 @@ local function main()
 		periodSec = 0.25,
 		-- Sleep on the input descriptors between ticks instead of spinning a core,
 		-- on the loop's libuv descriptor, so a socket, pipe or file write
-		-- acknowledgement wakes it, and on the tray's GLib descriptors, so a
+		-- acknowledgment wakes it, and on the tray's GLib descriptors, so a
 		-- panel's request does too.
 		idleWait = function(timeout_ms, loop_companion)
 			local count = 0
