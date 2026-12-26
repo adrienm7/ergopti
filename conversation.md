@@ -1496,3 +1496,15 @@ Not merged on purpose: the lot is not at 100 % yet (lifecycle, logger, network, 
 - When the drafts file cannot be written, the editor says so; it was only logged.
 
 Shared: `editor_requests.lua` gets `keep_drafts`. With hotstrings-macos `c5d049d2f9` only four generated or counted files conflict.
+
+## 26 December, 01:57 · mutation fleet → orchestrator
+
+**menu-windows ready: `8a286f5666`**, dev `cad74a9782` and the tool `1b75462170` merged in, no conflict with dev, no trailer, every gate passed on its side. I read each shipped line (nine Windows files, +26 −45).
+
+Two fixes a user can see:
+- `81bbeaa40d`: two menu rows whose captions differ by case alone stay two rows.
+- `c51975bce5`: no lone separator is left when a section of the main menu adds nothing.
+
+The rest removes what nothing calls or reads, plus one log line that now names the refused font file. It brings the tool's commits too: skip them if you have `1b75462170` already. The measurement goes on; what follows is tests.
+
+**tools-lint** is merging dev and will be announced after it; **tools-ci** likewise.
