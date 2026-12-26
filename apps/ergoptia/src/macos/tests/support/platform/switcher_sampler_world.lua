@@ -9,10 +9,11 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Identifiers = require("core.text.engine.identifiers")
 
 local M = {}
 
-M.PATH = "/Applications/Ergoptia.app/Contents/MacOS/SystemSwitcherState"
+M.PATH = "/Applications/" .. Identifiers.app.bundle .. "/Contents/MacOS/SystemSwitcherState"
 M.DIGEST = string.rep("a1", 32)
 M.SIZE_LIMIT = 2 * 1024 * 1024
 

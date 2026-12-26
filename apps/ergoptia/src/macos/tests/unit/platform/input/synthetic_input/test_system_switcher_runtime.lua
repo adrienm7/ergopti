@@ -11,14 +11,15 @@ local helpers = require("tests.helpers")
 local eq = helpers.assert_eq
 
 local RUNTIME = "keyboard.adapters.system_switcher_runtime"
-local CONTENTS = "/Applications/Ergoptia.app/Contents"
+local App = require("core.text.engine.identifiers").app
+local CONTENTS = "/Applications/" .. App.bundle .. "/Contents"
 local HEX = string.rep("0123456789abcdef", 4)
 
 --- Resolves the helper over one package; `changes` replace parts of a sound one.
 --- @return table|nil descriptor, table seen What was asked of the system.
 local function resolve(changes)
 	local package_state = {
-		executable = CONTENTS .. "/MacOS/Ergoptia", attributes = { mode = "file", dev = 5, ino = 77, size = 9 },
+		executable = CONTENTS .. "/MacOS/" .. App.name, attributes = { mode = "file", dev = 5, ino = 77, size = 9 },
 		digest = HEX .. "\n", closes = true,
 	}
 	for name, value in pairs(changes or {}) do package_state[name] = value end
@@ -60,8 +61,8 @@ helpers.describe("switcher runtime: the packaged helper (system-switcher-runtime
 
 	helpers.it("looks for no file when the launcher does not run from an application", function()
 		for _, executable in ipairs({
-			false, "Ergoptia.app/Contents/MacOS/Ergoptia", "/", "/usr/bin/hs",
-			CONTENTS .. "/MacOSX/Ergoptia", CONTENTS .. "/Resources/Ergoptia", "/NotContents/MacOS/Ergoptia",
+			false, App.bundle .. "/Contents/MacOS/" .. App.name, "/", "/usr/bin/hs",
+			CONTENTS .. "/MacOSX/" .. App.name, CONTENTS .. "/Resources/" .. App.name, "/NotContents/MacOS/" .. App.name,
 		}) do
 			local descriptor, seen = resolve({ executable = executable })
 			helpers.assert_nil(descriptor, tostring(executable))

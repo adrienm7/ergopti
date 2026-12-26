@@ -15,26 +15,27 @@ local WAITING = "Event taps wait for the Accessibility permission (%s); %d relea
 
 --- One native tap double; its flags say what macOS refuses.
 local function native_tap(name, started)
-	local native = { name = name, enabled = false }
-	function native:start()
-		if self.start_error then error(self.start_error, 0) end
-		if not self.refuses_start then
-			self.enabled = true
-			started[#started + 1] = self.name
-		end
-		return self
-	end
-	function native:stop()
-		if self.stop_error then error(self.stop_error, 0) end
-		if self.stop_answer ~= nil then return self.stop_answer end
-		self.enabled = false
-		return self
-	end
-	function native:isEnabled()
-		if self.state_error then error(self.state_error, 0) end
-		return self.enabled
-	end
-	return native
+	return {
+		name = name, enabled = false,
+		start = function(self)
+			if self.start_error then error(self.start_error, 0) end
+			if not self.refuses_start then
+				self.enabled = true
+				started[#started + 1] = self.name
+			end
+			return self
+		end,
+		stop = function(self)
+			if self.stop_error then error(self.stop_error, 0) end
+			if self.stop_answer ~= nil then return self.stop_answer end
+			self.enabled = false
+			return self
+		end,
+		isEnabled = function(self)
+			if self.state_error then error(self.state_error, 0) end
+			return self.enabled
+		end,
+	}
 end
 
 --- Runs `body` over a newly loaded gate, never reset by a test.
@@ -231,21 +232,21 @@ helpers.describe("event tap gate: its contract (event-tap-gate-reports)", functi
 
 	helpers.it("gates a native userdata as it does a table", function()
 		with_gate(function(gate, _, mac)
-			local native = io.tmpfile()
-			local file_metatable, enabled = debug.getmetatable(native), false
-			debug.setmetatable(native, { __index = {
+			local handle = io.tmpfile()
+			local file_metatable, enabled = debug.getmetatable(handle), false
+			debug.setmetatable(handle, { __index = {
 				start = function(self) enabled = true; return self end,
 				stop = function(self) enabled = false; return self end,
 				isEnabled = function() return enabled end,
 			} })
-			mac.hs.eventtap.new = function() return native end
+			mac.hs.eventtap.new = function() return handle end
 			local tap = gate.new({}, function() end)
 			tap:start()
 			helpers.assert_eq(enabled, true)
 			gate.close("removed")
 			helpers.assert_eq(enabled, false, "a live tap could hold the user's keys")
-			debug.setmetatable(native, file_metatable)
-			native:close()
+			debug.setmetatable(handle, file_metatable)
+			handle:close()
 		end)
 	end)
 end)

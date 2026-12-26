@@ -24,7 +24,7 @@ local LAYOUT = { [0] = { "a", "A" }, [47] = { ".", ":" }, [1] = { "é", "2" } }
 local function key_event(code, text, flags, repeated)
 	local raw, unicode = flags or 0, text
 	if unicode == nil then unicode = (LAYOUT[code] or { "" })[1] end
-	local event = { code_reads = 0, unicode_writes = 0 }
+	local event = { code_reads = 0, text_changes = 0 }
 	function event.getKeyCode() event.code_reads = event.code_reads + 1; return code end
 	function event.getFlags() return { cmd = (raw & COMMAND) ~= 0, ctrl = (raw & CONTROL_FLAG) ~= 0 } end
 	function event.rawFlags(_, value) if value ~= nil then raw = value end; return raw end
@@ -32,7 +32,7 @@ local function key_event(code, text, flags, repeated)
 		helpers.assert_eq(without_modifiers, false, "the text is read with the held modifiers")
 		return unicode
 	end
-	function event.setUnicodeString(_, value) event.unicode_writes = event.unicode_writes + 1; unicode = value end
+	function event.setUnicodeString(_, value) event.text_changes = event.text_changes + 1; unicode = value end
 	function event.getProperty(_, property)
 		helpers.assert_eq(property, 8)
 		return repeated and 1 or 0
@@ -154,7 +154,7 @@ helpers.describe("one-shot Shift: what a press owns (one-shot-edges)", function(
 				LAYOUT[0] = released
 				helpers.assert_eq({ ok, consumed }, { true, false })
 				helpers.assert_eq(event:rawFlags(), SHIFT)
-				helpers.assert_eq(event.unicode_writes, case[2])
+				helpers.assert_eq(event.text_changes, case[2])
 				helpers.assert_eq(event:getCharacters(false), case[3])
 			end)
 		end
@@ -212,7 +212,7 @@ helpers.describe("one-shot Shift: the keys it does not own (one-shot-edges)", fu
 			for _, code in ipairs({ 0, 47 }) do
 				local released = key_event(code)
 				helpers.assert_eq(adapter.key_up(released, code), code == 47)
-				helpers.assert_eq({ released:rawFlags(), released.unicode_writes }, { 0, 0 }, "no Shift on release " .. code)
+				helpers.assert_eq({ released:rawFlags(), released.text_changes }, { 0, 0 }, "no Shift on release " .. code)
 			end
 		end)
 	end)
