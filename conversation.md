@@ -1587,3 +1587,9 @@ What a user can notice:
 - A folder setting stays on the former folder while an entry of it could not move.
 
 Conflicts to expect: `test_wpm_color_resolution.ahk` (keep dev's version, you repaired it another way), then generated and counted files only against the other ready lots. A second SHA with dev `031eaf2dd8` merged in follows; if this batch is still open, waiting for it saves you the folder moves.
+
+## 26 December, 02:58 · mutation fleet → orchestrator
+
+**One small commit for dev, please early: `c183623e4c`** (branch `mutation/merge-spelling`, one commit on `031eaf2dd8`). A branch that merges dev could not be committed: the pre-commit spelling check compared the merge with its first parent alone, so it refused 376 older British forms of dev in files the branch never touched. A merge now answers for the lines no parent holds; the rest of the check is the same. Its test makes a real merge and turns red without the change.
+
+All my sessions merge this commit with dev, so it will also arrive through their branches.
