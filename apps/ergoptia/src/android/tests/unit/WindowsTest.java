@@ -1,0 +1,344 @@
+package keyboard;
+
+import android.app.*;
+import android.content.*;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+import org.junit.*;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
+
+/** The windows of the settings where something is written, and what the keyboard does with it. */
+@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+public class WindowsTest extends Options {
+
+	void press(int page, String row) throws Exception {
+		a.show(page);
+		settle(a);
+		for (View w : body())
+			if (words(w).startsWith(row)) {
+				w.performClick();
+				settle(a);
+				return;
+			}
+		Assert.fail(Reglages.PAGES[page] + " has no " + row);
+	}
+
+	/** The first view of this kind that says this. */
+	static <T extends View> T find(View w, Class<T> kind, String says) {
+		CharSequence said = w instanceof EditText ? ((EditText) w).getHint() : w instanceof TextView ? ((TextView) w).getText() : null;
+		if (kind.isInstance(w) && (says.contentEquals("" + said) || says.contentEquals("" + w.getContentDescription())))
+			return kind.cast(w);
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			T f = find(((ViewGroup) w).getChildAt(i), kind, says);
+			if (f != null) return f;
+		}
+		return null;
+	}
+
+	void fill(String hint, String text) {
+		EditText e = find(dialog().getWindow().getDecorView(), EditText.class, hint);
+		Assert.assertNotNull(hint, e);
+		e.setText(text);
+	}
+
+	void answer(int button) {
+		dialog().getButton(button).performClick();
+		settle(a);
+	}
+
+	static final int YES = DialogInterface.BUTTON_POSITIVE,
+		NO = DialogInterface.BUTTON_NEGATIVE,
+		OTHER = DialogInterface.BUTTON_NEUTRAL;
+
+	void quiet() {
+		p.edit().putBoolean("caps", false).putBoolean("words_fr", false).putBoolean("words_en", false).commit();
+		settle(a);
+		v.shift = 0;
+	}
+
+	/** One key writes what the user wants on each layer, a dead key stays one, and its own signs come back. */
+	@Test
+	public void changedKey() throws Exception {
+		open(1170);
+		quiet();
+		a.edit("KeyJ");
+		fill("Seule", "ñ");
+		fill("Avec Majuscule", "Ñ!");
+		answer(YES);
+		tap(0, "KeyJ");
+		tap(2, null);
+		tap(0, "KeyJ");
+		eq("ñÑ!");
+		press(Reglages.LAYOUTS, "Remettre les touches d’origine");
+		tap(0, "KeyJ");
+		eq("ñÑ!s");
+		// A dead key left as it is stays dead.
+		String dead = null;
+		Layout l = (Layout) g("layout");
+		for (String c : l.rows.keySet()) if (dead == null && Layout.isDead(l.at(c, 0))) dead = c;
+		String was = l.at(dead, 0);
+		a.edit(dead);
+		fill("Avec AltGr", "§");
+		answer(YES);
+		l = (Layout) g("layout");
+		Assert.assertEquals(was, l.at(dead, 0));
+		Assert.assertEquals("§", l.at(dead, 2));
+		a.edit(dead);
+		answer(OTHER);
+		Assert.assertNotEquals("§", ((Layout) g("layout")).at(dead, 2));
+		a.edit("KeyJ");
+		fill("Seule", "never");
+		answer(NO);
+		Assert.assertEquals("s", ((Layout) g("layout")).at("KeyJ", 0));
+	}
+
+	/** A hotstring of the user's own is added, used, changed and removed. */
+	@Test
+	public void ownHotstring() throws Exception {
+		open(1170);
+		quiet();
+		int page = Reglages.HOTSTRINGS;
+		String abbreviation = "Abréviation, par exemple adr",
+			text = "Texte complet";
+		press(page, "Ajouter une hotstring");
+		fill(abbreviation, "zz");
+		fill(text, "deux\nlignes = 2");
+		answer(YES);
+		write("zz ");
+		eq("deux\nlignes = 2 ");
+		press(page, "zz");
+		fill(text, "autre");
+		answer(YES);
+		k.f.e.clear();
+		write("zz ");
+		eq("autre ");
+		// Nothing incomplete is kept.
+		String kept = p.getString("mine", "");
+		for (String[] s : new String[][] {
+			{ "", "x" },
+			{ "x", "" },
+			{ "a=b", "x" },
+			{ "  ", "x" },
+		}) {
+			press(page, "Ajouter une hotstring");
+			fill(abbreviation, s[0]);
+			fill(text, s[1]);
+			answer(YES);
+			Assert.assertEquals(kept, p.getString("mine", ""));
+		}
+		press(page, "zz");
+		answer(OTHER);
+		k.f.e.clear();
+		write("zz ");
+		eq("zz ");
+	}
+
+	@Test
+	public void searchedHotstrings() throws Exception {
+		open(1170);
+		press(Reglages.HOTSTRINGS, "Chercher dans les hotstrings actives");
+		View w = dialog().getWindow().getDecorView();
+		fill("Chercher", "BÔNJOUR");
+		Assert.assertNotNull(contains(w, "bjr★  →  bonjour\n"));
+		fill("Chercher", "zzzzzz");
+		Assert.assertNotNull(contains(w, "Aucune hotstring"));
+		fill("Chercher", "a");
+		Assert.assertNotNull(contains(w, " autres"));
+	}
+
+	static View contains(View w, String text) {
+		if (w instanceof TextView && !(w instanceof EditText) && ("" + ((TextView) w).getText()).contains(text)) return w;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			View f = contains(((ViewGroup) w).getChildAt(i), text);
+			if (f != null) return f;
+		}
+		return null;
+	}
+
+	/** A color of the user's own reaches the keys. */
+	@Test
+	public void ownColor() throws Exception {
+		open(1170);
+		p.edit().putString("theme", "custom").commit();
+		press(Reglages.THEME, "Touches spéciales");
+		View w = dialog().getWindow().getDecorView();
+		for (String[] s : new String[][] {
+			{ "Teinte", "120" },
+			{ "Intensité", "360" },
+			{ "Clarté", "360" },
+		}) find(w, SeekBar.class, s[0]).setProgress(Integer.parseInt(s[1]));
+		answer(YES);
+		Assert.assertEquals(0xff00ff00, p.getInt("cFn", 0));
+		Assert.assertEquals(0xff00ff00, v.colors.special);
+	}
+
+	/** A button of the user's own joins the last row, writes its text, moves, widens and leaves. */
+	@Test
+	public void ownButton() throws Exception {
+		open(1170);
+		quiet();
+		String text = "Texte écrit : @, €, une adresse, une phrase…";
+		press(Reglages.ROW, "Ajouter un bouton personnalisé");
+		answer(YES);
+		Assert.assertFalse("a button without a text", p.contains("rowFold"));
+		press(Reglages.ROW, "Ajouter un bouton personnalisé");
+		fill(text, "moi@exemple.fr, 😀");
+		fill("Étiquette sur la touche (facultatif)", "moi");
+		answer(YES);
+		tap(Board.TEXT, "moi@exemple.fr, 😀");
+		eq("moi@exemple.fr, 😀");
+		float[] before = at(Board.TEXT, "moi@exemple.fr, 😀");
+		press(Reglages.ROW, "« moi »");
+		fill(text, "autre");
+		answer(YES);
+		Assert.assertEquals(before[0], at(Board.TEXT, "autre")[0], 1);
+		find(root(), TextView.class, "Vers la gauche : « moi »").performClick();
+		settle(a);
+		Assert.assertTrue(at(Board.TEXT, "autre")[0] < before[0]);
+		find(root(), TextView.class, "Retirer : « moi »").performClick();
+		settle(a);
+		for (Board.Key q : ((Board) g("board")).keys) Assert.assertNotEquals("autre", q.code);
+	}
+
+	View root() {
+		return a.findViewById(android.R.id.content);
+	}
+
+	/** An action writes a text of the user's own. */
+	@Test
+	public void ownAction() throws Exception {
+		open(1170);
+		quiet();
+		press(Reglages.GESTURES, Gestes.MOVE_NAMES[0]);
+		ListView l = dialog().getListView();
+		int last = Gestes.IDS.length - 1;
+		l.performItemClick(null, last, last);
+		settle(a);
+		fill("Texte à écrire", "Bien à vous");
+		answer(YES);
+		String action = Gestes.action(p, 2, Gestes.MOVES[0]);
+		Assert.assertEquals("text=Bien à vous", action);
+		k.act(action);
+		eq("Bien à vous");
+	}
+
+	/** The learned words and addresses are shown, and forgotten one by one or all at once. */
+	@Test
+	public void forgotten() throws Exception {
+		open(1170);
+		quiet();
+		write("Zorblax Zorblax Zorblax Quux Quux Quux ");
+		write("moi@exemple.fr ");
+		k.onFinishInputView(true);
+		press(Reglages.SUGGESTIONS, "Mots appris");
+		ListAdapter l = dialog().getListView().getAdapter();
+		Assert.assertEquals(2, l.getCount());
+		String first = "" + l.getItem(0);
+		dialog().getListView().performItemClick(null, 0, 0);
+		settle(a);
+		List<String> left = new Learned(k).known();
+		Assert.assertEquals(1, left.size());
+		Assert.assertFalse(left.contains(first));
+		press(Reglages.SUGGESTIONS, "moi@exemple.fr");
+		Assert.assertEquals("[]", Mails.known(p).toString());
+		press(Reglages.SUGGESTIONS, "Tout oublier");
+		Assert.assertEquals("[]", new Learned(k).known().toString());
+		press(Reglages.SUGGESTIONS, "Mots appris");
+		Assert.assertEquals("Aucun mot appris pour l’instant", ShadowToast.getTextOfLatestToast());
+	}
+
+	/** Waits for every dictionary being read. */
+	void loaded() throws Exception {
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
+		settle(a);
+	}
+
+	/** Languages turned on and off quickly end as the user left them. */
+	@Test
+	public void languagesInOrder() throws Exception {
+		open(1170);
+		quiet();
+		loaded();
+		for (int i = 0; i < 3; i++) {
+			p.edit().putBoolean("words_fr", true).commit();
+			settle(a);
+			p.edit().putBoolean("words_fr", false).commit();
+			settle(a);
+			loaded();
+			k.f.e.clear();
+			write("bonj");
+			Assert.assertFalse(bar(), bar().contains(":bonjour;"));
+		}
+	}
+
+	/** « Tout remettre d’origine »: the open keyboard goes back too, its languages and its copies included. */
+	@Test
+	public void reset() throws Exception {
+		open(1170);
+		Clips c = (Clips) f(k, "clips");
+		p.edit().putInt("clipDays", 0).commit();
+		c.add("vieux");
+		c.all.get(0).at -= 400L * 86400000;
+		c.save();
+		Assert.assertEquals(1, c.all.size());
+		p.edit()
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.putString("own_ergopti", "{\"KeyJ\":[\"x\",null,null,null]}")
+			.commit();
+		settle(a);
+		Assert.assertEquals("x", ((Layout) g("layout")).at("KeyJ", 0));
+		press(Reglages.BACKUP, "Tout remettre d’origine");
+		answer(NO);
+		Assert.assertTrue(p.contains("own_ergopti"));
+		press(Reglages.BACKUP, "Tout remettre d’origine");
+		answer(YES);
+		Assert.assertEquals("{}", p.getAll().toString());
+		Assert.assertEquals("s", ((Layout) g("layout")).at("KeyJ", 0));
+		loaded();
+		k.onStartInputView(k.i, false);
+		write("bonj");
+		Assert.assertTrue("French words are offered again: " + bar(), bar().contains(":bonjour;"));
+		Assert.assertEquals("copies are kept for a month again", 0, c.all.size());
+	}
+
+	/** Android answers a request for a permission with yes, no, or no for good. */
+	@Test
+	public void permissions() throws Exception {
+		open(1170);
+		press(Reglages.VOICE, "Micro");
+		a.onRequestPermissionsResult(3, new String[] { Dictee.PERMISSION }, new int[] { 0 });
+		Assert.assertEquals("Micro autorisé", ShadowToast.getTextOfLatestToast());
+		a.onRequestPermissionsResult(3, new String[] { Dictee.PERMISSION }, new int[] { -1 });
+		Assert.assertTrue(ShadowToast.getTextOfLatestToast().startsWith("Micro refusé"));
+		a.onRequestPermissionsResult(3, new String[0], new int[0]);
+		ShadowActivity s = Shadows.shadowOf(a);
+		while (s.getNextStartedActivity() != null);
+		a.onRequestPermissionsResult(2, new String[] { Captures.PERMISSION }, new int[] { 0 });
+		Assert.assertNull(s.getNextStartedActivity());
+		a.onRequestPermissionsResult(2, new String[] { Captures.PERMISSION }, new int[] { -1 });
+		Assert.assertEquals(
+			android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+			s.getNextStartedActivity().getAction()
+		);
+	}
+
+	/** The keyboard opens the page it names, and the page turns with the screen. */
+	@Test
+	public void asked() throws Exception {
+		open(1170);
+		a.onNewIntent(new Intent().putExtra(Reglages.PAGE, Reglages.VOICE));
+		android.os.Bundle b = new android.os.Bundle();
+		a.onSaveInstanceState(b);
+		Assert.assertEquals(Reglages.VOICE, b.getInt("page"));
+		a.onNewIntent(new Intent().putExtra(Reglages.CHOOSE, true));
+		Assert.assertNotNull(dialog());
+		dialog().dismiss();
+		Reglages turned = Robolectric.buildActivity(Reglages.class).setup(b).get();
+		turned.onSaveInstanceState(b);
+		Assert.assertEquals(Reglages.VOICE, b.getInt("page"));
+	}
+}
