@@ -3,6 +3,24 @@
 	"tool": "stryker",
 	"equivalents": [
 		{
+			"file": "bench/ai-keystroke/bench.cjs",
+			"line": 247,
+			"column": 71,
+			"mutator": "StringLiteral",
+			"source": "const sentences = JSON.parse(fs.readFileSync(options.sentencesFile, 'utf8')).sentences;",
+			"replacement": "\"\"",
+			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "bench/ai-keystroke/bench.cjs",
+			"line": 301,
+			"column": 11,
+			"mutator": "MethodExpression",
+			"source": "host: `${os.platform()} ${os.arch()} ${os.cpus()[0]?.model || ''} ${Math.round(os.totalmem() / 2 ** 30)} GB`.trim(),",
+			"replacement": "`${os.platform()} ${os.arch()} ${os.cpus()[0]?.model || ''} ${Math.round(os.totalmem() / 2 ** 30)} GB`",
+			"reason": "the host line starts with the platform name and ends with GB: there is nothing to trim"
+		},
+		{
 			"file": "bench/ai-keystroke/lib/app-request.cjs",
 			"line": 50,
 			"column": 17,
@@ -100,6 +118,87 @@
 			"source": "for (const choice of event.choices || []) {",
 			"replacement": "[\"Stryker was here\"]",
 			"reason": "a choice that is a string has no delta or text, so nothing is recorded"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 161,
+			"column": 23,
+			"mutator": "EqualityOperator",
+			"source": "for (let slot = 0; slot < config.slots; slot += 1) {",
+			"replacement": "slot <= config.slots",
+			"reason": "the slot past the end is empty and never beats the best one"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 164,
+			"column": 12,
+			"mutator": "EqualityOperator",
+			"source": "while (common < cached.length && cached[common] === promptText[common]) common += 1;",
+			"replacement": "common <= cached.length",
+			"reason": "one character past the end gives the same zero new tokens"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 187,
+			"column": 80,
+			"mutator": "StringLiteral",
+			"source": "const content = payload.choices.map((choice) => choice.delta.content).join('');",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "each payload carries one choice"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 197,
+			"column": 29,
+			"mutator": "MethodExpression",
+			"source": "while (keepDecoding() && produced.some((count) => count < maxTokens)) {",
+			"replacement": "produced.every(count => count < maxTokens)",
+			"reason": "every choice advances by the same count"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 204,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "if (produced[index] >= maxTokens) continue;",
+			"replacement": "false",
+			"reason": "the choices reach the limit on the same pass, which ends the loop"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 204,
+			"column": 10,
+			"mutator": "EqualityOperator",
+			"source": "if (produced[index] >= maxTokens) continue;",
+			"replacement": "produced[index] > maxTokens",
+			"reason": "the choices reach the limit on the same pass, which ends the loop"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 229,
+			"column": 10,
+			"mutator": "ConditionalExpression",
+			"source": "if (!closed) send({ choices: [choice] });",
+			"replacement": "true",
+			"reason": "what is written to a closed response is dropped"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 241,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (!closed) {",
+			"replacement": "true",
+			"reason": "what is written to a closed response is dropped"
+		},
+		{
+			"file": "bench/ai-keystroke/lib/mock-server.cjs",
+			"line": 272,
+			"column": 8,
+			"mutator": "StringLiteral",
+			"source": ": 'chat/completions';",
+			"replacement": "\"\"",
+			"reason": "the chat route is what the two compared names are not"
 		},
 		{
 			"file": "bench/ai-keystroke/lib/phases.cjs",
@@ -933,15 +1032,6 @@
 			"file": "build/check-appimage-update.cjs",
 			"line": 126,
 			"column": 7,
-			"mutator": "ConditionalExpression",
-			"source": "if (end < 0 || end >= names.offset + names.size)",
-			"replacement": "false",
-			"reason": "a name starts past offset zero, so the found end is never zero"
-		},
-		{
-			"file": "build/check-appimage-update.cjs",
-			"line": 126,
-			"column": 7,
 			"mutator": "EqualityOperator",
 			"source": "if (end < 0 || end >= names.offset + names.size)",
 			"replacement": "end <= 0",
@@ -1317,6 +1407,24 @@
 			"reason": "the leftmost lazy match starts at the first character with or without the anchor"
 		},
 		{
+			"file": "build/gen-tap-hold-web-data.cjs",
+			"line": 158,
+			"column": 50,
+			"mutator": "ArrayDeclaration",
+			"source": "const feature = (manifest.features.tap_holds || []).find((entry) => entry.id === id);",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "A string entry has no id, so it never matches the feature looked up."
+		},
+		{
+			"file": "build/gen-tap-hold-web-data.cjs",
+			"line": 347,
+			"column": 52,
+			"mutator": "StringLiteral",
+			"source": "const current = fs.existsSync(OUT) ? read(OUT) : '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "Any fallback differs from the rendered module, so a missing output is reported stale either way."
+		},
+		{
 			"file": "build/generated-writes.cjs",
 			"line": 55,
 			"column": 90,
@@ -1457,15 +1565,6 @@
 			"column": 20,
 			"mutator": "Regex",
 			"source": "const REPAIRABLE = /^[\\u00a0-\\u017f\\u02b0-\\u02ff\\u1d00-\\u1dbf\\u2000-\\u2bff]$/u;",
-			"replacement": "/[\\u00a0-\\u017f\\u02b0-\\u02ff\\u1d00-\\u1dbf\\u2000-\\u2bff]$/u",
-			"reason": "a decode that starts with a repairable character is that one character, so the end anchor adds nothing"
-		},
-		{
-			"file": "build/import-count-tables.cjs",
-			"line": 269,
-			"column": 20,
-			"mutator": "Regex",
-			"source": "const REPAIRABLE = /^[\\u00a0-\\u017f\\u02b0-\\u02ff\\u1d00-\\u1dbf\\u2000-\\u2bff]$/u;",
 			"replacement": "/^[\\u00a0-\\u017f\\u02b0-\\u02ff\\u1d00-\\u1dbf\\u2000-\\u2bff]/u",
 			"reason": "a decode that starts with a repairable character is that one character, so the end anchor adds nothing"
 		},
@@ -1576,6 +1675,15 @@
 			"source": "let streamed = '';",
 			"replacement": "\"Stryker was here!\"",
 			"reason": "the hash is read only after a shard was streamed to its end"
+		},
+		{
+			"file": "build/import-count-tables.cjs",
+			"line": 635,
+			"column": 36,
+			"mutator": "EqualityOperator",
+			"source": ".sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));",
+			"replacement": "a[0] <= b[0]",
+			"reason": "Object keys are unique, so two entries never compare equal."
 		},
 		{
 			"file": "build/import-count-tables.cjs",
@@ -1765,6 +1873,60 @@
 			"source": "return { type, keys: keys.join(''), credit: comment ? comment.trim().replace(/^#\\s*/, '') : '' };",
 			"replacement": "/#\\s*/",
 			"reason": "the trimmed comment line starts with its hash"
+		},
+		{
+			"file": "build/import-kla-layouts.cjs",
+			"line": 169,
+			"column": 2,
+			"mutator": "StringLiteral",
+			"source": "'id',",
+			"replacement": "\"\"",
+			"reason": "Library layouts are matched by id, so the earlier id equals the fresh one."
+		},
+		{
+			"file": "build/import-kla-layouts.cjs",
+			"line": 172,
+			"column": 2,
+			"mutator": "StringLiteral",
+			"source": "'source',",
+			"replacement": "\"\"",
+			"reason": "Only entries whose source is this import's are replaced, so the earlier source equals the fresh one."
+		},
+		{
+			"file": "build/import-kla-layouts.cjs",
+			"line": 264,
+			"column": 12,
+			"mutator": "Regex",
+			"source": ".replace(/^_+|_+$/g, '');",
+			"replacement": "/^_+|_$/g",
+			"reason": "The previous replace collapses every run of other characters, underscores included, into one underscore, so there is never more than one at either end."
+		},
+		{
+			"file": "build/import-kla-layouts.cjs",
+			"line": 264,
+			"column": 12,
+			"mutator": "Regex",
+			"source": ".replace(/^_+|_+$/g, '');",
+			"replacement": "/^_|_+$/g",
+			"reason": "The previous replace collapses every run of other characters, underscores included, into one underscore, so there is never more than one at either end."
+		},
+		{
+			"file": "build/import-kla-layouts.cjs",
+			"line": 296,
+			"column": 30,
+			"mutator": "EqualityOperator",
+			"source": "return rank !== 0 ? rank : a < b ? -1 : 1;",
+			"replacement": "a <= b",
+			"reason": "Two files of one directory never have the same name, so equality never reaches the comparison."
+		},
+		{
+			"file": "build/import-kla-layouts.cjs",
+			"line": 369,
+			"column": 30,
+			"mutator": "MethodExpression",
+			"source": "if (authors.length > 0 && !authors.some((author) => COLLECTION_AUTHOR.test(author)))",
+			"replacement": "authors.every(author => COLLECTION_AUTHOR.test(author))",
+			"reason": "A file has at most one author and the list is checked non-empty first, so some and every agree."
 		},
 		{
 			"file": "build/import-xkb-layouts.cjs",
@@ -2224,6 +2386,24 @@
 			"source": "owned = [];",
 			"replacement": "[\"Stryker was here\"]",
 			"reason": "removing the placeholder entry fails inside the cleanup, which keeps the first refusal"
+		},
+		{
+			"file": "build/macos-release-publication.cjs",
+			"line": 318,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "published === '' ||",
+			"replacement": "false",
+			"reason": "An empty date, or the placeholder, is refused by the Date.parse check of the same condition."
+		},
+		{
+			"file": "build/macos-release-publication.cjs",
+			"line": 318,
+			"column": 17,
+			"mutator": "StringLiteral",
+			"source": "published === '' ||",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "An empty date, or the placeholder, is refused by the Date.parse check of the same condition."
 		},
 		{
 			"file": "build/macos-release-publication.cjs",
@@ -2785,6 +2965,15 @@
 		},
 		{
 			"file": "dev/bench-ahk-reload.cjs",
+			"line": 205,
+			"column": 17,
+			"mutator": "Regex",
+			"source": "(report.match(/^[dx] .*$/gm) || []).map((line) => line.replace(/^. \\d+ /, ''))",
+			"replacement": "/^[dx] .*/gm",
+			"reason": "The greedy dot already stops at the end of the line, so the end anchor matches the same text."
+		},
+		{
+			"file": "dev/bench-ahk-reload.cjs",
 			"line": 243,
 			"column": 22,
 			"mutator": "ObjectLiteral",
@@ -2917,6 +3106,24 @@
 			"source": "if (homes.length > 1) break;",
 			"replacement": "homes.length >= 1",
 			"reason": "exactly one home has already returned, so only zero reaches this line"
+		},
+		{
+			"file": "dev/coordinator/renumber-suite-ordinals.cjs",
+			"line": 31,
+			"column": 15,
+			"mutator": "MethodExpression",
+			"source": "const files = fs",
+			"replacement": "fs.readdirSync(FEATURES).map(name => path.join(FEATURES, name, 'suite.json')).filter(file => fs.existsSync(file))",
+			"reason": "readdirSync answers sorted names and the entries are sorted again by key and file"
+		},
+		{
+			"file": "dev/coordinator/renumber-suite-ordinals.cjs",
+			"line": 40,
+			"column": 35,
+			"mutator": "StringLiteral",
+			"source": "JSON.parse(fs.readFileSync(file, 'utf8')).checks.forEach((check) => {",
+			"replacement": "\"\"",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse decodes as UTF-8, so the parsed suite is the same."
 		},
 		{
 			"file": "dev/css-px-to-rem.cjs",
@@ -3288,13 +3495,22 @@
 			"reason": "two entries never share a name"
 		},
 		{
-			"file": "dev/remove_ahk_personal_configuration.js",
-			"line": 16,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
-			"replacement": "/(?:; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
+			"file": "dev/regen-staged.cjs",
+			"line": 61,
+			"column": 9,
+			"mutator": "MethodExpression",
+			"source": "return execFileSync('git', args, { maxBuffer: 64 * 1024 * 1024, cwd: ROOT, encoding: 'utf8' })",
+			"replacement": "execFileSync('git', args, {\n  maxBuffer: 64 * 1024 * 1024,\n  cwd: ROOT,\n  encoding: 'utf8'\n}).split('\\0')",
+			"reason": "Without the filter the list gains the empty string after the last NUL; it is never an output and starts with no source root or declared input, so no decision reads it."
+		},
+		{
+			"file": "dev/regen-staged.cjs",
+			"line": 89,
+			"column": 50,
+			"mutator": "ArrayDeclaration",
+			"source": "GENERATORS.some((g) => (g.precommitInputs || []).some((i) => p.startsWith(i))))",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "Only a staged path that begins with the mutator's placeholder text could match the added entry; no other path does."
 		},
 		{
 			"file": "dev/remove_ahk_personal_configuration.js",
@@ -3303,15 +3519,6 @@
 			"mutator": "Regex",
 			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
 			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
-		},
-		{
-			"file": "dev/remove_ahk_personal_configuration.js",
-			"line": 24,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
-			"replacement": "/(?:; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
 			"reason": "in the second banner group every line already starts after a line break"
 		},
 		{
@@ -3349,15 +3556,6 @@
 			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
 			"replacement": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 2\\/ PERSONAL SHORTCUTS ={3,}\\s*\\n(?:; ={5,}\\s*\\n){2,}/m",
 			"reason": "what precedes this point already ends a line"
-		},
-		{
-			"file": "dev/sync-private-ahk.js",
-			"line": 54,
-			"column": 3,
-			"mutator": "Regex",
-			"source": "/(?:^; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m;",
-			"replacement": "/(?:; ={5,}\\s*\\n){2,}; ={3,} 3\\/ LAYOUT MODIFICATION ={3,}\\s*\\n(?:^; ={5,}\\s*\\n){2,}/m",
-			"reason": "in the second banner group every line already starts after a line break"
 		},
 		{
 			"file": "dev/sync-private-ahk.js",
@@ -3430,6 +3628,438 @@
 			"source": "const firstLine = lines[0] ? lines[0].replace(/^\\uFEFF/, '') : '';",
 			"replacement": "\"Stryker was here!\"",
 			"reason": "neither placeholder is a date line, and only a leading BOM can precede one"
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 224,
+			"column": 14,
+			"mutator": "MethodExpression",
+			"source": "const args = process.argv.slice(2);",
+			"replacement": "process.argv",
+			"reason": "The arguments are only searched by their « --name= » prefix, which the interpreter and script paths never have."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 318,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (char !== null)",
+			"replacement": "true",
+			"reason": "Only keys equal to the moved character are cleared: a null character or a read past the end clears nothing more."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 320,
+			"column": 21,
+			"mutator": "EqualityOperator",
+			"source": "for (let k = 0; k < row.length; k++) if (row[k] === char) row[k] = null;",
+			"replacement": "k <= row.length",
+			"reason": "Only keys equal to the moved character are cleared: a null character or a read past the end clears nothing more."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 427,
+			"column": 19,
+			"mutator": "MethodExpression",
+			"source": "const blocks = out.split(/^Score: .*$/m).slice(0, OXEYLYZER_LAYOUTS.length);",
+			"replacement": "out.split(/^Score: .*$/m)",
+			"reason": "Only the first blocks are indexed, and the greedy dot already ends at the line end."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 427,
+			"column": 29,
+			"mutator": "Regex",
+			"source": "const blocks = out.split(/^Score: .*$/m).slice(0, OXEYLYZER_LAYOUTS.length);",
+			"replacement": "/^Score: .*/m",
+			"reason": "Only the first blocks are indexed, and the greedy dot already ends at the line end."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 472,
+			"column": 11,
+			"mutator": "Regex",
+			"source": ".split(/\\s+/)",
+			"replacement": "/\\s/",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 481,
+			"column": 11,
+			"mutator": "Regex",
+			"source": ".split(/\\s+/)",
+			"replacement": "/\\s/",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 485,
+			"column": 44,
+			"mutator": "MethodExpression",
+			"source": "const keys = lines.slice(1, 4).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"replacement": "l",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 485,
+			"column": 59,
+			"mutator": "Regex",
+			"source": "const keys = lines.slice(1, 4).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"replacement": "/\\s/",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 486,
+			"column": 47,
+			"mutator": "MethodExpression",
+			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"replacement": "l",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 486,
+			"column": 62,
+			"mutator": "Regex",
+			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"replacement": "/\\s/",
+			"reason": "filter(Boolean) drops every empty piece, so one space or a run of spaces and an untrimmed line split alike."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 531,
+			"column": 8,
+			"mutator": "Regex",
+			"source": "if (!/^Corpus = .*$/m.test(config)) throw new Error('genkey config.toml has no Corpus line');",
+			"replacement": "/^Corpus = .*/m",
+			"reason": "The greedy dot already stops at the end of the line, so the end anchor matches the same text."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 532,
+			"column": 47,
+			"mutator": "Regex",
+			"source": "const withCorpus = (name) => config.replace(/^Corpus = .*$/m, `Corpus = \"${name}\"`);",
+			"replacement": "/^Corpus = .*/m",
+			"reason": "The greedy dot already stops at the end of the line, so the end anchor matches the same text."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 542,
+			"column": 30,
+			"mutator": "ObjectLiteral",
+			"source": ".map((f) => Object.assign({ file: f }, genkeyLayout(path.join(data, 'layouts', f))))",
+			"replacement": "{}",
+			"reason": "Only the layout and usable fields of these entries are read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 638,
+			"column": 13,
+			"mutator": "StringLiteral",
+			"source": "let out = '';",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The placeholder prefix matches neither the score pattern nor the word the exit handler looks for."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 727,
+			"column": 20,
+			"mutator": "MethodExpression",
+			"source": "const fingers = fingerList.trim().split(/\\s+/).map(Number);",
+			"replacement": "fingerList",
+			"reason": "The pattern has already consumed leading spaces and a trailing empty piece pairs with no key."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 733,
+			"column": 20,
+			"mutator": "Regex",
+			"source": "const letter = /^[a-z]$/i.test(chars[0]);",
+			"replacement": "/[a-z]$/i",
+			"reason": "The tested string is one character, so the anchors change nothing."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 733,
+			"column": 20,
+			"mutator": "Regex",
+			"source": "const letter = /^[a-z]$/i.test(chars[0]);",
+			"replacement": "/^[a-z]/i",
+			"reason": "The tested string is one character, so the anchors change nothing."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 740,
+			"column": 27,
+			"mutator": "Regex",
+			"source": "keyboards[file.replace(/\\.conf$/, '')] = {",
+			"replacement": "/\\.conf/",
+			"reason": "A keyboard is only read by a listed id, and no other file name becomes one by removing its first « .conf »."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 891,
+			"column": 35,
+			"mutator": "ArrayDeclaration",
+			"source": "const row = layout.rows[code] || [];",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The placeholder entry is longer than one character, so it gives the same empty cells."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 911,
+			"column": 26,
+			"mutator": "ConditionalExpression",
+			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
+			"replacement": "true",
+			"reason": "Past the last line the pattern tests the word undefined, which ends the loop."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 911,
+			"column": 26,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
+			"replacement": "i <= lines.length",
+			"reason": "Past the last line the pattern tests the word undefined, which ends the loop."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1269,
+			"column": 30,
+			"mutator": "StringLiteral",
+			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
+			"replacement": "\"\"",
+			"reason": "Characters before the brace change no depth and the one past the end is undefined."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1269,
+			"column": 43,
+			"mutator": "EqualityOperator",
+			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
+			"replacement": "i <= source.length",
+			"reason": "Characters before the brace change no depth and the one past the end is undefined."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1292,
+			"column": 18,
+			"mutator": "EqualityOperator",
+			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
+			"replacement": "to <= 0",
+			"reason": "The second index is searched from the first, so it is never zero once the first was found."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1294,
+			"column": 18,
+			"mutator": "ObjectLiteral",
+			"source": "const sandbox = { console: { log() {} }, Reflect, Math, isNaN, Object, JSON };",
+			"replacement": "{}",
+			"reason": "A new context has its own console, Reflect, Math, Object and JSON, the console printing nothing."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1341,
+			"column": 16,
+			"mutator": "ConditionalExpression",
+			"source": "if (row && typeof row[0] === 'string' && Array.from(row[0]).length === 1 && row[0] !== ' ')",
+			"replacement": "true",
+			"reason": "A value that is not a string has no single code point here, which the next test refuses."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1352,
+			"column": 46,
+			"mutator": "Regex",
+			"source": "for (const word of text.toLowerCase().split(/\\s+/u))",
+			"replacement": "/\\s/u",
+			"reason": "The empty words a single-space split adds are skipped by the next line."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1555,
+			"column": 42,
+			"mutator": "Regex",
+			"source": "if (keys.some((c) => c.length !== 0 && !/^[\\x21-\\x7e ]$/.test(c))) return null;",
+			"replacement": "/[\\x21-\\x7e ]$/",
+			"reason": "A lower-cased single code point ending in ASCII also starts with it."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1585,
+			"column": 16,
+			"mutator": "MethodExpression",
+			"source": "const lines = run.stdout.split('\\n').filter((line) => /^[^,]*,/.test(line));",
+			"replacement": "run.stdout.split('\\n')",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1585,
+			"column": 56,
+			"mutator": "Regex",
+			"source": "const lines = run.stdout.split('\\n').filter((line) => /^[^,]*,/.test(line));",
+			"replacement": "/[^,]*,/",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1593,
+			"column": 42,
+			"mutator": "StringLiteral",
+			"source": "const cells = line.replace(/\"[^\"]*\"/g, '').split(',');",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "false",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "false",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 7,
+			"mutator": "LogicalOperator",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "cells[1] === 'Weight' && cells[1] === ''",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "\"\"",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 32,
+			"mutator": "ConditionalExpression",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "false",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1594,
+			"column": 45,
+			"mutator": "StringLiteral",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "dev/verify-analyser-scores.cjs",
+			"line": 1597,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (i >= 3) row[name] = Number(cells[i]);",
+			"replacement": "true",
+			"reason": "The ranking is only looked up by layout name and metric column: other lines and leading columns are never read."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 91,
+			"column": 5,
+			"mutator": "Regex",
+			"source": "/^\\s*Executed (0|[1-9][0-9]*) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
+			"replacement": "/^\\s*Executed (0|[1-9][0-9]*) tests?, with (\\d) failures? \\((\\d+) unexpected\\) in /",
+			"reason": "A count of ten or more failures is refused whether or not the pattern matches it."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 91,
+			"column": 5,
+			"mutator": "Regex",
+			"source": "/^\\s*Executed (0|[1-9][0-9]*) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
+			"replacement": "/^\\s*Executed (0|[1-9][0-9]*) tests?, with (\\d+) failures? \\((\\d) unexpected\\) in /",
+			"reason": "A count of ten or more failures is refused whether or not the pattern matches it."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 133,
+			"column": 12,
+			"mutator": "StringLiteral",
+			"source": "root = 'summary';",
+			"replacement": "\"\"",
+			"reason": "The summary marker is only read after the next line has overwritten it with the final state."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 138,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "bundle = 'summary';",
+			"replacement": "\"\"",
+			"reason": "The summary marker is only read after the next line has overwritten it with the final state."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 208,
+			"column": 10,
+			"mutator": "StringLiteral",
+			"source": ".split('\\0')",
+			"replacement": "\"\"",
+			"reason": "The pieces are only asked whether there are any, which splitting into characters does not change."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 254,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Unadmitted item 36 capture.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 265,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Item 36 capture changed.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 284,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Item 36 evidence arguments refused.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/item36_xctest_evidence.cjs",
+			"line": 288,
+			"column": 20,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Item 36 source changed during native receiving.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
 		},
 		{
 			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
@@ -3520,6 +4150,15 @@
 			"source": "case_duration_seconds: duration !== null && duration >= 0 && duration <= 60 ? duration : null,",
 			"replacement": "duration !== null || duration >= 0",
 			"reason": "a duration read from the transcript is never negative, and a missing one is reported as null either way"
+		},
+		{
+			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
+			"line": 105,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "case_duration_seconds: duration !== null && duration >= 0 && duration <= 60 ? duration : null,",
+			"replacement": "true",
+			"reason": "The duration is read from digits, so it is never negative."
 		},
 		{
 			"file": "diagnostics/lease_silence_xctest_evidence.cjs",
@@ -3753,7 +4392,7 @@
 			"mutator": "Regex",
 			"source": "const count = /^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
 			"replacement": "/^\\s*Executed (\\d+) tests?, with (\\d) failures? \\((\\d+) unexpected\\) in /",
-			"reason": "a count of ten or more failures is refused by either pattern"
+			"reason": "A count of ten or more failures is refused whether or not the pattern matches it."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3762,7 +4401,7 @@
 			"mutator": "Regex",
 			"source": "const count = /^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
 			"replacement": "/^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d) unexpected\\) in /",
-			"reason": "a count of ten or more failures is refused by either pattern"
+			"reason": "A count of ten or more failures is refused whether or not the pattern matches it."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3771,7 +4410,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "require(root === 'before' && suite === null && active === null);",
 			"replacement": "true",
-			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3780,7 +4419,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "require(root === 'before' && suite === null && active === null);",
 			"replacement": "true",
-			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3789,7 +4428,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "require(root === 'running' && bundle === 'before' && suite === null && active === null);",
 			"replacement": "true",
-			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3798,25 +4437,43 @@
 			"mutator": "ConditionalExpression",
 			"source": "require(root === 'running' && bundle === 'before' && suite === null && active === null);",
 			"replacement": "true",
-			"reason": "while every earlier line was accepted, no suite or case is open at this point"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
-			"line": 78,
-			"column": 15,
+			"line": 80,
+			"column": 6,
 			"mutator": "ConditionalExpression",
-			"source": "} else if (Object.hasOwn(methods, opening[1])) {",
+			"source": "root === 'running' &&",
 			"replacement": "true",
-			"reason": "an unknown suite makes the final suite count wrong or stays open"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
-			"line": 82,
+			"line": 80,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 80,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "root === 'running' &&",
+			"replacement": "root === 'running' || bundle === 'running'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
+			"line": 81,
 			"column": 7,
 			"mutator": "ConditionalExpression",
-			"source": "suite === null &&",
+			"source": "bundle === 'running' &&",
 			"replacement": "true",
-			"reason": "an open case implies an open suite, and a second open suite can never close"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3825,7 +4482,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "active === null &&",
 			"replacement": "true",
-			"reason": "an open case implies an open suite, and a second open suite can never close"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3834,7 +4491,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "require(root === 'running' && bundle === 'after' && suite === null);",
 			"replacement": "true",
-			"reason": "the bundle cannot close with a suite open, and the end requires it closed"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3843,7 +4500,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "require(root === 'running' && bundle === 'after' && suite === null);",
 			"replacement": "true",
-			"reason": "the bundle cannot close with a suite open, and the end requires it closed"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3852,7 +4509,7 @@
 			"mutator": "StringLiteral",
 			"source": "root = 'summary';",
 			"replacement": "\"\"",
-			"reason": "the marker is only compared with the three other states"
+			"reason": "The summary marker is only read after the next line has overwritten it with the final state."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3861,7 +4518,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "require(root === 'running' && bundle === 'running' && suite === null);",
 			"replacement": "true",
-			"reason": "the bundle cannot close after the run did: the run only closes after the bundle"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3870,7 +4527,7 @@
 			"mutator": "StringLiteral",
 			"source": "bundle = 'summary';",
 			"replacement": "\"\"",
-			"reason": "the marker is only compared with the three other states"
+			"reason": "The summary marker is only read after the next line has overwritten it with the final state."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3879,7 +4536,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "root === 'running' &&",
 			"replacement": "true",
-			"reason": "an open suite or case already implies a running bundle and run"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3888,7 +4545,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "root === 'running' &&",
 			"replacement": "true",
-			"reason": "an open suite or case already implies a running bundle and run"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3897,7 +4554,7 @@
 			"mutator": "LogicalOperator",
 			"source": "root === 'running' &&",
 			"replacement": "root === 'running' || bundle === 'running'",
-			"reason": "an open suite or case already implies a running bundle and run"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3906,7 +4563,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "bundle === 'running' &&",
 			"replacement": "true",
-			"reason": "an open suite or case already implies a running bundle and run"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3915,7 +4572,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "require(root === 'running' && finish[1] === active && finish[2] === 'passed');",
 			"replacement": "true",
-			"reason": "an open suite or case already implies a running bundle and run"
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3924,7 +4581,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "bundle === 'after' &&",
 			"replacement": "true",
-			"reason": "the states required before imply each of these at the end"
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3933,7 +4590,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "summary === null &&",
 			"replacement": "true",
-			"reason": "the states required before imply each of these at the end"
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3942,7 +4599,7 @@
 			"mutator": "ConditionalExpression",
 			"source": "suite === null &&",
 			"replacement": "true",
-			"reason": "the states required before imply each of these at the end"
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
@@ -3951,29 +4608,1613 @@
 			"mutator": "ConditionalExpression",
 			"source": "active === null &&",
 			"replacement": "true",
-			"reason": "the states required before imply each of these at the end"
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
 		},
 		{
 			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
-			"line": 126,
-			"column": 3,
-			"mutator": "ConditionalExpression",
-			"source": "opened.size === Object.keys(methods).length &&",
-			"replacement": "true",
-			"reason": "the states required before imply each of these at the end"
-		},
-		{
-			"file": "diagnostics/managed_http_pac_xctest_evidence.cjs",
-			"line": 181,
+			"line": 175,
 			"column": 3,
 			"mutator": "Regex",
 			"source": "/^Test Suite 'Selected tests' (started|passed|failed) at /gm,",
 			"replacement": "/Test Suite 'Selected tests' (started|passed|failed) at /gm",
-			"reason": "a phrase renamed in the middle of a line leaves a line the anchored reader ignores"
+			"reason": "Every pattern of the shared evaluator is anchored at a line start and the serial check reads the original text, so renaming a mid-line mention changes no verdict."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 29,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/^Test Suite 'Selected tests' (started|passed|failed) at /gm,",
+			"replacement": "/Test Suite 'Selected tests' (started|passed|failed) at /gm",
+			"reason": "Every pattern of the shared evaluator is anchored at a line start and the serial check reads the original text, so renaming a mid-line mention changes no verdict."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 40,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!line.trim()) continue;",
+			"replacement": "false",
+			"reason": "A blank line matches none of the patterns below, so skipping it early changes nothing."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 40,
+			"column": 8,
+			"mutator": "MethodExpression",
+			"source": "if (!line.trim()) continue;",
+			"replacement": "line",
+			"reason": "A blank line matches none of the patterns below, so skipping it early changes nothing."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 43,
+			"column": 17,
+			"mutator": "Regex",
+			"source": "const start = /^Test Case '([^']+)' started\\.$/.exec(line);",
+			"replacement": "/^Test Case '([^']+)' started\\./",
+			"reason": "A suffixed start line is not a start for the shared evaluator, which then finds a case without its start and refuses."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 48,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase > 2 || open[1] !== expected || active !== null) invalid = true;",
+			"replacement": "false",
+			"reason": "Past the third suite no expected name exists, and a case left open across a suite start is refused by the case checks."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 48,
+			"column": 45,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase > 2 || open[1] !== expected || active !== null) invalid = true;",
+			"replacement": "false",
+			"reason": "Past the third suite no expected name exists, and a case left open across a suite start is refused by the case checks."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 51,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 51,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 51,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 51,
+			"column": 8,
+			"mutator": "LogicalOperator",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "(phase !== 3 || active !== null) && !NAMES.includes(start[1])",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 51,
+			"column": 8,
+			"mutator": "LogicalOperator",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "phase !== 3 && active !== null",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 51,
+			"column": 23,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 56,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== finish[1] || finish[2] !== 'passed' || finishes.has(finish[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 56,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== finish[1] || finish[2] !== 'passed' || finishes.has(finish[1]))",
+			"replacement": "false",
+			"reason": "The shared evaluator already refuses a failed or skipped case."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 66,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "active !== null",
+			"replacement": "false",
+			"reason": "A case still open at a suite close is refused by its finish or by the final check."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 72,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "phase !== 4 + next * 2 ||",
+			"replacement": "false",
+			"reason": "A misplaced or malformed count leaves a later close, the exact line pattern or the final totals wrong."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 73,
+			"column": 6,
+			"mutator": "Regex",
+			"source": "!/^\\s*Executed 7 tests, with 0 failures \\(0 unexpected\\) in [0-9]+(?:\\.[0-9]+)?(?: \\([0-9]+(?:\\.[0-9]+)?\\))? seconds$/.test(",
+			"replacement": "/\\s*Executed 7 tests, with 0 failures \\(0 unexpected\\) in [0-9]+(?:\\.[0-9]+)?(?: \\([0-9]+(?:\\.[0-9]+)?\\))? seconds$/",
+			"reason": "A misplaced or malformed count leaves a later close, the exact line pattern or the final totals wrong."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 83,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "starts.size === 7 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 83,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "starts.size === 7 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 83,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "starts.size === 7 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 83,
+			"column": 3,
+			"mutator": "LogicalOperator",
+			"source": "starts.size === 7 &&",
+			"replacement": "starts.size === 7 && finishes.size === 7 || NAMES.every(name => starts.has(name) && finishes.has(name))",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 83,
+			"column": 3,
+			"mutator": "LogicalOperator",
+			"source": "starts.size === 7 &&",
+			"replacement": "starts.size === 7 || finishes.size === 7",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 84,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "finishes.size === 7 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 85,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "NAMES.every((name) => starts.has(name) && finishes.has(name));",
+			"replacement": "NAMES.some(name => starts.has(name) && finishes.has(name))",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 85,
+			"column": 25,
+			"mutator": "ConditionalExpression",
+			"source": "NAMES.every((name) => starts.has(name) && finishes.has(name));",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 85,
+			"column": 25,
+			"mutator": "LogicalOperator",
+			"source": "NAMES.every((name) => starts.has(name) && finishes.has(name));",
+			"replacement": "starts.has(name) || finishes.has(name)",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 88,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "phase === 9 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 89,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "next === 3 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 90,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 94,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "base.script_status === 0 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 95,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "base.tee_status === 0;",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 167,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Logging source epoch changed.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/native_daemon_log_xctest_evidence.cjs",
+			"line": 181,
+			"column": 19,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Logging evidence arguments refused.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 26,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/^Test Suite 'Selected tests' (started|passed|failed) at /gm,",
+			"replacement": "/Test Suite 'Selected tests' (started|passed|failed) at /gm",
+			"reason": "Every pattern of the shared evaluator is anchored at a line start and the serial check reads the original text, so renaming a mid-line mention changes no verdict."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 37,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!line.trim()) continue;",
+			"replacement": "false",
+			"reason": "A blank line matches none of the patterns below, so skipping it early changes nothing."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 37,
+			"column": 8,
+			"mutator": "MethodExpression",
+			"source": "if (!line.trim()) continue;",
+			"replacement": "line",
+			"reason": "A blank line matches none of the patterns below, so skipping it early changes nothing."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 40,
+			"column": 17,
+			"mutator": "Regex",
+			"source": "const start = /^Test Case '([^']+)' started\\.$/.exec(line);",
+			"replacement": "/^Test Case '([^']+)' started\\./",
+			"reason": "A suffixed start line is not a start for the shared evaluator, which then finds a case without its start and refuses."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 45,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase > 2 || open[1] !== expected || active !== null) invalid = true;",
+			"replacement": "false",
+			"reason": "Past the third suite no expected name exists, and a case left open across a suite start is refused by the case checks."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 45,
+			"column": 45,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase > 2 || open[1] !== expected || active !== null) invalid = true;",
+			"replacement": "false",
+			"reason": "Past the third suite no expected name exists, and a case left open across a suite start is refused by the case checks."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 48,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 48,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 48,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 48,
+			"column": 8,
+			"mutator": "LogicalOperator",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "(phase !== 3 || active !== null) && !NAMES.includes(start[1])",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 48,
+			"column": 8,
+			"mutator": "LogicalOperator",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "phase !== 3 && active !== null",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 48,
+			"column": 23,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== null || !NAMES.includes(start[1]) || starts.has(start[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 53,
+			"column": 8,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== finish[1] || finish[2] !== 'passed' || finishes.has(finish[1]))",
+			"replacement": "false",
+			"reason": "The paired start and finish checks, the name inventory and the close check refuse the same transcripts."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 53,
+			"column": 47,
+			"mutator": "ConditionalExpression",
+			"source": "if (phase !== 3 || active !== finish[1] || finish[2] !== 'passed' || finishes.has(finish[1]))",
+			"replacement": "false",
+			"reason": "The shared evaluator already refuses a failed or skipped case."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 63,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "active !== null",
+			"replacement": "false",
+			"reason": "A case still open at a suite close is refused by its finish or by the final check."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 69,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "phase !== 4 + next * 2 ||",
+			"replacement": "false",
+			"reason": "A misplaced or malformed count leaves a later close, the exact line pattern or the final totals wrong."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 70,
+			"column": 6,
+			"mutator": "Regex",
+			"source": "!/^\\s*Executed 3 tests, with 0 failures \\(0 unexpected\\) in [0-9]+(?:\\.[0-9]+)?(?: \\([0-9]+(?:\\.[0-9]+)?\\))? seconds$/.test(",
+			"replacement": "/\\s*Executed 3 tests, with 0 failures \\(0 unexpected\\) in [0-9]+(?:\\.[0-9]+)?(?: \\([0-9]+(?:\\.[0-9]+)?\\))? seconds$/",
+			"reason": "A misplaced or malformed count leaves a later close, the exact line pattern or the final totals wrong."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 80,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "starts.size === 3 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 80,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "starts.size === 3 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 80,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "starts.size === 3 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 80,
+			"column": 3,
+			"mutator": "LogicalOperator",
+			"source": "starts.size === 3 &&",
+			"replacement": "starts.size === 3 && finishes.size === 3 || NAMES.every(name => starts.has(name) && finishes.has(name))",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 80,
+			"column": 3,
+			"mutator": "LogicalOperator",
+			"source": "starts.size === 3 &&",
+			"replacement": "starts.size === 3 || finishes.size === 3",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 81,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "finishes.size === 3 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 82,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "NAMES.every((name) => starts.has(name) && finishes.has(name));",
+			"replacement": "NAMES.some(name => starts.has(name) && finishes.has(name))",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 82,
+			"column": 25,
+			"mutator": "ConditionalExpression",
+			"source": "NAMES.every((name) => starts.has(name) && finishes.has(name));",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 82,
+			"column": 25,
+			"mutator": "LogicalOperator",
+			"source": "NAMES.every((name) => starts.has(name) && finishes.has(name));",
+			"replacement": "starts.has(name) || finishes.has(name)",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 85,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "phase === 9 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 86,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "next === 3 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 87,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 91,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "base.script_status === 0 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 92,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "base.tee_status === 0;",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 132,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');",
+			"replacement": "false",
+			"reason": "Every input that passed the tracked-file loop has a hash, and this test file is one of the inputs."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 132,
+			"column": 57,
+			"mutator": "StringLiteral",
+			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Numeric logger tests unavailable.');",
+			"replacement": "\"\"",
+			"reason": "Every input that passed the tracked-file loop has a hash, and this test file is one of the inputs."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 158,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Numeric logger source epoch changed.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/native_logger_numeric_xctest_evidence.cjs",
+			"line": 172,
+			"column": 19,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Numeric logger evidence arguments refused.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 80,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/^Test Suite 'Selected tests' (started|passed|failed) at /gm,",
+			"replacement": "/Test Suite 'Selected tests' (started|passed|failed) at /gm",
+			"reason": "Every pattern of the shared evaluator is anchored at a line start and the serial check reads the original text, so renaming a mid-line mention changes no verdict."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 97,
+			"column": 5,
+			"mutator": "Regex",
+			"source": "/^\\s*Executed (0|[1-9][0-9]*) tests, with 0 failures \\(0 unexpected\\) in [0-9]+(?:\\.[0-9]+)?(?: \\([0-9]+(?:\\.[0-9]+)?\\))? seconds$/.exec(",
+			"replacement": "/^\\s*Executed (0|[1-9][0-9]) tests, with 0 failures \\(0 unexpected\\) in [0-9]+(?:\\.[0-9]+)?(?: \\([0-9]+(?:\\.[0-9]+)?\\))? seconds$/",
+			"reason": "A count of ten or more failures is refused whether or not the pattern matches it."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 110,
+			"column": 17,
+			"mutator": "Regex",
+			"source": "const start = /^Test Case '([^']+)' started\\.$/.exec(line);",
+			"replacement": "/^Test Case '([^']+)' started\\./",
+			"reason": "A suffixed start line is not a start for the shared evaluator, which then finds a case without its start and refuses."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "(root !== 'before' || bundle !== 'before' || suite !== null) && active !== null",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "(root !== 'before' || bundle !== 'before') && suite !== null",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "root !== 'before' && bundle !== 'before'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 30,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 53,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 115,
+			"column": 71,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'before' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 119,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 119,
+			"column": 54,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 119,
+			"column": 72,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'before' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 124,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "root !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 124,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "root !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 124,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "root !== 'running' ||",
+			"replacement": "root !== 'running' && bundle !== 'running'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 125,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "bundle !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 127,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "active !== null ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "(root !== 'running' || bundle !== 'after' || suite !== null) && active !== null",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "(root !== 'running' || bundle !== 'after') && suite !== null",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "root !== 'running' && bundle !== 'after'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 31,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 53,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 137,
+			"column": 71,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'after' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 139,
+			"column": 12,
+			"mutator": "StringLiteral",
+			"source": "root = 'summary';",
+			"replacement": "\"\"",
+			"reason": "The summary marker is only read after the next line has overwritten it with the final state."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 142,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'running' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 142,
+			"column": 55,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'running' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 142,
+			"column": 73,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'running' || suite !== null || active !== null)",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 144,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "bundle = 'summary';",
+			"replacement": "\"\"",
+			"reason": "The summary marker is only read after the next line has overwritten it with the final state."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 147,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'running' || active !== null) invalid = true;",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 147,
+			"column": 9,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'running' || active !== null) invalid = true;",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 147,
+			"column": 9,
+			"mutator": "LogicalOperator",
+			"source": "if (root !== 'running' || bundle !== 'running' || active !== null) invalid = true;",
+			"replacement": "root !== 'running' && bundle !== 'running'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 147,
+			"column": 31,
+			"mutator": "ConditionalExpression",
+			"source": "if (root !== 'running' || bundle !== 'running' || active !== null) invalid = true;",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 153,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 153,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 153,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 153,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 153,
+			"column": 5,
+			"mutator": "LogicalOperator",
+			"source": "root !== 'running' ||",
+			"replacement": "(root !== 'running' || bundle !== 'running' || active !== null) && !NAMES.includes(start[1])",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 153,
+			"column": 5,
+			"mutator": "LogicalOperator",
+			"source": "root !== 'running' ||",
+			"replacement": "(root !== 'running' || bundle !== 'running') && active !== null",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 153,
+			"column": 5,
+			"mutator": "LogicalOperator",
+			"source": "root !== 'running' ||",
+			"replacement": "root !== 'running' && bundle !== 'running'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 154,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "bundle !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 155,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "active !== null ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 165,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 165,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 165,
+			"column": 5,
+			"mutator": "LogicalOperator",
+			"source": "root !== 'running' ||",
+			"replacement": "root !== 'running' && bundle !== 'running'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 166,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "bundle !== 'running' ||",
+			"replacement": "false",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 168,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "finish[2] !== 'passed' ||",
+			"replacement": "false",
+			"reason": "The shared evaluator already refuses a failed or skipped case."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 178,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'after' &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 179,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "bundle === 'after' &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 180,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "suite === null &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 181,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 182,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "summary === null &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 183,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "suites.size === 2 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 184,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "starts.size === NAMES.length &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 185,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "terminals.size === NAMES.length &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 186,
+			"column": 3,
+			"mutator": "MethodExpression",
+			"source": "NAMES.every((name) => starts.has(name) && terminals.has(name)) &&",
+			"replacement": "NAMES.some(name => starts.has(name) && terminals.has(name))",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 186,
+			"column": 25,
+			"mutator": "ConditionalExpression",
+			"source": "NAMES.every((name) => starts.has(name) && terminals.has(name)) &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 186,
+			"column": 25,
+			"mutator": "LogicalOperator",
+			"source": "NAMES.every((name) => starts.has(name) && terminals.has(name)) &&",
+			"replacement": "starts.has(name) || terminals.has(name)",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 189,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "base.script_status === 0 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 190,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "base.tee_status === 0;",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 220,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');",
+			"replacement": "false",
+			"reason": "Every input that passed the tracked-file loop has a hash, and this test file is one of the inputs."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 220,
+			"column": 58,
+			"mutator": "StringLiteral",
+			"source": "if (!Object.hasOwn(sources, relative)) throw new Error('Original logger tests unavailable.');",
+			"replacement": "\"\"",
+			"reason": "Every input that passed the tracked-file loop has a hash, and this test file is one of the inputs."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 247,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Original logger source epoch changed.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/native_logger_regression_xctest_evidence.cjs",
+			"line": 261,
+			"column": 19,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Original logger evidence arguments refused.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 50,
+			"column": 18,
+			"mutator": "Regex",
+			"source": "const count = /^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
+			"replacement": "/^\\s*Executed (\\d+) tests?, with (\\d) failures? \\((\\d+) unexpected\\) in /",
+			"reason": "A count of ten or more failures is refused whether or not the pattern matches it."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 50,
+			"column": 18,
+			"mutator": "Regex",
+			"source": "const count = /^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d+) unexpected\\) in /.exec(",
+			"replacement": "/^\\s*Executed (\\d+) tests?, with (\\d+) failures? \\((\\d) unexpected\\) in /",
+			"reason": "A count of ten or more failures is refused whether or not the pattern matches it."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 53,
+			"column": 21,
+			"mutator": "ConditionalExpression",
+			"source": "const expected = summary === 'root' || summary === 'bundle' ? 10 : METHODS[summary].length;",
+			"replacement": "true",
+			"reason": "The single suite has as many cases as the whole cohort, so both expected counts are equal."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 67,
+			"column": 34,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 67,
+			"column": 52,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 70,
+			"column": 58,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 70,
+			"column": 76,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'before' && suite === null && active === null);",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 72,
+			"column": 15,
+			"mutator": "ConditionalExpression",
+			"source": "} else if (Object.hasOwn(METHODS, opening[1])) {",
+			"replacement": "true",
+			"reason": "An unknown suite can never close as the open one, so it is refused either way."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 74,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 74,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 74,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 74,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 74,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "root === 'running' &&",
+			"replacement": "root === 'running' && bundle === 'running' && suite === null || active === null",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 74,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "root === 'running' &&",
+			"replacement": "root === 'running' && bundle === 'running' || suite === null",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 74,
+			"column": 6,
+			"mutator": "LogicalOperator",
+			"source": "root === 'running' &&",
+			"replacement": "root === 'running' || bundle === 'running'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 75,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "bundle === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 76,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "suite === null &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 77,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 86,
+			"column": 35,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'after' && suite === null);",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 86,
+			"column": 57,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'after' && suite === null);",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 87,
+			"column": 12,
+			"mutator": "StringLiteral",
+			"source": "root = 'summary';",
+			"replacement": "\"\"",
+			"reason": "The summary marker is only read after the next line has overwritten it with the final state."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 90,
+			"column": 13,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && bundle === 'running' && suite === null);",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 91,
+			"column": 14,
+			"mutator": "StringLiteral",
+			"source": "bundle = 'summary';",
+			"replacement": "\"\"",
+			"reason": "The summary marker is only read after the next line has overwritten it with the final state."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 99,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 99,
+			"column": 5,
+			"mutator": "ConditionalExpression",
+			"source": "root === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 99,
+			"column": 5,
+			"mutator": "LogicalOperator",
+			"source": "root === 'running' &&",
+			"replacement": "root === 'running' || bundle === 'running'",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 100,
+			"column": 6,
+			"mutator": "ConditionalExpression",
+			"source": "bundle === 'running' &&",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 109,
+			"column": 12,
+			"mutator": "ConditionalExpression",
+			"source": "require(root === 'running' && finish[1] === active && finish[2] === 'passed');",
+			"replacement": "true",
+			"reason": "Every state this part of the guard rules out is already refused by the open, close and case guards that would lead to it, or by the final state check."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 116,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "bundle === 'after' &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 117,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "summary === null &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 118,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "suite === null &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 119,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "active === null &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 120,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "opened.size === 1 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 132,
+			"column": 3,
+			"mutator": "Regex",
+			"source": "/^Test Suite 'Selected tests' (started|passed|failed) at /gm,",
+			"replacement": "/Test Suite 'Selected tests' (started|passed|failed) at /gm",
+			"reason": "Every pattern of the shared evaluator is anchored at a line start and the serial check reads the original text, so renaming a mid-line mention changes no verdict."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 139,
+			"column": 3,
+			"mutator": "ConditionalExpression",
+			"source": "NAMES.length === 10 &&",
+			"replacement": "true",
+			"reason": "The start, finish and count checks above, with the shared evaluator, already imply this final condition."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 223,
+			"column": 10,
+			"mutator": "EqualityOperator",
+			"source": "while (length < bytes.length) {",
+			"replacement": "length <= bytes.length",
+			"reason": "The cohort has a fixed, non-empty length and the loop stops at the end of the file either way."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 258,
+			"column": 21,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Native PAC source epoch changed.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
+		},
+		{
+			"file": "diagnostics/native_pac_source_evidence.cjs",
+			"line": 281,
+			"column": 19,
+			"mutator": "StringLiteral",
+			"source": "throw new Error('Native PAC source evidence arguments refused.');",
+			"replacement": "\"\"",
+			"reason": "The catch prints a fixed refusal, so this message is never read."
 		},
 		{
 			"file": "diagnostics/owned_program_xctest_notice.cjs",
-			"line": 40,
+			"line": 35,
 			"column": 79,
 			"mutator": "StringLiteral",
 			"source": "return match ? match[1] : String(name).includes('OwnedProgramWorkerTests') ? '' : null;",
@@ -3982,7 +6223,7 @@
 		},
 		{
 			"file": "diagnostics/owned_program_xctest_notice.cjs",
-			"line": 193,
+			"line": 168,
 			"column": 41,
 			"mutator": "StringLiteral",
 			"source": "JSON.parse(fs.readFileSync(args[0], 'utf8')),",
@@ -4015,6 +6256,24 @@
 			"source": "const raw = line.startsWith(MARKER) ? line.slice(MARKER.length) : '';",
 			"replacement": "\"Stryker was here!\"",
 			"reason": "neither placeholder is a status number"
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 68,
+			"column": 6,
+			"mutator": "Regex",
+			"source": "!/^-?(?:0|[1-9][0-9]*)$/.test(raw) ||",
+			"replacement": "/-?(?:0|[1-9][0-9]*)$/",
+			"reason": "String(numeric) === raw already refuses every text the anchors refuse."
+		},
+		{
+			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
+			"line": 68,
+			"column": 6,
+			"mutator": "Regex",
+			"source": "!/^-?(?:0|[1-9][0-9]*)$/.test(raw) ||",
+			"replacement": "/^-?(?:0|[1-9][0-9]*)/",
+			"reason": "String(numeric) === raw already refuses every text the anchors refuse."
 		},
 		{
 			"file": "diagnostics/sdk_permission_xctest_evidence.cjs",
@@ -4225,20 +6484,11 @@
 		},
 		{
 			"file": "diagnostics/windows_group7_trace.cjs",
-			"line": 289,
+			"line": 290,
 			"column": 51,
 			"mutator": "EqualityOperator",
 			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x100).length, 1);",
 			"replacement": "row.message !== 0x100",
-			"reason": "with exactly two edges, one of each message is the only way both counts are one"
-		},
-		{
-			"file": "diagnostics/windows_group7_trace.cjs",
-			"line": 290,
-			"column": 51,
-			"mutator": "EqualityOperator",
-			"source": "assert.equal(group.native_edges.filter((row) => row.message === 0x101).length, 1);",
-			"replacement": "row.message !== 0x101",
 			"reason": "with exactly two edges, one of each message is the only way both counts are one"
 		},
 		{
@@ -4249,6 +6499,15 @@
 			"source": "? JSON.parse(fs.readFileSync(flags.releases, 'utf8'))",
 			"replacement": "\"\"",
 			"reason": "JSON.parse turns the bytes read without an encoding into the same UTF-8 text"
+		},
+		{
+			"file": "site-seo/cli.js",
+			"line": 81,
+			"column": 39,
+			"mutator": "ObjectLiteral",
+			"source": "const site = readSite(config, root, { base });",
+			"replacement": "{}",
+			"reason": "The base only sets page.base, which the browser budget never reads; it receives the base as its own option."
 		},
 		{
 			"file": "site-seo/lib/browser-budget.js",
@@ -4294,6 +6553,51 @@
 			"source": "else if (target !== undefined && rounded > target)",
 			"replacement": "true",
 			"reason": "no number is greater than an undefined target"
+		},
+		{
+			"file": "site-seo/lib/config.js",
+			"line": 135,
+			"column": 17,
+			"mutator": "OptionalChaining",
+			"source": "requireString(config[key]?.url, `${key}.url`);",
+			"replacement": "config[key].url",
+			"reason": "requireString has already refused a configuration without config[key].name, so config[key] exists here."
+		},
+		{
+			"file": "site-seo/lib/config.js",
+			"line": 136,
+			"column": 21,
+			"mutator": "OptionalChaining",
+			"source": "requireStringList(config[key]?.same_as, `${key}.same_as`);",
+			"replacement": "config[key].same_as",
+			"reason": "requireString has already refused a configuration without config[key].name, so config[key] exists here."
+		},
+		{
+			"file": "site-seo/lib/config.js",
+			"line": 142,
+			"column": 60,
+			"mutator": "StringLiteral",
+			"source": "if (!/^[a-zA-Z0-9-]{8,128}$/.test(config.indexnow?.key ?? ''))",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The fallback only has to fail the pattern; neither the empty string nor the placeholder matches it."
+		},
+		{
+			"file": "site-seo/lib/config.js",
+			"line": 154,
+			"column": 48,
+			"mutator": "StringLiteral",
+			"source": "if (!/^#[0-9a-f]{6}$/i.test(image[colour] ?? '')) fail(`share_image.${colour} must be #rrggbb`);",
+			"replacement": "\"Stryker was here!\"",
+			"reason": "The fallback only has to fail the pattern; neither the empty string nor the placeholder matches it."
+		},
+		{
+			"file": "site-seo/lib/config.js",
+			"line": 228,
+			"column": 57,
+			"mutator": "StringLiteral",
+			"source": "return validateConfig(JSON.parse(fs.readFileSync(file, 'utf8')), {",
+			"replacement": "\"\"",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse decodes as UTF-8."
 		},
 		{
 			"file": "site-seo/lib/csp.js",
@@ -4413,15 +6717,6 @@
 			"reason": "a CSP tag and share cards written in between change nothing the files below are built from"
 		},
 		{
-			"file": "site-seo/lib/generate.js",
-			"line": 70,
-			"column": 57,
-			"mutator": "ObjectLiteral",
-			"source": "if (csp || cards.length) site = readSite(config, root, { base });",
-			"replacement": "{}",
-			"reason": "the second read only repeats the first one"
-		},
-		{
 			"file": "site-seo/lib/head.js",
 			"line": 128,
 			"column": 64,
@@ -4429,6 +6724,15 @@
 			"source": "tags.push({ tag: 'meta', attrs: { property: property.replace(/#.*$/, ''), content } });",
 			"replacement": "/#.*/",
 			"reason": "a property name holds no line break, so the fragment always runs to its end"
+		},
+		{
+			"file": "site-seo/lib/html.js",
+			"line": 125,
+			"column": 7,
+			"mutator": "ConditionalExpression",
+			"source": "if (text)",
+			"replacement": "true",
+			"reason": "Every caller passes a non-empty slice or the literal '<', so the guard is always true."
 		},
 		{
 			"file": "site-seo/lib/html.js",
@@ -4636,6 +6940,33 @@
 			"source": "return [...compared, ...(part.startsWith('li') || part === 'h3' ? [2] : [])].some(apart)",
 			"replacement": "[\"Stryker was here\"]",
 			"reason": "a card holds no place under that name: the extra index compares NaN, which is never over the grid"
+		},
+		{
+			"file": "social-preview/page.cjs",
+			"line": 53,
+			"column": 37,
+			"mutator": "ArrayDeclaration",
+			"source": "const typedKeys = (letters, wrong = [], end = '') =>",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The list is only asked whether it includes a character index, and the placeholder string is never a number."
+		},
+		{
+			"file": "social-preview/page.cjs",
+			"line": 62,
+			"column": 33,
+			"mutator": "ArrayDeclaration",
+			"source": "`${typedKeys(hotstring.typed, [], '<b class=\"star\">★</b>')}${becomes(hotstring.replaced)}`,",
+			"replacement": "[\"Stryker was here\"]",
+			"reason": "The list is only asked whether it includes a character index, and the placeholder string is never a number."
+		},
+		{
+			"file": "social-preview/page.cjs",
+			"line": 142,
+			"column": 26,
+			"mutator": "StringLiteral",
+			"source": "${fs.readFileSync(STYLE, 'utf8')}</style></head><body><main class=\"preview\"><div class=\"stage\">${boardMarkup(label)}</div><div class=\"veil\"></div><div class=\"stage\"><div class=\"text\">${logo}${title()}<div class=\"cards\">${cards}</div></div>${sparkles()}${footer()}</div></main></body></html>`;",
+			"replacement": "\"\"",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which the template literal decodes as UTF-8."
 		},
 		{
 			"file": "social-preview/published.cjs",
