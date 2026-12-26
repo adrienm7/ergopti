@@ -54,5 +54,8 @@ helpers.describe("window zones (pointer-and-zones)", function()
 		helpers.assert_eq({ x, y }, { 350, 190 })
 		x, y = Zones.center(AREA, 2000, 900)
 		helpers.assert_eq({ x, y }, { 100, 40 })
+		-- A screen origin between two pixels, as a scaled display reports it.
+		x, y = Zones.center({ x = 0.5, y = 0.5, w = 10, h = 10 }, 20, 20)
+		helpers.assert_eq({ x, y }, { 0, 0 })
 	end)
 end)
