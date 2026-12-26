@@ -22,6 +22,7 @@ for _, area in ipairs({
 	require("tests.manifests.metrics"),
 	require("tests.manifests.platform"),
 	require("tests.manifests.settings"),
+	require("tests.manifests.shortcuts"),
 	require("tests.manifests.updater"),
 	require("tests.manifests.tap_hold"),
 }) do

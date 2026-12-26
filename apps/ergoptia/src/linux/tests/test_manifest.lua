@@ -644,8 +644,6 @@ local MODULES = {
 	"tests.unit.gestures.engine.actions.test_keep_awake",
 	"tests.unit.shortcuts.test_auto_click_contract",
 	"tests.unit.shortcuts.test_auto_click_module",
-	"tests.unit.shortcuts.test_auto_click_library_ports",
-	"tests.unit.shortcuts.test_auto_click_native_ports",
 	"tests.unit.shortcuts.test_ocr_capture_module",
 	"tests.unit.platform.system.vision.test_display_scale",
 	"tests.unit.platform.system.vision.test_screen_vision",
