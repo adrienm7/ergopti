@@ -1401,6 +1401,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-b-autokey.cjs"],
 			"repro": "npm run test:mutation-import-adapters-b-autokey"
+		},
+		{
+			"id": "mutation-import-adapters-a-breevy",
+			"ordinal": 1217,
+			"name": "Reading a Breevy library keeps each timing, folder and macro, and lists the entries it cannot import.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-a-breevy.cjs"],
+			"repro": "npm run test:mutation-import-adapters-a-breevy"
 		}
 	]
 }
