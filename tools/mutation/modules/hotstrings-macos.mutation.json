@@ -420,6 +420,265 @@
 			"reason": "The wrapper writes both context fields before every call of the only reader, so the initial value is never read."
 		},
 		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _action_preview_refresh_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "First driver action of a fresh session: a new action or a lost context resets the flag before anything reads it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _context_reconcile_quiet = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Successive window changes and lost keys on a fresh keymap logged the same levels: every arm sets the flag first."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _context_reconcile_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Fresh keymap with late and current reconciliation timers: only equality of the generation is read, not its start."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not observe_context_epoch(epoch) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Keys typed around driver actions: no caller reads what the action observer returns for a stale action."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Keys typed around driver actions: no caller reads what the action observer returns for a current action."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_context_reconcile_quiet = false",
+			"original": "_context_reconcile_quiet = false",
+			"replacement": "do end",
+			"reason": "Quiet report followed by missed keys, and the reverse: the flag is rewritten by every arm before it is read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_context_reconcile_quiet = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Quiet report followed by missed keys, and the reverse: the flag is rewritten by every arm before it is read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if CoreState.processing_paused == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Paused during a click whose deferred reset failed: no caller that runs while paused reads the answer."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if _context_reconcile_timer and _context_reconcile_timer.timer ~= nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Paused and resumed twice with a report pending: resume has no live timer left when it arms, so the answer is unused."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_context_reconcile_generation = _context_reconcile_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Late callbacks of an earlier timer were fired: a step of two still differs from every earlier generation."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if _context_reconcile_timer == handle then _context_reconcile_timer = nil end",
+			"original": "_context_reconcile_timer == handle",
+			"replacement": "true",
+			"reason": "Paused and resumed twice then ran the watchdog: a canceled handle has no timer and every arm replaces it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if _context_reconcile_timer == handle then _context_reconcile_timer = nil end",
+			"original": "_context_reconcile_timer == handle",
+			"replacement": "false",
+			"reason": "Paused and resumed twice then ran the watchdog: a canceled handle has no timer and every arm replaces it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if _context_reconcile_timer == handle then _context_reconcile_timer = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Paused and resumed twice then ran the watchdog: a canceled handle has no timer and every arm replaces it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if _context_reconcile_timer == handle then _context_reconcile_timer = nil end",
+			"original": "_context_reconcile_timer = nil",
+			"replacement": "do end",
+			"reason": "Paused and resumed twice then ran the watchdog: a canceled handle has no timer and every arm replaces it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "CoreState.buffer = \"\"",
+			"original": "CoreState.buffer = \"\"",
+			"replacement": "do end",
+			"reason": "Called suppress_rescan on typed text: the state suppression empties the buffer right after."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "CoreState.buffer = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Called suppress_rescan on typed text: the state suppression empties the buffer right after."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "CoreState.recompute_word_timeout()",
+			"original": "CoreState.recompute_word_timeout()",
+			"replacement": "do end",
+			"reason": "Changed the programmable delay: the recomputed word timeout equals the idle reset delay it already held."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _watchdog_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Started, stopped and restarted with late callbacks: the generation is only compared for equality."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return false, false",
+			"original": "false, false",
+			"replacement": "nil",
+			"reason": "Probed a tap with no state reader, quietly and not: callers only test truthiness, nil reads as false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return false, detail",
+			"original": "false, detail",
+			"replacement": "nil",
+			"reason": "Failed every tap start kind from engine start: that caller ignores the detail and nil reads as false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not member_ok then return false, false end",
+			"original": "not member_ok",
+			"replacement": "false",
+			"reason": "Started with a timer whose member access raises: the fall through also answers two false values."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not member_ok then return false, false end",
+			"original": "false, false",
+			"replacement": "nil",
+			"reason": "Started with a timer whose member access raises: callers only test truthiness, nil reads as false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_watchdog_generation = _watchdog_generation + 1",
+			"original": "_watchdog_generation = _watchdog_generation + 1",
+			"replacement": "do end",
+			"reason": "Fired late watchdog callbacks after stop, restart and a failed stop: the timer and commit checks reject them."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_watchdog_generation = _watchdog_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Fired late watchdog callbacks after stop, restart and a failed stop: the timer and commit checks reject them."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_watchdog_generation = _watchdog_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Fired late watchdog callbacks after stop and restart: any other generation value rejects them equally."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local generation = _watchdog_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Fired late watchdog callbacks after stop and restart: the timer identity check already rejects them."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local generation = _watchdog_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Fired late watchdog callbacks after stop and restart: any other generation value rejects them equally."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not ok_new or not timer or not method_ok or type(start_method) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Timer creation raising, answering nil or lacking start: each still fails one of the remaining conditions."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "stop_watchdog()",
+			"original": "stop_watchdog()",
+			"replacement": "do end",
+			"reason": "Timer start that raised: the rollback stop that follows stops the same watchdog again."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if _started ~= true then return nil end",
+			"original": "_started ~= true",
+			"replacement": "false",
+			"reason": "Read taps_down before start and after stop: no outage is recorded then, so it answers nil either way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "or _watchdog_committed ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Late callbacks after stop, restart and a failed stop: the other conditions already reject each of them."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "or _watchdog_timer ~= timer",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Late callbacks after stop, restart and a failed stop: the other conditions already reject each of them."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "or _watchdog_generation ~= generation then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Late callbacks after stop, restart and a failed stop: the other conditions already reject each of them."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "forget_taps_down(\"the keymap engine restarted its taps\")",
+			"original": "forget_taps_down(\"the keymap engine restarted its taps\")",
+			"replacement": "do end",
+			"reason": "Restarted with a tap reported down: the rollback stop already forgot the outage and logged it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "forget_taps_down(\"the keymap engine restarted its taps\")",
+			"original": "\"the keymap engine restarted its taps\"",
+			"replacement": "\"\"",
+			"reason": "Restarted with a tap reported down: the rollback stop already forgot the outage and logged it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "diagnostic_mailbox_stopped = false",
+			"original": "diagnostic_mailbox_stopped = false",
+			"replacement": "do end",
+			"reason": "Stopped with each tap refusing: the live tap already fails the stop whatever the pump flag says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "diagnostic_mailbox_stopped = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Stopped with each tap refusing: the live tap already fails the stop whatever the pump flag says."
+		},
+		{
 			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "type(s) ~= \"string\" or s == \"\"",
