@@ -1665,6 +1665,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-adapters-a-names.cjs"],
 			"repro": "npm run test:mutation-import-adapters-a-names"
+		},
+		{
+			"id": "mutation-import-dates-locale",
+			"ordinal": 1250,
+			"name": "a date written with the locale specifiers, or with no format, imports in the C locale layout instead of being skipped",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-dates-locale.cjs"],
+			"repro": "npm run test:mutation-import-dates-locale"
 		}
 	]
 }

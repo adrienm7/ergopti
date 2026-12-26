@@ -37,6 +37,11 @@ HOTSTRING_IMPORT_PARTS.DATE_DIALECTS = {
 		['%T', 'HH[:]mm[:]ss'],
 		['%R', 'HH[:]mm'],
 		['%D', 'MM[/]DD[/]YY'],
+		// The locale specifiers, written as the C locale writes them: the source
+		// tool follows the user's locale, which the app has no token for.
+		['%c', 'ddd MMM DD HH[:]mm[:]ss YYYY', 'approximated'],
+		['%x', 'MM[/]DD[/]YY', 'approximated'],
+		['%X', 'HH[:]mm[:]ss', 'approximated'],
 		['%%', '[%]']
 	],
 	icu: [
