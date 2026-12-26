@@ -11,5 +11,286 @@
 			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "throw ValueError(\"A menu row entry needs its stable key.\", -2)",
+			"original": "-",
+			"replacement": "",
+			"reason": "The offset only picks the caller named in the error; a construction with no key raises either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "throw ValueError(\"A menu row entry needs its stable key.\", -2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The offset only picks the caller named in the error; a construction with no key raises either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "Bytes := Buffer(Size + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One spare byte more in the buffer: the loop reads only the bytes of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "_HS_TypedLanguageRows(Settings := unset, App := unset, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the default writer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "_HS_DisabledEntryRows(Settings := unset, Last := unset, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port takes the default writer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "InForce := LanguageConflicts_LanguagesFor(Settings, \"windows\", App)",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "Write(ConfigKey.HOTSTRINGS_TYPED_LANGUAGES_APPS, LanguageConflicts_AppsWith(Settings, \"windows\", App, \"\")))]",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/language_rows.ahk",
+			"source": "LanguageConflicts_AppsWith(Settings, \"windows\", App, LanguageConflicts_Toggled(Own, Code)))))",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Only the macOS platform name changes how an application key is read; any other value behaves like Windows."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "\"own\", Pid != 0 && Pid == DllCall(\"Kernel32\\GetCurrentProcessId\", \"UInt\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No window of this process can belong to process id 0 or 1."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := 0, InCritical := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial value is always reassigned before it is read."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "|| DllCall(\"IsClipboardFormatAvailable\", \"UInt\", 17)",
+			"original": "\"UInt\"",
+			"replacement": "\"\"",
+			"reason": "The third format test never decides: format 8 exists whenever 17 does."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "BitmapHandle := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "DeleteObject on 1 fails without effect, as on 0."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Prepare := Owner.Opts.Get(\"atomic_prepare\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 can be called, so the omitted port is chosen either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Owner.CallbackPublished := true",
+			"original": "Owner.CallbackPublished := true",
+			"replacement": "",
+			"reason": "Done already refuses a second finish; the flag is not read again."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "_TrayMenuFont.Loaded[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static LOGFONT_SIZE := 92, CHAR_SET := 23, FACE_NAME := 28, FACE_CHARS := 32, SYMBOL_CHARSET := 2",
+			"original": "92",
+			"replacement": "93",
+			"reason": "One spare byte: GDI reads the 92 of the structure."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "if !DllCall(\"uxtheme\\IsThemeActive\", \"int\")",
+			"original": "!DllCall(\"uxtheme\\IsThemeActive\", \"int\")",
+			"replacement": "(false)",
+			"reason": "OpenThemeData already answers 0 while themes are inactive."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_STATE := 0x1, MIIM_SUBMENU := 0x4, MIIM_DATA := 0x20, MIIM_STRING := 0x40",
+			"original": "0x4",
+			"replacement": "5",
+			"reason": "Combined with the state flag, both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Info := Buffer(L.Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows ignores the fields the mask does not name."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "_NotifyIcon_Ok(DllCall(\"gdiplus\\GdipAddPathString\", \"Ptr\", Path, \"WStr\", Char, \"Int\", -1, \"Ptr\", Family,",
+			"original": "-",
+			"replacement": "",
+			"reason": "The string holds one character, so both lengths read all of it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Bound := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "One spare byte in the buffer."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "if Pair[2]",
+			"original": "Pair[2]",
+			"replacement": "(true)",
+			"reason": "Deleting a null handle does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "Logged[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/state_tip.ahk",
+			"source": "TrayApplyStateIcon(Suspended, Path, ExistFn := 0, SetIconFn := 0, LogFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject answers false for 0 and 1 alike."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "!ItemId || ItemId == 0xFFFFFFFF",
+			"replacement": "(false)",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"reason": "Both spellings are the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Disabled := Flags != 0xFFFFFFFF && (Flags & 0x3) ? true : false",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"reason": "Both spellings are the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "throw ValueError(\"A menu capability name must be snake_case.\", -1, Name)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The offset only picks the caller named in the error; a bad name is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields[\"reason_key\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		}
+	]
 }

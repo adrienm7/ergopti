@@ -540,6 +540,9 @@ InstallSendNoOps()
 #Include unit/platform/input/test_clipboard_plain_recovery.ahk
 #Include unit/platform/input/test_native_editor_admission.ahk
 #Include unit/platform/input/test_native_editor_shipped_port.ahk
+#Include unit/platform/input/test_clipboard_plain_protocol.ahk
+#Include unit/platform/input/test_clipboard_restore_debt_log.ahk
+#Include unit/platform/input/test_clipboard_receipt_refusals.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
 #Include unit/platform/input/test_suppressive_inputhook_ownership.ahk
@@ -1224,6 +1227,11 @@ global _AhkSubDir := ""
 #Include unit/tray/test_tray_bootstrap_surface.ahk
 #Include unit/tray/test_tray_menu_adapter.ahk
 #Include unit/tray/test_tray_startup_owners.ahk
+#Include unit/tray/test_tray_menu_adapter_refusals.ahk
+#Include unit/tray/test_menu_font_messages.ahk
+#Include unit/tray/test_menu_style_hook.ahk
+#Include unit/tray/test_notify_icon_paint.ahk
+#Include unit/tray/test_tray_startup_records.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
 #Include unit/menu/test_row_order.ahk
@@ -1503,6 +1511,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_diagnostics_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_frames_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_data_frames_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_entry_rows_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_owner_guards_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_frame_withdrawal_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
