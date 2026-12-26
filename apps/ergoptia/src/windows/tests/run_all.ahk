@@ -291,6 +291,10 @@ global _DefaultLogsDir := _LogsDir
 #Include ../menu/ui/builder/language_rows.ahk
 #Include ../menu/ui/builder/hotstring_app_rows.ahk
 #Include ../dictionary/menu_rows.ahk
+; No driver file calls the learned words yet: only their stories do (test_learned.ahk).
+#Include ../dictionary/engine/learned.ahk
+#Include ../dictionary/engine/learned_addresses.ahk
+#Include ../dictionary/engine/learned_host.ahk
 #Include ../_generated/features_manifest.ahk
 #Include ../menu/engine/manifest_reader.ahk
 ; Native manifest-built menu rows use the same pure label owner as tray boot.
