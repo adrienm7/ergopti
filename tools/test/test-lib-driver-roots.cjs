@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { driverNames, isDriverMarkerPath } = require('../lib/driver-roots.cjs');
+const { driverNames, isDriverMarkerPath } = require('../lib/drivers/driver-roots.cjs');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-drivers-'));
 try {

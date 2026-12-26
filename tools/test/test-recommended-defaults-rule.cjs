@@ -30,15 +30,15 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { parse: parseToml } = require('smol-toml');
-const { scriptTokens, stripComments } = require('../lib/script-source.cjs');
+const { scriptTokens, stripComments } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const read = (rel) => readSourceFile(appPath(rel));
@@ -82,7 +82,7 @@ for (const platform of ['ahk', 'hs', 'linux'])
 // 3. The menu says why and how to avoid the double action, behind « Infos… ».
 const en = fillCatalogue(JSON.parse(read('_shared/core/i18n/data/locales/en.json')));
 // The menu rows live in the tray-menu source, beside the generated manifest.
-const doc = { menu: require('../lib/menu-source.cjs').readMenuTables(parseToml) };
+const doc = { menu: require('../lib/menu/menu-source.cjs').readMenuTables(parseToml) };
 const gesturesMenu = (doc.menu && doc.menu.gestures_menu) || [];
 const infoRow = gesturesMenu.find((r) => r.id === 'gesture_recommended_info');
 assert.ok(infoRow && infoRow.type === 'command', 'the Gestures menu declares the Infos command');

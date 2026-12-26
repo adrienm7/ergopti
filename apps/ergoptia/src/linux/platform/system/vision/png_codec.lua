@@ -9,7 +9,7 @@
 --- The deflate stream goes through the system zlib (libz.so.1) by the FFI.
 ---
 --- FEATURES & RATIONALE:
---- 1. The shared gray: every pixel is auto_click_matcher.gray of its colour, so
+--- 1. The shared gray: every pixel is auto_click_matcher.gray of its color, so
 ---    a template scores against a capture exactly as a library image does.
 --- 2. The common PNGs: 8-bit gray, gray with alpha, RGB, RGBA and palette,
 ---    non-interlaced, with the five row filters. Alpha is ignored: a template
@@ -26,7 +26,7 @@ local Matcher = require("shortcuts.engine.keep_awake.auto_click_matcher")
 local SIGNATURE = "\137PNG\r\n\26\n"
 -- The screen vision reasons this codec answers.
 local REASON = { unreadable = "template_unreadable", unavailable = "capture_unavailable", refused = "capture_refused" }
---- Bytes per pixel of each supported colour type at bit depth 8.
+--- Bytes per pixel of each supported color type at bit depth 8.
 local CHANNELS = { [0] = 1, [2] = 3, [3] = 1, [4] = 2, [6] = 4 }
 --- zlib's Z_OK and its best-speed level, part of the zlib API.
 local Z_OK = 0

@@ -209,9 +209,9 @@ ergoptia --tray --verbose
   there is no icon, and that is a property of GNOME rather than a bug here.
 - **dwm, i3, older XFCE**: run `snixembed` alongside.
 
-In the menu, check that: each hotstring category is a SUBMENU with its localised
+In the menu, check that: each hotstring category is a SUBMENU with its localized
 name and its entry count; its sections are listed with their own counts; toggling
-a category greys its sections; and the toggle survives a daemon restart.
+a category grays its sections; and the toggle survives a daemon restart.
 
 ---
 
@@ -224,7 +224,7 @@ Type the first characters of a trigger.
 focus (keep typing: the characters must land in your document) and must not
 absorb a click (click through it).
 
-**Expect** it to be tinted with the category's colour when "coloured previews" is
+**Expect** it to be tinted with the category's color when "colored previews" is
 on, and untinted when off.
 
 Under GNOME Wayland the panel will appear at the bottom of the screen rather than

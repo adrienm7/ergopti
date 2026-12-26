@@ -61,9 +61,7 @@ function M.new(options)
 			cancel_requested = false,
 			acquisition_valid = false,
 			delivery_requested = false,
-			delivery_seen = false,
 			delivery_during_acquisition = false,
-			native_settled = false,
 			observer_attached = false,
 			settled = false,
 			handle = nil,
@@ -76,7 +74,7 @@ function M.new(options)
 		local deliver_owner
 		local observe_owner
 		release_owner = function()
-			if owner.settled == true then return false end
+			if owner.settled == true then return end
 			owner.settled = true
 			if slots[slot] == owner then slots[slot] = nil end
 			local callbacks = owner.settlement_callbacks
@@ -88,20 +86,19 @@ function M.new(options)
 						label, tostring(callback_error))
 				end
 			end
-			return true
 		end
 		observe_owner = function()
-			if owner.settled == true or owner.observer_attached == true then return true end
+			if owner.settled == true or owner.observer_attached == true then return end
 			local handle = owner.handle
 			if type(handle) ~= "table" or handle.timer == nil then
-				owner.native_settled = true
 				if owner.delivery_requested == true then
-					return deliver_owner()
+					deliver_owner()
+					return
 				end
 				if owner.cancel_requested == true or owner.acquisition_valid ~= true then
 					release_owner()
 				end
-				return true
+				return
 			end
 			-- Publish observer ownership before registration because onSettled may
 			-- synchronously call back for an already-settled native handle.
@@ -109,7 +106,6 @@ function M.new(options)
 			local observed_ok, observed = xpcall(function()
 				return scheduler.onSettled(handle, function()
 					owner.observer_attached = false
-					owner.native_settled = true
 					if owner.delivery_requested == true then
 						deliver_owner()
 					elseif owner.cancel_requested == true or owner.acquisition_valid ~= true then
@@ -121,31 +117,26 @@ function M.new(options)
 				owner.observer_attached = false
 				logger.error(log, "%s timer settlement observer refused: %s.",
 					label, tostring(observed_ok and observed or observed))
-				return false
 			end
-			return true
 		end
 		deliver_owner = function()
-			if owner.delivery_seen == true or owner.settled == true then return false end
+			if owner.settled == true then return end
 			owner.delivery_requested = true
 			if owner.acquiring == true then
 				owner.delivery_during_acquisition = true
-				return false
+				return
 			end
 			local handle = owner.handle
 			if type(handle) == "table" and handle.timer ~= nil then
 				observe_owner()
-				return false
+				return
 			end
-			owner.native_settled = true
 			local authorized = owner.acquisition_valid == true
 				and owner.cancel_requested ~= true
 				and slots[slot] == owner
-			owner.delivery_seen = true
 			release_owner()
-			if not authorized then return false end
+			if not authorized then return end
 			callback()
-			return true
 		end
 		local candidate
 		local ok, handle_or_error, committed = xpcall(function()
@@ -171,13 +162,11 @@ function M.new(options)
 				return scheduler.cancel(candidate)
 			end, debug.traceback)
 			if cancel_ok and settled == true then
-				owner.native_settled = true
 				release_owner()
 			else
 				observe_owner()
 			end
 		else
-			owner.native_settled = true
 			release_owner()
 		end
 		logger.error(log, "%s timer acquisition refused: %s.",
@@ -205,7 +194,6 @@ function M.new(options)
 		owner.acquisition_valid = false
 		local handle = owner.handle
 		if type(handle) ~= "table" or handle.timer == nil then
-			owner.native_settled = true
 			owner.settled = true
 			if slots[slot] == owner then slots[slot] = nil end
 			return true
@@ -214,7 +202,6 @@ function M.new(options)
 			return scheduler.cancel(handle)
 		end, debug.traceback)
 		if ok and settled_or_error == true then
-			owner.native_settled = true
 			owner.settled = true
 			if slots[slot] == owner then slots[slot] = nil end
 			return true

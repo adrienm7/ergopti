@@ -998,6 +998,10 @@ local function handle_key(event_obj)
 			end
 		end
 
+		-- Drop synthetic OS-signal keys before any logging or metric update: one
+		-- sent while a modifier is held is still no shortcut of the user's
+		if SILENT_KEYCODES[keycode] then discard_roi_word(); return end
+
 		-- Shortcuts: flush then log immediately without entering the typing pipeline.
 		-- Current-process shortcuts (including paste-backed replacements) already
 		-- returned through the provenance guard above, independent of eventtap order.
@@ -1017,9 +1021,6 @@ local function handle_key(event_obj)
 			end
 			return
 		end
-
-		-- Drop synthetic OS-signal keys before any logging or metric update
-		if SILENT_KEYCODES[keycode] then discard_roi_word(); return end
 
 		-- getCharacters(false) returns the actual composed character for the current
 		-- keyboard layout; nil/empty means a dead-key that needs another stroke to resolve.

@@ -132,7 +132,9 @@ end
 --- @param phase string Diagnostic phase.
 --- @return boolean committed
 local function apply_shortcut_row_posture(shortcuts, id, enabled, phase)
-	local lifecycle = enabled and shortcuts.enable or shortcuts.disable
+	-- No `and … or`: a missing `enable` must be refused, never become `disable`.
+	local lifecycle
+	if enabled then lifecycle = shortcuts.enable else lifecycle = shortcuts.disable end
 	if type(lifecycle) ~= "function" then
 		Logger.error(LOG, "Shortcut '%s' %s refused because its lifecycle is unavailable.",
 			tostring(id), tostring(phase))
@@ -520,7 +522,8 @@ function M.build(ctx)
 	--- @param previous boolean Previously committed binding state.
 	--- @return boolean committed True only after exact runtime commitment.
 	local function apply_shortcut_posture(enabled, label)
-		local lifecycle = enabled and shortcuts.resume_bindings or shortcuts.pause_bindings
+		local lifecycle
+		if enabled then lifecycle = shortcuts.resume_bindings else lifecycle = shortcuts.pause_bindings end
 		if type(lifecycle) ~= "function" then
 			Logger.error(LOG, "Shortcuts toggle refused because its lifecycle contract is incomplete.")
 			return false

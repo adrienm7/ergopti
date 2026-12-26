@@ -15,5 +15,6 @@
 require('../support/video-scenes-story-openings.cjs');
 require('../support/video-scenes-story-writing.cjs');
 require('../support/video-scenes-story-keys.cjs');
+require('../support/video-scenes-details-story.cjs');
 
 console.log('video story scenes: OK');

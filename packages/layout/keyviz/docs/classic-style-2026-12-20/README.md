@@ -21,7 +21,7 @@ commit `a2dea9b9fb` (2026-11-20), keeping the new `.keylayout` data source. Scre
 | `7-board-2x-old-over-new.png`              | the presentation board at 2x, target above, restored below                                 |
 | `8-dead-key-variants-2x.png`               | the three dead-key marks on the same board at 2x, to choose one, and a Bépo dead-key board |
 | `9-ergol-stacked-pairs-2x.png`             | Ergo-L's keycap and dead-key boards at 2x: its stacked pairs                               |
-| `10-dead-key-gallery-2x.png`               | the fifteen dead-key marks: a neighbour, the ¨ and ^ dead keys of Ergopti v2.2 at 2x       |
+| `10-dead-key-gallery-2x.png`               | the fifteen dead-key marks: a neighbor, the ¨ and ^ dead keys of Ergopti v2.2 at 2x        |
 | `11-dead-key-best-three-2x.png`            | the whole Ergopti v2.2 board with the three proposed marks: `glow`, `dogear`, `engraved`   |
 | `12-dead-key-hatched-board-2x.png`         | the whole Ergopti v2.2 board with the chosen mark: each dead output hatches its half       |
 | `13-dead-key-hatched-close-up-2x.png`      | a half-hatched and a wholly hatched dead key beside a normal key, at 2x                    |
@@ -34,7 +34,7 @@ commit `a2dea9b9fb` (2026-11-20), keeping the new `.keylayout` data source. Scre
 - The thin white Noto Sans type (weight 300) at 0.4 of a key, words at 0.3, the space bar caption and AltGr at 0.28.
 - Black Tab, Caps Lock (🔒), Shift, Backspace, Enter, bottom row and space bar; the ISO bottom row reads Ctrl, Win,
   Alt, « Ergopti v2.2 » (7 units), AltGr, Ctrl, Option.
-- The frame (translucent grey, dark border, white glow, padding a fiftieth of the keyboard), the key sizes (a
+- The frame (translucent gray, dark border, white glow, padding a fiftieth of the keyboard), the key sizes (a
   sixteenth of 40vw + 25vh on the presentation boards, of 50vw on the reference board) and the option bar 5vh under
   the frame.
 - The frequency heat map from cyan (rare) to red (frequent) over white-tinted keys, Ergopti's home row in one pink
@@ -72,7 +72,7 @@ the key (labels). The fonts loaded on both pages (`document.fonts`): Noto Sans 1
 | Option bar buttons: font, size, line              | system-ui stack, 13.5, 20.25              | (unchanged)                             | (unchanged)                             |
 | Download buttons: font, size, line                | — (none)                                  | Noto Sans, 13.5, normal                 | system-ui stack, 13.5, 20.25            |
 
-The causes: keyviz's own key radius (0.12 of a key) and a rim that centred the legends 1.7 px high; the SVG's 0.08-key
+The causes: keyviz's own key radius (0.12 of a key) and a rim that centered the legends 1.7 px high; the SVG's 0.08-key
 margin squeezed into the first site's width, shrinking every key and character by 1.1 %; keyviz's 15-unit ISO
 widths; function symbols set regular; the frame padding of keyviz.css winning over the site's; the download buttons
 in keyviz's font. The classic look now draws flat keys with the first site's corners (`CLASSIC_DRAWING`) and line
@@ -98,31 +98,31 @@ By the same rule the `.keylayout` stacks four keys the first site printed single
 over « $ », « º » over « = », « ! » over the « ^ » dead key, and a Shift output over the « ¨ » dead key. A curated
 exception list would bring the first site's choice back for them, if wanted.
 
-## Contrast: the adjusted colours (WCAG 1.4.6, 7:1)
+## Contrast: the adjusted colors (WCAG 1.4.6, 7:1)
 
 White type on the old palette read under 7:1 on the lighter hues. The type is already white, and the gate measures
 it on the pixels under the glyphs with the text and its shadow taken out, so neither a lighter label nor a shadow
-or an outline could reach 7:1. Only the key's face changed, in its own hue, and only on the colours that failed: the
-smallest change of its saturation and lightness that brings the colour a visitor sees (the face over the board) to
-about 7.5:1, darkening that colour in perceptual lightness only (OKLab, hue and chroma kept). The edge, the border,
-the opacity and every colour already at 7:1 keep the old values.
+or an outline could reach 7:1. Only the key's face changed, in its own hue, and only on the colors that failed: the
+smallest change of its saturation and lightness that brings the color a visitor sees (the face over the board) to
+about 7.5:1, darkening that color in perceptual lightness only (OKLab, hue and chroma kept). The edge, the border,
+the opacity and every color already at 7:1 keep the old values.
 
-Face: `hsla(hue, saturation, lightness, opacity)` in keyviz.css and siteKeyboard.css. Seen: the median colour on the
+Face: `hsla(hue, saturation, lightness, opacity)` in keyviz.css and siteKeyboard.css. Seen: the median color on the
 site. Before: the gate's lowest reading (`G17.Fail.SvgPixels`) or the lowest key measured on the pixels. After: the
 lowest key measured on the pixels; the gate reads no failure on `/ergopti` and `/ergopti/presentation`. At the worst
 pixel of every key face (legends hidden as the gate hides them, the face scanned edge to edge), the lowest readings
 are 7.33:1 (frequency step 3), 7.36:1 (left ring, right pinky), 7.38:1 (left middle) and 7.51:1 (left pinky); a dead
-key's legends read as its neighbours' (`/ergopti`, 2x, white ink against the pixels within two pixels of it: the
-¨ key 7.56:1 and the ^ key 7.45:1 half or wholly hatched, their neighbour 7.45:1). The accessibility menu's high contrast still
+key's legends read as its neighbors' (`/ergopti`, 2x, white ink against the pixels within two pixels of it: the
+¨ key 7.56:1 and the ^ key 7.45:1 half or wholly hatched, their neighbor 7.45:1). The accessibility menu's high contrast still
 gives keyviz's contrast look.
 
-| Colour                   | Face before → after                        | Seen before → after | White before → after |
+| Color                    | Face before → after                        | Seen before → after | White before → after |
 | ------------------------ | ------------------------------------------ | ------------------- | -------------------- |
 | left middle (brown, 35°) | hsl(35, 100%, 70%) → hsl(35, 92%, 67.3%)   | #5e5041 → #5c4d3f   | 6.95 → 7.58:1        |
 | left ring (olive, 60°)   | hsl(60, 100%, 70%) → hsl(60, 61%, 51%)     | #5e6746 → #4d5635   | 5.45 → 7.46:1        |
 | left pinky (green, 115°) | hsl(115, 100%, 70%) → hsl(115, 71%, 58.4%) | #2d6848 → #215d3d   | 6.11 → 7.53:1        |
 | right pinky (cyan, 180°) | hsl(180, 100%, 70%) → hsl(180, 90%, 39.5%) | #296f94 → #09597c   | 5.21 → 7.45:1        |
-| no colours (teal, 190°)  | hsl(190, 100%, 70%) → hsl(190, 87%, 65.5%) | #295c74 → #255870   | 7.10 → 7.55:1        |
+| no colors (teal, 190°)   | hsl(190, 100%, 70%) → hsl(190, 87%, 65.5%) | #295c74 → #255870   | 7.10 → 7.55:1        |
 | frequency, other keys    | hsl(0, 0%, 100%) → hsl(0, 0%, 79.6%)       | #5e6575 → #4c5362   | 5.71 → 7.52:1        |
 | frequency step 0 (180°)  | hsl(180, 90%, 70%) → hsl(180, 71%, 41.7%)  | #367882 → #125b64   | 4.89 → 7.50:1        |
 | frequency step 1 (160°)  | hsl(160, 90%, 70%) → hsl(160, 67%, 43.9%)  | #367870 → #165d55   | 5.01 → 7.49:1        |
@@ -147,9 +147,9 @@ blue, purple and red keys as a rim as dark as the face or darker (−0.06 to +0.
 One rule now gives every hue the light-blue keys' step: the rim is the face as it shows over the board (its
 translucent fill mixed over `--keyviz-classic-backdrop`), OKLab lightness +0.09 (`--keyviz-classic-rim-lift`),
 chroma ×1.15 (`--keyviz-classic-rim-chroma`), in the face's own hue, drawn opaque. Black and dead keys keep the first
-site's grey rim. Measured on the restored board's pixels, every coloured key's rim is 0.088 to 0.140 lighter than its
+site's gray rim. Measured on the restored board's pixels, every colored key's rim is 0.088 to 0.140 lighter than its
 face (the board under it is a gradient); the browser walk's `exerciseBoardRims` recomputes the rule from the resolved
-colours of every key, within 0.01. The rims carry no text; high contrast draws keyviz's contrast look, which keeps
+colors of every key, within 0.01. The rims carry no text; high contrast draws keyviz's contrast look, which keeps
 its own shadow.
 
 ## Dead-key marks
@@ -157,7 +157,7 @@ its own shadow.
 `8-dead-key-variants-2x.png` draws the same board with each mark (keyviz `deadMark`; the site keeps `corner` until the
 maintainer chooses; the others then go):
 
-- A, `corner`: the corner of the dead-key colour, as now.
+- A, `corner`: the corner of the dead-key color, as now.
 - B, `banner`: a dark band along the key's foot, under the stacked legends, with the words of `keyviz.dead_key` in
   the page's language (« touche morte », « dead key », « Tottaste »… in the 21 locales). They fit unabridged at about
   5.5 px on a 1440 px screen, small; white on the band reads above 12:1.
@@ -184,7 +184,7 @@ the chosen one, below).
 
 Every tint is the finger's face at its keys' 35 % or white at most 17 %, so the legends keep their 7:1. Measured on
 the gallery page at 2x as white ink against the pixels within two pixels of it, the legends hidden: every dead key
-reads at least as well as its neighbouring normal key (6.8 to 7.0:1 on that page's board, 7.5:1 on the site's), the
+reads at least as well as its neighboring normal key (6.8 to 7.0:1 on that page's board, 7.5:1 on the site's), the
 clear ones near 11.4 to 16.4:1. The first drafts of `dotted`, `hatched` and `dots` fell to 3.2, 6.3 and 4.1:1, and
 were toned down to that bound. The three proposed in `11-dead-key-best-three-2x.png`: `glow`, which reads at a glance
 and stays in the finger palette; `dogear`, the most explicit (a corner to turn over); `engraved`, the quietest.
@@ -195,12 +195,12 @@ whole face when both are; the halves split between the two stacked legends (0.48
 each other over 0.06 of a key, inside the key's rounded outline. A view of one layer (the base alone, Shift alone, a
 dead key's outputs) hatches the whole face of a key dead in it. The hatching is the finger's face at its keys' 35 %
 over the clear board and the live half keeps that face, so the legends read as on a normal key; a wholly hatched key
-keeps the first site's grey edge. The fourteen other marks, `deadMark` and `DEAD_MARKS` are gone; the high-contrast
-look hatches in its dead-key colour at 15 % (its dark theme's light type stays near 11:1).
+keeps the first site's gray edge. The fourteen other marks, `deadMark` and `DEAD_MARKS` are gone; the high-contrast
+look hatches in its dead-key color at 15 % (its dark theme's light type stays near 11:1).
 
 `12-dead-key-hatched-board-2x.png` is the whole Ergopti v2.2 board, `13-dead-key-hatched-close-up-2x.png` a
 half-hatched key (the ¨ key: its base dead, its Shift « \_ » not) and a wholly hatched one (the same key in the base
-layer view), with a normal neighbour.
+layer view), with a normal neighbor.
 
 A dead key's accessible name says which output is dead, with its layer: « touche morte ¨, Maj \_ » when the base is,
 « Maj touche morte ¨ » when Shift is (the view model's `deadKey` label and layer names).
@@ -213,8 +213,8 @@ a superscript or subscript, « _ », « ° »… keeps its ink small and high or
 (« : » over « . », the first site's own stacks) does not. In a browser, keyviz now measures each stacked glyph's ink
 in the legends' font (a canvas, measured again when a web font subset loads) and:
 
-- draws a mark (one symbol, not a letter, digit or plain punctuation, its ink under half an em and off its centre by
-  more than 0.15 em) at a character's size, 0.4 of a key, its ink centred on its slot;
+- draws a mark (one symbol, not a letter, digit or plain punctuation, its ink under half an em and off its center by
+  more than 0.15 em) at a character's size, 0.4 of a key, its ink centered on its slot;
 - keeps everything else on the first site's line boxes and size;
 - shrinks the marks, then both glyphs, down to the smallest legend, until the two inks keep 0.04 of a key between
   them, and keeps both inks 0.04 of a key inside the key.

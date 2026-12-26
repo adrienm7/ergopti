@@ -117,7 +117,7 @@ if (!TYPED_COUNT.test('codes.length !== 21')) errors.push('the typed-count check
 let toolsRead = 0;
 for (const folder of ['tools.lib', 'tools.build', 'tools.codegen']) {
 	const dir = repoPaths.abs(folder);
-	for (const name of fs.readdirSync(dir)) {
+	for (const name of fs.readdirSync(dir, { recursive: true })) {
 		if (!/\.(?:cjs|js|mjs)$/.test(name)) continue;
 		toolsRead++;
 		if (TYPED_COUNT.test(read(p.join(dir, name))))

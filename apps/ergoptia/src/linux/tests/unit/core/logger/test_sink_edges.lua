@@ -103,6 +103,26 @@ helpers.describe("linux-logger-sink-nothing-missed", function()
 		end)
 	end)
 
+	helpers.it("a mirror refused in a new folder waits a whole interval from that move", function()
+		World.run(function(Sink, W)
+			World.install(Sink, W)
+			W.logs_dir = "/moved/logs"
+			local mirror = World.errors_file(W.logs_dir)
+			W.refuse[mirror], W.clock = true, W.clock + 100000
+			helpers.assert_eq(Sink.repoint(), true)
+			local function tries()
+				local count = 0
+				for _, open in ipairs(W.opens) do if open.path == mirror then count = count + 1 end end
+				return count
+			end
+			W.logger.emit(World.line("first", "ERROR"), "error")
+			helpers.assert_eq(tries(), 1, "the move's own try")
+			W.clock = W.clock + W.interval
+			W.logger.emit(World.line("second", "ERROR"), "error")
+			helpers.assert_eq(tries(), 2)
+		end)
+	end)
+
 	helpers.it("a main file refused at a rollover waits a whole interval before one retry", function()
 		World.run(function(Sink, W)
 			World.install(Sink, W)

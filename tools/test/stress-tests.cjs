@@ -27,7 +27,8 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
 const { checksFromJournals } = require('./lib/change-verdict.cjs');
@@ -101,9 +102,9 @@ async function luaRound(options, plan, host) {
 	const prefix = `${APP_ROOT}/${options.suite}/`;
 	const files = options.files
 		? readList(options.files)
-		: gitPaths(REPO_ROOT, ['ls-files', '-z', '--', prefix])
+		: trackedUnder([prefix])
 				.filter((file) => isRunnableTest(file, options.suite))
-				.map((file) => file.slice(prefix.length));
+				.map((file) => runnerPath(file).slice(prefix.length));
 	const red = new Map();
 	const outcome = await runLuaShards({
 		driver: options.suite,

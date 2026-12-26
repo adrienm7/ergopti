@@ -15,7 +15,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const launcher = path.join(

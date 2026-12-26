@@ -16,10 +16,10 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { create } = require('../ci/publication-plan.cjs');
-const { verdict } = require('../ci/common-site-verdict.cjs');
-const { SITE_CHAIN_JOBS } = require('../ci/change-impact.cjs');
-const products = require('../lib/products.cjs');
+const { create } = require('../ci/release/publication-plan.cjs');
+const { verdict } = require('../ci/verdicts/common-site-verdict.cjs');
+const { SITE_CHAIN_JOBS } = require('../ci/scope/change-impact.cjs');
+const products = require('../lib/product/products.cjs');
 
 let checks = 0;
 const base = {
@@ -138,7 +138,7 @@ const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'common-ve
 try {
 	const file = path.join(folder, 'publication-plan.json');
 	fs.writeFileSync(file, JSON.stringify(ranPlan) + '\n');
-	const script = path.join(__dirname, '..', 'ci', 'common-site-verdict.cjs');
+	const script = path.join(__dirname, '..', 'ci', 'verdicts/common-site-verdict.cjs');
 	const run = (args, results) =>
 		spawnSync(process.execPath, [script, ...args], {
 			encoding: 'utf8',

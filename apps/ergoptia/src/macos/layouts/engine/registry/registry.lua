@@ -292,6 +292,8 @@ M._default_deps = default_deps
 local _entries = RegistryEntries.install(M, {
 	store = Store, read_shared_json = read_shared_json, logger = Logger, tag = LOG, platform = PLATFORM,
 	settings = function() return M.settings() end,
+	shared_root = function() return require("core.fs.engine.paths").shared_root() end,
+	getenv = os.getenv,
 	default_deps = default_deps,
 	scope = function(deps) return deps end,
 	config_dir = function() return ConfigPaths.get_config_dir() end,
@@ -407,7 +409,7 @@ end
 --- (_shared/layouts/engine/manager_bridge.lua): every installed layout can be
 --- added back to the enabled input sources; nothing installs for every user,
 --- since no elevated copy to /Library/Keyboard Layouts exists (install.lua
---- install_system), so that button is greyed with its reason.
+--- install_system), so that button is grayed with its reason.
 M.CAPABILITIES = {
 	install_system = { scope = "none", reason = "layout_manager.reason_system_install_macos" },
 	add_source = { scope = "all" },

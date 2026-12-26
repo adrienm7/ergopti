@@ -18,12 +18,17 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { letterPairs, oneHandWords, pinkyAtRest, rolls } = require('../lib/hand-use.cjs');
-const { LETTERS, againstChance } = require('../lib/letter-chance.cjs');
-const { ranks } = require('../lib/layout-ranks.cjs');
-const { letterPlaces } = require('../lib/letter-places.cjs');
-const { capitals, commonWords } = require('../lib/text-use.cjs');
-const { keyUse } = require('../lib/key-use.cjs');
+const {
+	letterPairs,
+	oneHandWords,
+	pinkyAtRest,
+	rolls
+} = require('../lib/layouts/analysis/hand-use.cjs');
+const { LETTERS, againstChance } = require('../lib/layouts/analysis/letter-chance.cjs');
+const { ranks } = require('../lib/layouts/analysis/layout-ranks.cjs');
+const { letterPlaces } = require('../lib/layouts/analysis/letter-places.cjs');
+const { capitals, commonWords } = require('../lib/layouts/analysis/text-use.cjs');
+const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 
 {
 	const layout = {

@@ -26,7 +26,7 @@ const os = require('os');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LLM_ROOT = path.join(ROOT, 'apps', 'ergoptia', 'src', 'macos', 'ai', 'engine');

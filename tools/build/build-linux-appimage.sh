@@ -271,9 +271,9 @@ echo "  Launcher: usr/bin/ergoptia"
 # ----------------------------------------------------------------------
 # appimagetool refuses an AppDir without a top-level .desktop file, and matches
 # its Icon key against the icon file sitting beside it.
-# The entry comes from tools/lib/app-metadata.cjs, shared with the other
+# The entry comes from tools/lib/product/app-metadata.cjs, shared with the other
 # packages and the macOS and Windows builds.
-node "$PROJECT_ROOT/tools/lib/app-metadata.cjs" desktop-entry --exec ergoptia --icon ergoptia --autostart \
+node "$PROJECT_ROOT/tools/lib/product/app-metadata.cjs" desktop-entry --exec ergoptia --icon ergoptia --autostart \
   > "$APPDIR/ergoptia.desktop"
 echo "  Desktop entry: ergoptia.desktop"
 

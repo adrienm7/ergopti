@@ -56,7 +56,7 @@ user's file; the previous file stays as `<file>.old` (a hard link taken before
 the swap, so a file system without links refuses the update). It is not the
 tarball's native artifact path: that one stages in the daemon's private
 publication folder, which cannot be renamed into the user's folder. The row
-is greyed, with a reason, only for a refusal of the moment (folder or file not
+is grayed, with a reason, only for a refusal of the moment (folder or file not
 writable by the user, or a release older than this decision that publishes no
 AppImage checksum, which is announced with the download page as before). The
 restart runs `$APPIMAGE` through the same relay and watcher as a tree
@@ -216,7 +216,7 @@ The field run's tray check (`diagnostics/engine/field_check/tray_check.lua`) rea
 `com.canonical.dbusmenu` export with `busctl --user --json=short --` from a child process
 (`diagnostics/adapters/bus_query.lua`): a call from the daemon would wait on the GTK loop that has to answer it. The
 `--` is required because GetLayout's recursion depth `-1` is otherwise parsed as an option, and Event prints nothing,
-so an empty reply is a success. Submenus are lazy: AboutToShow fills them, which is also the activate that unticked
+so an empty reply is a success. Submenus are lazy: AboutToShow fills them, which is also the activate that unchecked
 Hotstrings on Plasma; `tests/hardware/run_field_tray_check.lua` (`dbus-run-session -- xvfb-run -a luajit …`) proves
 the check against real libdbusmenu-gtk and fails when `reassert_check` is removed. Action: a new tray assertion goes
 into that check and that proof, never into a synchronous bus call from the daemon.
@@ -266,7 +266,7 @@ The gesture reader decodes the touchpad evdev node without a grab, so the deskto
 (GNOME 47 and later) acts on the same touches: the nine two-finger slots fight
 with scrolling or the secondary click, and no code here can stop the desktop's
 own gesture without taking the grab. Since 2026-12-19 (maintainer, as on macOS)
-`gestures/engine/slot_report.lua` `slot_held_by_desktop` greys those rows with
+`gestures/engine/slot_report.lua` `slot_held_by_desktop` grays those rows with
 `platform_reason.linux_desktop_owns_two_finger_gestures` and `dispatch_gesture`
 holds them, binding kept; the reader start names each bound one. Freeing them
 when the desktop turned two-finger scrolling or tap to click off needs a
@@ -276,7 +276,7 @@ can move, focus or close a window, so no Linux tool can add those actions there.
 
 ### project-linux-tap-to-click-is-re-derived-from-the-touch
 
-libinput synthesises a tap-to-click above evdev, so the kernel never reports
+libinput synthesizes a tap-to-click above evdev, so the kernel never reports
 its button; Windows and macOS count it because their hooks see the button.
 The keyboard hook forwards every touch report of a pointer source as a
 `contact` and stamps each `frame` with the kernel time; `pointer_metrics`
@@ -342,7 +342,7 @@ so it fails on a host without luaposix too.
 
 luv before 1.44.2 keys a `uv_dir` handle by its address in the registry: once
 `fs_closedir` frees that address, glibc's tcache hands it to the next
-`fs_opendir`, and the closed handle's finaliser, run whenever the collector
+`fs_opendir`, and the closed handle's finalizer, run whenever the collector
 reaches it, closes the live directory, whose own closedir frees it again
 (`free(): double free detected in tcache 2`, CI run 47882699395). Ubuntu
 22.04's lua-luv is 1.36.0-0, so the private runtime must never stage the
@@ -461,7 +461,7 @@ stop). They replaced kanata, which needed glibc 2.39 (absent on Debian 12 and
 Ubuntu 22.04), was never started by the daemon, and broke its whole config on
 one free-text action. No Linux release had been installed, so nothing
 migrates an old kanata unit. Action: do not reintroduce an external remapper or a `kanata.kbd` release asset; change
-tap-hold behaviour in the engine and its loader/writer, with Lua tests.
+tap-hold behavior in the engine and its loader/writer, with Lua tests.
 
 ### project-linux-a-key-set-apart-has-a-code-of-its-own
 
@@ -524,7 +524,7 @@ key-claiming layer asks `AiActions.blocked` before claiming; extend
 `test_ai_off_disarms_ai_actions.lua` and `test_tap_hold_ai_off.lua`. The agent's
 manual actions (`llm_agent_selection`, `llm_agent_command`) refuse with the AI
 off (`agent_refused`, notice `llm.manual_prediction.disabled`), and the picker
-greys them through the `ai:on` requirement token of `actions.toml`, which all
+grays them through the `ai:on` requirement token of `actions.toml`, which all
 three drivers understand (Linux `requirement_holds`).
 
 ### project-linux-the-ai-completes-its-own-typing-context
@@ -598,7 +598,7 @@ grouping, in `--no-grab` mode) needs a real-machine check.
 
 ### project-linux-the-menu-builder-is-pinned-token-by-token
 
-`tools/lib/menu-native-llm-parent-binding.cjs` and the language-owner binding
+`tools/lib/menu/menu-native-llm-parent-binding.cjs` and the language-owner binding
 read `menu/ui/builder/builder.lua` token by token. A new top-level `local` (an
 import, a helper table, a function) in that file turns `test-menu-parity` and
 `test-hotstring-category-submenu-order` red. Put helpers in their own module and
@@ -719,12 +719,12 @@ the scheme to HTTP and HTTPS, never downgrades HTTPS, and does not follow
 redirects for credentialed requests. Bodies go through `--data-raw` or an
 inherited anonymous pipe, never argv; an empty header value uses curl's `Name;`
 form; CR, LF or NUL in a header is refused before an incumbent request is
-cancelled. The Windows and macOS adapters do not all follow these rules yet (see
+canceled. The Windows and macOS adapters do not all follow these rules yet (see
 the TODO parity backlog).
 
 ### project-linux-libuv-and-replacement-rules
 
-Validate and compose a replacement request before cancelling the incumbent owner
+Validate and compose a replacement request before canceling the incumbent owner
 (HTTP, owned HTTP, digest); the updater and the layout registry own separate
 digest slots. Capture each libuv handle inside its protected constructor,
 require start receipts rather than `pcall` success, call `update_time` before
@@ -745,7 +745,7 @@ open, SIGSEGV. `core/lifecycle/engine/shutdown/signal_handlers.lua` `reserve_web
 anything loads WebKit; verify with the process `SigCgt` mask
 (`tests/hardware/run_webkit_gc_signal.lua`). JSC still prints "invalid option:
 JSC*SIGNAL_FOR_GC=12": its option parser reads every `JSC*\*` variable, while
-WTF honours this one. A new signal the daemon handles must not be 12.
+WTF honors this one. A new signal the daemon handles must not be 12.
 
 ### project-linux-a-refused-window-is-delivered-or-explained
 
@@ -790,7 +790,7 @@ by path from the registry at two moments of the same run and compare.
 An editor renames its window at the first key ("\*name", modified) and a page
 counts its messages while one types. The worker used to answer that name event
 with "unknown": the guard withdrew the field, emptied the typed text and
-cancelled the prediction until a helper process had identified the application
+canceled the prediction until a helper process had identified the application
 again, so the first letter was always lost and, when that took longer than the
 word (a slow CI host, 2026-11-25 to 2026-12-13), so was the prediction. It
 looked like our own preview window taking the focus; the event's process was
@@ -1036,7 +1036,7 @@ scopes it covers, or a `command -v`/`has_command` probe in every launching file
 of the probed scopes, host scripts included. No entry may rest on its
 justification alone, and none is "tolerated". A test's refusal fixture names a
 path under a root no system creates (`/nonexistent/...`), which the gate
-recognises structurally and refuses in a driver file. A command stored in a table
+recognizes structurally and refuses in a driver file. A command stored in a table
 field, built from a parameter or probed through a loop variable is invisible to
 the scan, so probe it by literal name. The gate has no warn-only state: an
 unbacked program fails it (`cmp` from diffutils was the first one).
@@ -1142,7 +1142,7 @@ from a workflow of the push.
 
 `deploy-site.yml` listened to `workflow_run` completions of CI on main and dev,
 and GitHub labels every such run with the default branch (main) whatever the
-producer's branch. A failed or cancelled dev push therefore looked like a red
+producer's branch. A failed or canceled dev push therefore looked like a red
 "site deployment on main" at the admission step ("event must be a completed
 successful push"), while the real main deployment had succeeded. The receiver
 job now runs only for a manual dispatch or a successful push producer; the
@@ -1291,7 +1291,7 @@ every blocking dialog must go through `core/ui/ui/modal.lua`
 (`keyboard_hook.while_released`). The dialog is Ergopti's own GTK 3 child
 process (`core/ui/ui/dialog_host.lua`, LuaJIT FFI, started by `core/ui/ui/native_dialog.lua`
 with the daemon's interpreter), never zenity or kdialog: its command line is
-the zenity subset the sites wrote, exit 0 accepted, 1 cancelled, 69 no display
+the zenity subset the sites wrote, exit 0 accepted, 1 canceled, 69 no display
 or no GTK 3 (never read as a No). It stays a separate process so the modal
 release keeps owning the keyboard; `tools/test/test-linux-native-dialog-titles.py`
 drives it live on Xvfb. (2) The webview manager decoded page
@@ -1517,7 +1517,7 @@ managed Python reach root as arguments (`--installation-method`, `--python`),
 root runs `--skip-activation` and the user `--activate-only`. pkexec exits 126
 when the dialog is dismissed and 127 when no authorization was obtained (no
 polkit agent included); a Flatpak cannot reach the host's pkexec and root
-cannot read an AppImage's FUSE mount, so both grey the action. Action: never
+cannot read an AppImage's FUSE mount, so both gray the action. Action: never
 pkexec a script that can download, and never run the activation as root.
 
 ### project-arch-recipe-repacks-the-release-tarball
@@ -1551,7 +1551,7 @@ group alone) share one container, one runner (`run-linux-distro-unit.sh <distro>
 unit|integration`) and one log diagnostic
 (`tools/test/linux_distro_suite_diagnostic.py`), and `linux-install-matrix.cjs`
 refuses a coverage manifest whose rows miss an archive distribution. Unsigned stable Windows
-releases are a standing authorisation (`stable_windows_signing_exception.json`)
+releases are a standing authorization (`stable_windows_signing_exception.json`)
 until SignPath signing is integrated.
 
 ### project-site-structure-and-nested-routes

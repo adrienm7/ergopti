@@ -30,7 +30,7 @@ assert.strictEqual(vectors.version, shared.version, 'the corpus follows the shar
 
 const codegen = spawnSync(
 	process.execPath,
-	[path.join(ROOT, 'tools/codegen/codegen-keystats-tokens.cjs'), '--check'],
+	[path.join(ROOT, 'tools/codegen/metrics/codegen-keystats-tokens.cjs'), '--check'],
 	{ encoding: 'utf8' }
 );
 assert.strictEqual(codegen.status, 0, `generated tables are stale: ${codegen.stderr}`);

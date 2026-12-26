@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shipped Files Antivirus Heuristics Test
  * DESCRIPTION:
- * Runs tools/ci/shipped-av-surface.cjs on this checkout (every file the
+ * Runs tools/ci/security/shipped-av-surface.cjs on this checkout (every file the
  * Windows bundle, the macOS app and the Linux packages ship, listed by their
  * own packaging owners, and every tracked text file for an encoded
  * executable), and proves each rule can fail: one fixture per rule that the
@@ -18,7 +18,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const Gate = require('../ci/shipped-av-surface.cjs');
+const Gate = require('../ci/security/shipped-av-surface.cjs');
 const { shared } = require('../lib/paths.cjs');
 
 const policy = Gate.validatePolicy(JSON.parse(fs.readFileSync(Gate.POLICY_PATH, 'utf8')));

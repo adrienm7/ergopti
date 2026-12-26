@@ -36,7 +36,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { shared } = require('../lib/paths.cjs');
-const identifiers = require('../lib/identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
 const { createArchives, resolveArchives } = require('./macos-release-archives.cjs');
 const { signArchives, generateAppcast } = require('./macos-release-publication.cjs');
 

@@ -174,7 +174,7 @@ function M.parse_keyboard_defaults(text)
 		fields.XKBOPTIONS, "keyboard-defaults")
 end
 
---- Reads the XKB_DEFAULT_* variables wlroots compositors honour.
+--- Reads the XKB_DEFAULT_* variables wlroots compositors honor.
 --- @param getenv function|nil Defaults to os.getenv.
 --- @return table|nil
 function M.from_env(getenv)

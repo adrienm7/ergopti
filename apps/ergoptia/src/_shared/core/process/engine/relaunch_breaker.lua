@@ -108,7 +108,6 @@ function M.new(opts)
 		if requested == true then return false end
 		if lived_ms >= opts.stable_ms then
 			failures = 0
-			not_before_ms = nil
 			return false
 		end
 		failures = failures + 1

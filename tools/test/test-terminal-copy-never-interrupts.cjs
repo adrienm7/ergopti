@@ -16,7 +16,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { chordsOf, readChords } = require('../codegen/codegen-terminal-chords.cjs');
+const { chordsOf, readChords } = require('../codegen/actions/codegen-terminal-chords.cjs');
 
 const { linux, windows } = readChords();
 for (const [os, section] of Object.entries({ linux, windows })) {

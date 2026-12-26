@@ -223,13 +223,15 @@ end
 --- @param home string Absolute home folder, without a trailing slash.
 --- @return table rewrites
 function M.rewrites(home)
-	local old = {}
+	local rules = {}
 	for _, name in ipairs(AppDirs.migration.former_macos) do
 		local relative = renamed(AppDirs.macos.relative, name)
-		old[#old + 1] = home .. "/" .. relative
-		old[#old + 1] = "~/" .. relative
+		local folder = home .. "/" .. relative
+		-- One rule per former folder: its source says whether that one was emptied.
+		rules[#rules + 1] = { key = AppDirs.override_key, old = { folder, "~/" .. relative },
+			new = home .. "/" .. AppDirs.macos.relative, source = folder }
 	end
-	return { { key = AppDirs.override_key, old = old, new = home .. "/" .. AppDirs.macos.relative } }
+	return rules
 end
 
 --- The paths.toml rewrites of the folders that moved under a key naming them: a

@@ -19,10 +19,10 @@ const ENTRY = (file) => `./${require('node:path').posix.join('src', 'web', file)
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const codegen = require('../../../codegen/codegen-keyviz-bundle.cjs');
+const codegen = require('../../../codegen/layouts/codegen-keyviz-bundle.cjs');
 const { sandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-keyviz-bundle.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-keyviz-bundle.cjs`;
 const PKG = repoPath('{keyviz}');
 const OUT = `${repoPath('{lab.ui}')}/_generated`;
 const FULL = `${OUT}/keyviz_bundle.js`;

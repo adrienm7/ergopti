@@ -58,10 +58,11 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN = appPath('windows');
@@ -111,7 +112,7 @@ check(
 	entry.includes('ai/engine/bridge.ahk'),
 	'Ergoptia.ahk must include the AI runtime through ai/graph.ahk'
 );
-const runAll = includesOf(read('tests/run_all.ahk'));
+const runAll = includesOf(windowsSuite());
 const bench = includesOf(read('tests/bench_parity_process_prediction.ahk'));
 const position = (list, target) => list.indexOf(target);
 
@@ -200,7 +201,10 @@ const TESTS = {
 };
 for (const [test, needle] of Object.entries(TESTS)) {
 	check(runAll.includes(test), `tests/run_all.ahk must #Include ${test}`);
-	check(read(`tests/${test}`).includes(needle), `tests/${test} must exercise ${needle}`);
+	check(
+		fs.readFileSync(testPath('windows/tests', test), 'utf8').includes(needle),
+		`tests/${test} must exercise ${needle}`
+	);
 }
 
 // 2. The built-in order is the shared registry's id list.

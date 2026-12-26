@@ -86,9 +86,10 @@ _KL_SystemTimeStamp(Time) {
 
 ; The local UTC offset, in minutes east of UTC, in force at a UTC instant here.
 ; @param UtcStamp {String} The instant as a YYYYMMDDHH24MISS UTC time.
+; @param Zone {Buffer|Integer} The time zone, or 0 for this computer's.
 ; @returns {Integer} The offset.
-KL_UtcOffsetAt(UtcStamp) {
-	LocalTime := NativeZoneLocalFromUtc(NativeDynamicTimeZone(), _KL_StampSystemTime(UtcStamp), UtcStamp)
+KL_UtcOffsetAt(UtcStamp, Zone := 0) {
+	LocalTime := NativeZoneLocalFromUtc(Zone || NativeDynamicTimeZone(), _KL_StampSystemTime(UtcStamp), UtcStamp)
 	return DateDiff(_KL_SystemTimeStamp(LocalTime), UtcStamp, "Minutes")
 }
 
@@ -101,13 +102,14 @@ KL_CurrentUtcOffset() {
 ; A local timestamp as its UTC instant and the offset in force then: what the
 ; writer stores for a journal entry, which is stamped in local time.
 ; @param LocalTs {String} Local "YYYY-MM-DD HH:MM:SS[.fff]".
+; @param Zone {Buffer|Integer} The time zone, or 0 for this computer's.
 ; @returns {Map} ts (UTC, same fraction) and utc_offset_min (Integer).
-KL_TimestampFromLocal(LocalTs) {
+KL_TimestampFromLocal(LocalTs, Zone := 0) {
 	Fields := KL_TimestampFields(LocalTs)
 	if !Fields
 		throw ValueError("not a metrics timestamp: " . String(LocalTs))
 	LocalStamp := _KL_FieldsStamp(Fields)
-	Utc := NativeZoneUtcFromLocal(NativeDynamicTimeZone(), _KL_StampSystemTime(LocalStamp), LocalTs)
+	Utc := NativeZoneUtcFromLocal(Zone || NativeDynamicTimeZone(), _KL_StampSystemTime(LocalStamp), LocalTs)
 	UtcStamp := _KL_SystemTimeStamp(Utc)
 	return Map("ts", _KL_StampTimestamp(UtcStamp, Fields["fraction"]),
 		"utc_offset_min", DateDiff(LocalStamp, UtcStamp, "Minutes"))

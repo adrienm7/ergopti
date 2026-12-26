@@ -5,7 +5,7 @@
 # hand. The prerelease remap-runtime-v<version> gets the exact file of that
 # run, after these checks:
 #   - the run is a runtime-artifact build of this repository whose required jobs,
-#     each read by name, succeeded (tools/ci/remap-runtime-run-admission.cjs);
+#     each read by name, succeeded (tools/ci/release/remap-runtime-run-admission.cjs);
 #   - its runtime-pin.json names the version tools/build/remap_runtime_publish.py
 #     declares at the checked-out ref, and the release URL that version gets;
 #   - the file has the pin's size and SHA-256, and the tag does not exist;
@@ -74,7 +74,7 @@ jobs:
           RUN_ID: ${{ steps.request.outputs.run_id }}
         run: |
           set -euo pipefail
-          head_sha=$(node tools/ci/remap-runtime-run-admission.cjs)
+          head_sha=$(node tools/ci/release/remap-runtime-run-admission.cjs)
           echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
           echo "Run $RUN_ID proved the runtime built from $head_sha."
 

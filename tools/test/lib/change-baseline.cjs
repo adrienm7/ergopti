@@ -24,6 +24,7 @@ const { hostJobs } = require('./job-slots.cjs');
 const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 const { moduleOf, failuresOfLog, redNames, runLuaShards } = require('./lua-shards.cjs');
 const WineGate = require('./wine-gate.cjs');
+const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
 
 /**
  * Where a file of the change sits in the base, through the base's own paths
@@ -55,7 +56,7 @@ function basePath(file, currentIds, baseIds) {
  */
 function inDriver(driver, files) {
 	const prefix = `${Features.APP_ROOT}/${driver}/`;
-	return files.map((file) => file.slice(prefix.length));
+	return files.map((file) => runnerPath(file).slice(prefix.length));
 }
 
 /**

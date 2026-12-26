@@ -12,7 +12,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { loadChannels } = require('./release-channel.cjs');
 
 function main(args) {

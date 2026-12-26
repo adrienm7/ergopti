@@ -72,6 +72,22 @@ helpers.describe("storage reentry: while a dialog's setting is read", function()
 	end)
 end)
 
+helpers.describe("storage reentry: an error the reader does not answer for", function()
+	helpers.it("gives no receipt and leaves the settings writable", function()
+		-- Every ordinary read failure is an answer, so the error is injected: the
+		-- reader module itself is unusable while the dialog's setting is read.
+		local NAME = "core.fs.engine.regular_file_reader"
+		with_store('{"a":"old"}', function(storage, _, path, _, _, read)
+			local original = package.loaded[NAME]
+			package.loaded[NAME] = true
+			local ok, captured = pcall(function() return { storage.capture_string_edit("a") } end)
+			package.loaded[NAME] = original
+			helpers.assert_eq({ storage.set("a", "new"), read(path) }, { true, '{"a":"new"}' })
+			helpers.assert_eq({ ok, captured }, { true, {} })
+		end)
+	end)
+end)
+
 helpers.describe("storage reentry: while the store is loaded", function()
 	helpers.it("the call from inside sees an unavailable store, the one under way its values", function()
 		with_store('{"a":1}', function(storage, _, path, _, _, read)

@@ -1,0 +1,136 @@
+file	line	state	operator	original	replacement
+{tools}/diagnostics/item36_xctest_evidence.cjs	133	survived	string	'summary'	''
+{tools}/diagnostics/item36_xctest_evidence.cjs	138	survived	string	'summary'	''
+{tools}/diagnostics/item36_xctest_evidence.cjs	157	survived	number	1	2
+{tools}/diagnostics/item36_xctest_evidence.cjs	171	survived	logic	||	&&
+{tools}/diagnostics/item36_xctest_evidence.cjs	172	survived	logic	||	&&
+{tools}/diagnostics/item36_xctest_evidence.cjs	173	survived	logic	||	&&
+{tools}/diagnostics/item36_xctest_evidence.cjs	174	survived	return	!starts.has(name) || !terminals.has(name)	undefined
+{tools}/diagnostics/item36_xctest_evidence.cjs	174	survived	logic	||	&&
+{tools}/diagnostics/item36_xctest_evidence.cjs	208	survived	string	'\0'	''
+{tools}/diagnostics/native_pac_source_evidence.cjs	53	survived	condition	summary === 'root' || summary === 'bundle'	true
+{tools}/diagnostics/native_pac_source_evidence.cjs	72	survived	condition	Object.hasOwn(METHODS, opening[1])	true
+{tools}/diagnostics/native_pac_source_evidence.cjs	87	survived	string	'summary'	''
+{tools}/diagnostics/native_pac_source_evidence.cjs	91	survived	string	'summary'	''
+{tools}/diagnostics/native_pac_source_evidence.cjs	221	survived	number	1	2
+{tools}/diagnostics/native_pac_source_evidence.cjs	223	survived	comparison	<	<=
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	15	survived	string	'win32'	''
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	15	uncovered	comparison	===	!==
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	15	uncovered	number	0	1
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	74	survived	condition	!line.trim()	false
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	162	survived	number	1	2
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	164	survived	comparison	<	<=
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	191	survived	comparison	<	<=
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	191	survived	number	0	1
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	197	survived	number	1	2
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	198	survived	comparison	<	<=
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	198	survived	number	0	1
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	232	survived	string	'\0'	''
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	251	survived	statement	validateNativeSources( readBoundedRegular( path.join(repository, LAUNCHER, 'Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift'), 1048576 ), readBoundedRegular( path.join(repository, LAUNCHER, 'Source	void 0
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	254	survived	number	1048576	1048577
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	258	survived	number	1048576	1048577
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	270	survived	number	5	6
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	276	survived	number	9	10
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	284	survived	number	4	5
+{tools}/diagnostics/lease_silence_xctest_evidence.cjs	285	survived	number	3	4
+{tools}/diagnostics/tis_evidence_transport.cjs	20	survived	string	'utf8'	''
+{tools}/diagnostics/tis_evidence_transport.cjs	25	survived	statement	refuse()	void 0
+{tools}/diagnostics/tis_evidence_transport.cjs	37	survived	string	'"'	''
+{tools}/diagnostics/tis_evidence_transport.cjs	53	survived	string	'utf8'	''
+{tools}/diagnostics/tis_evidence_transport.cjs	61	survived	number	0	1
+{tools}/diagnostics/tis_evidence_transport.cjs	124	survived	number	0	1
+{tools}/diagnostics/tis_evidence_transport.cjs	128	uncovered	number	0	1
+{tools}/diagnostics/tis_evidence_transport.cjs	151	survived	number	4096	4097
+{tools}/diagnostics/tis_evidence_transport.cjs	152	survived	number	32768	32769
+{tools}/diagnostics/tis_evidence_transport.cjs	188	survived	number	1	2
+{tools}/diagnostics/tis_evidence_transport.cjs	188	survived	number	2097152	2097153
+{tools}/diagnostics/tis_evidence_transport.cjs	188	survived	logic	||	&&
+{tools}/diagnostics/tis_evidence_transport.cjs	195	survived	number	2097152	2097153
+{tools}/diagnostics/tis_evidence_transport.cjs	202	survived	number	4096	4097
+{tools}/diagnostics/tis_evidence_transport.cjs	203	survived	number	32768	32769
+{tools}/diagnostics/swift_xctest_evidence.cjs	52	survived	boolean	false	true
+{tools}/diagnostics/swift_xctest_evidence.cjs	87	survived	string	'An error was reported without a message.'	''
+{tools}/diagnostics/swift_xctest_evidence.cjs	190	survived	boolean	true	false
+{tools}/diagnostics/swift_xctest_evidence.cjs	210	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	210	survived	number	1	2
+{tools}/diagnostics/swift_xctest_evidence.cjs	214	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	214	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	214	survived	number	1	2
+{tools}/diagnostics/swift_xctest_evidence.cjs	220	survived	return	value === 'failed'	undefined
+{tools}/diagnostics/swift_xctest_evidence.cjs	220	survived	string	'failed'	''
+{tools}/diagnostics/swift_xctest_evidence.cjs	224	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	225	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	226	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	227	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	228	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	229	survived	logic	||	&&
+{tools}/diagnostics/swift_xctest_evidence.cjs	230	survived	return	!terminals.has(name)	undefined
+{tools}/diagnostics/swift_xctest_evidence.cjs	274	survived	number	0	1
+{tools}/diagnostics/swift_xctest_evidence.cjs	275	survived	number	0	1
+{tools}/diagnostics/swift_xctest_evidence.cjs	292	survived	string	''	'mutated'
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	115	survived	condition	root !== 'before' || bundle !== 'before' || suite !== null || active !== null	false
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	115	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	115	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	115	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	119	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	124	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	127	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	128	survived	number	1	2
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	137	survived	condition	root !== 'running' || bundle !== 'after' || suite !== null || active !== null	false
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	137	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	137	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	137	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	138	survived	boolean	true	false
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	139	survived	string	'summary'	''
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	142	survived	condition	root !== 'running' || bundle !== 'running' || suite !== null || active !== null	false
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	142	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	142	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	142	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	144	survived	string	'summary'	''
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	147	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	153	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	154	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	155	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	156	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	157	survived	number	1	2
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	165	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	168	survived	logic	||	&&
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	169	survived	number	1	2
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	186	survived	logic	&&	||
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	220	survived	condition	!Object.hasOwn(sources, relative)	false
+{tools}/diagnostics/native_logger_regression_xctest_evidence.cjs	220	uncovered	statement	throw new Error('Original logger tests unavailable.');	{}
+{tools}/diagnostics/sdk_permission_xctest_evidence.cjs	60	survived	condition	!line.trim()	false
+{tools}/diagnostics/sdk_permission_xctest_evidence.cjs	63	survived	string	''	'mutated'
+{tools}/diagnostics/sdk_permission_xctest_evidence.cjs	68	survived	logic	||	&&
+{tools}/diagnostics/sdk_permission_xctest_evidence.cjs	148	survived	comparison	<	<=
+{tools}/diagnostics/sdk_permission_xctest_evidence.cjs	148	survived	number	0	1
+{tools}/diagnostics/sdk_permission_xctest_evidence.cjs	160	survived	string	'SDK_PERMISSION_OBSERVATION caller=native-test-product'	''
+{tools}/diagnostics/sdk_permission_xctest_evidence.cjs	192	survived	string	''	'mutated'
+{tools}/diagnostics/sdk_permission_xctest_evidence.cjs	192	survived	string	''	'mutated'
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	40	survived	condition	!line.trim()	false
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	48	survived	number	2	3
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	51	survived	logic	||	&&
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	51	survived	logic	||	&&
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	51	survived	logic	||	&&
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	51	survived	number	1	2
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	56	survived	logic	||	&&
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	56	survived	number	1	2
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	83	survived	logic	&&	||
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	84	survived	logic	&&	||
+{tools}/diagnostics/native_daemon_log_xctest_evidence.cjs	85	survived	logic	&&	||
+{tools}/diagnostics/owned_program_xctest_notice.cjs	35	survived	string	''	'mutated'
+{tools}/diagnostics/owned_program_xctest_notice.cjs	168	survived	string	'utf8'	''
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	37	survived	condition	!line.trim()	false
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	45	survived	number	2	3
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	48	survived	logic	||	&&
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	48	survived	logic	||	&&
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	48	survived	logic	||	&&
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	48	survived	number	1	2
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	53	survived	logic	||	&&
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	53	survived	number	1	2
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	80	survived	logic	&&	||
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	81	survived	logic	&&	||
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	82	survived	logic	&&	||
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	132	survived	condition	!Object.hasOwn(sources, relative)	false
+{tools}/diagnostics/native_logger_numeric_xctest_evidence.cjs	132	uncovered	statement	throw new Error('Numeric logger tests unavailable.');	{}
+{tools}/diagnostics/windows_group7_receipt.cjs	55	survived	number	7	8

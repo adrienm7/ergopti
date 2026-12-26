@@ -6,15 +6,15 @@
 			"mutate": [
 				"{ai.package}/src/macos/engine/prediction/{tone_rewrite,selection_translation,selection_publication}.lua"
 			],
-			"tests": ["{ergoptia.macos}/tests/unit/ai/engine/prediction/selection/*.lua"]
+			"tests": ["{ai.package}/tests/macos/unit/engine/prediction/selection/*.lua"]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/prediction/screen_answer.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/prediction/selection/test_screen*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/features/screen_answer/*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/features/test_screen*.lua"
+				"{ai.package}/tests/macos/unit/engine/prediction/selection/test_screen*.lua",
+				"{ai.package}/tests/macos/unit/engine/features/screen_answer/*.lua",
+				"{ai.package}/tests/macos/unit/engine/features/test_screen*.lua"
 			]
 		},
 		{
@@ -23,15 +23,15 @@
 				"{ai.package}/src/macos/engine/prediction/{app_filter,progressive_reveal,prompt_builder}.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/prediction/pipeline/*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/features/test_app_filter*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/streaming/test_progressive*.lua"
+				"{ai.package}/tests/macos/unit/engine/prediction/pipeline/*.lua",
+				"{ai.package}/tests/macos/unit/engine/features/test_app_filter*.lua",
+				"{ai.package}/tests/macos/unit/engine/streaming/test_progressive*.lua"
 			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/prediction/engine.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/ai/engine/prediction/**/*.lua"]
+			"tests": ["{ai.package}/tests/macos/unit/engine/prediction/**/*.lua"]
 		},
 		{
 			"lane": "macos",
@@ -39,34 +39,34 @@
 				"{ai.package}/src/macos/engine/local_servers/{mlx_stream_retirement,mlx_bootstrap_diagnosis}.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/mlx/test_{stream_retirement,bootstrap_diagnosis}*.lua"
+				"{ai.package}/tests/macos/unit/engine/mlx/test_{stream_retirement,bootstrap_diagnosis}*.lua"
 			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/local_servers/{local_servers,ports}.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/ai/engine/backends/test_local_server*.lua"]
+			"tests": ["{ai.package}/tests/macos/unit/engine/backends/test_local_server*.lua"]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/local_servers/warmup_controller.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/ai/engine/warmup/*.lua"]
+			"tests": ["{ai.package}/tests/macos/unit/engine/warmup/*.lua"]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/local_servers/mlx_deps_checker.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/mlx/deps/*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/mlx/test_deps*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/mlx/test_bootstrap_repair.lua"
+				"{ai.package}/tests/macos/unit/engine/mlx/deps/*.lua",
+				"{ai.package}/tests/macos/unit/engine/mlx/test_deps*.lua",
+				"{ai.package}/tests/macos/unit/engine/mlx/test_bootstrap_repair.lua"
 			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/ollama/deps_checker.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/ollama/deps/*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/ollama/test_deps*.lua"
+				"{ai.package}/tests/macos/unit/engine/ollama/deps/*.lua",
+				"{ai.package}/tests/macos/unit/engine/ollama/test_deps*.lua"
 			]
 		},
 		{
@@ -75,47 +75,47 @@
 				"{ai.package}/src/macos/engine/ollama/{binary,endpoint,server_command,install_error_messages,local_model_offer}.lua"
 			],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/ollama/test_{binary,owned_endpoint,endpoint,server_command,install_error,local_model_offer,managed_download,runtime_choice,foreground_caller,daemon_log_rollover,managed_ollama_daemon_protocol}*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/agent/test_local_model.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/ollama/test_api_ollama_daemon_startup.lua"
+				"{ai.package}/tests/macos/unit/engine/ollama/test_{binary,owned_endpoint,endpoint,server_command,install_error,local_model_offer,managed_download,runtime_choice,foreground_caller,daemon_log_rollover,managed_ollama_daemon_protocol}*.lua",
+				"{ai.package}/tests/macos/unit/engine/agent/test_local_model.lua",
+				"{ai.package}/tests/macos/unit/engine/ollama/test_api_ollama_daemon_startup.lua"
 			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/runtimes/*.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/ai/engine/runtimes/*.lua"]
+			"tests": ["{ai.package}/tests/macos/unit/engine/runtimes/*.lua"]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/bootstrap/*.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/bootstrap/*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/backends/test_pty*.lua"
+				"{ai.package}/tests/macos/unit/engine/bootstrap/*.lua",
+				"{ai.package}/tests/macos/unit/engine/backends/test_pty*.lua"
 			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/{init,context_limit,settings/profiles}.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/core/*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/remote/test_{api_,load}*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/backends/test_{core_,ollama_start_gate,detector_respects}*.lua",
-				"{ergoptia.macos}/tests/unit/ai/engine/warmup/test_{parked,profile}*.lua"
+				"{ai.package}/tests/macos/unit/engine/init/*.lua",
+				"{ai.package}/tests/macos/unit/engine/remote/test_{api_,load}*.lua",
+				"{ai.package}/tests/macos/unit/engine/backends/test_{core_,ollama_start_gate,detector_respects}*.lua",
+				"{ai.package}/tests/macos/unit/engine/warmup/test_{parked,profile}*.lua"
 			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/agent/*.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/agent/test_{runner,command,learning,connector,automatic}*.lua"
+				"{ai.package}/tests/macos/unit/engine/agent/test_{runner,command,learning,connector,automatic}*.lua"
 			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ai.package}/src/macos/engine/bridge.lua"],
 			"tests": [
-				"{ergoptia.macos}/tests/unit/ai/engine/bridge/*.lua",
-				"{ergoptia.macos}/tests/unit/hotstrings/engine/expander/preview/*.lua"
+				"{ai.package}/tests/macos/unit/engine/bridge/*.lua",
+				"{hotstrings}/tests/macos/unit/engine/expander/preview/*.lua"
 			]
 		}
 	],

@@ -17,7 +17,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { appPath, APP_REL, TREES_REL } = require('../../../lib/paths.cjs');
-const generator = require('../../../codegen/codegen-touchpad-registry.cjs');
+const generator = require('../../../codegen/actions/codegen-touchpad-registry.cjs');
 const { REPO, makeTree } = require('../helpers/script-tree-theme.cjs');
 
 // =================================
@@ -191,7 +191,7 @@ test('the AHK data holds escaped strings, both slot kinds and factory values', (
 // =================================
 // =================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-touchpad-registry.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-touchpad-registry.cjs`;
 const relative = (file) => path.relative(REPO, file).split(path.sep).join('/');
 
 function project(t, toml) {

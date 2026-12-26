@@ -63,7 +63,7 @@ is a second process beside the synchronous child, so a dashboard read never
 waits for a flush. The rules it shares with that child are in
 `sqlite_frame.lua`: the token, and the refusal of an open transaction. It is
 read by libuv callbacks, and a script past `sqlite_operation_timeout_ms`,
-cancelled or answered out of frame ends it; the next script starts another.
+canceled or answered out of frame ends it; the next script starts another.
 The daemon's shutdown waits for its end (`release_flush_transport`).
 
 Measured on 2026-12-22 (container, LuaJIT, 60 MB of live data, 40 flushes of 20

@@ -270,7 +270,7 @@
 		},
 		{
 			"id": "update_windows",
-			"title": "Updates and download windows: Escape, Orca, a cancelled and a closed update download (UPD-02 to UPD-05)",
+			"title": "Updates and download windows: Escape, Orca, a canceled and a closed update download (UPD-02 to UPD-05)",
 			"checks": [],
 			"not_testable": "Needs a standalone install offered a newer release, a person who cancels and then closes the download window, and Orca: the field report never downloads or installs an update."
 		},
@@ -288,7 +288,7 @@
 		},
 		{
 			"id": "preview_announcements",
-			"title": "Screen-reader switch of the previews: a preview and a finished prediction said by Orca, silent when unticked",
+			"title": "Screen-reader switch of the previews: a preview and a finished prediction said by Orca, silent when unchecked",
 			"checks": [],
 			"not_testable": "Needs a person listening to Orca while previews and predictions draw: the field report neither listens to a screen reader nor types hotstrings into a focused window."
 		},
@@ -408,9 +408,9 @@
 		},
 		{
 			"id": "app_metadata",
-			"title": "Software centres and menus show the package metadata",
+			"title": "Software centers and menus show the package metadata",
 			"checks": [],
-			"not_testable": "Needs a person to install the release packages and read the software centre's page: the field report runs from a checkout and installs no package; tools/test/test-app-metadata.cjs pins the fields every packager writes."
+			"not_testable": "Needs a person to install the release packages and read the software center's page: the field report runs from a checkout and installs no package; tools/test/test-app-metadata.cjs pins the fields every packager writes."
 		},
 		{
 			"id": "bug_report_link",
@@ -659,7 +659,7 @@
 			"id": "optimot_download",
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
-			"not_testable": "A person installs the layout from the layout manager and types its dead keys, XKB's one-character locked modes included; the greyed row and the download are unit-tested."
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys, XKB's one-character locked modes included; the grayed row and the download are unit-tested."
 		},
 		{
 			"id": "metrics_vault",

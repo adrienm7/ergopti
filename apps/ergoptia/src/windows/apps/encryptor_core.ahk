@@ -288,9 +288,8 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 	Stage := (Folder == "" ? "" : Folder . "\") . "." . Name . "." . A_TickCount . ".tmp"
 	Status := "converted"
 	try {
+		; FileOpen raises when the stage cannot be created.
 		Handle := FileOpen(Stage, "w-")
-		if !IsObject(Handle)
-			throw Error("Cannot create the stage next to the output: " . OSError(A_LastError).Message)
 		; An empty file decrypts to nothing, and the native write refuses no bytes.
 		try Written := Result.Size ? Write(Handle, Result) : 0
 		finally Handle.Close()

@@ -163,7 +163,7 @@ Static comparison (assets never executed):
   file entropy 7.2 comes from the deflated bundle resource (7.998), present since v1.0.0.
 - Version resource: bare AutoHotkey 2.0.26 defaults in v1.0.2 and v1.0.4, complete Ergopti+
   identity in v1.0.5.
-- Compiled script (`tools/ci/windows-exe-av-surface.cjs` counts): v1.0.4 alone has Add-Type 4,
+- Compiled script (`tools/ci/security/windows-exe-av-surface.cjs` counts): v1.0.4 alone has Add-Type 4,
   DllImport 6, TypeDefinition 1; v1.0.5 has none, like v1.0.2. Unchanged in all three:
   ExecutionPolicy Bypass 19, -EncodedCommand 3, FromBase64String 2, ScriptBlock::Create 1, \*RunAs
   3, hidden windows 4-5, about 640 "keystats" identifiers and about 430 more in the bundle.
@@ -223,7 +223,7 @@ SHA-256 and release URL, asking for an allow-list or re-scan).
   `-File` launches: it is process scope only, and the default Windows client policy (Restricted)
   refuses every script file without an override.
 - Done (2026-11-25, maintainer decision): the bundle's `Add-Type` ceiling (`inline_csharp_compile`
-  in `tools/ci/windows-exe-av-surface.json`) went from 18 (21 measured) to 10. The gate counts every
+  in `tools/ci/security/windows-exe-av-surface.json`) went from 18 (21 measured) to 10. The gate counts every
   occurrence of the word in a shipped text member, comments and `-AssemblyName` loads included,
   while binary members (`.dll`, `.exe`, `.cs`) are not scanned. The screen vision worker no longer
   compiles its C# on start: `tools/build/build_windows_screen_vision.ps1` compiles

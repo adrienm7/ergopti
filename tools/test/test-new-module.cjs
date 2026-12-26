@@ -20,9 +20,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const modules = require('../lib/modules.cjs');
-const structure = require('../lib/module-structure.cjs');
-const readme = require('../lib/module-readme.cjs');
+const modules = require('../lib/modules/modules.cjs');
+const structure = require('../lib/modules/module-structure.cjs');
+const readme = require('../lib/modules/module-readme.cjs');
 const scaffold = require('../maintainer/new-module.cjs');
 
 const PACKAGES = repoPaths.rel('packages');

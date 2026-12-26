@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const { SHARED_REL, TREES_REL } = require('../../../lib/paths.cjs');
 const { makeTree, loadLua } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-native-theme.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-native-theme.cjs`;
 const UI = `${SHARED_REL}/core/ui`;
 const SOURCE = `${UI}/data/native_theme.toml`;
 const TOOLTIP = `${UI}/data/tooltip/constants.toml`;
@@ -53,7 +53,7 @@ function project(t, { theme = THEME, accent = '#ABCDEF' } = {}) {
 			SCRIPT,
 			`${repoPath('{tools.lib}')}/paths.cjs`,
 			`${repoPath('{tools.lib}')}/repo-paths.cjs`,
-			`${repoPath('{tools.lib}')}/products.cjs`,
+			`${repoPath('{tools.lib}')}/product/products.cjs`,
 			'manifest/paths.json',
 			'manifest/products.json'
 		],
@@ -110,10 +110,10 @@ test('the AHK palette is a BOM-prefixed function returning the same rows in orde
 test('a malformed theme reaches no driver', (t) => {
 	const swap = (from, to) => ({ theme: THEME.replace(from, to) });
 	const cases = [
-		[{ theme: '[download_accent]\nmodel = "#000000"\n' }, /must list at least one colour/],
+		[{ theme: '[download_accent]\nmodel = "#000000"\n' }, /must list at least one color/],
 		[
 			{ theme: 'hotstring_palette = []\n[download_accent]\nm = "#000000"\n' },
-			/must list at least one colour/
+			/must list at least one color/
 		],
 		[swap('hex = "#AA0000"\n', ''), /"red" needs exactly one of hex and hex_from/],
 		[swap('hex = "#AA0000"', 'hex = "#AA0000"\nhex_from = "personal"'), /"red" needs exactly one/],

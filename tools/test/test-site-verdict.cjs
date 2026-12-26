@@ -20,14 +20,14 @@ const crypto = require('node:crypto');
 const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const subject = require('../ci/site-verdict.cjs');
-const artifact = require('../ci/site-artifact.cjs');
+const subject = require('../ci/verdicts/site-verdict.cjs');
+const artifact = require('../ci/release/site-artifact.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { setup } = require('./fixtures/site-verdict-controls.cjs');
 const { reader } = require('./fixtures/site-deploy-admission-controls.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
-const SCRIPT = path.join(__dirname, '..', 'ci', 'site-verdict.cjs');
+const SCRIPT = path.join(__dirname, '..', 'ci', 'verdicts/site-verdict.cjs');
 const CNAME_LIMIT = 4096;
 
 function digest(bytes) {

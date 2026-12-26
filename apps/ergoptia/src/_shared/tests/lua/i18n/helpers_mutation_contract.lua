@@ -170,6 +170,14 @@ local function register_product_name_cases(helpers)
 			end
 		end)
 
+		helpers.it("raises the unknown name at the caller of fill", function()
+			local detail = raised(helpers, function()
+				local text = ProductNames.fill("{@nope}")
+				return text
+			end)
+			helpers.assert_contains(detail, "helpers_mutation_contract.lua")
+		end)
+
 		helpers.it("fills a catalogue in place and keeps values that are not text", function()
 			local nested = { "{@app}" }
 			local catalogue = { a = "{@app}", b = 4, c = false, d = nested, e = "{@layout}" }

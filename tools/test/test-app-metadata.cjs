@@ -8,7 +8,7 @@
  * version, size and date only, where Apple's own apps show their copyright;
  * the Linux packages named no website, issue tracker or developer and the
  * Debian package an invented maintainer address. Every package now writes its
- * copyright, licence, website and description from tools/lib/app-metadata.cjs.
+ * copyright, license, website and description from tools/lib/product/app-metadata.cjs.
  *
  * ROOT CAUSE ENCODED:
  * 1. the notice is derived from LICENSE (holder, first year, MIT) and ends at
@@ -27,9 +27,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
-const metadata = require('../lib/app-metadata.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
-const { bashPath, spawnBashScript } = require('../lib/git-bash.cjs');
+const metadata = require('../lib/product/app-metadata.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
+const { bashPath, spawnBashScript } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
@@ -88,12 +88,12 @@ check(() => {
 check(() => {
 	const run = spawnSync(
 		'node',
-		['tools/lib/app-metadata.cjs', 'field', 'copyright', '--year', '2030'],
+		['tools/lib/product/app-metadata.cjs', 'field', 'copyright', '--year', '2030'],
 		{ cwd: ROOT, encoding: 'utf8' }
 	);
 	assert.equal(run.status, 0, run.stderr);
 	assert.equal(run.stdout, `${metadata.copyrightNotice(2030, meta)}\n`);
-	const bad = spawnSync('node', ['tools/lib/app-metadata.cjs', 'field', 'nope'], {
+	const bad = spawnSync('node', ['tools/lib/product/app-metadata.cjs', 'field', 'nope'], {
 		cwd: ROOT,
 		encoding: 'utf8'
 	});

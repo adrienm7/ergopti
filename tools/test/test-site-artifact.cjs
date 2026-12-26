@@ -24,11 +24,11 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const site = require('../ci/site-artifact.cjs');
+const site = require('../ci/release/site-artifact.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
-const CLI = path.join(__dirname, '..', 'ci', 'site-artifact.cjs');
+const CLI = path.join(__dirname, '..', 'ci', 'release/site-artifact.cjs');
 const SHA = 'a'.repeat(40);
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const CNAME = Buffer.from('fixture.invalid\n');

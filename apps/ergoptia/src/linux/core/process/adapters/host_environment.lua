@@ -101,18 +101,13 @@ end
 --- @param environ table The current environment, { [name] = value } (luv.os_environ()).
 --- @return table An array of "NAME=value" strings.
 function M.spawn_environment(record, environ)
-	local dropped = { [M.NAMES_ENV] = true }
-	local restored = {}
-	for _, name in ipairs(record.names) do
-		dropped[M.VALUE_PREFIX .. name] = true
-		dropped[name] = true
-		if record.values[name] ~= nil then restored[name] = record.values[name] end
-	end
 	local merged = {}
-	for name, value in pairs(environ) do
-		if not dropped[name] then merged[name] = value end
+	for name, value in pairs(environ) do merged[name] = value end
+	merged[M.NAMES_ENV] = nil
+	for _, name in ipairs(record.names) do
+		merged[M.VALUE_PREFIX .. name] = nil
+		merged[name] = record.values[name] -- Absent when the session had none.
 	end
-	for name, value in pairs(restored) do merged[name] = value end
 	local result = {}
 	for _, name in ipairs(TableUtil.sorted_keys(merged)) do
 		result[#result + 1] = name .. "=" .. merged[name]
@@ -159,21 +154,18 @@ function M.install(deps)
 	end
 	local popen, execute = io_module.popen, os_module.execute
 	io_module.popen = function(command, ...) return popen(host(command), ...) end
-	os_module.execute = function(command, ...)
-		if command == nil then return execute() end
-		return execute(host(command), ...)
-	end
+	os_module.execute = function(command, ...) return execute(host(command), ...) end
 	local luv = deps.luv
 	if luv == nil then
-		local loaded, module = pcall(require, "luv")
-		if loaded then luv = module end
+		-- Without luv, the reason takes its place, which is no table.
+		local _
+		_, luv = pcall(require, "luv")
 	end
 	if type(luv) == "table" and type(luv.spawn) == "function" and type(luv.os_environ) == "function" then
 		local spawn = luv.spawn
 		-- A shell or an env(1) that starts an owned program names it in its arguments.
 		local function owned_arguments(args)
-			if type(args) ~= "table" then return false end
-			for _, value in ipairs(args) do
+			for _, value in ipairs(type(args) == "table" and args or {}) do
 				if type(value) == "string" and M.is_owned(record, value) then return true end
 			end
 			return false
@@ -193,12 +185,6 @@ function M.install(deps)
 	logger.info(LOG, "Host programs start with the session's environment (%d variable(s) restored).",
 		#record.names)
 	return true
-end
-
---- Test seam: forgets a previous install() without restoring the originals,
---- which each test passes in as its own tables.
-function M._reset_for_test()
-	_installed = false
 end
 
 return M

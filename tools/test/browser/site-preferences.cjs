@@ -15,7 +15,7 @@
 
 const assert = require('node:assert/strict');
 const seo = require('#site-seo/seo.config.json');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const LAYOUT_ROUTE = `/${products.name('layout', 'route')}`;
 const FORMER_ANCHOR = 'keyboard_frequences';

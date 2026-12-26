@@ -181,7 +181,7 @@ end
 -- watches has an event it has not dispatched yet. The tick sleeps inside an idle
 -- callback, before libuv polls, so without it a socket, pipe or thread-pool
 -- completion waited out the idle wait first: an owned archive download, which
--- reads one 64 KiB chunk per filesystem write acknowledgement, ran at 3 MB/s.
+-- reads one 64 KiB chunk per filesystem write acknowledgment, ran at 3 MB/s.
 -- One record, reused, so a wait allocates nothing.
 local POLLIN = 1
 local _backend_records = { [0] = { events = POLLIN, revents = 0 } }

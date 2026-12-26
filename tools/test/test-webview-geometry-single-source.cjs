@@ -47,7 +47,7 @@
  */
 
 'use strict';
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -462,7 +462,7 @@ const WINDOWS_EXCLUSIONS = {
 // maintainer's decision: a shortcut with a letter follows the keyboard layout. No
 // menu row, window entry, page or locale string of it may come back by accident.
 // The engine that delivers the physical slots a user already saved stays.
-const canonicalMenu = require('../lib/menu-source.cjs').readMenuTables(parseToml);
+const canonicalMenu = require('../lib/menu/menu-source.cjs').readMenuTables(parseToml);
 const generatedMenu = JSON.parse(
 	fs.readFileSync(path.join(ROOT, SP, '_shared/menu/data/menu_manifest.json'), 'utf8')
 );

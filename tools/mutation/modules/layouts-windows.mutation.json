@@ -1,0 +1,761 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/layouts/**/*.ahk"],
+			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
+			"source": "Code := Integer(\"0x\" . SubStr(Sc, 3))",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The code is only read for a digit key, SC002 to SC00B, whose third character is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
+			"source": "if !(Sc is String) || !RegExMatch(Sc, \"^SC[0-9A-F]{3}$\") || !(Cohort is Map) || !(KLE_Model is Map)",
+			"original": "\"^SC[0-9A-F]{3}$\"",
+			"replacement": "\"\"",
+			"reason": "A scan code of another shape is not a key of the bindings, which the same condition refuses."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
+			"source": "if Binding.Get(Name, 0) != Proof[Name] || !HasMethod(Proof[Name], \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The proof holds a function object, which equals neither default."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
+			"source": "_KLE_RealCtrlHeld(StateFn := 0, RealFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither default has a Call method, so both select the built-in reader."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
+			"source": "_KLE_ResetObserverCohort := 0, _KLE_ResetObserverCapture := 0",
+			"original": "_KLE_ResetObserverCohort := 0, _KLE_ResetObserverCapture := 0",
+			"replacement": "",
+			"reason": "The generation advances on the next line, which already refuses the retained cohort and factory."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
+			"source": "Names := \"\"",
+			"original": "Names := \"\"",
+			"replacement": "",
+			"reason": "Appending to an unset local starts from the empty string."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/emulation.ahk",
+			"source": "PrepareCell(Active, Model, Id, Keys, Levels, Compositions, Graph := 0, NormalGraph := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither default is an object, so the reader refuses both the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "EntryCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on for a blank argument, as for \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on for a blank argument, as for \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "global _EMIT_NONSUPPRESSING_HOOKS := [\"_PrefixInputHook\", \"_HSE_BurstInputHook\"]",
+			"original": "\"_PrefixInputHook\"",
+			"replacement": "\"\"",
+			"reason": "No running code reads the list of non-suppressing hooks: it records a triage."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "global _EMIT_NONSUPPRESSING_HOOKS := [\"_PrefixInputHook\", \"_HSE_BurstInputHook\"]",
+			"original": "\"_HSE_BurstInputHook\"",
+			"replacement": "\"\"",
+			"reason": "No running code reads the list of non-suppressing hooks: it records a triage."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "global _UIA_SelectionCache := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject, which refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "global _UIA_LastProbeHwnd := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No window has the handle 1, so neither value names a probed window."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "global _UIA_LastProbeIdleEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared once the window also matches, which the initial handle 0 never does."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "LogKind := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Either value matches neither log kind."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "LogDetail := \"\"",
+			"original": "LogDetail := \"\"",
+			"replacement": "",
+			"reason": "The detail is only read on the failed path, which assigns it first."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "LogDetail := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The detail is only read on the failed path, which assigns it first."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "} else if (Status = \"failed\") {",
+			"original": "(Status = \"failed\")",
+			"replacement": "(true)",
+			"reason": "The detail computed for another status is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "if !(Live is Map) || !(Result is Map)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The context match refuses a live value or a reply that is not a Map on its own."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "if (A_TimeIdlePhysical < UIA_SELECTION_IDLE_REQUIRED_MS)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "An idle time of exactly the minimum cannot be produced against the live clock."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on for a blank argument, as for \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "? TickElapsed64(Snapshot.CapturedAt) : UIA_SELECTION_MAX_AGE_MS + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The consumer refuses a snapshot without a capture time whatever age it is given."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "? TickElapsed64(Snapshot.CapturedAt) : UIA_SELECTION_MAX_AGE_MS + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both ages exceed the maximum."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "&& TickElapsed64(Snapshot.CapturedAt) <= UIA_SELECTION_MAX_AGE_MS",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "An age of exactly the maximum cannot be produced against the live clock."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "static CommandId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The command number is only compared for equality with itself."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "ThisCommand := ++CommandId",
+			"original": "++",
+			"replacement": "--",
+			"reason": "Descending numbers are as distinct as ascending ones."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "Owner := HasAdmission ? TapHoldNewOwner() : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner is only read when both ports exist, which assigns it from them."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "InputGeneration := HasAdmission ? KS_GetPhysicalInputGeneration() : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only read when both ports exist, which assigns it from them."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "Snapshot := IsSet(_UIA_SelectionCache) ? _UIA_SelectionCache : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The reader asks IsObject, which refuses 1 as it refuses 0."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "_DigitSwapSc := Integer(\"0x\" . SubStr(_DigitSwapScName, 3))",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The third character of every digit-row scan code is 0."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "_AtCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on for a blank argument, as for \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "if (_QuoteSection != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No quote roll is named by either value, so both wrap the hash."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "if CandidateText != \"\" && !RegExMatch(CandidateText, \"^(\\r\\n|\\r|\\n)+$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text publishes nothing whether or not this test lets it through."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "} else if (Status = \"canceled\") {",
+			"original": "(Status = \"canceled\")",
+			"replacement": "(false)",
+			"reason": "The last branches clear the cache for every status other than ok."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "} else if (Status = \"canceled\") {",
+			"original": "\"canceled\"",
+			"replacement": "\"\"",
+			"reason": "The last branches clear the cache for every status other than ok."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/layout.ahk",
+			"source": "|| A_TimeIdlePhysical < UIA_SELECTION_IDLE_REQUIRED_MS",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "An idle time of exactly the minimum cannot be produced against the live clock."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk",
+			"source": "KLS_LayoutId(Hkl, LookupFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to fail HasMethod(…, \"Call\"), which 1 does as 0 does: the built-in port is installed either way"
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk",
+			"source": "KLS_Choices(ListFn := 0, LookupFn := 0, LabelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to fail HasMethod(…, \"Call\"), which 1 does as 0 does: the built-in port is installed either way"
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk",
+			"source": "KLS_ActiveId(ResolveFn := 0, LookupFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to fail HasMethod(…, \"Call\"), which 1 does as 0 does: the built-in port is installed either way"
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk",
+			"source": "KLS_OpenSettings(RunFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to fail HasMethod(…, \"Call\"), which 1 does as 0 does: the built-in port is installed either way"
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk",
+			"source": "KLS_Select(Klid, ListFn := 0, PostFn := 0, LookupFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default only has to fail HasMethod(…, \"Call\"), which 1 does as 0 does: the built-in port is installed either way"
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk",
+			"source": "Seen[Klid] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only Seen.Has(Klid) is read, so the stored value is never looked at"
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_switch.ahk",
+			"source": "LayoutId := RegRead(A_LoopRegKey . \"\\\" . A_LoopRegName, \"Layout Id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the fallback is compared with a four-digit hex layout id, which neither value can equal"
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register.ahk",
+			"source": "LoggerError(Args*) => \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The elevated process's LoggerError stub only exists so crypto's error paths resolve; every caller discards its return value."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "if !(Request.Get(\"dll\", 0) is String) || !RegExMatch(Request[\"dll\"], KbdRegister_Constant(\"dll_name\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only has to be something that is not a String (or Map): 0 and 1 are refused alike."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "if !(Request.Get(\"lcid\", 0) is String) || !RegExMatch(Request[\"lcid\"], \"D)^[0-9a-f]{4}$\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only has to be something that is not a String (or Map): 0 and 1 are refused alike."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "if !(Request.Get(Field, 0) is String) || RegExMatch(Request[Field], \"[\\x00-\\x1F]\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only has to be something that is not a String (or Map): 0 and 1 are refused alike."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "if !(Request.Get(\"sha256\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only has to be something that is not a String (or Map): 0 and 1 are refused alike."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "if !(Request[\"sha256\"].Get(Arch, 0) is String) || !RegExMatch(Request[\"sha256\"][Arch], \"D)^[0-9a-f]{64}$\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only has to be something that is not a String (or Map): 0 and 1 are refused alike."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "if Owned == \"\" || StrCompare(Klid, Owned) != 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty owned KLID never equals a validated eight-digit KLID, so the comparison alone already refuses it."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "if RegExMatch(Value, \"D)^[0-9A-Fa-f]{1,4}$\") && Integer(\"0x\" . Value) > Highest",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Replacing the highest id by an equal one leaves it unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "Line := \"\"",
+			"original": "Line := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey's .= on an unset local starts from an empty string."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "Action := Words.Length >= 1 ? Words[1] : \"\"",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "The action is only compared with install and uninstall, and a one-word command line returns 1 for both."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "Action := Words.Length >= 1 ? Words[1] : \"\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The action is only compared with install and uninstall, and a one-word command line returns 1 for both."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "Action := Words.Length >= 1 ? Words[1] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The action is only compared with install and uninstall, and a one-word command line returns 1 for both."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "Staging := \"\"",
+			"original": "Staging := \"\"",
+			"replacement": "",
+			"reason": "Every branch that reaches the read of Staging assigns it first."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/kbd_register_core.ahk",
+			"source": "Staging := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every branch that reaches the read of Staging assigns it first."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/system_layout_install.ahk",
+			"source": "SystemLayout_Spec(ReadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so both take the default reader."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/system_layout_install.ahk",
+			"source": "SystemLayout_Status(Spec, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is a Map, so both take the default ports."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/system_layout_install.ahk",
+			"source": "LayoutFile := RegRead(A_LoopRegKey . \"\\\" . A_LoopRegName, \"Layout File\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is compared with a DLL file name, which neither an empty string nor the sentinel equals."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk",
+			"source": "loop reg Key, \"V\"",
+			"original": "\"V\"",
+			"replacement": "\"\"",
+			"reason": "Values only is the loop reg default when the mode is empty."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk",
+			"source": "Found.Push(Map(\"name\", A_LoopRegName, \"data\", RegRead(Key, A_LoopRegName, \"\")))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The names come from enumerating the key's values, so the default of RegRead is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/adapters/keyboard_layout_install.ahk",
+			"source": "ProcessMachine := 0, NativeMachine := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both variables are output parameters the call overwrites."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer_check.ahk",
+			"source": "Report[\"seen\"][Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the seen key is read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer_check.ahk",
+			"source": "ComposerCheck_Run(OnDone, Deps := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is a Map, so both take the production collaborators."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer_check.ahk",
+			"source": "Fresh: false, Settled: false, Fixture: 0}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The placeholder is overwritten by the decoded fixture before any read."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer_check.ahk",
+			"source": "ComposerCheck_ShowReport(Report, ShowFn := 0, TitleKey := \"menu.debug.composer_check\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so both open the report window."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer_check.ahk",
+			"source": "ComposerCheck_ShowText(Text, ShowFn := 0, TitleKey := \"menu.debug.composer_check\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so both open the report window."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer_check.ahk",
+			"source": "ComposerCheck_CopyReport(Text, WriteFn := 0, NoticeFn := 0, TitleKey := \"menu.debug.composer_check\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so both take the default writer and notice."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "WasCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "Disposition := Buffer(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The disposition flag is any non-zero byte and a longer buffer changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "\"Int\", 4, \"Ptr\", Disposition, \"UInt\", 1, \"Int\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The disposition flag is any non-zero byte and a longer buffer changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "Info := Buffer(NameOffset + NameBytes + 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Spare buffer bytes, a non-zero replace flag of 2 or a larger string limit publish the same file."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "NumPut(\"UChar\", 1, Info, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Spare buffer bytes, a non-zero replace flag of 2 or a larger string limit publish the same file."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "StrPut(Destination, Info.Ptr + NameOffset, NameBytes // 2 + 1, \"UTF-16\")",
+			"original": "//",
+			"replacement": "*",
+			"reason": "Spare buffer bytes, a non-zero replace flag of 2 or a larger string limit publish the same file."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "StrPut(Destination, Info.Ptr + NameOffset, NameBytes // 2 + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Spare buffer bytes, a non-zero replace flag of 2 or a larger string limit publish the same file."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "this.Pin := 0, this.Claim := 0, this.Expected := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "These fields are only read through IsObject and HasMethod, so 1 behaves as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "this.Retired := false, this.DispositionCommitted := false, this.Removed := false, this.Operating := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Retired stays false during construction, so the first Operating value changes no outcome."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "this.RequestRetirement := 0, this.ProbingRequest := false, this.Delivering := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The field is only read through IsObject, so 1 behaves as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "try Owners[this] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "this.Pin := this._Open(0x80000000, 3, 1)",
+			"original": "0x80000000",
+			"replacement": "2147483649",
+			"reason": "The extra access bit is already part of GENERIC_READ."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry_download.ahk",
+			"source": "Slot.Handle := DllCall(\"kernel32\\CreateFileW\", \"Str\", this.Path, \"UInt\", 0x80010000,",
+			"original": "0x80010000",
+			"replacement": "2147549185",
+			"reason": "The extra access bit is already part of GENERIC_READ."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry.ahk",
+			"source": "Retiring: false, RetirementError: \"\", OutputOwner: 0 }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "RetirementError is always overwritten before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/engine/keylayout/registry.ahk",
+			"source": "Job.Transport[\"schedule\"].Call(_LayoutRegistryPoll.Bind(Job, Req, 0), LAYOUT_REGISTRY_POLL_MS)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The poll count is ignored once the job is retiring."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "if Id == ComposedId || Entry.Get(\"distribution\", \"\") == \"download\" || !_LayoutComposer_Supports(Entry)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with download, which neither value matches."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the Seen key is read."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "Convention := Declaration.Get(\"keycode_convention\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty and a sentinel keycode convention are refused alike."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "if Imported.Get(\"text\", \"\") !== Keylayout",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The layout must start with an XML declaration, so it equals neither default."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "Convention := Imported.Get(\"convention\", \"\"), Expected := Model[\"Name\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both convention defaults are refused with the same reason."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "if Table.Get(\"platform\", \"\") !== LAYOUT_CATALOGUE_PLATFORM",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither default equals windows."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "Dlls := Payload.Get(\"dlls\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 fail the same Map or String type test."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "if !(Dlls.Get(Arch, 0) is String) || Dlls[Arch] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 fail the same Map or String type test."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "Declaration := Payload.Get(\"declaration\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 fail the same Map or String type test."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "Source := Payload.Get(\"source\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 fail the same Map or String type test."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "if Declaration == Source || !(Payload.Get(\"keylayout\", 0) is String) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 fail the same Map or String type test."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "try Result := (Text is String) ? JsonParse(Text) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 fail the same Map or String type test."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "Result := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 fail the same Map or String type test."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "_LayoutComposer_Report(Deps, Action, false, Err.Extra != \"\" ? Err.Extra : LAYOUT_COMPOSER_FAILURE_INVALID,",
+			"original": "!=",
+			"replacement": "=",
+			"reason": "Every refusal reachable there carries the Extra that equals the fallback."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "_LayoutComposer_Report(Deps, Action, false, Err.Extra != \"\" ? Err.Extra : LAYOUT_COMPOSER_FAILURE_INVALID,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every refusal reachable there carries the Extra that equals the fallback."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "_LayoutComposer_ReportSource(Deps, Action, false, Err.Extra != \"\" ? Err.Extra : LAYOUT_COMPOSER_FAILURE_INVALID,",
+			"original": "!=",
+			"replacement": "=",
+			"reason": "Every refusal reachable there carries the Extra that equals the fallback."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "_LayoutComposer_ReportSource(Deps, Action, false, Err.Extra != \"\" ? Err.Extra : LAYOUT_COMPOSER_FAILURE_INVALID,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every refusal reachable there carries the Extra that equals the fallback."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "_LayoutComposer_OnInstalled.Bind(Deps, Use == 1 || Use == true))",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "true is 1, so both comparisons of Use accept the same values."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "Digests := \"\"",
+			"original": "Digests := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey's .= on an unset local starts from an empty string."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "if !FileExist(Path)",
+			"original": "!FileExist(Path)",
+			"replacement": "(false)",
+			"reason": "Reading a missing file returns a non-string, which gives the same empty answer."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer.ahk",
+			"source": "if !(Text is String)",
+			"original": "!(Text is String)",
+			"replacement": "(false)",
+			"reason": "A non-string fails the TOML parse or names no DLL, which gives the same empty answer."
+		},
+		{
+			"file": "{ergoptia.windows}/layouts/ui/layout_manager/composer_check.ahk",
+			"source": "Copy.OnEvent(\"Click\", (*) => ComposerCheck_CopyReport(Text, 0, 0, TitleKey))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so both take the default writer and notice."
+		}
+	]
+}

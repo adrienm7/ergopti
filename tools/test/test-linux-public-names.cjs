@@ -17,14 +17,14 @@
 
 const assert = require('node:assert/strict');
 // The command and its systemd unit bear the application's name.
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 
@@ -256,6 +256,42 @@ try {
 	before = at.snapshot();
 	assert.equal(at.run().status, 78, 'the unit of another installation');
 	assert.deepEqual(at.snapshot(), before);
+
+	// Two digests that cannot be computed are both empty: that is no proof that
+	// another command is this application's.
+	at = installation({ unit: '' });
+	fs.writeFileSync(at.command, '#!/bin/sh\n');
+	// The script takes its programs from trusted folders only: a copy takes this
+	// one from a folder of the test's.
+	const broken = path.join(path.dirname(at.prefix), 'broken');
+	fs.mkdirSync(path.join(broken, 'bin'), { recursive: true });
+	fs.writeFileSync(path.join(broken, 'bin', 'sha256sum'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+	const source = fs.readFileSync(SCRIPT, 'utf8');
+	assert.ok(source.includes('for folder in /usr/bin '), 'the trusted folder list moved');
+	fs.writeFileSync(
+		path.join(broken, 'public_names.sh'),
+		source.replace('for folder in /usr/bin ', 'for folder in "$TEST_TOOLS" /usr/bin ')
+	);
+	fs.copyFileSync(
+		path.join(path.dirname(SCRIPT), 'desktop_entry.sh'),
+		path.join(broken, 'desktop_entry.sh')
+	);
+	before = at.snapshot();
+	run = spawnSync(
+		bashExecutable(),
+		[path.join(broken, 'public_names.sh'), 'rename', at.prefix, at.config],
+		{
+			encoding: 'utf8',
+			timeout: HANG_BOUND_MS,
+			env: { ...process.env, TEST_TOOLS: path.join(broken, 'bin') }
+		}
+	);
+	assert.equal(run.status, 78, `a command that cannot be compared: ${run.stderr}`);
+	assert.match(run.stderr, /code=foreign-command/);
+	assert.deepEqual(
+		at.snapshot().filter((line) => !line.startsWith('broken')),
+		before.filter((line) => !line.startsWith('broken'))
+	);
 
 	// A package's login link moves to the unit's own name; the link of a
 	// standalone installation beside it is not the package's to move.

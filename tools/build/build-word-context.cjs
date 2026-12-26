@@ -31,58 +31,36 @@
 
 'use strict';
 
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const zlib = require('node:zlib');
 const { parse } = require('smol-toml');
 
+const { normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const {
+	BREAK,
+	START,
+	bump,
+	readDictionary,
+	readInput,
+	readMessageShares,
+	readWords,
+	sha256,
+	tokenise
+} = require('../lib/word-context-inputs.cjs');
 
 const LANGUAGES_DIR = repoPaths.abs('dictionary.package', 'catalog/languages');
-const DICTIONARIES_DIR = repoPaths.abs('dictionary.package', 'catalog/common/dictionaries');
 const SOURCES = path.join(LANGUAGES_DIR, 'context_sources.json');
 const CONSTANTS = path.join(LANGUAGES_DIR, 'context.toml');
 
 const FORMAT_VERSION = 1;
-/** The start of a sentence, as a context. */
-const START = '^';
-/** A number, a quote or a bracket: the word after it is ranked without context. */
-const BREAK = '#';
 const INDEX_BASE = 36;
 
-const sha256 = (data) => crypto.createHash('sha256').update(data).digest('hex');
-
 // =========================================
 // =========================================
-// ======= 1/ Text to words =================
+// ======= 1/ Sentences =====================
 // =========================================
 // =========================================
-
-/**
- * Splits a text into words and context marks.
- * @param {string} text The text.
- * @param {string[]} elisions What stands before an apostrophe as a word of its own.
- * @returns {string[]} Words with their capitals, START and BREAK marks; starts with START.
- */
-function tokenise(text, elisions) {
-	const tokens = [START];
-	const pattern = /\p{L}+(?:’\p{L}+)*’?|\d+|[.!?…:;]+|[,()«»"“”–—]/gu;
-	for (const [match] of text.normalize('NFC').replace(/['ʼ]/g, '’').matchAll(pattern)) {
-		if (/^[.!?…:;]/.test(match)) tokens.push(START);
-		else if (!/^\p{L}/u.test(match)) tokens.push(BREAK);
-		else {
-			let rest = match;
-			for (let cut = rest.indexOf('’'); cut > 0; cut = rest.indexOf('’')) {
-				if (!elisions.includes(rest.slice(0, cut).toLowerCase())) break;
-				tokens.push(rest.slice(0, cut + 1));
-				rest = rest.slice(cut + 1);
-			}
-			if (rest) tokens.push(rest.replace(/’$/, ''));
-		}
-	}
-	return tokens;
-}
 
 /**
  * A stable 32-bit hash (FNV-1a with a final mix).
@@ -97,6 +75,19 @@ function hash(text) {
 	value ^= value >>> 13;
 	value = Math.imul(value, 0x5bd1e995);
 	return (value ^ (value >>> 15)) >>> 0;
+}
+
+/**
+ * Whether a sentence reads like a message: short, and between two people.
+ * @param {string[]} tokens The sentence.
+ * @param {{max_words: number}} rule The [chatty] table.
+ * @param {Set<string>} markers The language's words of the first and second person, of greeting and of answer.
+ * @returns {boolean} Whether it does.
+ */
+function isChatty(tokens, rule, markers) {
+	return (
+		tokens.length <= rule.max_words && tokens.some((token) => markers.has(token.toLowerCase()))
+	);
 }
 
 /**
@@ -121,8 +112,6 @@ function isHeldOut(tokens, rule, names) {
 // =========================================
 // =========================================
 
-const bump = (map, key) => map.set(key, (map.get(key) || 0) + 1);
-
 /** Counts what follows each context. */
 class Followers {
 	constructor() {
@@ -133,18 +122,19 @@ class Followers {
 	/**
 	 * @param {string} context One or two words.
 	 * @param {string} word The word that follows.
+	 * @param {number} weight What one occurrence counts for.
 	 * @returns {void}
 	 */
-	add(context, word) {
-		bump(this.totals, context);
+	add(context, word, weight) {
+		bump(this.totals, context, weight);
 		if (!this.words.has(context)) this.words.set(context, new Map());
-		bump(this.words.get(context), word);
+		bump(this.words.get(context), word, weight);
 	}
 }
 
 /**
  * Counts the words, pairs and triples of the learned sentences.
- * @param {string[][]} sentences Tokenized sentences.
+ * @param {{tokens: string[], weight: number}[]} sentences Tokenized sentences.
  * @returns {object} The counts.
  */
 function countWords(sentences) {
@@ -156,22 +146,22 @@ function countWords(sentences) {
 		pairs: new Followers(),
 		triples: new Followers()
 	};
-	for (const tokens of sentences) {
+	for (const { tokens, weight } of sentences) {
 		for (let i = 1; i < tokens.length; i++) {
 			const token = tokens[i];
 			if (token === START || token === BREAK) continue;
 			const word = token.toLowerCase();
 			const before = tokens[i - 1].toLowerCase();
-			counts.total++;
-			bump(counts.words, word);
+			counts.total += weight;
+			bump(counts.words, word, weight);
 			if (before !== START) {
 				if (!counts.inside.has(word)) counts.inside.set(word, new Map());
-				bump(counts.inside.get(word), token);
-				if (token !== word) bump(counts.capitals, word);
+				bump(counts.inside.get(word), token, weight);
+				if (token !== word) bump(counts.capitals, word, weight);
 			}
-			counts.pairs.add(before, word);
+			counts.pairs.add(before, word, weight);
 			if (i > 1 && before !== START && before !== BREAK) {
-				counts.triples.add(`${tokens[i - 2].toLowerCase()} ${before}`, word);
+				counts.triples.add(`${tokens[i - 2].toLowerCase()} ${before}`, word, weight);
 			}
 		}
 	}
@@ -210,12 +200,16 @@ function spelling(word, counts, share) {
  * @param {{words: Set<string>, frequent: Map<string, number>}} dictionary The language's dictionary.
  * @param {Set<string>} refused Words never offered.
  * @param {object} rules The [vocabulary] table.
+ * @param {Map<string, number>} inMessages The share of messages' words each frequent one takes.
  * @returns {{word: string, shown: string, score: number}[]} Most frequent first.
  */
-function chooseVocabulary(counts, dictionary, refused, rules) {
+function chooseVocabulary(counts, dictionary, refused, rules, inMessages) {
 	const chosen = [];
+	const charset = readCharset();
 	for (const [word, count] of counts.words) {
 		if (count < rules.min_count || refused.has(word)) continue;
+		// A foreign name may hold a letter no engine can read.
+		if (normalise(word.replaceAll('’', ''), charset) === null) continue;
 		const shown = spelling(word, counts, rules.capital_share);
 		const unlisted = count >= rules.min_count_unlisted;
 		const elided = word.includes('’');
@@ -224,7 +218,11 @@ function chooseVocabulary(counts, dictionary, refused, rules) {
 		const there = dictionary.frequent.has(word)
 			? 10 ** (dictionary.frequent.get(word) / 10) / PER_BILLION
 			: here;
-		chosen.push({ word, shown, count, score: score((here + there) / 2) });
+		const written = (here + there) / 2;
+		const alone = inMessages.has(word)
+			? written + rules.message_share * (inMessages.get(word) - written)
+			: written;
+		chosen.push({ word, shown, count, score: score(alone) });
 	}
 	chosen.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : 1));
 	return chosen
@@ -318,39 +316,49 @@ function render(language, source, vocabulary, pairs, triples) {
  * Builds a language from its sentences.
  * @param {string} language Language code.
  * @param {object} source Its record.
- * @param {string[]} lines Its sentences.
+ * @param {{lines: string[], weight: number}[]} texts Its inputs; the measured sentences come from the first.
  * @param {object} constants Parsed context.toml.
  * @returns {{context: string, heldOut: string}} The two files.
  */
-function buildLanguage(language, source, lines, constants) {
-	const { elisions, stock_names: stock } = constants.languages[language];
+function buildLanguage(language, source, texts, constants) {
+	const chosen = constants.languages[language];
+	const { elisions, ligature, stock_names: stock } = chosen;
 	const names = new Set(stock);
+	const markers = new Set(chosen.chatty);
 	const refused = new Set([...stock, ...readWords(source.never_suggested)]);
 	const learned = [];
 	const aside = [];
-	for (const line of lines) {
-		const tokens = tokenise(line, elisions);
-		if (isHeldOut(tokens, constants.held_out, names)) aside.push(line);
-		else learned.push(tokens);
+	for (const [i, { lines, weight, chatty }] of texts.entries()) {
+		for (const line of lines) {
+			const tokens = tokenise(line, elisions, ligature);
+			const twice = isChatty(tokens, constants.chatty, markers) ? constants.chatty.weight : 1;
+			if (!isHeldOut(tokens, constants.held_out, names))
+				learned.push({ tokens, weight: weight * (chatty ? twice : 1) });
+			else if (i === 0) aside.push(ligature ? line.replace(/\p{L}+/gu, withLigature) : line);
+		}
 	}
 	const counts = countWords(learned);
-	const vocabulary = chooseVocabulary(
-		counts,
-		readDictionary(language),
-		refused,
-		constants.vocabulary
+	const rules = { ...constants.vocabulary, ...chosen.vocabulary };
+	const dictionary = readDictionary(language);
+	const messages = readMessageShares(
+		source.message_words,
+		rules.message_coverage,
+		chosen,
+		dictionary.frequent.keys()
 	);
+	const vocabulary = chooseVocabulary(counts, dictionary, refused, rules, messages);
 	const alone = new Map(vocabulary.map(({ word, score: value }) => [word, value]));
 	const known = (word) => alone.has(word);
 	const step = constants.ranking.fallback_cost;
 	const pairs = chooseFollowers(
 		counts.pairs,
-		constants.pairs,
+		{ ...constants.pairs, ...chosen.pairs },
 		known,
 		(_context, word) => alone.get(word) - step
 	);
 	const pairScore = new Map([...pairs].map(([context, words]) => [context, new Map(words)]));
-	const triples = chooseFollowers(counts.triples, constants.triples, known, (context, word) => {
+	const kept = { ...constants.triples, ...chosen.triples };
+	const triples = chooseFollowers(counts.triples, kept, known, (context, word) => {
 		const pair = pairScore.get(context.slice(context.indexOf(' ') + 1))?.get(word);
 		return Math.max(pair ?? 0, alone.get(word) - step) - step;
 	});
@@ -363,64 +371,9 @@ function buildLanguage(language, source, lines, constants) {
 
 // =========================================
 // =========================================
-// ======= 5/ Inputs and entry point =======
+// ======= 5/ Entry point ==================
 // =========================================
 // =========================================
-
-/**
- * Reads a word-per-line file named by a paths template.
- * @param {string} template The file.
- * @returns {string[]} Its words, without the comments.
- */
-function readWords(template) {
-	return fs
-		.readFileSync(path.join(repoPaths.REPO_ROOT, repoPaths.expand(template)), 'utf8')
-		.split('\n')
-		.filter((line) => line && !line.startsWith('#'));
-}
-
-/**
- * Reads the words of a committed dictionary (format: build-dictionaries.cjs).
- * @param {string} language Language code.
- * @returns {{words: Set<string>, frequent: Map<string, number>}} Every word; the zipf10 of the frequent ones.
- */
-function readDictionary(language) {
-	const words = new Set();
-	const frequent = new Map();
-	let section = '';
-	const text = fs.readFileSync(path.join(DICTIONARIES_DIR, `${language}.txt`), 'utf8');
-	for (const line of text.split('\n')) {
-		if (line.startsWith('@')) section = line;
-		const [head, list] = line.split('\t');
-		if (section === '@frequent' && list) {
-			for (const word of list.split(' ')) frequent.set(word, Number(head));
-		} else if (section === '@lexicon' && list) {
-			for (const word of list.split(' ')) words.add(word);
-		}
-	}
-	return { words, frequent };
-}
-
-/**
- * The sentences of an input, downloaded once and refused unless its digest is the pinned one.
- * @param {object} source The language's record.
- * @param {string} folder Where the downloads are kept.
- * @returns {Promise<string[]>} Distinct sentences, in order.
- */
-async function readInput(source, folder) {
-	const file = path.join(folder, source.input.file);
-	if (!fs.existsSync(file)) {
-		const response = await fetch(source.input.url);
-		if (!response.ok) throw new Error(`${source.input.url}: HTTP ${response.status}`);
-		fs.mkdirSync(folder, { recursive: true });
-		fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()));
-	}
-	const bytes = fs.readFileSync(file);
-	if (sha256(bytes) !== source.input.sha256) {
-		throw new Error(`${file}: SHA-256 ${sha256(bytes)}, pinned ${source.input.sha256}`);
-	}
-	return [...new Set(zlib.gunzipSync(bytes).toString('utf8').split('\n').filter(Boolean))];
-}
 
 /**
  * Builds or checks the files.
@@ -435,15 +388,22 @@ async function main(argv) {
 	const document = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));
 	const problems = [];
 	for (const source of document.languages) {
-		const outputs = [source.context, source.held_out];
+		const outputs = [source.context, source.held_out, source.spoken].filter(Boolean);
 		const files = outputs.map(({ path: template }) =>
 			path.join(repoPaths.REPO_ROOT, repoPaths.expand(template))
 		);
 		const texts = [];
 		if (folder) {
-			const lines = await readInput(source, folder);
-			const built = buildLanguage(source.language, source, lines, constants);
+			const read = [];
+			for (const input of source.inputs) {
+				const { weight, chatty } = input;
+				read.push({ lines: await readInput(input, folder), weight, chatty });
+			}
+			const built = buildLanguage(source.language, source, read, constants);
 			texts.push(built.context, built.heldOut);
+			if (source.spoken) {
+				texts.push(`${(await readInput(source.spoken.input, folder)).join('\n')}\n`);
+			}
 		}
 		outputs.forEach((output, i) => {
 			if (!check) {

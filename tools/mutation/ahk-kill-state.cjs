@@ -33,6 +33,9 @@ const INCLUDED = /^\s*#Include (?:\*i )?["']?([^"'\s;]+)/gim;
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 const withoutIncludes = (text) => text.replace(/^#Include .*\r?\n?/gim, '');
 
+/** Whether a path from tests/ is a test file, in the driver or beside its module. */
+const isTest = (file) => /^(?:unit|meta)\/|\/tests\/windows\/unit\//.test(file);
+
 /** Whether a name is that of a member: a dot with a blank after it joins two texts. */
 function isMember(tokens, index) {
 	const previous = tokens[index - 1];
@@ -148,24 +151,24 @@ function splitStatements(source, fixturesOf = () => '') {
 /**
  * Reads what the kills of a suite depend on.
  * @param {Map<string, string>} texts Every file the runner includes, by its path below tests/;
- *   those of the driver start with « ../ ».
+ *   those of the driver start with « ../ », as do the tests their modules keep.
  * @param {string} runner The file that starts the tests; what only it names decides no test.
  * @param {string[]} always The test files every runner keeps, for the driver.
  * @param {Map<string, string[]>} fixtures The texts of the fixtures of each file name, in lower case.
  * @returns {(file: string) => string} The state of a test file, by its path below tests/.
  */
 function killStates(texts, runner, always, fixtures) {
+	const isDriver = (file) => file.startsWith('../') && !isTest(file);
 	const fixturesOf = fixtureStates(fixtures);
 	const files = new Map(
 		[...texts].map(([file, text]) => [
 			file,
-			splitStatements(text, file.startsWith('../') || file === runner ? undefined : fixturesOf)
+			splitStatements(text, isDriver(file) || file === runner ? undefined : fixturesOf)
 		])
 	);
 	const driver = [];
 	const owned = [];
-	for (const [file, statements] of files)
-		(file.startsWith('../') ? driver : owned).push(...statements);
+	for (const [file, statements] of files) (isDriver(file) ? driver : owned).push(...statements);
 	// A helper that sets a variable of the driver does not own it.
 	const shipped = new Set(driver.flatMap(({ defines }) => defines));
 	const owners = new Map();
@@ -195,4 +198,4 @@ function killStates(texts, runner, always, fixtures) {
 	};
 }
 
-module.exports = { isDefinition, isMember, killStates, splitStatements };
+module.exports = { isDefinition, isMember, isTest, killStates, splitStatements };

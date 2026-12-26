@@ -89,7 +89,7 @@ class LocalServerPortScan {
 		}
 		Deadline := TimingsGet("llm", "local_server_port_scan_timeout_ms")
 		State["timer"] := ObjBindMethod(this, "_Expire", State, Finish, Deadline)
-		this._Timer(State["timer"], -Deadline)
+		this._Timer(State["timer"], Deadline)
 		return true
 	}
 

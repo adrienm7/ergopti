@@ -25,7 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { GRID, MARGIN } = require('../codegen/codegen-macos-app-icon.cjs');
+const { GRID, MARGIN } = require('../codegen/app/codegen-macos-app-icon.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_SCRIPT = path.join(ROOT, 'tools', 'build', 'build_macos_app.sh');

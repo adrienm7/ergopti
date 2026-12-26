@@ -26,7 +26,7 @@ local COMMAND, LEAF = ConfigKeys.COMMAND, ConfigKeys.LEAF
 --- Builds the three switching rows.
 --- @param ctx table { t, on_changed, show_error, preferences, switch }:
 ---   preferences reads and writes the settings (infra.pause_layout_preferences),
----   switch is the initialised modules.keymap.pause_layout_switch.
+---   switch is the initialized modules.keymap.pause_layout_switch.
 --- @return table rows
 function M.rows(ctx)
 	local preferences, switch = ctx.preferences, ctx.switch

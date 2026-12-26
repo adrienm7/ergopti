@@ -6,7 +6,7 @@
 --- This driver's probe of the `remap_runtime` capability (`[menu.capabilities]`
 --- in menu.toml): the tap-hold engine, which also runs the key combinations,
 --- remaps only while the keyboard capture runs grabbed. Every feature whose
---- enable row requires the capability is greyed by the shared renderer while
+--- enable row requires the capability is grayed by the shared renderer while
 --- this probe answers false (_shared/menu/engine/capabilities.lua).
 ---
 --- FEATURES & RATIONALE:

@@ -1,0 +1,194 @@
+file	line	state	operator	original	replacement
+{ergoptia.windows}/core/process/adapters/lifecycle.ahk	56	killed-by-later-test	number	2000	2001
+{ergoptia.windows}/core/process/adapters/lifecycle.ahk	79	killed-by-later-test	number	0x1000	4097
+{ergoptia.windows}/core/process/adapters/lifecycle.ahk	660	killed-by-later-test	number	0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	66	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	69	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	73	not-judged		100	101
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	77	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	78	not-judged		1	2
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	79	not-judged		2	3
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	81	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	82	not-judged		1	2
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	92	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	96	not-judged		0x00000004	5
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	97	not-judged		0x08000000	134217729
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	98	not-judged		0x00002000	8193
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	99	not-judged		1	2
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	100	not-judged		9	10
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	101	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	102	not-judged		258	259
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	103	not-judged		2	3
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	104	not-judged		3	4
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	105	not-judged		0xFFFFFFFF	4294967296
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	106	not-judged		1	2
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	107	not-judged		48	49
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	108	not-judged		40	41
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	113	not-judged		500	501
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	114	not-judged		10	11
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	115	not-judged		2	3
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	120	not-judged		0x00080000	524289
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	121	not-judged		0x00020002	131075
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	122	not-judged		=	!=
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	122	not-judged		8	9
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	122	not-judged		104	105
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	123	not-judged		122	123
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	130	not-judged		32	33
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	131	not-judged		33	34
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	132	not-judged		145	146
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	136	not-judged		5000	5001
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	139	not-judged		"ergopti_sr_capture_"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	143	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	160	not-judged		LoggerFn := %"LoggerError"% LoggerFn.Call("adapter	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	172	not-judged		LoggerFn := %LoggerName% LoggerFn.Call("adapters.s	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	212	not-judged		1000	1001
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	225	not-judged		LoggerFn := %"LoggerDebug"% LoggerFn.Call("adapter	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	299	not-judged		'/c "'	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	299	not-judged		"Hide"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	300	not-judged		_SR_RecordExit(_SR_ProgramName(Cmd), ExitCode, A_T	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	300	not-judged		-	+
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	345	not-judged		"5.1"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	649	not-judged		"Identity"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	762	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1096	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1096	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1379	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1379	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1379	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1396	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1397	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1397	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1397	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1417	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1417	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1417	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1483	not-judged		High := Middle - 1	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1483	not-judged		-	+
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1485	not-judged		Low := Middle + 1	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1495	not-judged		+	-
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1496	not-judged		+=	-=
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1502	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1502	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1502	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1695	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1937	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1939	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	1982	not-judged		"UTF-16"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2123	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2144	not-judged		State["PendingTerminationCallback"] := 0	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2144	not-judged		"PendingTerminationCallback"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2267	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2362	not-judged		process_exited := _SR_TreeProcessHasExited(process	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2442	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2459	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2462	not-judged		"Executable"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2463	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2464	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2466	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2467	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2472	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2482	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2506	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2507	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2508	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2510	not-judged		"State"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2510	not-judged		"Claim"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2521	not-judged		"State"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2521	not-judged		"Claim"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2570	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2570	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2574	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2731	not-judged		!process_handle	(false)
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2927	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2927	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2937	not-judged		false	true
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2946	not-judged		Claim["ReleaseBusy"]	(false)
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2948	not-judged		Claim["ReleaseBusy"] := true	
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2948	not-judged		"ReleaseBusy"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	2948	not-judged		true	false
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3107	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3107	not-judged		0	1
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3107	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3110	not-judged		"\"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3110	not-judged		"*"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3110	not-judged		"D"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3119	not-judged		""	"mutated"
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3156	not-judged		"\*"	""
+{ergoptia.windows}/core/process/adapters/shell_runner.ahk	3156	not-judged		"F"	""
+{ergoptia.windows}/updater/ui/changelog/init.ahk	181	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/updater/ui/download_window/session.ahk	40	equivalent-recorded	number	0	1
+{ergoptia.windows}/updater/ui/update_check.ahk	112	equivalent-recorded	string	"latest"	""
+{ergoptia.windows}/updater/ui/update_check.ahk	151	new-test-not-rerun	condition	(Phase == "error")	(true)
+{ergoptia.windows}/updater/ui/update_check.ahk	164	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/updater/ui/update_check.ahk	298	new-test-not-rerun	string	""	"mutated"
+{ergoptia.windows}/updater/ui/update_check.ahk	299	new-test-not-rerun	string	""	"mutated"
+{ergoptia.windows}/updater/ui/update_check.ahk	312	new-test-not-rerun	boolean	true	false
+{ergoptia.windows}/updater/ui/update_check.ahk	313	new-test-not-rerun	boolean	true	false
+{ergoptia.windows}/updater/ui/update_check.ahk	350	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/updater/ui/update_check.ahk	350	equivalent-recorded	number	0	1
+{ergoptia.windows}/updater/ui/update_check.ahk	417	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/updater/ui/update_check.ahk	481	new-test-not-rerun	boolean	false	true
+{ergoptia.windows}/updater/ui/update_check.ahk	481	equivalent-recorded	number	0	1
+{ergoptia.windows}/updater/ui/update_check.ahk	513	equivalent-recorded	number	1	2
+{ergoptia.windows}/updater/ui/update_check.ahk	607	equivalent-recorded	condition	_UC_PendingHost == Host	(true)
+{ergoptia.windows}/updater/ui/update_check.ahk	614	equivalent-recorded	condition	!Failed	(false)
+{ergoptia.windows}/updater/ui/update_check.ahk	702	equivalent-recorded	number	0	1
+{ergoptia.windows}/updater/ui/update_check.ahk	754	equivalent-recorded	number	0	1
+{ergoptia.windows}/updater/ui/update_check.ahk	754	equivalent-recorded	number	1	2
+{ergoptia.windows}/updater/ui/update_check.ahk	763	equivalent-recorded	number	0	1
+{ergoptia.windows}/updater/ui/update_check.ahk	774	equivalent-recorded	number	0	1
+{ergoptia.windows}/updater/ui/update_check.ahk	803	new-test-not-rerun	string	"true"	""
+{ergoptia.windows}/updater/ui/update_check.ahk	812	equivalent-recorded	number	0	1
+{updater.package}/src/windows/engine/core.ahk	1819	survived	boolean	false	true
+{updater.package}/src/windows/engine/release_install.ahk	46	equivalent-recorded	number	0	1
+{updater.package}/src/windows/engine/self_update.ahk	123	timeout-to-check		0x12	19
+{updater.package}/src/windows/engine/self_update.ahk	1003	timeout-to-check		TimerArmOneShotMs(_Updater_RecoveryRepublishPoll, 1)	
+{updater.package}/src/windows/engine/self_update.ahk	1007	timeout-to-check		(_UpdaterRecoveryCleanupPath != "")	(false)
+{updater.package}/src/windows/engine/self_update.ahk	1019	timeout-to-check		(TargetPath == "" or _UpdaterRecoveryHandoffPending)	(true)
+{updater.package}/src/windows/engine/self_update.ahk	1033	timeout-to-check		TimerArmOneShotMs(_Updater_RecoveryRepublishPoll, DelayMs)	
+{updater.package}/src/windows/engine/self_update.ahk	1041	timeout-to-check		_Updater_RequestRecoveryHandoffExit()	
+{updater.package}/src/windows/engine/self_update.ahk	1053	timeout-to-check		_UpdaterRecoveryCleanupPath := ""	
+{updater.package}/src/windows/engine/self_update.ahk	1053	timeout-to-check		""	"mutated"
+{updater.package}/src/windows/engine/self_update.ahk	1058	timeout-to-check		!FSDelete(ClaimPath)	(true)
+{updater.package}/src/windows/engine/self_update.ahk	1060	timeout-to-check		!FSDelete(CandidatePath)	(true)
+{updater.package}/src/windows/engine/self_update.ahk	1060	timeout-to-check		!	
+{updater.package}/src/windows/engine/self_update.ahk	1062	timeout-to-check		_UpdaterRecoveryCleanupPath := ""	
+{updater.package}/src/windows/engine/self_update.ahk	1062	timeout-to-check		""	"mutated"
+{updater.package}/src/windows/engine/self_update.ahk	1069	timeout-to-check		TimerArmOneShotMs(_Updater_RecoveryCleanupPoll.Bind(CurrentPath), DelayMs)	
+{updater.package}/src/windows/engine/self_update.ahk	1079	timeout-to-check		!_Updater_PrepareRecoverySuspendHandoff()	(true)
+{updater.package}/src/windows/engine/self_update.ahk	1086	timeout-to-check		!_UpdaterRecoveryHandoffPending	(true)
+{updater.package}/src/windows/engine/self_update.ahk	1089	timeout-to-check		TimerArmOneShotMs(_Updater_RequestRecoveryHandoffExit, UPDATER_RECOVERY_HANDOFF_RETRY_M	
+{updater.package}/src/windows/engine/self_update.ahk	1092	timeout-to-check		ExitApp(0)	
+{updater.package}/src/windows/engine/self_update.ahk	1124	timeout-to-check		TimerArmOneShotMs(_Updater_RecoveryRepublishPoll, 1)	
+{updater.package}/src/windows/engine/self_update.ahk	1133	timeout-to-check		TimerArmOneShotMs(_Updater_RequestRecoveryHandoffExit, UPDATER_RECOVERY_HANDOFF_RETRY_MS	
+{updater.package}/src/windows/engine/self_update.ahk	1233	timeout-to-check		BtnInstall.OnEvent("Click", (*) => _Updater_InstallPromptRelease(G, Release))	
+{updater.package}/src/windows/engine/self_update.ahk	1234	timeout-to-check		BtnOpen.OnEvent("Click", (*) => _Updater_OpenPromptReleaseUrl(Release))	
+{updater.package}/src/windows/engine/self_update.ahk	1235	timeout-to-check		BtnLater.OnEvent("Click", (*) => _Updater_CloseGui(G))	
+{updater.package}/src/windows/engine/self_update.ahk	1237	timeout-to-check		G.OnEvent("Close", (*) => _Updater_CloseGui(G))	
+{updater.package}/src/windows/engine/self_update.ahk	1238	timeout-to-check		G.OnEvent("Escape", (*) => _Updater_CloseGui(G))	
+{updater.package}/src/windows/engine/self_update.ahk	1279	timeout-to-check		Url := (Type(Release) == "Object" and Release.HasProp("HtmlUrl") and Release.HtmlUrl != ""	
+{updater.package}/src/windows/engine/self_update.ahk	1281	timeout-to-check		!_Updater_RequestMayPublish(Request, IsSuspended?)	(true)
+{updater.package}/src/windows/engine/self_update.ahk	1281	timeout-to-check		!	
+{updater.package}/src/windows/engine/self_update.ahk	1284	timeout-to-check		Run(Url)	
+{updater.package}/src/windows/engine/self_update.ahk	1297	timeout-to-check		A_IsSuspended	(true)
+{updater.package}/src/windows/engine/self_update.ahk	1300	timeout-to-check		_Updater_CloseGui(G)	
+{updater.package}/src/windows/engine/self_update.ahk	1301	timeout-to-check		Updater_DownloadAndInstall(Release, Request)	
+{updater.package}/src/windows/engine/self_update.ahk	1318	timeout-to-check		IsPromptGui	(false)
+{updater.package}/src/windows/engine/self_update.ahk	2659	timeout-to-check		Record["running"] := false	
+{updater.package}/src/windows/engine/self_update.ahk	2659	timeout-to-check		"running"	""
+{updater.package}/src/windows/engine/self_update.ahk	2659	timeout-to-check		false	true
+{updater.package}/src/windows/engine/self_update.ahk	2679	timeout-to-check		!Complete	(false)
+{updater.package}/src/windows/engine/self_update.ahk	2679	timeout-to-check		!	
+{updater.package}/src/windows/engine/self_update.ahk	3026	timeout-to-check		Critical(PreviousCritical)	
+{updater.package}/src/windows/engine/self_update.ahk	3078	timeout-to-check		TimerArmOneShotMs(_Updater_ShowDeferredSwapFailureNotice, 1)	
+{updater.package}/src/windows/engine/self_update.ahk	3093	timeout-to-check		_Updater_AttemptLifecycleRecovery(NotifyFn, ArmRetryFn, ReloadPreservingSuspend)	(true)
+{updater.package}/src/windows/engine/self_update.ahk	3093	timeout-to-check		_Updater_AttemptLifecycleRecovery(NotifyFn, ArmRetryFn, ReloadPreservingSuspend)	(false)
+{updater.package}/src/windows/engine/self_update.ahk	3185	timeout-to-check		true	false
+{updater.package}/src/windows/engine/self_update.ahk	3263	timeout-to-check		!_Updater_PublishExitIntent(TransactionId, Owner)	(true)
+{updater.package}/src/windows/engine/self_update.ahk	3268	timeout-to-check		TimerArmOneShotMs(() => _Updater_RequestExitForIntent(TransactionId), 1)	
+{updater.package}/src/windows/engine/self_update.ahk	3354	timeout-to-check		LifecycleNoteExitRequester("the updater's swap")	
+{updater.package}/src/windows/engine/self_update.ahk	3354	timeout-to-check		"the updater's swap"	""
+{updater.package}/src/windows/engine/self_update.ahk	3398	timeout-to-check		!(Owner is Map)	(true)
+{updater.package}/src/windows/engine/self_update.ahk	3402	timeout-to-check		(RetryCount > UPDATER_SWAP_MAX_EXIT_RETRIES)	(true)
+{updater.package}/src/windows/engine/self_update.ahk	3402	timeout-to-check		>	<=
+{updater.package}/src/windows/engine/self_update.ahk	3406	timeout-to-check		TimerArmOneShotMs(() => _Updater_RequestExitForIntent(TransactionId), UPDATER_SWAP_EXIT_	

@@ -1,6 +1,6 @@
 ---
 name: meta-test
-description: Write resilient AHK and Lua tests that inspect driver source (helper reads, no pinned paths, comment-safe positions, registration in run_all.ahk). Use when a test scans source instead of calling behaviour, for a pinned-source-read failure, or for "test qui lit le code source", "meta-test", "source-scanning test".
+description: Write resilient AHK and Lua tests that inspect driver source (helper reads, no pinned paths, comment-safe positions, registration in run_all.ahk). Use when a test scans source instead of calling behavior, for a pinned-source-read failure, or for "test qui lit le code source", "meta-test", "source-scanning test".
 ---
 
 # Writing source-scanning meta-tests
@@ -61,7 +61,7 @@ A **comment** containing the token you scan for silently breaks naive `InStr`
 position assertions. Your own module header describing `Bundle_Init()` becomes
 the first match, and the test asserts about prose instead of code.
 
-Defences, in order of preference:
+Defenses, in order of preference:
 
 1. Scan `_DriverSourceNoComments()` / `_StripFullLineComments(...)`.
 2. Reword the comment so it does not contain the literal token.
@@ -92,6 +92,13 @@ AssertEqual(CountOccurrences(Src, "try TapHoldTrack"),
 `tests/run_all.ahk` uses one explicit `#Include` per test file — adding a file to
 the directory is **not** enough. Add its `#Include` or the test never runs, and a
 "passing" suite proves nothing about your fix.
+
+The unit tests of a module that has a package live beside it, in
+`packages/<group>/<module>/tests/<windows|macos|linux>/unit/`. The runners, the
+timings and the `--files` lists name them `tests/unit/<module>/…`, as if the
+driver held them. There a Windows test is registered by
+`node tools/codegen/codegen-module-tests.cjs` (also part of `npm run gen`), a
+Linux one still needs its line in the test manifest, and a macOS one is found.
 
 ## Structure
 

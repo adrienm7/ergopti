@@ -20,13 +20,13 @@
  */
 
 'use strict';
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const sp = path.join(root, 'apps', 'ergoptia', 'src');

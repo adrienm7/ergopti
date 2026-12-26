@@ -1,13 +1,13 @@
 --- _shared/core/text/engine/repo_paths.lua
 --- AUTO-GENERATED from manifest/paths.json and manifest/products.json.
---- DO NOT EDIT BY HAND — run `node tools/codegen/codegen-repo-paths.cjs` to refresh.
+--- DO NOT EDIT BY HAND — run `node tools/codegen/repository/codegen-repo-paths.cjs` to refresh.
 
 --- ==============================================================================
 --- DATA: Repository Paths and Product Names
 --- DESCRIPTION:
 --- Every root and anchor id of the paths manifest, repository-relative, and
 --- every current product name. Source runs and test runners build repository
---- paths from here instead of counting ../ hops.
+--- paths from here instead of counting ../../ hops.
 --- ==============================================================================
 
 return {

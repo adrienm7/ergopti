@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
-local Json = require("core.text.engine.json")
+local EditorRequests = require("hotstrings.engine.catalogue.editor_requests")
 
 local M = {}
 local BOOLEAN_FIELDS = { "is_word", "auto_expand", "is_case_sensitive", "final_result", "is_case_sensitive_strict" }
@@ -68,33 +68,6 @@ function M.validate(data)
 	return true
 end
 
---- The drafts file the page asks to write, holding again every draft of the
---- present one that the new text drops. The page forgets a draft as soon as it
---- has sent its save; used while that save is refused, the only copy stays.
---- @param current string The present drafts file.
---- @param proposed string The text the page sends.
---- @return string text `proposed` itself when it drops nothing or either is no drafts file.
-local function keep_drafts(current, proposed)
-	local before, after = Json.decode_lossless(current), Json.decode_lossless(proposed)
-	if not (type(before) == "table" and Json.is_array(before.drafts)
-		and type(after) == "table" and Json.is_array(after.drafts)) then return proposed end
-	local function identity(draft) return tostring(draft.at) .. "\0" .. tostring(draft.section) end
-	local present, drafts, restored = {}, {}, false
-	for _, draft in ipairs(after.drafts) do
-		present[identity(draft)] = true
-		drafts[#drafts + 1] = draft
-	end
-	for _, draft in ipairs(before.drafts) do
-		if not present[identity(draft)] then
-			drafts[#drafts + 1] = draft
-			restored = true
-		end
-	end
-	if not restored then return proposed end
-	after.drafts = Json.array(drafts)
-	return Json.encode(after)
-end
-
 --- Writes the drafts file the page sends.
 --- @param files table The file system adapter.
 --- @param path string The drafts file.
@@ -104,7 +77,7 @@ end
 function M.write_drafts(files, path, text, keep)
 	if keep then
 		local current, status = files.read_with_status(path)
-		if status == "ok" then text = keep_drafts(current, text) end
+		if status == "ok" then text = EditorRequests.keep_drafts(current, text) end
 	end
 	return files.write(path, text) == true
 end

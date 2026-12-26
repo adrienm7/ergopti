@@ -73,9 +73,9 @@ checklist every driver must complete.**
 
 - A driver can now silently lack a capability another has. That is a real loss
   of symmetry, and it is the point: the symmetry ADR-001 asked for was being
-  satisfied by files rather than by behaviour. The honest record of what each
+  satisfied by files rather than by behavior. The honest record of what each
   driver implements lives in `linux/README.md`'s capability table and in the I1
-  tree-parity gate, both of which describe behaviour.
+  tree-parity gate, both of which describe behavior.
 - Restoring one of the deleted adapters means writing it against its port spec
   again. The specs are unchanged, so this is re-implementation, not archaeology
   — and it will arrive with the caller that motivated it, which is the order

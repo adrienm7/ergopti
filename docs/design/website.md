@@ -23,7 +23,7 @@ pages. The search page has the only script of the group; it loads the index at
 the first search and shows the results as a plain list. No server and no
 third-party service sees a query.
 
-### Colours solved from two hues
+### Colors solved from two hues
 
 `lib/design/tokens.json` gives a surface a lightness and a text a contrast
 ratio. `palette.js` searches for the lightness that reaches the ratio, so AAA
@@ -55,7 +55,7 @@ page names what it wants, and the build stops when the data no longer has it.
 | Criterion                                                  | Checked by                                                                     |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | AAA contrast in both themes, for any hue                   | `test:site-design`                                                             |
-| No px, `!important`, typed colour or unlayered rule        | `test:site-design`                                                             |
+| No px, `!important`, typed color or unlayered rule         | `test:site-design`                                                             |
 | No script on a page of the `(site)` group, search excepted | `test:site-design`                                                             |
 | No typed release status                                    | `test:site-design`                                                             |
 | Every generic element has a reason                         | `test:site-semantic-html`                                                      |

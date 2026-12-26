@@ -35,7 +35,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { TRAINER_ROUTE, focusProblems, visitorKeepsFocus } = require('./focus-on-open.cjs');
-const { SITE_ROUTES } = require('../../ci/site-artifact.cjs');
+const { SITE_ROUTES } = require('../../ci/release/site-artifact.cjs');
 const { walkProblems } = require('../lib/keyboard-walk.cjs');
 const operability = require('../lib/keyboard-operability.cjs');
 const { runScenarios } = require('../lib/browser-scenarios.cjs');

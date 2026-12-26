@@ -292,7 +292,7 @@ function M.scan(roots, io_fns)
 		end
 		for _, dir in ipairs(dirs or {}) do
 			local id = NativePath.basename(NativePath.without_trailing_separators(dir))
-			if id and id ~= "" then
+			if id then
 				local read, record = true, nil
 				if on_error then
 					local function skip_file(path, err)

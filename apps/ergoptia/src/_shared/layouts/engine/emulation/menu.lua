@@ -9,8 +9,8 @@
 --- built-in Ergopti variants, the layouts the user saved from the layout
 --- editor, the registry layouts), the switch rows of its layers and rows, and
 --- the « Touches de jeu » choices. A saved layout this driver cannot emulate
---- is listed greyed with why, never left out.
---- Pure data: the drivers' renderers materialise the rows and own the writes.
+--- is listed grayed with why, never left out.
+--- Pure data: the drivers' renderers materialize the rows and own the writes.
 --- ==============================================================================
 
 local FoldCollation = require("core.text.engine.fold_collation")
@@ -30,15 +30,15 @@ M.BUILTIN = {
 -- no registry id can spell (registry ids hold no colon).
 M.SAVED_PREFIX = "saved:"
 
--- Why a saved layout source is greyed in the picker (source_store.lua saved).
+-- Why a saved layout source is grayed in the picker (source_store.lua saved).
 M.SAVED_REASONS = {
 	not_compiled = "emulation_picker.reason.not_compiled",
 	refused = "emulation_picker.reason.refused",
 	unreadable = "emulation_picker.reason.unreadable",
 }
 
--- Why a registry layout the app only downloads is greyed until it is installed:
--- the layout manager shows its author and licence before the download.
+-- Why a registry layout the app only downloads is grayed until it is installed:
+-- the layout manager shows its author and license before the download.
 local DOWNLOAD_FIRST_KEY = "emulation_picker.reason.download_first"
 
 --- Checks the saved-sources port of the menu.
@@ -63,7 +63,7 @@ local function saved_choices(opts, current)
 			current = current == opts.saved.composer_id and entry.composed == true }
 		if entry.emulable ~= true then
 			local key = M.SAVED_REASONS[entry.reason]
-			if key == nil then error("A saved layout source is greyed for an unknown reason: " .. tostring(entry.reason)) end
+			if key == nil then error("A saved layout source is grayed for an unknown reason: " .. tostring(entry.reason)) end
 			choice.current, choice.disabled, choice.reason = false, true, opts.t(key)
 		end
 		result[#result + 1] = choice
@@ -199,8 +199,8 @@ function M.picker_choices(opts)
 end
 
 --- « Touches de jeu » (maintainer decision of 2026-11-26), in the tuning section:
---- one submenu holding the global choice (one radio row per choice, greyed with
---- why where the OS cannot honour it, the checked choice's limit beneath) and
+--- one submenu holding the global choice (one radio row per choice, grayed with
+--- why where the OS cannot honor it, the checked choice's limit beneath) and
 --- the front application's own choice, which makes it a game.
 --- @param opts table { t, settings = game_keys.lua resolve result, route = function(choice, game) ->
 ---   game_keys.lua route, app = the front application's identity or nil,
@@ -209,7 +209,7 @@ end
 ---   choose = function(choice), choose_app = function(choice|nil),
 ---   chat = { keys = the front game's chat keys (game_chat.lua keys_for), edit = function() opening
 ---   the chat-key prompt, resync_label = the resync chord as a person reads it ("AltGr+`"),
----   reason_key = a platform_reason.* key greying a part the OS cannot do here, or nil,
+---   reason_key = a platform_reason.* key graying a part the OS cannot do here, or nil,
 ---   vision = nil, or the front game's chat detection: { has_ref = boolean, capture = function(),
 ---   remove = function(), can_capture = boolean (its window was seen in front), refused_key = the
 ---   locale key of why its looks stopped (game_chat_vision.lua reason_key), or nil } } }

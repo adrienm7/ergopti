@@ -11,14 +11,14 @@ française et aux langues de France (DGLFLF) of the Ministry of Culture, and
 it defines two layouts with the same character repertoire: an "improved"
 AZERTY (Annex A) that keeps the 26 letters and the digits in place, and the
 bépo layout (Annex B) [1][2]. The AZERTY annex was designed with an integer
-programming optimiser by HCI researchers from Aalto University with Inria,
+programming optimizer by HCI researchers from Aalto University with Inria,
 the Max Planck Institute for Informatics and ETH Zurich [1][2][3]. Adoption is
-voluntary, with no certification programme [4]. Linux ships it as
+voluntary, with no certification program [4]. Linux ships it as
 `fr(afnor)` in xkeyboard-config [5].
 
 ## Genesis
 
-- **The problem.** France had no keyboard standard, unlike most neighbours;
+- **The problem.** France had no keyboard standard, unlike most neighbors;
   key positions varied between operating systems and manufacturers, and the
   Ministry of Culture judged it "almost impossible" to write correct French
   on a keyboard sold in France, citing accented capitals, « », `æ` and `œ`
@@ -36,7 +36,7 @@ voluntary, with no certification programme [4]. Linux ships it as
   Orange, Inria, UPMC, Université d'Évry, the DGLFLF, the Ministry of Culture
   and the Inspection générale des affaires culturelles [2].
 - **Timeline.** First AFNOR contact with the bépo community on
-  6 October 2014 [7]; public enquiry in June 2017 with more than 3,000
+  6 October 2014 [7]; public inquiry in June 2017 with more than 3,000
   comments, a record for AFNOR, which delayed publication until consensus
   [1][4]; publication on 2 April 2019 [1] (the bépo wiki gives 4 April [7]).
 
@@ -44,19 +44,19 @@ voluntary, with no certification programme [4]. Linux ships it as
 
 The draft's introduction lists five objectives [2]:
 
-1. homogenise French keyboards across manufacturers and operating systems;
+1. homogenize French keyboards across manufacturers and operating systems;
 2. improve ergonomics for French "in continuity" with existing AZERTY
    layouts, to avoid adoption difficulties;
 3. support all characters of the regional languages of France;
-4. support all Latin-alphabet languages of Europe, prioritising German,
+4. support all Latin-alphabet languages of Europe, prioritizing German,
    Spanish and Portuguese;
 5. make Greek letters and mathematical symbols more accessible.
 
-The AZERTY optimiser balanced four weighted criteria: **performance**
+The AZERTY optimizer balanced four weighted criteria: **performance**
 (movement time of a special character before or after a fixed letter),
 **associations** (similar characters close together, such as `(` and `)`),
 **familiarity** (frequent special characters near their old AZERTY place) and
-**ergonomics** (penalising wrist adduction and extension, modifiers and
+**ergonomics** (penalizing wrist adduction and extension, modifiers and
 double modifiers) [3].
 
 ## Key decisions and their rationale
@@ -87,13 +87,13 @@ Legacy Linux `fr(basic)` AZERTY for comparison (level 1) [5]:
   change everything; it offered two layouts with the same writing
   possibilities for different uses [1]. AFNOR states that 93% of known
   positions are kept [1].
-- **Standardise bépo alongside** → bépo serves users who accept relearning for
+- **Standardize bépo alongside** → bépo serves users who accept relearning for
   ergonomics, without compatibility constraints; it was taken "as is" in a
-  version optimised by dead keys (1.1) [1][2][4]. Annex C says the AZERTY
+  version optimized by dead keys (1.1) [1][2][4]. Annex C says the AZERTY
   layout keeps the letter arrangement "associated with risks of
   musculoskeletal disorders", while bépo needs more adaptation effort [2].
-- **Only special characters were optimised** → letters and digits are fixed
-  slots; the optimiser placed up to 122 special characters (46 in old AZERTY)
+- **Only special characters were optimized** → letters and digits are fixed
+  slots; the optimizer placed up to 122 special characters (46 in old AZERTY)
   on up to 129 slots (22 plain, 12 Shift, 48 AltGr, 48 AltGr+Shift) [3].
   Because special characters rarely follow each other, the quadratic
   assignment problem was reduced to a mostly linear one around fixed letters
@@ -116,7 +116,7 @@ Legacy Linux `fr(basic)` AZERTY for comparison (level 1) [5]:
   Annex A [2].
 - **Broken bar `¦` replaced by `|`** [4]; **middle dot** included for Catalan
   and Gascon Occitan, "not guided by" the inclusive-writing debate [1].
-- **Manual adjustments after optimisation**: the final layout is not
+- **Manual adjustments after optimization**: the final layout is not
   necessarily the objective-function minimum; some choices came from
   committee consensus [3].
 - **Draft vs final**: the 2017 draft table differs from the final layout (for
@@ -130,10 +130,10 @@ Legacy Linux `fr(basic)` AZERTY for comparison (level 1) [5]:
   with the expert committee over scenarios and weightings [3].
 - **Corpus**: more than five billion characters in three categories [3]:
   - "Formal" (weight printed as 0.08): French Wikipedia of June 2014
-    (4,811 M characters), environmental policy texts (417 M), labour law
+    (4,811 M characters), environmental policy texts (417 M), labor law
     (490 M), EU Official Journal Q&A (2 M), radio transcripts (10 M), and Le
     Monde, Le Monde Diplomatique and Est Républicain articles (162 M);
-  - "Popular": anonymised emails (1 M), Twitter (1 M, 75% of URLs removed)
+  - "Popular": anonymized emails (1 M), Twitter (1 M, 75% of URLs removed)
     and Facebook (2 M), 1,000 latest posts of 10 famous accounts each
     (August 2016);
   - "Code" (weight 0.02): C++, Java, Python, JavaScript, HTML and CSS, ten
@@ -144,13 +144,13 @@ Legacy Linux `fr(basic)` AZERTY for comparison (level 1) [5]:
 - **Movement times**: crowdsourced study of 7,560 slot sequences, more than
   630 CrowdFlower workers and about 270 volunteers, at least three
   participants per sequence; mean of each participant's five best trials,
-  normalised by typing speed, outliers above 1,200 ms or below 50 ms removed
+  normalized by typing speed, outliers above 1,200 ms or below 50 ms removed
   [3].
 - **Association weights**: case pair 1; semantic, inclusion and completion
   0.9; usage 0.7; alphabet and grouping 0.6; visual 0.5; phonetic 0.4 [3].
 - **Distance**: Manhattan distance plus a modifier-level penalty [3].
 - **Ergonomic severity**: integer index 1 to 4 (outer columns 1, top row 1,
-  one modifier 1, two modifiers 2), normalised to 0–1 [3].
+  one modifier 1, two modifiers 2), normalized to 0–1 [3].
 
 ## Published metrics claims
 
@@ -161,14 +161,14 @@ Legacy Linux `fr(basic)` AZERTY for comparison (level 1) [5]:
 | Special characters placed / slots | up to 122 / up to 129          | Gurobi ILP         | n/a                   | [3]     |
 | Corpus size                       | more than 5 billion characters | n/a                | Formal, Popular, Code | [3]     |
 | Movement sequences measured       | 7,560                          | crowdsourced study | n/a                   | [3]     |
-| Public enquiry comments           | more than 3,000                | n/a                | n/a                   | [1]     |
+| Public inquiry comments           | more than 3,000                | n/a                | n/a                   | [1]     |
 
 No SFB or distance figure for the final layout was published in the sources
 read. As letters did not move, letter-only metrics equal legacy AZERTY's:
-Ergopti's analyser gives `azerty_afnor` SFB 7.172% and `azerty` 7.151% on
+Ergopti's analyzer gives `azerty_afnor` SFB 7.172% and `azerty` 7.151% on
 `fr_don_quichotte`
 (`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`).
-The Ergo-L analyser gives AZERTY 7.97% SFU in French [11].
+The Ergo-L analyzer gives AZERTY 7.97% SFU in French [11].
 
 ## Known weaknesses and criticisms
 
@@ -178,7 +178,7 @@ The Ergo-L analyser gives AZERTY 7.97% SFU in French [11].
   than extending them as `fr-oss` does, and argue that breaking compatibility
   needs a clear benefit [12].
 - **Programmers**: quotes and `$` need AltGr [12]; the backtick U+0060 is
-  absent in favour of the combining grave (commenters) [12].
+  absent in favor of the combining grave (commenters) [12].
 - **Accented capitals** still need AltGr+Shift; a commenter regrets that
   Shift was not used [5][12].
 - **OS support**: the standard is paid; no certification; Cherry had only a
@@ -189,10 +189,10 @@ The Ergo-L analyser gives AZERTY 7.97% SFU in French [11].
 
 ## Relevance to Ergopti
 
-The AFNOR AZERTY is the most rigorous published optimisation of special
+The AFNOR AZERTY is the most rigorous published optimization of special
 characters for French: a large corpus, measured movement times and explicit
 association weights. Its lesson for Ergopti is that familiarity can be an
-explicit, weighted criterion, and that a symbol layer can be optimised
+explicit, weighted criterion, and that a symbol layer can be optimized
 separately from letters. Its open data gaps (paid text, ELRA corpus) also
 show why reproducible corpora matter.
 

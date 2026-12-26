@@ -432,10 +432,9 @@ KL_AppCat_Save(WriteFn := 0) {
 				; a one-shot timer, and its only other arm site (KL_AppCat_Get) arms
 				; BEFORE registering the app key, so once the key exists that path is
 				; unreachable for the same app. Without re-arming here, a transient lock
-				; lost the newly discovered category permanently. Guarded because
-				; KL_AppCat_Reload can reach this before save_fn has ever been bound.
-				if (KLAppCat.HasOwnProp("save_fn") && IsObject(KLAppCat.save_fn))
-						_KL_AppCat_ScheduleDeferredSave()
+				; lost the newly discovered category permanently. Nothing is armed
+				; before save_fn has ever been bound.
+				_KL_AppCat_ScheduleDeferredSave()
 				return false
 		} finally {
 				_KL_AppCat_ReleaseWrite(Owner)

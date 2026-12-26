@@ -273,7 +273,7 @@ assert.equal(text.split('\n').filter((row) => row.includes(fresh.source)).length
 
 // 8/ A check that opens a tracked file nothing would run it for is refused.
 const SCRIPT = rel('tools.test', 'reader.cjs');
-const MODULE = rel('tools.lib', 'text-escape.cjs');
+const MODULE = rel('tools.lib', 'text/text-escape.cjs');
 const reader = { id: 'reader', args: [SCRIPT] };
 const repository = {
 	tracked: new Set(['a.lua', 'b.lua', 'package.json', SCRIPT]),

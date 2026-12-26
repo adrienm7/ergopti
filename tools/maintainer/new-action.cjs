@@ -30,7 +30,7 @@
 'use strict';
 
 const path = require('node:path');
-const catalogue = require('../codegen/codegen-action-catalogue.cjs');
+const catalogue = require('../codegen/actions/codegen-action-catalogue.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const lib = require('./scaffold-lib.cjs');
 

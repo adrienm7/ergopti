@@ -140,9 +140,9 @@ chmod 755 "$INSTALL_ROOT/usr/bin/ergoptia"
 # ----------------------------------------------------------------------
 # 5. Desktop entry
 # ----------------------------------------------------------------------
-# The entry and the spec's metadata come from tools/lib/app-metadata.cjs,
+# The entry and the spec's metadata come from tools/lib/product/app-metadata.cjs,
 # shared with the other packages and the macOS and Windows builds.
-APP_METADATA="$PROJECT_ROOT/tools/lib/app-metadata.cjs"
+APP_METADATA="$PROJECT_ROOT/tools/lib/product/app-metadata.cjs"
 node "$APP_METADATA" desktop-entry --exec "ergoptia --tray" --icon ergoptia --autostart \
   > "$INSTALL_ROOT/usr/share/applications/ergoptia.desktop"
 mkdir -p "$INSTALL_ROOT/etc/xdg/autostart"

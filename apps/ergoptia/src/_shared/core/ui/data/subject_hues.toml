@@ -5,7 +5,7 @@
 # reader where they are (maintainer decision, 2026-12-23).
 #
 # Generated into _shared/ui/_generated/subject_hues.css by
-# {tools.codegen}/codegen-subject-hues.cjs as plain hex values, beside the greys of
+# {tools.codegen}/site/codegen-subject-hues.cjs as plain hex values, beside the grays of
 # web_theme_scale.toml: the oldest WebViews know neither oklch() nor
 # color-mix(). Edit this file, then run `npm run gen`.
 

@@ -16,11 +16,11 @@
 
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const escaping = require('../lib/text-escape.cjs');
-const { md4 } = require('../lib/md4.cjs');
-const { MAX_WORDS, longSentences } = require('../lib/sentences.cjs');
-const colour = require('../lib/oklch.cjs');
-const { isPlainObject, sameValue } = require('../lib/toml-values.cjs');
+const escaping = require('../lib/text/text-escape.cjs');
+const { md4 } = require('../lib/host/md4.cjs');
+const { MAX_WORDS, longSentences } = require('../lib/text/sentences.cjs');
+const colour = require('../lib/colors/oklch.cjs');
+const { isPlainObject, sameValue } = require('../lib/text/toml-values.cjs');
 
 // ===========================
 // ======= 1/ Escapers =======
@@ -200,7 +200,7 @@ for (const [L, C, h] of [
 	[0.5, 0, Infinity]
 ])
 	assert.throws(() => colour.oklchToHex(L, C, h), {
-		message: `oklch(${L} ${C} ${h}) is not a colour`
+		message: `oklch(${L} ${C} ${h}) is not a color`
 	});
 
 assert.deepEqual(colour.channels('#0a80ff'), [10, 128, 255]);

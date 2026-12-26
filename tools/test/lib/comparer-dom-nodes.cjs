@@ -24,9 +24,14 @@ class Node extends EventTarget {
 
 	constructor(document) {
 		super();
-		this.ownerDocument = document;
-		this.parentNode = null;
-		this.childNodes = [];
+		// Kept out of sight: an assertion's diff writes every enumerable property
+		// and ignores the line above, and a link to the tree writes the page.
+		const link = (value) => ({ value, writable: true, enumerable: false });
+		Object.defineProperties(this, {
+			ownerDocument: link(document),
+			parentNode: link(null),
+			childNodes: link([])
+		});
 	}
 
 	get parentElement() {

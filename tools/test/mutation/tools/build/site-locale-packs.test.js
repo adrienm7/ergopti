@@ -84,7 +84,7 @@ function packs(files = {}) {
 		modules: {
 			'node:fs': fs,
 			'../lib/paths.cjs': fakePaths,
-			'../lib/products.cjs': {
+			'../lib/product/products.cjs': {
 				fillCatalogue: (all) =>
 					Object.fromEntries(Object.entries(all).map(([k, v]) => [k, `${v}!`]))
 			}

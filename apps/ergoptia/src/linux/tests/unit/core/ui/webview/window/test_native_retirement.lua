@@ -88,11 +88,12 @@ helpers.describe("a window asked for again from inside its own end (Linux)", fun
 		end)
 	end)
 
-	helpers.it("is recorded as refused when it is closed while it is still being built", function()
+	helpers.it("is recorded, and as no error, when it is closed while it is still being built", function()
 		Double.with(nil, function(manager, native)
 			Double.bridge(native, APP)
 			native.on["window.add"] = function() manager.hide(APP) end
-			helpers.assert_eq({ manager.show(APP, "fr"), #Double.logged(native, "error"), #native.notices }, { false, 1, 0 })
+			helpers.assert_eq({ manager.show(APP, "fr"), #Double.logged(native, "error"), #native.notices }, { false, 0, 0 })
+			helpers.assert_true(table.concat(Double.logged(native, "info"), "\n"):find("was closed while it was opening", 1, true) ~= nil)
 		end)
 	end)
 
@@ -108,6 +109,17 @@ helpers.describe("a window asked for again from inside its own end (Linux)", fun
 			helpers.assert_eq({ manager.hide(DOCUMENT), nested }, { true, false })
 			-- One request to stop, then one to close what the first left open
 			helpers.assert_eq(#Double.calls(native, "timer.cancel"), 2)
+		end)
+	end)
+
+	helpers.it("keeps a document's timer while its window is still there after a stop", function()
+		Double.with(nil, function(manager, native)
+			open(native, DOCUMENT)
+			native.views[1].on_load_changed(native.views[1], "STARTED")
+			native.on["view.destroy"] = function() return false end
+			helpers.assert_eq({ manager.shutdown(), #Double.calls(native, "timer.cancel") }, { false, 0 })
+			native.on["view.destroy"] = nil
+			helpers.assert_eq({ manager.shutdown(), #Double.calls(native, "timer.cancel") }, { true, 1 })
 		end)
 	end)
 

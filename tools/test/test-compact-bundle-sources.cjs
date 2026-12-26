@@ -31,7 +31,7 @@ const babel = require('@babel/parser');
 const postcss = require('postcss');
 const { parse: parseToml } = require('smol-toml');
 const repoPaths = require('#paths');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 const { compactSource } = require('../build/compact-bundle-sources.cjs');
 
 const BUILDER = repoPaths.abs('tools.build', 'build_static_bundle.py');

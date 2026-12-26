@@ -7,7 +7,7 @@
 --- over the session bus as a panel reads it. libayatana exports the menu as
 --- com.canonical.dbusmenu; the check asks GetLayout, GetGroupProperties,
 --- AboutToShow and Event of it from a child process (busctl), so the rows, their
---- order, separators, radio or checkmark kind, state, greying and labels are the
+--- order, separators, radio or checkmark kind, state, graying and labels are the
 --- ones KDE Plasma or GNOME draw, not the ones the builder meant to draw.
 ---
 --- FEATURES & RATIONALE:
@@ -18,14 +18,14 @@
 --- 2. The regression of 2026-11-25 is replayed: a panel's hover sends
 ---    hovered, opened and AboutToShow to a checkable submenu row (Hotstrings,
 ---    Shortcuts), which libdbusmenu-gtk turned into a GTK activate that
----    unticked it. The row's exported toggle-state must not change.
+---    unchecked it. The row's exported toggle-state must not change.
 --- 3. « Layout to emulate » must be one radio group with one ticked row, and a
 ---    click on another row must change the running emulation at once. The
 ---    choice is put back by the same click on the original row, and
 ---    config.toml is restored byte for byte if the writer reordered it, so the
 ---    configuration guard of the field run sees no change.
 --- 4. « Suspendre » is clicked and clicked again: ticked, header changed, then
----    unticked and the header back. Nothing else is clicked: no row that opens
+---    unchecked and the header back. Nothing else is clicked: no row that opens
 ---    a window, changes a setting or quits.
 --- 5. Pure: the bus, the clock, the expectations (labels in the user's language,
 ---    the shortcut hints, the problem rows the daemon holds) and the emulation
@@ -318,7 +318,7 @@ local function script_rows(root, expect, report)
 		wrong and ("wrong_label:" .. wrong) or tostring(hinted))
 end
 
---- The section titles of a submenu: present, greyed, in order, each after the
+--- The section titles of a submenu: present, grayed, in order, each after the
 --- first set apart by exactly one separator.
 --- @return string|nil problem
 local function titles_problem(node, titles)
@@ -607,7 +607,7 @@ local function header_signature(root, expect)
 	return table.concat(labels, "\n")
 end
 
---- « Suspendre » ticks and changes the header, then unticks and gives it back.
+--- « Suspendre » ticks and changes the header, then unchecks and gives it back.
 local function suspend_step(bus, ports, root, expect, report, done)
 	local row = M.find_row(root, expect.suspend.base)
 	if not row then

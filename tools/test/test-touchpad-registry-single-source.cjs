@@ -23,14 +23,14 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
 const {
 	buildContract,
 	renderOutputs,
 	SOURCE
-} = require('../codegen/codegen-touchpad-registry.cjs');
+} = require('../codegen/actions/codegen-touchpad-registry.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');

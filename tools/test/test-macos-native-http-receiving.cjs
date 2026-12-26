@@ -7,7 +7,7 @@ const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 /** Require one complete planned-count line across LF and CRLF transports. */
 function hasPlannedCases(output, count) {

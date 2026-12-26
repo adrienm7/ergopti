@@ -76,6 +76,9 @@ function M.new(host)
 		vault_path = function() return metrics_dir() .. "/" .. Keyring.FILE_NAME end,
 		devices = devices, hotstrings = hotstrings,
 		tool = host.tool, run = host.run, log = host.log,
+		tell_stale = function()
+			dialogs.refuse(dialogs.text("dialog.metrics.vault_title"), dialogs.text("dialog.metrics.backup_purge_pending"))
+		end,
 	})
 	local jobs = Transfer.new({
 		keyring = host.keyring, tool = host.tool, run = host.run, work_folder = host.work_folder,

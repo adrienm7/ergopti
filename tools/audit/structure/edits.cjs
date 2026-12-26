@@ -839,15 +839,15 @@ const PUBLISHED_RECORDS = [
 
 const MODULE_NAME_FILES = [
 	{
-		file: 'tools/lib/linux-menu-parts.cjs',
+		file: 'tools/lib/menu/linux-menu-parts.cjs',
 		why: 'PART_MODULES and ROOT_LOG name the Linux tray root and its part modules'
 	},
 	{
-		file: 'tools/lib/menu-native-root-binding.cjs',
+		file: 'tools/lib/menu/menu-native-root-binding.cjs',
 		why: 'its imported() checks name the modules the macOS tray root and badge import'
 	},
 	{
-		file: 'tools/lib/menu-native-root-binding-predecessor.cjs',
+		file: 'tools/lib/menu/menu-native-root-binding-predecessor.cjs',
 		why: 'its imported() checks name the modules of the frozen predecessor root, as its fixture spells them'
 	},
 	{
@@ -855,15 +855,15 @@ const MODULE_NAME_FILES = [
 		why: 'LUA_LAUNCHERS is keyed by the module names of the Linux launchers it scans'
 	},
 	{
-		file: 'tools/lib/menu-shared-delegation.cjs',
+		file: 'tools/lib/menu/menu-shared-delegation.cjs',
 		why: 'MODULES and its comparisons name the shared menu modules a driver delegates to'
 	},
 	{
-		file: 'tools/lib/menu-native-llm-parent-binding.cjs',
+		file: 'tools/lib/menu/menu-native-llm-parent-binding.cjs',
 		why: 'its imports tables name the modules a Linux menu part requires'
 	},
 	{
-		file: 'tools/lib/menu-hotstring-language-binding.cjs',
+		file: 'tools/lib/menu/menu-hotstring-language-binding.cjs',
 		why: 'its imports table names the modules the hotstring language menu requires'
 	},
 	{
@@ -871,7 +871,7 @@ const MODULE_NAME_FILES = [
 		why: 'MODULES lists the shared Lua modules the page loads into fengari, in load order'
 	},
 	{
-		file: 'tools/lib/config-key-tokens.cjs',
+		file: 'tools/lib/drivers/config-key-tokens.cjs',
 		why: "it collapses require('config_keys').KEY.X by comparing the module's name"
 	},
 	{
@@ -907,7 +907,7 @@ const DERIVED_PINS = [
 			'it pins the producer, read through the config-key source view, with its ' +
 			'section row restored to ORIGINAL_SECTION_ROW',
 		derive(raw, holder, lib) {
-			const { expandConfigKeys } = lib('tools/lib/config-key-tokens.cjs');
+			const { expandConfigKeys } = lib('tools/lib/drivers/config-key-tokens.cjs');
 			const source = expandConfigKeys(raw);
 			const row = holder.match(/const ORIGINAL_SECTION_ROW = `([^`]*)`;/)[1];
 			const start = '\n\t\t\t\tlocal ready = group_enabled';
@@ -1013,7 +1013,7 @@ const DERIVED_PINS = [
 // then requalified on the real Windows PC.
 const REQUALIFIED_PINS = [
 	{
-		file: 'tools/ci/windows-key-combination-cohort-original-inputs.json',
+		file: 'tools/ci/windows/windows-key-combination-cohort-original-inputs.json',
 		why: 'the original key-combination cohort frame, read by its owner as --legacy-inputs'
 	},
 	{
@@ -1021,7 +1021,7 @@ const REQUALIFIED_PINS = [
 		why: 'the portable control inputs of the key-combination cohort'
 	},
 	{
-		file: 'tools/ci/prepare_windows_key_combination_cohort_inputs.py',
+		file: 'tools/ci/windows/prepare_windows_key_combination_cohort_inputs.py',
 		why: 'LEGACY_SHA pins the original key-combination frame'
 	},
 	{

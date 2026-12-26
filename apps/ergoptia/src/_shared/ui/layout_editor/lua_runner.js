@@ -7,7 +7,7 @@
  * Runs the shared Lua export adapter (_shared/layouts/engine/composer/source_export.lua)
  * in the page through the vendored fengari VM (vendor/fengari-web.js, Lua 5.3),
  * so the browser reads a .keylayout and converts it to XKB with the code the
- * repository tool runs under Lua 5.4 (tools/lib/layout_source_export.lua).
+ * repository tool runs under Lua 5.4 (tools/lib/layouts/layout_source_export.lua).
  *
  * FEATURES & RATIONALE:
  * 1. One module list: MODULES names every Lua module the adapter loads; the

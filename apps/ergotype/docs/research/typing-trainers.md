@@ -13,7 +13,7 @@ Scope:
   Typelit, Keymash, and the French alternative-layout trainers around Bépo,
   Ergo-L, Optimot and Ergopti. That means Duck Typist on ergol.org, the
   trainers on the bépo wiki list, and Tap'Touche.
-- Layout sites and analysers, for comparison: ergol.org, bepo.fr,
+- Layout sites and analyzers, for comparison: ergol.org, bepo.fr,
   colemak.com, Colemak Mod-DH, workmanlayout.org, the cyanophage layout
   playground, Oxeylyzer, Genkey and keyboard-layout-editor.
 - Product sites with good onboarding: Espanso, Kanata, ZMK, Karabiner-Elements
@@ -22,7 +22,7 @@ Scope:
 Method:
 
 - Official pages were read with a web fetcher. Primary source code was read
-  where behaviour matters:
+  where behavior matters:
   - Monkeytype: `packages/util/src/numbers.ts`,
     `packages/event-log/src/stats.ts`, `frontend/src/ts/config/metadata.tsx`
     and `packages/schemas/src/layouts.ts`.
@@ -62,11 +62,11 @@ cell needs one.
 | French: language, accents, dead keys           | Partial [^mt-lang]              | Partial [^kb-layout]                    | Unknown [^tc-home]                 | Yes, French plan [^tclub]        | Partial [^ngram-fr]            | Partial [^typelit]                | Unknown               | Yes [^ducktypist]         | Yes, AZERTY [^bepo-learn]        |
 | Bigram/ngram drills                            | No (custom text only)           | No (phonetic pseudo-words) [^kb-readme] | Unknown                            | Unknown                          | Yes [^ngram]                   | No                                | No                    | No                        | Unknown                          |
 | Per-key or per-finger stats                    | Partial [^mt-stats]             | Yes [^kb-readme]                        | Unknown                            | Unknown                          | No                             | No                                | Unknown               | No                        | Unknown                          |
-| Heatmap                                        | Yes, per-word burst [^mt-gloss] | Unknown                                 | Unknown                            | Unknown                          | No                             | No                                | Unknown               | No (finger colours only)  | Unknown                          |
+| Heatmap                                        | Yes, per-word burst [^mt-gloss] | Unknown                                 | Unknown                            | Unknown                          | No                             | No                                | Unknown               | No (finger colors only)   | Unknown                          |
 | History graphs                                 | Yes [^mt-gloss]                 | Yes [^kb-readme]                        | Yes (teacher reporting) [^tc-home] | Partial (playback) [^tclub]      | No [^ngram]                    | Partial (ranks)                   | Unknown               | No [^ducktypist]          | Unknown                          |
 | Accounts and sync                              | Yes [^mt-readme]                | Yes [^kb-premium]                       | Yes [^tc-home]                     | Optional [^tclub]                | No (browser storage)           | Yes [^typelit]                    | Yes (Unknown detail)  | No (browser storage)      | Yes [^taptouche]                 |
 | Offline                                        | Unknown                         | Unknown                                 | No (web)                           | No (web)                         | Unknown                        | No                                | No                    | No                        | No (web app) [^taptouche]        |
-| Open source                                    | Yes, GPL-3.0 [^mt-readme]       | Yes, AGPL-3.0 [^kb-readme]              | No                                 | No                               | Yes (licence Unknown) [^ngram] | No                                | Unknown               | Unknown                   | No                               |
+| Open source                                    | Yes, GPL-3.0 [^mt-readme]       | Yes, AGPL-3.0 [^kb-readme]              | No                                 | No                               | Yes (license Unknown) [^ngram] | No                                | Unknown               | Unknown                   | No                               |
 | Leaderboards and anti-cheat                    | Yes [^mt-release]               | Partial [^kb-cheat]                     | No (Unknown)                       | No (Unknown)                     | No                             | Partial (ranks)                   | Yes, races [^keymash] | No                        | No                               |
 | Accessibility claims                           | Unknown                         | Unknown                                 | Partial (VPAT) [^tc-a11y]          | Yes, claimed [^tclub]            | No                             | Partial [^typelit]                | Unknown               | Partial (geometry "none") | Unknown                          |
 | Pricing                                        | Free, optional ads [^mt-readme] | Free plus premium [^kb-premium]         | Free plus PLUS [^tc-plus]          | Free plus paid editions [^tclub] | Free                           | Free plus subscription [^typelit] | Unknown               | Free                      | Paid, limited trial [^taptouche] |
@@ -107,7 +107,7 @@ Notes on the cells:
   unlock two more letters. It covers many English and French layouts and
   emulates ISO, ANSI, 60 % and 1DFH geometries.[^ducktypist]
 
-## 3. How tricky behaviour is implemented
+## 3. How tricky behavior is implemented
 
 ### 3.1 Keybr: adaptive unlock and confidence
 
@@ -158,7 +158,7 @@ User feedback on this design:
 - One HN commenter disliked the uniform per-character speed
   target.[^hn-44353576]
 - An open issue asks that letters needing two strokes, such as dead key plus
-  vowel, count as two characters. The uniform target penalises them.[^kb-242]
+  vowel, count as two characters. The uniform target penalizes them.[^kb-242]
   The same applies to `ê`, `à` and similar on Bépo, Ergo-L and Ergopti.
 
 ### 3.2 Keybr: layout emulation
@@ -244,7 +244,7 @@ The pattern across trainers:
   display" setting, and its layout emulation explicitly gives up on dead keys
   and AltGr layers.[^mt-meta]
 - A 2021 request asked to exclude dead keys from accuracy.[^mt-1920]
-- Keybr's forward emulation synthesises characters from codes and has its own
+- Keybr's forward emulation synthesizes characters from codes and has its own
   dead-key model per layout.[^kb-custom] Duplicated or missing accents on some
   OS and browser combinations are still open (section 5).
 
@@ -252,7 +252,7 @@ The pattern across trainers:
 
 - Monkeytype added a space before `!`, `?`, `:` and `;` for French
   punctuation in 2020.[^mt-622]
-- Its "remove fancy typography" option for custom texts did not normalise
+- Its "remove fancy typography" option for custom texts did not normalize
   figure space or narrow no-break space (U+202F) at the time of the
   report.[^mt-1848]
 - A non-breaking hyphen was not accepted for a hyphen-minus.[^mt-8238]
@@ -321,10 +321,10 @@ itself.
     Monkeytype and Typeracer for practice.[^colemak]
 - **Colemak Mod-DH.** Rationale ("what's wrong with standard Colemak"),
   diagrams for ISO, ANSI and matrix boards, change lists from Colemak and from
-  QWERTY, a centre-column usage table, and analysis, compare and model
+  QWERTY, a center-column usage table, and analysis, compare and model
   tools.[^colemak-dh]
 - **workmanlayout.org.** A long-form essay: the problem, design, pros and
-  cons, key-usage visualisations, and tests on public-domain books with
+  cons, key-usage visualizations, and tests on public-domain books with
   middle-column, pinky and distance figures.[^workman]
 - **cyanophage.**
   - A sortable statistics table across many layouts: SFB, skip bigrams,
@@ -336,12 +336,12 @@ itself.
 - **Oxeylyzer.** A CLI REPL plus a Tauri GUI. It generates and improves
   layouts with configurable weights (fspeed, DSFB ratio, scissors, rolls,
   redirects), supports pinned keys, and documents how to model French
-  accents with a dead key or simulated presses. Licence Apache-2.0.[^oxey]
-- **Genkey.** Analyser and generator behind Semimak. Version 1.2 is declared
+  accents with a dead key or simulated presses. License Apache-2.0.[^oxey]
+- **Genkey.** Analyzer and generator behind Semimak. Version 1.2 is declared
   final, and its README points to Oxeylyzer and Keymui as
   successors.[^genkey]
 - **keyboard-layout-editor.** A web editor for key position and appearance.
-  Saved layouts use a serialised format that the separate `kle-serial`
+  Saved layouts use a serialized format that the separate `kle-serial`
   project reads; 159 issues were open on the access date.[^kle]
 
 ### Remapper and firmware products
@@ -363,7 +363,7 @@ itself.
     features, a similar-projects list (QMK, KMonad, keyd, Karabiner and
     others), and a dedicated KMonad comparison document.[^kanata]
 - **ZMK.** The landing page is minimal: hero, three features (Zephyr base,
-  MIT licence, wireless first), "Get started", Discord and Mastodon. It has no
+  MIT license, wireless first), "Get started", Discord and Mastodon. It has no
   demo or comparison.[^zmk]
 - **Karabiner-Elements.**
   - Hero and download button, three feature blocks, and downloads matched to
@@ -401,18 +401,18 @@ the pages read, and Kanata links one video.
 | IME errors                                    | Japanese IME produces "errors" on every keystroke. Open.                                                                                                                                                    | Monkeytype #3597 [^mt-3597]                       |
 | Layout emulation mismatch                     | Ergo-L emulation: keys light up on the on-screen keyboard but the cursor does not move. Closed, 2024.                                                                                                       | Keybr #264 [^kb-264]                              |
 | Layout emulation mismatch                     | French layouts (Optimot, Ergopti): only the OS layout's keys advance the cursor; emulation reported broken. Open, Feb 2025.                                                                                 | Keybr #386 [^kb-386]                              |
-| Layout emulation mismatch                     | German Bone: emulation works on the on-screen keyboard only; both emulation toggles greyed out. Open.                                                                                                       | Keybr #241 [^kb-241]                              |
+| Layout emulation mismatch                     | German Bone: emulation works on the on-screen keyboard only; both emulation toggles grayed out. Open.                                                                                                       | Keybr #241 [^kb-241]                              |
 | Emulation and dead keys                       | Monkeytype's own setting text warns that emulation can break dead keys and alt layers.                                                                                                                      | metadata.tsx [^mt-meta]                           |
 | Remapped hardware                             | Opposite-shift `on` does not work under QMK or software remapping; a `keymap` mode exists for that case.                                                                                                    | metadata.tsx [^mt-meta]                           |
 | Key repeat                                    | Auto-repeat in zen mode froze the site and corrupted account stats. Closed. Keybr users ask for Backspace hold-to-repeat, since the trainer does not use a real text box.                                   | Monkeytype #1316 [^mt-1316], Keybr #307 [^kb-307] |
-| Mobile auto-capitalisation                    | Android keyboards (SwiftKey) capitalise each word after space. Closed.                                                                                                                                      | Monkeytype #4388 [^mt-4388]                       |
+| Mobile auto-capitalization                    | Android keyboards (SwiftKey) capitalize each word after space. Closed.                                                                                                                                      | Monkeytype #4388 [^mt-4388]                       |
 | Mobile clipboard and keyboard paste           | Gboard clipboard insertion is not detected as paste, giving absurd results. Closed, 2026.                                                                                                                   | Monkeytype #7374 [^mt-7374]                       |
 | Mobile Backspace                              | Backspace does nothing on Chromium-based Android browsers; it works in Firefox. Open.                                                                                                                       | Keybr #399 [^kb-399]                              |
 | Mobile IME                                    | Korean not working on iPhone. Open since 2022.                                                                                                                                                              | Monkeytype #3509 [^mt-3509]                       |
 | Browser autofill and autocomplete             | Edge "saved personal info" popup appears on every space. Closed, 2024. Autocomplete popups appeared while typing. Closed, 2022.                                                                             | Monkeytype #5472 [^mt-5472], #3479 [^mt-3479]     |
 | Browser extension or shield                   | Brave Shields blocking the cookie popup causes issues. Open. Dark-mode extensions can break CSS, which the site's own fallback page mentions.                                                               | Monkeytype #5179 [^mt-5179]                       |
 | No-break space                                | NBSP produced by holding RAlt while hitting space (programmable board) is scored as an error. Open.                                                                                                         | Keybr #467 [^kb-467]                              |
-| French typographic spaces                     | French needs a space before `! ? : ;` (fixed, 2020). The "remove fancy typography" option did not normalise U+202F or figure space.                                                                         | Monkeytype #622 [^mt-622], #1848 [^mt-1848]       |
+| French typographic spaces                     | French needs a space before `! ? : ;` (fixed, 2020). The "remove fancy typography" option did not normalize U+202F or figure space.                                                                         | Monkeytype #622 [^mt-622], #1848 [^mt-1848]       |
 | Apostrophe and punctuation variants           | Custom text with `’` and `…`: the ellipsis was detected as three dots. Non-breaking hyphen not accepted for `-`.                                                                                            | Monkeytype #4792 [^mt-4792], #8238 [^mt-8238]     |
 | Ligatures                                     | `œ` impossible on French keyboards, and `o` then `e` is not accepted. Open, May 2026. Earlier: `œ` and `æ` in quotes.                                                                                       | Monkeytype #7921 [^mt-7921], #5437 [^mt-5437]     |
 | Missing French letters                        | French lessons lack `à` and `ù` (#97), `w` (#134) and `k` (#280). Users ask for better accent coverage (#16), French text on a QWERTY layout (#251) and an option to drop uppercase `É` (#448).             | Keybr [^kb-fr-issues]                             |
@@ -489,20 +489,20 @@ These items come from the edge cases in section 5.
   Effort: M.
 - **Headline comparison block.** Colemak- and Workman-style figures (SFB,
   finger distance, home-row share) against AZERTY, Bépo, Ergo-L and Optimot,
-  computed live by the Lab analyser from a stated corpus. It should be
-  reproducible and linked to the analyser page rather than quoted as static
+  computed live by the Lab analyzer from a stated corpus. It should be
+  reproducible and linked to the analyzer page rather than quoted as static
   claims. Value: High. Effort: S.
 - **Sortable multi-layout stats table with "compare selected"** and a
   URL-encoded layout in the Lab, as on cyanophage. Value: Med. Effort: M.
 - **"Alternatives" and "Elsewhere" pages** (ergol.org pattern). Present
-  neighbouring layouts fairly and collect press and talks. Value: Med.
+  neighboring layouts fairly and collect press and talks. Value: Med.
   Effort: S.
 - **Hands-on getting started** (Espanso pattern). After install, prompt the
   user to type one hotstring and see it expand, then explain where config
   lives per OS. Value: High. Effort: S.
 - **KLE and Oxeylyzer interop.** Import a KLE JSON geometry and export
   Oxeylyzer or Genkey layout files from the Lab. Oxeylyzer's documented French
-  accent modelling could be mirrored for cross-checking. Value: Med.
+  accent modeling could be mirrored for cross-checking. Value: Med.
   Effort: M.
 - **Leaderboards and anti-cheat.** Low fit: Ergotype is a learning tool, and
   server validation is heavy. Value: Low. Effort: L.

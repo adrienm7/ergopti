@@ -6,7 +6,7 @@ Written on 2026-11-21 (Paris time) for the maintainer's decisions of the same
 day (docs/memory/maintainer-decisions.md, « Layout score: graded costs »):
 the Studio's single weights become graded costs, the alternation reward gets
 a switch and same-hand runs a progressive scale; a starting scale is
-proposed from the known analysers, every value is editable in the Comparer's
+proposed from the known analyzers, every value is editable in the Comparer's
 score settings, and the scale ships as the default once this report exists.
 The engine side is specified in
 [packages/analysis/analyzer/docs/layout-analysis.md](../layout-analysis.md#graded-costs).
@@ -28,14 +28,14 @@ No existing weight changes; `row_jump` weighs half of `sfb` (maintainer) and
 | `row_jump`          | `one_row` / `two_rows`                          |                 0.5 / 1 | Two rows cost more than one (maintainer); two rows on adjacent fingers keep half the SFB weight (2.5 per %, the earlier decision), one row half of that, so even the worst row jump (2.5) stays far under a one-row SFB (about 10).                             |
 | `distance` (1)      | `index` / `middle` / `ring` / `pinky` / `thumb` | 1 / 1.1 / 1.3 / 1.7 / 1 | genkey's and Oxeylyzer's finger speeds (index 5.5, middle 4.8: 1.15); Cyanophage's ring and pinky factors (genkey and Oxeylyzer give 1.53 and 3.7, kept lower since `pinky_load` already weighs the pinkies' presses); a thumb travels little, from a rest key. |
 | `alternation` (0.3) | `rewarded`                                      |                    true | The reward stays on, as before (maintainer: default on, the existing weight).                                                                                                                                                                                   |
-| `hand_run` (0.1)    | `length_1` … `length_6`                         |        1, 1, 2, 3, 4, 5 | The maintainer's example: an alternation ×1, three same-hand keys ×2, four ×3. Two keys stay ×1: a two-key roll is rewarded by `roll_in` and `roll_out`, and every analyser counts it as good.                                                                  |
+| `hand_run` (0.1)    | `length_1` … `length_6`                         |        1, 1, 2, 3, 4, 5 | The maintainer's example: an alternation ×1, three same-hand keys ×2, four ×3. Two keys stay ×1: a two-key roll is rewarded by `roll_in` and `roll_out`, and every analyzer counts it as good.                                                                  |
 | `hand_run`          | `growth`                                        |                       1 | Linear beyond six keys, as in the maintainer's example: ten keys weigh 9.                                                                                                                                                                                       |
 
 `hand_run` 0.1 point per %: its value spans 6 % (Ergopti+) to about 45 %
 (AZERTY, QWERTY) on the default corpus, so it moves good layouts by a few
 points; a text whose every keystroke weighs twice an alternation's (100 %)
 loses 10 points, about a 1 % share of one-row SFBs. The Keyboard Layout
-Optimizer penalises a trigram without a hand change (`no_handswitch_in_trigram`
+Optimizer penalizes a trigram without a hand change (`no_handswitch_in_trigram`
 400 against `finger_repeats` 780) and carpalx its hand runs, while Oxeylyzer
 rewards one-hand trigrams that roll: the weight sits between them, and the
 runs of three keys or fewer, which the roll metrics already rate, weigh little.
@@ -396,7 +396,7 @@ Largest moves down: Seht Drai (KLAnext) (−130), Seht Drai (−121), FLAW (−1
 | Helium                                     |                  -25.9 → -46.1 |                 -20.8 → -39.0 |                -13.2 → -30.2 |                 -17.4 → -34.7 |
 | Mtgap Hybrid Vanilla                       |                  -27.2 → -46.3 |                 -33.4 → -52.2 |                -10.7 → -23.6 |                 -17.9 → -33.3 |
 | Balance Twelve                             |                  -27.5 → -42.0 |                 -27.9 → -42.4 |                 -7.5 → -18.9 |                 -16.3 → -29.1 |
-| Mtgap Optimised Shifted                    |                  -28.0 → -45.7 |                 -33.7 → -51.8 |                 -8.9 → -21.5 |                 -16.3 → -31.7 |
+| Mtgap Optimized Shifted                    |                  -28.0 → -45.7 |                 -33.7 → -51.8 |                 -8.9 → -21.5 |                 -16.3 → -31.7 |
 | Hands Down Neu                             |                  -28.1 → -47.9 |                 -31.7 → -48.7 |                 -5.7 → -19.3 |                 -18.6 → -32.4 |
 | Rollly                                     |                  -28.4 → -47.3 |                 -29.9 → -49.6 |                  3.6 → -17.3 |                  -9.1 → -30.5 |
 | Oneproduct (KLAnext)                       |                  -28.6 → -44.4 |                 -25.4 → -40.2 |                 -0.8 → -15.1 |                  -7.8 → -21.9 |

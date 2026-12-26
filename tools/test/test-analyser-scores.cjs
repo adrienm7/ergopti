@@ -310,7 +310,7 @@ for (const self of ['dead:1dk', '**']) {
 		);
 	}
 	// The codegen refuses a fidelity that is one value for every corpus.
-	const { checkAnalysers } = require('../codegen/codegen-layout-analysis-data-js.cjs');
+	const { checkAnalysers } = require('../codegen/layouts/codegen-layout-analysis-data-js.cjs');
 	const models = JSON.parse(
 		fs.readFileSync(repoPaths.abs('analyzer', 'catalog', 'common', 'analyser_models.json'), 'utf8')
 	).analysers;

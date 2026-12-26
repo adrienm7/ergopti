@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 import { DIRECT_RUN, loadBuilder } from './lib/features-manifest.js';
 import { FAKE_BUILD } from './lib/load-script.js';
 

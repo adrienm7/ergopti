@@ -46,7 +46,7 @@ const {
 	loadLayers,
 	formatResolution,
 	RECOMMENDED_PATH
-} = require('../lib/keymap-layers.cjs');
+} = require('../lib/layouts/keymap-layers.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const NAV_LAYER_AHK = appPath('windows', 'keyboard', 'engine', 'layers', 'nav_layer.ahk');

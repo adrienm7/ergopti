@@ -79,7 +79,7 @@ codec's, with the invalidation proved.
 
 ## Trimming per-row work in the Windows hotstring registrars
 
-Do not micro-optimise `CreateCaseSensitiveHotstrings`, `_HsCacheRegisterRows`
+Do not micro-optimize `CreateCaseSensitiveHotstrings`, `_HsCacheRegisterRows`
 or `_HSE_IndexStarPrefixes` for boot time. Reading each option with one `Get`,
 testing the two shift symbols with `InStr` instead of splitting the trigger, a
 per-section option template cloned per row and reusing the prefix buckets were

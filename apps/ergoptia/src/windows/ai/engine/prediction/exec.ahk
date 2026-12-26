@@ -177,7 +177,7 @@ _LLM_Engine_AppNameForAcceptSource(Source) {
 	if !(Source is Map)
 		return ""
 	Hwnd := Source.Get("hwnd", 0)
-	if !(Hwnd is Integer and Hwnd > 0)
+	if !(Hwnd is Integer)
 		return ""
 	AppName := ""
 	try AppName := WinGetProcessName("ahk_id " . Hwnd)

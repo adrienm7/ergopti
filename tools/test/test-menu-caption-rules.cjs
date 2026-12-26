@@ -13,7 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const rules = require('../lib/menu-row-availability.cjs');
+const rules = require('../lib/menu/menu-row-availability.cjs');
 const {
 	ABSENT,
 	AT,
@@ -278,13 +278,13 @@ for (const type of ['check', 'group', 'label', 'section_header']) template({ ...
 holds(
 	template,
 	GETTER,
-	`${AT}: caption_getter needs a labelled command, check or group identity, or a labelled inert label or section header`,
+	`${AT}: caption_getter needs a labeled command, check or group identity, or a labeled inert label or section header`,
 	[
 		...each('type', 'toggle', 'list'),
 		...each('caption_getter', '', 3, null),
 		...each('i18n', ...NO_NAME)
 	]
 );
-assert.throws(() => template(changed(GETTER, { id: ABSENT })), /caption_getter needs a labelled/);
+assert.throws(() => template(changed(GETTER, { id: ABSENT })), /caption_getter needs a labeled/);
 
 console.log('menu caption rules: ok');

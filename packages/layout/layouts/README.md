@@ -64,7 +64,7 @@ website serves the KLA exports of `catalog/platforms/web/`.
 
 With `src/web/`, a page types a registry layout in the browser. It is the port of
 the drivers' keylayout emulation. That is
-`_shared/layouts/engine/composer/keylayout_emulation.lua` on macOS and Linux, and
+`packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua` on macOS and Linux, and
 its AutoHotkey twin on Windows. The shared keystroke corpus holds the three alike. Reading and validating the
 Ergopti source format belongs to `@ergopti/format`. Turning a layout into
 `.keylayout`, XKB, KLC or DLL files belongs to `@ergopti/generator`.
@@ -240,7 +240,7 @@ anything installed for a given platform.
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[Bépo](https://bepo.fr/wiki/Accueil)**, compared with no version found on 2026-12-21 (Linux, Windows, macOS; open-source, free).
   - The most established French ergonomic layout.

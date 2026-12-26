@@ -40,10 +40,8 @@ LocalServerMenuHost(BaseUrl) {
  * @returns {String} The label.
  */
 LocalServerMenuLabelOf(Servers, Id, Verdict) {
-	Named := (Verdict is Map) ? Verdict.Get("server", "") : ""
-	if (Named is String) && Named != "" && (Servers.Get(Named, 0) is Map)
-		return Servers[Named]["label"]
-	return Servers[Id]["label"]
+	Named := (Verdict is Map) ? Verdict.Get("server", Id) : Id
+	return Servers[Servers.Get(Named, 0) is Map ? Named : Id]["label"]
 }
 
 /**

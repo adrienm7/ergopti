@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { makeTree, REPO } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-workflow-path-filters.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/repository/codegen-workflow-path-filters.cjs`;
 const { rewrite, outputs } = require(path.join(REPO, SCRIPT));
 
 // ============================
@@ -113,7 +113,7 @@ test('outputs() names the workflows of the specification, comments apart', () =>
 test('the command rewrites the stale workflows of the specification only', (t) => {
 	const current = workflow(EXPANDED_APP, EXPANDED_DOCS);
 	const repo = makeTree(t, [SCRIPT, `${repoPath('{tools.lib}')}/repo-paths.cjs`], {
-		[`${repoPath('{tools.ci}')}/workflow-path-filters.json`]: {
+		[`${repoPath('{tools.ci}')}/scope/workflow-path-filters.json`]: {
 			_comment: 'x',
 			'stale.yml': FILTERS,
 			'current.yml': FILTERS

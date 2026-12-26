@@ -12,12 +12,12 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Explicit alternatives: each tool is one step run on its own, and every
----    step is logged (absent, failed with its exit, cancelled, captured), so a
+---    step is logged (absent, failed with its exit, canceled, captured), so a
 ---    region that cannot be drawn names why in the log and to the caller.
 --- 2. One protocol per step: exit 0 with a non-empty file is a capture, 3 is
 ---    the user's Escape, 127 is a tool absent from this session (the next step
 ---    runs), anything else is a failure (the next step runs too).
---- 3. Escape ends the cascade: a cancelled selection never opens the next
+--- 3. Escape ends the cascade: a canceled selection never opens the next
 ---    tool's selector, which the former single `||` chain did.
 --- 4. No region capture is a reason, never a silent cancel:
 ---    capture_tool_missing when no step's tool is installed, capture_failed
@@ -97,7 +97,7 @@ end
 --- @param ports table { wayland = boolean, destination = string,
 ---   run = function(script, destination, callback({ ok, code, timed_out, error })),
 ---   log = function(level, message, ...) }
---- @param callback function (path|nil, reason): reason "cancelled" on Escape, else
+--- @param callback function (path|nil, reason): reason "canceled" on Escape, else
 ---   capture_tool_missing, capture_failed or capture_timed_out.
 function M.select(ports, callback)
 	for _, name in ipairs({ "run", "log" }) do
@@ -124,7 +124,7 @@ function M.select(ports, callback)
 				return callback(nil, "capture_timed_out")
 			end
 			if result.code == M.EXIT_CANCELLED then
-				ports.log("info", "Region selection cancelled in %s.", step.name)
+				ports.log("info", "Region selection canceled in %s.", step.name)
 				return callback(nil, "cancelled")
 			end
 			if result.code == M.EXIT_ABSENT then

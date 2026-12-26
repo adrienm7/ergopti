@@ -235,3 +235,11 @@ test('the source contract refuses every missing statement or forged packet', () 
 		'Array("com.apple.shortcuts.events".utf8)\n' + role.replace('shortcuts.events', 'x');
 	refused(good, above, operation);
 });
+
+test('a status with a blank beside it, or a quoted summary, is refused', () => {
+	for (const code of [' 0', '0 ']) assert.notDeepEqual(errors(PASSING(code)), [], `"${code}"`);
+	const lines = PASSING();
+	const at = lines.findIndex((line) => /^\s*Executed /.test(line));
+	const quoted = replaced(at, `Test Suite x ${lines[at].trim()}`);
+	assert.notDeepEqual(errors(quoted), []);
+});

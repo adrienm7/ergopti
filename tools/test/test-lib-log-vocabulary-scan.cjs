@@ -32,7 +32,7 @@ require.cache[mountModule].exports = {
 		return mounts;
 	}
 };
-const scan = require('../lib/log-vocabulary-scan.cjs');
+const scan = require('../lib/drivers/log-vocabulary-scan.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isolateProcessGitEnv } = require('./lib/isolated-git-env.cjs');
 

@@ -39,7 +39,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');
 

@@ -127,13 +127,13 @@ PixelProbe_Save(Shot, Name) {
 	NumPut("UInt", 54 + Size, Header, 2)
 	NumPut("UInt", 54, Header, 10)
 	DllCall("RtlMoveMemory", "Ptr", Header.Ptr + 14, "Ptr", _PixelProbe_BitmapInfo(Shot.W, Shot.H), "UPtr", 40)
-	File := FileOpen(Path, "w")
-	if !IsObject(File)
+	Output := FileOpen(Path, "w")
+	if !IsObject(Output)
 		throw OSError(A_LastError, -1, "The capture " . Path . " could not be written")
 	try {
-		File.RawWrite(Header, 54)
-		File.RawWrite(Shot.Bits, Size)
-	} finally File.Close()
+		Output.RawWrite(Header, 54)
+		Output.RawWrite(Shot.Bits, Size)
+	} finally Output.Close()
 	return Path
 }
 

@@ -20,7 +20,7 @@
 --- 3. Native Clock: the clock answer is the native owner's own timebase, taken
 ---    in the same process that later converts the stream's hardware ticks.
 --- 4. Pull Transport: the native module has no callbacks, so a short repeating
----    timer reads the stream, flushes the acknowledgement backlog and watches
+---    timer reads the stream, flushes the acknowledgment backlog and watches
 ---    for the child's exit. A read failure revokes the stream, never retries it.
 --- 5. Settlement Is Native: a handle is settled only when the module says the
 ---    exact child, its pipes and its image are retired, never when a timer
@@ -50,7 +50,7 @@ M.MODULE_RELATIVE = "/Contents/Resources/apps/ergoptia/src/macos/adapters/native
 M.MODULE_ENTRY = "luaopen_ergopti_installed_source_native"
 --- Seconds between two pumps of an open stream. The producer polls every 25 ms.
 M.SOURCE_PUMP_INTERVAL_SEC = 0.025
---- The native module refuses a single acknowledgement larger than this.
+--- The native module refuses a single acknowledgment larger than this.
 M.ACKNOWLEDGEMENT_LIMIT = 65536
 
 --- The refusal of a module that names no reason, or a reason this port does not know.
@@ -249,7 +249,7 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 		owner:request_stop()
 	end
 
-	--- Writes as much of the acknowledgement backlog as the pipe accepts.
+	--- Writes as much of the acknowledgment backlog as the pipe accepts.
 	--- @return boolean ok False when the module refused the write.
 	local function flush()
 		while backlog ~= "" do
@@ -264,7 +264,7 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 	local function pump_once()
 		if state == "running" then
 			if not flush() then
-				Logger.error(LOG, "The stream refused an acknowledgement; revoking it.")
+				Logger.error(LOG, "The stream refused an acknowledgment; revoking it.")
 				request_stop()
 			else
 				local chunk = owner:read()
@@ -331,7 +331,7 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 		return started
 	end
 
-	--- Queues one framed acknowledgement; the pump delivers it.
+	--- Queues one framed acknowledgment; the pump delivers it.
 	--- @param text string One newline-terminated protocol line.
 	--- @return boolean accepted
 	function handle.set_input(text)

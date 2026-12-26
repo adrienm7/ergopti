@@ -8,7 +8,7 @@
 --- named.
 ---
 --- WHY THIS EXISTS:
---- Capture used to scrape text, so the hook recognised keys by the STRING
+--- Capture used to scrape text, so the hook recognized keys by the STRING
 --- `libinput` and `evtest` printed — "KEY_LEFTSHIFT", "KEY_BACKSPACE". Reading
 --- the device directly means there is no string: the kernel reports a number.
 --- Those numbers were already written down once, as file-locals inside a reader
@@ -102,8 +102,8 @@ M.MODIFIER_OF = {
 -- ==============================================
 -- ==============================================
 
---- Codes named individually because something synthesises them rather than only
---- recognising them. The injector emits Backspace to erase a trigger, so it
+--- Codes named individually because something synthesizes them rather than only
+--- recognizing them. The injector emits Backspace to erase a trigger, so it
 --- needs the number, and a second literal 14 in that file is the duplication
 --- this module exists to prevent. The four arrows are named for the prediction
 --- engine, which moves the tooltip's active prediction with them: Up and Left

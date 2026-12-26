@@ -19,7 +19,7 @@ npm run build          # production build (static site)
 npm run preview        # preview the production build
 ```
 
-The keyboard visualiser is built from scratch: a 16×7 grid of empty keys filled
+The keyboard visualizer is built from scratch: a 16×7 grid of empty keys filled
 from JSON according to the geometry, the active layer, and whether Ergopti+ is
 enabled.
 

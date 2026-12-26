@@ -77,7 +77,7 @@ drifts and rejects a metrics key the manifest does not declare.
 
 ### Feature toggles with a delay
 
-Every feature that can carry an activation delay is modelled as an **explicit sub-section**:
+Every feature that can carry an activation delay is modeled as an **explicit sub-section**:
 
 ```toml
 [hotstrings.autocorrection.accents]
@@ -172,7 +172,7 @@ agree with each other, and each one's own comments claim it matches the others:
 | Driver  | Sections read                                   | Lifecycle                                                                                                                                                                                                                                                                                                                                                                               |
 | ------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Windows | `[tap_hold.*]`                                  | With `[tap_hold] inherit_defaults = true` in the user file, parses the shared defaults **first**, then merges the user file **on top, per key and per field**: a key the user did not override inherits the shared default, so editing `defaults.toml` changes those installs on the next reload. Without it the file starts from no shipped key at all (`tap_hold/engine/loader.ahk`). |
-| Linux   | `[tap_hold.*]`                                  | `tap_hold/engine/loader.lua` applies the Windows rules to the same files, with one switch: with `[tap_hold] inherit_defaults = true` the user file is laid over the shared defaults key by key and field by field; without it the user file starts from no shipped key at all (an empty file is the keyboard's own behaviour). The scope restore writes the preset explicitly.          |
+| Linux   | `[tap_hold.*]`                                  | `tap_hold/engine/loader.lua` applies the Windows rules to the same files, with one switch: with `[tap_hold] inherit_defaults = true` the user file is laid over the shared defaults key by key and field by field; without it the user file starts from no shipped key at all (an empty file is the keyboard's own behavior). The scope restore writes the preset explicitly.           |
 | macOS   | `[hs_timeouts]`, `[hs_tap_hold]`, `[hs_combos]` | `keyboard/engine/runtime/defaults.lua` reads the shared file in its **module body**, at require time, unconditionally — there is no user file for these sections at all, so an edit always applies.                                                                                                                                                                                     |
 
 The two namespaces in that one file describe the **same seven physical keys**
@@ -216,12 +216,12 @@ Since we're going clean-state with no backward compatibility, this mapping is **
 | v1 (PascalCase / mixed)                                                              | v2 (unified snake_case)                                                             | Notes                         |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ----------------------------- |
 | `[Hotstrings] MagicKey`                                                              | `[hotstrings] trigger_char`                                                         | Semantic rename               |
-| `[Hotstrings.Autocorrection] Accents = true` + `Accents_TimeActivationSeconds = 0.5` | `[hotstrings.autocorrection.accents] enabled = true; time_activation_seconds = 0.5` | Modelling α                   |
+| `[Hotstrings.Autocorrection] Accents = true` + `Accents_TimeActivationSeconds = 0.5` | `[hotstrings.autocorrection.accents] enabled = true; time_activation_seconds = 0.5` | Modeling α                    |
 | `[LLM] ctx_chars`                                                                    | `[llm.generation] context_length`                                                   | Adopts HS naming              |
 | `[LLM] model`                                                                        | `[llm.models] selected` + `[llm.models] ollama = "..."`                             | Explicit multi-backend        |
 | `[Layout] ErgoptiBase`                                                               | `[ahk.layout] ergopti_base`                                                         | AHK-only, prefixed            |
 | `[TapHolds.CapsLock]` (AHK)                                                          | `[tap_hold.keys.caps_lock]` (per-driver tap_hold.toml)                              | Dedicated file                |
-| `[Shortcuts] AGrave = true` + `AGrave_Letter = "v"`                                  | `[shortcuts.a_grave] enabled = true; letter = "v"`                                  | Modelling α extended          |
+| `[Shortcuts] AGrave = true` + `AGrave_Letter = "v"`                                  | `[shortcuts.a_grave] enabled = true; letter = "v"`                                  | Modeling α extended           |
 | `[Shortcuts.AltGrCapsLock]`                                                          | `[shortcuts.key_combination_taps] alt_gr_then_caps_lock`                            | AHK-only                      |
 | `[Gestures]` (AHK, limited vocab)                                                    | `[ahk.gestures]`                                                                    | Prefixed (Win vocab)          |
 | `[gestures]` (HS, rich vocab)                                                        | `[hs.gestures]` + `[hs.gestures.modes]` + `[hs.gestures.sensitivities]`             | Prefixed (Mac vocab)          |

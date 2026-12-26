@@ -37,10 +37,11 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const rootArg = process.argv.indexOf('--root');
 const ROOT =
@@ -379,7 +380,7 @@ check(
 // ==================================================
 // ==================================================
 
-const runAll = read(path.join(WIN, 'tests', 'run_all.ahk'));
+const runAll = windowsSuite();
 for (const test of ['test_script_chords_follow_their_slot', 'test_script_control_submenu']) {
 	// The unit tests live in domain folders; any depth below unit/ registers.
 	check(

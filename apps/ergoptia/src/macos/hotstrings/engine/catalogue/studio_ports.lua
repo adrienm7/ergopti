@@ -19,6 +19,8 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
+local SharedPaths = require("core.fs.engine.paths")
 local StudioHotstrings = require("hotstrings.engine.studio_hotstrings")
 
 
@@ -43,6 +45,10 @@ function M.ports(deps)
 		return require("core.fs.adapters.file_system").path_status(path) ~= "absent"
 	end
 	return {
+		read_shared = function(relative)
+			local path = SharedPaths.shared(relative)
+			return FileHead.read(path), path
+		end,
 		section_enabled = function(group, section)
 			return keymap.is_group_enabled(group) == true and keymap.is_section_enabled(group, section) == true
 		end,

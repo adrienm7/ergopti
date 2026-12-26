@@ -124,7 +124,7 @@ They still live under `tools/test/` and need only Node on every platform.
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[Keyboard Layout Editor](https://www.keyboard-layout-editor.com/)**, compared with web, no version on 2026-12-21 (web; source-available, free).
 - **[Microsoft Keyboard Layout Creator](https://www.microsoft.com/en-us/download/details.aspx?id=102134)**, compared with MSKLC 1.4 on 2026-12-21 (Windows; proprietary, free download).

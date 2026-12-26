@@ -72,7 +72,7 @@ and original caret unchanged. It must never accept arbitrary later text.
 The worker edits a few 10 ms polls after the completing key, longer when the
 AHK thread is busy (the error window's WebView2 creation took 1.5 s). Until
 2026-10-18 the HSE Notepad owner held no keyboard capture, so a key typed in
-that span reached Notepad and HSE: before the decision it cancelled the
+that span reached Notepad and HSE: before the decision it canceled the
 expansion (« output admission rejected »), during the edit it made the effect
 indeterminate, after the verified edit it revoked the commit (« completed after
 its admission changed »); each was an ERROR and an error window in plain
@@ -902,7 +902,7 @@ that is not evidence that 347 collected operations changed 347 settings. Its
 batch writer must not materialize a missing section for a neutral-value deletion.
 After rendering, a byte-identical canonical UTF-8 image is acknowledged without
 staging or replacing the live file, and the read cache is invalidated normally.
-The existing full-save generation owner still records that acknowledgement.
+The existing full-save generation owner still records that acknowledgment.
 
 Both Lua drivers share the fallback no-op check in `toml_codec/writer`: re-read
 the exact source before acknowledging identical bytes. macOS performs the same

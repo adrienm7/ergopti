@@ -51,9 +51,9 @@ local arrival_ms = setmetatable({}, { __mode = "k" })
 -- =========================
 -- =========================
 
-local function send(code, value)
+local function send(code, value, mask)
 	-- The holder is the producer the hook keeps these modifiers' output ownership under.
-	ports.dispatch({ type = InputEvent.EV_KEY, code = code, value = value, remapped = true, holder = "home_row" }, nil)
+	ports.dispatch({ type = InputEvent.EV_KEY, code = code, value = value, remapped = true, holder = "home_row", mask = mask }, nil)
 end
 
 --- Sends a key event the machine let go of: the original one, or its release when
@@ -75,8 +75,8 @@ local function emit(kind, name, value, detail)
 	if kind == "key" then return emit_key(value, detail) end
 	if detail and OPENS_A_MENU[name] then
 		-- The masking key of the tap-hold engine's own lone releases.
-		send(EvdevCodes.KEY_F24, InputEvent.VALUE_DOWN)
-		send(EvdevCodes.KEY_F24, InputEvent.VALUE_UP)
+		send(EvdevCodes.KEY_F24, InputEvent.VALUE_DOWN, true)
+		send(EvdevCodes.KEY_F24, InputEvent.VALUE_UP, true)
 	end
 	send(MODIFIER_CODE[name], value)
 end

@@ -37,6 +37,7 @@ local Paths = require("core.fs.engine.paths")
 local Template = require("hotstrings.engine.template")
 local Results = require("hotstrings.engine.template.results")
 local Draws = require("hotstrings.engine.template.draws")
+local FileHead = require("core.fs.engine.file_head")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 local Providers = require("hotstrings.engine.template.providers")
 local Counters = require("hotstrings.engine.template.counters")
@@ -277,7 +278,7 @@ function M.fire(result, destination, deps)
 
 	local run = {
 		result = result, destination = destination, deps = deps, notify = notify,
-		engine = deps.engine or TemplateEntry.shared_engine(Paths.shared),
+		engine = deps.engine or TemplateEntry.shared_engine(Paths.shared, FileHead.read),
 		random = deps.random or OsRandom.integer,
 		counters_path = deps.counters_path or require("settings.engine.paths").config(Counters.FILE_NAME),
 	}

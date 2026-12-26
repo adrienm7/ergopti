@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { NEUTRAL_VALUES, familyRuleViolations } = require('../lib/feature-family-rule.cjs');
+const { NEUTRAL_VALUES, familyRuleViolations } = require('../lib/features/feature-family-rule.cjs');
 
 const REASON = 'x'.repeat(40);
 const problems = (row) => familyRuleViolations([{ name: 'row', ...row }]);

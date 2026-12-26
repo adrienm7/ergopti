@@ -1,0 +1,216 @@
+// tools/test/svelte-site/server/site-routes-home.test.mjs
+
+/**
+ * ==============================================================================
+ * MODULE: Route Data of the Home, App and Layout Pages
+ * DESCRIPTION:
+ * What the loads of the pages about our own products make of their readers.
+ * ==============================================================================
+ */
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { APP_ROUTE, headOf, importOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
+
+const RANKED = ['ergopti', 'optimot', 'ergol', 'bepo', 'colemak_dh', 'dvorak', 'qwerty', 'azerty'];
+const FRENCH = 'fr_wikipedia_1m';
+const calls =
+	(name) =>
+	(...args) => [name, ...args];
+const content = { counts: { hotstrings: 1, settings: 2, ui_languages: ['a', 'b', 'c'] } };
+const families = { hotstringFamilies: () => [{ count: 4 }, { count: 6 }] };
+const figures = { figures: 'figures' };
+const downloads = {
+	DOWNLOADS: { windows: { app: 'exe' } },
+	appDownloads: (language) => ['systems', language],
+	mainDownload: (language) => ['main', language]
+};
+const jsonld = {
+	'#site-seo/lib/jsonld.js': { softwareApplication: (seo, node) => ({ software: node }) }
+};
+const software = (lang, path, name, description, systems = 'Windows, macOS, Linux') => ({
+	software: {
+		name: `${lang}:${name}`,
+		description: `${lang}:${description}`,
+		path,
+		category: 'UtilitiesApplication',
+		operatingSystem: systems
+	}
+});
+
+test('the home page shows our layout, its ranking and three articles', async () => {
+	const { load } = await loadRoute(`${PAGES}/+page.server.js`, {
+		'../../../content/data/catalog/app_figures.json': figures,
+		'#lib/server/data.server.js': {
+			betterOn: calls('betterOn'),
+			board: calls('board'),
+			content,
+			homeRow: () => 'row',
+			hotstring: calls('hotstring'),
+			layoutVersion: '9',
+			ranking: calls('ranking')
+		},
+		'#lib/server/downloads.server.js': downloads,
+		'#lib/server/hotstring-catalogue.server.js': families,
+		'#lib/server/learn.server.js': { card: calls('card') },
+		'#lib/js/shareImage.js': { shareImage: { path: '/i.png', alt: 'alt' } }
+	});
+	const image = { path: '/i.png', alt: 'alt' };
+	for (const [lang, written] of [
+		['fr', 'fr'],
+		[undefined, 'en']
+	])
+		assert.deepEqual(load({ params: { lang } }), {
+			head: {
+				...headOf(lang, '/', 'home'),
+				image: '/i.png',
+				imageAlt: 'alt',
+				imageSize: image
+			},
+			svg: ['board', { single: 'base' }],
+			version: '9',
+			main: ['main', lang],
+			homeRow: 'row',
+			expansion: ['hotstring', `${lang}:app.expansion.shown:1`],
+			french: ['ranking', FRENCH, RANKED, lang],
+			sfb: ['betterOn', FRENCH, 'sfb', RANKED],
+			entries: 10,
+			counts: { hotstrings: 1, settings: 2, languages: 3 },
+			figures: 'figures',
+			articlesLanguage: written,
+			articles: [
+				'what-are-home-row-mods',
+				'what-is-keyboard-layout-optimization',
+				'typing-ergonomics-and-rsi'
+			].map((slug) => ['card', written, 'articles', slug])
+		});
+});
+
+test('the app page counts what it does and names each system', async () => {
+	const { load } = await loadRoute(`${PAGES}/${APP_ROUTE}/+page.server.js`, {
+		...jsonld,
+		[importOf(`${PAGES}/${APP_ROUTE}/+page.server.js`, 'content/data/catalog/app_figures.json')]:
+			figures,
+		'#manifest/products.json': {
+			default: { products: { app: { current: { slug: 'tool' } } } }
+		},
+		'#lib/server/actions.server.js': { actionList: (lang) => ({ count: `actions ${lang}` }) },
+		'#lib/server/data.server.js': {
+			content,
+			hotstring: (trigger) => `typed ${trigger}`,
+			requiredValue: (key) => `value of ${key}`
+		},
+		'#lib/server/downloads.server.js': downloads,
+		'#lib/server/hotstring-catalogue.server.js': families
+	});
+	assert.deepEqual(load({ params: { lang: 'fr' } }), {
+		head: {
+			...headOf('fr', `/${APP_ROUTE}`, 'app'),
+			jsonld: [
+				software(
+					'fr',
+					`/${APP_ROUTE}`,
+					'products.app',
+					'app.description',
+					'Windows, macOS, Linux, Android'
+				)
+			]
+		},
+		expansions: ['typed fr:app.expansion.shown:1', 'typed fr:app.expansion.shown:2'],
+		entries: 10,
+		actions: 'actions fr',
+		threshold: 'value of tap_hold.tool.default_activation_ms',
+		counts: { hotstrings: 1, settings: 2, languages: 3 },
+		figures: 'figures',
+		main: ['main', 'fr'],
+		systems: ['systems', 'fr']
+	});
+});
+
+test('the layout page measures our layout beside the usual French one', async () => {
+	const typed = [];
+	const { load } = await loadRoute(`${PAGES}/ergopti/+page.server.js`, {
+		...jsonld,
+		'#lib/server/board-layers.server.js': { layeredBoard: calls('boards') },
+		'#lib/server/board-use.server.js': { punctuationBoards: () => 'punctuation' },
+		'#lib/server/data.server.js': {
+			best: (corpus, id, ids) => ({ of: [corpus, ids] }),
+			fingerShares: calls('fingers'),
+			homeRow: () => 'ours',
+			keysTyping: (layer, characters) => (typed.push([layer, characters]), [layer, characters]),
+			layoutVersion: '9',
+			ranking: calls('ranking'),
+			referenceHomeRow: calls('row'),
+			versus: (corpus, id, other) => ({ of: [corpus, other] })
+		}
+	});
+	const facts = [
+		['digits', ['base', '12345']],
+		['french', ['base', 'éèêà']],
+		['symbols', ['option', '()[]{}']],
+		['rolls', ['base', 'aient']],
+		['extended', [',', 'e']],
+		['keyboards', ['ISO', 'ANSI']],
+		['emulated', ['Ctrl', 'Alt']],
+		['borrowed', ['AltGr', '(']]
+	];
+	assert.deepEqual(load({ params: { lang: 'fr' } }), {
+		head: {
+			...headOf('fr', '/ergopti', 'layout'),
+			jsonld: [software('fr', '/ergopti', 'products.layout', 'layout.description')]
+		},
+		board: ['boards', 'fr'],
+		version: '9',
+		measures: ['home_row', 'sfb', 'distance', 'redirect'].map((id) => ({
+			id,
+			of: [FRENCH, 'azerty']
+		})),
+		homeRows: { ours: 'ours', theirs: ['row', 'azerty'] },
+		fingers: ['fingers', FRENCH, ['ergopti', 'azerty']],
+		behind: ['home_row', 'sfb', 'distance'].map((id) => ({ id, of: [FRENCH, RANKED] })),
+		facts: facts.map(([id, keys]) => ({ id, keys })),
+		punctuation: 'punctuation',
+		french: ['ranking', FRENCH, RANKED, 'fr']
+	});
+});
+
+test('the app’s additions and the playground draw in the page’s language', async () => {
+	const plus = await loadRoute(`${PAGES}/ergopti/plus/+page.server.js`, {
+		'#lib/server/layout-extras.server.js': { plusGroups: calls('groups') }
+	});
+	for (const [lang, written] of [
+		['fr', 'fr'],
+		[undefined, 'en']
+	])
+		assert.deepEqual(plus.load({ params: { lang } }), {
+			head: headOf(lang, '/ergopti/plus', 'plus'),
+			groups: ['groups', written]
+		});
+	const playground = await loadRoute(`${PAGES}/playground/+page.server.js`, {
+		'#lib/server/data.server.js': { board: calls('board') }
+	});
+	const page = playground.load({ params: { lang: 'fr' } });
+	assert.deepEqual(page.head, headOf('fr', '/playground', 'playground'));
+	assert.deepEqual(page.board, ['board', { single: 'base' }]);
+	assert.deepEqual(
+		Object.entries(JSON.parse(page.words)),
+		[
+			'options',
+			'layout',
+			'hotstrings',
+			'taphold',
+			'repeat',
+			'field',
+			'leave',
+			'keys',
+			'written',
+			'clear',
+			'shortcut',
+			'action',
+			'layer',
+			'capsword',
+			'loading',
+			'failed'
+		].map((id) => [id, `fr:playground.live.${id}`])
+	);
+});

@@ -4,24 +4,70 @@ import android.content.SharedPreferences;
 
 /** The three ways to show the keyboard, each with its own settings: a narrow screen, then two for a wide one. */
 enum Mode {
-	NARROW("Fold", "Écran étroit", "compact", 0, 3, Bottom.COMPACT),
-	SPLIT("Open", "Deux mains", "compact", 14, 8, Bottom.HANDS),
-	WHOLE("Whole", "Fusionné", "compact", 0, 8, Bottom.WIDE);
+	NARROW("Fold", "Écran étroit", "compact", 0, Bottom.COMPACT),
+	SPLIT("Open", "Deux mains", "compact", 14, Bottom.HANDS),
+	WHOLE("Whole", "Fusionné", "compact", 0, Bottom.WIDE);
 
 	/** What ends the names of its settings. */
 	final String key;
 	final String title;
 	/** Its settings until the user changes them. */
 	final String shape, row;
-	final int gap, side;
+	final int gap;
 
-	Mode(String key, String title, String shape, int gap, int side, String row) {
+	Mode(String key, String title, String shape, int gap, String row) {
 		this.key = key;
 		this.title = title;
 		this.shape = shape;
 		this.gap = gap;
-		this.side = side;
 		this.row = row;
+	}
+
+	/** A setting of a wide screen that follows the narrow one. */
+	static final String AS_NARROW = "as-narrow";
+
+	/** A setting of the shape: a wide screen has the choice of the narrow one until it makes its own. */
+	private String read(SharedPreferences p, String name, String usual) {
+		String own = p.getString(name + key, this == NARROW ? usual : AS_NARROW);
+		return own.equals(AS_NARROW) ? NARROW.read(p, name, usual) : own;
+	}
+
+	/** Whether the row of digits is shown; a wide screen follows the narrow one until the user chooses. */
+	boolean digits(SharedPreferences p) {
+		return p.getBoolean("digits" + key, this == NARROW || NARROW.digits(p));
+	}
+
+	String middle(SharedPreferences p) {
+		return read(p, "middle", Board.MIDDLE[0]);
+	}
+
+	/** The column past the last letters: nothing, or one of BEYONDS. */
+	String beyond(SharedPreferences p) {
+		return read(p, "beyond", BEYONDS[0]);
+	}
+
+	static final String[] BEYONDS = { "", Board.AS_KEYBOARD, "undo,back,word,delete", "undo,up,down,delete" },
+		BEYOND_NAMES = {
+			"Aucune",
+			"Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer",
+			"Annuler et effacer : caractère, mot, à droite",
+			"Annuler, flèches et Supprimer",
+		};
+	static final String[] EDGES = { "", Board.AS_KEYBOARD, Bottom.SIDE },
+		EDGE_NAMES = {
+			"Aucune",
+			"Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj",
+			"Presse-papiers, couper, copier, coller",
+		};
+
+	/** What is left at both sides of the keys, in dp: the space between two keys until the user chooses. */
+	int side(SharedPreferences p) {
+		return p.getInt("side" + key, p.getInt("space", KeyboardView.SPACE));
+	}
+
+	/** What is left at both sides of the keys between the hands, in dp: the space between two keys until the user chooses. */
+	int apart(SharedPreferences p) {
+		return p.getInt("apart" + key, p.getInt("space", KeyboardView.SPACE));
 	}
 
 	/** The one a screen shows. */
@@ -38,9 +84,7 @@ enum Mode {
 
 	/** The keys between the hands, and those of the left edge. */
 	String center(SharedPreferences p) {
-		return this == WHOLE
-			? ""
-			: p.getString("center" + key, this == SPLIT ? Center.usual(p.getBoolean("digits" + key, true)) : "");
+		return this == WHOLE ? "" : p.getString("center" + key, this == SPLIT ? Center.usual(digits(p)) : "");
 	}
 
 	/** The last row; until the user changes it, it leaves Backspace to the keys between the hands when they have it. */
@@ -49,24 +93,43 @@ enum Mode {
 	}
 
 	String edge(SharedPreferences p) {
-		return p.getString("edge" + key, this == SPLIT ? Bottom.SIDE : "");
+		return this == SPLIT && !p.contains("edge" + key) ? Bottom.SIDE : read(p, "edge", "");
 	}
 
-	/** The keys at the right of 0 (Bottom), and the choices for them. */
+	/** The keys at the right of 0 (Bottom), and the choices for them; the one of the layout keeps the digits in their columns. */
 	String zero(SharedPreferences p) {
-		return p.getString("zero" + key, ZEROS[0]);
+		return read(p, "zero", ZEROS[1]);
 	}
 
-	static final String[] ZEROS = { "undo,redo", "clips,paste", "emoji,voice", "" },
-		ZERO_NAMES = { "Annuler", "Presse-papiers", "Emojis", "Rien, les chiffres s’élargissent" };
+	static final String[] ZEROS = {
+			"",
+			Board.OF_LAYOUT + "Minus",
+			Board.OF_LAYOUT + "Backquote",
+			"selectword",
+			"undo,redo",
+			"clips,paste",
+			"emoji,voice",
+		},
+		ZERO_NAMES = {
+			"Rien, les chiffres s’élargissent",
+			"La touche de la disposition à droite du 0, colonnes alignées",
+			"La touche de la disposition à gauche du 1",
+			"Sélectionner le mot, puis la phrase",
+			"Annuler",
+			"Presse-papiers",
+			"Emojis",
+		};
 
 	String shape(SharedPreferences p) {
-		return p.getString("shape" + key, shape);
+		return read(p, "shape", shape);
 	}
 
 	/** Where the rightmost column goes (Board.LAST): a letters-only keyboard starts without it. */
 	String last(SharedPreferences p) {
-		return p.getString("last" + key, !p.getBoolean("dead" + key, true) || compact(p) ? "hide" : "show");
+		String own = p.getString("last" + key, AS_NARROW);
+		if (!own.equals(AS_NARROW)) return own;
+		if (this != NARROW && p.contains("last" + NARROW.key)) return NARROW.last(p);
+		return !p.getBoolean("dead" + key, true) || compact(p) ? "hide" : "show";
 	}
 
 	boolean compact(SharedPreferences p) {

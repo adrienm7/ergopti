@@ -13,16 +13,16 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const PRODUCTS = require('../../../lib/products.cjs').manifest;
+const PRODUCTS = require('../../../lib/product/products.cjs').manifest;
 const test = require('node:test');
-const { bashExecutable } = require('../../../lib/git-bash.cjs');
+const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { makeTree, loadLua } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-registry-constants.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/app/codegen-registry-constants.cjs`;
 const SRC = `${repoPath('{ergoptia}')}/src`;
 const SOURCE = `${SRC}/_shared/core/timing/data/constants.toml`;
 const OUT = {

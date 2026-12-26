@@ -17,7 +17,7 @@
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const FORMER_ENTRY = new RegExp(
 	`^windows/(?:${products.manifest.products.app.former.map((f) => f.file_stem).join('|')})\\.ahk$`
@@ -113,10 +113,10 @@ function reset() {
 	// The menu declarations live in the tray-menu source, read through its owner.
 	write('apps/ergoptia/src/_shared/menu/data/menu.toml', '[menu]\nowner = "retained"\n');
 	for (const owner of [
-		'tools/lib/menu-source.cjs',
+		'tools/lib/menu/menu-source.cjs',
 		'tools/lib/paths.cjs',
 		// The tool escapes literals through the shared helper (text-escape).
-		repoPaths.rel('tools.lib', 'text-escape.cjs'),
+		repoPaths.rel('tools.lib', 'text/text-escape.cjs'),
 		...MANIFEST_DEPENDENCIES,
 		'docs/design/structure-plan/move-map.tsv'
 	])
@@ -129,8 +129,8 @@ function reset() {
 		})
 	);
 	write(
-		'tools/lib/script-source.cjs',
-		fs.readFileSync(path.join(ROOT, 'tools/lib/script-source.cjs'))
+		'tools/lib/drivers/script-source.cjs',
+		fs.readFileSync(path.join(ROOT, 'tools/lib/drivers/script-source.cjs'))
 	);
 }
 
@@ -329,7 +329,7 @@ try {
 	// The menu declarations live in the tray-menu source.
 	const menuSource = 'apps/ergoptia/src/_shared/menu/data/menu.toml';
 	const generated = 'apps/ergoptia/src/_shared/menu/data/menu_manifest.json';
-	const lexer = 'tools/lib/script-source.cjs';
+	const lexer = 'tools/lib/drivers/script-source.cjs';
 	const retiredFixture = () => {
 		reset();
 		write(menuSource, '[menu]\nowner = "retained"\n');

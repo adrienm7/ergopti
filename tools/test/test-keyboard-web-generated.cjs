@@ -7,7 +7,7 @@
  * Holds @ergopti/keyboard-web's generated files to their sources:
  *   1. each file equals what its generator builds now (no hand edit, no stale
  *      projection after a source change);
- *   2. nav_layers.js equals, key for key, what {tools.lib}/keymap-layers.cjs
+ *   2. nav_layers.js equals, key for key, what {tools.lib}/layouts/keymap-layers.cjs
  *      returns for layers.recommended.toml on each OS;
  *   3. every action label key equals the layer editor's (layer_data.js);
  *   4. text_rules.js holds the analyzer's two functions verbatim and they
@@ -28,7 +28,7 @@ const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Layers = require('../lib/keymap-layers.cjs');
+const Layers = require('../lib/layouts/keymap-layers.cjs');
 const rulesGenerator = require('../build/gen-keyboard-web-rules.cjs');
 const layersGenerator = require('../build/gen-keyboard-web-layers.cjs');
 

@@ -82,7 +82,7 @@ single-owner mutex.
 | `taphold-pickers`                       | Tap-hold pickers                                               | none                                                                    |
 | `keycombo-picker`                       | Key-combination picker                                         | `test_key_combinations.ahk`                                             |
 | `keycombo-pair-saved`                   | Number row and key combinations: a pair saved and reloaded     | same                                                                    |
-| `number-row-inert-choice`               | Number row: an inert choice ticked, greyed and suffixed        | `test_number_row_symbols.ahk`                                           |
+| `number-row-inert-choice`               | Number row: an inert choice ticked, grayed and suffixed        | `test_number_row_symbols.ahk`                                           |
 | `window-titles`                         | Window titles                                                  | `test_window_manager_present_window.ahk`                                |
 | `versions-tabs`                         | Versions tabs                                                  | `test-changelog-channel-sync.cjs`                                       |
 | `win-s-open-target`                     | Win+S open target                                              | `test_open_target_vectors.ahk`, `test_shortcuts.ahk`                    |
@@ -178,11 +178,11 @@ names each by its number; report each as pass, fail or not run.
 2. **Clear and Restore** (item 5): per category and global, then restart; unknown and outdated keys
    preserved; personal hotstrings unchanged by Restore; exact backups; an external write refused.
 3. **Number row and key combinations**: on AZERTY, US QWERTY and Ergopti, each ordering and
-   edge-key choice, each row emulation switch, an inert choice ticked, greyed and suffixed « — non
+   edge-key choice, each row emulation switch, an inert choice ticked, grayed and suffixed « — non
    appliqué », the ² key; a pair assignment saved and reloaded.
 4. **Installed build**: install, start, Diagnostics cold and reopened (UIA/render probes, cold
    WebView), Quit during a keystats flush, File/Exit and Windows shutdown with exit code 0;
-   uninstall greyed on a source run. Item 101: capture the watcher/debt state if `watchers=0`
+   uninstall grayed on a source run. Item 101: capture the watcher/debt state if `watchers=0`
    recurs.
 5. **Item 51 matrix**: arrows and both Shift+Tab over a multi-slot prediction move the marker once
    and wrap (also after reload, with `nav_modifiers = ctrl`, with a tap-hold Tab); footer "⇧G + Tab
@@ -195,7 +195,7 @@ names each by its number; report each as pass, fail or not run.
    recommended and cleared back to 1.0 s; handwritten delimiters and `[[hotstrings.terminators]]`
    through Add, Delete, toggle, save and restart; with no Ergopti layout installed the shipped pack,
    the 24 suffix rules and magic-key repeat appear once; personal files (duplicates, unreadable,
-   junctions, depth 16) and their delay, priority, colour and tooltip edits; each common
+   junctions, depth 16) and their delay, priority, color and tooltip edits; each common
    autocorrection family alone (34/95/11 rules); `run_all.ahk --only "programmable hotstrings"`
    and the compiled probe `tools/test/run-compiled-user-hotstrings.ps1`; `update` never proposes
    `date`. Full list: `49c62d77a1:docs/handovers/2026-10-04-parallel-containers/GROUP2-WINDOWS-TODO.md`.

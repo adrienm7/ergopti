@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { makeTree } = require('../helpers/script-tree-glossary.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-hid-key-identity-hs.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-hid-key-identity-hs.cjs`;
 const DATA = `${repoPath('{ergoptia.shared}')}/layouts/data/keycodes`;
 const OUT = `${repoPath('{ergoptia.macos}')}/_generated/hid_key_identity.lua`;
 const tree = makeTree([SCRIPT]);

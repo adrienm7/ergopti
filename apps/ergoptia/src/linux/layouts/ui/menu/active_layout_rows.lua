@@ -63,7 +63,7 @@ end
 
 --- Builds the rows.
 --- @param ctx table { t, on_changed, show_error, switch, shell? }: switch is the
----   initialised modules.keymap.pause_layout_switch.
+---   initialized modules.keymap.pause_layout_switch.
 --- @return table rows
 function M.rows(ctx)
 	local switcher = ctx.switch.switcher()

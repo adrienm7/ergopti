@@ -8,7 +8,7 @@ Maps user-configurable gesture slots (3-finger tap, 4-finger tap, left/right/up/
 
 | Port              | Usage                                                                 |
 | ----------------- | --------------------------------------------------------------------- |
-| `KeyboardHook`    | `#HotIf`-gated hotkeys that fire on gesture-synthesised key sequences |
+| `KeyboardHook`    | `#HotIf`-gated hotkeys that fire on gesture-synthesized key sequences |
 | `ClipboardAccess` | Read clipboard on paste-plain; write screenshot data path             |
 | `FileSystem`      | Temp file for screenshot capture via Snipping Tool / GDI+             |
 | `TimerScheduler`  | Debounce timer for window-cycle focus events                          |

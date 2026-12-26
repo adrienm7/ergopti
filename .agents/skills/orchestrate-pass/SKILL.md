@@ -1,6 +1,6 @@
 ---
 name: orchestrate-pass
-description: Orchestrate a bounded multi-agent pass with in-process subagents or a workflow (scout first, base on the latest dev, read-only fan-out, two-lens verification, structured results, per-OS fix passes). Use when one context cannot cover the task safely, for "lance des agents", "fais une passe multi-agents", "fan out", "parallelise this audit"; use coordinate-cloud-sessions for cloud child sessions.
+description: Orchestrate a bounded multi-agent pass with in-process subagents or a workflow (scout first, base on the latest dev, read-only fan-out, two-lens verification, structured results, per-OS fix passes). Use when one context cannot cover the task safely, for "lance des agents", "fais une passe multi-agents", "fan out", "parallelize this audit"; use coordinate-cloud-sessions for cloud child sessions.
 ---
 
 # Running a multi-agent pass
@@ -11,7 +11,7 @@ does not earn it on depth, and it never earns it on writing.
 ## Scout first, then fan out
 
 Discover the work list in your own context (list the files, find the sites, scope
-the diff), _then_ parallelise over it. Fanning out before you know the shape
+the diff), _then_ parallelize over it. Fanning out before you know the shape
 produces agents that each rediscover the same landscape.
 
 ## Base every agent on the latest dev
@@ -52,7 +52,7 @@ _reasons_.
 
 Also give them: the real paths (including the config redirect, see
 `perf-profiling`), the conventions that make a proposal undeliverable, and the
-evidence standard — every claim carries `file:line`, and every number is labelled
+evidence standard — every claim carries `file:line`, and every number is labeled
 **measured** or **deduced**.
 
 ## Verify with two independent lenses

@@ -44,8 +44,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { globToRegExp } = require('../lib/literal-ratchet.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const { localePacks } = require('./site-locale-packs.cjs');
 const { layoutLibrary } = require('./site-layout-library.cjs');
 const { libraryRanking } = require('./site-library-ranking.cjs');

@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { loadBuilder } from './lib/features-manifest.js';
+import luaText from '../../../../lib/lua-literal.cjs';
 
 const builder = loadBuilder();
 const ALL = ['ahk', 'hs', 'linux'];
@@ -216,9 +217,9 @@ test('Lua literals', () => {
 			String.raw`{ ["9a"] = 1, ["a b"] = 2, ["a-"] = 3, ["a\""] = 4, [""] = 5, ["-a"] = 6 }`
 		]
 	])
-		assert.equal(builder.luaLiteral(value), text);
+		assert.equal(luaText.luaLiteral(value), text);
 	for (const value of [1n, () => 1])
-		assert.throws(() => builder.luaLiteral(value), {
+		assert.throws(() => luaText.luaLiteral(value), {
 			message: `cannot represent ${typeof value} in Lua literal`
 		});
 });

@@ -25,7 +25,7 @@ and a ZSA Oryx template [5]. The Layouts Wiki provides Kanata and macOS files
   comparison sheets set "HNM--Y'FCW" against "Gallium (adjusted)" and against
   "Sturdy" [1][3].
 - In its overall sheet ("ULC - Ultimate Layout Comparison") the Gallium entry is
-  labelled "Gallium-icomma" [3]. This points to a Gallium variant with comma
+  labeled "Gallium-icomma" [3]. This points to a Gallium variant with comma
   placed differently, but the designer gives no further detail (unverified).
 - No design write-up, blog post or forum thread by the designer was found. The
   designer's GitHub profile lists no other layout work. Web searches for a
@@ -45,11 +45,11 @@ to 100 [3]:
 | Rolls in                                                                               | 10%    |
 | Rolls : redirects ratio                                                                | 20%    |
 | Scissoring                                                                             | 15%    |
-| LSB, centre-column frequency, redirects total, bad redirects, rolls total, alternation | 0%     |
+| LSB, center-column frequency, redirects total, bad redirects, rolls total, alternation | 0%     |
 
-So the design favours low SFBs, little pinky movement off the home row, a high
+So the design favors low SFBs, little pinky movement off the home row, a high
 ratio of rolls to redirects, inward rolls and few scissors. Same-finger
-skipgrams get less weight, and lateral stretch and centre-column use are not
+skipgrams get less weight, and lateral stretch and center-column use are not
 scored at all [3].
 
 ## Key decisions and their rationale

@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local FileHead = require("core.fs.engine.file_head")
 
 local CORE_PATH = helpers.driver_root() .. "/../_shared/core/i18n/engine/core.lua"
 
@@ -97,10 +98,13 @@ helpers.describe("locale core: init", function()
 		core.init({ json_decode = print, resolve_locale_path = "x", log_error = log_error })
 		core.init({ resolve_locale_path = print })
 		core.init({ json_decode = print })
+		core.init({ json_decode = print, resolve_locale_path = print, read_file = "no", log_error = log_error })
+		core.init({ json_decode = print, resolve_locale_path = print })
 		helpers.assert_eq(core.is_initialised(), false)
 		helpers.assert_eq(seen, {
 			{ "locale", "M.init(): json_decode must be a function." },
 			{ "locale", "M.init(): resolve_locale_path must be a function." },
+			{ "locale", "M.init(): read_file must be a function." },
 		})
 	end)
 
@@ -119,7 +123,7 @@ helpers.describe("locale core: init", function()
 end)
 
 helpers.describe("locale core: optional dependencies", function()
-	helpers.it("ignores optional dependencies that are no functions", function()
+	helpers.it("ignores loggers that are no functions", function()
 		local path = os.tmpname()
 		local handle = assert(io.open(path, "wb"))
 		handle:write("\239\187\191from-disk")
@@ -129,7 +133,7 @@ helpers.describe("locale core: optional dependencies", function()
 		core.init({
 			json_decode = function(raw) received = raw return { k = "v" } end,
 			resolve_locale_path = function(code) return code == "fr" and path or path .. ".absent" end,
-			read_file = "no", log_debug = "no", log_warn = "no", log_error = "no",
+			read_file = FileHead.read, log_debug = "no", log_warn = "no", log_error = "no",
 		})
 		local value = core.get("k")
 		core.set_locale("de")
@@ -146,27 +150,8 @@ helpers.describe("locale core: optional dependencies", function()
 		helpers.assert_eq(f.core.all(), {})
 	end)
 
-	helpers.it("closes the file it read from disk", function()
-		local real_open, closed, opened = io.open, 0, {}
-		local core = dofile(CORE_PATH)
-		core.init({
-			json_decode = function() return { k = "v" } end,
-			resolve_locale_path = function() return "/virtual/fr.json" end,
-		})
-		io.open = function(path)
-			opened[#opened + 1] = path
-			return { read = function() return "{}" end, close = function() closed = closed + 1 return true end }
-		end
-		local ok, value = pcall(core.get, "k")
-		io.open = real_open
-		helpers.assert_true(ok, tostring(value))
-		helpers.assert_eq(value, "v")
-		helpers.assert_eq(opened, { "/virtual/fr.json" })
-		helpers.assert_eq(closed, 1)
-	end)
-
 	helpers.it("warns about an unreadable path on disk", function()
-		local f = fixture({}, { read_file = false,
+		local f = fixture({}, { read_file = FileHead.read,
 			resolve_locale_path = function(code) return "/nonexistent-dir/" .. code end })
 		f.core.all()
 		helpers.assert_eq(logged(f, "warn"), { "Locale file could not be read: /nonexistent-dir/fr." })
@@ -174,7 +159,7 @@ helpers.describe("locale core: optional dependencies", function()
 
 	-- A folder opens like a file and then gives no content
 	helpers.it("warns about a path that opens on disk and cannot be read", function()
-		local f = fixture({}, { read_file = false, resolve_locale_path = function() return "/" end })
+		local f = fixture({}, { read_file = FileHead.read, resolve_locale_path = function() return "/" end })
 		helpers.assert_eq(f.core.get("k"), "")
 		-- The active locale, then the English fallback of the miss
 		helpers.assert_eq(logged(f, "warn"), { "Locale file could not be read: /.", "Locale file could not be read: /." })

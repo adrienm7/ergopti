@@ -141,8 +141,17 @@ def module_tree_sha256(app):
     return digest.hexdigest()
 
 
-def installed_product(app, domain, runner=subprocess.run):
-    """Verify the signed embedded runtime identity and digest its module tree."""
+def installed_product(app, domain, runner=subprocess.run, executable=None):
+    """Verify the signed embedded runtime identity and digest its module tree.
+
+    Args:
+        app: Path of the application bundle.
+        domain: The embedded runtime's bundle identifier.
+        runner: Runs the native tools.
+        executable: The executable that runs there, when it is not the
+            application's own engine but another signed runtime embedded by the
+            caller, which keeps the name its signature seals.
+    """
     macos, shared = module_roots(app)
     if not (macos / "init.lua").is_file() or not shared.is_dir():
         raise RuntimeError("The installed product lacks its native module owners")
@@ -162,7 +171,7 @@ def installed_product(app, domain, runner=subprocess.run):
     if verified.returncode:
         raise RuntimeError("The installed native runtime signature was not verified")
     product = {
-        "executable": str(executable_path(app)),
+        "executable": str(executable_path(app) if executable is None else executable),
         "bundle_id": domain,
         "version": TIMER_CONTRACT["runtime_version"],
         "codesign_verified": True,
@@ -381,7 +390,7 @@ class NativeStartupBootstrap:
             else "native-startup-bootstrap"
         )
         root.mkdir(mode=0o700)
-        product = installed_product(self.app, self.domain, self.runner)
+        product = installed_product(self.app, self.domain, self.runner, self.executable)
         macos, shared = module_roots(self.app)
         paths = {
             name: root / (name + ".json")

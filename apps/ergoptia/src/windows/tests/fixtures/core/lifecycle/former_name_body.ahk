@@ -40,6 +40,7 @@ FileGetShortcut(Path, &Target := "", &Dir := "", &Arguments := "", &Text := "", 
 	Row := Links.All[Links.Shown(Path)], Field(Rank) => Row.Length >= Rank ? Row[Rank] : ""
 	Target := Field(1), Dir := Field(2), Arguments := Field(3), Text := Field(4), Icon := Field(5), Number := Field(6)
 }
+StartupShortcutDescription() => "a startup"
 FileCreateShortcut(Target, Path, Dir := "", Arguments := "", Text := "", Icon := "none", Key := "", Number := "none") {
 	Story.Ask("shortcut", 1, Tidy(Links.Shown(Path) . "=" . Target . "," . Dir . "," . Arguments . "," . Text . "," . Icon . "," . Number))
 	if !Story.Said.Has("lost")
@@ -47,7 +48,6 @@ FileCreateShortcut(Target, Path, Dir := "", Arguments := "", Text := "", Icon :=
 }
 _StartupExecutablePath(Path) => Path == A_ScriptFullPath ? "FORMER" : Path
 _StartupShortcutTargetMatches(Target, Expected) => Target == Expected
-StartupShortcutDescription() => "DESCRIPTION"
 StartupShortcutOwned(Path, Target, Arguments, Dir) => Story.Ask("owned", 1, Tidy(Links.Shown(Path) . "," . Target . "," . Arguments . "," . Dir))
 SetStartupShortcut(Enabled, Path, Target, Arguments, Dir) => Story.Ask("login", 1, Tidy(Enabled . "," . Links.Shown(Path) . "," . Target . "," . Arguments . "," . Dir))
 StartupLinkName() => "App.lnk"

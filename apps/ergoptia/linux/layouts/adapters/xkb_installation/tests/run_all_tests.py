@@ -15,7 +15,7 @@ from checkout_paths import repo  # noqa: E402
 
 if __name__ == "__main__":
     tests_dir = Path(__file__).resolve().parent
-    contracts_dir = repo("ergoptia.linux", "tests", "unit", "layouts", "xkb_installation")
+    contracts_dir = repo("layouts", "tests", "linux", "unit", "xkb_installation")
     suite = unittest.TestSuite()
     for folder in (tests_dir, contracts_dir):
         found = unittest.TestLoader().discover(start_dir=str(folder), top_level_dir=str(folder))

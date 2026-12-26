@@ -19,7 +19,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 
 const GITHUB = path.resolve(__dirname, '../..', '.github');
 const GECKO = 'Gecko/20100101 Firefox/140.0';

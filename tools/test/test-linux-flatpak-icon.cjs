@@ -15,7 +15,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
 const { parse } = require('yaml');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-icon-'));
@@ -65,7 +65,7 @@ try {
 	assert.equal(luajit.sources[0].commit, pinned.commit);
 	assert.equal(luajit.sources[0].branch, undefined, 'a branch would move under the pin');
 	const metainfo = fs.readFileSync(path.join(payload, `share/metainfo/${id}.metainfo.xml`), 'utf8');
-	// The website is the homepage (tools/lib/app-metadata.cjs, from CNAME); the
+	// The website is the homepage (tools/lib/product/app-metadata.cjs, from CNAME); the
 	// repository the runtime updater follows is the source browser.
 	assert.equal(
 		metainfo.match(/<url type="homepage">([^<]+)<\/url>/)?.[1],

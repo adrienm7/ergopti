@@ -29,8 +29,6 @@ function M.open(path)
 		--- The formats an application took since the last call, in order.
 		taken = function()
 			local names = {}
-			-- Reading at the end of a file sets its end flag: seek clears it.
-			file:seek("cur", 0)
 			for name in (file:read("*a") or ""):gmatch("[^\n]+") do names[#names + 1] = name end
 			return names
 		end,

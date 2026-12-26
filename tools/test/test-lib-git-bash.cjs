@@ -26,8 +26,8 @@ const real = { spawn: childProcess.spawnSync, exists: fs.existsSync, platform: p
 let spawn = real.spawn;
 childProcess.spawnSync = (...args) => spawn(...args);
 const load = () => {
-	delete require.cache[require.resolve('../lib/git-bash.cjs')];
-	return require('../lib/git-bash.cjs');
+	delete require.cache[require.resolve('../lib/host/git-bash.cjs')];
+	return require('../lib/host/git-bash.cjs');
 };
 const on = (platform) => Object.defineProperty(process, 'platform', { value: platform });
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-git-bash-'));
@@ -144,7 +144,7 @@ try {
 	fs.writeFileSync(file, 'printf %s "$2"; exit "$1"');
 	const child = real.spawn(
 		process.execPath,
-		[require.resolve('../lib/git-bash.cjs'), file, '9', 'two words'],
+		[require.resolve('../lib/host/git-bash.cjs'), file, '9', 'two words'],
 		{ encoding: 'utf8' }
 	);
 	assert.deepEqual([child.status, child.stdout], [9, 'two words']);

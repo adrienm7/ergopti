@@ -25,11 +25,13 @@ NONCE = timer_cases.NONCE
 class NativeFixture:
     """Model external native boundaries while invoking the actual ownership code."""
 
-    def __init__(self, root):
+    def __init__(self, root, executable_name=None):
         self.app = root / "Ergoptia.app"
         self.output = root / "evidence"
         self.output.mkdir()
         self.executable = probe.executable_path(self.app)
+        if executable_name is not None:
+            self.executable = self.executable.with_name(executable_name)
         self.launcher = self.app / "Contents/MacOS/Ergoptia"
         self.embedded = macos_engine.engine_bundle(self.app)
         self.executable.parent.mkdir(parents=True)
@@ -51,7 +53,12 @@ class NativeFixture:
         self.feature_mutation = None
         self.fail_open = False
         self.owner = probe.NativeStartupBootstrap(
-            self.app, self.output, DOMAIN, self.processes, self.run
+            self.app,
+            self.output,
+            DOMAIN,
+            self.processes,
+            self.run,
+            executable=None if executable_name is None else self.executable,
         )
         self.owner.nonce = NONCE
         self.owner.identity["nonce"] = NONCE
@@ -294,6 +301,15 @@ class StartupOwnershipTests(unittest.TestCase):
                             for variant in karabiner_cases.receipt()["variants"]
                         ],
                     )
+
+    def test_the_receipt_names_another_signed_runtime_the_caller_embedded(self):
+        # The canvas proof embeds the official runtime, whose executable keeps its
+        # own name since the application's engine was renamed.
+        with tempfile.TemporaryDirectory() as root:
+            fixture = NativeFixture(Path(root), executable_name="Official")
+            self.assertNotEqual(fixture.executable, probe.executable_path(fixture.app))
+            summary = fixture.observe(self)
+            self.assertEqual(summary["installed_product"]["executable"], str(fixture.executable))
 
     def test_absent_startup_key_is_physically_removed_without_losing_late_values(self):
         with tempfile.TemporaryDirectory() as root:

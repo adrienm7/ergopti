@@ -11,7 +11,7 @@
 ; JSON reader at include time, and a hand-maintained copy would drift.
 ; ==============================================================================
 
-; A function rather than a global initialiser so include ORDER cannot matter:
+; A function rather than a global initializer so include ORDER cannot matter:
 ; the matcher reads it on first use, after every #Include has been processed.
 UpdateChannelRegistryData() {
 	return Map(

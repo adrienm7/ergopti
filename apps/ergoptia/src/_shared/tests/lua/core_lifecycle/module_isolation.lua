@@ -28,6 +28,8 @@
 
 local M = {}
 
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
+
 local function normalize(path)
 	if type(path) ~= "string" then return nil end
 	return path:gsub("\\", "/"):gsub("/+$", "")
@@ -41,6 +43,7 @@ local function is_within(path, root)
 end
 
 local function resolves_inside_project(module_name, driver_root, shared_lua)
+	if DriverTests.loads(module_name) then return true end
 	if type(package.searchpath) ~= "function" then
 		error("package.searchpath is required for cross-file test isolation", 2)
 	end

@@ -64,7 +64,7 @@ function Session:handle(payload)
 	if payload.action ~= "choose" or payload.session ~= self.token or type(self.offered) ~= "table" then
 		return nil, false
 	end
-	-- A greyed choice (a saved layout this driver cannot emulate) is shown, never chosen.
+	-- A grayed choice (a saved layout this driver cannot emulate) is shown, never chosen.
 	local offered = false
 	for _, choice in ipairs(self.offered) do offered = offered or (choice.id == payload.id and choice.disabled ~= true) end
 	if not offered then return nil, false end

@@ -125,7 +125,7 @@ end
 --- @param tag any
 --- @return boolean
 function M.valid_ollama_tag(tag)
-	return type(tag) == "string" and tag ~= "" and tag:match("^[%w%._%-%/:]+$") ~= nil
+	return type(tag) == "string" and tag:match("^[%w%._%-%/:]+$") ~= nil
 end
 
 -- ============================================================================
@@ -168,7 +168,7 @@ function M.build_payload(buffer, config)
 	-- then add the system message. The buffer always goes into the
 	-- user message; context substitution upstream is handled by
 	-- PromptBuilder.build_params().
-	if system_prompt and system_prompt:find("{context}", 1, true) then
+	if system_prompt then
 		system_prompt = system_prompt:gsub("{context}", function() return buffer or "" end, 1)
 	end
 	if system_prompt and system_prompt ~= "" then
@@ -198,7 +198,7 @@ end
 --- @param response_body string Raw JSON response body.
 --- @return string|nil The assistant's message content, or nil on parse failure.
 function M.parse_response(response_body)
-	if type(response_body) ~= "string" or response_body == "" then return nil end
+	if type(response_body) ~= "string" then return nil end
 	local data = M.json_decode(response_body)
 	if type(data) ~= "table" then return nil end
 	if type(data.message) == "table" and type(data.message.content) == "string" then

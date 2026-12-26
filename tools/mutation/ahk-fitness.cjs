@@ -60,6 +60,7 @@ class Fitness {
 		// The places of each test that already passed twice in a batch of a source.
 		this.fits = new Map();
 		this.suspects = new Set();
+		this.doubted = new Set();
 		this.sent = new Map();
 	}
 
@@ -78,6 +79,7 @@ class Fitness {
 
 	/** Keeps the places of a test that can judge the mutants of a source together: all it ever evaluated. */
 	learn(mutant, test, reached) {
+		this.doubted.delete(this.key(mutant, test));
 		const known = this.reached(mutant, test);
 		const ranges = new Set([...(known?.split(',') || []), ...reached.split(',')]);
 		const every = ranges.has(ANY) ? ANY : [...ranges].join();
@@ -105,13 +107,19 @@ class Fitness {
 		this.suspects.add(this.key(mutant, test));
 	}
 
+	/** Asks for one more try of a test: it may be what ended the last processes. */
+	doubt(mutant, test) {
+		this.doubted.add(this.key(mutant, test));
+	}
+
 	/**
 	 * How often a process runs a test without any mutant before it judges.
 	 * @param {number} unknown The tries of a test no batch knows.
 	 */
 	tries(mutant, test, unknown) {
 		if (this.reached(mutant, test) === undefined) return unknown;
-		return this.suspects.has(this.key(mutant, test)) ? 1 : 0;
+		const key = this.key(mutant, test);
+		return this.suspects.has(key) || this.doubted.has(key) ? 1 : 0;
 	}
 
 	/** The tests of a list the batches of that source may run. */

@@ -44,15 +44,15 @@ function M.new(ports)
 			if type(ports[name]) ~= "function" then return nil end
 		end
 		local operation = {}
-		-- `context` is the open digest; `context_debt` says one may be held that
-		-- nothing can release any more.
+		-- `context` is the open digest; `debt` says that a context or a timer
+		-- may be held that nothing can release any more.
 		local state = { offset = 0, acquiring = true, listeners = {} }
 		retained[operation] = state
 		local settle, terminate, issue
 
 		local function physically_settled()
-			if not state.terminal or state.acquiring or state.pending or state.native_work
-				or state.context ~= nil or state.context_debt then return false end
+			-- A running operation always holds its context, open until it ends.
+			if state.context ~= nil or state.debt then return false end
 			if not state.timer then return true end
 			local called, ack = pcall(state.timer.is_settled, state.timer)
 			return called and ack == true
@@ -62,27 +62,24 @@ function M.new(ports)
 			if state.finishing or not state.terminal or state.acquiring or state.pending or state.native_work then return end
 			state.finishing = true
 			if state.context ~= nil then
-				local context = state.context
-				-- Reserve exactly one destructive native call.
-				state.context, state.context_debt = nil, true
-				local called, ack = pcall(ports.digest_free, context)
-				state.context_debt = not called or ack ~= true
+				-- `finishing` reserves exactly one destructive native call.
+				local called, ack = pcall(ports.digest_free, state.context)
+				state.context, state.debt = nil, not called or ack ~= true
 			end
 			if state.timer then pcall(state.timer.cancel, state.timer) end
 			state.finishing = false
-			if not physically_settled() or state.delivered then return end
+			if not physically_settled() then return end
+			-- Nothing settles again from here: the outcome is told once.
+			state.finishing = true
 			if state.digest then
 				-- Physical timer retirement may arrive after source withdrawal or
 				-- the original hash bound. It cannot revive publication consent.
-				state.finishing = true
 				local admitted, accepted = pcall(current)
 				local observed, now = pcall(ports.now_ms)
-				state.finishing = false
 				if not admitted or accepted ~= true or not observed or not time(now) or now >= deadline then
 					state.digest, state.receipt = nil, failure()
 				end
 			end
-			state.delivered = true
 			retained[operation] = nil
 			local listeners = state.listeners
 			state.listeners = {}
@@ -103,11 +100,9 @@ function M.new(ports)
 		end
 
 		local function admit()
-			if state.terminal or state.probing then settle(); return false end
-			state.probing = true
+			if state.terminal then settle(); return false end
 			local called, accepted = pcall(current)
 			local clock_ok, now = pcall(ports.now_ms)
-			state.probing = false
 			if not called or accepted ~= true or not clock_ok or not time(now) or now >= deadline then
 				terminate(failure())
 			end
@@ -175,12 +170,12 @@ function M.new(ports)
 			local subscribed, ack = pcall(timer.on_settled, timer, settle)
 			if not subscribed or ack ~= true or timer.started ~= true then terminate(failure()) end
 		else
-			state.timer = { cancel = function() return false end, is_settled = function() return false end }
+			state.debt = true -- An unknown timer may be armed for ever.
 			terminate(failure())
 		end
 		if admit() then
 			local created, context = pcall(ports.digest_create)
-			if created then state.context = context else state.context_debt = true end
+			if created then state.context = context else state.debt = true end
 			if state.context == nil then terminate(failure()) end
 		end
 		state.acquiring = false

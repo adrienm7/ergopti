@@ -6,8 +6,8 @@ const assert = require('node:assert/strict');
 const {
 	declaredLinuxTopLevelPublication,
 	nativeLinuxAiParentPublication
-} = require('../../lib/menu-native-llm-parent-binding.cjs');
-const { composeLinuxMenuRoot } = require('../../lib/linux-menu-parts.cjs');
+} = require('../../lib/menu/menu-native-llm-parent-binding.cjs');
+const { composeLinuxMenuRoot } = require('../../lib/menu/linux-menu-parts.cjs');
 const { verifyQuitSplit } = require('../lib/linux-menu-split.cjs');
 /**
  * @param sources the AI sources, the tray root composed with its split modules

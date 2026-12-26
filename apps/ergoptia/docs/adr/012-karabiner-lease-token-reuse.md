@@ -48,9 +48,9 @@ generation has retired) and it deliberately breaks guarantee 2 for that token.
 The stricter condition under which the guarantees would still hold, for a
 future change that includes the native rearm:
 
-- **Previous writers retired with an acknowledgement.** The previous
+- **Previous writers retired with an acknowledgment.** The previous
   generation is in no `retiring` set entry that is not `safe`, its fence
-  completed, and its outer and inner roles were reaped (not merely signalled).
+  completed, and its outer and inner roles were reaped (not merely signaled).
   Guarantee 1 is kept by this condition instead of by token uniqueness.
 - **Crash.** If Hammerspoon dies between the rearm and READY, the surviving
   native role fences the token again (`revoked=1`); the ledger already holds the

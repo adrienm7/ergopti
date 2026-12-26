@@ -1,0 +1,1056 @@
+shard	file	line	state	operator	original	replacement
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	483	equivalent-recorded	number	1	2
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	485	new-test-not-rerun	string	"Menu capability '"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	487	new-test-not-rerun	string	"' needs a probe function."	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	512	survived	string	", expected a Boolean or an empty answer"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	573	survived	string	"GetMenuState failed"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	813	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	816	survived	statement	LoggerError("MenuRenderer", "Invalid explicit caption source — row refused.")	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1098	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1104	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1108	survived	string	"getters"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1124	survived	condition	ObjGetBase(Root) != Map.Prototype	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1131	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1139	survived	string	"Call"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1404	equivalent-recorded	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1406	new-test-not-rerun	condition	Type(Section) != "String" || Section == ""\n\t\t\t\t|| (Item.Has("row_id") && (Type(Item["row_id"]) != "String" || Item["row_id"] == ""))	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1415	equivalent-recorded	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1428	equivalent-recorded	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1713	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1831	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1841	survived	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1843	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1863	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1906	survived	condition	Guard != _MR_DeclaredParentCallable || Object.Prototype.HasOwnProp.Call(Guard, "Call")\n\t\t|| !(Guard is Func || Guard is BoundFunc)	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1929	survived	number	1	2
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1932	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1949	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1982	survived	condition	!(Receipt is Map) || ObjGetBase(Receipt) != Map.Prototype	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2021	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2023	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2027	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2029	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2339	new-test-not-rerun	string	"."	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2463	survived	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2465	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2627	survived	condition	!Source || !States || !Builders	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2662	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2724	survived	string	"Shortcuts"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2891	survived	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2986	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2993	survived	number	0	1
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3003	new-test-not-rerun	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3018	new-test-not-rerun	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3120	survived	number	1	2
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3138	new-test-not-rerun	number	0	1
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3174	survived	number	0	1
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3236	survived	string	"Call"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3264	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3265	survived	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3269	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3275	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3293	survived	condition	!SourceLive() || Count < 0	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3298	survived	condition	!SourceLive()	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3385	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3404	survived	sign	-	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3408	survived	string	"On"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3414	survived	string	"menu.frame_owner_check"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3443	survived	number	1	2
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3462	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	survived	string	"Enable"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3476	survived	condition	!OwnersLive() || Type(ManifestKey) != "String" || ManifestKey == ""\n\t\t\t|| Type(EntryId) != "String" || EntryId == ""	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3477	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3492	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3507	survived	return	0	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3520	survived	return	0	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3524	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3536	survived	assignment	Guard.PendingKey := 0	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3539	survived	number	0	1
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3549	survived	string	"menu.frame_stage_check"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3555	survived	string	"menu.frame_source_check"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	survived	string	"Delete"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3569	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3578	survived	comparison	&&	||
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3582	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3586	survived	condition	!CurrentOwner.Call(RegistrationsReceipt)	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3610	survived	string	"Fill"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3634	survived	statement	PerfCount("menu.frame_destination_skip")	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3650	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3668	survived	return	0	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3672	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3688	survived	number	1	2
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3706	survived	comparison	+=	-=
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3712	survived	number	1	2
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3717	survived	condition	!SourceLive() || !DataLive()	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3723	survived	negation	!	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3736	survived	assignment	PrimaryError := Failure	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3743	survived	condition	Pending is Map && ObjGetBase(Pending) == Map.Prototype	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3747	survived	comparison	==	!==
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3758	survived	condition	!CleanupError	(true)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3768	survived	condition	PrimaryError	(true)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3786	equivalent-recorded	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3786	equivalent-recorded	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3806	survived	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3808	equivalent-recorded	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3828	survived	condition	NativePortOwner != TrayMenuFrameNative || Object.Prototype.HasOwnProp.Call(NativePortOwner, "Call")	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3831	survived	condition	!Native || NativePortOwner != TrayMenuFrameNative || Object.Prototype.HasOwnProp.Call(NativePortOwner, "Call")	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3837	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3887	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3899	survived	condition	Object.Prototype.HasOwnProp.Call(ReceiptDescriptor, "Value")\n\t\t\t\t\t&& ReceiptDescriptor.Value == OwnerReceipt	(true)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	survived	condition	_MenuDispatchCallbacks == Registries[1] && _MenuDispatchTokens == Registries[2]\n\t\t\t&& _MenuDispatchOwnerHandles == Registries[3] && _MenuDispatchLastFire == Registries[4]\n\t\t\t&& _MenuDispatchClickSequences == Registries[5]\n\t\t\t&& PruneOwner == MenuDispatcher_PruneMenu && !Object.Prototype.HasOwnProp.Call(PruneOwner, "Call")\n\t\t\t&& !Object.Prototype.HasOwnProp.Call(Child, "Handle")	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	survived	number	3	4
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3907	survived	comparison	==	!==
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3923	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3954	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	survived	comparison	>	<=
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3987	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4031	survived	assignment	Seen[Identity] := true	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4038	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4052	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4059	survived	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4107	survived	string	"Declared DATA publication lost its current source"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4133	survived	condition	Count < StartCount	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4141	survived	string	"DATA publication rollback failed: "	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4214	survived	string	"Call"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4217	survived	string	"Call"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4229	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4247	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4253	survived	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4258	equivalent-recorded	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4277	survived	condition	!RecipeSource || !OwnersLive()	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4280	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4297	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4300	survived	condition	!Current() || !Guard.Call(TemplateOwner) || !Guard.Call(Admission)	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4304	survived	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4309	survived	condition	!Current() || TemplateOwner != MenuRenderer_TemplateRows || !Guard.Call(TemplateOwner)	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	72	not-judged	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	88	not-judged	string	"."	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	195	not-judged	condition	(GroupBuilders == "")	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	260	not-judged	condition	ProbeToken	(true)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	296	not-judged	string	"caption_count_policy"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	310	not-judged	string	"Call"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	not-judged	condition	Added > 0	(true)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	376	not-judged	condition	ProbeToken	(true)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	379	not-judged	number	1	2
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	594	not-judged	number	0xFFFFFFFF	4294967296
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	627	not-judged	number	256	257
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	859	not-judged	number	2	3
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	908	not-judged	comparison	>=	>
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	912	not-judged	statement	Gone.Push(Known)	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	957	not-judged	number	0	1
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	970	not-judged	string	"' cannot be made a distinct native item"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1005	not-judged	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1048	not-judged	condition	!(Item is Map) || ObjGetBase(Item) != Map.Prototype	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1055	not-judged	return	0	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1069	not-judged	string	"Call"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1081	not-judged	string	"id"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1187	not-judged	condition	!_MR_DeclaredParentCallable(Owner)	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1254	not-judged	condition	!(Row is Map) || !_MR_DeclaredParentCurrent(Cohort)	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1268	not-judged	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1275	not-judged	assignment	Selected := false	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1309	not-judged	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1362	not-judged	statement	LoggerError("MenuRenderer", "Missing provider status '{1}.{2}.{3}' — rows refused.", ManifestKey, RowId, Status)	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1368	not-judged	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1496	not-judged	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1503	not-judged	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1520	not-judged	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1586	not-judged	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1587	not-judged	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1598	not-judged	comparison	&&	||
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1668	not-judged	string	"caption_layout"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1680	not-judged	statement	LoggerError("MenuRenderer", "Invalid inert caption format in template '{1}' — provider rows refused.", ManifestKey)	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1737	not-judged	string	"id"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1738	not-judged	string	"i18n"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1761	not-judged	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2176	not-judged	number	0	1
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2199	not-judged	statement	LoggerError("MenuRenderer", "No command '{1}' for the '{2}' category switch — its submenu has no way to turn it on or off.", CmdId, ManifestKey)	
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2321	not-judged	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2358	not-judged	string	"id"	""
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2483	not-judged	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2556	not-judged	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2587	not-judged	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2747	not-judged	comparison	||	&&
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2747	not-judged	string	""	"mutated"
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2763	not-judged	boolean	true	false
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4161	not-judged	condition	!Object.Prototype.HasOwnProp.Call(Descriptor, "Call") || Descriptor.Call != NativeFactory	(false)
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4167	not-judged	boolean	false	true
+1	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4179	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	485	new-test-not-rerun	string	"' needs its owner."	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	487	new-test-not-rerun	sign	-	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	489	survived	string	"Menu capability '"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	574	survived	condition	!(State & 1) || OffRule["roles"].Get(Position, "plain") == "unreasoned"	(true)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	814	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1093	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1095	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1100	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1139	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1419	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1449	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1713	survived	string	"caption_source"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1790	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1796	survived	condition	Getters[Policy["value_getter"]] != ValueOwner || Getters[Policy["present_getter"]] != PresentOwner\n\t\t\t|| !_MR_DeclaredParentCallable(ValueOwner) || !_MR_DeclaredParentCallable(PresentOwner)	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1797	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1842	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1924	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1930	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1934	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1996	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2010	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2016	survived	condition	Guard != _MR_DeclaredParentCallable || Object.Prototype.HasOwnProp.Call(Guard, "Call")	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2055	survived	condition	!_MR_CaptionVectorMetadata(Item, Getters)	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2062	survived	condition	Type(Value) != "String"	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2383	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2405	survived	string	"."	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2541	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2635	survived	condition	!(Row is Map) || Row["submenu"] != Sub	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2662	survived	string	"caption_joiner"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2686	survived	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2899	survived	number	1	2
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2930	survived	string	""	"mutated"
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3008	survived	condition	Active.Has(Identity)	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3011	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3012	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3012	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3092	survived	string	"A template child joins its caller's release ledger."	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3113	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3175	survived	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3263	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3266	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3272	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3277	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3284	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3290	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3319	survived	string	"On"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3330	survived	condition	!NewRow.Get("checked", false)	(true)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3404	survived	number	1	2
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3441	survived	condition	Pair[1] != Pair[2]	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3446	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	survived	string	"Uncheck"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3469	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3481	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3497	survived	return	0	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3501	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3502	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3507	survived	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3510	survived	string	""	"mutated"
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3520	survived	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3524	survived	string	"Fill"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3536	survived	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3545	survived	condition	StageKey == Guard.StageKey	(true)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3565	survived	condition	!(Child is Menu) || ObjGetBase(Child) != Menu.Prototype	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	survived	string	"Check"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3582	survived	string	"Call"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3598	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3605	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3607	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3611	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3618	survived	condition	PendingKey != Guard.PendingKey	(true)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3634	survived	string	"menu.frame_destination_skip"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3639	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3645	survived	string	":"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3648	survived	condition	!CurrentOwner.Call(DataReceipt) || !LeafOwner.Call(Data)\n\t\t\t\t|| (IsSet(RowsReceipt) && !CurrentOwner.Call(RowsReceipt))	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3651	survived	assignment	Guard.DataKey := DataKey	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3657	survived	comparison	+=	-=
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3668	survived	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3677	survived	condition	!RowsReceipt || !DestinationLive()	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3689	survived	assignment	PendingEntry := PendingOwner.Call(Pending, Child, ChildHandle)	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3693	survived	return	0	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3697	survived	return	0	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3700	survived	return	0	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3703	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3709	survived	assignment	OldChild := AliasOwner.Call(NativeRow[4]), OldParentFlags := NativeRow[3]	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3712	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3721	survived	assignment	NowStage := DestinationOwner.Call(Child)	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3724	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3729	survived	return	0	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3743	survived	comparison	&&	||
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3758	survived	condition	!CleanupError	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3768	survived	condition	PrimaryError	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3786	survived	string	"entry"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3808	survived	string	"unavailable"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3861	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3882	survived	string	"Call"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	survived	comparison	==	!==
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	survived	comparison	&&	||
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3907	survived	comparison	&&	||
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	survived	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3989	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4031	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4060	survived	assignment	Seen[Identity] := true	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4212	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4214	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4218	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4222	survived	number	1	2
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4226	survived	condition	!OwnersLive()	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4240	survived	condition	Recipe.Count != 5 || Recipe.Get("kind", "") != "owned_native_menu"\n\t\t|| Recipe.Get("platform", "") != "ahk" || !(Recipe.Get("program", false) is Array)\n\t\t|| Type(Recipe.Get("result_frame", false)) != "String" || Recipe["result_frame"] == ""\n\t\t|| !(Recipe.Get("append_outcomes", false) is Array)	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4241	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4241	survived	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4254	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4259	survived	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4262	survived	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4272	survived	string	"populated"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4284	survived	comparison	&&	||
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4292	survived	condition	!Current()	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4321	survived	condition	Type(Observed) != "String" || !Results.Has(Observed)	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	26	not-judged	condition	!_MR_FrameNativeConstructorCurrent(Menu)	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	56	not-judged	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	77	not-judged	condition	!(Row is Map)	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	85	not-judged	string	"Dynamic hotstring family requires "	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	208	not-judged	string	""	"mutated"
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	218	not-judged	string	"Native group greying requires an explicit Boolean fact."	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	224	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	241	not-judged	condition	ProbeToken	(true)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	260	not-judged	condition	ProbeToken	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	279	not-judged	string	""	"mutated"
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	288	not-judged	assignment	PendingSep := false	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	311	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	313	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	not-judged	condition	Added > 0	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	376	not-judged	condition	ProbeToken	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	399	not-judged	condition	ProbeToken	(true)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	543	not-judged	string	""	"mutated"
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	595	not-judged	sign	-	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	689	not-judged	condition	!IsSet(PopulationOwner)	(true)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	766	not-judged	string	""	"mutated"
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	768	not-judged	string	"Native leaf command registration was refused"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	777	not-judged	condition	RequireTracking && Tracked != 1	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	857	not-judged	number	0xDC00	56321
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	878	not-judged	assignment	Key := ""	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	880	not-judged	number	3	4
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	908	not-judged	comparison	>=	<
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	940	not-judged	number	8	9
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	948	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1055	not-judged	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1069	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1072	not-judged	string	"caption_layout"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1074	not-judged	string	"id"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1076	not-judged	condition	Row.Has("disabled_reason_key")	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1081	not-judged	number	1	2
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1200	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1229	not-judged	condition	!_MR_DeclaredParentCurrent(Cohort)	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1283	not-judged	string	""	"mutated"
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1360	not-judged	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1370	not-judged	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1480	not-judged	statement	LoggerError("MenuRenderer", "Missing or cyclic child template '{1}' — provider rows refused.", ManifestKey)	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1494	not-judged	condition	Item.Has("on_refusal") && _MR_Get(Item, "type") != "include"	(false)
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1508	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1552	not-judged	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1568	not-judged	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1568	not-judged	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1663	not-judged	boolean	false	true
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1668	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1670	not-judged	statement	LoggerError("MenuRenderer", "Missing or invalid caption getter in template '{1}' — provider rows refused.", ManifestKey)	
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1678	not-judged	string	""	"mutated"
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1696	not-judged	string	"section_header"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1748	not-judged	boolean	true	false
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2041	not-judged	string	"i18n"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2042	not-judged	string	"id"	""
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2082	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2358	not-judged	number	1	2
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2440	not-judged	number	0	1
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4158	not-judged	comparison	||	&&
+2	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4177	not-judged	condition	Field != "Get"	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	485	survived	sign	-	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	487	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1104	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1125	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1195	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1254	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1427	survived	condition	Kind == "section_header"	(true)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1712	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1713	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1718	survived	condition	Type(Getter) != "String" || Getter == "" || !Getters.Has(Getter) || !HasMethod(Getters[Getter], "Call")	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1744	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1788	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1793	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1831	survived	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1869	survived	condition	!(Root is Map) || ObjGetBase(Root) != Map.Prototype	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1876	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1877	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1893	survived	condition	!(Receipt is Map) || ObjGetBase(Receipt) != Map.Prototype	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1906	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1920	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1924	survived	string	"Call"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1929	survived	condition	Pair[1] != Pair[2] || !Guard.Call(Pair[1])	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1936	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1955	survived	condition	!(Root is Map) || ObjGetBase(Root) != Map.Prototype	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1962	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1962	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1982	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1996	survived	string	"Call"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2009	survived	condition	!Root.Has("hotstring_personal_folder_caption") || Root["hotstring_personal_folder_caption"] != Receipt["policy"]\n\t\t|| !Receipt["current"].Call(Receipt["source"])	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2021	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2024	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2337	survived	condition	(Value = Round(Value))	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2347	survived	string	"ahk"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2465	survived	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2477	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2533	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2627	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2630	survived	comparison	&&	||
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2649	survived	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2929	survived	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3042	survived	condition	Row.Has("entry") && !(Row["entry"] is MenuRowEntry)	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3129	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3153	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3171	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3230	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3268	survived	condition	!OwnersLive() || !(Root is Map)	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3274	survived	condition	!OwnersLive() || !Source	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3282	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3303	survived	condition	!SourceLive()	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3324	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3327	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3330	survived	string	"checked"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3384	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	survived	sign	-	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3404	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3411	survived	statement	PerfCount("menu.frame_owner_skip")	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3443	survived	string	"Call"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3447	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3458	survived	condition	!Object.Prototype.HasOwnProp.Call(Menu.Prototype, "Handle")\n\t\t\t|| Object.Prototype.GetOwnPropDesc.Call(Menu.Prototype, "Handle").Get != NativeHandleGetter\n\t\t\t|| Object.Prototype.HasOwnProp.Call(NativeHandleGetter, "Call")	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3461	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3470	survived	string	"Call"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3480	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3485	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3492	survived	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3499	survived	number	0	1
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3506	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3514	survived	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3519	survived	condition	!OwnersLive() || !Destination	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3532	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3543	survived	string	":"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3546	survived	statement	PerfCount("menu.frame_source_skip")	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3551	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	survived	string	"Uncheck"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3571	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3575	survived	condition	ObjGetBase(Pending) != Map.Prototype\n\t\t\t\t|| Pending.Count != PendingReceipt["entries"].Count + (PendingEntry ? 1 : 0)	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3577	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3593	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3603	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3605	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3612	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3619	survived	statement	PerfCount("menu.frame_pending_walk")	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3623	survived	string	"Menu.frame.pending_walk"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3637	survived	string	"menu.frame_destination_check"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3646	survived	condition	DataKey == Guard.DataKey	(true)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3654	survived	condition	!DestinationLive()	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3658	survived	condition	!DestinationLive()	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3667	survived	condition	!DataReceipt || !DestinationLive()	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3673	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3683	survived	condition	!DestinationLive()	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3687	survived	condition	FillOwner != _MenuPopulationLoadedFill	(true)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3691	survived	number	0	1
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3718	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3722	survived	negation	!	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3746	survived	condition	PendingEntry && Map.Prototype.Has.Call(Pending, ChildHandle)\n\t\t\t\t\t\t\t&& Map.Prototype.Get.Call(Pending, ChildHandle) == PendingEntry	(true)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3753	survived	condition	Object.Prototype.HasOwnProp.Call(ReleaseOwner, "Call")	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3771	survived	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3829	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3831	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3858	survived	string	"Call"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3864	survived	string	"Owned DATA stage cleanup registry is no longer plain"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3886	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3888	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	survived	comparison	==	!==
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3906	survived	comparison	&&	||
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3908	survived	comparison	&&	||
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3940	survived	number	0	1
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3953	survived	condition	!Receipt || !_MR_FrameReceiptCallablesCurrent(Receipt)	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4039	survived	string	"Check"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4061	survived	condition	!Receipt.Has("value")	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4106	survived	condition	!(Current is Func) || Object.Prototype.HasOwnProp.Call(Current, "Call")	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4117	survived	string	"Call"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4120	survived	string	"Call"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4137	survived	condition	!_MR_FrameNativeImageEqual(Before, _MR_FrameDestinationSnapshot(Target))	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4222	survived	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4236	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4240	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4242	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4246	survived	condition	ObjGetBase(Program) != Array.Prototype || ObjGetBase(Outcomes) != Array.Prototype\n\t\t|| ObjGetBase(OwnedMenus) != Array.Prototype	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4262	survived	condition	Type(Step) != "String" || !Steps.Has(Step) || Positions.Has(Step)	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4268	survived	comparison	>	>=
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4278	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4281	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4286	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4298	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4300	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4303	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4305	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4309	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4316	survived	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4321	survived	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4328	survived	string	"missing"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	57	not-judged	return	[]	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	85	not-judged	string	"."	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	195	not-judged	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	205	not-judged	condition	(Commands == "")	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	224	not-judged	string	"Call"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	241	not-judged	condition	ProbeToken	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	279	not-judged	logic	and	or
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	288	not-judged	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	296	not-judged	negation	!	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	309	not-judged	condition	ItemType != "list" || FrameDataOwner != MenuRenderer_AppendFrameData\n\t\t\t\t\t|| Object.Prototype.HasOwnProp.Call(FrameDataOwner, "Call")\n\t\t\t\t\t|| !_MR_ReasonedGroupCurrent(FrameBindings)\n\t\t\t\t\t|| !_MR_ReasonedGroupCurrent(HandlersReceipt) || !_MR_ReasonedGroupCurrent(ProvidersReceipt)\n\t\t\t\t\t|| (DynamicHandlers is Map && DynamicHandlers.Has(Id)) || ListProviders.Has(Id)	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	314	not-judged	string	"Declared frame DATA registration was withdrawn"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	not-judged	comparison	>	>=
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	342	not-judged	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	377	not-judged	statement	MenuDeferred_ProbeStep(ProbeToken, ManifestKey . "/" . Id . ":render")	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	399	not-judged	condition	ProbeToken	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	595	not-judged	number	1	2
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	694	not-judged	return	0	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	766	not-judged	string	"checked_fn"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	777	not-judged	comparison	&&	||
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	853	not-judged	comparison	<=	<
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	969	not-judged	condition	++Suffixes > MaxSuffixes	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	973	not-judged	condition	Label !== Row["label"]	(true)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1013	not-judged	boolean	false	true
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1029	not-judged	condition	Disabled && ReasonKey != ""	(true)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1048	not-judged	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1053	not-judged	condition	Item.Has("caption_format")	(true)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1072	not-judged	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1074	not-judged	string	"id"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1076	not-judged	string	"disabled_reason_key"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1268	not-judged	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1268	not-judged	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1492	not-judged	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1494	not-judged	string	"on_refusal"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1503	not-judged	boolean	true	false
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1520	not-judged	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1526	not-judged	comparison	||	&&
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1586	not-judged	boolean	true	false
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1587	not-judged	boolean	true	false
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1628	not-judged	string	"caption_layout"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1661	not-judged	string	"command"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1668	not-judged	string	"caption_joiner"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1678	not-judged	comparison	&&	||
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2195	not-judged	statement	LoggerWarn("MenuRenderer", "toggle item in '{1}' missing id or i18n — skipped.", ManifestKey)	
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2358	not-judged	number	0	1
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2747	not-judged	string	""	"mutated"
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2763	not-judged	boolean	true	false
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2790	not-judged	string	"menu.disabled_getter_reused"	""
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2857	not-judged	number	0	1
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4166	not-judged	condition	!(NativeFactory is Func) || ObjGetBase(NativeFactory) != Func.Prototype	(false)
+3	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4178	not-judged	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	485	survived	number	1	2
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	499	survived	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	572	survived	condition	State == 0xFFFFFFFF	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	812	survived	string	"id"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1094	survived	condition	!(Item is Map) || !(Commands is Map) || !(Getters is Map)	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1127	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1131	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1140	survived	string	"The numbered command owner was withdrawn before its state read."	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1230	survived	string	"The native feature-parent owner changed during its state read."	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1244	survived	condition	!_MR_DeclaredParentCallable(Getter)	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1419	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1713	survived	string	"caption_layout"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1748	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1748	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1798	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1864	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1906	survived	string	"Call"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1919	survived	condition	!Root.Has("hotstring_personal_file_caption") || Root["hotstring_personal_file_caption"] != Receipt["policy"]\n\t\t|| !Receipt["current"].Call(Receipt["source"])	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1925	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1929	survived	number	1	2
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1931	survived	condition	Receipt["root_reader"].Call() != Root || ObjGetBase(Root) != Map.Prototype	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1935	survived	condition	!Root.Has("hotstring_personal_file_caption") || Root["hotstring_personal_file_caption"] != Receipt["policy"]\n\t\t|| !Receipt["current"].Call(Receipt["source"])	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1950	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1966	survived	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1997	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2002	survived	number	1	2
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2016	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2022	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2026	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2459	survived	statement	LoggerError("MenuRenderer", "Invalid disabled reasons on '{1}.{2}' — row refused.", ManifestKey, _MR_Get(Item, "id"))	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2464	survived	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2465	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2498	survived	number	0	1
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2635	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2730	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2986	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3011	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3012	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3012	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3031	survived	string	"replay_group"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3042	survived	string	"entry"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3123	survived	statement	LoggerError("MenuRenderer", "Template child '{1}' refused during admission: {2}", ManifestKey, ErrorInfo.Message)	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3235	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3264	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3271	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3277	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3291	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3293	survived	number	0	1
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3316	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3325	survived	string	"disabled"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3384	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	survived	number	1	2
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3411	survived	string	"menu.frame_owner_skip"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3417	survived	assignment	Guard.OwnersAt := Guard.Foreign	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3442	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3444	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	survived	string	"Delete"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3471	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3476	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3477	survived	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3492	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3496	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3526	survived	return	0	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3529	survived	return	0	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3538	survived	condition	Object.Prototype.HasOwnProp.Call(FillOwner, "Call")	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3543	survived	number	0	1
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3546	survived	string	"menu.frame_source_skip"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3552	survived	assignment	Guard.StageKey := StageKey	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3564	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3566	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	survived	string	"SetIcon"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3599	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3606	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3612	survived	string	"Call"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3615	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3619	survived	string	"menu.frame_pending_walk"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3624	survived	assignment	Guard.PendingKey := PendingKey	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3646	survived	condition	DataKey == Guard.DataKey	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3649	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3673	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3675	survived	return	0	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3678	survived	return	0	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3687	survived	condition	FillOwner != _MenuPopulationLoadedFill	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3696	survived	condition	!DestinationLive() || !DataLive()	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3699	survived	condition	!DestinationLive() || !StageOwner.Call(StageReceipt, Data, Population is MenuPopulation)	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3712	survived	condition	CaptionMatches > 1 || !DestinationLive() || !DataLive()	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3713	survived	return	0	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3719	survived	condition	Guard.StagedAt == Guard.Foreign	(true)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3722	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3728	survived	condition	!PublicationLive() || !DestinationLive()	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3746	survived	condition	PendingEntry && Map.Prototype.Has.Call(Pending, ChildHandle)\n\t\t\t\t\t\t\t&& Map.Prototype.Get.Call(Pending, ChildHandle) == PendingEntry	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3753	survived	string	"Call"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3761	survived	string	"Additional child cleanup failure: "	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3772	survived	assignment	PrimaryError.Extra := Detail . "; DATA frame cleanup failed: " . CleanupError.Message	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3831	survived	string	"Call"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3859	survived	string	"Owned DATA stage cleanup lost its native cohort"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3869	survived	number	1	2
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3886	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	survived	number	2	3
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3906	survived	comparison	==	!==
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3908	survived	negation	!	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3925	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	survived	condition	Containers > 0	(true)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3997	survived	condition	ObjGetBase(Entry) != Object.Prototype	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4039	survived	string	"Disable"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4068	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4213	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4217	survived	condition	Guard != _MR_DeclaredParentCallable || Object.Prototype.HasOwnProp.Call(Guard, "Call")	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4224	survived	comparison	&&	||
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4233	survived	condition	!Root.Has(RecipeKey)	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4252	survived	condition	Program.Length != 4	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4254	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4256	survived	condition	!Fields.Has(Field)	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4259	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4272	survived	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4274	survived	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4283	survived	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4306	survived	number	1	2
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4307	survived	number	1	2
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4329	survived	string	"Shortcut extension empty marker was withdrawn before publication"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	27	not-judged	string	"The native Menu constructor lost its interpreter-owned authority"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	78	not-judged	string	"Dynamic hotstring family must be a record."	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	81	not-judged	string	"Dynamic separator cannot also be a family."	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	84	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	89	not-judged	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	191	not-judged	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	196	not-judged	assignment	GroupBuilders := Map()	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	225	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	248	not-judged	number	0	1
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	261	not-judged	string	"/"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	312	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	not-judged	comparison	>	<=
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	325	not-judged	comparison	>	>=
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	377	not-judged	string	"/"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	407	not-judged	statement	MenuDeferred_ProbeEnd(ProbeToken)	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	531	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	549	not-judged	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	595	not-judged	string	"GetMenuState failed"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	680	not-judged	string	"The call between menu rows must be callable or 0."	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	694	not-judged	number	0	1
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	777	not-judged	comparison	!=	=
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	857	not-judged	comparison	>	>=
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	874	not-judged	condition	!(Value is String || Value is Integer || Value is Float)	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	911	not-judged	condition	TrayMenuHandleItemCount(Known) < 0	(true)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	917	not-judged	assignment	Names.CaseSense := "Off"	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	969	not-judged	comparison	++	--
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1016	not-judged	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1022	not-judged	condition	Item.Has("label_prefix")	(true)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1070	not-judged	return	0	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1072	not-judged	string	"caption_joiner"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1269	not-judged	statement	LoggerError("MenuRenderer", "Invalid declared parent identity — provider row refused.")	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1291	not-judged	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1304	not-judged	string	"caption_layout"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1473	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1488	not-judged	condition	Item.Has("caption_count_policy") && !_MR_TranslatedCountPolicy(Item)	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1490	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1492	not-judged	string	"caption_source"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1508	not-judged	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1535	not-judged	string	"row_id"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1552	not-judged	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1568	not-judged	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1568	not-judged	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1568	not-judged	boolean	true	false
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1574	not-judged	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1598	not-judged	comparison	&&	||
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1623	not-judged	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1628	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1658	not-judged	statement	LoggerError("MenuRenderer", "Missing child data or unsupported row in template '{1}' — provider rows refused.", ManifestKey)	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2177	not-judged	string	"command"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2252	not-judged	statement	LoggerError("MenuRenderer", "No command '{1}' for the '{2}.{3}' choice — skipped.", CmdId, ManifestKey, Id)	
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2504	not-judged	string	""	"mutated"
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2609	not-judged	string	"i18n"	""
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2747	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2764	not-judged	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2956	not-judged	number	1	2
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4162	not-judged	boolean	false	true
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4171	not-judged	condition	!Object.Prototype.HasOwnProp.Call(Func.Prototype, Name)	(false)
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4174	not-judged	comparison	||	&&
+4	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4189	not-judged	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	489	survived	string	"."	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	574	survived	number	1	2
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	810	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1097	survived	condition	!(Root is Map) || ObjGetBase(Root) != Map.Prototype	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1105	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1133	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1195	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1214	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1218	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1226	survived	condition	!_MR_DeclaredParentCurrent(Cohort)	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1407	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1744	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1792	survived	condition	Getters[Policy["value_getter"]] != ValueOwner || Getters[Policy["present_getter"]] != PresentOwner\n\t\t\t|| !_MR_DeclaredParentCallable(ValueOwner) || !_MR_DeclaredParentCallable(PresentOwner)	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1793	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1796	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1842	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1869	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1874	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1878	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1893	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1907	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1912	survived	number	1	2
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1955	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1960	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1983	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2016	survived	string	"Call"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2021	survived	condition	Pair[1] != Pair[2] || !Guard.Call(Pair[1])	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2028	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2350	survived	statement	LoggerError("MenuRenderer", "Missing declared choice '{1}.{2}' — provider row refused.", ManifestKey, RowId)	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2541	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2544	survived	string	"LLM"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2627	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2632	survived	condition	!(Sub is Menu)	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2722	survived	condition	(LetterId == "")	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2902	survived	number	1	2
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2930	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2931	survived	string	"Disabled root presentation requires its declared label and reason"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2990	survived	number	1	2
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2996	survived	number	1	2
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3010	survived	boolean	true	false
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3113	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3124	survived	return	0	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3265	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3268	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3274	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3278	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3294	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3304	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3324	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3462	survived	condition	!(TargetMenu is Menu) || ObjGetBase(TargetMenu) != Menu.Prototype	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	survived	string	"Check"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3481	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3485	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3488	survived	condition	!ReceiptAdmissionOwner.Call(Receipt)	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3493	survived	string	"Call"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3506	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3516	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3519	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3523	survived	condition	ObjGetBase(Population) != MenuPopulation.Prototype\n\t\t\t\t|| Object.Prototype.HasOwnProp.Call(Population, "Fill")\n\t\t\t\t|| !Object.Prototype.HasOwnProp.Call(Population, "Pending")	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3526	survived	number	0	1
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3529	survived	number	0	1
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3533	survived	return	0	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3538	survived	string	"Call"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	survived	string	"Handle"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3572	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3576	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3582	survived	condition	!OwnersLive() || Object.Prototype.HasOwnProp.Call(Provider, "Call")\n\t\t\t\t|| !CurrentOwner.Call(BindingReceipt)	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3605	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3613	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3633	survived	condition	Guard.DestinationAt == Guard.Foreign	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3641	survived	assignment	Guard.DestinationAt := Guard.Foreign	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3646	survived	comparison	==	!==
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3667	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3672	survived	condition	!DestinationLive() || !DataLive()\n\t\t\t|| !AdmissionOwner.Call(Rows, 1, Map()) || Rows.Length != Frame.Length\n\t\t\t|| !Rows[Rows.Length].Has("items") || Rows[Rows.Length]["items"] != Data	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3675	survived	number	0	1
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3678	survived	number	0	1
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3684	survived	return	0	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3687	survived	comparison	!=	=
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3713	survived	number	0	1
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3719	survived	condition	Guard.StagedAt == Guard.Foreign	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3722	survived	negation	!	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3746	survived	comparison	&&	||
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3754	survived	string	"Owned DATA stage cleanup owner was withdrawn"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3772	survived	string	"; DATA frame cleanup failed: "	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3806	survived	condition	Item.Get("type", "") != "---"	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3810	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	survived	string	"platforms"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3832	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3869	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3882	survived	condition	!Object.Prototype.HasOwnProp.Call(NativePortOwner, "Call")\n\t\t\t&& NativePortOwner.Call("count", Child, Handle) <= 0	(true)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3883	survived	number	0	1
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3897	survived	comparison	&&	||
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	survived	comparison	&&	||
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3908	survived	string	"Handle"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3918	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3923	survived	condition	!IsObject(Entry) || ObjGetBase(Entry) != Object.Prototype\n\t\t|| !Object.Prototype.HasOwnProp.Call(Entry, "MenuObj")	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3953	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	survived	condition	Containers > 0	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3986	survived	condition	ObjGetBase(Pending) != Map.Prototype	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4029	survived	condition	Seen.Has(Identity)	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4037	survived	condition	ObjGetBase(Value) != Menu.Prototype	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4039	survived	string	"Enable"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4106	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4111	survived	string	"Call"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4114	survived	string	"Call"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4129	survived	statement	NativeMethods[(OldFlags & 0x8) ? "Check" : "Uncheck"].Call(Target, Label)	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4138	survived	string	"Declared DATA frame rollback did not restore its destination"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4212	survived	condition	RecipeKey != "shortcut_extension_construction_ahk" || !(OwnedMenus is Array)\n\t\t|| ObserveNative != NativeObserver || NativeObserver != _SC_ObserveExtensionMenu\n\t\t|| Object.Prototype.HasOwnProp.Call(Guard, "Call") || !_MR_DeclaredParentCallable(ObserveNative)	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4229	survived	condition	!(Root is Map) || ObjGetBase(Root) != Map.Prototype	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4237	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4240	survived	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4241	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4243	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4246	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4280	survived	condition	!OwnersLive() || RootReader.Call() != Root || ObjGetBase(Root) != Map.Prototype	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4296	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4301	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4303	survived	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4310	survived	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4322	survived	string	"Shortcut extension native observation was refused"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	205	not-judged	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	225	not-judged	string	"Call"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	230	not-judged	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	242	not-judged	string	":prologue"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	257	not-judged	string	"settled"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	261	not-judged	string	"id"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	319	not-judged	number	0	1
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	373	not-judged	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	377	not-judged	string	":render"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	400	not-judged	string	":epilogue"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	680	not-judged	sign	-	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	776	not-judged	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	777	not-judged	number	1	2
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	853	not-judged	number	0xDBFF	56320
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	856	not-judged	number	1	2
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	911	not-judged	condition	TrayMenuHandleItemCount(Known) < 0	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	948	not-judged	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	969	not-judged	comparison	>	>=
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1006	not-judged	statement	LoggerError("MenuRenderer", "Missing declaration or command for '{1}.{2}'.", ManifestKey, Id)	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1029	not-judged	comparison	&&	||
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1031	not-judged	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1049	not-judged	return	0	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1057	not-judged	condition	!Cohort	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1070	not-judged	number	0	1
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1078	not-judged	string	"id"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1080	not-judged	string	"`n"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1268	not-judged	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1287	not-judged	statement	LoggerError("MenuRenderer", "Missing or invalid declared parent '{1}.{2}' — provider row refused.", ManifestKey, RowId)	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1304	not-judged	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1312	not-judged	statement	LoggerError("MenuRenderer", "Missing or invalid declared parent caption — provider row refused.")	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1319	not-judged	statement	LoggerError("MenuRenderer", "Invalid declared parent caption receipt — provider row refused.")	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1372	not-judged	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1465	not-judged	assignment	Selected := false	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1483	not-judged	boolean	true	false
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1488	not-judged	string	"caption_count_policy"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1503	not-judged	boolean	true	false
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1509	not-judged	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1526	not-judged	string	""	"mutated"
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1580	not-judged	statement	LoggerError("MenuRenderer", "Invalid inert label in template '{1}' — provider rows refused.", ManifestKey)	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1586	not-judged	boolean	true	false
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1587	not-judged	boolean	true	false
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1597	not-judged	assignment	Valid := Valid && (!Item.Has("caption_getter") || (Type(Item["caption_getter"]) == "String"\n\t\t\t\t&& Item["caption_getter"] != "" && Type(Id) == "String" && Id != ""))	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1598	not-judged	comparison	&&	||
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1628	not-judged	string	"caption_joiner"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1677	not-judged	comparison	&&	||
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1678	not-judged	string	"i18n"	""
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1696	not-judged	condition	(ItemType == "label" || ItemType == "section_header") && !HasSlot	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1697	not-judged	statement	LoggerError("MenuRenderer", "Invalid inert caption format in template '{1}' — provider rows refused.", ManifestKey)	
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2122	not-judged	boolean	false	true
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2178	not-judged	condition	CmdId == ""	(true)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2321	not-judged	condition	(Disabled && ReasonKey != "")	(true)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4166	not-judged	comparison	||	&&
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4179	not-judged	condition	!(Getter is Func) || ObjGetBase(Getter) != Func.Prototype	(false)
+5	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4186	not-judged	condition	!SourceLive()	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	489	survived	sign	-	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	564	survived	condition	Caption == ""	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	572	survived	number	0xFFFFFFFF	4294967296
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	813	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1094	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1190	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1238	survived	condition	!States	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1400	survived	condition	!(Item is Map)	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1419	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1419	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1712	survived	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1718	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1748	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1748	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1757	survived	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1785	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1789	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1831	survived	condition	Type(Getter) != "String" || Getter == "" || !Getters.Has(Getter) || !HasMethod(Getters[Getter], "Call")	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1878	survived	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1923	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1952	survived	condition	!Guard.Call(Owner)	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1963	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1985	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2005	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2017	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2021	survived	number	1	2
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2023	survived	condition	Receipt["root_reader"].Call() != Root || ObjGetBase(Root) != Map.Prototype	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2027	survived	condition	!Root.Has("hotstring_personal_folder_caption") || Root["hotstring_personal_folder_caption"] != Receipt["policy"]\n\t\t|| !Receipt["current"].Call(Receipt["source"])	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2467	survived	statement	LoggerError("MenuRenderer", "No getter or reason for disabled reason '{1}' on '{2}.{3}' — row refused.",\n\t\t\t\tWhen, ManifestKey, _MR_Get(Item, "id"))	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2544	survived	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2644	survived	number	1	2
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2681	survived	condition	ReplayGroup != ""	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2986	survived	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3011	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3012	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3013	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3080	survived	assignment	this._checks := Map()	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3116	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3124	survived	number	0	1
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3192	survived	condition	CheckPosition	(true)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3236	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3263	survived	condition	!(TargetMenu is Menu) || !(PreviousChild is Menu) || !OwnersLive()\n\t\t|| Type(ManifestKey) != "String" || ManifestKey == ""\n\t\t|| Type(GroupId) != "String" || GroupId == ""	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3271	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3277	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3290	survived	condition	!SourceLive() || TargetMenu.Handle != Handle || PreviousChild.Handle != PreviousHandle	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3308	survived	arithmetic	-	+
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3325	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3328	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3385	survived	assignment	PrimaryError := false	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3403	survived	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3414	survived	statement	PerfCount("menu.frame_owner_check")	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3443	survived	condition	Pair[1] != NativeConstructor && Object.Prototype.HasOwnProp.Call(Pair[1], "Call")	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3446	survived	condition	!ConstructorOwner.Call(NativeConstructor) || !NativePortOwner.Call("current")	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3453	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3459	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3464	survived	string	"Disable"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3468	survived	condition	!Object.Prototype.HasOwnProp.Call(Menu.Prototype, Name)\n\t\t\t\t|| Object.Prototype.GetOwnPropDesc.Call(Menu.Prototype, Name).Call != Method\n\t\t\t\t|| Object.Prototype.HasOwnProp.Call(Method, "Call")	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3476	survived	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3496	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3514	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3533	survived	number	0	1
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3539	survived	return	0	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3544	survived	condition	Guard.SourceKey == Guard.Foreign	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3549	survived	statement	PerfCount("menu.frame_stage_check")	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3555	survived	statement	PerfCount("menu.frame_source_check")	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3558	survived	assignment	Guard.SourceKey := Guard.Foreign, Guard.StageKey := StageKey	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3567	survived	string	"Add"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3568	survived	condition	Object.Prototype.HasOwnProp.Call(Child, Name)	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3573	survived	condition	!(Population is MenuPopulation)	(true)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3598	survived	condition	!OwnersLive() || CurrentRoot != Root || ObjGetBase(Root) != Map.Prototype	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3606	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3610	survived	condition	Object.Prototype.HasOwnProp.Call(Population, "Fill")\n\t\t\t\t\t|| Object.Prototype.GetOwnPropDesc.Call(MenuPopulation.Prototype, "Fill").Call != FillOwner\n\t\t\t\t\t|| Object.Prototype.HasOwnProp.Call(FillOwner, "Call")	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3616	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3626	survived	string	"menu.frame_pending_skip"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3674	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3680	survived	statement	LeafCallbacks.Push(Leaf["action"])	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3684	survived	number	0	1
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3688	survived	comparison	+=	-=
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3692	survived	condition	RenderedRows != Data.Length	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3696	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3699	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3719	survived	comparison	==	!==
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3723	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3728	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3743	survived	condition	Pending is Map && ObjGetBase(Pending) == Map.Prototype	(true)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3747	survived	comparison	&&	||
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3767	survived	condition	CleanupError	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3808	survived	string	"platforms"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3811	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3813	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3837	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3866	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3894	survived	condition	Map.Prototype.Has.Call(Registries[3], Handle)\n\t\t\t\t&& OwnerReceipt is Object\n\t\t\t\t&& Map.Prototype.Get.Call(Registries[3], Handle) == OwnerReceipt\n\t\t\t\t&& Object.Prototype.HasOwnProp.Call(Child, MENU_DISPATCH_OWNER_PROPERTY)	(true)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3904	survived	condition	_MenuDispatchCallbacks == Registries[1] && _MenuDispatchTokens == Registries[2]\n\t\t\t&& _MenuDispatchOwnerHandles == Registries[3] && _MenuDispatchLastFire == Registries[4]\n\t\t\t&& _MenuDispatchClickSequences == Registries[5]\n\t\t\t&& PruneOwner == MenuDispatcher_PruneMenu && !Object.Prototype.HasOwnProp.Call(PruneOwner, "Call")\n\t\t\t&& !Object.Prototype.HasOwnProp.Call(Child, "Handle")	(true)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3905	survived	comparison	==	!==
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3907	survived	comparison	&&	||
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3936	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3969	survived	comparison	>	>=
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	3998	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4030	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4039	survived	string	"Uncheck"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4058	survived	condition	Seen.Has(Identity)	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4106	survived	string	"Call"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4129	survived	number	0x8	9
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4214	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4217	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4222	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4224	survived	comparison	&&	||
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4234	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4239	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4242	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4244	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4254	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4257	survived	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4259	survived	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4262	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4267	survived	comparison	>	>=
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4272	survived	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4284	survived	comparison	&&	||
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	71	not-judged	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	191	not-judged	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	206	not-judged	assignment	Commands := Map()	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	223	not-judged	condition	FrameDataOwner != MenuRenderer_AppendFrameData || FrameSnapshotOwner != _MR_ReasonedGroupSnapshot\n\t\t\t|| Object.Prototype.HasOwnProp.Call(FrameDataOwner, "Call")\n\t\t\t|| Object.Prototype.HasOwnProp.Call(FrameSnapshotOwner, "Call")	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	226	not-judged	string	"Declared frame DATA owner is unavailable"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	249	not-judged	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	257	not-judged	number	0	1
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	261	not-judged	string	"type"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	286	not-judged	comparison	>	>=
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	309	not-judged	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	312	not-judged	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	320	not-judged	assignment	PendingSep := false	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	378	not-judged	statement	MenuRowEntry_NameList(Rows, ManifestKey . "/" . Id)	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	445	not-judged	comparison	>	>=
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	653	not-judged	string	"submenu"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	680	not-judged	number	1	2
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	736	not-judged	arithmetic	+	-
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	776	not-judged	string	"replay_id"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	778	not-judged	string	"Native leaf label registration was refused"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	787	not-judged	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	857	not-judged	number	0xDFFF	57344
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	881	not-judged	string	"A menu replay identity requires nonempty canonical parts."	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	911	not-judged	comparison	<	<=
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1049	not-judged	number	0	1
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1078	not-judged	string	"id"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1268	not-judged	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1304	not-judged	string	"caption_joiner"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1310	not-judged	comparison	||	&&
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1465	not-judged	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1473	not-judged	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1552	not-judged	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1568	not-judged	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1568	not-judged	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1598	not-judged	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1621	not-judged	assignment	Label := unset	
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1661	not-judged	string	"check"	""
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1684	not-judged	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	1698	not-judged	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2215	not-judged	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2495	not-judged	string	""	"mutated"
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2596	not-judged	boolean	true	false
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2747	not-judged	condition	Type(MenuKey) != "String" || MenuKey == "" || Type(ItemId) != "String" || ItemId == ""	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	2817	not-judged	number	0	1
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4164	not-judged	condition	Name != "Call"	(false)
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4172	not-judged	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4175	not-judged	boolean	false	true
+6	{ergoptia.windows}/menu/engine/manifest_menu.ahk	4190	not-judged	boolean	false	true

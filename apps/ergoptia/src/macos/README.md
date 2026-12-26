@@ -40,7 +40,7 @@ brew install --cask ergoptia@dev      # dev channel: every X.Y.Z-dev.N prereleas
   in its About menu, and automatic checks at the frequency chosen there. After
   an in-app update, the next `brew upgrade` reinstalls that same version once,
   since brew only knows the version it installed itself.
-- **Gatekeeper.** The app is not notarised; the cask clears its quarantine
+- **Gatekeeper.** The app is not notarized; the cask clears its quarantine
   flag after installing, as the manual `xattr` step does.
 - **Rename (1.2.0).** The casks were `ergoptiplus` and `ergoptiplus@dev` before
   the app became Ergoptia. The release job writes `cask_renames.json` to the tap,

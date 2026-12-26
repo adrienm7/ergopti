@@ -108,7 +108,10 @@ end
 
 local function dirname(path)
 	if path == "/" then return nil end
-	return NativePath.dirname(path) or "/"
+	-- The shared split answers "" for a top-level path: the root is "/".
+	local parent = NativePath.dirname(path)
+	if parent == nil or parent == "" then return "/" end
+	return parent
 end
 
 local basename = NativePath.basename

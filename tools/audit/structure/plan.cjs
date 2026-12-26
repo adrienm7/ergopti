@@ -32,8 +32,8 @@ const path = require('node:path');
 const Census = require('./census.cjs');
 const Rules = require('./rules.cjs');
 const Edits = require('./edits.cjs');
-const { stripComments } = require('../../lib/script-source.cjs');
-const { escapeRegExp, escapeRegExpLiteral } = require('../../lib/text-escape.cjs');
+const { stripComments } = require('../../lib/drivers/script-source.cjs');
+const { escapeRegExp, escapeRegExpLiteral } = require('../../lib/text/text-escape.cjs');
 
 // A feature's sub-folders: a one-file sub-folder folds into the feature and
 // its file keeps its own name (clipboard/engine/x.lua → clipboard/x.lua).
@@ -901,7 +901,7 @@ function configKeys() {
 	// The generator names its output (and the steps rewrite that name with the
 	// move): the key list is found wherever the plan has put it, renamed or not.
 	const generator = fs.readFileSync(
-		path.join(ROOT, 'tools/codegen/codegen-config-keys.cjs'),
+		path.join(ROOT, 'tools/codegen/settings/codegen-config-keys.cjs'),
 		'utf8'
 	);
 	const output = (generator.match(/\bLUA_OUTPUT\s*=\s*'([^']+)'/) || [])[1];

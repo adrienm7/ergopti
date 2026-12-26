@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: Public domain. Attribution: Honoré de Balzac, Charles Baudelaire, Lautréamont, Guy de Maupassant, Gérard de Nerval (digitised by publie.net), Raymond Roussel.
+// License of these tables: Public domain. Attribution: Honoré de Balzac, Charles Baudelaire, Lautréamont, Guy de Maupassant, Gérard de Nerval (digitised by publie.net), Raymond Roussel.
 
 /**
  * One table: token → count, in the order of the tokens.

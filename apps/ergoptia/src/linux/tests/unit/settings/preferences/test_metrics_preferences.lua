@@ -18,7 +18,10 @@ local function with_config(source, body)
 		local saved = {}
 		for _, name in ipairs(names) do saved[name] = package.loaded[name] end
 		local ok, err = pcall(function()
-			package.loaded["settings.engine.paths"] = { config = function(name)
+			package.loaded["settings.engine.paths"] = { cache = function() return path .. ".cache" end,
+				config = function(name)
+				-- The collector looks for the staging its killed category save left
+				if name == "app_categories.json" then return path .. ".categories" end
 				helpers.assert_eq(name, "config.toml")
 				return path
 			end }

@@ -50,20 +50,15 @@ _LLM_CurlScheduleCleanupRetry() {
 		if HasMethod(_LLM_CurlCleanupRetryTimer, "Call")
 			return true
 		RetryTimer := (*) => LLM_CurlRetryCleanupDebt()
-		_LLM_CurlCleanupRetryTimer := RetryTimer
-	} finally Critical(PreviousCritical)
-	try {
+		; Published once armed: a refused timer leaves none to wait for.
 		SetTimer(RetryTimer, -LLM_CURL_CLEANUP_RETRY_MS)
+		_LLM_CurlCleanupRetryTimer := RetryTimer
 		return true
-	} catch as Err {
-		PreviousCritical := Critical("On")
-		try {
-			if (_LLM_CurlCleanupRetryTimer == RetryTimer)
-				_LLM_CurlCleanupRetryTimer := 0
-		} finally Critical(PreviousCritical)
-		try LoggerError("LLM.transport", "Could not schedule curl cleanup retry: {1}.", Err.Message)
-		return false
-	}
+	} catch as Err
+		Refusal := Err.Message
+	finally Critical(PreviousCritical)
+	try LoggerError("LLM.transport", "Could not schedule curl cleanup retry: {1}.", Refusal)
+	return false
 }
 
 _LLM_CurlRetainCleanupDebt(Paths, DeleteFn) {
@@ -181,9 +176,7 @@ LLM_CurlRetryCleanupDebt() {
 	} finally Critical(PreviousCritical)
 	for DebtId, Record in Snapshot
 		_LLM_CurlRetryCleanupRecord(DebtId, Record)
-	PreviousCritical := Critical("On")
-	try Pending := _LLM_CurlCleanupDebt.Count > 0
-	finally Critical(PreviousCritical)
+	Pending := _LLM_CurlCleanupDebt.Count > 0
 	if Pending
 		_LLM_CurlScheduleCleanupRetry()
 	return !Pending
@@ -286,11 +279,10 @@ _LLM_CurlArtifactRun(Command, WorkingDir, Options, &Pid, &ProcessOwner, TreeFact
 }
 
 _LLM_CurlRunOwned(RunFn, Command, WorkingDir, Options, &Pid, Port := 0) {
-	ProcessOwner := 0
+	Pid := 0, ProcessOwner := 0
 	try RunFn.Call(Command, WorkingDir, Options, &Pid, &ProcessOwner)
 	catch as Err {
-		if ProcessOwner is Map
-			_LLM_CurlReleaseProcess(ProcessOwner, true, Port)
+		_LLM_CurlReleaseProcess(ProcessOwner, true, Port)
 		throw Err
 	}
 	if !(ProcessOwner is Map) or ProcessOwner.Get("released", true)
@@ -361,7 +353,7 @@ _LLM_CurlAdoptProcess(Pid, Port := 0) {
 		throw Error("Failed to retain the exact curl process handle for PID "
 			. Pid . ".", -1, "win32=" . A_LastError)
 	}
-	return Map("pid", IsInteger(Pid) ? Pid : 0,
+	return Map("pid", Pid,
 		"handle", Handle, "released", false,
 		"releasing", false, "cleanup_debt_id", 0)
 }
@@ -369,7 +361,6 @@ _LLM_CurlAdoptProcess(Pid, Port := 0) {
 _LLM_CurlTryReleaseProcess(ProcessOwner, Terminate := false, Port := 0) {
 	if !(ProcessOwner is Map)
 		return true
-	Handle := 0
 	PreviousCritical := Critical("On")
 	try {
 		if ProcessOwner.Get("released", false)
@@ -425,7 +416,6 @@ _LLM_CurlReleaseProcess(ProcessOwner, Terminate := false, Port := 0) {
 	; The inner owner serializes native attempts. Job termination can yield,
 	; so only fresh release/debt publication belongs inside this Critical.
 	Released := _LLM_CurlTryReleaseProcess(ProcessOwner, Terminate, Port)
-	NewDebt := false
 	PreviousCritical := Critical("On")
 	try {
 		; Another thread may finish the exact owner after our attempt returns.
@@ -483,8 +473,6 @@ _LLM_CurlProcessExitCode(ProcessOwner) {
 				throw Error("The curl process tree returned an invalid exit receipt.")
 			return ExitCode
 		}
-		ExitCode := 0
-		Diagnostic := ""
 		if !_SR_TreeReadExitCode(ProcessOwner["handle"], &ExitCode, &Diagnostic)
 			throw Error(Diagnostic)
 		return ExitCode
@@ -542,7 +530,7 @@ _LLM_CurlReadTerminal(StatusPath, ExitPath, BodyPath, MaxBodyBytes := 0,
 		; repairs invalid UTF-8 before the JSON parser can reject it.
 		Raw := ReadFn.Call(BodyPath, "RAW m" . (MaxBodyBytes + 1))
 		if !(Raw is Buffer)
-			throw TypeError("The curl terminal body reader must return raw bytes.")
+			return Result
 		if Raw.Size > MaxBodyBytes {
 			Result["oversize"] := true
 			return Result
@@ -693,7 +681,6 @@ LLM_OllamaIsRunning_Async(on_result, Owner := 0, Structured := false) {
 			. _LLM_CurlMaxFileSizeArg() . '-o ' . _Q(tmp_out) . ' '
 			. _Q(Origin . (Structured ? LLM_EnableVersionPath() : "/api/version"))
 		cmd := _LLM_CurlOwnedCommand(curlCmd, terminal["status"], terminal["exit"])
-		pid := 0
 		Stage := "process_launch"
 		PreviousCritical := Critical("On")
 		try {
@@ -704,7 +691,6 @@ LLM_OllamaIsRunning_Async(on_result, Owner := 0, Structured := false) {
 			ProcessPort := Structured ? _LLM_OllamaPingAcknowledgedPort(ProcessOwner) : 0
 			if !LLM_AuxBindResources(Owner, Map(
 					"process_pid", pid,
-					"process_owner", ProcessOwner,
 					"cancel", _LLM_CurlReleaseProcess.Bind(ProcessOwner, true, ProcessPort)))
 				return Owner
 		} finally Critical(PreviousCritical)
@@ -712,9 +698,8 @@ LLM_OllamaIsRunning_Async(on_result, Owner := 0, Structured := false) {
 		_LLM_Ollama_PingPoll(ProcessOwner, tmp_out, terminal["status"], terminal["exit"], on_result, A_TickCount, Owner, ProcessPort, Structured)
 	} catch as Err {
 		_LLM_OllamaLogSetupFailure("ping", Stage, Owner, Err)
-		if ProcessOwner is Map
-			_LLM_CurlReleaseProcess(ProcessOwner, true,
-				Structured ? _LLM_OllamaPingAcknowledgedPort(ProcessOwner) : 0)
+		_LLM_CurlReleaseProcess(ProcessOwner, true,
+			Structured ? _LLM_OllamaPingAcknowledgedPort(ProcessOwner) : 0)
 		_LLM_OllamaPingDeliver(Owner, on_result,
 			Structured ? Map("ok", false, "status", 0, "body", "") : false, Structured)
 	}
@@ -757,7 +742,6 @@ _LLM_OllamaPingDeliver(Owner, Callback, Result, Structured, ScheduleFn := 0) {
 			return false
 		Ticket["running"] := true
 	} finally Critical(PreviousCritical)
-	Committed := false
 	try {
 		; A failed/expired native operation can still own a live cleanup debt.
 		; Keep its cancellation and dependent files attached until that handback.
@@ -782,7 +766,6 @@ _LLM_OllamaPingDeliver(Owner, Callback, Result, Structured, ScheduleFn := 0) {
 			; may retain this owner, so a delivered callback must not point back.
 			DeliveryCallback := Ticket["callback"]
 			Ticket["callback"] := 0
-			Committed := true
 		} finally Critical(PreviousCritical)
 		_LLM_InvokeCallback(DeliveryCallback, "on_result", Ticket["result"])
 		return true
@@ -790,7 +773,8 @@ _LLM_OllamaPingDeliver(Owner, Callback, Result, Structured, ScheduleFn := 0) {
 		PreviousCritical := Critical("On")
 		try Ticket["running"] := false
 		finally Critical(PreviousCritical)
-		if !Committed && LLM_AuxIsCurrent(Owner) {
+		; A committed delivery has given its slot up: only a refused one is current.
+		if LLM_AuxIsCurrent(Owner) {
 			Retry := () => _LLM_OllamaPingDeliver(Owner, Callback, Result, true, Ticket["schedule"])
 			if !LLM_AuxSchedule(Owner, Retry, -150, Ticket["schedule"], true) {
 				if Ticket["first_error"] == "" {
@@ -920,7 +904,6 @@ LLM_OllamaListModels_Async(on_result, Owner := 0, Strict := false) {
 			. _LLM_CurlMaxFileSizeArg() . '-o ' . _Q(tmp_out) . ' '
 			. _Q(Origin . "/api/tags")
 		cmd := _LLM_CurlOwnedCommand(curlCmd, terminal["status"], terminal["exit"])
-		pid := 0
 		Stage := "process_launch"
 		PreviousCritical := Critical("On")
 		try {
@@ -928,7 +911,6 @@ LLM_OllamaListModels_Async(on_result, Owner := 0, Strict := false) {
 				cmd, "", "Hide", &pid)
 			if !LLM_AuxBindResources(Owner, Map(
 					"process_pid", pid,
-					"process_owner", ProcessOwner,
 					"cancel", _LLM_CurlReleaseProcess.Bind(ProcessOwner, true)))
 				return Owner
 		} finally Critical(PreviousCritical)
@@ -936,8 +918,7 @@ LLM_OllamaListModels_Async(on_result, Owner := 0, Strict := false) {
 		_LLM_Ollama_TagsPoll(ProcessOwner, tmp_out, terminal["status"], terminal["exit"], on_result, A_TickCount, Owner, 0, Strict)
 	} catch as Err {
 		_LLM_OllamaLogSetupFailure("tags", Stage, Owner, Err)
-		if ProcessOwner is Map
-			_LLM_CurlReleaseProcess(ProcessOwner, true)
+		_LLM_CurlReleaseProcess(ProcessOwner, true)
 		_LLM_OllamaInvokeAuxResult(Owner, on_result, Strict
 			? Map("ok", false, "reason", "model_list_unavailable") : [])
 	}
@@ -986,7 +967,7 @@ _LLM_Ollama_TagsPoll(ProcessOwner, tmp_out, tmp_status, tmp_exit, on_result, sta
 	if _LLM_CurlTerminalComplete(Terminal) {
 		_LLM_CurlReleaseProcess(ProcessOwner, false, Port)
 		tags := Strict ? LLM_LocalModelListReceipt(Map("ok", _LLM_CurlTerminalOk(Terminal),
-			"status", Terminal.Get("status", 0), "body", Terminal.Get("body", "")))
+			"status", Terminal["status"], "body", Terminal["body"]))
 			: (_LLM_CurlTerminalOk(Terminal) ? _LLM_Ollama_ParseTagNames(Terminal["body"]) : [])
 		_LLM_OllamaInvokeAuxResult(Owner, on_result, tags)
 		return
@@ -1031,8 +1012,6 @@ LLM_OllamaDeleteModel_Async(tag, on_result, Port := 0, Owner := 0) {
 	PollFn := _LLM_CurlArtifactPortFn(Port, "poll", _LLM_Ollama_DeletePoll)
 	TempDirFn := _LLM_CurlArtifactPortFn(Port, "temp_dir", _LLM_Ollama_TempDir)
 	TickFn := _LLM_CurlArtifactPortFn(Port, "tick", _LLM_CurlArtifactTick)
-	tmp_payload := ""
-	tmp_out := ""
 	ProcessOwner := 0
 	Stage := "private_directory"
 	try LoggerDebug("LLM.ollama", "Preparing auxiliary request: operation=delete owner={1} generation={2}.",
@@ -1070,7 +1049,6 @@ LLM_OllamaDeleteModel_Async(tag, on_result, Port := 0, Owner := 0) {
 			. _Q(Owner.Get("endpoint", "") . "/api/delete") . ' '
 			. '-o ' . _Q(tmp_out)
 		cmdLine := _LLM_CurlOwnedCommand(curlCmd, terminal["status"], terminal["exit"])
-		pid := 0
 		launch_blocked := false
 		Stage := "process_launch"
 		PreviousCritical := Critical("On")
@@ -1085,7 +1063,6 @@ LLM_OllamaDeleteModel_Async(tag, on_result, Port := 0, Owner := 0) {
 				ProcessOwner := _LLM_CurlRunOwned(RunFn, cmdLine, "", "Hide", &pid, Port)
 				if !LLM_AuxBindResources(Owner, Map(
 						"process_pid", pid,
-						"process_owner", ProcessOwner,
 						"cancel", _LLM_CurlReleaseProcess.Bind(ProcessOwner, true, Port)))
 					return Owner
 			}
@@ -1096,8 +1073,7 @@ LLM_OllamaDeleteModel_Async(tag, on_result, Port := 0, Owner := 0) {
 		PollFn.Call(ProcessOwner, tmp_payload, tmp_out, terminal["status"], terminal["exit"], tag, on_result, TickFn.Call(), Owner, Port)
 	} catch as e {
 		_LLM_OllamaLogSetupFailure("delete", Stage, Owner, e)
-		if ProcessOwner is Map
-			_LLM_CurlReleaseProcess(ProcessOwner, true, Port)
+		_LLM_CurlReleaseProcess(ProcessOwner, true, Port)
 		_LLM_OllamaInvokeAuxResult(Owner, on_result, false)
 	}
 	return Owner

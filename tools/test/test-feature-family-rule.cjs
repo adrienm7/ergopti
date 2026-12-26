@@ -9,7 +9,7 @@
  * reaches every row. Exceptions are declared in the manifest with their reason.
  *
  * WHAT THIS PINS:
- *   1. Every row follows its family's rule (tools/lib/feature-family-rule.cjs),
+ *   1. Every row follows its family's rule (tools/lib/features/feature-family-rule.cjs),
  *      and a seeded violation of each clause fails.
  *   2. A catalogue hotstring section recommends what its own driver spelling
  *      recommends: Windows persists hotstrings.<group>.<section>, macOS and Linux
@@ -24,7 +24,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const paths = require('../lib/paths.cjs');
-const { familyRuleViolations } = require('../lib/feature-family-rule.cjs');
+const { familyRuleViolations } = require('../lib/features/feature-family-rule.cjs');
 
 const REASON = 'A reason long enough to explain why this row is an exception.';
 

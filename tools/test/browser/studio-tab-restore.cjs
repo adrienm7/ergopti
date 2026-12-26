@@ -19,7 +19,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { fillCatalogue } = require('../../lib/products.cjs');
+const { fillCatalogue } = require('../../lib/product/products.cjs');
 const { shared } = require('../../lib/paths.cjs');
 
 /** Runs in the page: keeps the end of each write until it is released. */

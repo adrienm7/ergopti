@@ -1,6 +1,6 @@
 // tools/test/test-windows-exe-version-info.cjs
 // Fails when Ergoptia.exe would ship without its own version resource: the
-// identity directives must be generated from tools/lib/app-metadata.cjs and not
+// identity directives must be generated from tools/lib/product/app-metadata.cjs and not
 // the AutoHotkey defaults, the copyright must end at the stamped build year,
 // the version must be derived from the stamped BUNDLE_VERSION, and the build
 // stage must check the compiled exe. A local Ahk2Exe, when present, builds the
@@ -21,8 +21,9 @@ const {
 	renderInclude,
 	expectedVersionInfo,
 	asciiJson
-} = require('../ci/windows-exe-version-info.cjs');
-const metadata = require('../lib/app-metadata.cjs');
+} = require('../ci/windows/windows-exe-version-info.cjs');
+const metadata = require('../lib/product/app-metadata.cjs');
+const { assertSilentImport } = require('./lib/silent-import.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
@@ -116,6 +117,46 @@ assert.ok(identity.Comments.includes(meta.issues), 'the comments name the issue 
 assert.ok(/^[\x20-\x7e]*$/.test(asciiJson(identity)));
 assert.deepEqual(JSON.parse(asciiJson(identity)), identity);
 
+// A value the compiler would read as something else is refused, not written.
+const real = { read: metadata.readMetadata, notice: metadata.copyrightNotice };
+try {
+	for (const sign of [',', '%', '~', ';', '\r', '\n']) {
+		metadata.readMetadata = () => ({ ...meta, productName: `a${sign}b` });
+		assert.throws(
+			() => renderInclude(),
+			/ProductName cannot be a directive value: /,
+			JSON.stringify(sign)
+		);
+	}
+	metadata.readMetadata = real.read;
+	metadata.copyrightNotice = () => 'Copyright without a year';
+	assert.throws(() => renderInclude(), /the notice does not name its first year\./);
+} finally {
+	metadata.readMetadata = real.read;
+	metadata.copyrightNotice = real.notice;
+}
+for (const version of [undefined, 1])
+	assert.throws(() => expectedVersionInfo(version, stampedYear), TypeError);
+assert.equal(asciiJson('a\u007f\u00e9\uffff'), '"a\\u007f\\u00e9\\uffff"');
+
+// The command the build step compares the exe with.
+const script = require.resolve('../ci/windows/windows-exe-version-info.cjs');
+const command = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
+const tool = require('../lib/repo-paths.cjs').rel(
+	'tools.ci',
+	'windows/windows-exe-version-info.cjs'
+);
+const printed = command('--version', '1.2.3');
+assert.equal(printed.status, 0, printed.stderr);
+assert.equal(printed.stdout, asciiJson(expectedVersionInfo('1.2.3', metadata.buildYear())) + '\n');
+for (const args of [[], ['--version'], ['--release', '1'], ['--version', '1', 'more']]) {
+	const usage = command(...args);
+	assert.equal(usage.status, 2, args.join(' '));
+	assert.equal(usage.stderr, `Usage: node ${tool} --version <version>\n`);
+	assert.equal(usage.stdout, '');
+}
+assertSilentImport(script);
+
 // 2. The version comes from the stamped BUNDLE_VERSION, never a literal.
 assert.ok(
 	!/^;@Ahk2Exe-Set(File|Product)?Version/m.test(entry),
@@ -171,11 +212,11 @@ assert.ok(
 const stampYear = workflow.indexOf('- name: Stamp BUNDLE_BUILD_YEAR');
 assert.ok(stampYear > 0 && stampYear < compile, 'the build year is stamped before the compile');
 const yearStep = workflow.slice(stampYear, workflow.indexOf('- name:', stampYear + 10));
-assert.ok(yearStep.includes('node tools/lib/app-metadata.cjs build-year'));
+assert.ok(yearStep.includes('node tools/lib/product/app-metadata.cjs build-year'));
 assert.ok(yearStep.includes('$text.Replace("__BUNDLE_BUILD_YEAR__", $year)'));
 assert.ok(yearStep.includes('[Text.UTF8Encoding]::new($true)'), 'the stamp keeps the AHK BOM');
 const step = workflow.slice(verify, sign);
-assert.ok(step.includes('node tools/ci/windows-exe-version-info.cjs --version $version'));
+assert.ok(step.includes('node tools/ci/windows/windows-exe-version-info.cjs --version $version'));
 for (const stage of [yearStep, step])
 	assert.ok(
 		!stage.includes('ERGOPTI_BUILD_COMMIT') && !stage.includes('SOURCE_DATE_EPOCH'),

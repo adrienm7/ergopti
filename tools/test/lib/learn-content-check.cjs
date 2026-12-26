@@ -19,7 +19,7 @@ const {
 	checkFrenchPage,
 	checkTranslation
 } = require('./learn-translation-check.cjs');
-const { MAX_WORDS, longSentences } = require('../../lib/sentences.cjs');
+const { MAX_WORDS, longSentences } = require('../../lib/text/sentences.cjs');
 
 // =================================
 // ======= 1/ Limits of a page =======

@@ -44,7 +44,7 @@ keyboards and offers this layout as an alternative to QWERTY [9][16].
   (asdf, ;lkj) were also faster than contra-lateral sequences [4].
 - **Conclusion drawn.** Since adjacent same-hand sequences can be fast once
   key heights fit the fingers, the keyboard shape had to change. The letter
-  layout should then exploit fast lateral keying instead of maximising
+  layout should then exploit fast lateral keying instead of maximizing
   alternation like Dvorak [4][6].
 
 ## Goals and design principles
@@ -54,9 +54,9 @@ Malt lists six requirements for high-speed keying [6]:
 - Balance the load between hands, with some allowance for right-hand
   dominance.
 - Balance the load between fingers according to each finger's capacity.
-- Minimise finger movement by putting the most common letters directly
+- Minimize finger movement by putting the most common letters directly
   under the ten digits, thumbs included.
-- Minimise hurdles and stretches and avoid the same finger twice in
+- Minimize hurdles and stretches and avoid the same finger twice in
   succession.
 - Allow the fastest movements most often, both lateral and contra-lateral
   keying.
@@ -98,7 +98,7 @@ thumb:  E   Space
   100 commonest words are typed on the home row [7]. Vowels A, I and O are
   split across hands and fingers, following Malt's vowel-error rule [6][13].
   This vowel analysis is mine, from the rows above.
-- **Centre index stretches minimised.** Index stretches to the centre keys
+- **Center index stretches minimized.** Index stretches to the center keys
   fall to 4.90% (left) and 5.50% (right), against 12.27% and 13.73% on
   QWERTY [7]. Malt claims these were the most uneven stretches on QWERTY and
   a major source of error [6].
@@ -124,7 +124,7 @@ thumb:  E   Space
   non-blocking sequences where possible [11].
 - **Metrics:** home-row share, same finger twice in succession, hurdles
   (one finger crossing the home row from the top to the bottom row), index
-  stretches to the centre keys, and hand and finger balance [6][7].
+  stretches to the center keys, and hand and finger balance [6][7].
 - **Company description today:** an extensive frequency-of-use (FOU)
   analysis that puts the most-used letters and functions within easy reach
   of fingers and thumbs. Dvorak is presented as an improvement that Maltron
@@ -145,8 +145,8 @@ corpus described above. Values are copied as printed.
 | Home row share, 100 commonest words     | 90.52%          | 86.25%         | 51.88%         | [7]    |
 | Same finger twice in succession (count) | 24 826          | 83 700         | 273 450        | [7]    |
 | Same-finger hurdles (count)             | 321             | 3 474          | 82 200         | [7]    |
-| Index stretches to centre, left         | 4.90%           | 9.33%          | 12.27%         | [7]    |
-| Index stretches to centre, right        | 5.50%           | 7.52%          | 13.73%         | [7]    |
+| Index stretches to center, left         | 4.90%           | 9.33%          | 12.27%         | [7]    |
+| Index stretches to center, right        | 5.50%           | 7.52%          | 13.73%         | [7]    |
 | Hand balance, 8 fingers L / R           | 48.76 / 51.23%  | 44.51 / 55.49% | 57.03 / 42.97% | [7]    |
 | Hand balance, fingers and thumbs L / R  | 46.00 / 54.00%  | 36.95 / 63.05% | 47.35 / 52.65% | [7]    |
 

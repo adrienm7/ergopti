@@ -35,7 +35,7 @@ for (let index = 0; index < options.length; index += 2) {
 if ((groupsManifest === '') !== (target === ''))
 	throw new Error('Exclusion groups need the target folder their patterns name, and only they do');
 // Loaded only when asked for: the plain copy stays a single self-contained file.
-const PayloadExclusions = groupsManifest ? require('../lib/payload-exclusions.cjs') : null;
+const PayloadExclusions = groupsManifest ? require('../lib/host/payload-exclusions.cjs') : null;
 const groups = PayloadExclusions
 	? PayloadExclusions.compileExclusionGroups(
 			JSON.parse(fs.readFileSync(groupsManifest, 'utf8')).exclude

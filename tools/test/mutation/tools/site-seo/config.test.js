@@ -352,6 +352,16 @@ test('unfilled, unknown or unpublished names are refused', () => {
 		undefined,
 		'gate.excluded_public needs the manifests'
 	);
+	const bare = () => {
+		const given = manifests();
+		given.products.products.bare = {};
+		return given;
+	};
+	fail(
+		written((c) => (c.tagline = '{bare.display}')),
+		bare(),
+		'{bare.display} names no product field'
+	);
 	for (const bad of ['{app.none}', '{app.empty}', '{app.num}', '{lab.display}'])
 		fail(
 			written((c) => (c.tagline = bad)),
@@ -428,6 +438,8 @@ test('localeOf splits the prefix off, localisedPath puts it back', () => {
 	assert.deepEqual(localeOf(made, '/fr/a'), { locale: fr, neutral: '/a' });
 	assert.deepEqual(localeOf(made, '/french'), { locale: en, neutral: '/french' });
 	assert.deepEqual(localeOf(made, '/'), { locale: en, neutral: '/' });
+	// The unprefixed locale is found by its prefix, wherever it is listed.
+	assert.deepEqual(localeOf({ locales: [fr, en] }, '/a'), { locale: en, neutral: '/a' });
 	assert.equal(localisedPath(en, '/'), '/');
 	assert.equal(localisedPath(en, '/a'), '/a');
 	assert.equal(localisedPath(fr, '/'), '/fr');

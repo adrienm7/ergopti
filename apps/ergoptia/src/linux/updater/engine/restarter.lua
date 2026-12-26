@@ -145,7 +145,6 @@ M.WATCH_SCRIPT = table.concat({
 	'unit=; [ "$mode" = systemd ] && { unit=$1; shift; }',
 	'note() { printf "%s %s\\n" "$("$tool_date" -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$log" 2>/dev/null; }',
 	'start() {',
-	'	if [ "$mode" = systemd ]; then "$tool_systemctl" --user start "$unit"; return; fi',
 	'	"$tool_setsid" "$@" </dev/null >/dev/null 2>&1 &',
 	'	launched=$!',
 	'}',

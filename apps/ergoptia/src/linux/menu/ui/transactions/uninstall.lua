@@ -7,7 +7,7 @@
 --- finish its normal shutdown. The worker waits for that exact process before
 --- invoking the package manager or removing installer-owned standalone files.
 --- A local version run from source has nothing to remove: the About row is
---- greyed there, and a click that still arrives does nothing.
+--- grayed there, and a click that still arrives does nothing.
 ---
 --- The confirmation names where the settings, metrics, logs, cache and
 --- credentials are kept, then asks whether to keep them (the default) or to

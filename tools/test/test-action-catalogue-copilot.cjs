@@ -37,7 +37,7 @@ const { TREES_REL } = require('../lib/paths.cjs');
 // The driver tree's path id is named after the application.
 const SP = path.join(repoPaths.REPO_ROOT, TREES_REL);
 const LOCALES = repoPaths.abs('i18n.package', 'locales');
-const Generator = require(repoPaths.abs('tools.codegen', 'codegen-action-catalogue.cjs'));
+const Generator = require(repoPaths.abs('tools.codegen', 'actions/codegen-action-catalogue.cjs'));
 
 const ID = 'copilot';
 const LABEL_KEY = `sg_actions.${ID}`;

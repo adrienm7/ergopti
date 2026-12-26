@@ -52,7 +52,7 @@ skills and durable technical knowledge in routed memory.
 - Choose the best solution for users, performance, accessibility and
   maintainability, even when it takes longer to build; quality includes the
   speed of the result. Apply skill `quality-bar` (engineering principles,
-  derived colour tokens, no px, zero !important, AAA, budgets, robustness) to
+  derived color tokens, no px, zero !important, AAA, budgets, robustness) to
   all code and UI, and skill `website` to the site.
 - Every fix and feature covers Windows, macOS and Linux. When one OS cannot
   have it, state why in the change and in the menu's reason text; a failure

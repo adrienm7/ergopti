@@ -10,6 +10,8 @@
 
 local M = {}
 
+local SuccessExit = require("tests.lua.core_lifecycle.runner_success_exit")
+
 local function indexed_set(values, label)
 	if type(values) ~= "table" then return nil, label .. " is not a table" end
 	local set = {}
@@ -56,13 +58,14 @@ end
 --- @return integer attempted
 --- @return table errors Array of { module, error }.
 function M.load_modules(modules, loader)
-	local errors = {}
+	local errors, restore_exit = {}, SuccessExit.refuse()
 	for _, module_name in ipairs(modules) do
 		local ok, load_error = pcall(loader, module_name)
 		if not ok then
 			errors[#errors + 1] = { module = module_name, error = tostring(load_error) }
 		end
 	end
+	restore_exit()
 	return #modules, errors
 end
 

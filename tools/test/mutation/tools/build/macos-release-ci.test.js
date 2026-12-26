@@ -361,3 +361,26 @@ test('a bundle or payload changed by verification is refused', (t) => {
 		assert.deepEqual(workspaces(context.input), []);
 	}
 });
+
+test('every archive descriptor is closed once it is read', (t) => {
+	const context = setup(t);
+	const open = fs.openSync;
+	const close = fs.closeSync;
+	const left = new Set();
+	const read = [];
+	t.mock.method(fs, 'openSync', (target, ...rest) => {
+		const descriptor = open(target, ...rest);
+		if (/App\.app\.(tar\.xz|zip)$/.test(String(target))) {
+			left.add(descriptor);
+			read.push(path.basename(target));
+		}
+		return descriptor;
+	});
+	t.mock.method(fs, 'closeSync', (descriptor) => {
+		close(descriptor);
+		left.delete(descriptor);
+	});
+	context.receipt();
+	assert.deepEqual(read.sort(), ['App.app.tar.xz', 'App.app.zip']);
+	assert.deepEqual([...left], []);
+});

@@ -10,7 +10,7 @@
  *
  * FEATURES & RATIONALE:
  * 1. One Source: the drivers read the same TOML through their generated files
- *    (tools/codegen/codegen-app-dirs.cjs); a Node caller reads the TOML itself
+ *    (tools/codegen/app/codegen-app-dirs.cjs); a Node caller reads the TOML itself
  *    so it cannot drift from them.
  * 2. Fail Fast: a missing table or segment list throws instead of guessing.
  * ==============================================================================
@@ -44,7 +44,7 @@ const APP_DIRS = path.join(
  */
 function loadAppDirs() {
 	const parsed = parse(fs.readFileSync(APP_DIRS, 'utf8'));
-	const products = require('../../lib/products.cjs');
+	const products = require('../../lib/product/products.cjs');
 	parsed.app.folder_name = products.name('app', parsed.app.folder_name_field);
 	parsed.app.linux_folder_name = products.name('app', parsed.app.xdg_folder_name_field);
 	return parsed;

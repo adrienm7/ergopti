@@ -773,7 +773,7 @@ MF_StopFocusRefresh(NativeCancelFn := 0) {
 	if !EventsRemoved
 		try LoggerError("MetricsFilters", "Focus event hooks could not be removed.")
 	if !IsObject(FocusTimerFn)
-		return ProcessCacheStopped
+		return EventsRemoved && ProcessCacheStopped
 	try NativeCancelFn.Call(FocusTimerFn)
 	catch as Err {
 		try LoggerError("MetricsFilters", "Could not stop bounded focus refresh: {1}.",
@@ -806,7 +806,7 @@ MF_StopFocusRefresh(NativeCancelFn := 0) {
 			"Could not close the retained focus-process identity handle.")
 		return false
 	}
-	return true
+	return EventsRemoved
 }
 
 ; Returns true when the keystats should DROP the current event because one of

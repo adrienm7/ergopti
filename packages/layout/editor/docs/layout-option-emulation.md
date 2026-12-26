@@ -5,11 +5,11 @@
 Update 2026-11-06: the maintainer asked for full layout emulation on the three
 OS (docs/memory/maintainer-decisions.md, « Layout emulation on the three OS »).
 macOS and Linux now also emulate the chosen layout over the system one through
-`_shared/layouts/engine/composer/keylayout_emulation.lua`, which applies the number-row
+`packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua`, which applies the number-row
 options itself; the live rebuild below stays the route for a user who installs
 the layout as a system input source.
 
-Status: Linux implemented (X11, GNOME and KDE Wayland, scope acknowledgement;
+Status: Linux implemented (X11, GNOME and KDE Wayland, scope acknowledgment;
 section 3.2); macOS implemented, waiting for the field run's `field_layout_rows`
 answer on a real Mac (section 3.1, "Implemented"). It answers the TODO item « Number-row
 and layout emulation on macOS and Linux, live » (maintainer request of
@@ -25,9 +25,9 @@ Legend used below: **Verified here** means run on this Linux host (libxkbcommon
 **To verify** means it cannot be checked here and must be checked on the
 named machine before the slice that depends on it starts.
 
-## 1. What Windows does today (the behaviour all three must type)
+## 1. What Windows does today (the behavior all three must type)
 
-Read in `windows/layouts/engine/registry/shift_caps.ahk`,
+Read in `packages/layout/layouts/src/windows/engine/registry/shift_caps.ahk`,
 `number_row_send.ahk`, `layouts/engine/layout.ahk` and the shared policy
 `_shared/settings/data/features/number_row_policy.ahk`.
 
@@ -90,7 +90,7 @@ three OS.
   swapped cells, dead-key state machines included.
 - A user who has chosen no layout (the OS layout stays) has no source to
   transform. The options then stay stored and inert with the reason
-  `no_source_layout`, the same « stored, not applied, why » behaviour as
+  `no_source_layout`, the same « stored, not applied, why » behavior as
   Windows. The two built-in reference sources (`qwerty`, `azerty`) and every
   registry layout are valid sources, as the composer already says.
 - **Modifiers follow the layout by construction.** Only keyMaps 0, 1, 2 (base,
@@ -149,7 +149,7 @@ or the in-bundle route above, to be fixed once P5 and P7 answer:
    `TISEnableInputSource`.
 5. If the previous build was the selected source, `TISSelectInputSource(new)`;
    if the user had selected another source meanwhile, do not take the selection.
-6. Verify (the acknowledgement of section 5): the current keyboard-layout
+6. Verify (the acknowledgment of section 5): the current keyboard-layout
    source id is the new one and the digit row translates as expected
    (`UCKeyTranslate` over the source's `kTISPropertyUnicodeKeyLayoutData`).
 7. Only then `TISDisableInputSource(previous)`, remove its enabled-list entry,
@@ -203,7 +203,7 @@ Result of the second version (macOS 26.6.2, arm64):
 - A bundle with a made-up identifier was not listed at all.
 
 What the repository already does on this Mac, and why it works: the driver never calls
-`TISEnableInputSource` for a layout. `macos/layouts/engine/input_sources.lua` adds
+`TISEnableInputSource` for a layout. `packages/layout/layouts/src/macos/engine/input_sources.lua` adds
 `{InputSourceKind = "Keyboard Layout", "KeyboardLayout ID" = <integer id of the
 .keylayout>, "KeyboardLayout Name" = <name>}` to `AppleEnabledInputSources` of
 `com.apple.HIToolbox` (`defaults export`, edit, `defaults import`) and restarts
@@ -241,13 +241,13 @@ already enabled bundle is selectable without the preferences route is exactly wh
 
 Implemented (30 October), macOS:
 
-- `_shared/layouts/engine/composer/keylayout_rows.lua` applies the options to the `.keylayout` text
+- `packages/layout/layouts/src/common/engine/composer/keylayout_rows.lua` applies the options to the `.keylayout` text
   (base, Shift, Caps, Shift+Caps keyMaps of the default keyMapSet). A Cmd, Ctrl or Option
   press that selected one of those keyMaps (Ergo-L reaches Cmd and Ctrl through
   `defaultIndex`) is first routed to a verbatim copy of it, so shortcuts keep the layout's
   cells. `tools/test/test-keylayout-row-options.cjs` converts the edited file and requires
   the converter's own output for the same options.
-- `macos/layouts/engine/registry/rows_build.lua` is the sequence above with the preferences
+- `packages/layout/layouts/src/macos/engine/registry/rows_build.lua` is the sequence above with the preferences
   route in step 4 (P5) instead of `TISEnableInputSource`, and with step 6 as the launcher's
   `--keyboard-source-probe` on the exact selected source (base level; the swap is visible
   there). Builds are `~/Library/Keyboard Layouts/ErgoptiRows-<n>.keylayout`, named
@@ -355,7 +355,7 @@ replaces the counter of steps 1 and 4 with the two slots):
 Refusal and failure text, one closed code each (strings go through the `i18n`
 skill, all 21 locales):
 
-| Code                               | When                                                                             | What the user sees (EN, to be localised)                                                                                                                            |
+| Code                               | When                                                                             | What the user sees (EN, to be localized)                                                                                                                            |
 | ---------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `no_source_layout`                 | options stored, no layout chosen                                                 | « Choose a layout first: the number-row options change the layout you pick. »                                                                                       |
 | `row_mixed`, `digits_on_both`, ... | availability of section 1                                                        | the existing `menu.layout.number_row_*` reason strings                                                                                                              |
@@ -476,7 +476,7 @@ Shared vectors first, then each replay.
   `azerty`, Ergopti, Ergo-L, a layout with a dead key on the Shift level of a
   digit key, a mixed row, a row without digits) and each of the 5 option
   combinations: the expected cell matrix of the 13 keys for keyMaps 0 to 7, or
-  the refusal code. Hand-written from the Windows behaviour of section 1, not
+  the refusal code. Hand-written from the Windows behavior of section 1, not
   produced by the new code.
 - Node: `composer_model.js` `applyRowOptions` against the vectors; round trip
   through the reader; Ctrl/Cmd maps unchanged; dead-key state machines moved
@@ -496,7 +496,7 @@ Shared vectors first, then each replay.
 - macOS (Swift tests plus the maintainer probe): the replace worker with the
   injectable backend of `InputSourceUpgradeWorker` (ordering, refusal at each
   step, nothing retired before verification, the stale bound); the real TIS
-  behaviour only on a Mac.
+  behavior only on a Mac.
 - Scope participant: replay of apply / settle / revert / retry_restore with
   fakes, including a verification that never arrives.
 - Failure injection per step (write refused, register refused, select refused,

@@ -1,31 +1,48 @@
 {
-	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), at the normal strength, in percent; right_words_changed is a number of words. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
+	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), and on speech (held_out_spoken_<language>.txt), at the normal strength, in percent; right_words_changed is a number of words. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
 	"fr": {
 		"at_least": {
-			"next_first": 20.6,
-			"next_in_three": 32.8,
-			"keys_saved_one": 32.5,
-			"keys_saved_three": 41.8,
-			"repaired": 79,
-			"next_letter_first": 61.0
+			"next_first": 21.0,
+			"next_in_three": 33.9,
+			"keys_saved_one": 33.3,
+			"keys_saved_three": 42.7,
+			"repaired": 80.0,
+			"next_letter_first": 61.6
 		},
 		"at_most": {
-			"made_another_word": 2.1,
-			"right_words_changed": 5
+			"made_another_word": 1.8,
+			"right_words_changed": 4,
+			"wrong_letters_noisy": 1.1
+		}
+	},
+	"fr_spoken": {
+		"at_least": {
+			"next_first": 17.8,
+			"next_in_three": 29.5,
+			"keys_saved_one": 32.5,
+			"keys_saved_three": 42.5,
+			"repaired": 79.2,
+			"next_letter_first": 58.0
+		},
+		"at_most": {
+			"made_another_word": 1.6,
+			"right_words_changed": 18,
+			"wrong_letters_noisy": 1.3
 		}
 	},
 	"en": {
 		"at_least": {
-			"next_first": 19.7,
-			"next_in_three": 31.7,
-			"keys_saved_one": 33.4,
-			"keys_saved_three": 43,
-			"repaired": 75.5,
-			"next_letter_first": 58.4
+			"next_first": 19.9,
+			"next_in_three": 31.8,
+			"keys_saved_one": 34.0,
+			"keys_saved_three": 43.4,
+			"repaired": 76.8,
+			"next_letter_first": 58.5
 		},
 		"at_most": {
-			"made_another_word": 2.5,
-			"right_words_changed": 13
+			"made_another_word": 1.9,
+			"right_words_changed": 9,
+			"wrong_letters_noisy": 1.1
 		}
 	}
 }

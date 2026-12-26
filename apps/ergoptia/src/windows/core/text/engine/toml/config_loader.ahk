@@ -94,6 +94,11 @@ TomlConfigSectionParts(Header) {
 	return false
 }
 
+; The tables that hold a record, none for a value at the top of the file.
+_TomlConfigOwnerParts(Section) {
+	return Section == "" ? [] : TomlConfigSectionParts(Section)
+}
+
 ; Manifest paths use semantic names; quotes belong only to TOML serialization.
 TomlConfigManifestPath(Header) {
 	Parts := TomlConfigSectionParts(Header)
@@ -394,7 +399,7 @@ TomlConfigUnknownKind(Features, SectionPath, Key, &ForeignOwner := "") {
 		return ""
 	Node := Features
 	; A bare root key sits in the tree root itself, so it is a leaf there.
-	Parts := SectionPath == "" ? [] : TomlConfigSectionParts(SectionPath)
+	Parts := _TomlConfigOwnerParts(SectionPath)
 	if !(Parts is Array)
 		return "section"
 	for _, Part in Parts {
@@ -463,7 +468,7 @@ TomlConfigOutdatedReason(Features, Section, Key, Value, RawValue, ForeignOwner :
 ; Features; a missing segment of a dynamic personal namespace is created at
 ; load, so it never conflicts.
 TomlConfigShapeReason(Features, Section, Key, Value) {
-	Parts := TomlConfigSectionParts(Section)
+	Parts := _TomlConfigOwnerParts(Section)
 	if !(Parts is Array)
 		return ""
 	Node := Features
@@ -863,7 +868,7 @@ ApplyConfigToml(Features, FilePath, &RejectedOverrides := 0,
 		; TomlSectionIsDynamicPersonalNamespace): missing segments are
 		; auto-vivified as empty Maps instead of being rejected.
 		IsDynamicPersonalNamespace := TomlSectionIsDynamicPersonalNamespace(CurrentSection)
-		Parts := TomlConfigSectionParts(CurrentSection)
+		Parts := _TomlConfigOwnerParts(CurrentSection)
 		Node := Features
 		Failed := false
 		for _, Part in Parts {

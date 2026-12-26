@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { siteProducts } = require('../lib/competitors-site.cjs');
+const { siteProducts } = require('../lib/site/competitors/competitors-site.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const PACKAGES = repoPaths.rel('packages');
 

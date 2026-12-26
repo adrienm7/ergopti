@@ -29,6 +29,7 @@ local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PrivateLabel = require("diagnostics.engine.private_label")
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
 local LanguageFilter = require("hotstrings.engine.expander.language_filter")
+local FileHead = require("core.fs.engine.file_head")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local Paths = require("core.fs.engine.paths")
@@ -861,7 +862,7 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 				local action_fields, action_refusal = ActionEntry.fields(entry)
 				local admitted, template_refusal = {}, nil
 				if type(entry.output) == "string" then
-					admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared), entry,
+					admitted, template_refusal = TemplateEntry.admit(TemplateEntry.shared_engine(Paths.shared, FileHead.read), entry,
 						{ os = "macos", executor = MACOS_TEMPLATE_EXECUTOR })
 					if admitted and admitted.template then
 						local keys_ok, key_refusal = TemplateRuntime.admit(admitted.template)

@@ -1,0 +1,1891 @@
+file	line	state	operator	original	replacement
+{tools}/dev/field-report/field-log-analyse.py	49	survived	number	1	2
+{tools}/dev/field-report/field-log-analyse.py	103	survived	string	r"(?:<\*>[\s,.:/x-]*){2,}"	""
+{tools}/dev/field-report/field-log-analyse.py	116	survived	assignment	text = _QUOTED.sub(lambda match: match.group(0)[0] + "<*>" + match.group(0)[-1], text)	pass
+{tools}/dev/field-report/field-log-analyse.py	116	survived	string	"<*>"	""
+{tools}/dev/field-report/field-log-analyse.py	116	survived	sign	-	
+{tools}/dev/field-report/field-log-analyse.py	116	survived	number	1	2
+{tools}/dev/field-report/field-log-analyse.py	224	survived	string	"llm."	""
+{tools}/dev/field-report/field-log-analyse.py	276	survived	string	r"^Keys served again \d+ ms after the reload's launch\b"	""
+{tools}/dev/field-report/field-log-analyse.py	339	survived	string	"TRACE"	""
+{tools}/dev/field-report/field-log-analyse.py	339	survived	number	0	1
+{tools}/dev/field-report/field-log-analyse.py	340	survived	string	"DEBUG"	""
+{tools}/dev/field-report/field-log-analyse.py	340	survived	number	1	2
+{tools}/dev/field-report/field-log-analyse.py	341	survived	string	"INFO"	""
+{tools}/dev/field-report/field-log-analyse.py	341	survived	number	2	3
+{tools}/dev/field-report/field-log-analyse.py	342	survived	string	"START"	""
+{tools}/dev/field-report/field-log-analyse.py	342	survived	number	2	3
+{tools}/dev/field-report/field-log-analyse.py	343	survived	string	"DONE"	""
+{tools}/dev/field-report/field-log-analyse.py	343	survived	number	2	3
+{tools}/dev/field-report/field-log-analyse.py	344	survived	string	"SUCCESS"	""
+{tools}/dev/field-report/field-log-analyse.py	344	survived	number	2	3
+{tools}/dev/field-report/field-log-analyse.py	345	survived	string	"CONSOLE"	""
+{tools}/dev/field-report/field-log-analyse.py	345	survived	number	2	3
+{tools}/dev/field-report/field-log-analyse.py	346	survived	string	"WARN"	""
+{tools}/dev/field-report/field-log-analyse.py	346	survived	number	3	4
+{tools}/dev/field-report/field-log-analyse.py	347	survived	number	3	4
+{tools}/dev/field-report/field-log-analyse.py	348	survived	number	4	5
+{tools}/dev/field-report/field-log-analyse.py	349	survived	string	"CRITICAL"	""
+{tools}/dev/field-report/field-log-analyse.py	349	survived	number	5	6
+{tools}/dev/field-report/field-log-analyse.py	350	survived	string	"FATAL"	""
+{tools}/dev/field-report/field-log-analyse.py	350	survived	number	5	6
+{tools}/dev/field-report/field-log-analyse.py	479	survived	number	1	2
+{tools}/dev/field-report/field-log-analyse.py	488	survived	condition	prefix == "hotpath:"	False
+{tools}/dev/field-report/field-log-analyse.py	488	survived	string	"hotpath:"	""
+{tools}/dev/field-report/field-log-analyse.py	539	survived	number	1	2
+{tools}/dev/field-report/field-log-analyse.py	539	survived	sign	-	
+{tools}/dev/field-report/field-log-analyse.py	557	survived	condition	metric in seen	False
+{tools}/dev/field-report/field-log-analyse.py	562	survived	statement	seen.add(metric)	pass
+{tools}/dev/field-report/field-log-analyse.py	567	survived	condition	metric.startswith("llm.")	True
+{tools}/dev/field-report/field-log-analyse.py	567	survived	string	"llm."	""
+{tools}/dev/field-report/field-log-analyse.py	578	survived	condition	name and not metric.endswith(name)	False
+{tools}/dev/field-report/field-log-analyse.py	578	survived	negation	not	
+{tools}/dev/field-report/field-log-analyse.py	582	survived	condition	metric == "menu.rebuild"	True
+{tools}/dev/field-report/field-log-analyse.py	593	survived	string	"context"	""
+{tools}/dev/field-report/field-log-analyse.py	593	survived	string	""	"mutated"
+{tools}/dev/field-report/field-log-analyse.py	616	survived	assignment	part = part.strip()	pass
+{tools}/dev/field-report/field-log-analyse.py	630	survived	condition	counter	True
+{tools}/dev/field-report/field-log-analyse.py	661	survived	number	2	3
+{tools}/dev/field-report/field-log-analyse.py	664	survived	condition	minimum is not None and rank < LEVEL_RANK[minimum]	False
+{tools}/dev/field-report/field-log-analyse.py	670	survived	number	0	1
+{tools}/dev/field-report/field-log-analyse.py	673	survived	condition	"karabiner" not in (record["module"] + record["body"]).lower()	False
+{tools}/dev/field-report/field-log-analyse.py	673	survived	string	"karabiner"	""
+{tools}/dev/field-report/field-log-analyse.py	694	survived	number	0	1
+{tools}/dev/field-report/field-log-analyse.py	750	survived	assignment	self.reload_exit = None	pass
+{tools}/dev/field-report/field-log-analyse.py	751	survived	assignment	self.last_group = None	pass
+{tools}/dev/field-report/field-log-analyse.py	805	survived	string	"level"	""
+{tools}/dev/field-report/field-log-analyse.py	807	survived	condition	self.first is None	True
+{tools}/dev/field-report/field-log-analyse.py	826	survived	assignment	self.last_group = key	pass
+{tools}/dev/field-report/field-log-analyse.py	834	survived	assignment	self.last_group = key	pass
+{tools}/dev/field-report/field-log-analyse.py	857	survived	number	0.0	1.0
+{tools}/dev/field-report/field-log-analyse.py	942	survived	condition	entry["slow"] is not None	True
+{tools}/dev/field-report/field-log-analyse.py	966	survived	number	0	1
+{tools}/dev/field-report/field-log-analyse.py	966	survived	number	1	2
+{tools}/dev/field-report/field-log-analyse.py	966	survived	number	2	3
+{tools}/dev/field-report/field-log-analyse.py	996	survived	string	"Boot"	""
+{tools}/dev/field-report/field-log-analyse.py	997	survived	string	"reload"	""
+{tools}/dev/field-report/field-log-analyse.py	997	survived	string	"Reload"	""
+{tools}/dev/field-report/field-log-analyse.py	998	survived	string	"Menus"	""
+{tools}/dev/field-report/field-log-analyse.py	999	survived	string	"main_thread"	""
+{tools}/dev/field-report/field-log-analyse.py	999	survived	string	"Main thread"	""
+{tools}/dev/field-report/field-log-analyse.py	1000	survived	string	"Hotstrings"	""
+{tools}/dev/field-report/field-log-analyse.py	1001	survived	string	"tooltip"	""
+{tools}/dev/field-report/field-log-analyse.py	1001	survived	string	"Tooltip and prediction"	""
+{tools}/dev/field-report/field-log-analyse.py	1002	survived	string	"llm"	""
+{tools}/dev/field-report/field-log-analyse.py	1002	survived	string	"LLM requests"	""
+{tools}/dev/field-report/field-log-analyse.py	1003	survived	string	"storage"	""
+{tools}/dev/field-report/field-log-analyse.py	1003	survived	string	"Storage"	""
+{tools}/dev/field-report/field-log-analyse.py	1004	survived	string	"input"	""
+{tools}/dev/field-report/field-log-analyse.py	1004	survived	string	"Input"	""
+{tools}/dev/field-report/field-log-analyse.py	1005	survived	string	"hotpath"	""
+{tools}/dev/field-report/field-log-analyse.py	1005	survived	string	"Other hot-path segments"	""
+{tools}/dev/field-report/field-log-analyse.py	1006	survived	string	"phase"	""
+{tools}/dev/field-report/field-log-analyse.py	1006	survived	string	"Phase summaries"	""
+{tools}/dev/field-report/field-log-analyse.py	1007	survived	string	"other"	""
+{tools}/dev/field-report/field-log-analyse.py	1007	survived	string	"Other"	""
+{tools}/dev/field-report/field-log-analyse.py	1013	survived	number	1	2
+{tools}/dev/field-report/field-log-analyse.py	1104	survived	comparison	>=	>
+{tools}/dev/field-report/field-log-analyse.py	1139	survived	number	1	2
+{tools}/dev/field-report/field-log-analyse.py	1139	survived	string	"-"	""
+{tools}/dev/field-report/field-log-analyse.py	1343	survived	string	"?"	""
+{tools}/dev/field-report/field-log-analyse.py	1411	survived	string	"replace"	""
+{tools}/dev/field-report/field-log-analyse.py	1413	survived	string	"\r\n"	""
+{tools}/dev/field-report/field-log-analyse.py	1417	survived	comparison	!=	==
+{tools}/dev/field-report/field-log-analyse.py	1417	survived	string	"ERROR"	""
+{tools}/dev/field-report/field-log-analyse.py	1417	survived	sign	-	
+{tools}/dev/field-report/field-log-analyse.py	1423	survived	string	"boot_timing"	""
+{tools}/dev/field-report/field-log-analyse.py	1424	survived	condition	not analysis.banners and boot_timing	False
+{tools}/dev/field-report/field-log-analyse.py	1425	uncovered	assignment	analysis.lifecycle["start"] = boot_timing	pass
+{tools}/dev/field-report/field-log-analyse.py	1425	uncovered	string	"start"	""
+{tools}/dev/field-report/field-log-analyse.py	1436	survived	statement	fixes.sort(key=lambda item: (-item["score"], item["what"]))	pass
+{tools}/dev/field-report/field-log-analyse.py	1438	survived	string	"schema"	""
+{tools}/dev/field-report/field-log-analyse.py	1452	survived	string	"DEBUG"	""
+{tools}/dev/field-report/field-log-analyse.py	1463	survived	string	"\\|"	""
+{tools}/dev/field-report/field-log-analyse.py	1463	survived	string	" "	""
+{tools}/dev/field-report/field-log-analyse.py	1475	survived	string	""	"mutated"
+{tools}/dev/field-report/field-log-analyse.py	1475	survived	string	""	"mutated"
+{tools}/dev/field-report/field-log-analyse.py	1476	survived	condition	not machine.get("present")	False
+{tools}/dev/field-report/field-log-analyse.py	1477	survived	statement	out.append("No env.json in this report (a collector older than the machine facts).")	pass
+{tools}/dev/field-report/field-log-analyse.py	1477	survived	string	"No env.json in this report (a collector older than the machine facts)."	""
+{tools}/dev/field-report/field-log-analyse.py	1480	survived	condition	environment	True
+{tools}/dev/field-report/field-log-analyse.py	1737	uncovered	assignment	out += ["", "### Counters", ""]	pass
+{tools}/dev/field-report/field-log-analyse.py	1737	uncovered	arithmetic	+=	-=
+{tools}/dev/field-report/field-log-analyse.py	1737	uncovered	string	""	"mutated"
+{tools}/dev/field-report/field-log-analyse.py	1737	uncovered	string	"### Counters"	""
+{tools}/dev/field-report/field-log-analyse.py	1737	uncovered	string	""	"mutated"
+{tools}/dev/field-report/field-log-analyse.py	1738	uncovered	string	"counters"	""
+{tools}/dev/field-report/field-log-analyse.py	1739	uncovered	statement	out.append("- {}: {}".format(name, value))	pass
+{tools}/dev/field-report/field-log-analyse.py	1739	uncovered	string	"- {}: {}"	""
+{tools}/dev/field-report/field-log-analyse.py	1865	uncovered	statement	parser.error("--out is required unless --explain or --describe is given")	pass
+{tools}/dev/field-report/field-log-analyse.py	1865	uncovered	string	"--out is required unless --explain or --describe is given"	""
+{tools}/dev/measure/verify-analyser-scores.cjs	173	survived	string	'colemak'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	174	survived	string	'workman'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	175	survived	string	'qgmlwy'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	176	survived	string	'norman'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	177	survived	string	'klausler'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	178	survived	string	'arensito'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	179	survived	string	'tnwmlc'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	180	survived	string	'qwkrfy'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	237	survived	statement	vm.createContext(sandbox)	void 0
+{tools}/dev/measure/verify-analyser-scores.cjs	267	survived	comparison	>=	>
+{tools}/dev/measure/verify-analyser-scores.cjs	267	survived	number	300	301
+{tools}/dev/measure/verify-analyser-scores.cjs	318	survived	condition	char !== null	true
+{tools}/dev/measure/verify-analyser-scores.cjs	320	survived	comparison	<	<=
+{tools}/dev/measure/verify-analyser-scores.cjs	371	survived	string	'layouts'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	478	survived	number	4	5
+{tools}/dev/measure/verify-analyser-scores.cjs	478	survived	number	7	8
+{tools}/dev/measure/verify-analyser-scores.cjs	486	survived	number	7	8
+{tools}/dev/measure/verify-analyser-scores.cjs	638	survived	string	''	'mutated'
+{tools}/dev/measure/verify-analyser-scores.cjs	671	survived	string	/\P{ASCII}/gu	/(?!)/
+{tools}/dev/measure/verify-analyser-scores.cjs	671	survived	string	'#'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	752	survived	string	'carpalx'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	910	survived	number	0	1
+{tools}/dev/measure/verify-analyser-scores.cjs	911	survived	comparison	<	<=
+{tools}/dev/measure/verify-analyser-scores.cjs	918	survived	condition	KLO_ROWS[row]	true
+{tools}/dev/measure/verify-analyser-scores.cjs	919	survived	number	4	5
+{tools}/dev/measure/verify-analyser-scores.cjs	1008	survived	condition	unmatched.size	true
+{tools}/dev/measure/verify-analyser-scores.cjs	1076	survived	number	2	3
+{tools}/dev/measure/verify-analyser-scores.cjs	1076	survived	number	3	4
+{tools}/dev/measure/verify-analyser-scores.cjs	1076	survived	number	4	5
+{tools}/dev/measure/verify-analyser-scores.cjs	1076	survived	number	5	6
+{tools}/dev/measure/verify-analyser-scores.cjs	1076	survived	number	6	7
+{tools}/dev/measure/verify-analyser-scores.cjs	1076	survived	number	7	8
+{tools}/dev/measure/verify-analyser-scores.cjs	1076	survived	number	8	9
+{tools}/dev/measure/verify-analyser-scores.cjs	1076	survived	number	9	10
+{tools}/dev/measure/verify-analyser-scores.cjs	1093	survived	string	'ansi'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1134	survived	number	100	101
+{tools}/dev/measure/verify-analyser-scores.cjs	1138	survived	string	''	'mutated'
+{tools}/dev/measure/verify-analyser-scores.cjs	1151	survived	string	'ansi'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1171	survived	statement	placed.add(char)	void 0
+{tools}/dev/measure/verify-analyser-scores.cjs	1179	survived	string	'Space'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1179	survived	string	'ShiftRight'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1179	survived	string	'AltRight'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1267	survived	comparison	<	<=
+{tools}/dev/measure/verify-analyser-scores.cjs	1267	survived	number	0	1
+{tools}/dev/measure/verify-analyser-scores.cjs	1269	survived	string	'{'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1269	survived	comparison	<	<=
+{tools}/dev/measure/verify-analyser-scores.cjs	1271	survived	number	1	2
+{tools}/dev/measure/verify-analyser-scores.cjs	1292	survived	comparison	<	<=
+{tools}/dev/measure/verify-analyser-scores.cjs	1292	survived	number	0	1
+{tools}/dev/measure/verify-analyser-scores.cjs	1292	survived	comparison	<	<=
+{tools}/dev/measure/verify-analyser-scores.cjs	1292	survived	number	0	1
+{tools}/dev/measure/verify-analyser-scores.cjs	1301	survived	string	'var self = {};'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1302	survived	string	'var letter_freq = {}, bigram_freq = {}, trigram_freq = {}, input_length = 0;'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1303	survived	string	'var letter_position = [], words = {}, char, bigram, trigram;'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1304	survived	string	'function sortLetterFreq() {}'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1314	survived	string	' lookup = {};'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1339	survived	comparison	===	!==
+{tools}/dev/measure/verify-analyser-scores.cjs	1341	survived	number	0	1
+{tools}/dev/measure/verify-analyser-scores.cjs	1353	survived	condition	word !== ''	true
+{tools}/dev/measure/verify-analyser-scores.cjs	1353	survived	string	''	'mutated'
+{tools}/dev/measure/verify-analyser-scores.cjs	1354	survived	return	b[1] - a[1]	undefined
+{tools}/dev/measure/verify-analyser-scores.cjs	1354	survived	number	1	2
+{tools}/dev/measure/verify-analyser-scores.cjs	1354	survived	arithmetic	-	+
+{tools}/dev/measure/verify-analyser-scores.cjs	1354	survived	number	1	2
+{tools}/dev/measure/verify-analyser-scores.cjs	1497	survived	arithmetic	+	-
+{tools}/dev/measure/verify-analyser-scores.cjs	1587	survived	comparison	<	<=
+{tools}/dev/measure/verify-analyser-scores.cjs	1587	survived	number	0	1
+{tools}/dev/measure/verify-analyser-scores.cjs	1591	survived	arithmetic	+	-
+{tools}/dev/measure/verify-analyser-scores.cjs	1591	survived	number	1	2
+{tools}/dev/measure/verify-analyser-scores.cjs	1593	survived	string	''	'mutated'
+{tools}/dev/measure/verify-analyser-scores.cjs	1594	survived	condition	cells[1] === 'Weight' || cells[1] === ''	false
+{tools}/dev/measure/verify-analyser-scores.cjs	1594	survived	number	1	2
+{tools}/dev/measure/verify-analyser-scores.cjs	1594	survived	string	'Weight'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1594	survived	logic	||	&&
+{tools}/dev/measure/verify-analyser-scores.cjs	1594	survived	string	''	'mutated'
+{tools}/dev/measure/verify-analyser-scores.cjs	1597	survived	condition	i >= 3	true
+{tools}/dev/measure/verify-analyser-scores.cjs	1633	survived	string	'data'	''
+{tools}/dev/measure/verify-analyser-scores.cjs	1633	survived	string	'layouts'	''
+{tools.ci}/ubuntu_apt.py	70	survived	boolean	True	False
+{tools.ci}/ubuntu_apt.py	209	survived	string	""	"mutated"
+{tools.ci}/ubuntu_apt.py	241	survived	arithmetic	+=	-=
+{tools.ci}/ubuntu_apt.py	241	survived	number	1	2
+{tools.ci}/ubuntu_apt.py	315	survived	arithmetic	+=	-=
+{tools.ci}/ubuntu_apt.py	315	survived	number	1	2
+{tools.ci}/ubuntu_apt.py	379	survived	number	1	2
+{tools.ci}/ubuntu_apt.py	439	survived	string	""	"mutated"
+{tools.ci}/ubuntu_apt.py	439	survived	number	1	2
+{tools.ci}/ubuntu_apt.py	461	survived	comparison	<=	<
+{tools.ci}/ubuntu_apt.py	462	survived	number	1	2
+{tools.ci}/ubuntu_apt.py	462	survived	number	20	21
+{tools.ci}/ubuntu_apt.py	462	survived	number	1	2
+{tools.ci}/ubuntu_apt.py	462	survived	arithmetic	-	+
+{tools.ci}/ubuntu_apt.py	469	survived	statement	os.close(descriptor)	pass
+{tools.ci}/ubuntu_apt.py	483	survived	condition	digest	True
+{tools.ci}/ubuntu_apt.py	565	survived	condition	keyring is None	False
+{tools.ci}/ubuntu_apt.py	600	survived	number	1	2
+{tools}/bench/linux-session-bench.py	49	survived	string	"{ergoptia.linux}/tests/hardware"	""
+{tools}/bench/linux-session-bench.py	50	survived	statement	sys.path.insert(0, str(HARDWARE))	pass
+{tools}/bench/linux-session-bench.py	50	survived	number	0	1
+{tools}/bench/linux-session-bench.py	55	survived	string	"Ergopti Bench Keyboard"	""
+{tools}/bench/linux-session-bench.py	56	survived	number	1	2
+{tools}/bench/linux-session-bench.py	58	survived	number	35	36
+{tools}/bench/linux-session-bench.py	58	survived	number	36	37
+{tools}/bench/linux-session-bench.py	58	survived	number	37	38
+{tools}/bench/linux-session-bench.py	58	survived	number	38	39
+{tools}/bench/linux-session-bench.py	58	survived	number	23	24
+{tools}/bench/linux-session-bench.py	58	survived	number	24	25
+{tools}/bench/linux-session-bench.py	58	survived	number	25	26
+{tools}/bench/linux-session-bench.py	59	survived	number	45	46
+{tools}/bench/linux-session-bench.py	59	survived	number	44	45
+{tools}/bench/linux-session-bench.py	59	survived	number	57	58
+{tools}/bench/linux-session-bench.py	59	survived	number	58	59
+{tools}/bench/linux-session-bench.py	64	survived	string	r""" import json, sys, time from gi.repository import Gio, GLib ready_file, rounds, settle = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]) XML = '''<node><interface name="org.kde.StatusNotifierWat	""
+{tools}/bench/linux-session-bench.py	147	survived	condition	not values	True
+{tools}/bench/linux-session-bench.py	147	survived	condition	not values	False
+{tools}/bench/linux-session-bench.py	147	survived	negation	not	
+{tools}/bench/linux-session-bench.py	148	uncovered	return	{"n": 0}	None
+{tools}/bench/linux-session-bench.py	148	uncovered	string	"n"	""
+{tools}/bench/linux-session-bench.py	148	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	150	survived	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	150	survived	number	1	2
+{tools}/bench/linux-session-bench.py	150	survived	number	0.95	1.95
+{tools}/bench/linux-session-bench.py	150	survived	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	150	survived	number	1	2
+{tools}/bench/linux-session-bench.py	151	survived	return	{ "n": len(ordered), "median": round(statistics.median(ordered), 2), "p95": round(p95, 2), "max": round(ordered[-1], 2), }	None
+{tools}/bench/linux-session-bench.py	152	survived	string	"n"	""
+{tools}/bench/linux-session-bench.py	153	survived	string	"median"	""
+{tools}/bench/linux-session-bench.py	153	survived	number	2	3
+{tools}/bench/linux-session-bench.py	154	survived	string	"p95"	""
+{tools}/bench/linux-session-bench.py	154	survived	number	2	3
+{tools}/bench/linux-session-bench.py	155	survived	string	"max"	""
+{tools}/bench/linux-session-bench.py	155	survived	number	2	3
+{tools}/bench/linux-session-bench.py	163	uncovered	statement	super().__init__(*args, **kwargs)	pass
+{tools}/bench/linux-session-bench.py	164	uncovered	assignment	self.stamped = []	pass
+{tools}/bench/linux-session-bench.py	165	uncovered	assignment	self.stamped_lock = threading.Lock()	pass
+{tools}/bench/linux-session-bench.py	166	uncovered	assignment	self.daemon_flags = []	pass
+{tools}/bench/linux-session-bench.py	169	uncovered	string	b""	b"mutated"
+{tools}/bench/linux-session-bench.py	170	uncovered	condition	True	False
+{tools}/bench/linux-session-bench.py	171	uncovered	number	4096	4097
+{tools}/bench/linux-session-bench.py	172	uncovered	condition	not chunk	True
+{tools}/bench/linux-session-bench.py	172	uncovered	condition	not chunk	False
+{tools}/bench/linux-session-bench.py	172	uncovered	negation	not	
+{tools}/bench/linux-session-bench.py	175	uncovered	assignment	buffered += chunk	pass
+{tools}/bench/linux-session-bench.py	175	uncovered	arithmetic	+=	-=
+{tools}/bench/linux-session-bench.py	176	uncovered	condition	len(buffered) >= cs.EVENT.size	False
+{tools}/bench/linux-session-bench.py	176	uncovered	comparison	>=	>
+{tools}/bench/linux-session-bench.py	176	uncovered	comparison	>=	<
+{tools}/bench/linux-session-bench.py	178	uncovered	assignment	buffered = buffered[cs.EVENT.size :]	pass
+{tools}/bench/linux-session-bench.py	179	uncovered	condition	kind == cs.EV_SYN and code == 0	True
+{tools}/bench/linux-session-bench.py	179	uncovered	condition	kind == cs.EV_SYN and code == 0	False
+{tools}/bench/linux-session-bench.py	179	uncovered	comparison	==	!=
+{tools}/bench/linux-session-bench.py	179	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	179	uncovered	comparison	==	!=
+{tools}/bench/linux-session-bench.py	179	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	182	uncovered	statement	self.stamped.append((arrived, row))	pass
+{tools}/bench/linux-session-bench.py	184	uncovered	condition	self.desktop_writer	True
+{tools}/bench/linux-session-bench.py	184	uncovered	condition	self.desktop_writer	False
+{tools}/bench/linux-session-bench.py	185	uncovered	statement	self.to_desktop(row)	pass
+{tools}/bench/linux-session-bench.py	186	uncovered	assignment	pending = []	pass
+{tools}/bench/linux-session-bench.py	187	uncovered	condition	kind == cs.EV_KEY	True
+{tools}/bench/linux-session-bench.py	187	uncovered	condition	kind == cs.EV_KEY	False
+{tools}/bench/linux-session-bench.py	187	uncovered	comparison	==	!=
+{tools}/bench/linux-session-bench.py	188	uncovered	statement	pending.append("K %d %d" % (code, value))	pass
+{tools}/bench/linux-session-bench.py	188	uncovered	string	"K %d %d"	""
+{tools}/bench/linux-session-bench.py	188	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	192	uncovered	return	list(self.stamped[index:])	None
+{tools}/bench/linux-session-bench.py	196	uncovered	return	len(self.stamped)	None
+{tools}/bench/linux-session-bench.py	201	uncovered	statement	self.key(KEYBOARD, code, value)	pass
+{tools}/bench/linux-session-bench.py	202	uncovered	return	written	None
+{tools}/bench/linux-session-bench.py	205	survived	number	2.0	3.0
+{tools}/bench/linux-session-bench.py	207	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	208	uncovered	condition	time.monotonic() < deadline	False
+{tools}/bench/linux-session-bench.py	208	uncovered	comparison	<	<=
+{tools}/bench/linux-session-bench.py	208	uncovered	comparison	<	>=
+{tools}/bench/linux-session-bench.py	210	uncovered	condition	row == wanted	True
+{tools}/bench/linux-session-bench.py	210	uncovered	condition	row == wanted	False
+{tools}/bench/linux-session-bench.py	210	uncovered	comparison	==	!=
+{tools}/bench/linux-session-bench.py	211	uncovered	return	arrived	None
+{tools}/bench/linux-session-bench.py	212	uncovered	statement	time.sleep(0.0005)	pass
+{tools}/bench/linux-session-bench.py	212	uncovered	number	0.0005	1.0005
+{tools}/bench/linux-session-bench.py	216	survived	number	0.25	1.25
+{tools}/bench/linux-session-bench.py	216	survived	number	3.0	4.0
+{tools}/bench/linux-session-bench.py	218	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	219	uncovered	condition	time.monotonic() < deadline	False
+{tools}/bench/linux-session-bench.py	219	uncovered	comparison	<	<=
+{tools}/bench/linux-session-bench.py	219	uncovered	comparison	<	>=
+{tools}/bench/linux-session-bench.py	221	uncovered	condition	rows and time.monotonic() - rows[-1][0] >= quiet	True
+{tools}/bench/linux-session-bench.py	221	uncovered	condition	rows and time.monotonic() - rows[-1][0] >= quiet	False
+{tools}/bench/linux-session-bench.py	221	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	221	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	221	uncovered	sign	-	
+{tools}/bench/linux-session-bench.py	221	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	221	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	221	uncovered	comparison	>=	>
+{tools}/bench/linux-session-bench.py	221	uncovered	comparison	>=	<
+{tools}/bench/linux-session-bench.py	222	uncovered	return	rows[-1][0], [row for _, row in rows]	None
+{tools}/bench/linux-session-bench.py	222	uncovered	sign	-	
+{tools}/bench/linux-session-bench.py	222	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	222	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	223	uncovered	statement	time.sleep(0.005)	pass
+{tools}/bench/linux-session-bench.py	223	uncovered	number	0.005	1.005
+{tools}/bench/linux-session-bench.py	224	uncovered	assignment	rows = session.rows_after(cursor)	pass
+{tools}/bench/linux-session-bench.py	225	uncovered	return	(rows[-1][0] if rows else None), [row for _, row in rows]	None
+{tools}/bench/linux-session-bench.py	225	uncovered	sign	-	
+{tools}/bench/linux-session-bench.py	225	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	225	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	225	uncovered	condition	rows	True
+{tools}/bench/linux-session-bench.py	225	uncovered	condition	rows	False
+{tools}/bench/linux-session-bench.py	233	survived	string	"tests/e2e/fixtures/daemon_keys.toml"	""
+{tools}/bench/linux-session-bench.py	236	survived	boolean	False	True
+{tools}/bench/linux-session-bench.py	239	uncovered	statement	session.log.write_text("")	pass
+{tools}/bench/linux-session-bench.py	240	uncovered	string	"ergopti_hotstrings.lua"	""
+{tools}/bench/linux-session-bench.py	241	uncovered	condition	DAEMON_DRIVER is not None	True
+{tools}/bench/linux-session-bench.py	241	uncovered	condition	DAEMON_DRIVER is not None	False
+{tools}/bench/linux-session-bench.py	241	uncovered	comparison	is not	is
+{tools}/bench/linux-session-bench.py	242	uncovered	assignment	entry, cwd = str(DAEMON_DRIVER / "ergopti_hotstrings.lua"), DAEMON_DRIVER	pass
+{tools}/bench/linux-session-bench.py	242	uncovered	arithmetic	/	*
+{tools}/bench/linux-session-bench.py	242	uncovered	string	"ergopti_hotstrings.lua"	""
+{tools}/bench/linux-session-bench.py	244	uncovered	assignment	session.daemon = subprocess.Popen( [ "luajit", entry, "--verbose", *session.daemon_flags, *([] if every_trigger else ["--config", PINNED_TRIGGERS]), ], cwd=cwd, env=dict(session.env, **session.daemon_	pass
+{tools}/bench/linux-session-bench.py	246	uncovered	string	"luajit"	""
+{tools}/bench/linux-session-bench.py	248	uncovered	string	"--verbose"	""
+{tools}/bench/linux-session-bench.py	250	uncovered	condition	every_trigger	True
+{tools}/bench/linux-session-bench.py	250	uncovered	condition	every_trigger	False
+{tools}/bench/linux-session-bench.py	250	uncovered	string	"--config"	""
+{tools}/bench/linux-session-bench.py	254	uncovered	string	"w"	""
+{tools}/bench/linux-session-bench.py	256	uncovered	boolean	True	False
+{tools}/bench/linux-session-bench.py	258	uncovered	condition	"Daemon ready" not in session.log_text()	False
+{tools}/bench/linux-session-bench.py	258	uncovered	string	"Daemon ready"	""
+{tools}/bench/linux-session-bench.py	258	uncovered	comparison	not in	in
+{tools}/bench/linux-session-bench.py	259	uncovered	condition	session.daemon.poll() is not None or time.monotonic() - spawned > 60	True
+{tools}/bench/linux-session-bench.py	259	uncovered	condition	session.daemon.poll() is not None or time.monotonic() - spawned > 60	False
+{tools}/bench/linux-session-bench.py	259	uncovered	comparison	is not	is
+{tools}/bench/linux-session-bench.py	259	uncovered	logic	or	and
+{tools}/bench/linux-session-bench.py	259	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	259	uncovered	comparison	>	>=
+{tools}/bench/linux-session-bench.py	259	uncovered	comparison	>	<=
+{tools}/bench/linux-session-bench.py	259	uncovered	number	60	61
+{tools}/bench/linux-session-bench.py	260	uncovered	statement	session.dump_log()	pass
+{tools}/bench/linux-session-bench.py	261	uncovered	string	"the daemon did not report itself ready"	""
+{tools}/bench/linux-session-bench.py	262	uncovered	statement	time.sleep(0.002)	pass
+{tools}/bench/linux-session-bench.py	262	uncovered	number	0.002	1.002
+{tools}/bench/linux-session-bench.py	263	uncovered	return	(time.monotonic() - spawned) * 1000	None
+{tools}/bench/linux-session-bench.py	263	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	263	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	263	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	269	uncovered	statement	os.killpg(session.daemon.pid, signal.SIGTERM)	pass
+{tools}/bench/linux-session-bench.py	270	uncovered	statement	session.daemon.wait(30)	pass
+{tools}/bench/linux-session-bench.py	270	uncovered	number	30	31
+{tools}/bench/linux-session-bench.py	271	uncovered	return	(time.monotonic() - started) * 1000	None
+{tools}/bench/linux-session-bench.py	271	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	271	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	271	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	275	survived	string	r"Boot summary: total=(\d+)ms \(cpu (\d+)ms\) heap=(\d+)KB(?: load=(\d+)ms| load=unknown)? stages: (.*)\.$"	""
+{tools}/bench/linux-session-bench.py	277	survived	string	r"([a-z][a-z /_-]*?)=(\d+)ms\(cpu (\d+)ms\)"	""
+{tools}/bench/linux-session-bench.py	278	survived	string	r"([a-z_]+\.[a-z_.]+)=(\d+)/([\d.]+)/([\d.]+)ms"	""
+{tools}/bench/linux-session-bench.py	284	uncovered	condition	match	True
+{tools}/bench/linux-session-bench.py	284	uncovered	condition	match	False
+{tools}/bench/linux-session-bench.py	285	uncovered	number	5	6
+{tools}/bench/linux-session-bench.py	286	uncovered	condition	match.group(4)	True
+{tools}/bench/linux-session-bench.py	286	uncovered	condition	match.group(4)	False
+{tools}/bench/linux-session-bench.py	286	uncovered	number	4	5
+{tools}/bench/linux-session-bench.py	287	uncovered	assignment	stages["load (before boot timing)"] = int(match.group(4))	pass
+{tools}/bench/linux-session-bench.py	287	uncovered	string	"load (before boot timing)"	""
+{tools}/bench/linux-session-bench.py	287	uncovered	number	4	5
+{tools}/bench/linux-session-bench.py	288	uncovered	return	{ "total": int(match.group(1)), "cpu": int(match.group(2)), "heap_kb": int(match.group(3)), "stages": stages, }	None
+{tools}/bench/linux-session-bench.py	289	uncovered	string	"total"	""
+{tools}/bench/linux-session-bench.py	289	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	290	uncovered	string	"cpu"	""
+{tools}/bench/linux-session-bench.py	290	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	291	uncovered	string	"heap_kb"	""
+{tools}/bench/linux-session-bench.py	291	uncovered	number	3	4
+{tools}/bench/linux-session-bench.py	292	uncovered	string	"stages"	""
+{tools}/bench/linux-session-bench.py	301	uncovered	condition	"[PerfCounters] Interval" in line	True
+{tools}/bench/linux-session-bench.py	301	uncovered	condition	"[PerfCounters] Interval" in line	False
+{tools}/bench/linux-session-bench.py	301	uncovered	string	"[PerfCounters] Interval"	""
+{tools}/bench/linux-session-bench.py	301	uncovered	comparison	in	not in
+{tools}/bench/linux-session-bench.py	303	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	303	uncovered	number	0.0	1.0
+{tools}/bench/linux-session-bench.py	303	uncovered	number	0.0	1.0
+{tools}/bench/linux-session-bench.py	304	uncovered	assignment	spans[name] = ( previous[0] + int(n), previous[1] + float(total), max(previous[2], float(peak)), )	pass
+{tools}/bench/linux-session-bench.py	305	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	305	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	306	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	306	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	307	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	309	uncovered	return	{ name: {"n": n, "mean_ms": round(total / n, 3) if n else 0, "max_ms": peak} for name, (n, total, peak) in spans.items() }	None
+{tools}/bench/linux-session-bench.py	310	uncovered	string	"n"	""
+{tools}/bench/linux-session-bench.py	310	uncovered	string	"mean_ms"	""
+{tools}/bench/linux-session-bench.py	310	uncovered	arithmetic	/	*
+{tools}/bench/linux-session-bench.py	310	uncovered	number	3	4
+{tools}/bench/linux-session-bench.py	310	uncovered	condition	n	True
+{tools}/bench/linux-session-bench.py	310	uncovered	condition	n	False
+{tools}/bench/linux-session-bench.py	310	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	310	uncovered	string	"max_ms"	""
+{tools}/bench/linux-session-bench.py	315	survived	string	"Resolving the active keyboard layout"	""
+{tools}/bench/linux-session-bench.py	320	uncovered	return	log.split("Daemon ready", 1)[0].count(LAYOUT_RESOLVE)	None
+{tools}/bench/linux-session-bench.py	320	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	320	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	325	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	327	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	328	uncovered	string	"K %d 1"	""
+{tools}/bench/linux-session-bench.py	328	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	329	uncovered	statement	time.sleep(0.015)	pass
+{tools}/bench/linux-session-bench.py	329	uncovered	number	0.015	1.015
+{tools}/bench/linux-session-bench.py	330	uncovered	statement	session.press_at(code, 0)	pass
+{tools}/bench/linux-session-bench.py	330	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	331	uncovered	statement	time.sleep(0.05)	pass
+{tools}/bench/linux-session-bench.py	331	uncovered	number	0.05	1.05
+{tools}/bench/linux-session-bench.py	332	uncovered	return	None if arrived is None else (arrived - written) * 1000	None
+{tools}/bench/linux-session-bench.py	332	uncovered	condition	arrived is None	True
+{tools}/bench/linux-session-bench.py	332	uncovered	condition	arrived is None	False
+{tools}/bench/linux-session-bench.py	332	uncovered	comparison	is	is not
+{tools}/bench/linux-session-bench.py	332	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	332	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	332	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	338	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	340	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	341	uncovered	string	"K %d 1"	""
+{tools}/bench/linux-session-bench.py	341	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	342	uncovered	statement	time.sleep(0.015)	pass
+{tools}/bench/linux-session-bench.py	342	uncovered	number	0.015	1.015
+{tools}/bench/linux-session-bench.py	343	uncovered	statement	session.press_at(code, 0)	pass
+{tools}/bench/linux-session-bench.py	343	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	344	uncovered	condition	arrived is not None	True
+{tools}/bench/linux-session-bench.py	344	uncovered	condition	arrived is not None	False
+{tools}/bench/linux-session-bench.py	344	uncovered	comparison	is not	is
+{tools}/bench/linux-session-bench.py	345	uncovered	statement	latencies.append((arrived - written) * 1000)	pass
+{tools}/bench/linux-session-bench.py	345	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	345	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	345	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	346	uncovered	statement	time.sleep(0.03)	pass
+{tools}/bench/linux-session-bench.py	346	uncovered	number	0.03	1.03
+{tools}/bench/linux-session-bench.py	348	uncovered	condition	index % 12 == 11	True
+{tools}/bench/linux-session-bench.py	348	uncovered	condition	index % 12 == 11	False
+{tools}/bench/linux-session-bench.py	348	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	348	uncovered	number	12	13
+{tools}/bench/linux-session-bench.py	348	uncovered	comparison	==	!=
+{tools}/bench/linux-session-bench.py	348	uncovered	number	11	12
+{tools}/bench/linux-session-bench.py	349	uncovered	statement	session.tap(KEYBOARD, KEY_SPACE, hold=0.01, gap=0.03)	pass
+{tools}/bench/linux-session-bench.py	349	uncovered	number	0.01	1.01
+{tools}/bench/linux-session-bench.py	349	uncovered	number	0.03	1.03
+{tools}/bench/linux-session-bench.py	350	uncovered	return	latencies	None
+{tools}/bench/linux-session-bench.py	357	uncovered	statement	session.press_at(KEY_CAPSLOCK, 1)	pass
+{tools}/bench/linux-session-bench.py	357	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	358	uncovered	statement	time.sleep(0.04)	pass
+{tools}/bench/linux-session-bench.py	358	uncovered	number	0.04	1.04
+{tools}/bench/linux-session-bench.py	360	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	361	uncovered	number	0.15	1.15
+{tools}/bench/linux-session-bench.py	362	uncovered	condition	arrived is not None and rows	True
+{tools}/bench/linux-session-bench.py	362	uncovered	condition	arrived is not None and rows	False
+{tools}/bench/linux-session-bench.py	362	uncovered	comparison	is not	is
+{tools}/bench/linux-session-bench.py	362	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	363	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	363	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	364	uncovered	statement	latencies.append((first - released) * 1000)	pass
+{tools}/bench/linux-session-bench.py	364	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	364	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	364	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	365	uncovered	assignment	first_rows = first_rows or rows	pass
+{tools}/bench/linux-session-bench.py	365	uncovered	logic	or	and
+{tools}/bench/linux-session-bench.py	366	uncovered	statement	time.sleep(0.1)	pass
+{tools}/bench/linux-session-bench.py	366	uncovered	number	0.1	1.1
+{tools}/bench/linux-session-bench.py	367	uncovered	return	latencies, first_rows	None
+{tools}/bench/linux-session-bench.py	371	survived	string	"MATCH"	""
+{tools}/bench/linux-session-bench.py	380	uncovered	statement	session.tap(KEYBOARD, KEY_SPACE, hold=0.01, gap=0.05)	pass
+{tools}/bench/linux-session-bench.py	380	uncovered	number	0.01	1.01
+{tools}/bench/linux-session-bench.py	380	uncovered	number	0.05	1.05
+{tools}/bench/linux-session-bench.py	381	uncovered	statement	session.tap(KEYBOARD, KEY_X, hold=0.01, gap=0.05)	pass
+{tools}/bench/linux-session-bench.py	381	uncovered	number	0.01	1.01
+{tools}/bench/linux-session-bench.py	381	uncovered	number	0.05	1.05
+{tools}/bench/linux-session-bench.py	383	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	384	uncovered	statement	time.sleep(0.01)	pass
+{tools}/bench/linux-session-bench.py	384	uncovered	number	0.01	1.01
+{tools}/bench/linux-session-bench.py	385	uncovered	statement	session.press_at(KEY_Z, 0)	pass
+{tools}/bench/linux-session-bench.py	385	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	386	uncovered	number	0.2	1.2
+{tools}/bench/linux-session-bench.py	389	uncovered	condition	arrived is not None and any(row.startswith("K 14 ") for row in rows)	True
+{tools}/bench/linux-session-bench.py	389	uncovered	condition	arrived is not None and any(row.startswith("K 14 ") for row in rows)	False
+{tools}/bench/linux-session-bench.py	389	uncovered	comparison	is not	is
+{tools}/bench/linux-session-bench.py	389	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	389	uncovered	string	"K 14 "	""
+{tools}/bench/linux-session-bench.py	390	uncovered	statement	first_row.append((stamped[0][0] - written) * 1000)	pass
+{tools}/bench/linux-session-bench.py	390	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	390	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	390	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	390	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	390	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	391	uncovered	statement	last_row.append((arrived - written) * 1000)	pass
+{tools}/bench/linux-session-bench.py	391	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	391	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	391	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	392	uncovered	condition	row == "K 14 0"	True
+{tools}/bench/linux-session-bench.py	392	uncovered	condition	row == "K 14 0"	False
+{tools}/bench/linux-session-bench.py	392	uncovered	comparison	==	!=
+{tools}/bench/linux-session-bench.py	392	uncovered	string	"K 14 0"	""
+{tools}/bench/linux-session-bench.py	393	uncovered	condition	erased + 1 < len(stamped)	True
+{tools}/bench/linux-session-bench.py	393	uncovered	condition	erased + 1 < len(stamped)	False
+{tools}/bench/linux-session-bench.py	393	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	393	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	393	uncovered	comparison	<	<=
+{tools}/bench/linux-session-bench.py	393	uncovered	comparison	<	>=
+{tools}/bench/linux-session-bench.py	394	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	394	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	395	uncovered	statement	per_char.append((typed[-1][0] - typed[0][0]) * 1000 / len(REPLACEMENT))	pass
+{tools}/bench/linux-session-bench.py	395	uncovered	sign	-	
+{tools}/bench/linux-session-bench.py	395	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	395	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	395	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	395	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	395	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	395	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	395	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	395	uncovered	arithmetic	/	*
+{tools}/bench/linux-session-bench.py	396	uncovered	assignment	sample = sample or ["%+.2f %s" % ((at - written) * 1000, row) for at, row in stamped]	pass
+{tools}/bench/linux-session-bench.py	396	uncovered	logic	or	and
+{tools}/bench/linux-session-bench.py	396	uncovered	string	"%+.2f %s"	""
+{tools}/bench/linux-session-bench.py	396	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	396	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	396	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	396	uncovered	number	1000	1001
+{tools}/bench/linux-session-bench.py	397	uncovered	statement	time.sleep(0.1)	pass
+{tools}/bench/linux-session-bench.py	397	uncovered	number	0.1	1.1
+{tools}/bench/linux-session-bench.py	398	uncovered	return	first_row, last_row, per_char, sample	None
+{tools}/bench/linux-session-bench.py	407	survived	return	tomllib.loads(path.read_text())[section][key]	None
+{tools}/bench/linux-session-bench.py	422	survived	string	"reopen"	""
+{tools}/bench/linux-session-bench.py	422	survived	string	"median"	""
+{tools}/bench/linux-session-bench.py	423	survived	string	"tray_submenus"	""
+{tools}/bench/linux-session-bench.py	424	survived	condition	entry["reopen"].get("median") is not None	True
+{tools}/bench/linux-session-bench.py	424	survived	condition	entry["reopen"].get("median") is not None	False
+{tools}/bench/linux-session-bench.py	424	survived	string	"reopen"	""
+{tools}/bench/linux-session-bench.py	424	survived	string	"median"	""
+{tools}/bench/linux-session-bench.py	424	survived	comparison	is not	is
+{tools}/bench/linux-session-bench.py	428	survived	string	"startup: spawn to ready (median)"	""
+{tools}/bench/linux-session-bench.py	429	survived	string	"startup_spawn_to_ready_ms"	""
+{tools}/bench/linux-session-bench.py	431	survived	string	"[budgets] boot_total_ms"	""
+{tools}/bench/linux-session-bench.py	435	survived	string	"boot: layout resolves before ready"	""
+{tools}/bench/linux-session-bench.py	436	survived	string	"layout_resolves_per_boot"	""
+{tools}/bench/linux-session-bench.py	437	survived	number	1	2
+{tools}/bench/linux-session-bench.py	438	survived	string	"the X11 source proves the first resolve"	""
+{tools}/bench/linux-session-bench.py	441	survived	string	"key: press to output (median)"	""
+{tools}/bench/linux-session-bench.py	442	survived	string	"key_press_to_output_ms"	""
+{tools}/bench/linux-session-bench.py	444	survived	string	"[logger] hotpath_slow_ms"	""
+{tools}/bench/linux-session-bench.py	447	survived	string	"tap-hold: release to tap (median)"	""
+{tools}/bench/linux-session-bench.py	448	survived	string	"tap_hold_release_to_tap_ms"	""
+{tools}/bench/linux-session-bench.py	450	survived	string	"[logger] hotpath_slow_ms"	""
+{tools}/bench/linux-session-bench.py	454	survived	string	"hotstring: typing per character (median)"	""
+{tools}/bench/linux-session-bench.py	455	survived	string	"hotstring_typing_per_char_ms"	""
+{tools}/bench/linux-session-bench.py	456	survived	number	1.5	2.5
+{tools}/bench/linux-session-bench.py	457	survived	string	"keymap reuse between XKB notifications"	""
+{tools}/bench/linux-session-bench.py	462	survived	string	"tray: submenu re-open (median of submenus)"	""
+{tools}/bench/linux-session-bench.py	463	survived	condition	reopens	False
+{tools}/bench/linux-session-bench.py	464	survived	number	12	13
+{tools}/bench/linux-session-bench.py	465	survived	string	"GLib descriptors in the idle wait"	""
+{tools}/bench/linux-session-bench.py	470	survived	string	"typing, every trigger on: character callback (mean)"	""
+{tools}/bench/linux-session-bench.py	471	survived	string	"daemon_spans"	""
+{tools}/bench/linux-session-bench.py	471	survived	string	"input.char"	""
+{tools}/bench/linux-session-bench.py	471	survived	string	"mean_ms"	""
+{tools}/bench/linux-session-bench.py	472	survived	number	1.5	2.5
+{tools}/bench/linux-session-bench.py	473	survived	string	"a key claims its own admission and waits for nothing"	""
+{tools}/bench/linux-session-bench.py	478	survived	string	"typing, every trigger on: expansions of plain words"	""
+{tools}/bench/linux-session-bench.py	479	survived	string	"prose_expansions"	""
+{tools}/bench/linux-session-bench.py	480	survived	number	0	1
+{tools}/bench/linux-session-bench.py	481	survived	string	"the prose holds no shipped trigger"	""
+{tools}/bench/linux-session-bench.py	487	survived	string	"expansion: last trigger key to first character (median)"	""
+{tools}/bench/linux-session-bench.py	488	survived	string	"trigger_to_first_character_ms"	""
+{tools}/bench/linux-session-bench.py	489	survived	number	15	16
+{tools}/bench/linux-session-bench.py	490	survived	string	"one round trip per confirmation of the field"	""
+{tools}/bench/linux-session-bench.py	497	survived	number	120	121
+{tools}/bench/linux-session-bench.py	498	survived	string	"the keyboard is released once the text is taken"	""
+{tools}/bench/linux-session-bench.py	502	survived	number	0	1
+{tools}/bench/linux-session-bench.py	504	survived	string	"a key pressed meanwhile lands after the pasted text"	""
+{tools}/bench/linux-session-bench.py	508	survived	string	"idle daemon: wake-ups per second"	""
+{tools}/bench/linux-session-bench.py	509	survived	string	"idle"	""
+{tools}/bench/linux-session-bench.py	509	survived	string	"wakes_per_s"	""
+{tools}/bench/linux-session-bench.py	510	survived	number	60	61
+{tools}/bench/linux-session-bench.py	511	survived	string	"the quiet wait of the event loop"	""
+{tools}/bench/linux-session-bench.py	516	survived	string	"tray start: menu builds"	""
+{tools}/bench/linux-session-bench.py	517	survived	string	"daemon_spans_tray"	""
+{tools}/bench/linux-session-bench.py	517	survived	string	"tray.build"	""
+{tools}/bench/linux-session-bench.py	517	survived	string	"n"	""
+{tools}/bench/linux-session-bench.py	518	survived	number	2	3
+{tools}/bench/linux-session-bench.py	519	survived	string	"the first build waits for the loop's first turn"	""
+{tools}/bench/linux-session-bench.py	522	survived	string	"tray: root re-open (median)"	""
+{tools}/bench/linux-session-bench.py	523	survived	string	"tray_root_reopen_ms"	""
+{tools}/bench/linux-session-bench.py	524	survived	number	12	13
+{tools}/bench/linux-session-bench.py	525	survived	string	"GLib descriptors in the idle wait"	""
+{tools}/bench/linux-session-bench.py	533	survived	string	"daemon_spans"	""
+{tools}/bench/linux-session-bench.py	533	survived	string	"input.latency"	""
+{tools}/bench/linux-session-bench.py	533	survived	string	"daemon_spans_tray"	""
+{tools}/bench/linux-session-bench.py	533	survived	string	"tray.fill"	""
+{tools}/bench/linux-session-bench.py	538	survived	string	"boot: layout resolves"	""
+{tools}/bench/linux-session-bench.py	539	survived	string	"idle daemon: wake-ups"	""
+{tools}/bench/linux-session-bench.py	540	survived	string	"pasted expansion: words"	""
+{tools}/bench/linux-session-bench.py	541	survived	string	"tray start: menu builds"	""
+{tools}/bench/linux-session-bench.py	542	survived	string	"typing, every trigger on: expansions"	""
+{tools}/bench/linux-session-bench.py	548	uncovered	string	"hotstring_editor_intact"	""
+{tools}/bench/linux-session-bench.py	548	uncovered	comparison	is	is not
+{tools}/bench/linux-session-bench.py	548	uncovered	boolean	True	False
+{tools}/bench/linux-session-bench.py	550	uncovered	statement	print( " %s every expansion reached the GTK field intact (tail %r)" % ("ok " if intact else "FAIL", report.get("hotstring_editor_tail")) )	pass
+{tools}/bench/linux-session-bench.py	551	uncovered	string	" %s every expansion reached the GTK field intact (tail %r)"	""
+{tools}/bench/linux-session-bench.py	552	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	552	uncovered	string	"ok "	""
+{tools}/bench/linux-session-bench.py	552	uncovered	condition	intact	True
+{tools}/bench/linux-session-bench.py	552	uncovered	condition	intact	False
+{tools}/bench/linux-session-bench.py	552	uncovered	string	"FAIL"	""
+{tools}/bench/linux-session-bench.py	552	uncovered	string	"hotstring_editor_tail"	""
+{tools}/bench/linux-session-bench.py	555	uncovered	comparison	in	not in
+{tools}/bench/linux-session-bench.py	556	uncovered	assignment	held = held and present	pass
+{tools}/bench/linux-session-bench.py	556	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	557	uncovered	statement	print(" %s %s reported at exit (%s)" % ("ok " if present else "FAIL", name, section))	pass
+{tools}/bench/linux-session-bench.py	557	uncovered	string	" %s %s reported at exit (%s)"	""
+{tools}/bench/linux-session-bench.py	557	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	557	uncovered	string	"ok "	""
+{tools}/bench/linux-session-bench.py	557	uncovered	condition	present	True
+{tools}/bench/linux-session-bench.py	557	uncovered	condition	present	False
+{tools}/bench/linux-session-bench.py	557	uncovered	string	"FAIL"	""
+{tools}/bench/linux-session-bench.py	559	uncovered	comparison	is not	is
+{tools}/bench/linux-session-bench.py	559	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	559	uncovered	comparison	<=	<
+{tools}/bench/linux-session-bench.py	559	uncovered	comparison	<=	>
+{tools}/bench/linux-session-bench.py	560	uncovered	assignment	held = held and ok	pass
+{tools}/bench/linux-session-bench.py	560	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	562	uncovered	string	""	"mutated"
+{tools}/bench/linux-session-bench.py	562	uncovered	condition	what.startswith(COUNTED)	True
+{tools}/bench/linux-session-bench.py	562	uncovered	condition	what.startswith(COUNTED)	False
+{tools}/bench/linux-session-bench.py	562	uncovered	string	" ms"	""
+{tools}/bench/linux-session-bench.py	563	uncovered	statement	print( " %s %s: %s%s (budget %s%s, %s)" % ("ok " if ok else "FAIL", what, value, unit, budget, unit, basis) )	pass
+{tools}/bench/linux-session-bench.py	564	uncovered	string	" %s %s: %s%s (budget %s%s, %s)"	""
+{tools}/bench/linux-session-bench.py	565	uncovered	arithmetic	%	*
+{tools}/bench/linux-session-bench.py	565	uncovered	string	"ok "	""
+{tools}/bench/linux-session-bench.py	565	uncovered	condition	ok	True
+{tools}/bench/linux-session-bench.py	565	uncovered	condition	ok	False
+{tools}/bench/linux-session-bench.py	565	uncovered	string	"FAIL"	""
+{tools}/bench/linux-session-bench.py	567	uncovered	return	held	None
+{tools}/bench/linux-session-bench.py	572	uncovered	statement	parser.add_argument( "--runs", type=int, default=7, help="daemon boots (startup and shutdown samples)" )	pass
+{tools}/bench/linux-session-bench.py	573	uncovered	string	"--runs"	""
+{tools}/bench/linux-session-bench.py	573	uncovered	number	7	8
+{tools}/bench/linux-session-bench.py	573	uncovered	string	"daemon boots (startup and shutdown samples)"	""
+{tools}/bench/linux-session-bench.py	575	uncovered	statement	parser.add_argument("--keys", type=int, default=200, help="plain key presses")	pass
+{tools}/bench/linux-session-bench.py	575	uncovered	string	"--keys"	""
+{tools}/bench/linux-session-bench.py	575	uncovered	number	200	201
+{tools}/bench/linux-session-bench.py	575	uncovered	string	"plain key presses"	""
+{tools}/bench/linux-session-bench.py	576	uncovered	statement	parser.add_argument("--hotstrings", type=int, default=30)	pass
+{tools}/bench/linux-session-bench.py	576	uncovered	string	"--hotstrings"	""
+{tools}/bench/linux-session-bench.py	576	uncovered	number	30	31
+{tools}/bench/linux-session-bench.py	577	uncovered	statement	parser.add_argument("--tap-holds", type=int, default=30)	pass
+{tools}/bench/linux-session-bench.py	577	uncovered	string	"--tap-holds"	""
+{tools}/bench/linux-session-bench.py	577	uncovered	number	30	31
+{tools}/bench/linux-session-bench.py	578	uncovered	statement	parser.add_argument("--tray-rounds", type=int, default=5)	pass
+{tools}/bench/linux-session-bench.py	578	uncovered	string	"--tray-rounds"	""
+{tools}/bench/linux-session-bench.py	578	uncovered	number	5	6
+{tools}/bench/linux-session-bench.py	579	uncovered	statement	parser.add_argument("--json")	pass
+{tools}/bench/linux-session-bench.py	579	uncovered	string	"--json"	""
+{tools}/bench/linux-session-bench.py	580	uncovered	statement	parser.add_argument("--budgets", action="store_true", help="exit 1 when a budget is exceeded")	pass
+{tools}/bench/linux-session-bench.py	580	uncovered	string	"--budgets"	""
+{tools}/bench/linux-session-bench.py	580	uncovered	string	"store_true"	""
+{tools}/bench/linux-session-bench.py	580	uncovered	string	"exit 1 when a budget is exceeded"	""
+{tools}/bench/linux-session-bench.py	581	uncovered	statement	parser.add_argument("--driver", help="boot the daemon from this installed tree's linux/ folder")	pass
+{tools}/bench/linux-session-bench.py	581	uncovered	string	"--driver"	""
+{tools}/bench/linux-session-bench.py	581	uncovered	string	"boot the daemon from this installed tree's linux/ folder"	""
+{tools}/bench/linux-session-bench.py	582	uncovered	statement	parser.add_argument("--boot-only", action="store_true", help="measure the boots, then stop")	pass
+{tools}/bench/linux-session-bench.py	582	uncovered	string	"--boot-only"	""
+{tools}/bench/linux-session-bench.py	582	uncovered	string	"store_true"	""
+{tools}/bench/linux-session-bench.py	582	uncovered	string	"measure the boots, then stop"	""
+{tools}/bench/linux-session-bench.py	585	uncovered	condition	args.driver	True
+{tools}/bench/linux-session-bench.py	585	uncovered	condition	args.driver	False
+{tools}/bench/linux-session-bench.py	586	uncovered	assignment	DAEMON_DRIVER = pathlib.Path(args.driver).resolve()	pass
+{tools}/bench/linux-session-bench.py	588	uncovered	string	"x11"	""
+{tools}/bench/linux-session-bench.py	588	uncovered	string	"event"	""
+{tools}/bench/linux-session-bench.py	588	uncovered	number	90	91
+{tools}/bench/linux-session-bench.py	588	uncovered	string	"name"	""
+{tools}/bench/linux-session-bench.py	588	uncovered	string	"kind"	""
+{tools}/bench/linux-session-bench.py	588	uncovered	string	"keyboard"	""
+{tools}/bench/linux-session-bench.py	592	uncovered	statement	session.mount_devices()	pass
+{tools}/bench/linux-session-bench.py	593	uncovered	string	"ergopti-bench-run-"	""
+{tools}/bench/linux-session-bench.py	594	uncovered	statement	os.chmod(runtime, 0o700)	pass
+{tools}/bench/linux-session-bench.py	594	uncovered	number	0o700	449
+{tools}/bench/linux-session-bench.py	595	uncovered	assignment	session.env["XDG_RUNTIME_DIR"] = runtime	pass
+{tools}/bench/linux-session-bench.py	595	uncovered	string	"XDG_RUNTIME_DIR"	""
+{tools}/bench/linux-session-bench.py	596	uncovered	statement	session.start_desktop()	pass
+{tools}/bench/linux-session-bench.py	597	uncovered	statement	session.prepare()	pass
+{tools}/bench/linux-session-bench.py	599	uncovered	statement	session.spawn( [ python, str(HARDWARE / "core/atspi_fixture_app.py"), "editor", "--lifetime-seconds", "3600", ] )	pass
+{tools}/bench/linux-session-bench.py	602	uncovered	arithmetic	/	*
+{tools}/bench/linux-session-bench.py	602	uncovered	string	"core/atspi_fixture_app.py"	""
+{tools}/bench/linux-session-bench.py	603	uncovered	string	"editor"	""
+{tools}/bench/linux-session-bench.py	604	uncovered	string	"--lifetime-seconds"	""
+{tools}/bench/linux-session-bench.py	605	uncovered	string	"3600"	""
+{tools}/bench/linux-session-bench.py	608	uncovered	statement	time.sleep(2)	pass
+{tools}/bench/linux-session-bench.py	608	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	612	uncovered	statement	ready_ms.append(start_daemon(session))	pass
+{tools}/bench/linux-session-bench.py	613	uncovered	statement	time.sleep(1.0)	pass
+{tools}/bench/linux-session-bench.py	613	uncovered	number	1.0	2.0
+{tools}/bench/linux-session-bench.py	614	uncovered	statement	summaries.append(boot_summary(session.log_text()))	pass
+{tools}/bench/linux-session-bench.py	615	uncovered	statement	resolves.append(layout_resolves_before_ready(session.log_text()))	pass
+{tools}/bench/linux-session-bench.py	617	uncovered	condition	first is not None	True
+{tools}/bench/linux-session-bench.py	617	uncovered	condition	first is not None	False
+{tools}/bench/linux-session-bench.py	617	uncovered	comparison	is not	is
+{tools}/bench/linux-session-bench.py	618	uncovered	statement	first_keys.append(first)	pass
+{tools}/bench/linux-session-bench.py	619	uncovered	condition	run < args.runs - 1	True
+{tools}/bench/linux-session-bench.py	619	uncovered	condition	run < args.runs - 1	False
+{tools}/bench/linux-session-bench.py	619	uncovered	comparison	<	<=
+{tools}/bench/linux-session-bench.py	619	uncovered	comparison	<	>=
+{tools}/bench/linux-session-bench.py	619	uncovered	arithmetic	-	+
+{tools}/bench/linux-session-bench.py	619	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	620	uncovered	statement	stop_ms.append(stop_daemon(session))	pass
+{tools}/bench/linux-session-bench.py	621	uncovered	statement	time.sleep(0.3)	pass
+{tools}/bench/linux-session-bench.py	621	uncovered	number	0.3	1.3
+{tools}/bench/linux-session-bench.py	622	uncovered	assignment	report["startup_spawn_to_ready_ms"] = summarize(ready_ms)	pass
+{tools}/bench/linux-session-bench.py	622	uncovered	string	"startup_spawn_to_ready_ms"	""
+{tools}/bench/linux-session-bench.py	623	uncovered	assignment	report["startup_first_run_ms"] = round(ready_ms[0], 1)	pass
+{tools}/bench/linux-session-bench.py	623	uncovered	string	"startup_first_run_ms"	""
+{tools}/bench/linux-session-bench.py	623	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	623	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	624	uncovered	condition	s	True
+{tools}/bench/linux-session-bench.py	624	uncovered	condition	s	False
+{tools}/bench/linux-session-bench.py	625	uncovered	assignment	report["boot_total_ms"] = summarize([s["total"] for s in valid])	pass
+{tools}/bench/linux-session-bench.py	625	uncovered	string	"boot_total_ms"	""
+{tools}/bench/linux-session-bench.py	625	uncovered	string	"total"	""
+{tools}/bench/linux-session-bench.py	626	uncovered	assignment	report["boot_cpu_ms"] = summarize([s["cpu"] for s in valid])	pass
+{tools}/bench/linux-session-bench.py	626	uncovered	string	"boot_cpu_ms"	""
+{tools}/bench/linux-session-bench.py	626	uncovered	string	"cpu"	""
+{tools}/bench/linux-session-bench.py	629	uncovered	string	"stages"	""
+{tools}/bench/linux-session-bench.py	630	uncovered	statement	stages.setdefault(name, []).append(ms)	pass
+{tools}/bench/linux-session-bench.py	631	uncovered	assignment	report["boot_stages_ms"] = {name: summarize(values) for name, values in stages.items()}	pass
+{tools}/bench/linux-session-bench.py	631	uncovered	string	"boot_stages_ms"	""
+{tools}/bench/linux-session-bench.py	632	uncovered	assignment	report["shutdown_ms"] = summarize(stop_ms)	pass
+{tools}/bench/linux-session-bench.py	632	uncovered	string	"shutdown_ms"	""
+{tools}/bench/linux-session-bench.py	633	uncovered	assignment	report["layout_resolves_per_boot"] = max(resolves)	pass
+{tools}/bench/linux-session-bench.py	633	uncovered	string	"layout_resolves_per_boot"	""
+{tools}/bench/linux-session-bench.py	634	uncovered	assignment	report["first_key_after_boot_ms"] = summarize(first_keys)	pass
+{tools}/bench/linux-session-bench.py	634	uncovered	string	"first_key_after_boot_ms"	""
+{tools}/bench/linux-session-bench.py	635	uncovered	assignment	report["bytecode_package_used"] = "installed bytecode package" in session.log_text()	pass
+{tools}/bench/linux-session-bench.py	635	uncovered	string	"bytecode_package_used"	""
+{tools}/bench/linux-session-bench.py	635	uncovered	string	"installed bytecode package"	""
+{tools}/bench/linux-session-bench.py	635	uncovered	comparison	in	not in
+{tools}/bench/linux-session-bench.py	636	uncovered	assignment	report["bytecode_fallback_warnings"] = session.log_text().count("Modules load from source")	pass
+{tools}/bench/linux-session-bench.py	636	uncovered	string	"bytecode_fallback_warnings"	""
+{tools}/bench/linux-session-bench.py	637	uncovered	condition	args.boot_only	True
+{tools}/bench/linux-session-bench.py	637	uncovered	condition	args.boot_only	False
+{tools}/bench/linux-session-bench.py	638	uncovered	statement	stop_daemon(session)	pass
+{tools}/bench/linux-session-bench.py	639	uncovered	statement	print(json.dumps(report, indent=2))	pass
+{tools}/bench/linux-session-bench.py	639	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	640	uncovered	condition	args.json	True
+{tools}/bench/linux-session-bench.py	640	uncovered	condition	args.json	False
+{tools}/bench/linux-session-bench.py	641	uncovered	statement	pathlib.Path(args.json).write_text(json.dumps(report, indent=2))	pass
+{tools}/bench/linux-session-bench.py	641	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	642	uncovered	return	0	None
+{tools}/bench/linux-session-bench.py	642	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	645	uncovered	statement	session.tap(KEYBOARD, KEY_SPACE)	pass
+{tools}/bench/linux-session-bench.py	646	uncovered	statement	time.sleep(1.0)	pass
+{tools}/bench/linux-session-bench.py	646	uncovered	number	1.0	2.0
+{tools}/bench/linux-session-bench.py	647	uncovered	assignment	report["key_press_to_output_ms"] = summarize(bench_keys(session, args.keys))	pass
+{tools}/bench/linux-session-bench.py	647	uncovered	string	"key_press_to_output_ms"	""
+{tools}/bench/linux-session-bench.py	649	uncovered	assignment	report["hotstring_last_key_to_first_row_ms"] = summarize(first)	pass
+{tools}/bench/linux-session-bench.py	649	uncovered	string	"hotstring_last_key_to_first_row_ms"	""
+{tools}/bench/linux-session-bench.py	650	uncovered	assignment	report["hotstring_last_key_to_last_row_ms"] = summarize(last)	pass
+{tools}/bench/linux-session-bench.py	650	uncovered	string	"hotstring_last_key_to_last_row_ms"	""
+{tools}/bench/linux-session-bench.py	651	uncovered	assignment	report["hotstring_typing_per_char_ms"] = summarize(per_char)	pass
+{tools}/bench/linux-session-bench.py	651	uncovered	string	"hotstring_typing_per_char_ms"	""
+{tools}/bench/linux-session-bench.py	652	uncovered	assignment	report["hotstring_sample_rows"] = sample	pass
+{tools}/bench/linux-session-bench.py	652	uncovered	string	"hotstring_sample_rows"	""
+{tools}/bench/linux-session-bench.py	657	uncovered	string	" "	""
+{tools}/bench/linux-session-bench.py	657	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	657	uncovered	arithmetic	*	/
+{tools}/bench/linux-session-bench.py	658	uncovered	assignment	report["hotstring_editor_intact"] = bool(text) and len(last) > 0 and text.endswith(expected)	pass
+{tools}/bench/linux-session-bench.py	658	uncovered	string	"hotstring_editor_intact"	""
+{tools}/bench/linux-session-bench.py	658	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	658	uncovered	comparison	>	>=
+{tools}/bench/linux-session-bench.py	658	uncovered	comparison	>	<=
+{tools}/bench/linux-session-bench.py	658	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	658	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	659	uncovered	assignment	report["hotstring_editor_tail"] = (text or "")[-40:]	pass
+{tools}/bench/linux-session-bench.py	659	uncovered	string	"hotstring_editor_tail"	""
+{tools}/bench/linux-session-bench.py	659	uncovered	logic	or	and
+{tools}/bench/linux-session-bench.py	659	uncovered	string	""	"mutated"
+{tools}/bench/linux-session-bench.py	659	uncovered	sign	-	
+{tools}/bench/linux-session-bench.py	659	uncovered	number	40	41
+{tools}/bench/linux-session-bench.py	661	uncovered	assignment	report["tap_hold_release_to_tap_ms"] = summarize(taps)	pass
+{tools}/bench/linux-session-bench.py	661	uncovered	string	"tap_hold_release_to_tap_ms"	""
+{tools}/bench/linux-session-bench.py	662	uncovered	assignment	report["tap_hold_sample_rows"] = rows	pass
+{tools}/bench/linux-session-bench.py	662	uncovered	string	"tap_hold_sample_rows"	""
+{tools}/bench/linux-session-bench.py	663	uncovered	statement	stop_ms.append(stop_daemon(session))	pass
+{tools}/bench/linux-session-bench.py	664	uncovered	assignment	report["shutdown_ms"] = summarize(stop_ms)	pass
+{tools}/bench/linux-session-bench.py	664	uncovered	string	"shutdown_ms"	""
+{tools}/bench/linux-session-bench.py	665	uncovered	assignment	report["daemon_spans"] = daemon_spans(session.log_text())	pass
+{tools}/bench/linux-session-bench.py	665	uncovered	string	"daemon_spans"	""
+{tools}/bench/linux-session-bench.py	670	uncovered	arithmetic	/	*
+{tools}/bench/linux-session-bench.py	670	uncovered	string	"tray.ready"	""
+{tools}/bench/linux-session-bench.py	671	uncovered	assignment	tray = subprocess.Popen( [python, "-c", TRAY_PROBE, str(ready), str(args.tray_rounds), "3"], env=session.env, stdout=subprocess.PIPE, text=True, )	pass
+{tools}/bench/linux-session-bench.py	672	uncovered	string	"-c"	""
+{tools}/bench/linux-session-bench.py	672	uncovered	string	"3"	""
+{tools}/bench/linux-session-bench.py	675	uncovered	boolean	True	False
+{tools}/bench/linux-session-bench.py	677	uncovered	statement	cs.wait_for(ready.exists, 10)	pass
+{tools}/bench/linux-session-bench.py	677	uncovered	number	10	11
+{tools}/bench/linux-session-bench.py	678	uncovered	assignment	session.daemon_flags = ["--tray"]	pass
+{tools}/bench/linux-session-bench.py	678	uncovered	string	"--tray"	""
+{tools}/bench/linux-session-bench.py	680	uncovered	number	180	181
+{tools}/bench/linux-session-bench.py	680	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	681	uncovered	sign	-	
+{tools}/bench/linux-session-bench.py	681	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	682	uncovered	assignment	report["startup_with_tray_spawn_to_ready_ms"] = round(tray_ready, 1)	pass
+{tools}/bench/linux-session-bench.py	682	uncovered	string	"startup_with_tray_spawn_to_ready_ms"	""
+{tools}/bench/linux-session-bench.py	682	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	683	uncovered	string	"rounds"	""
+{tools}/bench/linux-session-bench.py	684	uncovered	condition	rounds	True
+{tools}/bench/linux-session-bench.py	684	uncovered	condition	rounds	False
+{tools}/bench/linux-session-bench.py	685	uncovered	assignment	report["tray_root_first_ms"] = round(rounds[0]["root_ms"], 2)	pass
+{tools}/bench/linux-session-bench.py	685	uncovered	string	"tray_root_first_ms"	""
+{tools}/bench/linux-session-bench.py	685	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	685	uncovered	string	"root_ms"	""
+{tools}/bench/linux-session-bench.py	685	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	686	uncovered	assignment	report["tray_root_reopen_ms"] = summarize([r["root_ms"] for r in rounds[1:]])	pass
+{tools}/bench/linux-session-bench.py	686	uncovered	string	"tray_root_reopen_ms"	""
+{tools}/bench/linux-session-bench.py	686	uncovered	string	"root_ms"	""
+{tools}/bench/linux-session-bench.py	686	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	688	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	688	uncovered	string	"submenus"	""
+{tools}/bench/linux-session-bench.py	689	uncovered	assignment	submenus[label] = { "first_ms": round(entry["ms"], 2), "rows": entry["rows"], "reopen": summarize( [r["submenus"][label]["ms"] for r in rounds[1:] if label in r["submenus"]] ), }	pass
+{tools}/bench/linux-session-bench.py	690	uncovered	string	"first_ms"	""
+{tools}/bench/linux-session-bench.py	690	uncovered	string	"ms"	""
+{tools}/bench/linux-session-bench.py	690	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	691	uncovered	string	"rows"	""
+{tools}/bench/linux-session-bench.py	691	uncovered	string	"rows"	""
+{tools}/bench/linux-session-bench.py	692	uncovered	string	"reopen"	""
+{tools}/bench/linux-session-bench.py	693	uncovered	string	"submenus"	""
+{tools}/bench/linux-session-bench.py	693	uncovered	string	"ms"	""
+{tools}/bench/linux-session-bench.py	693	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	693	uncovered	condition	label in r["submenus"]	True
+{tools}/bench/linux-session-bench.py	693	uncovered	condition	label in r["submenus"]	False
+{tools}/bench/linux-session-bench.py	693	uncovered	comparison	in	not in
+{tools}/bench/linux-session-bench.py	693	uncovered	string	"submenus"	""
+{tools}/bench/linux-session-bench.py	696	uncovered	assignment	report["tray_submenus"] = submenus	pass
+{tools}/bench/linux-session-bench.py	696	uncovered	string	"tray_submenus"	""
+{tools}/bench/linux-session-bench.py	697	uncovered	assignment	report["tray_all_submenus_first_ms"] = round( sum(e["ms"] for e in rounds[0]["submenus"].values()), 1 )	pass
+{tools}/bench/linux-session-bench.py	697	uncovered	string	"tray_all_submenus_first_ms"	""
+{tools}/bench/linux-session-bench.py	698	uncovered	string	"ms"	""
+{tools}/bench/linux-session-bench.py	698	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	698	uncovered	string	"submenus"	""
+{tools}/bench/linux-session-bench.py	698	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	701	uncovered	assignment	report["tray_error"] = tray_report	pass
+{tools}/bench/linux-session-bench.py	701	uncovered	string	"tray_error"	""
+{tools}/bench/linux-session-bench.py	702	uncovered	statement	stop_daemon(session)	pass
+{tools}/bench/linux-session-bench.py	703	uncovered	assignment	report["daemon_spans_tray"] = daemon_spans(session.log_text())	pass
+{tools}/bench/linux-session-bench.py	703	uncovered	string	"daemon_spans_tray"	""
+{tools}/bench/linux-session-bench.py	706	uncovered	assignment	report["full_catalogue"] = linux_full_catalogue.run( session, sys.modules[__name__], args.keys )	pass
+{tools}/bench/linux-session-bench.py	706	uncovered	string	"full_catalogue"	""
+{tools}/bench/linux-session-bench.py	710	uncovered	statement	print("FAIL " + str(failure))	pass
+{tools}/bench/linux-session-bench.py	710	uncovered	string	"FAIL "	""
+{tools}/bench/linux-session-bench.py	710	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	711	uncovered	return	1	None
+{tools}/bench/linux-session-bench.py	711	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	713	uncovered	condition	str(error).startswith("ENVIRONMENT:")	True
+{tools}/bench/linux-session-bench.py	713	uncovered	condition	str(error).startswith("ENVIRONMENT:")	False
+{tools}/bench/linux-session-bench.py	713	uncovered	string	"ENVIRONMENT:"	""
+{tools}/bench/linux-session-bench.py	714	uncovered	statement	print(str(error))	pass
+{tools}/bench/linux-session-bench.py	715	uncovered	return	2	None
+{tools}/bench/linux-session-bench.py	715	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	718	uncovered	condition	tray and tray.poll() is None	True
+{tools}/bench/linux-session-bench.py	718	uncovered	condition	tray and tray.poll() is None	False
+{tools}/bench/linux-session-bench.py	718	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	718	uncovered	comparison	is	is not
+{tools}/bench/linux-session-bench.py	719	uncovered	statement	tray.kill()	pass
+{tools}/bench/linux-session-bench.py	720	uncovered	condition	session.daemon and session.daemon.poll() is None	True
+{tools}/bench/linux-session-bench.py	720	uncovered	condition	session.daemon and session.daemon.poll() is None	False
+{tools}/bench/linux-session-bench.py	720	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	720	uncovered	comparison	is	is not
+{tools}/bench/linux-session-bench.py	721	uncovered	statement	os.killpg(session.daemon.pid, signal.SIGKILL)	pass
+{tools}/bench/linux-session-bench.py	722	uncovered	statement	session.stop()	pass
+{tools}/bench/linux-session-bench.py	723	uncovered	assignment	text = json.dumps(report, indent=2, ensure_ascii=False)	pass
+{tools}/bench/linux-session-bench.py	723	uncovered	number	2	3
+{tools}/bench/linux-session-bench.py	723	uncovered	boolean	False	True
+{tools}/bench/linux-session-bench.py	724	uncovered	statement	print(text)	pass
+{tools}/bench/linux-session-bench.py	725	uncovered	condition	args.json	True
+{tools}/bench/linux-session-bench.py	725	uncovered	condition	args.json	False
+{tools}/bench/linux-session-bench.py	726	uncovered	statement	pathlib.Path(args.json).write_text(text + "\n")	pass
+{tools}/bench/linux-session-bench.py	726	uncovered	arithmetic	+	-
+{tools}/bench/linux-session-bench.py	726	uncovered	string	"\n"	""
+{tools}/bench/linux-session-bench.py	727	uncovered	condition	args.budgets and not judge_budgets(report)	True
+{tools}/bench/linux-session-bench.py	727	uncovered	condition	args.budgets and not judge_budgets(report)	False
+{tools}/bench/linux-session-bench.py	727	uncovered	logic	and	or
+{tools}/bench/linux-session-bench.py	727	uncovered	negation	not	
+{tools}/bench/linux-session-bench.py	728	uncovered	return	1	None
+{tools}/bench/linux-session-bench.py	728	uncovered	number	1	2
+{tools}/bench/linux-session-bench.py	729	uncovered	return	0	None
+{tools}/bench/linux-session-bench.py	729	uncovered	number	0	1
+{tools}/bench/linux-session-bench.py	732	survived	condition	__name__ == "__main__"	False
+{tools}/bench/linux-session-bench.py	732	survived	string	"__main__"	""
+{tools}/bench/linux-session-bench.py	733	uncovered	statement	sys.exit(main())	pass
+{tools}/dev/field-report/field-todo-summary.py	55	uncovered	string	f"expected one .shared path id, found {_SHARED_IDS}"	""
+{tools}/dev/field-report/field-guided.py	49	survived	string	"s"	""
+{tools}/dev/field-report/field-guided.py	49	survived	string	"skip"	""
+{tools}/dev/field-report/field-report-redact.py	99	uncovered	boolean	True	False
+{tools}/dev/field-report/field-report-redact.py	99	uncovered	boolean	True	False
+{tools}/dev/field-report/field-report-redact.py	99	uncovered	number	10	11
+{tools}/dev/field-report/field-report-redact.py	99	uncovered	boolean	False	True
+{tools}/dev/field-report/field-report-redact.py	101	uncovered	string	""	"mutated"
+{tools}/dev/field-report/field-report-redact.py	102	uncovered	return	result.stdout.strip() if result.returncode == 0 else ""	None
+{tools}/dev/field-report/field-report-redact.py	102	uncovered	condition	result.returncode == 0	True
+{tools}/dev/field-report/field-report-redact.py	102	uncovered	condition	result.returncode == 0	False
+{tools}/dev/field-report/field-report-redact.py	102	uncovered	comparison	==	!=
+{tools}/dev/field-report/field-report-redact.py	102	uncovered	number	0	1
+{tools}/dev/field-report/field-report-redact.py	102	uncovered	string	""	"mutated"
+{tools}/dev/field-report/field-report-redact.py	114	uncovered	return	set(), set()	None
+{tools}/dev/field-report/field-report-redact.py	146	uncovered	statement	names.add(_run(["id", "-F"]))	pass
+{tools}/dev/field-report/field-report-redact.py	146	uncovered	string	"id"	""
+{tools}/dev/field-report/field-report-redact.py	146	uncovered	string	"-F"	""
+{tools}/dev/field-report/field-report-redact.py	149	uncovered	statement	logins.add(_run(["stat", "-f", "%Su", str(pathlib.Path.home())]))	pass
+{tools}/dev/field-report/field-report-redact.py	154	uncovered	statement	logins.add(local)	pass
+{tools}/dev/field-report/field-report-redact.py	155	uncovered	statement	domains.add(domain)	pass
+{tools}/dev/field-report/field-report-redact.py	157	uncovered	assignment	domain, _, local = login.partition("\\")	pass
+{tools}/dev/field-report/field-report-redact.py	158	uncovered	statement	logins.add(local)	pass
+{tools}/dev/field-report/field-report-redact.py	159	uncovered	statement	domains.add(domain)	pass
+{tools}/dev/field-report/field-report-redact.py	165	uncovered	string	"ComputerName"	""
+{tools}/dev/field-report/field-report-redact.py	165	uncovered	string	"LocalHostName"	""
+{tools}/dev/field-report/field-report-redact.py	165	uncovered	string	"HostName"	""
+{tools}/dev/field-report/field-report-redact.py	166	uncovered	statement	hosts.add(_run(["scutil", "--get", key]))	pass
+{tools}/dev/field-report/field-report-redact.py	166	uncovered	string	"scutil"	""
+{tools}/dev/field-report/field-report-redact.py	166	uncovered	string	"--get"	""
+{tools}/dev/field-report/field-report-redact.py	239	uncovered	string	"ioreg"	""
+{tools}/dev/field-report/field-report-redact.py	239	uncovered	string	"-rd1"	""
+{tools}/dev/field-report/field-report-redact.py	239	uncovered	string	"-c"	""
+{tools}/dev/field-report/field-report-redact.py	239	uncovered	string	"IOPlatformExpertDevice"	""
+{tools}/dev/field-report/field-report-redact.py	240	uncovered	string	"IOPlatformSerialNumber"	""
+{tools}/dev/field-report/field-report-redact.py	240	uncovered	string	"IOPlatformUUID"	""
+{tools}/dev/field-report/field-report-redact.py	241	uncovered	string	r'"{}" = "([^"]+)"'	""
+{tools}/dev/field-report/field-report-redact.py	242	uncovered	condition	match	True
+{tools}/dev/field-report/field-report-redact.py	242	uncovered	condition	match	False
+{tools}/dev/field-report/field-report-redact.py	243	uncovered	statement	values.add(match.group(1))	pass
+{tools}/dev/field-report/field-report-redact.py	243	uncovered	number	1	2
+{tools}/dev/field-report/field-report-redact.py	256	uncovered	condition	system == "Windows"	True
+{tools}/dev/field-report/field-report-redact.py	256	uncovered	condition	system == "Windows"	False
+{tools}/dev/field-report/field-report-redact.py	256	uncovered	comparison	==	!=
+{tools}/dev/field-report/field-report-redact.py	256	uncovered	string	"Windows"	""
+{tools}/dev/field-report/field-report-redact.py	257	uncovered	assignment	text = _run( [ "powershell", "-NoProfile", "-NonInteractive", "-Command", "(Get-CimInstance Win32_BIOS).SerialNumber; (Get-CimInstance Win32_ComputerSystemProduct).UUID; " "(Get-ItemProperty 'HKLM:\\S	pass
+{tools}/dev/field-report/field-report-redact.py	259	uncovered	string	"powershell"	""
+{tools}/dev/field-report/field-report-redact.py	260	uncovered	string	"-NoProfile"	""
+{tools}/dev/field-report/field-report-redact.py	261	uncovered	string	"-NonInteractive"	""
+{tools}/dev/field-report/field-report-redact.py	262	uncovered	string	"-Command"	""
+{tools}/dev/field-report/field-report-redact.py	263	uncovered	string	"(Get-CimInstance Win32_BIOS).SerialNumber; (Get-CimInstance Win32_ComputerSystemProduct).UUID; " "(Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Cryptography').MachineGuid"	""
+{tools}/dev/field-report/field-report-redact.py	267	uncovered	assignment	values |= {line.strip() for line in text.splitlines()}	pass
+{tools.ci}/prepare_windows_key_combination_cohort_inputs.py	117	survived	string	"_windows91_original_bundle_resolver"	""
+{tools.ci}/prepare_windows_key_combination_cohort_inputs.py	163	survived	string	"/"	""
+{tools.ci}/prepare_windows_key_combination_cohort_inputs.py	245	survived	statement	demand( {key: value for key, value in updated.items() if key != "source_sha256"} == {key: value for key, value in legacy.items() if key != "source_sha256"}, "Behavioral oracle changed", )	pass
+{tools.ci}/prepare_windows_key_combination_cohort_inputs.py	248	survived	string	"Behavioral oracle changed"	""
+{tools}/dev/ahk/bench-ahk-reload.cjs	185	survived	statement	removeStart(code.windows, ...SELF_RELOAD)	void 0
+{tools}/dev/ahk/bench-ahk-reload.cjs	243	survived	boolean	true	false
+{tools}/dev/ahk/bench-ahk-reload.cjs	283	survived	string	'utf8'	''
+{tools}/dev/ahk/bench-ahk-reload.cjs	335	survived	arithmetic	-	+
+{tools}/dev/ahk/bench-ahk-reload.cjs	344	survived	condition	fs.existsSync(ledger)	false
+{tools}/dev/ahk/bench-ahk-reload.cjs	406	survived	statement	log .split(/\r?\n/) .filter((line) => line.includes('[Bundle]')) .forEach((line) => console.log(` ${line.slice(0, SHOWN_LINE)}`))	void 0
+{tools}/dev/ahk/bench-ahk-reload.cjs	407	survived	string	/\r?\n/	/(?!)/
+{tools}/dev/ahk/bench-ahk-reload.cjs	408	survived	return	line.includes('[Bundle]')	undefined
+{tools}/dev/ahk/bench-ahk-reload.cjs	409	uncovered	return	console.log(` ${line.slice(0, SHOWN_LINE)}`)	undefined
+{tools}/dev/ahk/bench-ahk-reload.cjs	409	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	20	survived	number	57	58
+{tools}/bench/linux_full_catalogue.py	23	survived	string	"abcdefghijklmnopqrstuvwxyz "	""
+{tools}/bench/linux_full_catalogue.py	24	survived	number	30	31
+{tools}/bench/linux_full_catalogue.py	24	survived	number	48	49
+{tools}/bench/linux_full_catalogue.py	24	survived	number	46	47
+{tools}/bench/linux_full_catalogue.py	24	survived	number	32	33
+{tools}/bench/linux_full_catalogue.py	24	survived	number	18	19
+{tools}/bench/linux_full_catalogue.py	24	survived	number	33	34
+{tools}/bench/linux_full_catalogue.py	24	survived	number	34	35
+{tools}/bench/linux_full_catalogue.py	24	survived	number	35	36
+{tools}/bench/linux_full_catalogue.py	24	survived	number	23	24
+{tools}/bench/linux_full_catalogue.py	24	survived	number	36	37
+{tools}/bench/linux_full_catalogue.py	24	survived	number	37	38
+{tools}/bench/linux_full_catalogue.py	24	survived	number	38	39
+{tools}/bench/linux_full_catalogue.py	24	survived	number	50	51
+{tools}/bench/linux_full_catalogue.py	24	survived	number	49	50
+{tools}/bench/linux_full_catalogue.py	24	survived	number	24	25
+{tools}/bench/linux_full_catalogue.py	24	survived	number	25	26
+{tools}/bench/linux_full_catalogue.py	24	survived	number	16	17
+{tools}/bench/linux_full_catalogue.py	24	survived	number	19	20
+{tools}/bench/linux_full_catalogue.py	24	survived	number	31	32
+{tools}/bench/linux_full_catalogue.py	24	survived	number	20	21
+{tools}/bench/linux_full_catalogue.py	24	survived	number	22	23
+{tools}/bench/linux_full_catalogue.py	24	survived	number	47	48
+{tools}/bench/linux_full_catalogue.py	25	survived	number	17	18
+{tools}/bench/linux_full_catalogue.py	25	survived	number	45	46
+{tools}/bench/linux_full_catalogue.py	25	survived	number	21	22
+{tools}/bench/linux_full_catalogue.py	25	survived	number	44	45
+{tools}/bench/linux_full_catalogue.py	32	survived	string	"this quick brown fox jumps over that lazy dog "	""
+{tools}/bench/linux_full_catalogue.py	35	survived	number	0.03	1.03
+{tools}/bench/linux_full_catalogue.py	35	survived	number	0.12	1.12
+{tools}/bench/linux_full_catalogue.py	36	survived	number	7	8
+{tools}/bench/linux_full_catalogue.py	38	survived	number	0.003	1.003
+{tools}/bench/linux_full_catalogue.py	40	survived	number	7	8
+{tools}/bench/linux_full_catalogue.py	43	survived	string	"tldr"	""
+{tools}/bench/linux_full_catalogue.py	46	survived	string	"the"	""
+{tools}/bench/linux_full_catalogue.py	46	survived	string	"thé"	""
+{tools}/bench/linux_full_catalogue.py	46	survived	string	"k"	""
+{tools}/bench/linux_full_catalogue.py	48	survived	string	""" require("core.lifecycle.engine.compat.utf8").install() local catalogue = require("hotstrings.engine.catalogue.config") catalogue.init(require("hotstrings.engine.engine").new(), nil) catalogue.load	""
+{tools}/bench/linux_full_catalogue.py	60	uncovered	statement	subprocess.run(["luajit", "-e", ENABLE_ALL], cwd=cs.DRIVER, env=session.env, check=True)	pass
+{tools}/bench/linux_full_catalogue.py	60	uncovered	string	"luajit"	""
+{tools}/bench/linux_full_catalogue.py	60	uncovered	string	"-e"	""
+{tools}/bench/linux_full_catalogue.py	60	uncovered	boolean	True	False
+{tools}/bench/linux_full_catalogue.py	67	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	68	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	68	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	71	uncovered	string	"K %d %d"	""
+{tools}/bench/linux_full_catalogue.py	71	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	72	uncovered	condition	arrived is not None	True
+{tools}/bench/linux_full_catalogue.py	72	uncovered	condition	arrived is not None	False
+{tools}/bench/linux_full_catalogue.py	72	uncovered	comparison	is not	is
+{tools}/bench/linux_full_catalogue.py	73	uncovered	statement	latencies.append((arrived - written) * 1000)	pass
+{tools}/bench/linux_full_catalogue.py	73	uncovered	arithmetic	-	+
+{tools}/bench/linux_full_catalogue.py	73	uncovered	arithmetic	*	/
+{tools}/bench/linux_full_catalogue.py	73	uncovered	number	1000	1001
+{tools}/bench/linux_full_catalogue.py	74	uncovered	statement	time.sleep(pace.uniform(*PACE) / 2)	pass
+{tools}/bench/linux_full_catalogue.py	74	uncovered	arithmetic	/	*
+{tools}/bench/linux_full_catalogue.py	74	uncovered	number	2	3
+{tools}/bench/linux_full_catalogue.py	75	uncovered	return	presses, releases	None
+{tools}/bench/linux_full_catalogue.py	82	uncovered	number	2	3
+{tools}/bench/linux_full_catalogue.py	82	uncovered	arithmetic	*	/
+{tools}/bench/linux_full_catalogue.py	82	uncovered	arithmetic	+	-
+{tools}/bench/linux_full_catalogue.py	82	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	82	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	82	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	83	uncovered	condition	first == second	True
+{tools}/bench/linux_full_catalogue.py	83	uncovered	condition	first == second	False
+{tools}/bench/linux_full_catalogue.py	83	uncovered	comparison	==	!=
+{tools}/bench/linux_full_catalogue.py	86	uncovered	statement	session.press_at(first, 1)	pass
+{tools}/bench/linux_full_catalogue.py	86	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	87	uncovered	statement	time.sleep(ROLLOVER)	pass
+{tools}/bench/linux_full_catalogue.py	88	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	89	uncovered	string	"K %d 1"	""
+{tools}/bench/linux_full_catalogue.py	89	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	90	uncovered	condition	arrived is not None	True
+{tools}/bench/linux_full_catalogue.py	90	uncovered	condition	arrived is not None	False
+{tools}/bench/linux_full_catalogue.py	90	uncovered	comparison	is not	is
+{tools}/bench/linux_full_catalogue.py	91	uncovered	statement	latencies.append((arrived - written) * 1000)	pass
+{tools}/bench/linux_full_catalogue.py	91	uncovered	arithmetic	-	+
+{tools}/bench/linux_full_catalogue.py	91	uncovered	arithmetic	*	/
+{tools}/bench/linux_full_catalogue.py	91	uncovered	number	1000	1001
+{tools}/bench/linux_full_catalogue.py	92	uncovered	statement	time.sleep(PACE[0])	pass
+{tools}/bench/linux_full_catalogue.py	92	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	93	uncovered	statement	session.press_at(first, 0)	pass
+{tools}/bench/linux_full_catalogue.py	93	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	94	uncovered	statement	session.press_at(second, 0)	pass
+{tools}/bench/linux_full_catalogue.py	94	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	95	uncovered	statement	time.sleep(PACE[1] / 2)	pass
+{tools}/bench/linux_full_catalogue.py	95	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	95	uncovered	arithmetic	/	*
+{tools}/bench/linux_full_catalogue.py	95	uncovered	number	2	3
+{tools}/bench/linux_full_catalogue.py	96	uncovered	return	latencies	None
+{tools}/bench/linux_full_catalogue.py	107	uncovered	statement	session.tap(bench.KEYBOARD, KEY_SPACE, hold=0.02, gap=0.12)	pass
+{tools}/bench/linux_full_catalogue.py	107	uncovered	number	0.02	1.02
+{tools}/bench/linux_full_catalogue.py	107	uncovered	number	0.12	1.12
+{tools}/bench/linux_full_catalogue.py	108	uncovered	sign	-	
+{tools}/bench/linux_full_catalogue.py	108	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	109	uncovered	statement	session.tap(bench.KEYBOARD, CODES[letter], hold=0.02, gap=0.1)	pass
+{tools}/bench/linux_full_catalogue.py	109	uncovered	number	0.02	1.02
+{tools}/bench/linux_full_catalogue.py	109	uncovered	number	0.1	1.1
+{tools}/bench/linux_full_catalogue.py	111	uncovered	sign	-	
+{tools}/bench/linux_full_catalogue.py	111	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	111	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	112	uncovered	statement	time.sleep(0.02)	pass
+{tools}/bench/linux_full_catalogue.py	112	uncovered	number	0.02	1.02
+{tools}/bench/linux_full_catalogue.py	113	uncovered	statement	session.press_at(CODES[TRIGGER[-1]], 0)	pass
+{tools}/bench/linux_full_catalogue.py	113	uncovered	sign	-	
+{tools}/bench/linux_full_catalogue.py	113	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	113	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	114	uncovered	statement	bench.wait_quiet(session, cursor, quiet=0.2)	pass
+{tools}/bench/linux_full_catalogue.py	114	uncovered	number	0.2	1.2
+{tools}/bench/linux_full_catalogue.py	116	uncovered	condition	row == "K 14 0"	True
+{tools}/bench/linux_full_catalogue.py	116	uncovered	condition	row == "K 14 0"	False
+{tools}/bench/linux_full_catalogue.py	116	uncovered	comparison	==	!=
+{tools}/bench/linux_full_catalogue.py	116	uncovered	string	"K 14 0"	""
+{tools}/bench/linux_full_catalogue.py	117	uncovered	condition	erased and erased[-1] + 1 < len(rows)	True
+{tools}/bench/linux_full_catalogue.py	117	uncovered	condition	erased and erased[-1] + 1 < len(rows)	False
+{tools}/bench/linux_full_catalogue.py	117	uncovered	logic	and	or
+{tools}/bench/linux_full_catalogue.py	117	uncovered	sign	-	
+{tools}/bench/linux_full_catalogue.py	117	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	117	uncovered	arithmetic	+	-
+{tools}/bench/linux_full_catalogue.py	117	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	117	uncovered	comparison	<	<=
+{tools}/bench/linux_full_catalogue.py	117	uncovered	comparison	<	>=
+{tools}/bench/linux_full_catalogue.py	118	uncovered	statement	first.append((rows[erased[-1] + 1][0] - written) * 1000)	pass
+{tools}/bench/linux_full_catalogue.py	118	uncovered	sign	-	
+{tools}/bench/linux_full_catalogue.py	118	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	118	uncovered	arithmetic	+	-
+{tools}/bench/linux_full_catalogue.py	118	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	118	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	118	uncovered	arithmetic	-	+
+{tools}/bench/linux_full_catalogue.py	118	uncovered	arithmetic	*	/
+{tools}/bench/linux_full_catalogue.py	118	uncovered	number	1000	1001
+{tools}/bench/linux_full_catalogue.py	119	uncovered	statement	last.append((rows[-1][0] - written) * 1000)	pass
+{tools}/bench/linux_full_catalogue.py	119	uncovered	sign	-	
+{tools}/bench/linux_full_catalogue.py	119	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	119	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	119	uncovered	arithmetic	-	+
+{tools}/bench/linux_full_catalogue.py	119	uncovered	arithmetic	*	/
+{tools}/bench/linux_full_catalogue.py	119	uncovered	number	1000	1001
+{tools}/bench/linux_full_catalogue.py	120	uncovered	return	first, last	None
+{tools}/bench/linux_full_catalogue.py	131	uncovered	statement	session.tap(bench.KEYBOARD, KEY_SPACE, hold=0.02, gap=0.12)	pass
+{tools}/bench/linux_full_catalogue.py	131	uncovered	number	0.02	1.02
+{tools}/bench/linux_full_catalogue.py	131	uncovered	number	0.12	1.12
+{tools}/bench/linux_full_catalogue.py	133	uncovered	statement	session.tap(bench.KEYBOARD, CODES[letter], hold=0.02, gap=0.1)	pass
+{tools}/bench/linux_full_catalogue.py	133	uncovered	number	0.02	1.02
+{tools}/bench/linux_full_catalogue.py	133	uncovered	number	0.1	1.1
+{tools}/bench/linux_full_catalogue.py	135	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	136	uncovered	statement	time.sleep(ROLLOVER)	pass
+{tools}/bench/linux_full_catalogue.py	137	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	138	uncovered	statement	time.sleep(0.02)	pass
+{tools}/bench/linux_full_catalogue.py	138	uncovered	number	0.02	1.02
+{tools}/bench/linux_full_catalogue.py	139	uncovered	statement	session.press_at(KEY_SPACE, 0)	pass
+{tools}/bench/linux_full_catalogue.py	139	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	140	uncovered	statement	session.press_at(CODES[NEXT_KEY], 0)	pass
+{tools}/bench/linux_full_catalogue.py	140	uncovered	number	0	1
+{tools}/bench/linux_full_catalogue.py	141	uncovered	statement	bench.wait_quiet(session, cursor, quiet=0.3)	pass
+{tools}/bench/linux_full_catalogue.py	141	uncovered	number	0.3	1.3
+{tools}/bench/linux_full_catalogue.py	143	uncovered	condition	"K %d 1" % CODES["v"] in rows and "K %d 1" % CODES[NEXT_KEY] in rows	True
+{tools}/bench/linux_full_catalogue.py	143	uncovered	condition	"K %d 1" % CODES["v"] in rows and "K %d 1" % CODES[NEXT_KEY] in rows	False
+{tools}/bench/linux_full_catalogue.py	143	uncovered	string	"K %d 1"	""
+{tools}/bench/linux_full_catalogue.py	143	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	143	uncovered	string	"v"	""
+{tools}/bench/linux_full_catalogue.py	143	uncovered	comparison	in	not in
+{tools}/bench/linux_full_catalogue.py	143	uncovered	logic	and	or
+{tools}/bench/linux_full_catalogue.py	143	uncovered	string	"K %d 1"	""
+{tools}/bench/linux_full_catalogue.py	143	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	143	uncovered	comparison	in	not in
+{tools}/bench/linux_full_catalogue.py	144	uncovered	statement	pasted.append((rows["K %d 1" % CODES["v"]] - written) * 1000)	pass
+{tools}/bench/linux_full_catalogue.py	144	uncovered	string	"K %d 1"	""
+{tools}/bench/linux_full_catalogue.py	144	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	144	uncovered	string	"v"	""
+{tools}/bench/linux_full_catalogue.py	144	uncovered	arithmetic	-	+
+{tools}/bench/linux_full_catalogue.py	144	uncovered	arithmetic	*	/
+{tools}/bench/linux_full_catalogue.py	144	uncovered	number	1000	1001
+{tools}/bench/linux_full_catalogue.py	145	uncovered	statement	held.append((rows["K %d 1" % CODES[NEXT_KEY]] - pressed) * 1000)	pass
+{tools}/bench/linux_full_catalogue.py	145	uncovered	string	"K %d 1"	""
+{tools}/bench/linux_full_catalogue.py	145	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	145	uncovered	arithmetic	-	+
+{tools}/bench/linux_full_catalogue.py	145	uncovered	arithmetic	*	/
+{tools}/bench/linux_full_catalogue.py	145	uncovered	number	1000	1001
+{tools}/bench/linux_full_catalogue.py	147	uncovered	return	{ "word_end_to_paste_ms": bench.summarize(pasted), "next_key_held_ms": bench.summarize(held), "words_in_order": (text or "").count("%s %s" % (PASTED_WORD, NEXT_KEY)), "words_typed": count, }	None
+{tools}/bench/linux_full_catalogue.py	148	uncovered	string	"word_end_to_paste_ms"	""
+{tools}/bench/linux_full_catalogue.py	149	uncovered	string	"next_key_held_ms"	""
+{tools}/bench/linux_full_catalogue.py	150	uncovered	string	"words_in_order"	""
+{tools}/bench/linux_full_catalogue.py	150	uncovered	logic	or	and
+{tools}/bench/linux_full_catalogue.py	150	uncovered	string	""	"mutated"
+{tools}/bench/linux_full_catalogue.py	150	uncovered	string	"%s %s"	""
+{tools}/bench/linux_full_catalogue.py	150	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	151	uncovered	string	"words_typed"	""
+{tools}/bench/linux_full_catalogue.py	157	uncovered	string	"/proc/%d/stat"	""
+{tools}/bench/linux_full_catalogue.py	157	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	158	uncovered	string	")"	""
+{tools}/bench/linux_full_catalogue.py	158	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	158	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	159	uncovered	string	"/proc/%d/status"	""
+{tools}/bench/linux_full_catalogue.py	159	uncovered	arithmetic	%	*
+{tools}/bench/linux_full_catalogue.py	160	uncovered	condition	line.startswith("voluntary_ctxt_switches")	True
+{tools}/bench/linux_full_catalogue.py	160	uncovered	condition	line.startswith("voluntary_ctxt_switches")	False
+{tools}/bench/linux_full_catalogue.py	160	uncovered	string	"voluntary_ctxt_switches"	""
+{tools}/bench/linux_full_catalogue.py	161	uncovered	number	11	12
+{tools}/bench/linux_full_catalogue.py	161	uncovered	arithmetic	+	-
+{tools}/bench/linux_full_catalogue.py	161	uncovered	number	12	13
+{tools}/bench/linux_full_catalogue.py	162	uncovered	return	ticks / os.sysconf("SC_CLK_TCK"), int(switches.split()[1])	None
+{tools}/bench/linux_full_catalogue.py	162	uncovered	arithmetic	/	*
+{tools}/bench/linux_full_catalogue.py	162	uncovered	string	"SC_CLK_TCK"	""
+{tools}/bench/linux_full_catalogue.py	162	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	167	uncovered	statement	time.sleep(QUIET_SECONDS)	pass
+{tools}/bench/linux_full_catalogue.py	169	uncovered	statement	time.sleep(seconds)	pass
+{tools}/bench/linux_full_catalogue.py	171	uncovered	return	{ "wakes_per_s": round((later_wakes - wakes) / seconds, 1), "cpu_percent": round((later_cpu - cpu) / seconds * 100, 2), }	None
+{tools}/bench/linux_full_catalogue.py	172	uncovered	string	"wakes_per_s"	""
+{tools}/bench/linux_full_catalogue.py	172	uncovered	arithmetic	-	+
+{tools}/bench/linux_full_catalogue.py	172	uncovered	arithmetic	/	*
+{tools}/bench/linux_full_catalogue.py	172	uncovered	number	1	2
+{tools}/bench/linux_full_catalogue.py	173	uncovered	string	"cpu_percent"	""
+{tools}/bench/linux_full_catalogue.py	173	uncovered	arithmetic	-	+
+{tools}/bench/linux_full_catalogue.py	173	uncovered	arithmetic	/	*
+{tools}/bench/linux_full_catalogue.py	173	uncovered	arithmetic	*	/
+{tools}/bench/linux_full_catalogue.py	173	uncovered	number	100	101
+{tools}/bench/linux_full_catalogue.py	173	uncovered	number	2	3
+{tools}/bench/linux_full_catalogue.py	179	survived	boolean	True	False
+{tools}/bench/linux_full_catalogue.py	180	survived	statement	time.sleep(1.0)	pass
+{tools}/bench/linux_full_catalogue.py	180	survived	number	1.0	2.0
+{tools}/bench/linux_full_catalogue.py	181	survived	statement	session.tap(bench.KEYBOARD, KEY_SPACE)	pass
+{tools}/bench/linux_full_catalogue.py	182	survived	statement	time.sleep(1.0)	pass
+{tools}/bench/linux_full_catalogue.py	182	survived	number	1.0	2.0
+{tools}/bench/linux_full_catalogue.py	194	survived	statement	enable_every_category(session)	pass
+{tools}/bench/linux_full_catalogue.py	195	survived	assignment	session.daemon_flags = []	pass
+{tools}/bench/linux_full_catalogue.py	198	survived	number	10	11
+{tools}/bench/linux_full_catalogue.py	201	survived	string	"spawn_to_ready_ms"	""
+{tools}/bench/linux_full_catalogue.py	201	survived	number	1	2
+{tools}/bench/linux_full_catalogue.py	202	survived	string	"press_to_output_ms"	""
+{tools}/bench/linux_full_catalogue.py	203	survived	string	"release_to_output_ms"	""
+{tools}/bench/linux_full_catalogue.py	204	survived	string	"rollover_to_output_ms"	""
+{tools}/bench/linux_full_catalogue.py	204	survived	arithmetic	//	*
+{tools}/bench/linux_full_catalogue.py	204	survived	number	2	3
+{tools}/bench/linux_full_catalogue.py	205	survived	string	"trigger_to_first_character_ms"	""
+{tools}/bench/linux_full_catalogue.py	206	survived	string	"trigger_to_last_character_ms"	""
+{tools}/bench/linux_full_catalogue.py	207	survived	string	"idle"	""
+{tools}/bench/linux_full_catalogue.py	207	survived	number	8	9
+{tools}/bench/linux_full_catalogue.py	209	survived	statement	bench.stop_daemon(session)	pass
+{tools}/bench/linux_full_catalogue.py	210	survived	string	"daemon_spans"	""
+{tools}/bench/linux_full_catalogue.py	213	survived	number	0	1
+{tools}/bench/linux_full_catalogue.py	215	survived	string	"pasted_expansion"	""
+{tools}/bench/linux_full_catalogue.py	216	survived	statement	bench.stop_daemon(session)	pass
+{tools}/bench/macos-metrics/run.py	22	uncovered	assignment	self.lib = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)	pass
+{tools}/bench/macos-metrics/run.py	22	uncovered	string	"/usr/lib/libproc.dylib"	""
+{tools}/bench/macos-metrics/run.py	22	uncovered	boolean	True	False
+{tools}/bench/macos-metrics/run.py	23	uncovered	assignment	self.lib.proc_listpids.argtypes = [ ctypes.c_uint, ctypes.c_uint, ctypes.c_void_p, ctypes.c_int, ]	pass
+{tools}/bench/macos-metrics/run.py	29	uncovered	assignment	self.lib.proc_listpids.restype = ctypes.c_int	pass
+{tools}/bench/macos-metrics/run.py	30	uncovered	assignment	self.lib.proc_pidpath.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_uint]	pass
+{tools}/bench/macos-metrics/run.py	31	uncovered	assignment	self.lib.proc_pidpath.restype = ctypes.c_int	pass
+{tools}/bench/macos-metrics/run.py	34	uncovered	number	4096	4097
+{tools}/bench/macos-metrics/run.py	35	uncovered	condition	self.lib.proc_pidpath(pid, buffer, len(buffer)) <= 0	True
+{tools}/bench/macos-metrics/run.py	35	uncovered	condition	self.lib.proc_pidpath(pid, buffer, len(buffer)) <= 0	False
+{tools}/bench/macos-metrics/run.py	35	uncovered	comparison	<=	<
+{tools}/bench/macos-metrics/run.py	35	uncovered	comparison	<=	>
+{tools}/bench/macos-metrics/run.py	35	uncovered	number	0	1
+{tools}/bench/macos-metrics/run.py	37	uncovered	return	os.fsdecode(buffer.value)	None
+{tools}/bench/macos-metrics/run.py	40	uncovered	number	1	2
+{tools}/bench/macos-metrics/run.py	40	uncovered	number	0	1
+{tools}/bench/macos-metrics/run.py	40	uncovered	number	0	1
+{tools}/bench/macos-metrics/run.py	41	uncovered	condition	size <= 0	True
+{tools}/bench/macos-metrics/run.py	41	uncovered	condition	size <= 0	False
+{tools}/bench/macos-metrics/run.py	41	uncovered	comparison	<=	<
+{tools}/bench/macos-metrics/run.py	41	uncovered	comparison	<=	>
+{tools}/bench/macos-metrics/run.py	41	uncovered	number	0	1
+{tools}/bench/macos-metrics/run.py	42	uncovered	string	"native process enumeration failed"	""
+{tools}/bench/macos-metrics/run.py	43	uncovered	arithmetic	*	/
+{tools}/bench/macos-metrics/run.py	43	uncovered	arithmetic	//	*
+{tools}/bench/macos-metrics/run.py	43	uncovered	arithmetic	+	-
+{tools}/bench/macos-metrics/run.py	43	uncovered	number	1024	1025
+{tools}/bench/macos-metrics/run.py	44	uncovered	number	1	2
+{tools}/bench/macos-metrics/run.py	44	uncovered	number	0	1
+{tools}/bench/macos-metrics/run.py	45	uncovered	condition	used <= 0 or used >= ctypes.sizeof(buffer)	True
+{tools}/bench/macos-metrics/run.py	45	uncovered	condition	used <= 0 or used >= ctypes.sizeof(buffer)	False
+{tools}/bench/macos-metrics/run.py	45	uncovered	comparison	<=	<
+{tools}/bench/macos-metrics/run.py	45	uncovered	comparison	<=	>
+{tools}/bench/macos-metrics/run.py	45	uncovered	number	0	1
+{tools}/bench/macos-metrics/run.py	45	uncovered	logic	or	and
+{tools}/bench/macos-metrics/run.py	45	uncovered	comparison	>=	>
+{tools}/bench/macos-metrics/run.py	45	uncovered	comparison	>=	<
+{tools}/bench/macos-metrics/run.py	46	uncovered	string	"native process enumeration failed or overflowed"	""
+{tools}/bench/macos-metrics/run.py	47	uncovered	return	[ pid for pid in buffer[: used // ctypes.sizeof(ctypes.c_int)] if pid > 0 and self.path(pid) == str(executable) ]	None
+{tools}/bench/macos-metrics/run.py	49	uncovered	arithmetic	//	*
+{tools}/bench/macos-metrics/run.py	50	uncovered	condition	pid > 0 and self.path(pid) == str(executable)	True
+{tools}/bench/macos-metrics/run.py	50	uncovered	condition	pid > 0 and self.path(pid) == str(executable)	False
+{tools}/bench/macos-metrics/run.py	50	uncovered	comparison	>	>=
+{tools}/bench/macos-metrics/run.py	50	uncovered	comparison	>	<=
+{tools}/bench/macos-metrics/run.py	50	uncovered	number	0	1
+{tools}/bench/macos-metrics/run.py	50	uncovered	logic	and	or
+{tools}/bench/macos-metrics/run.py	50	uncovered	comparison	==	!=
+{tools}/bench/macos-metrics/run.py	55	uncovered	condition	self.path(pid) != str(executable)	True
+{tools}/bench/macos-metrics/run.py	55	uncovered	condition	self.path(pid) != str(executable)	False
+{tools}/bench/macos-metrics/run.py	55	uncovered	comparison	!=	==
+{tools}/bench/macos-metrics/run.py	58	uncovered	statement	os.kill(pid, kind)	pass
+{tools}/bench/macos-metrics/run.py	65	survived	string	"native benchmark did not report success"	""
+{tools}/bench/macos-metrics/run.py	81	survived	string	"native benchmark result has an invalid measurement contract"	""
+{tools}/bench/macos-metrics/run.py	86	uncovered	number	5	6
+{tools}/bench/macos-metrics/run.py	86	uncovered	number	3	4
+{tools}/bench/macos-metrics/run.py	87	uncovered	arithmetic	+	-
+{tools}/bench/macos-metrics/run.py	88	uncovered	condition	True	False
+{tools}/bench/macos-metrics/run.py	90	uncovered	condition	not owners	True
+{tools}/bench/macos-metrics/run.py	90	uncovered	condition	not owners	False
+{tools}/bench/macos-metrics/run.py	90	uncovered	negation	not	
+{tools}/bench/macos-metrics/run.py	93	uncovered	statement	native.signal(pid, executable, kind)	pass
+{tools}/bench/macos-metrics/run.py	94	uncovered	condition	time.monotonic() >= deadline	True
+{tools}/bench/macos-metrics/run.py	94	uncovered	condition	time.monotonic() >= deadline	False
+{tools}/bench/macos-metrics/run.py	94	uncovered	comparison	>=	>
+{tools}/bench/macos-metrics/run.py	94	uncovered	comparison	>=	<
+{tools}/bench/macos-metrics/run.py	96	uncovered	statement	time.sleep(0.1)	pass
+{tools}/bench/macos-metrics/run.py	96	uncovered	number	0.1	1.1
+{tools}/bench/macos-metrics/run.py	97	uncovered	condition	not native.matching(executable)	True
+{tools}/bench/macos-metrics/run.py	97	uncovered	condition	not native.matching(executable)	False
+{tools}/bench/macos-metrics/run.py	97	uncovered	negation	not	
+{tools}/bench/macos-metrics/run.py	99	uncovered	condition	native.matching(executable)	True
+{tools}/bench/macos-metrics/run.py	99	uncovered	condition	native.matching(executable)	False
+{tools}/bench/macos-metrics/run.py	100	uncovered	string	"exact Hammerspoon owner did not exit"	""
+{tools}/bench/macos-metrics/run.py	102	uncovered	statement	launcher.wait(timeout=3)	pass
+{tools}/bench/macos-metrics/run.py	102	uncovered	number	3	4
+{tools}/bench/macos-metrics/run.py	104	uncovered	statement	launcher.terminate()	pass
+{tools}/bench/macos-metrics/run.py	106	uncovered	statement	launcher.wait(timeout=3)	pass
+{tools}/bench/macos-metrics/run.py	106	uncovered	number	3	4
+{tools}/bench/macos-metrics/run.py	108	uncovered	statement	launcher.kill()	pass
+{tools}/bench/macos-metrics/run.py	109	uncovered	statement	launcher.wait(timeout=3)	pass
+{tools}/bench/macos-metrics/run.py	109	uncovered	number	3	4
+{tools}/bench/macos-metrics/run.py	114	uncovered	statement	parser.add_argument("--app", required=True, type=Path)	pass
+{tools}/bench/macos-metrics/run.py	114	uncovered	string	"--app"	""
+{tools}/bench/macos-metrics/run.py	114	uncovered	boolean	True	False
+{tools}/bench/macos-metrics/run.py	115	uncovered	statement	parser.add_argument( "--output", required=True, type=Path, help="fresh, nonexistent result directory" )	pass
+{tools}/bench/macos-metrics/run.py	116	uncovered	string	"--output"	""
+{tools}/bench/macos-metrics/run.py	116	uncovered	boolean	True	False
+{tools}/bench/macos-metrics/run.py	116	uncovered	string	"fresh, nonexistent result directory"	""
+{tools}/bench/macos-metrics/run.py	119	uncovered	condition	sys.platform != "darwin"	True
+{tools}/bench/macos-metrics/run.py	119	uncovered	condition	sys.platform != "darwin"	False
+{tools}/bench/macos-metrics/run.py	119	uncovered	comparison	!=	==
+{tools}/bench/macos-metrics/run.py	119	uncovered	string	"darwin"	""
+{tools}/bench/macos-metrics/run.py	120	uncovered	statement	parser.error("unsupported: requires native macOS and Hammerspoon")	pass
+{tools}/bench/macos-metrics/run.py	120	uncovered	string	"unsupported: requires native macOS and Hammerspoon"	""
+{tools}/bench/macos-metrics/run.py	121	uncovered	boolean	True	False
+{tools}/bench/macos-metrics/run.py	122	uncovered	condition	not (app / "Contents/MacOS/Hammerspoon").is_file()	True
+{tools}/bench/macos-metrics/run.py	122	uncovered	condition	not (app / "Contents/MacOS/Hammerspoon").is_file()	False
+{tools}/bench/macos-metrics/run.py	122	uncovered	negation	not	
+{tools}/bench/macos-metrics/run.py	122	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	122	uncovered	string	"Contents/MacOS/Hammerspoon"	""
+{tools}/bench/macos-metrics/run.py	123	uncovered	statement	parser.error("--app must identify Hammerspoon.app")	pass
+{tools}/bench/macos-metrics/run.py	123	uncovered	string	"--app must identify Hammerspoon.app"	""
+{tools}/bench/macos-metrics/run.py	125	uncovered	statement	output.mkdir(parents=True, exist_ok=False)	pass
+{tools}/bench/macos-metrics/run.py	125	uncovered	boolean	True	False
+{tools}/bench/macos-metrics/run.py	125	uncovered	boolean	False	True
+{tools}/bench/macos-metrics/run.py	126	uncovered	string	"ergopti-metrics-hs-"	""
+{tools}/bench/macos-metrics/run.py	127	uncovered	string	"status"	""
+{tools}/bench/macos-metrics/run.py	127	uncovered	string	"error"	""
+{tools}/bench/macos-metrics/run.py	127	uncovered	string	"ui"	""
+{tools}/bench/macos-metrics/run.py	127	uncovered	string	"unmeasured"	""
+{tools}/bench/macos-metrics/run.py	127	uncovered	string	"scratch"	""
+{tools}/bench/macos-metrics/run.py	130	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	130	uncovered	string	"Hammerspoon.app/Contents/MacOS/Hammerspoon"	""
+{tools}/bench/macos-metrics/run.py	133	uncovered	statement	subprocess.run( ["/usr/bin/ditto", str(app), str(scratch / "Hammerspoon.app")], check=True, timeout=60 )	pass
+{tools}/bench/macos-metrics/run.py	134	uncovered	string	"/usr/bin/ditto"	""
+{tools}/bench/macos-metrics/run.py	134	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	134	uncovered	string	"Hammerspoon.app"	""
+{tools}/bench/macos-metrics/run.py	134	uncovered	boolean	True	False
+{tools}/bench/macos-metrics/run.py	134	uncovered	number	60	61
+{tools}/bench/macos-metrics/run.py	137	uncovered	statement	shutil.copyfile(here / "init.lua", scratch / "init.lua")	pass
+{tools}/bench/macos-metrics/run.py	137	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	137	uncovered	string	"init.lua"	""
+{tools}/bench/macos-metrics/run.py	137	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	137	uncovered	string	"init.lua"	""
+{tools}/bench/macos-metrics/run.py	138	uncovered	statement	(scratch / "bench-config.json").write_text( json.dumps({"repo_root": str(here.parents[2]), "output_dir": str(output.resolve())}), encoding="utf-8", )	pass
+{tools}/bench/macos-metrics/run.py	138	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	138	uncovered	string	"bench-config.json"	""
+{tools}/bench/macos-metrics/run.py	139	uncovered	string	"repo_root"	""
+{tools}/bench/macos-metrics/run.py	139	uncovered	number	2	3
+{tools}/bench/macos-metrics/run.py	139	uncovered	string	"output_dir"	""
+{tools}/bench/macos-metrics/run.py	140	uncovered	string	"utf-8"	""
+{tools}/bench/macos-metrics/run.py	142	uncovered	assignment	native = NativeProcesses()	pass
+{tools}/bench/macos-metrics/run.py	143	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	143	uncovered	string	"launch.log"	""
+{tools}/bench/macos-metrics/run.py	143	uncovered	string	"wb"	""
+{tools}/bench/macos-metrics/run.py	144	uncovered	assignment	launcher = subprocess.Popen( [ "/usr/bin/open", "-n", "-g", "-W", str(scratch / "Hammerspoon.app"), "--args", "-MJConfigFile", str(scratch / "init.lua"), ], stdout=log, stderr=subprocess.STDOUT, )	pass
+{tools}/bench/macos-metrics/run.py	146	uncovered	string	"/usr/bin/open"	""
+{tools}/bench/macos-metrics/run.py	147	uncovered	string	"-n"	""
+{tools}/bench/macos-metrics/run.py	148	uncovered	string	"-g"	""
+{tools}/bench/macos-metrics/run.py	149	uncovered	string	"-W"	""
+{tools}/bench/macos-metrics/run.py	150	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	150	uncovered	string	"Hammerspoon.app"	""
+{tools}/bench/macos-metrics/run.py	151	uncovered	string	"--args"	""
+{tools}/bench/macos-metrics/run.py	152	uncovered	string	"-MJConfigFile"	""
+{tools}/bench/macos-metrics/run.py	153	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	153	uncovered	string	"init.lua"	""
+{tools}/bench/macos-metrics/run.py	158	uncovered	arithmetic	+	-
+{tools}/bench/macos-metrics/run.py	158	uncovered	number	60	61
+{tools}/bench/macos-metrics/run.py	159	uncovered	boolean	False	True
+{tools}/bench/macos-metrics/run.py	160	uncovered	condition	time.monotonic() < deadline	False
+{tools}/bench/macos-metrics/run.py	160	uncovered	comparison	<	<=
+{tools}/bench/macos-metrics/run.py	160	uncovered	comparison	<	>=
+{tools}/bench/macos-metrics/run.py	161	uncovered	assignment	observed = observed or bool(native.matching(executable))	pass
+{tools}/bench/macos-metrics/run.py	161	uncovered	logic	or	and
+{tools}/bench/macos-metrics/run.py	162	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	162	uncovered	string	"result.json"	""
+{tools}/bench/macos-metrics/run.py	163	uncovered	condition	result_path.exists()	True
+{tools}/bench/macos-metrics/run.py	163	uncovered	condition	result_path.exists()	False
+{tools}/bench/macos-metrics/run.py	165	uncovered	string	"utf-8"	""
+{tools}/bench/macos-metrics/run.py	168	uncovered	statement	time.sleep(0.05)	pass
+{tools}/bench/macos-metrics/run.py	168	uncovered	number	0.05	1.05
+{tools}/bench/macos-metrics/run.py	170	uncovered	statement	validate_result(result)	pass
+{tools}/bench/macos-metrics/run.py	171	uncovered	condition	not observed	True
+{tools}/bench/macos-metrics/run.py	171	uncovered	condition	not observed	False
+{tools}/bench/macos-metrics/run.py	171	uncovered	negation	not	
+{tools}/bench/macos-metrics/run.py	172	uncovered	string	"no exact native Hammerspoon process was observed"	""
+{tools}/bench/macos-metrics/run.py	173	uncovered	statement	report.update( status="ok", native_process_observed=True, gui_paint="unmeasured", result=result, )	pass
+{tools}/bench/macos-metrics/run.py	174	uncovered	string	"ok"	""
+{tools}/bench/macos-metrics/run.py	175	uncovered	boolean	True	False
+{tools}/bench/macos-metrics/run.py	176	uncovered	string	"unmeasured"	""
+{tools}/bench/macos-metrics/run.py	180	uncovered	condition	launcher.poll() is not None	True
+{tools}/bench/macos-metrics/run.py	180	uncovered	condition	launcher.poll() is not None	False
+{tools}/bench/macos-metrics/run.py	180	uncovered	comparison	is not	is
+{tools}/bench/macos-metrics/run.py	181	uncovered	string	"Launch Services exited before a benchmark receipt"	""
+{tools}/bench/macos-metrics/run.py	182	uncovered	statement	time.sleep(0.05)	pass
+{tools}/bench/macos-metrics/run.py	182	uncovered	number	0.05	1.05
+{tools}/bench/macos-metrics/run.py	184	uncovered	string	"native benchmark exceeded the 60-second deadline"	""
+{tools}/bench/macos-metrics/run.py	186	uncovered	assignment	failure = str(error)	pass
+{tools}/bench/macos-metrics/run.py	188	uncovered	condition	launcher is not None	True
+{tools}/bench/macos-metrics/run.py	188	uncovered	condition	launcher is not None	False
+{tools}/bench/macos-metrics/run.py	188	uncovered	comparison	is not	is
+{tools}/bench/macos-metrics/run.py	190	uncovered	statement	cleanup(native, executable, launcher)	pass
+{tools}/bench/macos-metrics/run.py	191	uncovered	assignment	report["cleanup"] = "confirmed"	pass
+{tools}/bench/macos-metrics/run.py	191	uncovered	string	"cleanup"	""
+{tools}/bench/macos-metrics/run.py	191	uncovered	string	"confirmed"	""
+{tools}/bench/macos-metrics/run.py	193	uncovered	assignment	failure = (failure + "; " if failure else "") + "cleanup: " + str(error)	pass
+{tools}/bench/macos-metrics/run.py	193	uncovered	arithmetic	+	-
+{tools}/bench/macos-metrics/run.py	193	uncovered	string	"; "	""
+{tools}/bench/macos-metrics/run.py	193	uncovered	condition	failure	True
+{tools}/bench/macos-metrics/run.py	193	uncovered	condition	failure	False
+{tools}/bench/macos-metrics/run.py	193	uncovered	string	""	"mutated"
+{tools}/bench/macos-metrics/run.py	193	uncovered	arithmetic	+	-
+{tools}/bench/macos-metrics/run.py	193	uncovered	string	"cleanup: "	""
+{tools}/bench/macos-metrics/run.py	193	uncovered	arithmetic	+	-
+{tools}/bench/macos-metrics/run.py	194	uncovered	condition	failure	True
+{tools}/bench/macos-metrics/run.py	194	uncovered	condition	failure	False
+{tools}/bench/macos-metrics/run.py	195	uncovered	statement	report.update(status="error", error=failure)	pass
+{tools}/bench/macos-metrics/run.py	195	uncovered	string	"error"	""
+{tools}/bench/macos-metrics/run.py	196	uncovered	statement	(output / "supervisor.json").write_text( json.dumps(report, indent=2) + "\n", encoding="utf-8" )	pass
+{tools}/bench/macos-metrics/run.py	196	uncovered	arithmetic	/	*
+{tools}/bench/macos-metrics/run.py	196	uncovered	string	"supervisor.json"	""
+{tools}/bench/macos-metrics/run.py	197	uncovered	number	2	3
+{tools}/bench/macos-metrics/run.py	197	uncovered	arithmetic	+	-
+{tools}/bench/macos-metrics/run.py	197	uncovered	string	"\n"	""
+{tools}/bench/macos-metrics/run.py	197	uncovered	string	"utf-8"	""
+{tools}/bench/macos-metrics/run.py	199	uncovered	statement	print(json.dumps(report))	pass
+{tools}/bench/macos-metrics/run.py	200	uncovered	return	0 if report["status"] == "ok" else 1	None
+{tools}/bench/macos-metrics/run.py	200	uncovered	number	0	1
+{tools}/bench/macos-metrics/run.py	200	uncovered	condition	report["status"] == "ok"	True
+{tools}/bench/macos-metrics/run.py	200	uncovered	condition	report["status"] == "ok"	False
+{tools}/bench/macos-metrics/run.py	200	uncovered	string	"status"	""
+{tools}/bench/macos-metrics/run.py	200	uncovered	comparison	==	!=
+{tools}/bench/macos-metrics/run.py	200	uncovered	string	"ok"	""
+{tools}/bench/macos-metrics/run.py	200	uncovered	number	1	2
+{tools}/bench/macos-metrics/run.py	203	survived	condition	__name__ == "__main__"	False
+{tools}/bench/macos-metrics/run.py	203	survived	string	"__main__"	""
+{tools}/bench/macos-metrics/run.py	204	uncovered	statement	sys.exit(main())	pass
+{tools}/dev/ahk/ahk-reload-report.cjs	69	survived	string	' '	''
+{tools}/audit/source-areas.py	20	uncovered	string	f"{ergoptia}/src/{name}"	""
+{tools}/audit/source-areas.py	20	uncovered	string	"windows"	""
+{tools}/audit/source-areas.py	20	uncovered	string	"macos"	""
+{tools}/audit/source-areas.py	20	uncovered	string	"linux"	""
+{tools}/audit/source-areas.py	20	uncovered	string	"_shared"	""
+{tools}/audit/source-areas.py	22	uncovered	string	".ahk .applescript .c .cpp .cs .css .go .h .hpp .html .js .lua .m .mm .ps1 .py .sh .sql .swift"	""
+{tools}/audit/source-areas.py	25	uncovered	string	".conf .def .entitlements .json .keylayout .lock .mod .plist .resolved .rules .service .toml .xml"	""
+{tools}/audit/source-areas.py	28	uncovered	string	"test"	""
+{tools}/audit/source-areas.py	28	uncovered	string	"tests"	""
+{tools}/audit/source-areas.py	28	uncovered	string	"__pycache__"	""
+{tools}/audit/source-areas.py	28	uncovered	string	"node_modules"	""
+{tools}/audit/source-areas.py	28	uncovered	string	".cache"	""
+{tools}/audit/source-areas.py	28	uncovered	string	".build"	""
+{tools}/audit/source-areas.py	28	uncovered	string	"build"	""
+{tools}/audit/source-areas.py	28	uncovered	string	"dist"	""
+{tools}/audit/source-areas.py	28	uncovered	string	"target"	""
+{tools}/audit/source-areas.py	30	uncovered	string	"modules"	""
+{tools}/audit/source-areas.py	30	uncovered	string	"ui"	""
+{tools}/audit/source-areas.py	30	uncovered	string	"native"	""
+{tools}/audit/source-areas.py	30	uncovered	string	"lua"	""
+{tools}/audit/source-areas.py	30	uncovered	string	"python"	""
+{tools}/audit/source-areas.py	30	uncovered	string	"go"	""
+{tools}/audit/source-areas.py	35	uncovered	return	subprocess.run( ["git", "-C", str(root), *arguments], check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, ).stdout	None
+{tools}/audit/source-areas.py	36	uncovered	string	"git"	""
+{tools}/audit/source-areas.py	36	uncovered	string	"-C"	""
+{tools}/audit/source-areas.py	37	uncovered	boolean	True	False
+{tools}/audit/source-areas.py	45	uncovered	string	"rev-parse"	""
+{tools}/audit/source-areas.py	45	uncovered	string	"--verify"	""
+{tools}/audit/source-areas.py	45	uncovered	string	"--end-of-options"	""
+{tools}/audit/source-areas.py	45	uncovered	string	f"{ref}^{{commit}}"	""
+{tools}/audit/source-areas.py	46	uncovered	assignment	sha = sha.decode("ascii").strip()	pass
+{tools}/audit/source-areas.py	46	uncovered	string	"ascii"	""
+{tools}/audit/source-areas.py	47	uncovered	string	"ls-tree"	""
+{tools}/audit/source-areas.py	47	uncovered	string	"-r"	""
+{tools}/audit/source-areas.py	47	uncovered	string	"-z"	""
+{tools}/audit/source-areas.py	47	uncovered	string	"--full-tree"	""
+{tools}/audit/source-areas.py	47	uncovered	string	"--"	""
+{tools}/audit/source-areas.py	49	uncovered	string	b"\0"	b""
+{tools}/audit/source-areas.py	50	uncovered	condition	not entry	True
+{tools}/audit/source-areas.py	50	uncovered	condition	not entry	False
+{tools}/audit/source-areas.py	50	uncovered	negation	not	
+{tools}/audit/source-areas.py	52	uncovered	string	b"\t"	b""
+{tools}/audit/source-areas.py	52	uncovered	number	1	2
+{tools}/audit/source-areas.py	53	uncovered	string	"ascii"	""
+{tools}/audit/source-areas.py	54	uncovered	condition	object_type != "blob"	True
+{tools}/audit/source-areas.py	54	uncovered	condition	object_type != "blob"	False
+{tools}/audit/source-areas.py	54	uncovered	comparison	!=	==
+{tools}/audit/source-areas.py	54	uncovered	string	"blob"	""
+{tools}/audit/source-areas.py	56	uncovered	string	"utf-8"	""
+{tools}/audit/source-areas.py	58	uncovered	number	3	4
+{tools}/audit/source-areas.py	59	uncovered	condition	EXCLUDED_COMPONENTS.intersection(part.lower() for part in relative[:-1]) or any( part.endswith(".dSYM") for part in relative )	True
+{tools}/audit/source-areas.py	59	uncovered	condition	EXCLUDED_COMPONENTS.intersection(part.lower() for part in relative[:-1]) or any( part.endswith(".dSYM") for part in relative )	False
+{tools}/audit/source-areas.py	59	uncovered	sign	-	
+{tools}/audit/source-areas.py	59	uncovered	number	1	2
+{tools}/audit/source-areas.py	59	uncovered	logic	or	and
+{tools}/audit/source-areas.py	60	uncovered	string	".dSYM"	""
+{tools}/audit/source-areas.py	63	uncovered	sign	-	
+{tools}/audit/source-areas.py	63	uncovered	number	1	2
+{tools}/audit/source-areas.py	64	uncovered	condition	filename.endswith("_test.go")	True
+{tools}/audit/source-areas.py	64	uncovered	condition	filename.endswith("_test.go")	False
+{tools}/audit/source-areas.py	64	uncovered	string	"_test.go"	""
+{tools}/audit/source-areas.py	67	uncovered	condition	suffix in CODE_SUFFIXES	True
+{tools}/audit/source-areas.py	67	uncovered	condition	suffix in CODE_SUFFIXES	False
+{tools}/audit/source-areas.py	67	uncovered	comparison	in	not in
+{tools}/audit/source-areas.py	68	uncovered	string	"code"	""
+{tools}/audit/source-areas.py	69	uncovered	condition	suffix in DECLARATION_SUFFIXES	True
+{tools}/audit/source-areas.py	69	uncovered	condition	suffix in DECLARATION_SUFFIXES	False
+{tools}/audit/source-areas.py	69	uncovered	comparison	in	not in
+{tools}/audit/source-areas.py	70	uncovered	assignment	kind = "declaration"	pass
+{tools}/audit/source-areas.py	70	uncovered	string	"declaration"	""
+{tools}/audit/source-areas.py	72	uncovered	condition	not suffix and mode == "100755" and git(root, "cat-file", "blob", blob).startswith(b"#!")	True
+{tools}/audit/source-areas.py	72	uncovered	condition	not suffix and mode == "100755" and git(root, "cat-file", "blob", blob).startswith(b"#!")	False
+{tools}/audit/source-areas.py	72	uncovered	negation	not	
+{tools}/audit/source-areas.py	73	uncovered	logic	and	or
+{tools}/audit/source-areas.py	73	uncovered	comparison	==	!=
+{tools}/audit/source-areas.py	73	uncovered	string	"100755"	""
+{tools}/audit/source-areas.py	74	uncovered	logic	and	or
+{tools}/audit/source-areas.py	74	uncovered	string	"cat-file"	""
+{tools}/audit/source-areas.py	74	uncovered	string	"blob"	""
+{tools}/audit/source-areas.py	74	uncovered	string	b"#!"	b""
+{tools}/audit/source-areas.py	76	uncovered	assignment	kind = "code"	pass
+{tools}/audit/source-areas.py	76	uncovered	string	"code"	""
+{tools}/audit/source-areas.py	79	uncovered	string	"shared"	""
+{tools}/audit/source-areas.py	79	uncovered	condition	parts[2] == "_shared"	True
+{tools}/audit/source-areas.py	79	uncovered	condition	parts[2] == "_shared"	False
+{tools}/audit/source-areas.py	79	uncovered	number	2	3
+{tools}/audit/source-areas.py	79	uncovered	comparison	==	!=
+{tools}/audit/source-areas.py	79	uncovered	string	"_shared"	""
+{tools}/audit/source-areas.py	79	uncovered	number	2	3
+{tools}/audit/source-areas.py	80	uncovered	string	"/"	""
+{tools}/audit/source-areas.py	80	uncovered	number	2	3
+{tools}/audit/source-areas.py	80	uncovered	condition	relative[0] in GROUPED_COMPONENTS	True
+{tools}/audit/source-areas.py	80	uncovered	condition	relative[0] in GROUPED_COMPONENTS	False
+{tools}/audit/source-areas.py	80	uncovered	number	0	1
+{tools}/audit/source-areas.py	80	uncovered	comparison	in	not in
+{tools}/audit/source-areas.py	80	uncovered	number	0	1
+{tools}/audit/source-areas.py	81	uncovered	string	"vendor"	""
+{tools}/audit/source-areas.py	81	uncovered	comparison	in	not in
+{tools}/audit/source-areas.py	81	uncovered	sign	-	
+{tools}/audit/source-areas.py	81	uncovered	number	1	2
+{tools}/audit/source-areas.py	82	uncovered	string	"_generated"	""
+{tools}/audit/source-areas.py	82	uncovered	string	"generated"	""
+{tools}/audit/source-areas.py	82	uncovered	sign	-	
+{tools}/audit/source-areas.py	82	uncovered	number	1	2
+{tools}/audit/source-areas.py	82	uncovered	logic	or	and
+{tools}/audit/source-areas.py	83	uncovered	string	".generated."	""
+{tools}/audit/source-areas.py	83	uncovered	comparison	in	not in
+{tools}/audit/source-areas.py	88	uncovered	string	"os"	""
+{tools}/audit/source-areas.py	89	uncovered	string	"area"	""
+{tools}/audit/source-areas.py	90	uncovered	string	"code_files"	""
+{tools}/audit/source-areas.py	90	uncovered	number	0	1
+{tools}/audit/source-areas.py	91	uncovered	string	"declaration_files"	""
+{tools}/audit/source-areas.py	91	uncovered	number	0	1
+{tools}/audit/source-areas.py	92	uncovered	string	"vendor_path_files"	""
+{tools}/audit/source-areas.py	92	uncovered	number	0	1
+{tools}/audit/source-areas.py	93	uncovered	string	"generated_path_files"	""
+{tools}/audit/source-areas.py	93	uncovered	number	0	1
+{tools}/audit/source-areas.py	94	uncovered	string	"members"	""
+{tools}/audit/source-areas.py	97	uncovered	assignment	group[f"{kind}_files"] += 1	pass
+{tools}/audit/source-areas.py	97	uncovered	string	f"{kind}_files"	""
+{tools}/audit/source-areas.py	97	uncovered	arithmetic	+=	-=
+{tools}/audit/source-areas.py	97	uncovered	number	1	2
+{tools}/audit/source-areas.py	98	uncovered	assignment	group["vendor_path_files"] += int(vendor)	pass
+{tools}/audit/source-areas.py	98	uncovered	string	"vendor_path_files"	""
+{tools}/audit/source-areas.py	98	uncovered	arithmetic	+=	-=
+{tools}/audit/source-areas.py	99	uncovered	assignment	group["generated_path_files"] += int(generated)	pass
+{tools}/audit/source-areas.py	99	uncovered	string	"generated_path_files"	""
+{tools}/audit/source-areas.py	99	uncovered	arithmetic	+=	-=
+{tools}/audit/source-areas.py	100	uncovered	statement	group["members"].append( { "path": name, "git_blob": blob, "git_mode": mode, "kind": kind, "vendor_path": vendor, "generated_path": generated, } )	pass
+{tools}/audit/source-areas.py	100	uncovered	string	"members"	""
+{tools}/audit/source-areas.py	102	uncovered	string	"path"	""
+{tools}/audit/source-areas.py	103	uncovered	string	"git_blob"	""
+{tools}/audit/source-areas.py	104	uncovered	string	"git_mode"	""
+{tools}/audit/source-areas.py	105	uncovered	string	"kind"	""
+{tools}/audit/source-areas.py	106	uncovered	string	"vendor_path"	""
+{tools}/audit/source-areas.py	107	uncovered	string	"generated_path"	""
+{tools}/audit/source-areas.py	112	uncovered	assignment	group = groups[key]	pass
+{tools}/audit/source-areas.py	113	uncovered	statement	group["members"].sort(key=lambda member: member["path"])	pass
+{tools}/audit/source-areas.py	113	uncovered	string	"members"	""
+{tools}/audit/source-areas.py	113	uncovered	string	"path"	""
+{tools}/audit/source-areas.py	114	uncovered	statement	areas.append(group)	pass
+{tools}/audit/source-areas.py	115	uncovered	return	{ "schema_version": 1, "audited_sha": sha, "meaning": ( "Tracked source/declaration navigation for the stated roots, suffixes and exclusions. " "Not feature availability, inspected coverage or complet	None
+{tools}/audit/source-areas.py	116	uncovered	string	"schema_version"	""
+{tools}/audit/source-areas.py	116	uncovered	number	1	2
+{tools}/audit/source-areas.py	117	uncovered	string	"audited_sha"	""
+{tools}/audit/source-areas.py	118	uncovered	string	"meaning"	""
+{tools}/audit/source-areas.py	119	uncovered	string	"Tracked source/declaration navigation for the stated roots, suffixes and exclusions. " "Not feature availability, inspected coverage or complete audit proof. Vendor/generated " "flags indicate paths 	""
+{tools}/audit/source-areas.py	123	uncovered	string	"roots"	""
+{tools}/audit/source-areas.py	124	uncovered	string	"code_suffixes"	""
+{tools}/audit/source-areas.py	125	uncovered	string	"declaration_suffixes"	""
+{tools}/audit/source-areas.py	126	uncovered	string	"extensionless_code"	""
+{tools}/audit/source-areas.py	126	uncovered	string	"executable Git blob beginning with #!"	""
+{tools}/audit/source-areas.py	127	uncovered	string	"excluded_components"	""
+{tools}/audit/source-areas.py	128	uncovered	string	"exclusion_matching"	""
+{tools}/audit/source-areas.py	129	uncovered	string	"Directory components compare case-insensitively. Test-named files outside excluded " "directories remain unless explicitly listed: test_prediction.lua is a runtime feature."	""
+{tools}/audit/source-areas.py	132	uncovered	string	"excluded_patterns"	""
+{tools}/audit/source-areas.py	132	uncovered	string	"*_test.go"	""
+{tools}/audit/source-areas.py	132	uncovered	string	"*.dSYM/**"	""
+{tools}/audit/source-areas.py	133	uncovered	string	"areas"	""
+{tools}/audit/source-areas.py	140	uncovered	statement	parser.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[2])	pass
+{tools}/audit/source-areas.py	140	uncovered	string	"--source-root"	""
+{tools}/audit/source-areas.py	140	uncovered	number	2	3
+{tools}/audit/source-areas.py	141	uncovered	statement	parser.add_argument( "--ref", default="HEAD", help="Commit or revision to enumerate (default HEAD)." )	pass
+{tools}/audit/source-areas.py	142	uncovered	string	"--ref"	""
+{tools}/audit/source-areas.py	142	uncovered	string	"HEAD"	""
+{tools}/audit/source-areas.py	142	uncovered	string	"Commit or revision to enumerate (default HEAD)."	""
+{tools}/audit/source-areas.py	144	uncovered	statement	parser.add_argument("--output", type=Path, help="JSON destination; omit to write stdout.")	pass
+{tools}/audit/source-areas.py	144	uncovered	string	"--output"	""
+{tools}/audit/source-areas.py	144	uncovered	string	"JSON destination; omit to write stdout."	""
+{tools}/audit/source-areas.py	145	uncovered	statement	parser.add_argument( "--check", action="store_true", help="Check parsed JSON values and UTF-8/LF without writing.", )	pass
+{tools}/audit/source-areas.py	146	uncovered	string	"--check"	""
+{tools}/audit/source-areas.py	147	uncovered	string	"store_true"	""
+{tools}/audit/source-areas.py	148	uncovered	string	"Check parsed JSON values and UTF-8/LF without writing."	""
+{tools}/audit/source-areas.py	151	uncovered	condition	options.check and options.output is None	True
+{tools}/audit/source-areas.py	151	uncovered	condition	options.check and options.output is None	False
+{tools}/audit/source-areas.py	151	uncovered	logic	and	or
+{tools}/audit/source-areas.py	151	uncovered	comparison	is	is not
+{tools}/audit/source-areas.py	152	uncovered	statement	parser.error("--check requires --output")	pass
+{tools}/audit/source-areas.py	152	uncovered	string	"--check requires --output"	""
+{tools}/audit/source-areas.py	155	uncovered	boolean	False	True
+{tools}/audit/source-areas.py	155	uncovered	string	","	""
+{tools}/audit/source-areas.py	155	uncovered	string	":"	""
+{tools}/audit/source-areas.py	155	uncovered	arithmetic	+	-
+{tools}/audit/source-areas.py	155	uncovered	string	"\n"	""
+{tools}/audit/source-areas.py	156	uncovered	condition	options.check	True
+{tools}/audit/source-areas.py	156	uncovered	condition	options.check	False
+{tools}/audit/source-areas.py	158	uncovered	condition	b"\r" in existing or not existing.endswith(b"\n")	True
+{tools}/audit/source-areas.py	158	uncovered	condition	b"\r" in existing or not existing.endswith(b"\n")	False
+{tools}/audit/source-areas.py	158	uncovered	string	b"\r"	b""
+{tools}/audit/source-areas.py	158	uncovered	comparison	in	not in
+{tools}/audit/source-areas.py	158	uncovered	logic	or	and
+{tools}/audit/source-areas.py	158	uncovered	negation	not	
+{tools}/audit/source-areas.py	158	uncovered	string	b"\n"	b""
+{tools}/audit/source-areas.py	159	uncovered	string	"output must use LF and end with a newline"	""
+{tools}/audit/source-areas.py	160	uncovered	string	"utf-8"	""
+{tools}/audit/source-areas.py	161	uncovered	condition	json.dumps(parsed, sort_keys=True) != json.dumps(document, sort_keys=True)	True
+{tools}/audit/source-areas.py	161	uncovered	condition	json.dumps(parsed, sort_keys=True) != json.dumps(document, sort_keys=True)	False
+{tools}/audit/source-areas.py	161	uncovered	boolean	True	False
+{tools}/audit/source-areas.py	161	uncovered	comparison	!=	==
+{tools}/audit/source-areas.py	161	uncovered	boolean	True	False
+{tools}/audit/source-areas.py	162	uncovered	statement	print( "source-areas: output differs from the selected commit census", file=sys.stderr )	pass
+{tools}/audit/source-areas.py	163	uncovered	string	"source-areas: output differs from the selected commit census"	""
+{tools}/audit/source-areas.py	165	uncovered	return	1	None
+{tools}/audit/source-areas.py	165	uncovered	number	1	2
+{tools}/audit/source-areas.py	166	uncovered	string	"members"	""
+{tools}/audit/source-areas.py	166	uncovered	string	"areas"	""
+{tools}/audit/source-areas.py	167	uncovered	statement	print(f"source-areas: OK {count} members at {document['audited_sha']}")	pass
+{tools}/audit/source-areas.py	167	uncovered	string	f"source-areas: OK {count} members at {document['audited_sha']}"	""
+{tools}/audit/source-areas.py	167	uncovered	string	'audited_sha'	""
+{tools}/audit/source-areas.py	168	uncovered	condition	options.output	True
+{tools}/audit/source-areas.py	168	uncovered	condition	options.output	False
+{tools}/audit/source-areas.py	169	uncovered	statement	options.output.write_bytes(encoded)	pass
+{tools}/audit/source-areas.py	171	uncovered	statement	sys.stdout.buffer.write(encoded)	pass
+{tools}/audit/source-areas.py	173	uncovered	statement	print(f"source-areas: {error}", file=sys.stderr)	pass
+{tools}/audit/source-areas.py	173	uncovered	string	f"source-areas: {error}"	""
+{tools}/audit/source-areas.py	174	uncovered	return	1	None
+{tools}/audit/source-areas.py	174	uncovered	number	1	2
+{tools}/audit/source-areas.py	175	uncovered	return	0	None
+{tools}/audit/source-areas.py	175	uncovered	number	0	1
+{tools}/audit/source-areas.py	178	uncovered	condition	__name__ == "__main__"	True
+{tools}/audit/source-areas.py	178	uncovered	condition	__name__ == "__main__"	False
+{tools}/audit/source-areas.py	178	uncovered	comparison	==	!=
+{tools}/audit/source-areas.py	178	uncovered	string	"__main__"	""
+{tools}/dev/field-report/field-ips-summary.py	55	survived	logic	or	and
+{tools}/dev/field-report/field-ips-summary.py	79	survived	string	""	"mutated"
+{tools}/dev/field-report/field-ips-summary.py	80	survived	string	""	"mutated"
+{tools}/bench/metrics-windows.cjs	70	survived	string	'/'	''
+{tools}/bench/metrics-windows.cjs	99	uncovered	number	0	1
+{tools}/bench/metrics-windows.cjs	99	uncovered	number	0	1
+{tools}/bench/metrics-windows.cjs	100	uncovered	statement	new PerformanceObserver((list) => { for (const entry of list.getEntries()) window.__speed.longest = Math.max(window.__speed.longest, entry.duration); }).observe({ entryTypes: ['longtask'] })	void 0
+{tools}/bench/metrics-windows.cjs	103	uncovered	string	'longtask'	''
+{tools}/bench/metrics-windows.cjs	106	uncovered	string	'main'	''
+{tools}/bench/metrics-windows.cjs	106	uncovered	logic	||	&&
+{tools}/bench/metrics-windows.cjs	107	uncovered	logic	&&	||
+{tools}/bench/metrics-windows.cjs	108	uncovered	condition	walker && walker.nextNode()	false
+{tools}/bench/metrics-windows.cjs	108	uncovered	logic	&&	||
+{tools}/bench/metrics-windows.cjs	112	uncovered	condition	/[1-9]/.test(text) && parent.getClientRects().length && !parent.closest( 'form, nav, header:not(main header), button, select, label, script, style' )	true
+{tools}/bench/metrics-windows.cjs	112	uncovered	condition	/[1-9]/.test(text) && parent.getClientRects().length && !parent.closest( 'form, nav, header:not(main header), button, select, label, script, style' )	false
+{tools}/bench/metrics-windows.cjs	112	uncovered	string	/[1-9]/	/(?!)/
+{tools}/bench/metrics-windows.cjs	112	uncovered	logic	&&	||
+{tools}/bench/metrics-windows.cjs	113	uncovered	logic	&&	||
+{tools}/bench/metrics-windows.cjs	114	uncovered	negation	!	
+{tools}/bench/metrics-windows.cjs	115	uncovered	string	'form, nav, header:not(main header), button, select, label, script, style'	''
+{tools}/bench/metrics-windows.cjs	122	uncovered	statement	requestAnimationFrame(look)	void 0
+{tools}/bench/metrics-windows.cjs	124	uncovered	statement	requestAnimationFrame(look)	void 0
+{tools}/bench/metrics-windows.cjs	129	uncovered	return	window.__speed?.first > 0	undefined
+{tools}/bench/metrics-windows.cjs	129	uncovered	comparison	>	>=
+{tools}/bench/metrics-windows.cjs	129	uncovered	comparison	>	<=
+{tools}/bench/metrics-windows.cjs	129	uncovered	number	0	1
+{tools}/bench/metrics-windows.cjs	134	uncovered	return	{ ...window.__speed, elements: document.querySelectorAll('*').length }	undefined
+{tools}/bench/metrics-windows.cjs	136	uncovered	string	'*'	''
+{tools}/bench/metrics-windows.cjs	159	survived	arithmetic	++	--
+{tools}/bench/metrics-windows.cjs	193	survived	boolean	true	false
+{tools}/locale/check_locales.py	34	uncovered	statement	sys.path.insert(0, str(Path(__file__).resolve().parents[2]))	pass
+{tools}/locale/check_locales.py	34	uncovered	number	0	1
+{tools}/locale/check_locales.py	34	uncovered	number	2	3
+{tools}/locale/check_locales.py	46	uncovered	string	"core/i18n/data/locales"	""
+{tools}/locale/check_locales.py	47	uncovered	string	"en"	""
+{tools}/locale/check_locales.py	59	uncovered	string	"utf-8-sig"	""
+{tools}/locale/check_locales.py	61	uncovered	condition	not isinstance(data, dict)	True
+{tools}/locale/check_locales.py	61	uncovered	condition	not isinstance(data, dict)	False
+{tools}/locale/check_locales.py	61	uncovered	negation	not	
+{tools}/locale/check_locales.py	62	uncovered	string	f"{path.name}: top-level value must be an object"	""
+{tools}/locale/check_locales.py	63	uncovered	return	data	None
+{tools}/locale/check_locales.py	77	uncovered	string	"w"	""
+{tools}/locale/check_locales.py	77	uncovered	string	"utf-8"	""
+{tools}/locale/check_locales.py	77	uncovered	string	"\n"	""
+{tools}/locale/check_locales.py	78	uncovered	statement	json.dump(sorted_data, f, ensure_ascii=False, indent="\t")	pass
+{tools}/locale/check_locales.py	78	uncovered	boolean	False	True
+{tools}/locale/check_locales.py	78	uncovered	string	"\t"	""
+{tools}/locale/check_locales.py	79	uncovered	statement	f.write("\n")	pass
+{tools}/locale/check_locales.py	79	uncovered	string	"\n"	""
+{tools}/locale/check_locales.py	99	uncovered	arithmetic	-	+
+{tools}/locale/check_locales.py	100	uncovered	arithmetic	-	+
+{tools}/locale/check_locales.py	103	uncovered	number	1	2
+{tools}/locale/check_locales.py	103	uncovered	condition	locale[k] == reference[k]	True
+{tools}/locale/check_locales.py	103	uncovered	condition	locale[k] == reference[k]	False
+{tools}/locale/check_locales.py	103	uncovered	comparison	==	!=
+{tools}/locale/check_locales.py	104	uncovered	return	missing, extra, same_val	None
+{tools}/locale/check_locales.py	124	uncovered	assignment	out[k] = locale.get(k, reference[k])	pass
+{tools}/locale/check_locales.py	125	uncovered	return	out	None
+{tools}/locale/check_locales.py	137	uncovered	string	"Check (or fix) the key set of every locale against en.json."	""
+{tools}/locale/check_locales.py	139	uncovered	statement	parser.add_argument( "--fix", action="store_true", help="Rewrite each locale so its key set matches en.json exactly.", )	pass
+{tools}/locale/check_locales.py	140	uncovered	string	"--fix"	""
+{tools}/locale/check_locales.py	141	uncovered	string	"store_true"	""
+{tools}/locale/check_locales.py	142	uncovered	string	"Rewrite each locale so its key set matches en.json exactly."	""
+{tools}/locale/check_locales.py	146	uncovered	arithmetic	/	*
+{tools}/locale/check_locales.py	146	uncovered	string	f"{REFERENCE}.json"	""
+{tools}/locale/check_locales.py	147	uncovered	condition	not ref_path.is_file()	True
+{tools}/locale/check_locales.py	147	uncovered	condition	not ref_path.is_file()	False
+{tools}/locale/check_locales.py	147	uncovered	negation	not	
+{tools}/locale/check_locales.py	148	uncovered	statement	print(f"ERROR: reference locale not found at {ref_path}", file=sys.stderr)	pass
+{tools}/locale/check_locales.py	148	uncovered	string	f"ERROR: reference locale not found at {ref_path}"	""
+{tools}/locale/check_locales.py	149	uncovered	return	2	None
+{tools}/locale/check_locales.py	149	uncovered	number	2	3
+{tools}/locale/check_locales.py	152	uncovered	statement	print(f"Reference {REFERENCE}.json: {ref_count} keys")	pass
+{tools}/locale/check_locales.py	152	uncovered	string	f"Reference {REFERENCE}.json: {ref_count} keys"	""
+{tools}/locale/check_locales.py	153	uncovered	statement	print()	pass
+{tools}/locale/check_locales.py	154	uncovered	statement	print(f"{'Locale':<8}{'Total':>8}{'Missing':>10}{'Extra':>8}{'Untranslated':>15}")	pass
+{tools}/locale/check_locales.py	154	uncovered	string	f"{'Locale':<8}{'Total':>8}{'Missing':>10}{'Extra':>8}{'Untranslated':>15}"	""
+{tools}/locale/check_locales.py	154	uncovered	string	'Locale'	""
+{tools}/locale/check_locales.py	154	uncovered	string	'Total'	""
+{tools}/locale/check_locales.py	154	uncovered	string	'Missing'	""
+{tools}/locale/check_locales.py	154	uncovered	string	'Extra'	""
+{tools}/locale/check_locales.py	154	uncovered	string	'Untranslated'	""
+{tools}/locale/check_locales.py	156	uncovered	boolean	False	True
+{tools}/locale/check_locales.py	157	uncovered	string	"*.json"	""
+{tools}/locale/check_locales.py	162	uncovered	condition	path.read_bytes()[:3] == b"\xef\xbb\xbf"	True
+{tools}/locale/check_locales.py	162	uncovered	condition	path.read_bytes()[:3] == b"\xef\xbb\xbf"	False
+{tools}/locale/check_locales.py	162	uncovered	number	3	4
+{tools}/locale/check_locales.py	162	uncovered	comparison	==	!=
+{tools}/locale/check_locales.py	162	uncovered	string	b"\xef\xbb\xbf"	b""
+{tools}/locale/check_locales.py	163	uncovered	condition	args.fix	True
+{tools}/locale/check_locales.py	163	uncovered	condition	args.fix	False
+{tools}/locale/check_locales.py	164	uncovered	statement	dump_locale(path, load_locale(path))	pass
+{tools}/locale/check_locales.py	165	uncovered	statement	print(f" -> {path.name}: stripped UTF-8 BOM")	pass
+{tools}/locale/check_locales.py	165	uncovered	string	f" -> {path.name}: stripped UTF-8 BOM"	""
+{tools}/locale/check_locales.py	167	uncovered	statement	print(f" - BOM: {path.name} starts with a UTF-8 BOM (run --fix)")	pass
+{tools}/locale/check_locales.py	167	uncovered	string	f" - BOM: {path.name} starts with a UTF-8 BOM (run --fix)"	""
+{tools}/locale/check_locales.py	168	uncovered	assignment	failed = True	pass
+{tools}/locale/check_locales.py	168	uncovered	boolean	True	False
+{tools}/locale/check_locales.py	172	uncovered	condition	code == REFERENCE	True
+{tools}/locale/check_locales.py	172	uncovered	condition	code == REFERENCE	False
+{tools}/locale/check_locales.py	172	uncovered	comparison	==	!=
+{tools}/locale/check_locales.py	176	uncovered	string	"OK"	""
+{tools}/locale/check_locales.py	176	uncovered	condition	not missing and not extra	True
+{tools}/locale/check_locales.py	176	uncovered	condition	not missing and not extra	False
+{tools}/locale/check_locales.py	176	uncovered	negation	not	
+{tools}/locale/check_locales.py	176	uncovered	logic	and	or
+{tools}/locale/check_locales.py	176	uncovered	negation	not	
+{tools}/locale/check_locales.py	176	uncovered	string	"FAIL"	""
+{tools}/locale/check_locales.py	177	uncovered	statement	print( f"{code:<8}{len(locale):>8}{len(missing):>10}{len(extra):>8}{same_val:>15} {status}" )	pass
+{tools}/locale/check_locales.py	178	uncovered	string	f"{code:<8}{len(locale):>8}{len(missing):>10}{len(extra):>8}{same_val:>15} {status}"	""
+{tools}/locale/check_locales.py	180	uncovered	condition	missing or extra	True
+{tools}/locale/check_locales.py	180	uncovered	condition	missing or extra	False
+{tools}/locale/check_locales.py	180	uncovered	logic	or	and
+{tools}/locale/check_locales.py	181	uncovered	assignment	failed = True	pass
+{tools}/locale/check_locales.py	181	uncovered	boolean	True	False
+{tools}/locale/check_locales.py	182	uncovered	condition	args.fix	True
+{tools}/locale/check_locales.py	182	uncovered	condition	args.fix	False
+{tools}/locale/check_locales.py	184	uncovered	statement	dump_locale(path, fixed)	pass
+{tools}/locale/check_locales.py	185	uncovered	statement	print(f" -> {path.name}: rewrote (added {len(missing)}, removed {len(extra)})")	pass
+{tools}/locale/check_locales.py	185	uncovered	string	f" -> {path.name}: rewrote (added {len(missing)}, removed {len(extra)})"	""
+{tools}/locale/check_locales.py	187	uncovered	number	5	6
+{tools}/locale/check_locales.py	188	uncovered	statement	print(f" - missing: {k}")	pass
+{tools}/locale/check_locales.py	188	uncovered	string	f" - missing: {k}"	""
+{tools}/locale/check_locales.py	189	uncovered	condition	len(missing) > 5	True
+{tools}/locale/check_locales.py	189	uncovered	condition	len(missing) > 5	False
+{tools}/locale/check_locales.py	189	uncovered	comparison	>	>=
+{tools}/locale/check_locales.py	189	uncovered	comparison	>	<=
+{tools}/locale/check_locales.py	189	uncovered	number	5	6
+{tools}/locale/check_locales.py	190	uncovered	statement	print(f" - ... and {len(missing) - 5} more missing")	pass
+{tools}/locale/check_locales.py	190	uncovered	string	f" - ... and {len(missing) - 5} more missing"	""
+{tools}/locale/check_locales.py	190	uncovered	arithmetic	-	+
+{tools}/locale/check_locales.py	190	uncovered	number	5	6
+{tools}/locale/check_locales.py	191	uncovered	number	5	6
+{tools}/locale/check_locales.py	192	uncovered	statement	print(f" - extra: {k}")	pass
+{tools}/locale/check_locales.py	192	uncovered	string	f" - extra: {k}"	""
+{tools}/locale/check_locales.py	193	uncovered	condition	len(extra) > 5	True
+{tools}/locale/check_locales.py	193	uncovered	condition	len(extra) > 5	False
+{tools}/locale/check_locales.py	193	uncovered	comparison	>	>=
+{tools}/locale/check_locales.py	193	uncovered	comparison	>	<=
+{tools}/locale/check_locales.py	193	uncovered	number	5	6
+{tools}/locale/check_locales.py	194	uncovered	statement	print(f" - ... and {len(extra) - 5} more extra")	pass
+{tools}/locale/check_locales.py	194	uncovered	string	f" - ... and {len(extra) - 5} more extra"	""
+{tools}/locale/check_locales.py	194	uncovered	arithmetic	-	+
+{tools}/locale/check_locales.py	194	uncovered	number	5	6
+{tools}/locale/check_locales.py	196	uncovered	statement	print()	pass
+{tools}/locale/check_locales.py	197	uncovered	condition	failed and not args.fix	True
+{tools}/locale/check_locales.py	197	uncovered	condition	failed and not args.fix	False
+{tools}/locale/check_locales.py	197	uncovered	logic	and	or
+{tools}/locale/check_locales.py	197	uncovered	negation	not	
+{tools}/locale/check_locales.py	198	uncovered	statement	print("ERROR: locale key sets diverge from en.json. Run with --fix to auto-correct.")	pass
+{tools}/locale/check_locales.py	198	uncovered	string	"ERROR: locale key sets diverge from en.json. Run with --fix to auto-correct."	""
+{tools}/locale/check_locales.py	199	uncovered	return	1	None
+{tools}/locale/check_locales.py	199	uncovered	number	1	2
+{tools}/locale/check_locales.py	200	uncovered	condition	failed and args.fix	True
+{tools}/locale/check_locales.py	200	uncovered	condition	failed and args.fix	False
+{tools}/locale/check_locales.py	200	uncovered	logic	and	or
+{tools}/locale/check_locales.py	201	uncovered	statement	print("Locales fixed. Re-run without --fix to verify.")	pass
+{tools}/locale/check_locales.py	201	uncovered	string	"Locales fixed. Re-run without --fix to verify."	""
+{tools}/locale/check_locales.py	202	uncovered	return	0	None
+{tools}/locale/check_locales.py	202	uncovered	number	0	1
+{tools}/locale/check_locales.py	203	uncovered	statement	print("All locales mirror en.json's key set.")	pass
+{tools}/locale/check_locales.py	203	uncovered	string	"All locales mirror en.json's key set."	""
+{tools}/locale/check_locales.py	204	uncovered	return	0	None
+{tools}/locale/check_locales.py	204	uncovered	number	0	1
+{tools}/locale/check_locales.py	207	uncovered	condition	__name__ == "__main__"	True
+{tools}/locale/check_locales.py	207	uncovered	condition	__name__ == "__main__"	False
+{tools}/locale/check_locales.py	207	uncovered	comparison	==	!=
+{tools}/locale/check_locales.py	207	uncovered	string	"__main__"	""
+{tools}/locale/check_locales.py	208	uncovered	statement	sys.exit(main(sys.argv[1:]))	pass
+{tools}/locale/check_locales.py	208	uncovered	number	1	2
+{tools}/dev/ahk/ahk-reload-trace.cjs	34	survived	number	800	801
+{tools}/dev/ahk/ahk-reload-trace.cjs	129	survived	number	0	1
+{tools}/dev/ahk/ahk-reload-trace.cjs	131	survived	comparison	<=	<
+{tools}/dev/ahk/ahk-reload-trace.cjs	135	survived	comparison	<	<=
+{tools}/dev/ahk/ahk-reload-trace.cjs	143	survived	number	1	2
+{tools}/dev/ahk/ahk-reload-trace.cjs	145	survived	comparison	>=	>
+{tools}/dev/ahk/ahk-reload-trace.cjs	145	survived	number	0	1
+{tools}/dev/ahk/ahk-reload-trace.cjs	196	survived	string	'utf8'	''
+{tools}/bench/linux-metrics-reader.py	25	survived	comparison	>	>=
+{tools}/bench/linux-metrics-reader.py	25	survived	number	8000000	8000001
+{tools}/dev/regen-staged.cjs	94	survived	number	0	1
+{tools}/dev/coordinator/renumber-suite-ordinals.cjs	39	survived	number	0	1
+{tools}/dev/coordinator/renumber-suite-ordinals.cjs	40	survived	string	'utf8'	''
+{tools.lib}/git_bash.py	50	uncovered	string	"git"	""
+{tools.lib}/git_bash.py	50	uncovered	string	"--exec-path"	""
+{tools.lib}/git_bash.py	50	uncovered	boolean	True	False
+{tools.lib}/git_bash.py	50	uncovered	boolean	True	False
+{tools.lib}/git_bash.py	50	uncovered	boolean	False	True
+{tools.lib}/git_bash.py	51	uncovered	condition	result.returncode != 0 or not result.stdout.strip()	True
+{tools.lib}/git_bash.py	51	uncovered	condition	result.returncode != 0 or not result.stdout.strip()	False
+{tools.lib}/git_bash.py	51	uncovered	comparison	!=	==
+{tools.lib}/git_bash.py	51	uncovered	number	0	1
+{tools.lib}/git_bash.py	51	uncovered	logic	or	and
+{tools.lib}/git_bash.py	51	uncovered	negation	not	
+{tools.lib}/git_bash.py	53	uncovered	string	"git --exec-path failed, so Git for Windows' bash cannot be located: "	""
+{tools.lib}/git_bash.py	53	uncovered	arithmetic	+	-
+{tools.lib}/git_bash.py	57	uncovered	condition	(candidate / "usr" / "bin" / "sh.exe").is_file()	True
+{tools.lib}/git_bash.py	57	uncovered	condition	(candidate / "usr" / "bin" / "sh.exe").is_file()	False
+{tools.lib}/git_bash.py	57	uncovered	arithmetic	/	*
+{tools.lib}/git_bash.py	57	uncovered	string	"usr"	""
+{tools.lib}/git_bash.py	57	uncovered	arithmetic	/	*
+{tools.lib}/git_bash.py	57	uncovered	string	"bin"	""
+{tools.lib}/git_bash.py	57	uncovered	arithmetic	/	*
+{tools.lib}/git_bash.py	57	uncovered	string	"sh.exe"	""
+{tools.lib}/git_bash.py	58	uncovered	return	candidate	None
+{tools.lib}/git_bash.py	59	uncovered	string	"no Git for Windows MSYS userland above "	""
+{tools.lib}/git_bash.py	59	uncovered	arithmetic	+	-
+{tools.lib}/git_bash.py	75	uncovered	string	"bash"	""
+{tools.lib}/git_bash.py	76	uncovered	condition	found is None	True
+{tools.lib}/git_bash.py	76	uncovered	condition	found is None	False
+{tools.lib}/git_bash.py	76	uncovered	comparison	is	is not
+{tools.lib}/git_bash.py	77	uncovered	string	"bash is not on PATH"	""
+{tools.lib}/git_bash.py	78	uncovered	return	found	None
+{tools.lib}/git_bash.py	79	uncovered	arithmetic	/	*
+{tools.lib}/git_bash.py	79	uncovered	string	"bin"	""
+{tools.lib}/git_bash.py	79	uncovered	arithmetic	/	*
+{tools.lib}/git_bash.py	79	uncovered	string	"bash.exe"	""
+{tools.lib}/git_bash.py	80	uncovered	condition	not bash.is_file()	True
+{tools.lib}/git_bash.py	80	uncovered	condition	not bash.is_file()	False
+{tools.lib}/git_bash.py	80	uncovered	negation	not	
+{tools.lib}/git_bash.py	81	uncovered	string	"Git for Windows has no "	""
+{tools.lib}/git_bash.py	81	uncovered	arithmetic	+	-
+{tools.lib}/git_bash.py	82	uncovered	return	str(bash)	None
+{tools}/dev/lib/ahk-used-config.cjs	30	survived	string	''	'mutated'
+{tools}/dev/ahk/place-baseline-scripts.cjs	52	survived	condition	require.main === module	false
+{tools}/dev/ahk/place-baseline-scripts.cjs	53	uncovered	number	2	3
+{tools}/dev/ahk/place-baseline-scripts.cjs	54	uncovered	condition	!checkout	true
+{tools}/dev/ahk/place-baseline-scripts.cjs	54	uncovered	condition	!checkout	false
+{tools}/dev/ahk/place-baseline-scripts.cjs	54	uncovered	negation	!	
+{tools}/dev/ahk/place-baseline-scripts.cjs	54	uncovered	statement	throw new Error('Give the checkout.');	{}
+{tools}/dev/ahk/place-baseline-scripts.cjs	55	uncovered	statement	console.log(`${placeScripts(checkout).length} bench script(s) placed.`)	void 0

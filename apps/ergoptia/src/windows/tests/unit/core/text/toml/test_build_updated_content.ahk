@@ -228,7 +228,7 @@ _TBUI_UnchangedBooleanLiterals() {
 			{ Section: "existing", Key: "off", Delete: 1 }
 		]))
 		Published := FSRead(Path)
-		AssertTrue(RegExMatch(Published, "m)^on = 1$"),
+		AssertTrue(RegExMatch(Published, "m)^on = 1 # enabled$"),
 			"an explicit numeric replacement must override preserved Boolean intent")
 		AssertFalse(RegExMatch(Published, "m)^off ="),
 			"a deleted Boolean must not be resurrected")

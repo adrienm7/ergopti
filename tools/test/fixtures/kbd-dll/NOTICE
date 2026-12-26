@@ -11,7 +11,7 @@ from it are adaptations under the same licence and are not committed.
 kbdergop.klc and kbdergop-wow64-msvc.dll: this project's registry Ergopti
 (packages/layout/layouts/catalog/common/ergopti, Ergopti 2.2.2) as the MSVC builder's generator
 writes it, recorded on 2026-11-16 for tools/test/test-kbd-dll-wow64.cjs.
-kbdergop.klc is `node tools/codegen/codegen-windows-keyboard-layout.cjs --klc
+kbdergop.klc is `node tools/codegen/layouts/codegen-windows-keyboard-layout.cjs --klc
 <dir>` (SHA-256 b2ca216699369870c32adb0e2ab9f48ff52e974d8580428b3de699e08baec3b8).
 kbdergop-wow64-msvc.dll is the wow64 build of the C sources the same run wrote,
 with the cl, rc and link command lines of

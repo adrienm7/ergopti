@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const projection = require('../lib/config-template-projection.cjs');
+const projection = require('../lib/features/config-template-projection.cjs');
 
 const row = (key, literal, ...rank) => ({ key, literal, rank });
 const table = (header, rank, ...rows) => ({ header, rank, rows });

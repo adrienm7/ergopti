@@ -38,7 +38,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const identifiers = require('../lib/identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
 
 const OUT_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'keycraft_reference.json');
 const COMMIT = 'f8c6419';

@@ -17,7 +17,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { TABLE_READER, tableText } = require('../lib/corpus-table-pack.cjs');
+const { TABLE_READER, tableText } = require('../lib/layouts/analysis/corpus-table-pack.cjs');
 
 const PATTERNS = [/\bUAC\b/i, /powershell/i, /\bhs\./];
 const unpack = (text) => new Function(`${TABLE_READER}\nreturn ${text};`)();

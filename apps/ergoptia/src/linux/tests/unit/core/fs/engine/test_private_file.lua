@@ -58,6 +58,22 @@ helpers.describe("private file: creation", function()
 		end)
 	end)
 
+	helpers.it("declares the C functions once, however many times it writes", function()
+		-- LuaJIT's C type table holds 65536 types for the whole process and never
+		-- gives one back: a declaration repeated by each write refused every write
+		-- after some 2700. The runner declares a repeated text only once, so the
+		-- requests are counted, not the types.
+		local declared = 0
+		local ffi = setmetatable({ cdef = function(text) declared = declared + 1; return real_ffi.cdef(text) end }, { __index = real_ffi })
+		with_folder(function(dir)
+			Native.with_fresh(MODULE, { ffi = ffi }, function(Private)
+				helpers.assert_eq(declared, 0, "nothing is declared before a write needs it")
+				for index = 1, 3 do helpers.assert_eq({ Private.replace(dir .. "/key", "text " .. index) }, { true }) end
+			end)
+			helpers.assert_eq({ declared, read(dir .. "/key") }, { 1, "text 3" })
+		end)
+	end)
+
 	helpers.it("never adopts a file already there", function()
 		with_folder(function(dir)
 			write(dir .. "/taken", "theirs")

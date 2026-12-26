@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"generator": "tools/codegen/codegen-site-layout-metrics.cjs",
+	"generator": "tools/codegen/site/codegen-site-layout-metrics.cjs",
 	"engine": "packages/analysis/analyzer/src/common/analysis_engine.js",
 	"method": "Each value is analyse() of the layout on the corpus n-gram table with the Comparer defaults (keyboard, weights, fingering). The mark is an index on the score where QWERTY reads 100 on that corpus: higher is better.",
 	"layouts": [

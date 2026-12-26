@@ -27,7 +27,7 @@ the driver holds no key synthetically (its tap-hold and game-key ledgers are
 empty) and no dead key, expansion or suppressing input hook is in flight. The
 guard must not poll the key state: every `GetAsyncKeyState` or `GetKeyState`
 read is an antivirus keylogger signal, admitted only by name and reason in
-`tools/ci/windows-exe-av-sites.json` (its `key_state_polling` family), and the guard has no reason to. The reinstall
+`tools/ci/security/windows-exe-av-sites.json` (its `key_state_polling` family), and the guard has no reason to. The reinstall
 rebuilds the hook's own key state, so never run it under a held key; a removed
 hook sees no input, so its idle clock grows and the guard repairs it unaided.
 The same guard owns the stall watchdog: every `keyboard_hook_watchdog_interval_ms`
@@ -146,7 +146,7 @@ Tree-owned completion reads its stdout capture with `FileRead(path)` in
 UTF-8 without a BOM can therefore produce mojibake under a test runner's native
 code page. For native caption probes, write the actual `Gui.Title` to a private
 UTF-8 receipt and read it with an explicit encoding; retain an ASCII completion
-acknowledgement, the exact exit status and strict error checks. Do not change
+acknowledgment, the exact exit status and strict error checks. Do not change
 the general process port's decoding contract to repair one fixture.
 
 ### project-ahk-unit-suite-runs-under-wine
@@ -413,7 +413,7 @@ to detect an embedded NUL.
 ### project-ahk-strreplace-stops-at-nul
 
 `StrReplace` treats its haystack as ending at the first NUL: nothing after it
-is replaced, while `RegExMatch` and `SubStr` honour the stored length. Bulk text
+is replaced, while `RegExMatch` and `SubStr` honor the stored length. Bulk text
 escaping should still use native `StrReplace` passes (a per-code-unit script
 loop took 3 s on a 2 MB release list), but split the text on NUL with
 `RegExMatch(text, "\x00")` first, as `JsonStringLiteral` does.
@@ -495,7 +495,7 @@ One TOML parse per section and field made the menu take 9-45 s (2026-10-17).
 An AI submenu repaint swaps only its own row in a settled root
 (`_LLM_Menu_ReplacePublishedRow`); re-staging the root re-renders every feature
 menu. A module whose function the first render reaches must have its globals
-initialised before tray staging: `user_code.ahk` is included early in
+initialized before tray staging: `user_code.ahk` is included early in
 `ErgoptiPlus.ahk` for that reason. The declared DATA frame machinery
 (`MenuRenderer_AppendFrameData`) re-runs its deep checks only after a call to
 code it cannot vouch for (`Guard.Foreign`: the provider, a replaced `Fill`);
@@ -597,7 +597,7 @@ detonate the first launch. v1.0.4 was blocked after an inline PowerShell
 `Add-Type`/`DllImport` stage reached the script; v1.0.5, clean of it, was
 still blocked as a new unsigned hash. Action: no inline P/Invoke, script host
 unzip or other dropper-like stage in the compiled exe; do the work in process
-(GDI+, `DllCall`) or in a bundled `-File` worker. `tools/ci/windows-exe-av-surface.json`
+(GDI+, `DllCall`) or in a bundled `-File` worker. `tools/ci/security/windows-exe-av-surface.json`
 gates the built exe; lower a ceiling when a launcher goes, and never raise one
 without a reason in the commit. Reputation comes only from signing (SignPath).
 The compiled script carries code and strings, not comments or `#Include`
@@ -634,7 +634,7 @@ so a source run read « AutoHotkey 64-bit » (field report 2026-12-21). Action:
 `platform/system/app_identity.ahk` sets the ID at the top of the entry and the
 boot registers it beside the tray icon; a new process that shows UI runs that
 entry, and the exe's file description stays the product name alone
-(`tools/ci/windows-exe-version-info.cjs`). Pinned by
+(`tools/ci/windows/windows-exe-version-info.cjs`). Pinned by
 `tools/test/test-windows-app-identity.cjs`; the header itself is a real
 Windows check.
 
@@ -1442,7 +1442,7 @@ I1 prefix watcher, because AutoHotkey ranks unmarked input at the highest
 level, but it is never `GetKeyState("Tab", "P")`; the driver cannot tell it
 from its own level-2+ Tabs (remap output, roll replay), so the physical gate
 must stay. External tools (the `apps/video/` real capture) accept through the
-registered message `Ergopti.LLM.AcceptPrediction.v1` instead, honoured by
+registered message `Ergopti.LLM.AcceptPrediction.v1` instead, honored by
 `LLM_Tooltip_TryAcceptAutomation` only while the bridge is active, with the
 chord's focus and held-modifier gates. Injected Ctrl combinations are not
 usable either: the LCtrl tap-hold turns them into a tap (Paste). Action: add
@@ -1868,7 +1868,7 @@ The Ergopti emulation has no hand-written character table: `layout_ergopti.ahk`
 reads the shipped `packages/layout/layouts/catalog/common` Ergopti `.keylayout` files at boot
 and every layer table is derived from that data. To change what a key types,
 change the `.keylayout` (through its macOS bundle), never AHK source.
-Windows-only behaviour lives in the overlays and the two deviation tables of
+Windows-only behavior lives in the overlays and the two deviation tables of
 that module; `tests/fixtures/ergopti_emulation_golden.json` freezes what the
 emulation typed when the hand-written tables were retired, so an intended change
 to Windows output updates that file in the same commit, and a deviation the

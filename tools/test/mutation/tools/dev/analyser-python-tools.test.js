@@ -2,17 +2,16 @@
 
 /**
  * ==============================================================================
- * MODULE: cmini, a200 and Cyanophage Comparison Tests
+ * MODULE: cmini and a200 Comparison Tests
  * DESCRIPTION:
- * The Python runners and their JSON read back, a200's completion of a layout,
- * and the optimiser's own code run in a context from fake source files.
+ * The Python runners, their JSON read back and a200's completion of a layout.
  * ==============================================================================
  */
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { analyserWorld, digest, defaultLayouts, libraryLayout } from '../lib/analyser-world.js';
+import { analyserWorld, digest, defaultLayouts } from '../lib/analyser-world.js';
 
 const PROGRAM = /verify-analyser-scores\.cjs$/;
 
@@ -269,153 +268,25 @@ test('a200 refuses a layout not fingered as ours', async () => {
 	}
 });
 
-// ---------------------------------------------------------------- cyanophage
-
-const TERMS = [
-	'sfb',
-	'psfb',
-	'rsfb',
-	'scissors',
-	'prscissors',
-	'wide_scissors',
-	'lsb',
-	'sfs',
-	'effort',
-	'vowels',
-	'balance'
-];
-const optimiser = ({ terms = TERMS, grid = true, sum = true, extra = '' } = {}) => `
-${terms.map((t, i) => `var ${t}_data = {"weight": ${i + 1}}`).join('\n')}
-${grid ? 'var rcdata = [\n{"row":0,"col":0,"char":""},\n{"row":0,"col":1,"char":""},\n{"row":0,"col":2,"char":""},\n{"row":1,"col":0,"char":""},\n{"row":9,"col":9,"char":"z"}\n]' : ''}
-function getCharacters() {
-	input_length = 0;
-	letter_freq = {}; bigram_freq = {}; trigram_freq = {};
-	for (var w in words) {
-		var n = words[w];
-		for (var i = 0; i < w.length; i++) {
-			if (n) { letter_freq[w[i]] = (letter_freq[w[i]] || 0) + n; input_length += n; }
-			if (i + 1 < w.length) { bigram_freq[w[i] + w[i + 1]] = n; }
-		}
-	}
-}
-function calculateScore(term, value) { return term.weight * value; }
-${sum ? 'sfb_data.score = calculateScore(sfb_data, result.sfb); score = sfb_data.score + lsb_data.weight * result.lat_str;\nresults.push(score);' : ''}
-${extra}
-`;
-const WORKER = `
-function calculateMetrics(letters, bigrams, trigrams, config) {
-	var chars = config.map(function (k) { return k.char; }).join('|');
-	return { sfb: Object.keys(bigrams).length, psfb: 1, rsfb: 2, scissors: 3, prscissors: 4,
-		wide_scissors: 5, lat_str: chars.length, sfs: 6, effort: 70, vowels: 8, hand_balance: 9 };
-}
-`;
-const CY_PARTS = () =>
-	Object.fromEntries(
-		[
-			'sfb',
-			'psfb',
-			'rsfb',
-			'scissors',
-			'prscissors',
-			'wide_scissors',
-			'lsb',
-			'sfs',
-			'effort',
-			'vowels',
-			'hand_balance'
-		].map((n, i) => [n, i])
+test('cmini reports the largest gap of the layouts, and no note without one skipped', async () => {
+	const near = { ...CMINI_RESULT.good, use: { LH: 0.5 } };
+	const world = await python(
+		'cmini',
+		['--cmini-data=/m'],
+		() => ({ good: CMINI_RESULT.good, near }),
+		{ parts: cminiParts }
 	);
-const TEXT_FILES = Object.fromEntries(
-	[
-		'carroll_alice_in_wonderland',
-		'doyle_adventures_of_sherlock_holmes',
-		'wikipedia_en_20_articles'
-	].map((n) => [`/repo/corpus.languages/english/original/${n}.txt`, 'Aq  qa\nAQ b é a\n'])
-);
-
-async function cyanophage({ source = optimiser(), words, argv = [] } = {}) {
-	const world = analyserWorld({
-		argv: ['--analyser=cyanophage', '--cyanophage=/cy', ...argv],
-		files: {
-			...TEXT_FILES,
-			'/cy/optimiser.js': source,
-			'/cy/worker.js': WORKER,
-			...(words ? { '/cy/words-english.json': words } : {})
-		},
-		score: () => 100,
-		parts: CY_PARTS
-	});
-	await world.run();
-	return world;
-}
-
-test('the optimiser scores each text with its own code, with and without its slip', async () => {
-	const world = await cyanophage({
-		words: JSON.stringify({ aqa: 2, qq: 1, a: 3 }),
-		argv: ['--verbose']
-	});
 	assert.deepEqual(world.err, []);
-	assert.deepEqual(world.out, [
-		'  alice       qwerty 51.0000/100.0000  azerty 51.0000/100.0000  dvorak 51.0000/100.0000  colemak 51.0000/100.0000  colemak_dh 51.0000/100.0000  workman 51.0000/100.0000  canary 51.0000/100.0000  graphite 51.0000/100.0000  ergopti 51.0000/100.0000  bepo 51.0000/100.0000',
-		'  sherlock    qwerty 51.0000/100.0000  azerty 51.0000/100.0000  dvorak 51.0000/100.0000  colemak 51.0000/100.0000  colemak_dh 51.0000/100.0000  workman 51.0000/100.0000  canary 51.0000/100.0000  graphite 51.0000/100.0000  ergopti 51.0000/100.0000  bepo 51.0000/100.0000',
-		'  wikien      qwerty 51.0000/100.0000  azerty 51.0000/100.0000  dvorak 51.0000/100.0000  colemak 51.0000/100.0000  colemak_dh 51.0000/100.0000  workman 51.0000/100.0000  canary 51.0000/100.0000  graphite 51.0000/100.0000  ergopti 51.0000/100.0000  bepo 51.0000/100.0000',
-		'  pyrich      qwerty 90.0000/100.0000  azerty 90.0000/100.0000  dvorak 90.0000/100.0000  colemak 90.0000/100.0000  colemak_dh 90.0000/100.0000  workman 90.0000/100.0000  canary 90.0000/100.0000  graphite 90.0000/100.0000  ergopti 90.0000/100.0000  bepo 90.0000/100.0000',
-		'  germinal    qwerty 100.0000/100.0000  azerty 100.0000/100.0000  dvorak 100.0000/100.0000  colemak 100.0000/100.0000  colemak_dh 100.0000/100.0000  workman 100.0000/100.0000  canary 100.0000/100.0000  graphite 100.0000/100.0000  ergopti 100.0000/100.0000  bepo 100.0000/100.0000',
-		'  its-english qwerty 52.0000/100.0000  azerty 52.0000/100.0000  dvorak 52.0000/100.0000  colemak 52.0000/100.0000  colemak_dh 52.0000/100.0000  workman 52.0000/100.0000  canary 52.0000/100.0000  graphite 52.0000/100.0000  ergopti 52.0000/100.0000  bepo 52.0000/100.0000',
-		'Cyanophage optimiser: 60 points, Score mean |gap| 65.275683 %, max 96.078431 %',
-		"Cyanophage optimiser, per metric (ours − theirs, in the tool's unit):",
-		'  score                    60 points, mean |gap| 34.166666667, max 49.000000000',
-		'  sfb                      60 points, mean |gap| 43.311821307, max 83.673469388',
-		'  psfb                     60 points, mean |gap| 6.679660329, max 10.111111111',
-		'  rsfb                     60 points, mean |gap| 13.359320659, max 20.222222222',
-		'  scissors                 60 points, mean |gap| 20.038980988, max 30.333333333',
-		'  prscissors               60 points, mean |gap| 26.718641318, max 40.444444444',
-		'  wide_scissors            60 points, mean |gap| 33.398301647, max 50.555555556',
-		'  lsb                      60 points, mean |gap| 47.757622306, max 71.777777778',
-		'  sfs                      60 points, mean |gap| 39.077961977, max 59.666666667',
-		'  effort                   60 points, mean |gap| 2.624237769, max 6.870967742',
-		'  vowels                   60 points, mean |gap| 1.000000000, max 1.000000000',
-		'  hand_balance             60 points, mean |gap| 1.000000000, max 1.000000000',
-		"Cyanophage optimiser without its bigrams of a missing character, per metric (ours − theirs, in the tool's unit):",
-		'  score                    60 points, mean |gap| 50.833333333, max 51.000000000'
-	]);
-	const own = world.of('score').at(-1)[2];
-	assert.deepEqual(own, {
-		prepared: {
-			chars: { a: 7, q: 4 },
-			bigrams: { aq: 2, qa: 2, qq: 1 },
-			trigrams: { aqa: 2 }
-		}
-	});
-	assert.equal(digest(world.journal), 'f64923731dfb5f2b8df9f6bf');
+	assert.ok(world.out[0].endsWith('left_hand 2.5e+1'), world.out[0]);
 });
 
-test('without an English word list only our texts are scored', async () => {
-	const world = await cyanophage();
-	assert.equal(world.of('score').length, 50);
-	assert.match(world.out[0], /^Cyanophage optimiser: 50 points, Score /);
-});
-
-test('a downloaded source of another shape is refused', async () => {
-	const cases = [
-		[{ terms: TERMS.slice(1) }, 'cyanophage: 10 terms, expected 11'],
-		[{ grid: false }, 'cyanophage: no rcdata grid'],
-		[{ sum: false }, 'cyanophage: no score sum'],
-		[{ sum: false, extra: 'sfb_data.score = calculateScore(1);' }, 'cyanophage: no score sum'],
-		[{ sum: false, extra: 'results.push(1);' }, 'cyanophage: no score sum']
-	];
-	for (const [how, message] of cases) {
-		const world = await cyanophage({ source: optimiser(how) });
-		assert.deepEqual(world.err, [`verify-analyser-scores: ${message}`]);
-	}
-	const renamed = await cyanophage({
-		source: optimiser().replace('function getCharacters', 'function other')
-	});
-	assert.deepEqual(renamed.err, ['verify-analyser-scores: cyanophage: no function getCharacters']);
-	const open = await cyanophage({
-		source: `${optimiser().replace(/function calculateScore.*\n/, '')}\nfunction calculateScore(a) { {`
-	});
-	assert.deepEqual(open.err, [
-		'verify-analyser-scores: cyanophage: function calculateScore is not closed'
-	]);
+test('a200 puts a displaced character on a free key that is no modifier', async () => {
+	const board = {
+		codes: ['KeyQ', 'Space', 'ShiftRight', 'AltRight', 'KeyX'],
+		finger: [0, 0, 0, 0, 0]
+	};
+	const { world } = await a200({ k: at(0, 0, 'LP') }, { board });
+	assert.deepEqual(world.err, []);
+	assert.deepEqual(world.of('score')[0][1].rows.KeyX, ['q', 'Q', null, null]);
+	assert.deepEqual(world.of('score')[0][1].rows.ShiftRight, undefined);
 });

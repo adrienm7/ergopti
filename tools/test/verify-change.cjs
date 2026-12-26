@@ -41,11 +41,13 @@ const Evidence = require('./lib/gate-evidence.cjs');
 const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
 const { runStaticFirst } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
+const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
 // The shared tree's tests folder, spelled once for the gate selectors below.
 const SHARED_TESTS = repoExpand('{ergoptia.shared}/tests/');
+const Android = require('../lib/android-app.cjs');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
@@ -55,13 +57,13 @@ const Features = require('./lib/change-features.cjs');
 const { createNameSearch } = require('./lib/file-naming.cjs');
 const { DriverTestReaders } = require('./lib/driver-test-readers.cjs');
 const Verdict = require('./lib/change-verdict.cjs');
-const Impact = require('../ci/change-impact.cjs');
+const Impact = require('../ci/scope/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
 const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
-const commitScopes = require('../lib/commit-scopes.cjs');
+const commitScopes = require('../lib/modules/commit-scopes.cjs');
 const MountEdits = require('../lint/check-mount-edits.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
@@ -168,7 +170,9 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	};
 	const problems = [];
 	for (const f of files) {
-		const m = f.match(/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i);
+		const m = runnerPath(f).match(
+			/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i
+		);
 		if (!m) continue;
 		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');
 		if (!fs.existsSync(absolute)) continue;
@@ -312,7 +316,7 @@ function hasAhkFunctionDefinition(source, name) {
 function checkScannedSymbolsExist(files) {
 	const testFiles = files.filter(
 		(f) =>
-			/apps\/ergoptia\/src\/windows\/tests\/.*\.ahk$/.test(f) &&
+			/apps\/ergoptia\/src\/windows\/tests\/.*\.ahk$/.test(runnerPath(f)) &&
 			fs.existsSync(path.join(REPO_ROOT, f))
 	);
 	if (testFiles.length === 0) return [];
@@ -504,6 +508,11 @@ const RULES = [
 				f.endsWith('.md'))
 	},
 	{
+		gate: 'android',
+		why: 'the Android keyboard or the shared data its build reads changed: its engine, its layouts and its screens run without a phone',
+		match: (f) => Android.reaches(f)
+	},
+	{
 		gate: 'macos-tooltip-canvas',
 		why: 'native canvas and WebView diagnostic ownership and observer controls require their complete pure Python and Lua observer suites',
 		match: (f) =>
@@ -690,8 +699,8 @@ const RULES = [
 				repoExpand('{tools}/test/run-linux-updater-archive-native.cjs'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/build/build-linux-native-output.sh'),
-				repoExpand('{tools}/lib/git-bash.cjs'),
-				repoExpand('{tools}/lib/git_bash.py'),
+				repoExpand('{tools}/lib/host/git-bash.cjs'),
+				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/core/network/engine/managed_http_deadline.lua'),
 				repoExpand('{ergoptia.linux}/core/timing/engine/native_timer.lua'),
@@ -741,7 +750,7 @@ const RULES = [
 				repoExpand('{tools}/build/build-linux-driver.sh'),
 				repoExpand('{tools}/build/build-linux-native-output.sh'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
-				repoExpand('{tools}/lib/git_bash.py'),
+				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/updater/run_updater_archive_pipeline.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/updater/run_archive_pipeline.lua'),
@@ -787,7 +796,7 @@ const RULES = [
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{ergoptia.linux}/install.sh'),
 				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
-				repoExpand('{tools}/codegen/codegen-linux-native-runtime.cjs'),
+				repoExpand('{tools}/codegen/network/codegen-linux-native-runtime.cjs'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
 				repoExpand('{github}/linux-ci-coverage.json')
 			].includes(f)
@@ -849,7 +858,7 @@ const RULES = [
 				repoExpand('{ergoptia.shared}/core/network/engine/proxy_policy_core.lua'),
 				repoExpand('{ergoptia.shared}/core/network/data/proxy_policy.json'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
-				repoExpand('{tools}/lib/git_bash.py'),
+				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/core/run_native_subreaper.py'),
 				repoExpand('{github}/workflows/ci-linux.yml'),
@@ -866,7 +875,7 @@ const RULES = [
 				repoExpand('{tools}/test/run-linux-managed-http-native.cjs'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/build/build-linux-native-output.sh'),
-				repoExpand('{tools}/lib/git_bash.py'),
+				repoExpand('{tools}/lib/host/git_bash.py'),
 				repoExpand('{tools}/__init__.py'),
 				repoExpand('{ergoptia.linux}/updater/native/archive_publication.c'),
 				repoExpand('{ergoptia.linux}/updater/native/archive_publication.h'),
@@ -875,7 +884,7 @@ const RULES = [
 				repoExpand('{ergoptia.linux}/core/network/adapters/native_proxy_runtime.lua'),
 				repoExpand('{ergoptia.linux}/_generated/native_runtime.lua'),
 				repoExpand('{ergoptia.shared}/core/network/data/linux_native_runtime.json'),
-				repoExpand('{tools}/codegen/codegen-linux-native-runtime.cjs'),
+				repoExpand('{tools}/codegen/network/codegen-linux-native-runtime.cjs'),
 				repoExpand('{tools}/test/run-linux-nix-native.cjs'),
 				repoExpand('{tools}/test/fixtures/linux-nix-installed-runtime.lua'),
 				repoExpand('{tools}/test/test-linux-nix-native.cjs'),
@@ -981,7 +990,7 @@ const RULES = [
 				repoExpand('{ergoptia.linux}/core/network/adapters/runtime_probe.lua'),
 				repoExpand('{ergoptia.linux}/core/network/adapters/system_proxy_probe.lua'),
 				repoExpand('{ergoptia.linux}/install.sh'),
-				repoExpand('{tools}/codegen/codegen-linux-native-runtime.cjs'),
+				repoExpand('{tools}/codegen/network/codegen-linux-native-runtime.cjs'),
 				repoExpand('{tools}/build/nix/flake.nix'),
 				repoExpand('{tools}/test/run-linux-network-runtime.cjs'),
 				repoExpand('{tools}/test/test-linux-network-runtime.cjs'),
@@ -1021,7 +1030,7 @@ const RULES = [
 				repoExpand('{tools}/build/build-linux-flatpak.sh'),
 				repoExpand('{tools}/build/stage-linux-network-runtime.py'),
 				repoExpand('{tools}/build/templates/linux-portable-runtime-env.sh'),
-				repoExpand('{tools}/codegen/codegen-linux-native-runtime.cjs'),
+				repoExpand('{tools}/codegen/network/codegen-linux-native-runtime.cjs'),
 				repoExpand('{tools}/test/test-linux-portable-network-runtime.cjs'),
 				repoExpand('{tools}/test/run-linux-portable-network-native.cjs'),
 				repoExpand('{tools}/test/test-linux-portable-network-registration.cjs'),
@@ -1200,17 +1209,19 @@ function driverTestScope(files, changedText) {
 		}
 		// A multi-feature data file (menu.toml) belongs to the features its changed
 		// lines name; only lines naming none fall back to its own folder.
-		let fileDomains = new Set(Features.domainsOfFile(file, domains));
+		// A file the tests of a module share counts as one of its driver's.
+		const named = runnerPath(file);
+		let fileDomains = new Set(Features.domainsOfFile(named, domains));
 		if (Features.isMultiFeatureData(file) && changedText) {
-			const named = Features.domainsInText(changedText(file) || '', domains);
-			if (named.length > 0) fileDomains = new Set(named);
+			const inText = Features.domainsInText(changedText(file) || '', domains);
+			if (inText.length > 0) fileDomains = new Set(inText);
 		}
 		// A feature source runs the feature's tests on every OS; shared AHK or Lua
 		// stays with the drivers of its language.
 		const drivers =
 			fileDomains.size > 0 && !isSharedAhkSource(file) && !isSharedLuaSource(file)
 				? DRIVERS
-				: driversOfFile(file);
+				: driversOfFile(named);
 		for (const driver of drivers) {
 			const selected = tests.get(driver);
 			for (const test of readers.scanningTests(driver)) selected.add(test);
@@ -1228,7 +1239,7 @@ function driverTestScope(files, changedText) {
 			// navigation layer (layouts) by the tap-hold manager's (2026-12-23).
 			if (Features.isSharedData(file) && !Features.isMultiFeatureData(file))
 				for (const test of readers.testsReading(driver, file)) selected.add(test);
-			if (fileDomains.size > 0 || !file.startsWith(`${Features.APP_ROOT}/`)) continue;
+			if (fileDomains.size > 0 || !named.startsWith(`${Features.APP_ROOT}/`)) continue;
 			// No feature owns the file: run the tests of this driver that name it.
 			const naming = readers.testsReading(driver, file);
 			for (const test of naming) selected.add(test);
@@ -1315,7 +1326,8 @@ function jsChecksForFiles(inventory, files) {
 function selectGates(files, options = {}) {
 	const selected = new Map();
 	for (const rule of RULES) {
-		const hits = files.filter(rule.match);
+		// A test a module keeps runs in its driver's suite.
+		const hits = files.filter((file) => rule.match(file) || rule.match(runnerPath(file)));
 		if (hits.length > 0) selected.set(rule.gate, { why: rule.why, sample: hits.slice(0, 3) });
 	}
 	if (files.length === 0) return omitCoveredGates(selected);
@@ -1526,6 +1538,11 @@ const GATE_COMMANDS = {
 	'linux-runtime-native': { npm: 'test:linux:runtime-native' },
 	'linux-portable-network-native': { npm: 'test:linux:portable-network-native' },
 	'linux-fd-sha256-native': { npm: 'test:linux:fd-sha256-native' },
+	android: {
+		npm: 'test:android',
+		unavailable: Android.unavailable,
+		deferral: Android.NETWORK_EXIT
+	},
 	'ahk-parse': { npm: 'test:ahk-parse', wine: 'load-check' },
 	// Both run a subset of test:js, so a selected js gate makes them duplicates.
 	'cross-cutting': { npm: 'test:js:always', coveredBy: 'js' },
@@ -1545,8 +1562,9 @@ const GATE_COMMANDS = {
 function writeTestList(gate, files, base) {
 	const prefix = `${Features.APP_ROOT}/${base}/`;
 	const lines = files.map((file) => {
-		if (!file.startsWith(prefix)) throw new Error(`${file} is not below ${prefix}`);
-		return file.slice(prefix.length);
+		const named = runnerPath(file);
+		if (!named.startsWith(prefix)) throw new Error(`${file} is not below ${prefix}`);
+		return named.slice(prefix.length);
 	});
 	const listFile = path.join(os.tmpdir(), `verify_change_${gate}_${process.pid}_${Date.now()}.txt`);
 	fs.writeFileSync(listFile, `${lines.join('\n')}\n`, 'utf8');
@@ -1587,7 +1605,8 @@ function startLuaFiles(gate, files) {
 		child.on('error', (error) => resolve({ error, finishedAt: finishedAt() }));
 		child.on('close', (status, signal) => {
 			const outcome = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : {};
-			const inRepo = (names) => names.map((name) => `${Features.APP_ROOT}/${driver}/${name}`);
+			const inRepo = (names) =>
+				names.map((name) => keptPath(`${Features.APP_ROOT}/${driver}/${name}`));
 			const shards = outcome.shards?.map(({ files: ran, red, names }) => ({
 				files: inRepo(ran),
 				red: inRepo(red),
@@ -1665,7 +1684,14 @@ function runGate(gate, info = {}) {
 		return info.checks
 			? runJsChecks('test:js', [`--checks=${info.checks.join(',')}`, '--jobs=auto'])
 			: runJsChecks(spec.npm);
-	if (spec.npm) return runNpm(spec.npm, [], sourceBoundEnvironment(gate, gateRoot));
+	const lacking = spec.unavailable?.();
+	if (lacking) return { skipped: lacking };
+	if (spec.npm) {
+		const result = runNpm(spec.npm, [], sourceBoundEnvironment(gate, gateRoot));
+		return spec.deferral !== undefined && result.status === spec.deferral
+			? { skipped: `${gate}: the network refused a download, so nothing was tested here` }
+			: result;
+	}
 	const ahk = findAhk();
 	if (!ahk) return { skipped: 'AutoHotkey v2 not installed on this machine' };
 	// Parser errors occur before script-level diagnostics can run. Keep both

@@ -165,7 +165,7 @@ jobs:
 
       - name: Keep a dump of any driver that crashes
         shell: pwsh
-        run: ./tools/ci/driver-crash-dumps.ps1 -Keep AutoHotkey64.exe
+        run: ./tools/ci/windows/driver-crash-dumps.ps1 -Keep AutoHotkey64.exe
 
       - name: Time the callbacks of a keystroke
         run: npm run bench:ahk-keystroke
@@ -200,7 +200,7 @@ jobs:
       - name: Show where a driver crashed
         if: ${{ !cancelled() }}
         shell: pwsh
-        run: ./tools/ci/driver-crash-dumps.ps1 -Show
+        run: ./tools/ci/windows/driver-crash-dumps.ps1 -Show
 
       - name: Checkout the baseline
         if: inputs.baseline != ''
@@ -283,7 +283,7 @@ jobs:
 
       - name: Keep a dump of any driver that crashes
         shell: pwsh
-        run: ./tools/ci/driver-crash-dumps.ps1 -Keep .ergopti_reload_benchmark.exe
+        run: ./tools/ci/windows/driver-crash-dumps.ps1 -Keep .ergopti_reload_benchmark.exe
 
       - name: Reload the compiled driver while typing
         run: node tools/dev/ahk/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
@@ -323,7 +323,7 @@ jobs:
       - name: Show where a driver crashed
         if: ${{ !cancelled() }}
         shell: pwsh
-        run: ./tools/ci/driver-crash-dumps.ps1 -Show
+        run: ./tools/ci/windows/driver-crash-dumps.ps1 -Show
 
   windows-reload-losses:
     name: Windows reload losses (${{ matrix.tree }}, prepared ${{ matrix.prepared }}, ${{ matrix.keys }} keys, ${{ matrix.part }})
@@ -397,7 +397,7 @@ jobs:
 
       - name: Install Lua 5.4 (Linux)
         if: runner.os == 'Linux'
-        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y lua5.4 lua-filesystem lua-luv
+        run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-filesystem lua-luv
 
       - name: Install Lua 5.4 (macOS)
         if: runner.os == 'macOS'

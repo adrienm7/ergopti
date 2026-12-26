@@ -2,7 +2,7 @@
 
 // ==========================================
 // AUTO-GENERATED — do not edit manually
-// Source: packages/layout/generator/src/common/kbd-dll/installer.cjs (emitStubNsis), built by makensis v3.10-2
+// Source: packages/layout/generator/src/windows/kbd-dll/installer.cjs (emitStubNsis), built by makensis v3.10-2
 // Run: npm run codegen:kbd-setup-stub:js
 // ==========================================
 

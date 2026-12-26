@@ -19,12 +19,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { makeTree, loadLua } = require('../helpers/script-tree-site.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-game-keys.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-game-keys.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const DATA = `${SHARED}/layouts/data/game_keys.json`;
 const SCHEMA = `${SHARED}/settings/data/config_schema/config.schema.json`;
 const KEYS = `${SHARED}/layouts/data/keycodes/physical_keys.json`;
-const LUA = `${SHARED}/layouts/engine/emulation/game_keys_data.lua`;
+const LUA = `${repoPath('{layouts}')}/_generated/common/engine/emulation/game_keys_data.lua`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/game_keys_names.ahk`;
 
 // ==========================

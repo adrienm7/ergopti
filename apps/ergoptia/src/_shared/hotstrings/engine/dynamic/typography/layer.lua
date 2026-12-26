@@ -149,6 +149,13 @@ function M.undone(text)
 	if _engine ~= nil then _engine:undone(text) end
 end
 
+--- Records that Backspace erased one character (engine:erased).
+--- @param char string|nil The character removed from the driver's text, nil when
+---   that text was already empty.
+function M.erased(char)
+	if _engine ~= nil then _engine:erased(char) end
+end
+
 --- Forgets the text: the field does not admit typography, or an edit failed.
 function M.forget()
 	if _engine ~= nil then _engine:forget() end

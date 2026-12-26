@@ -39,7 +39,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
-const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

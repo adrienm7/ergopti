@@ -77,7 +77,8 @@ function M.new(journal_path)
 	--- Gives back the rows that can be opened now. After a pass, nothing is tried
 	--- again until other rows are set aside or the app starts again.
 	--- @param open function Receives a raw line; returns its opened entry, or nil.
-	--- @param append function Receives the entries; true once the journal holds them.
+	--- @param append function Receives the entries and the step to run should the
+	---        journal only hold them later; true once it holds them.
 	function store.take_back(open, append)
 		if settled then return end
 		local lines = read_lines(path)
@@ -87,15 +88,22 @@ function M.new(journal_path)
 			local entry = open(line)
 			if entry then entries[#entries + 1] = entry else left[#left + 1] = line end
 		end
-		if #entries > 0 then
-			if append(entries) ~= true then return end
+		if #entries == 0 then
+			settled = true
+			return
+		end
+		local removed = false
+		local function remove_given_back()
+			if removed then return end
+			removed = true
 			local written, reason = FileSystem.write(path, #left > 0 and table.concat(left, "\n") .. "\n" or "")
 			if written ~= true then
 				Logger.error(LOG, "The rows given back could not be removed from the set-aside file (%s).", tostring(reason))
 			end
 			Logger.info(LOG, "%d row(s) set aside went back to the journal, %d kept.", #entries, #left)
+			settled = true
 		end
-		settled = true
+		if append(entries, remove_given_back) == true then remove_given_back() end
 	end
 
 	return store

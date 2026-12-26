@@ -194,12 +194,12 @@
 		"analyser_doc_ergol": {
 			"title": "Ergopti — how the Ergo-L analyzer and Kalamine statistics score is reproduced",
 			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
-			"anchor": "ergo-l-analyser-and-kalamine-statistics"
+			"anchor": "ergo-l-analyzer-and-kalamine-statistics"
 		},
 		"analyser_doc_cyanophage": {
 			"title": "Ergopti — how the Cyanophage optimizer score is reproduced",
 			"path": "packages/analysis/analyzer/docs/analyser-scores.md",
-			"anchor": "cyanophage-optimiser"
+			"anchor": "cyanophage-optimizer"
 		},
 		"kla_stevep": {
 			"title": "Keyboard Layout Analyzer, SteveP's fork",

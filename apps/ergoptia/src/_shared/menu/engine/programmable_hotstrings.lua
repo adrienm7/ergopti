@@ -44,6 +44,14 @@ end
 -- The source problems the native owner reports, each shown on the feature row.
 local PROBLEMS = { missing = true, failed = true }
 
+--- The stored delay as the number a user reads: Lua 5.4 keeps the product a
+--- float and would show « 500.0 » where Windows and LuaJIT show « 500 ».
+--- @param seconds number Stored delay.
+--- @return number milliseconds An integer when the delay is a whole number.
+local function milliseconds(seconds)
+	return tonumber(ValueCheck.format_number(seconds * 1000))
+end
+
 --- Builds equivalent menu controls around one exact native runtime owner.
 ---
 --- A source problem is never a dialog: the feature row names it (« — source
@@ -108,7 +116,7 @@ function M.build(ports)
 						local live, interval = ports.get()
 						return mutation(not live, interval)
 					end },
-				{ label = LabelValue.compose(ports.i18n, ports.i18n("hs_config.label_delay"), seconds * 1000), disabled = blocked,
+				{ label = LabelValue.compose(ports.i18n, ports.i18n("hs_config.label_delay"), milliseconds(seconds)), disabled = blocked,
 					action = function()
 						local live, interval = ports.get()
 						--- Commits the typed delay once the prompt answers.
@@ -132,7 +140,7 @@ function M.build(ports)
 						-- for a modal dialog (macOS), later for Linux's asynchronous one,
 						-- which keeps the daemon reading the keyboard while it is open.
 						local outcome
-						local opened = ports.prompt(interval * 1000, function(selected)
+						local opened = ports.prompt(milliseconds(interval), function(selected)
 							outcome = answered(selected)
 							return outcome
 						end)

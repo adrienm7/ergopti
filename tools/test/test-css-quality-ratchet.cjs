@@ -32,7 +32,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { allOutputs } = require('../build/generators.cjs');
-const { compare, runCli } = require('../lib/literal-ratchet.cjs');
+const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 const css = require('../lib/quality/css.cjs');
 const { isAppWindowFile } = require('../lib/quality/app-window-files.cjs');
 

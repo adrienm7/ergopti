@@ -17,12 +17,15 @@ const { listMutants } = require('./mutants.cjs');
 const { openNodeLane } = require('./node-lane.cjs');
 const { listNodeMutants } = require('./node-mutants.cjs');
 const { openPythonLane } = require('./python-lane.cjs');
+const { openShellLane } = require('./shell-lane.cjs');
+const { listShellMutants } = require('./shell-mutants.cjs');
 
 const LISTERS = {
 	'.lua': (source) => listMutants(source, 'lua'),
 	'.ahk': (source) => listMutants(source, 'ahk'),
 	'.py': (source) => listMutants(source, 'python'),
 	'.go': (_source, file) => listGoMutants(file),
+	'.sh': listShellMutants,
 	'.cjs': listNodeMutants,
 	'.mjs': listNodeMutants,
 	'.js': listNodeMutants
@@ -32,7 +35,8 @@ const OPENERS = {
 	windows: (options) => require('./ahk-lane.cjs').openAhkLane(options),
 	python: openPythonLane,
 	go: openGoLane,
-	node: openNodeLane
+	node: openNodeLane,
+	shell: openShellLane
 };
 
 /**

@@ -11,6 +11,8 @@
 
 local M = {}
 
+local unpack = table.unpack or unpack
+
 local function read(path)
 	local handle = assert(io.open(path, "rb"), "cannot open " .. path)
 	local text = handle:read("*a")
@@ -75,6 +77,76 @@ function M.register(helpers)
 				{ kind = "clipboard_paste", meta = { copy_lag_ms = 1200, source_app = "firefox" } })
 			tracker.invalidate()
 			helpers.assert_eq(tracker.paste(3000, "kate")[1].meta, { copy_lag_ms = -1, source_app = "" })
+		end)
+
+		helpers.it("clipboard-lag: whole milliseconds since the copy, never negative", function()
+			local tracker = ClipboardEvents.new({ window_ms = paste_window_ms })
+			tracker.copy(1000, "firefox")
+			helpers.assert_eq(tracker.paste(1500.75, "kate")[1].meta.copy_lag_ms, 500)
+			helpers.assert_eq(tracker.paste(900, "kate")[1].meta.copy_lag_ms, 0, "a clock read before the copy")
+		end)
+
+		helpers.it("clipboard-meta: every field a row carries is listed for storage, and no other", function()
+			local tracker = ClipboardEvents.new({ window_ms = paste_window_ms })
+			local rows = { tracker.copy(0, "firefox")[1] }
+			for at = 1, ClipboardEvents.PASTE_BURST_THRESHOLD do
+				for _, row in ipairs(tracker.paste(at, "kate")) do rows[#rows + 1] = row end
+			end
+			helpers.assert_eq(rows[#rows].kind, "paste_burst")
+			for _, row in ipairs(rows) do
+				local carried, listed = {}, {}
+				for key in pairs(row.meta) do carried[key] = true end
+				for _, key in ipairs(ClipboardEvents.KINDS[row.kind]) do listed[key] = true end
+				helpers.assert_eq(listed, carried, row.kind)
+			end
+		end)
+
+		--- Runs a refused call and checks the refusal says why.
+		local function refused(why, fn, ...)
+			local arguments = { ... }
+			local ok, failure = pcall(function() fn(unpack(arguments)) end)
+			helpers.assert_true(not ok and tostring(failure):find(why, 1, true) ~= nil,
+				why .. " expected, got " .. tostring(failure))
+			return failure
+		end
+
+		helpers.it("clipboard-inputs: an unreadable chord is no action, a bad observation is refused", function()
+			helpers.assert_eq(ClipboardEvents.classify_chord(nil, { primary = true }), nil)
+			helpers.assert_eq(ClipboardEvents.classify_chord("v", nil), nil)
+			helpers.assert_eq(ClipboardEvents.classify_chord("insert", { primary = true, alt = true }), nil)
+			helpers.assert_eq(ClipboardEvents.classify_chord("insert", {}), nil)
+			for _, opts in ipairs({ false, {}, { window_ms = "5" }, { window_ms = 0 }, { window_ms = -1 } }) do
+				local failure = refused("window_ms", ClipboardEvents.new, opts)
+				helpers.assert_true(tostring(failure):find("clipboard_events_contract", 1, true) ~= nil,
+					"the refusal points at the caller: " .. tostring(failure))
+			end
+			ClipboardEvents.new({ window_ms = 1 })
+			local tracker = ClipboardEvents.new({ window_ms = paste_window_ms })
+			for name, method in pairs({ copy = tracker.copy, paste = tracker.paste }) do
+				local why = "clipboard " .. name .. " needs a time and an app"
+				refused(why, method, "1000", "kate")
+				refused(why, method, 1000, nil)
+			end
+		end)
+
+		helpers.it("clipboard-insert-refusals: no row is rendered from a value the column cannot hold", function()
+			local function row(field, value)
+				local out = { device_id = "d", id = 7, ts = "2026-11-10 10:00:00.000", date = "2026-11-10",
+					kind = "clipboard_copy", app = "a", meta_json = "{}", utc_offset_min = -91 }
+				out[field] = value
+				return out
+			end
+			helpers.assert_true(ClipboardEvents.insert_sql(row("id", 0)):match("VALUES %('d', 0,.*, %-91%);$") ~= nil)
+			for field, case in pairs({
+				id = { "integer id", -1, 1.5, "7" },
+				utc_offset_min = { "offset is whole minutes", 1.5, "60" },
+				device_id = { "needs text columns", 4 }, ts = { "needs text columns", false },
+				date = { "needs text columns", {} }, app = { "needs text columns", 1 },
+				meta_json = { "needs text columns", 2 }, kind = { "not an events_clipboard kind", "clipboard_cut" },
+			}) do
+				for index = 2, #case do refused(case[1], ClipboardEvents.insert_sql, row(field, case[index])) end
+			end
+			refused("not an events_clipboard kind: nil", ClipboardEvents.insert_sql, nil)
 		end)
 
 		helpers.it("clipboard-windows-parity: the AHK kinds and threshold are this module's", function()

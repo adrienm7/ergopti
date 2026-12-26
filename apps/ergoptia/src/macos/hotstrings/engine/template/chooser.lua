@@ -44,7 +44,7 @@ local function wait_for(host, open, type_out)
 	local function settle(action)
 		return function(choice)
 			if not host.resume() then
-				Logger.warn(LOG, "A template hotstring was cancelled: the focus did not come back to its field.")
+				Logger.warn(LOG, "A template hotstring was canceled: the focus did not come back to its field.")
 				return
 			end
 			action(choice)
@@ -68,7 +68,7 @@ local function choose(host, compiled, palette)
 		host.executor.resolve(result, function(rendered)
 			if not rendered.ok then return host.type_back() end
 			if not host.wanted() then
-				Logger.warn(LOG, "A template hotstring was cancelled while its values were read.")
+				Logger.warn(LOG, "A template hotstring was canceled while its values were read.")
 				return
 			end
 			host.replace(rendered, host.executor.is_private(result), picked)

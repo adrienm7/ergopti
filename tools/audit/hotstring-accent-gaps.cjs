@@ -26,18 +26,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { parse } = require('smol-toml');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const repoPaths = require('../lib/repo-paths.cjs');
-const CATALOGUE = path.join(
-	ROOT,
-	'apps',
-	'ergoptia',
-	'src',
-	'_shared',
-	'hotstrings',
-	'data',
-	'catalogue'
-);
+
 const MATCHER = repoPaths.abs('hotstrings_web', 'src', 'web', 'matcher.ts');
 const RULE_FILES = ['autocorrection.toml', path.join('french', 'autocorrection.toml')];
 
@@ -60,17 +50,16 @@ const REVIEWED = new Map([
 
 /**
  * Reads one "word count" frequency list.
+ * @param {string} root The checkout read.
  * @param {string} language The corpus language folder (french, english).
  * @param {string} name The file under its OpenSubtitles 2018 frequency folder.
  * @returns {Map<string, number>} Counts by word.
  */
-function frequencies(language, name) {
+function frequencies(root, language, name) {
+	const folder = path.join(root, repoPaths.rel('corpus.languages'), language, 'frequency');
 	const counts = new Map();
 	for (const line of fs
-		.readFileSync(
-			repoPaths.abs('corpus.languages', language, 'frequency', 'opensubtitles_2018', name),
-			'utf8'
-		)
+		.readFileSync(path.join(folder, 'opensubtitles_2018', name), 'utf8')
 		.split('\n')) {
 		const [word, count] = line.trim().split(/\s+/);
 		if (word && count) counts.set(word, Number(count));
@@ -80,18 +69,21 @@ function frequencies(language, name) {
 
 /**
  * Every rule of the neutral and French autocorrection files, as engine hotstrings.
+ * @param {string} root The checkout read.
  * @returns {{hotstrings: object[], triggers: Set<string>}} The rules and their triggers.
  */
-function rules() {
+function rules(root) {
+	const catalogue = path.join(root, repoPaths.rel('ergoptia.shared'), 'hotstrings/data/catalogue');
 	const hotstrings = [];
 	const triggers = new Set();
 	for (const file of RULE_FILES) {
-		const document = parse(fs.readFileSync(path.join(CATALOGUE, file), 'utf8'));
+		const document = parse(fs.readFileSync(path.join(catalogue, file), 'utf8'));
 		for (const section of document._meta.sections_order) {
 			if (section === '-') continue;
 			for (const block of document[section] ?? [])
 				for (const [trigger, rule] of Object.entries(block)) {
 					triggers.add(trigger.toLowerCase());
+					// The words typed are lower case, so only the strict form of case matters.
 					const hotstring = {
 						trigger,
 						output: rule.output,
@@ -100,8 +92,6 @@ function rules() {
 						caseSensitive: rule.is_case_sensitive_strict === true,
 						wordStart: rule.is_word === true
 					};
-					if (rule.is_case_sensitive && !rule.is_case_sensitive_strict)
-						hotstring.conformCase = false;
 					hotstrings.push(hotstring);
 				}
 		}
@@ -123,22 +113,25 @@ function type(matcher, text) {
 			line += key;
 			continue;
 		}
+		// An expansion on a typed character writes that character itself when it keeps it.
 		line = line.slice(0, line.length - expansion.deleteCount) + expansion.insert;
-		if (!expansion.consumedKey) line += key;
 	}
 	return line;
 }
 
-async function main() {
-	const minimum = Number(
-		(process.argv.find((a) => a.startsWith('--min=')) ?? '--min=300').slice(6)
-	);
+/**
+ * Prints the census.
+ * @param {string[]} [argv] The command line.
+ * @param {{root?: string}} [input] The checkout read, this repository by default.
+ */
+async function main(argv = process.argv.slice(2), { root = repoPaths.REPO_ROOT } = {}) {
+	const minimum = Number((argv.find((a) => a.startsWith('--min=')) ?? '--min=300').slice(6));
 	if (!Number.isSafeInteger(minimum) || minimum < 1)
 		throw new Error('--min needs a positive integer');
 	const { HotstringMatcher } = await import(pathToFileURL(MATCHER).href);
-	const french = frequencies('french', 'fr_50k.txt');
-	const english = frequencies('english', 'en_50k.txt');
-	const { hotstrings, triggers } = rules();
+	const french = frequencies(root, 'french', 'fr_50k.txt');
+	const english = frequencies(root, 'english', 'en_50k.txt');
+	const { hotstrings, triggers } = rules(root);
 	const matcher = new HotstringMatcher(hotstrings);
 	const candidates = [];
 	const skipped = [];
@@ -161,7 +154,10 @@ async function main() {
 	for (const [typed, word, reason] of skipped) console.log(`skip\t${typed}\t${word}\t${reason}`);
 }
 
-main().catch((error) => {
-	console.error(error);
-	process.exit(1);
-});
+if (require.main === module)
+	main().catch((error) => {
+		console.error(error);
+		process.exit(1);
+	});
+
+module.exports = { main };

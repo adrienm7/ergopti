@@ -26,7 +26,10 @@ local function with_runner(answer, body)
 	local world = { started = {}, errors = 0 }
 	local argv, held_error = NativeDialog.argv, Logger.error
 	NativeDialog.argv = function() return "/lua", "/host" end
-	Logger.error = function() world.errors = world.errors + 1 end
+	Logger.error = function(source)
+		assert(source == "core.ui.ui.async_dialog", "the log names its module")
+		world.errors = world.errors + 1
+	end
 	Shell._set_async_runner(function(executable, args, options, callback)
 		world.started[#world.started + 1] = { executable = executable, args = args, options = options,
 			callback = callback }
@@ -115,6 +118,16 @@ h.describe("asynchronous dialogs: command line and answer", function()
 end)
 
 h.describe("asynchronous dialogs: command line and answer (2)", function()
+	h.it("answers no path when the chooser did not open or printed nothing", function()
+		for index, answer in ipairs({ false, { ok = true, code = 0 }, { ok = false, code = 1 } }) do
+			with_runner(answer, function()
+				local answers, on_answer = recorder()
+				Dialog.choose_path("Caption", {}, on_answer)
+				h.assert_eq(answers, { { n = 1 } }, "case " .. index)
+			end)
+		end
+	end)
+
 	h.it("answers only an accepted absolute path free of control characters", function()
 		local cases = {
 			{ true, "/a b/c\n", "/a b/c" },

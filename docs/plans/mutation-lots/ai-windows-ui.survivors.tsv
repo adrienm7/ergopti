@@ -1,0 +1,806 @@
+file	line	state	operator	original	replacement
+{ergoptia.windows}/ai/ui/menu/agent.ahk	40	equivalent-recorded	string	"Agent"	""
+{ergoptia.windows}/ai/ui/menu/agent.ahk	40	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/agent.ahk	138	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/agent.ahk	239	killed-by-later-test	comparison	&&	||
+{ergoptia.windows}/ai/ui/menu/agent.ahk	239	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	37	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	75	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	75	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	101	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	123	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	124	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	124	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	159	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	169	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	169	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	175	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	187	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	187	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	202	equivalent-recorded	condition	IsSet(LLM_Menu_EnsureModelReady)	(true)
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	204	equivalent-recorded	condition	IsSet(LLM_Menu_ResumeBackendLifecycleAfterTags)	(true)
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	212	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	213	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk	213	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	13	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	14	survived	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	44	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	53	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	54	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	54	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	124	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	125	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	128	equivalent-recorded	assignment	Match := 0	
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	128	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	131	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	155	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	155	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	159	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	172	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	172	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	182	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	182	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	188	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	221	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	221	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	241	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	241	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	280	equivalent-recorded	condition	!_LLM_Menu_BackendLifecycleIntentIsCurrent(Continuation["intent"])	(false)
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	285	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	285	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk	288	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	14	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	44	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	45	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	72	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	82	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	103	equivalent-recorded	string	"aux"	""
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	103	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	122	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	122	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	122	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	153	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	157	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/enable_admission.ahk	195	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	113	equivalent-recorded	condition	Raw == ""	(false)
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	113	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	148	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	179	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	183	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	204	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	213	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	253	equivalent-recorded	string	"a"	""
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	255	equivalent-recorded	string	"a"	""
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	256	equivalent-recorded	condition	NavPrefix != ""	(true)
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	256	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	258	equivalent-recorded	condition	ValPrefix != ""	(true)
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	258	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	260	killed-by-later-test	condition	(NavModifiers != "" && NavPrefix == "")\n\t\t\t|| (ValModifiers != "" && ValPrefix == "")	(false)
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	260	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	261	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	261	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	262	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	269	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	272	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	273	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	274	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	275	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	276	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	284	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	309	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/hotkey_identity.ahk	310	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/init.ahk	144	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	145	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	186	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	187	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	187	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	199	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	224	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	252	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	252	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	281	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/init.ahk	291	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	342	equivalent-recorded	condition	IsSet(_LLM_Menu_SyncToFeatures)	(true)
+{ergoptia.windows}/ai/ui/menu/init.ahk	419	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	419	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	419	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	441	killed-by-later-test	number	1	2
+{ergoptia.windows}/ai/ui/menu/init.ahk	479	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/init.ahk	479	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	67	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	70	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	87	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	88	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	92	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	110	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	112	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	115	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	117	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	121	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	179	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	179	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	179	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	183	killed-by-later-test	string	"%s"	""
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	207	killed-by-later-test	condition	HasMethod(RunFn, "Call")	(true)
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	211	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	232	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	238	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	246	killed-by-later-test	string	"menu_delete:"	""
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	251	killed-by-later-test	condition	!_LLM_Menu_DeleteConfirmationCurrent(Owner, MenuOwner)	(false)
+{ergoptia.windows}/ai/ui/menu/models/models.ahk	252	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/persist.ahk	12	equivalent-recorded	condition	(Canonical == "")	(false)
+{ergoptia.windows}/ai/ui/menu/persist.ahk	33	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/persist.ahk	52	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/persist.ahk	97	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/persist.ahk	107	killed-by-later-test	condition	!(ValModifiers is Array)	(false)
+{ergoptia.windows}/ai/ui/menu/persist.ahk	108	killed-by-later-test	statement	LoggerError("LLM",\n\t\t\t"Refusing to sync invalid validation modifiers into Features.")	
+{ergoptia.windows}/ai/ui/menu/persist.ahk	110	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/persist.ahk	182	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/persist.ahk	283	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/persist.ahk	319	killed-by-later-test	arithmetic	+	-
+{ergoptia.windows}/ai/ui/menu/persist.ahk	350	killed-by-later-test	comparison	&&	||
+{ergoptia.windows}/ai/ui/menu/persist.ahk	401	killed-by-later-test	comparison	&&	||
+{ergoptia.windows}/ai/ui/menu/settings.ahk	84	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	91	killed-by-later-test	condition	!IsSet(WhileHotstringCommand)	(true)
+{ergoptia.windows}/ai/ui/menu/settings.ahk	95	equivalent-recorded	string	"LLM"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	95	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/settings.ahk	97	killed-by-later-test	string	"remaining"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	103	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	103	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	105	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	105	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	109	killed-by-later-test	string	"llm_trigger_ready"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	139	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/settings.ahk	140	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/settings.ahk	140	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/settings.ahk	154	equivalent-recorded	string	"backend"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	163	killed-by-later-test	assignment	Snapshot["blocked"] := true	
+{ergoptia.windows}/ai/ui/menu/settings.ahk	163	killed-by-later-test	string	"blocked"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	169	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	185	equivalent-recorded	string	"all"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	203	killed-by-later-test	string	"llm_debounce_ms"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	260	killed-by-later-test	condition	!IsSet(ContextProvider)	(true)
+{ergoptia.windows}/ai/ui/menu/settings.ahk	262	equivalent-recorded	string	"LLM"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	290	killed-by-later-test	string	"llm_generation_ready"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	290	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/settings.ahk	329	equivalent-recorded	arithmetic	+	-
+{ergoptia.windows}/ai/ui/menu/settings.ahk	348	equivalent-recorded	arithmetic	+	-
+{ergoptia.windows}/ai/ui/menu/settings.ahk	407	equivalent-recorded	string	"LLM"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	408	killed-by-later-test	string	"llm_display_leading"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	419	killed-by-later-test	string	"llm_info_bar_ready"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	432	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	477	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	561	equivalent-recorded	string	"all"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	564	equivalent-recorded	assignment	n := _LLM_Menu["n_predictions"]	
+{ergoptia.windows}/ai/ui/menu/settings.ahk	621	killed-by-later-test	string	"llm_menu"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	642	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/settings.ahk	643	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	645	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/settings.ahk	648	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/settings.ahk	665	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	676	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	698	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	708	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	718	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	732	killed-by-later-test	string	"ok"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	732	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/settings.ahk	732	killed-by-later-test	string	"reason"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	732	killed-by-later-test	string	"wrong_type"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	738	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	749	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	821	killed-by-later-test	condition	!(ResetRows is Array)	(false)
+{ergoptia.windows}/ai/ui/menu/settings.ahk	822	killed-by-later-test	string	"Declared numeric reset control was refused."	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	882	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/settings.ahk	940	killed-by-later-test	string	"w400 h120"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	954	killed-by-later-test	string	"w400 h120"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	978	killed-by-later-test	string	"paused"	""
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1016	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1041	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1053	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1084	killed-by-later-test	number	1	2
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1086	equivalent-recorded	arithmetic	+	-
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1131	killed-by-later-test	number	1	2
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1138	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1170	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1173	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1181	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1195	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1220	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1236	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/settings.ahk	1246	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	35	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	35	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	36	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	36	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	57	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	168	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	185	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	228	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	253	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	295	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	343	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	372	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	407	equivalent-recorded	comparison	<=	<
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	413	equivalent-recorded	sign	-	
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	415	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	420	equivalent-recorded	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	421	equivalent-recorded	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	424	equivalent-recorded	assignment	SeenSpec[ExpectedSpec] := true	
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	425	equivalent-recorded	assignment	SeenNative[NativeId] := true	
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	425	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	527	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	539	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	539	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	540	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	540	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	622	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	624	equivalent-recorded	assignment	FailureDetail := ""	
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	626	equivalent-recorded	assignment	Owner := 0	
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	626	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	627	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/tab_accept.ahk	727	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/transactions.ahk	195	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/transactions.ahk	196	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/transactions.ahk	197	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/transactions.ahk	246	equivalent-recorded	assignment	PreparedOwner := 0	
+{ergoptia.windows}/ai/ui/menu/transactions.ahk	391	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/transactions.ahk	406	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/transactions.ahk	498	killed-by-later-test	return	ConfigReportPersistenceFailure(Context, NotifyFn,\n\t\t\t\t"candidate serialization returned no update batch")	""
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	34	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	86	killed-by-later-test	statement	LoggerDebug("LLM",\n\t\t"Publishing IA submenu through retained root projection.")	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	112	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	113	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	137	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	180	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	187	killed-by-later-test	assignment	_tStaged := A_TickCount	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	213	killed-by-later-test	statement	LoggerInfo("LLM", "Tray: showing 'Ollama not installed' warning row.")	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	217	killed-by-later-test	string	"Declared backend installation warning was refused."	""
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	234	killed-by-later-test	statement	LoggerInfo("LLM", "LLM_Menu_Build: pre-emit staging took {1} ms.", TickElapsed(_tStaged))	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	235	killed-by-later-test	statement	LoggerInfo("LLM", "LLM_Menu_Build: emitting {1} settings row(s) from shared spec…", _rows.Length)	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	369	equivalent-recorded	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	395	equivalent-recorded	assignment	StagedHandle := ""	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	395	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	398	killed-by-later-test	assignment	_t0 := A_TickCount	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	489	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	535	killed-by-later-test	string	"An LLM settings row requires its native target."	""
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	559	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	564	killed-by-later-test	condition	!(Row is Map)	(false)
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	565	killed-by-later-test	string	"Declared model selector button was refused."	""
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	573	killed-by-later-test	condition	IsSet(LLM_ModelBrowser_Refresh)	(true)
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	578	killed-by-later-test	condition	!(InfoRows is Array)	(false)
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	579	killed-by-later-test	string	"Declared thinking-model information was refused."	""
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	599	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	606	killed-by-later-test	string	"Declared profile parent frame was withdrawn."	""
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	650	killed-by-later-test	statement	LoggerInfo("LLM", "AI settings scope '{1}' applied live, without a reload.", Mode)	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	680	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	682	equivalent-recorded	assignment	Runtime := 0	
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	682	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	683	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	743	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	744	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	754	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/menu_main.ahk	755	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/actions.ahk	51	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/actions.ahk	51	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	51	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	88	killed-by-later-test	statement	LoggerInfo("LLM", "Debug hotkey Ctrl+Alt+Shift+I ignored: the AI is off.")	
+{ergoptia.windows}/ai/ui/menu/actions.ahk	91	killed-by-later-test	statement	LoggerInfo("LLM", "Debug hotkey Ctrl+Alt+Shift+I — direct install trigger.")	
+{ergoptia.windows}/ai/ui/menu/actions.ahk	112	equivalent-recorded	string	"LLM"	""
+{ergoptia.windows}/ai/ui/menu/actions.ahk	124	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/actions.ahk	133	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	141	equivalent-recorded	string	"not-confirmed"	""
+{ergoptia.windows}/ai/ui/menu/actions.ahk	142	killed-by-later-test	assignment	ToggleStarted := A_TickCount	
+{ergoptia.windows}/ai/ui/menu/actions.ahk	145	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/actions.ahk	146	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/actions.ahk	147	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/actions.ahk	216	killed-by-later-test	assignment	RequestedGeneration := 0	
+{ergoptia.windows}/ai/ui/menu/actions.ahk	216	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	217	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	217	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	217	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	217	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	232	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	232	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	318	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	368	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/actions.ahk	411	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/actions.ahk	418	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/actions.ahk	452	killed-by-later-test	comparison	>	>=
+{ergoptia.windows}/ai/ui/menu/actions.ahk	453	killed-by-later-test	condition	!_idle_gated	(true)
+{ergoptia.windows}/ai/ui/menu/actions.ahk	459	killed-by-later-test	condition	_idle_gated	(true)
+{ergoptia.windows}/ai/ui/menu/actions.ahk	523	killed-by-later-test	condition	!(Candidate is Map) || !(Id is String) || Id == ""	(false)
+{ergoptia.windows}/ai/ui/menu/actions.ahk	523	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/actions.ahk	523	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/actions.ahk	523	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/actions.ahk	556	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	578	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	579	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	586	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	634	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/actions.ahk	634	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/actions.ahk	675	killed-by-later-test	condition	(IsSet(_PrefixInputHook) && _PrefixInputHook && IsSet(LLM_Bridge_OnPrefixWatcherReady))	(true)
+{ergoptia.windows}/ai/ui/menu/actions.ahk	675	killed-by-later-test	comparison	&&	||
+{ergoptia.windows}/ai/ui/menu/actions.ahk	675	killed-by-later-test	comparison	&&	||
+{ergoptia.windows}/ai/ui/menu/actions.ahk	732	killed-by-later-test	string	"llm_model"	""
+{ergoptia.windows}/ai/ui/menu/actions.ahk	744	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/actions.ahk	745	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	118	killed-by-later-test	arithmetic	+	-
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	124	killed-by-later-test	assignment	Seen[Label] := Ordinal	
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	125	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	243	equivalent-recorded	comparison	>	>=
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	268	killed-by-later-test	assignment	app := ""	
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	268	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	311	killed-by-later-test	condition	Candidate[ConfigLeaf.AUTO_PROFILE_FOR_MODEL]	(true)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	328	killed-by-later-test	string	"Profile dialogs require an optional native port Map."	""
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	334	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	335	equivalent-recorded	sign	-	
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	335	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	337	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	337	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	343	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	355	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	367	killed-by-later-test	condition	!_LLM_Menu_ProfileSourceIdentity(Source) || !Source["features"].Has("llm")	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	367	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	368	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	384	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	475	killed-by-later-test	condition	!_LLM_Menu_ProfileSourceBound(Source)	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	481	equivalent-recorded	assignment	RawRows.CaseSense := "On"	
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	489	killed-by-later-test	condition	Read["blocked"]	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	498	equivalent-recorded	condition	!RawRows.Has(Path)	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	499	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	518	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	535	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	541	killed-by-later-test	condition	!(PhysicalProfiles is Array) || !(LiveProfiles is Array)	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	541	equivalent-recorded	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	561	killed-by-later-test	condition	!(Payload is String)	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	565	killed-by-later-test	condition	SubStr(Payload, 1, 3) !== "v1:"	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	569	killed-by-later-test	string	"UTF-8"	""
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	580	killed-by-later-test	return	_LLM_Menu_DefaultApiEntryId()	""
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	590	killed-by-later-test	condition	!_LLM_Menu_ProfileSourceBound(Source) || !_LLM_Menu_ProfileSourceProjectionMatches(Source) || !(Path == Source["path"])	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	624	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	643	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	644	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	644	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	655	killed-by-later-test	string	"notify"	""
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	655	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	664	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	680	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	688	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	718	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	723	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	742	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	744	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	746	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	747	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	748	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	786	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	830	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	858	killed-by-later-test	condition	!(Payload is String)	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	866	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	939	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	960	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	964	killed-by-later-test	return	LLM_Menu_PromptEditProfile(profile, Port, OpeningSource)	""
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	970	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1084	killed-by-later-test	condition	(recommended == "" or recommended == MenuState["profile_id"])	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1084	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1084	killed-by-later-test	logic	or	and
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1112	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1226	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1231	killed-by-later-test	condition	!IsSet(_LLM_Menu) || !(_LLM_Menu is Map)	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1231	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1265	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1278	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1278	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1278	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1279	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1279	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1279	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1308	equivalent-recorded	condition	!HasMethod(SelectFn, "Call")	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1317	equivalent-recorded	assignment	FailureDetail := ""	
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1317	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1318	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1361	killed-by-later-test	sign	-	
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1361	killed-by-later-test	number	1	2
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1367	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1388	equivalent-recorded	condition	!NativePublished	(true)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1429	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1429	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1431	equivalent-recorded	condition	!HasMethod(SelectFn, "Call")	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1457	killed-by-later-test	sign	-	
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1457	killed-by-later-test	number	1	2
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1461	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1477	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1490	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1491	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1492	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1494	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1500	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1501	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1522	killed-by-later-test	condition	Identity == ""	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1522	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1529	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1533	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1543	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1572	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1573	equivalent-recorded	condition	!HasMethod(SelectFn, "Call")	(false)
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1578	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/profiles.ahk	1581	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	63	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	68	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	69	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	71	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	72	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	78	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	79	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	80	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	84	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	86	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	87	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	99	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	133	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	179	killed-by-later-test	condition	_PromptEdWeb_Gui != 0 || !_PromptEdWeb_IsCurrentContext(Context.EditId, Context.Epoch)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	179	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	180	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	185	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	185	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	185	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	195	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	196	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	203	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	216	equivalent-recorded	condition	!_PromptEdWeb_StartupCurrent(g)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	224	equivalent-recorded	condition	!_PromptEdWeb_StartupCurrent(g)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	247	equivalent-recorded	condition	!_PromptEdWeb_StartupCurrent(g)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	251	equivalent-recorded	condition	!_PromptEdWeb_StartupCurrent(g)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	252	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	255	equivalent-recorded	condition	!_PromptEdWeb_StartupCurrent(g)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	256	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	265	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	275	equivalent-recorded	comparison	||	&&
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	295	killed-by-later-test	statement	_PromptEdWeb_RetireSubscriptionHost(Host)	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	340	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	340	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	347	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	350	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	361	killed-by-later-test	condition	Host.retired	(true)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	393	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	401	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	402	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	413	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	466	equivalent-recorded	condition	!IsSet(Msg)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	472	killed-by-later-test	string	"action"	""
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	628	killed-by-later-test	number	0	1
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	730	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	777	equivalent-recorded	condition	IsSet(_PromptEdWeb_Controller)	(true)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	837	equivalent-recorded	condition	IsObject(Host)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	838	equivalent-recorded	assignment	Host.retired := true	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	838	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	840	killed-by-later-test	assignment	RetiredWindow := _PromptEdWeb_Gui	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	841	killed-by-later-test	assignment	RetiredSource := _PromptEdWeb_OpeningSource	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	844	killed-by-later-test	condition	IsSet(_PromptEdWeb_WebView)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	845	killed-by-later-test	assignment	RetiredView := _PromptEdWeb_WebView	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	846	killed-by-later-test	condition	IsSet(_PromptEdWeb_MsgSub)	(false)
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	847	killed-by-later-test	assignment	RetiredMsgSub := _PromptEdWeb_MsgSub	
+{ergoptia.windows}/ai/ui/prompt_editor/init.ahk	865	equivalent-recorded	condition	IsSet(RetiredController)	(true)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	16	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	17	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	53	equivalent-recorded	assignment	ClaimCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	57	equivalent-recorded	assignment	ClaimCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	161	killed-by-later-test	sign	-	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	161	killed-by-later-test	number	1	2
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	200	killed-by-later-test	string	"port_scan"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	200	killed-by-later-test	string	"Scan"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	227	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	263	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	277	equivalent-recorded	condition	this.Writing	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	278	equivalent-recorded	return	this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	278	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	278	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	285	killed-by-later-test	condition	!(Projection is Map)	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	298	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	317	killed-by-later-test	condition	!Ready	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	322	equivalent-recorded	assignment	ClaimCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	362	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	366	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	375	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	413	killed-by-later-test	string	"sweeping"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	435	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	436	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	437	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	438	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	438	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	441	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	441	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	446	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	447	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	496	killed-by-later-test	condition	!this._Current(Owner, Id)	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	537	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	542	killed-by-later-test	condition	this.Writing || !(this.View is Map) || ObjPtr(this.View) != ObjPtr(Owner)	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	542	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	542	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	543	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	548	equivalent-recorded	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	557	equivalent-recorded	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	583	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	631	killed-by-later-test	condition	!this._ReportHeldCurrent(Stamp)	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	632	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	636	killed-by-later-test	string	"info"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	673	killed-by-later-test	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	688	killed-by-later-test	string	"_RepairTick"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	710	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	718	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	720	killed-by-later-test	string	"busy"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	720	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	723	equivalent-recorded	condition	!this._PreparationCurrent(Record)	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	728	killed-by-later-test	comparison	&&	||
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	728	killed-by-later-test	comparison	&&	||
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	730	equivalent-recorded	assignment	ClaimCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	766	equivalent-recorded	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	766	equivalent-recorded	comparison	||	&&
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	792	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	814	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	816	killed-by-later-test	string	"busy"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	816	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	823	killed-by-later-test	condition	!this._DiscoveryReady()	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	844	equivalent-recorded	string	"Deferred local discovery was refused."	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	875	killed-by-later-test	string	"Off"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	921	equivalent-recorded	assignment	ClaimCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	929	killed-by-later-test	string	"_RepairTick"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	941	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	943	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	954	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	956	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	964	killed-by-later-test	string	"busy"	""
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	964	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	991	killed-by-later-test	condition	this._RepairCurrent(Record)	(true)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1001	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1002	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1010	equivalent-recorded	assignment	ClaimCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1024	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1031	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1036	equivalent-recorded	assignment	ClaimCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1038	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1044	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1046	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1048	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1064	equivalent-recorded	condition	Period == 0	(false)
+{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk	1064	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	53	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	53	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	119	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	123	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	184	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	184	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	191	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	196	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	216	equivalent-recorded	condition	!_LLM_MBW_StartupCurrent(SessionEpoch, g)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	224	equivalent-recorded	condition	!_LLM_MBW_StartupCurrent(SessionEpoch, g)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	227	killed-by-later-test	condition	!IsObject(Host)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	228	killed-by-later-test	return	g	""
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	238	equivalent-recorded	condition	!_LLM_MBW_StartupCurrent(SessionEpoch, g)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	239	killed-by-later-test	return	g	""
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	242	equivalent-recorded	condition	!_LLM_MBW_StartupCurrent(SessionEpoch, g)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	243	killed-by-later-test	return	g	""
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	252	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	280	killed-by-later-test	statement	_LLM_MBW_RetireSubscriptionHost(Host)	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	282	equivalent-recorded	condition	IsSet(Controller)	(true)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	321	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	321	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	321	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	327	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	330	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	373	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	392	killed-by-later-test	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	478	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	478	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	480	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	481	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	482	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	529	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	577	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	584	equivalent-recorded	condition	IsInstalled	(true)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	585	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	602	killed-by-later-test	statement	_LLM_MBW_LocalServerRows(Rows, Tools, Models, ApiTools)	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	655	equivalent-recorded	comparison	>	>=
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	699	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	747	equivalent-recorded	string	"separator"	""
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	749	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	760	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	774	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	794	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	797	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	827	killed-by-later-test	statement	LoggerInfo("LLM.browser", "Installing Ollama from the model selector page.")	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	834	killed-by-later-test	statement	LoggerError("LLM.browser", "The Ollama install from the page did not start: {1}.", Err.Message)	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	857	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	903	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	970	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	976	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	989	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1003	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1008	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1018	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1035	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1071	killed-by-later-test	comparison	&&	||
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1071	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1083	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1112	killed-by-later-test	condition	!(Index is Map)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1118	equivalent-recorded	condition	!(Url is String) || Url == ""	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1118	equivalent-recorded	comparison	||	&&
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1118	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1174	equivalent-recorded	condition	FileExist(json_path)	(true)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1184	equivalent-recorded	arithmetic	+	-
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1195	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1207	equivalent-recorded	condition	IsSet(_LLM_MBW_Controller)	(true)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1228	killed-by-later-test	condition	IsSet(_LLM_MBW_Gui)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1229	killed-by-later-test	assignment	RetiredWindow := _LLM_MBW_Gui	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1230	killed-by-later-test	condition	IsSet(_LLM_MBW_WebView)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1231	killed-by-later-test	assignment	RetiredView := _LLM_MBW_WebView	
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1234	killed-by-later-test	condition	IsSet(_LLM_MBW_MsgSub)	(false)
+{ergoptia.windows}/ai/ui/model_browser/init.ahk	1248	equivalent-recorded	condition	IsSet(RetiredController)	(true)
+{ergoptia.windows}/ai/ui/menu/_index.ahk	78	killed-by-later-test	number	10000	10001
+{ergoptia.windows}/ai/ui/menu/_index.ahk	87	killed-by-later-test	number	3000	3001
+{ergoptia.windows}/ai/ui/menu/_index.ahk	110	killed-by-later-test	string	"backend"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	110	equivalent-recorded	string	"ollama"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	115	killed-by-later-test	string	"ollama_port"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	115	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/_index.ahk	116	killed-by-later-test	string	"model"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	117	killed-by-later-test	string	"profile_id"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	117	equivalent-recorded	string	"basic"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	119	killed-by-later-test	string	"n_predictions"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	119	equivalent-recorded	number	3	4
+{ergoptia.windows}/ai/ui/menu/_index.ahk	120	equivalent-recorded	number	3	4
+{ergoptia.windows}/ai/ui/menu/_index.ahk	121	equivalent-recorded	number	15	16
+{ergoptia.windows}/ai/ui/menu/_index.ahk	122	equivalent-recorded	number	500	501
+{ergoptia.windows}/ai/ui/menu/_index.ahk	123	equivalent-recorded	number	300	301
+{ergoptia.windows}/ai/ui/menu/_index.ahk	124	killed-by-later-test	string	"ctx_chars"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	124	equivalent-recorded	number	500	501
+{ergoptia.windows}/ai/ui/menu/_index.ahk	125	killed-by-later-test	string	"temperature"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	125	equivalent-recorded	string	"0.10"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	126	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/_index.ahk	127	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/_index.ahk	128	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/_index.ahk	129	killed-by-later-test	string	"disable_url_bars"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	129	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/_index.ahk	130	killed-by-later-test	string	"disable_password_fields"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	130	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/_index.ahk	132	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/_index.ahk	133	killed-by-later-test	string	"streaming"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	133	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/_index.ahk	134	killed-by-later-test	string	"show_all_at_once"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	134	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/_index.ahk	135	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/_index.ahk	136	equivalent-recorded	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/_index.ahk	137	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/_index.ahk	140	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/_index.ahk	149	killed-by-later-test	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/_index.ahk	160	killed-by-later-test	boolean	true	false
+{ergoptia.windows}/ai/ui/menu/_index.ahk	171	killed-by-later-test	string	"bridge_pending"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	171	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/_index.ahk	188	killed-by-later-test	number	9	10
+{ergoptia.windows}/ai/ui/menu/_index.ahk	200	killed-by-later-test	string	"llm_active_profile"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	200	killed-by-later-test	string	"profile_id"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	201	killed-by-later-test	string	"llm_model"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	201	killed-by-later-test	string	"model"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	202	killed-by-later-test	string	"llm_backend"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	202	killed-by-later-test	string	"backend"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	203	killed-by-later-test	string	"llm_num_predictions"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	203	killed-by-later-test	string	"n_predictions"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	204	killed-by-later-test	string	"llm_min_words"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	205	killed-by-later-test	string	"llm_max_words"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	206	killed-by-later-test	string	"llm_debounce_ms"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	207	killed-by-later-test	string	"llm_min_request_interval_ms"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	208	killed-by-later-test	string	"llm_context_length"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	208	killed-by-later-test	string	"ctx_chars"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	209	killed-by-later-test	string	"llm_pred_indent"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	210	killed-by-later-test	string	"llm_temperature"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	210	killed-by-later-test	string	"temperature"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	211	killed-by-later-test	string	"llm_show_info_bar"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	212	killed-by-later-test	string	"llm_streaming"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	212	killed-by-later-test	string	"streaming"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	213	killed-by-later-test	string	"llm_streaming_multi"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	213	killed-by-later-test	string	"show_all_at_once"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	217	killed-by-later-test	string	"llm_auto_raise_temp"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	218	killed-by-later-test	string	"llm_disable_url_bars"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	218	killed-by-later-test	string	"disable_url_bars"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	219	killed-by-later-test	string	"llm_disable_password_fields"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	219	killed-by-later-test	string	"disable_password_fields"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	220	killed-by-later-test	string	"llm_nav_modifiers"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	221	killed-by-later-test	string	"llm_val_modifiers"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	228	killed-by-later-test	condition	tray_key == "ollama_port"	(false)
+{ergoptia.windows}/ai/ui/menu/_index.ahk	228	killed-by-later-test	string	"ollama_port"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	231	killed-by-later-test	string	"Shared LLM default 'llm_ollama_owned_port' is invalid."	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	235	killed-by-later-test	assignment	_LLM_Menu[tray_key] := (shared_key == "llm_streaming_multi")\n\t\t\t? LLM_DisplayShowAll(LLM_Defaults[shared_key]) : LLM_Defaults[shared_key]	
+{ergoptia.windows}/ai/ui/menu/_index.ahk	235	killed-by-later-test	string	"llm_streaming_multi"	""
+{ergoptia.windows}/ai/ui/menu/_index.ahk	248	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	543	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	549	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	552	equivalent-recorded	assignment	CurrentName := Name	
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	554	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	580	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	580	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	602	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	613	killed-by-later-test	assignment	active_entry := ""	
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	613	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	615	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	620	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	637	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	637	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	638	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	639	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	672	equivalent-recorded	condition	(model == "")	(false)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	672	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	722	equivalent-recorded	condition	Retired.Has("gui")	(true)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	732	killed-by-later-test	statement	Worker.Destroy()	
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	737	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	748	killed-by-later-test	statement	Worker.Destroy()	
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	781	equivalent-recorded	condition	State.Has("label")	(true)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	785	equivalent-recorded	condition	State.Has("bar")	(true)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	808	equivalent-recorded	condition	State.Has("gui")	(true)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	828	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	829	equivalent-recorded	condition	Owner != ""	(true)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	829	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	851	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	875	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	891	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	929	equivalent-recorded	assignment	Owner := ""	
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	929	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	960	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	962	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	977	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	996	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	996	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	996	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1013	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1021	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1024	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1039	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1062	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1062	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1077	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1240	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1257	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1269	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1269	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1269	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1275	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1410	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1410	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1440	equivalent-recorded	condition	(parent != "" and !DirExist(parent))	(true)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1440	killed-by-later-test	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	1440	equivalent-recorded	logic	and	or
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2368	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2369	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2370	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2371	equivalent-recorded	number	1	2
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2372	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2376	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2389	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2389	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2393	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2535	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2539	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2539	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2539	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2539	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2539	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2539	equivalent-recorded	number	0	1
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2542	killed-by-later-test	statement	LoggerInfo("LLM", "API entry '{1}' model set from the selector page: {2}.", EntryId, Model)	
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2543	killed-by-later-test	condition	(_LLM_Menu.Get("backend", "") != "api")	(true)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2543	killed-by-later-test	string	"backend"	""
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2543	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2543	killed-by-later-test	string	"api"	""
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2552	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2563	equivalent-recorded	boolean	false	true
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2574	killed-by-later-test	statement	LoggerWarn("LLM", "Refused an action on API entry '{1}': it is no longer active.", EntryId)	
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2589	killed-by-later-test	condition	(_LLM_Menu.Get("backend", "") != "api")	(true)
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2589	killed-by-later-test	string	"backend"	""
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2589	equivalent-recorded	string	""	"mutated"
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2589	killed-by-later-test	string	"api"	""
+{ergoptia.windows}/ai/ui/menu/api_entries.ahk	2591	killed-by-later-test	boolean	true	false

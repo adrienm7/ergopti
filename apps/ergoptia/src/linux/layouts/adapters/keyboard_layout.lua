@@ -129,7 +129,7 @@ local _labelled_text, _labelled_group, _renewed_group = nil, nil, nil
 
 -- The spacing symbol of each dead keysym a layout puts on a key, for a label:
 -- a dead key types nothing on its own, so Keysym.to_char has no character for
--- it, yet the key is labelled with its accent everywhere.
+-- it, yet the key is labeled with its accent everywhere.
 local DEAD_SYMBOLS = {
 	dead_grave       = "`",
 	dead_acute       = "´",
@@ -534,13 +534,13 @@ function M.refresh(override_path)
 	-- Capture and injection consume the SAME server dump. Loading capture first
 	-- is intentional: libxkbcommon validates the complete keymap and publishes a
 	-- fresh state atomically, while the inverse table below is only an injection
-	-- optimisation. If that partial parser cannot cover a valid keymap, capture
+	-- optimization. If that partial parser cannot cover a valid keymap, capture
 	-- must still mirror what the desktop types and injection can safely fall back
 	-- to the clipboard.
 	local capture_ok, capture_err = XkbCapture.load(text)
 	if _refresh_epoch ~= epoch then return false end
 	if not capture_ok then
-		Logger.error(LOG, "Active keymap cannot initialise XKB capture via %s — %s.",
+		Logger.error(LOG, "Active keymap cannot initialize XKB capture via %s — %s.",
 			tostring(source), tostring(capture_err))
 		return false
 	end
@@ -565,7 +565,7 @@ function M.refresh(override_path)
 	-- keypad (NumLock) and the Ergopti layout (Shift on level 3) are not.
 	if XkbCapture.inverse_table ~= inverse_table or XkbCapture.inverse_current ~= inverse_current then return false end
 	-- Explicit files remain the user's logical override. Automatic X11 source
-	-- selection must retain the acknowledgement already owned by the native probe.
+	-- selection must retain the acknowledgment already owned by the native probe.
 	local require_source = source ~= "override" and DisplayServer.is_x11()
 	local built, inverse_err, receipt = inverse_table(require_source)
 	if _refresh_epoch ~= epoch then return false end

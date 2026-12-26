@@ -233,7 +233,10 @@ function assertManagedWindowsRuntimeContract() {
 	const assert = require('node:assert/strict');
 	const vm = require('node:vm');
 	const source = fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8');
-	const generator = fs.readFileSync(path.join(ROOT, 'tools/codegen/codegen-app-dirs.cjs'), 'utf8');
+	const generator = fs.readFileSync(
+		path.join(ROOT, 'tools/codegen/app/codegen-app-dirs.cjs'),
+		'utf8'
+	);
 	const declared = toml.parse(source);
 	const nativeFunction = 'AppDirsWindowsManagedOllamaFolderName';
 	const targets = GENERATED_OWNERS.map((p) => appPath(p));
@@ -263,16 +266,17 @@ function assertManagedWindowsRuntimeContract() {
 			vm.runInNewContext(
 				generator,
 				{
-					__dirname: path.join(ROOT, 'tools/codegen'),
+					__dirname: path.join(ROOT, 'tools/codegen/app'),
 					require(name) {
 						if (name === 'fs') return filesystem;
 						if (name === 'path') return path;
 						if (name === 'smol-toml') return toml;
 						// The generator names the runtime folders from the product manifest,
 						// read only, never written.
-						if (name === '../lib/products.cjs') return require('../lib/products.cjs');
+						if (name.endsWith('/product/products.cjs'))
+							return require('../lib/product/products.cjs');
 						// The path helper reads the paths manifest, never the planted tree.
-						if (name === '../lib/paths.cjs') return require('../lib/paths.cjs');
+						if (name.endsWith('/lib/paths.cjs')) return require('../lib/paths.cjs');
 						throw new Error(`Unowned generator dependency ${name}.`);
 					},
 					console: {
@@ -366,8 +370,8 @@ function assertManagedWindowsRuntimeContract() {
 		'LPT².txt',
 		'CONIN$',
 		'conout$.txt',
-		require('../lib/products.cjs').name('app', declared.app.folder_name_field),
-		require('../lib/products.cjs').name('app', declared.app.folder_name_field).toUpperCase()
+		require('../lib/product/products.cjs').name('app', declared.app.folder_name_field),
+		require('../lib/product/products.cjs').name('app', declared.app.folder_name_field).toUpperCase()
 	];
 	for (const value of invalid) {
 		const candidate = toml.parse(source);

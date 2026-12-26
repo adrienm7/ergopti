@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-slot-roles.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-slot-roles.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const GENERATED = `${repoPath('{shortcuts}')}/_generated/common`;
 const DATA = `${SHARED}/shortcuts/data/actions`;

@@ -27,7 +27,7 @@ const assert = require('assert');
 const fs = require('fs');
 const TOML = require('smol-toml');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
-const { driverFileDefining } = require('../lib/driver-source-owner.cjs');
+const { driverFileDefining } = require('../lib/drivers/driver-source-owner.cjs');
 const path = require('path');
 
 const read = (file) => fs.readFileSync(file, 'utf8');

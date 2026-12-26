@@ -64,6 +64,8 @@ const DIGESTS = {
 	chime: '92ad8742958f451ae7db74e65291ff0d04883bb3e7c458780045c181f335f26e',
 	soundtrack: 'acb8443e67e4b9d667ad17a488cf04e3a79c35c975f4cbfbcf3f41e1b8907a4e'
 };
+// A film opening at full intensity: the drums play from the first sample.
+const LOUD_OPENING = 'b1c6337b148206be1f35de0bfe426423cf35b460306368df050bd2870450dea9';
 // Lengths in seconds of the interface sounds.
 const LENGTHS = { key: 0.06, pop: 0.18, whoosh: 0.7, thock: 0.22, chime: 1.6 };
 
@@ -100,6 +102,12 @@ async function main() {
 	}
 	assert.deepEqual(digests, DIGESTS);
 
+	const loud = await synthesise({ ...line, scenes: [{ id: 'ai-local', seconds: 1 }] });
+	const soundtrack = loud.files.get('/r/video/public/audio/soundtrack.wav');
+	assert.equal(createHash('sha256').update(soundtrack).digest('hex'), LOUD_OPENING);
+
+	// A film with no scene has no soundtrack to write.
+	await assert.rejects(synthesise({ ...line, scenes: [] }), TypeError);
 	await assert.rejects(synthesise({ ...line, scenes: [{ id: 'nope', seconds: 1 }] }), {
 		message: 'No soundtrack intensity for scene nope'
 	});

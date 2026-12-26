@@ -17,7 +17,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const APP = `/${products.name('app', 'route')}`;

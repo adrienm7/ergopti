@@ -29,7 +29,7 @@
 
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { entryFiles, publicFiles, publicUrl } = require('../build/build-site-static.cjs');
 
 const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);

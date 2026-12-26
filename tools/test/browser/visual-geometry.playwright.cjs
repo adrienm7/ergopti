@@ -35,7 +35,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { name } = require('../../lib/products.cjs');
+const { name } = require('../../lib/product/products.cjs');
 const { SETS, proveFonts, withMeasuredFonts } = require('../lib/measured-fonts.cjs');
 const { LANGUAGES, measureDocument } = require('../lib/visual-geometry/views.cjs');
 const { proveRules } = require('../lib/visual-geometry/proofs.cjs');

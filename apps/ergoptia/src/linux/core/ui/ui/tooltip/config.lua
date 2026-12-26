@@ -88,7 +88,7 @@ end
 local function parse_hex(hex)
 	local r, g, b = tostring(hex):match("^#(%x%x)(%x%x)(%x%x)$")
 	if not r then
-		error("[tooltip.config] not a #RRGGBB colour: " .. tostring(hex))
+		error("[tooltip.config] not a #RRGGBB color: " .. tostring(hex))
 	end
 	return {
 		red   = tonumber(r, 16) / 255,
@@ -227,7 +227,7 @@ end
 --- The chrome of an AI prediction line, read once.
 local _llm_line = nil
 
---- The mark, the spacing and the colours of the AI prediction lines.
+--- The mark, the spacing and the colors of the AI prediction lines.
 ---
 --- Apart from M.load() because the suggestion overlay builds its rows before
 --- any panel style reaches it, and what a line reads must not depend on which

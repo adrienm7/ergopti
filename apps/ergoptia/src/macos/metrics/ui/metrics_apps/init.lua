@@ -56,8 +56,9 @@ local MANIFEST_RETRY_LIMIT = 60
 local PREFILL_RETRY_DELAY_SEC = 0.10
 local PREFILL_RETRY_LIMIT = 50
 -- The new dashboard is raised and focused again while WebKit materializes its
--- window. Each step only presents it: none sets a level, so any window the user
--- opens afterwards covers the dashboard as it would cover any other app.
+-- window, until it has held the focus once: a later step would take the
+-- keyboard back from whatever window the user went to meanwhile. No step sets a
+-- level, so any window opened afterwards covers the dashboard.
 local STARTUP_FOCUS_DELAYS_SEC = { 0.05, 0.15, 0.35, 0.70 }
 
 M._wv             = nil
@@ -871,11 +872,21 @@ local function with_live_active_app_duration(manifest)
 	return projected
 end
 
+--- Tells whether a window of the dashboard is the focused one.
+--- @param win userdata|table|nil The dashboard's window.
+--- @return boolean focused False when either window cannot be read yet.
+local function holds_focus(win)
+	if not win then return false end
+	local ok, focused = pcall(OwnWindow.is_window_focused, win)
+	return ok and focused == true
+end
+
 --- Presents the dashboard: shows it, activates Hammerspoon, then raises and
 --- focuses its window. It never sets a window level.
 --- @param generation integer Window generation.
 --- @param wv table Exact webview owner.
 --- @return boolean presented
+--- @return userdata|table|nil win The window, once it exists.
 local function raise_now(generation, wv)
 	local function invoke(category, callback)
 		if not is_current_window(generation, wv) then return false end
@@ -894,7 +905,7 @@ local function raise_now(generation, wv)
 		if not invoke("window raise", function() win:raise() end) then return false end
 		if not invoke("window focus", function() win:focus() end) then return false end
 	end
-	return true
+	return true, win
 end
 
 
@@ -1150,7 +1161,7 @@ function M.show()
 	local webview
 	local closed_during_create = false
 	local creation_in_progress = true
-	local focus_owner = {}
+	local focus_owner = { held = false }
 	_focus_owner = focus_owner
 	local ucc_ok, ucc_or_err = xpcall(function()
 		local candidate = hs.webview.usercontent.new("metrics_apps_bridge")
@@ -1206,7 +1217,9 @@ function M.show()
 	for index, delay in ipairs(STARTUP_FOCUS_DELAYS_SEC) do
 		if not schedule_continuation(delay, generation, webview,
 			function()
-				if _focus_owner == focus_owner then raise_now(generation, webview) end
+				if _focus_owner ~= focus_owner or focus_owner.held then return end
+				local _, win = raise_now(generation, webview)
+				focus_owner.held = holds_focus(win)
 			end,
 			string.format("Apps dashboard focus step %d", index))
 		then
@@ -1232,7 +1245,9 @@ function M.show()
 	end
 
 	M._wv = webview
-	if not raise_now(generation, webview) then
+	local presented, win = raise_now(generation, webview)
+	focus_owner.held = holds_focus(win)
+	if not presented then
 		if not is_current_window(generation, webview) then return false end
 		close_window_generation(generation, webview, true, "native presentation failure")
 		return false

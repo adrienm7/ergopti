@@ -56,8 +56,8 @@ _KLR_RebuildIndex(State, Ledger) {
 		Skip := 0
 		while Skip < Count && (NumGet(Buf, Skip, "UChar") & 0xC0) = 0x80
 			Skip += 1
-		Text := Count > Skip ? StrGet(Buf.Ptr + Skip, Count - Skip, "UTF-8") : ""
-		LastLf := InStr(Text, "`n", true, -1)
+		Text := StrGet(Buf.Ptr + Skip, Count - Skip, "UTF-8")
+		LastLf := InStr(Text, "`n", , -1)
 		ThroughLf := LastLf ? Skip + StrPut(SubStr(Text, 1, LastLf), "UTF-8") - 1 : 0
 		Complete := ThroughLf ? Used - Count + ThroughLf : 0
 		if Cursor = Limit
@@ -66,8 +66,7 @@ _KLR_RebuildIndex(State, Ledger) {
 			Start := Cursor - Used
 			_KLR_RebuildFrameScan(StrGet(Pending, -Complete, "UTF-8"), Start, Start + Complete, Index)
 			Used -= Complete
-			if Used
-				FSBufferMove(Pending, Pending.Ptr + Complete, Used)
+			FSBufferMove(Pending, Pending.Ptr + Complete, Used)
 		}
 		if Used > KLRRebuildConst.MAX_FRAME_BYTES
 			throw KLRRebuildRefusal("a ledger incomplete physical line exceeds the frame carry bound")
@@ -135,7 +134,7 @@ _KLR_RebuildFrameState(Text, Index) {
 	static Closers := [";", "';", '";', Chr(96) . ";", "];", "*/;"]
 	Prefix := Prefixes[Index["lexical"]]
 	Size := StrPut(Prefix . Text, "UTF-8") - 1
-	Buf := Buffer(Size + 4, 0)
+	Buf := Buffer(Size + 4)
 	StrPut(Prefix . Text, Buf, "UTF-8")
 	for State, Closer in Closers {
 		StrPut(Closer, Buf.Ptr + Size, 4, "UTF-8")

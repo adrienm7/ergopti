@@ -269,7 +269,13 @@ local function drain_log()
 		Logger.info(LOG, "KC log rotated or truncated (was %d bytes, now %d) — resetting offset.", _file_offset, file_size)
 		_file_offset = 0
 	end
+	local open_tail = false
+	if file_size > _file_offset then
+		fh:seek("set", file_size - 1)
+		open_tail = fh:read(1) ~= "\n"
+	end
 	fh:seek("set", _file_offset)
+	local line_start, unfinished_at = _file_offset, nil
 
 	local app_name = (_state and type(_state.active_app_name) == "string")
 		and _state.active_app_name or "Unknown"
@@ -277,6 +283,14 @@ local function drain_log()
 	local drained = 0
 	local capped = false
 	for line in fh:lines() do
+		-- A line still being appended is left for the drain that sees its newline
+		if open_tail then
+			if fh:seek("cur") >= file_size then
+				unfinished_at = line_start
+				break
+			end
+			line_start = fh:seek("cur")
+		end
 		local raw = TextUtils.trim(line)
 		if raw ~= "" then
 			-- Discriminate release lines (prefix "U:") from press lines (bare
@@ -315,6 +329,7 @@ local function drain_log()
 	end
 
 	_file_offset = fh:seek("cur") or _file_offset
+	if unfinished_at then _file_offset = unfinished_at end
 	fh:close()
 
 	if drained > 0 then

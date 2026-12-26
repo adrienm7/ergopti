@@ -73,7 +73,7 @@ _HCW_PaletteHex(Name) {
 	for Row in NativeThemeHotstringPalette()
 		if Row["Name"] == Name
 			return Row["Hex"]
-	throw ValueError("The hotstring palette holds no colour named " . Name . ".")
+	throw ValueError("The hotstring palette holds no color named " . Name . ".")
 }
 
 ; Build the unified category list:

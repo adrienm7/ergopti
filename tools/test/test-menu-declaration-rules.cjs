@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const rules = require('../lib/menu-row-availability.cjs');
+const rules = require('../lib/menu/menu-row-availability.cjs');
 const {
 	ABSENT,
 	AT,
@@ -85,16 +85,16 @@ holds(
 	each('type', ABSENT, 'dynamic', 'x')
 );
 holds(classify, HIDDEN, `${AT}: a hidden row carries no reason_key`, each('reason_key', 'r', ''));
-holds(classify, GREY, `${AT}: a greyed row needs its reason_key`, each('reason_key', ...NO_NAME));
-holds(classify, GREY, `${AT}: a greyed row needs an i18n label`, each('i18n', ...NO_NAME));
+holds(classify, GREY, `${AT}: a grayed row needs its reason_key`, each('reason_key', ...NO_NAME));
+holds(classify, GREY, `${AT}: a grayed row needs an i18n label`, each('i18n', ...NO_NAME));
 for (const type of ['command', 'check', 'group'])
-	holds(classify, { ...HIDDEN, type }, `${AT}: unavailable needs a labelled ${type} identity`, [
+	holds(classify, { ...HIDDEN, type }, `${AT}: unavailable needs a labeled ${type} identity`, [
 		...each('id', ...NO_NAME),
 		...each('i18n', ...NO_NAME)
 	]);
 {
 	const native = changed(HIDDEN, { i18n: ABSENT, caption_source: 'native', caption_getter: 'g' });
-	holds(classify, native, `${AT}: unavailable needs a labelled command identity`, [
+	holds(classify, native, `${AT}: unavailable needs a labeled command identity`, [
 		...each('caption_source', ABSENT, 'x'),
 		...each('caption_getter', ...NO_NAME),
 		...each('i18n', '')
@@ -139,13 +139,13 @@ holds(
 holds(
 	classify,
 	STATE,
-	`${AT}: disabled_reason_key is read on command/check/toggle/choice rows or identified labelled groups`,
+	`${AT}: disabled_reason_key is read on command/check/toggle/choice rows or identified labeled groups`,
 	each('type', 'list', 'label', ABSENT)
 );
-holds(classify, STATE, `${AT}: disabled_reason_key needs the disabled_when that greys the row`, [
+holds(classify, STATE, `${AT}: disabled_reason_key needs the disabled_when that grays the row`, [
 	...each('disabled_when', ABSENT, [], 's')
 ]);
-holds(classify, STATE, `${AT}: a greyed row needs an i18n label`, each('i18n', ...NO_NAME));
+holds(classify, STATE, `${AT}: a grayed row needs an i18n label`, each('i18n', ...NO_NAME));
 {
 	const marked = Object.assign(['s'], { more: 1 });
 	const sparse = Array(2);
@@ -239,7 +239,7 @@ assert.throws(() => among()(READER), { message: READS });
 holds(
 	among(SWITCH),
 	READER,
-	`${AT}: a reader row cannot also grey on state`,
+	`${AT}: a reader row cannot also gray on state`,
 	each('disabled_when', ['s'], [])
 );
 const FREE = { type: 'group', id: 'x', independent_of_category: true };

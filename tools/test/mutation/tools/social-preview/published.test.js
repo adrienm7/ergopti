@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 import paths from '../../../../lib/repo-paths.cjs';
 import { SOURCES, fakeFiles, source } from './lib/fakes.js';
 

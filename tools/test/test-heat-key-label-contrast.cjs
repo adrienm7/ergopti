@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { shared } = require('../lib/paths.cjs');
-const { contrast } = require('../lib/oklch.cjs');
+const { contrast } = require('../lib/colors/oklch.cjs');
 const { loadMetricsTypingPage } = require('./support/metrics-apps-page.cjs');
 
 // WCAG 1.4.6.

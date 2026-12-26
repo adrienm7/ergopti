@@ -104,7 +104,7 @@ local function cases_entries_2()
 		skipped(mac, {}, { texts = texts })
 		skipped(with(mac, { unavailable = "hide" }), {}, { texts = texts })
 		skipped(with(mac, { unavailable = "grey", reason_key = NONE, label_prefix = "> " }),
-			{ "error|Greyed row 'x' in 'menu' lacks its label or reason — not drawn." })
+			{ "error|Grayed row 'x' in 'menu' lacks its label or reason — not drawn." })
 		local grey = with(mac, { unavailable = "grey" })
 		local rows, lines, renderer = build({ grey, with(grey, { label_prefix = "> " }),
 			with(grey, { type = "feature", path = "a.b" }), with(grey, { type = "feature" }), with(grey, { type = "choice", path = "a.b" }) },

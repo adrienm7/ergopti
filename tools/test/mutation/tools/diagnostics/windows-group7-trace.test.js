@@ -231,3 +231,14 @@ test('callback cohorts are complete for SendEvent and all or none for SendInput'
 		else refused(twice, new RegExp(`Duplicate ${channel} callback`));
 	}
 });
+
+test('a trace without its native page is refused by name', () => {
+	const p = parts();
+	p.calls.forEach((row, index) => (row.sequence = String(index + 1)));
+	const rows = [p.start, ...p.emissions, ...p.calls, p.complete];
+	const text = rows.map((row) => JSON.stringify(row)).join('\n') + '\n';
+	assert.throws(() => readTrace(text, EXPECTED), {
+		code: 'ERR_ASSERTION',
+		message: 'The trace ends before the native page.'
+	});
+});

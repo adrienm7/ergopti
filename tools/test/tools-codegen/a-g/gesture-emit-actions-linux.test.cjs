@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { withSandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-gesture-emit-actions-linux.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-gesture-emit-actions-linux.cjs`;
 const CATALOGUE = `${repoPath('{ergoptia.shared}')}/shortcuts/data/actions/actions.toml`;
 const OUT = `${repoPath('{ergoptia.linux}')}/_generated/gesture_emit_actions.lua`;
 

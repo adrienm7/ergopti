@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { loadBuilder } from './lib/features-manifest.js';
-import products from '../../../../lib/products.cjs';
+import products from '../../../../lib/product/products.cjs';
 
 // The layout variant the builder names beside the plain one: the app's former folder.
 const PLUS_VARIANT = products.manifest.products.app.former[0].folder;

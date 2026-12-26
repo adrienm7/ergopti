@@ -176,7 +176,6 @@ _KL_StopObservedInterval(Owner, ActiveProperty, NameProperty, EventType, Metadat
 	}
 	Guard := _KL_ObservedIntervalCloseCurrent.Bind(Owner, ActiveProperty, NameProperty, Name)
 	Commit := _KL_CommitObservedIntervalClose.Bind(Owner, ActiveProperty, NameProperty, Name)
-	RejectedBySuspend := false
 	try {
 		if KL_AppendLog(Entry, &RejectedBySuspend, Guard, Commit)
 			return true

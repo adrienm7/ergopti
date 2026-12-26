@@ -15,7 +15,7 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const Parity = require('../lib/platform-parity.cjs');
+const Parity = require('../lib/features/platform-parity.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const SYSTEMS = ['windows', 'macos', 'linux'];

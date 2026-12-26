@@ -2,9 +2,11 @@
 package ergopti.dictionary;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +14,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -33,9 +36,16 @@ public final class ReplayContextCases {
 		user = new UserWords(letters, rules);
 		for (String source : sources) {
 			String[] sides = source.split("=");
-			languages.put(sides[0], new Vocabulary(Files.readAllBytes(catalog.resolve("common/dictionaries/" + sides[0] + ".txt")),
-				Files.readAllBytes(catalog.resolve("languages/" + sides[1] + "/context.txt")), letters));
+			languages.put(sides[0], prepared(new Vocabulary(Files.readAllBytes(catalog.resolve("common/dictionaries/" + sides[0] + ".txt")),
+				Files.readAllBytes(catalog.resolve("languages/" + sides[1] + "/context.txt")), letters)));
 		}
+	}
+
+	/** The cases go through the prepared form, as in the app; Measure reads the sources themselves. */
+	private Vocabulary prepared(Vocabulary read) throws IOException {
+		ByteArrayOutputStream file = new ByteArrayOutputStream();
+		read.write(file);
+		return new Vocabulary(ByteBuffer.wrap(file.toByteArray()), letters);
 	}
 
 	private static String read(Path path) throws IOException {
@@ -112,14 +122,16 @@ public final class ReplayContextCases {
 			case "next-letters":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
-				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase());
+				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
 				if (f[0].equals("correct")) {
 					WordEngine.Correction made = engine.correct(context, strength, touches(f));
-					return made == null ? "" : made.kind.toString().toLowerCase() + "|" + made.text;
+					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
 				List<String> texts = new ArrayList<>();
-				for (WordEngine.Suggestion offer : engine.suggest(context, strength)) texts.add(offer.text);
+				List<WordEngine.Suggestion> offers = f.length > 7 && !f[7].isEmpty()
+					? engine.suggest(context, strength, Integer.parseInt(f[7])) : engine.suggest(context, strength);
+				for (WordEngine.Suggestion offer : offers) texts.add(offer.text);
 				return String.join("|", texts);
 			default:
 				throw new IllegalArgumentException("unknown operation " + f[0]);

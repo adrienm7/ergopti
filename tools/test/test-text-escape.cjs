@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Text Escapes Test
  * DESCRIPTION:
- * Holds tools/lib/text-escape.cjs to complete escapes: a literal spliced into
+ * Holds tools/lib/text/text-escape.cjs to complete escapes: a literal spliced into
  * a regular expression or a regex literal matches only itself, a quoted
  * string reads back unchanged, and a Markdown table cell never
  * ends early, even when its text holds a backslash right before a pipe.
@@ -23,7 +23,7 @@ const {
 	escapeRegExpLiteral,
 	escapeSingleQuoted,
 	escapeTableCell
-} = require('../lib/text-escape.cjs');
+} = require('../lib/text/text-escape.cjs');
 
 // =====================================
 // ===== 1/ Regular expressions ========

@@ -20,63 +20,8 @@ local CUSTOM_KEY = "hotstrings.custom_terminators"
 local RECORD = "\30"
 local FIELD = "\31"
 
---- An in-memory storage adapter.
---- @param values table Initial keys.
---- @return table adapter
-local function storage(values)
-	local adapter = { values = values, refuse_delete = false }
-	function adapter.has(key) return adapter.values[key] ~= nil end
-	function adapter.get(key, default)
-		local value = adapter.values[key]
-		if value == nil then return default end
-		return value
-	end
-	function adapter.delete(key)
-		if adapter.refuse_delete then return false end
-		adapter.values[key] = nil
-		return true
-	end
-	return adapter
-end
-
-local function read(path)
-	local handle = io.open(path, "r")
-	if not handle then return nil end
-	local content = handle:read("*a")
-	handle:close()
-	return content
-end
-
---- Runs body with the import and the preference owner routed to a private file.
---- @param content string|nil Initial config.toml bytes; nil is an absent file.
---- @param body function body(Import, path, Preferences)
-local function with_config(content, body)
-	local previous = {}
-	for _, name in ipairs({ "hotstrings.engine.matcher.preferences", "hotstrings.engine.matcher.terminator_settings",
-		"hotstrings.engine.legacy_hotstring_storage" }) do
-		previous[name] = package.loaded[name] or false
-		package.loaded[name] = nil
-	end
-	local path = string.format("%s/ergopti_legacy_hotstrings_%d_%d/config.toml",
-		(os.getenv("TMPDIR") or "/tmp"):gsub("/+$", ""), os.time(), math.random(100000, 999999))
-	local directory = path:match("^(.*)/[^/]+$")
-	if content then
-		assert(os.execute("mkdir -p '" .. directory .. "'"))
-		local handle = assert(io.open(path, "w"))
-		handle:write(content)
-		handle:close()
-	end
-	local ok, err = pcall(function()
-		local Preferences = require("hotstrings.engine.matcher.preferences")
-		assert(Preferences._set_file_for_test(path))
-		body(require("hotstrings.engine.legacy_hotstring_storage"), path, Preferences)
-	end)
-	for name, value in pairs(previous) do package.loaded[name] = value or nil end
-	os.remove(path)
-	os.remove(path .. ".tmp")
-	os.remove(directory)
-	if not ok then error(err, 0) end
-end
+local World = require("tests.support.hotstrings.legacy_world")
+local storage, read, with_config = World.storage, World.read, World.with_config
 
 -- A legacy preview choice the import must carry: the opposite of the neutral
 -- manifest default, since a neutral value is stored as absence.

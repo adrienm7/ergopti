@@ -23,7 +23,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
-const { catalogueFiles, load, type, matcherClass } = require('../lib/hotstring-web-replay.cjs');
+const {
+	catalogueFiles,
+	load,
+	type,
+	matcherClass
+} = require('../lib/hotstrings/hotstring-web-replay.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');

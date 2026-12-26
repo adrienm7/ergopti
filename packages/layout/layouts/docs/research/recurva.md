@@ -107,7 +107,7 @@ New South Wales [1].
   The statistics use the playground's vocabulary (Sfb, Dsfb, Scissors, Lsbs,
   Inrolls, Outrolls, Onehands, Alternates, Redirects). The README never names
   the tool that produced its tables (unverified) [1].
-- **Metrics:** SFB, SFS (labelled "Dsfb" in tables), scissors, lateral stretch
+- **Metrics:** SFB, SFS (labeled "Dsfb" in tables), scissors, lateral stretch
   bigrams, and the trigram classes (rolls, one-hands, alternates, redirects)
   [1].
 

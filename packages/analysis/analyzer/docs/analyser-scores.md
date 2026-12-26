@@ -1,13 +1,13 @@
 <!-- packages/analysis/analyzer/docs/analyser-scores.md -->
 
-# Scores of the other layout analysers
+# Scores of the other layout analyzers
 
 Beside Ergopti's own global score, Ergopti Lab (« Comparer » and the
 « Éditer » side panel, on the site and in Ergopti+ on Windows, macOS and Linux:
 the same shared page everywhere) shows each layout's score as the major public
-layout analysers compute it. This page records, per analyser, the formula, the
+layout analyzers compute it. This page records, per analyzer, the formula, the
 default constants, the corpus and geometry it assumes, the revision read, its
-licence, how faithful our reproduction is and the vector that proves it.
+license, how faithful our reproduction is and the vector that proves it.
 
 The study the engine came from is
 [packages/analysis/analyzer/docs/layout-analysers/report.md](layout-analysers/report.md);
@@ -18,53 +18,53 @@ the engine itself is [layout-analysis.md](layout-analysis.md).
 | File                                                                           | Role                                                                      |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
 | `packages/analysis/analyzer/src/common/analyser_scores.js`                     | The scorers: classic script, global `LAYOUT_ANALYSER_SCORES`, no DOM.     |
-| `packages/analysis/analyzer/catalog/common/analyser_models.json`               | Every constant, per analyser, with its source, revision and licence.      |
+| `packages/analysis/analyzer/catalog/common/analyser_models.json`               | Every constant, per analyzer, with its source, revision and license.      |
 | `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analyser_vectors.json` | Reference vectors; `npm run test:analyser-scores`.                        |
 | `apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analysers/`            | Fixtures: KLA's Alice preset, Ergo-L's corpus tables and two keymaps.     |
 | `packages/analysis/analyzer/catalog/common/keycraft_reference.json`            | keycraft's reference layouts (`tools/build/import-keycraft-layouts.cjs`). |
 
 The codegen (`npm run codegen:layout-analysis-data:js`) copies
 `analyser_models.json` into `LAYOUT_ANALYSIS_DATA.analysers`, checking that
-every entry names its source, revision, licence, fidelity and direction.
+every entry names its source, revision, license, fidelity and direction.
 
 ## Basis
 
-Every scorer is our own code, written from the analyser's published source
-code, documentation or published results: no line of an analyser's code is in
+Every scorer is our own code, written from the analyzer's published source
+code, documentation or published results: no line of an analyzer's code is in
 the repository, only the numbers (weights, cost grids, key positions) its
 formula uses, each credited to its file. Where only results are public
 (KLAnext), the formula is reconstructed from them and marked so. A scorer
 runs on the corpus's cached, layout-independent n-gram tables
-(`LAYOUT_ANALYSIS.prepareNgrams`): it applies the analyser's own character
+(`LAYOUT_ANALYSIS.prepareNgrams`): it applies the analyzer's own character
 filter, fingering and geometry to them, never a pass over the text per layout.
 Corpus-only derived tables (carpalx's letter triads, Oxeylyzer's tokens,
 Ergo-L's lower-cased tables) are cached per prepared table.
 
-**Fidelity** is `exact` when the scorer gives the analyser's own number on the
+**Fidelity** is `exact` when the scorer gives the analyzer's own number on the
 same input (checked against its output), `close` when one known approximation
 remains (stated), `approximate` when the formula itself is reconstructed.
 It is stated per corpus a scorer reads (maintainer, 2026-11-25): `text`, a
 text corpus with its own counts (`textTables`), and `tables`, n-gram tables
 alone (word lists, count tables, blends, « Ma frappe »), where the trigrams'
 chain stands for what only a text gives. genkey is `exact` on texts and
-`close` on tables; every other analyser has the same value on both. Each
+`close` on tables; every other analyzer has the same value on both. Each
 score names the fidelity of the tables it read, and the « Autres analyseurs »
-view writes it under each analyser's name for the Comparer's corpus (a
+view writes it under each analyzer's name for the Comparer's corpus (a
 layout scored on another kind of corpus says its own in its cell's tooltip).
 
 ## API
 
 On `LAYOUT_ANALYSER_SCORES`; every invalid input throws.
 
-- `ORDER`: the analyser ids, in display order.
+- `ORDER`: the analyzer ids, in display order.
 - `analysers()` → `[{id, name, author, url, repository, revision, licence,
 fidelity: {text, tables}, better, unit, digits, headline}]`; `better` is `higher`, `lower` or
-  `none` (an analyser without a score; `headline` names the parts to show
+  `none` (an analyzer without a score; `headline` names the parts to show
   instead).
 - `score(id, layout, ngrams, {keyboard})` → `{id, value, better, fidelity,
-unit, parts}`; `value` is `null` for an analyser without a score, `fidelity`
+unit, parts}`; `value` is `null` for an analyzer without a score, `fidelity`
   the one of the tables read.
-- `fidelity(id, ngrams)` → `exact`, `close` or `approximate`: the analyser's
+- `fidelity(id, ngrams)` → `exact`, `close` or `approximate`: the analyzer's
   fidelity on these tables, without scoring.
 - `score(…, {keyboard, profile, fingering})`: `fingering` is `official` (the
   default) or `custom` (see « Two fingerings »).
@@ -87,7 +87,7 @@ bigrams, skipgrams}}`: the counts only a text gives, genkey's skipgrams of
   computed once, about 0.15 to 0.3 s in a `vm` context.
 
 `layout` is the engine's library shape; `keyboard` is the engine's (`iso`,
-`iso_angle`, `ansi`, `ortho`), mapped to each analyser's own boards below. In
+`iso_angle`, `ansi`, `ortho`), mapped to each analyzer's own boards below. In
 Node, one fingering of `scoreAll` takes about 35 ms per layout on the French _Don Quichotte_
 (Keyboard Layout Optimizer is the slowest, about 10 ms); inside a `vm`
 context, where global lookups are slower, about 100 ms. The gate holds both
@@ -95,26 +95,26 @@ fingerings under 600 ms per layout in a `vm` context.
 
 ## Two fingerings
 
-Every analyser is shown twice, side by side (maintainer, 2026-11-14): its
-**official** score, with the analyser's own fingering, and its score under the
+Every analyzer is shown twice, side by side (maintainer, 2026-11-14): its
+**official** score, with the analyzer's own fingering, and its score under the
 user's **custom** finger model (the engine's `keyboard(id, profile)`: each
 key's finger and each finger's home key). In custom mode each key the model
 knows takes its finger from it, and KLA's fingers start from the model's home
 keys; keys the model does not know (Enter, Tab, the modifiers of Keyboard
-Layout Optimizer's board) keep the analyser's own finger. genkey has no thumb
+Layout Optimizer's board) keep the analyzer's own finger. genkey has no thumb
 finger and Ergo-L assigns no thumb key: a key the model gives a thumb leaves
-their statistics. Where the user's model is the analyser's own, the two
+their statistics. Where the user's model is the analyzer's own, the two
 numbers are equal (QWERTY letters: carpalx, keygen, genkey, Oxeylyzer); they differ
-where the analyser's fingering is not the user's (keygen types Space with
+where the analyzer's fingering is not the user's (keygen types Space with
 the right thumb, the default model with the left; Keyboard Layout Optimizer
 fingers the number row one key over; KLAnext weighs the left hand 10 % more).
 
-## How each analyser types a character
+## How each analyzer types a character
 
-All the analysers but Ergo-L and Ergopti's own engine see one key per
+All the analyzers but Ergo-L and Ergopti's own engine see one key per
 character and no dead keys: a character reached through a dead key is
 dropped (KLA, KLAnext, Keyboard Layout Optimizer: « not found ») or counted as
-unknown (a200, cmini, Oxeylyzer), as the analyser itself would do with a
+unknown (a200, cmini, Oxeylyzer), as the analyzer itself would do with a
 layout file of its format. Ergo-L follows dead keys and chained dead keys with
 its own preference rule.
 
@@ -126,32 +126,32 @@ has several. The scorers of this page model other tools, so they type
 (`keyNgrams`) by the default access weights whatever the user's: an edit of
 them changes no number on this page.
 
-## The analysers
+## The analyzers
 
 ### KLA (Keyboard Layout Analyzer)
 
 - **Source.** https://github.com/patorjk/keyboard-layout-analyzer,
   `js/analyzer.js` and `common/pat/keyboard/js/kb.js`, revision 7ef2fe6
-  (2019-12-27). Licence: MIT (`LICENSE.txt`). Site:
+  (2019-12-27). License: MIT (`LICENSE.txt`). Site:
   https://patorjk.com/keyboard-layout-analyzer/.
 - **Formula.** A typing simulation: before each character the fingers it does
   not use return home; Shift (the other hand's) and AltGr are pressed when they
   go down; each press is compared with the previous one for same finger and
   same hand. `score = 17·shS + 17·sfS + 33·fingerS + 33·distS` (higher is
   better, out of 100), with `distS = max(0, 4 − cm per press)/4` (50 px =
-  1.9 cm, Euclidean between key centres), `fingerS = Σ min(% per finger, 20)·w
+  1.9 cm, Euclidean between key centers), `fingerS = Σ min(% per finger, 20)·w
 / 260` (w: pinky 0.5, ring 1, middle 4, index 2, thumb 0.5), `sfS = max(0, 10
 − % same-finger presses)/10` and `shS = max(0, 50 − % same-hand presses)/50`
   (same-key repeats excluded, thumbs not a hand).
 - **Our model.** Every counter depends on two consecutive characters, so the
   simulation is summed over character bigrams, plus each run's first and last
-  character (fingers start home, and go home at the end). KLA's own key centres
+  character (fingers start home, and go home at the end). KLA's own key centers
   (`standard` for `ansi`, `european` otherwise), its fingering (Space on the
   left thumb, the layout's angle mod kept), a character's first key in KLA's
   matrix order. A line break is Enter and a tab is Tab, read from the break
   tables of `ngramsFromText`; a table without them (a count table, a word
   list) gets each run's end and the next run's start joined through Enter in
-  proportion. A character KLA skips joins its neighbours (from the trigrams).
+  proportion. A character KLA skips joins its neighbors (from the trigrams).
 - **Fidelity: exact.** Vectors (KLA's own code run on the same text): `the` on
   QWERTY 54.3077; KLA's _Alice_ chapter 1 preset, line breaks kept: QWERTY
   53.0568, AZERTY 49.5354 (4 decimals), the same from the engine's tables
@@ -160,7 +160,7 @@ them changes no number on this page.
 ### KLA, SteveP's fork
 
 - **Source.** https://github.com/stevep99/keyboard-layout-analyzer, revision
-  945fe9f (2021-05-01); no licence file in the fork (a fork of the MIT KLA).
+  945fe9f (2021-05-01); no license file in the fork (a fork of the MIT KLA).
   Site: https://stevep99.github.io/keyboard-layout-analyzer/.
 - **Formula.** KLA's simulation with a Fitts-style penalty instead of
   distance: each move turned 10° toward its hand (not thumbs), `log2(1 + d /
@@ -177,7 +177,7 @@ key size)` per axis, lateral ×2.0, vertical pinky 1.6 / ring 1.3 / middle 1.1
 ### KLAnext (reconstructed)
 
 - **Source.** https://klanext.keyboard-design.com (Ian Douglas), version 0.06,
-  closed source, no licence published; nothing of it is used but its own
+  closed source, no license published; nothing of it is used but its own
   numbers: its « Summary » table (Overall, Distance, Same Finger, Same Hand)
   and its per-finger tables, read on its site for texts written to isolate
   each term (`the`, `ee`, `th⏎⏎e`, `e␣`, one character at a time…) and for 14
@@ -186,7 +186,7 @@ key size)` per axis, lateral ×2.0, vertical pinky 1.6 / ring 1.3 / middle 1.1
 - **Formula.** Lower is better, Overall = Distance + Same Finger + Same Hand,
   each over N, the characters of the text: Enter, Tab and the characters it
   cannot type included (they type nothing but count; one it cannot type joins
-  its neighbours), CR dropped. KLA's typing simulation (fingers go home, the
+  its neighbors), CR dropped. KLA's typing simulation (fingers go home, the
   Shift of the other hand, a released Shift is the previous press), with
   finger weights pinky 3.67, ring 2.9, middle 2.0, index 1.85, thumb 1.0 and
   the left hand (thumb included) ×1.1:
@@ -221,14 +221,14 @@ key size)` per axis, lateral ×2.0, vertical pinky 1.6 / ring 1.3 / middle 1.1
   KLAnext's own values on short texts (Enter repeats, Tab, Shift, Space
   thumb, a character it cannot type, CR LF, Dvorak's number row), within the
   0.005 of its rounding. `tools/dev/measure/verify-analyser-scores.cjs` re-measures
-  the presets (it downloads them; their licence is unknown, so they are never
+  the presets (it downloads them; their license is unknown, so they are never
   stored here).
 
 ### a200 (200-analyzer)
 
-- **Source.** ClemenPine's analyser, whose own repository is gone; final variant
+- **Source.** ClemenPine's analyzer, whose own repository is gone; final variant
   in https://github.com/Waterdragen/akl-ws, `python/apps/a200/`, revision
-  8141890 (2024-03-25). Licence: GPL-3.0 (repository `LICENSE.txt`).
+  8141890 (2024-03-25). License: GPL-3.0 (repository `LICENSE.txt`).
 - **Statistics, no score** (its only ranking is a percentile within its own
   layout folder). Trigram classes on raw characters (case kept, space on a
   thumb, Shift ignored): alternates, rolls in/out, one-hand in/out, redirects,
@@ -257,7 +257,7 @@ key size)` per axis, lateral ×2.0, vertical pinky 1.6 / ring 1.3 / middle 1.1
 
 - **Source.** Martin Krzywinski's carpalx 0.12, http://mkweb.bcgsc.ca/carpalx/,
   read in the mirror https://github.com/narze/carpalx (95f46d0, 2016-11-27):
-  `bin/carpalx`, `etc/effort/*`, `etc/keyboards/*`. Licence: GPL-2.0-or-later
+  `bin/carpalx`, `etc/effort/*`, `etc/keyboards/*`. License: GPL-2.0-or-later
   (header of `bin/carpalx`).
 - **Formula.** Mean triad effort, lower is better, QWERTY = 3.000 on its book
   corpus: `e = kb·k1·b1·(1 + k2·b2·(1 + k3·b3)) + kp·k1·p1·(1 + k2·p2·(1 +
@@ -297,11 +297,11 @@ quiz, jumping!` on ten and twelve lines (across spaces and punctuation), ten
 ### keygen
 
 - **Source.** https://github.com/xsznix/keygen (Xuming Zeng), `src/penalty.rs`,
-  revision 37ae949 (2024-09-09). Licence: MIT (stated in the README; no
-  licence file).
+  revision 37ae949 (2024-09-09). License: MIT (stated in the README; no
+  license file).
 - **Formula.** Penalty per character of the corpus, lower is better: a base
   cost per key and penalties on the last key given up to three previous ones
-  (same finger 5 + 5 per centre-column key, long jumps 1 / 10 / 5, pinky-ring
+  (same finger 5 + 5 per center-column key, long jumps 1 / 10 / 5, pinky-ring
   twist 10, roll reversal 20, twist 10, long-jump sandwich 3, rolls out +0.125
   and in −0.125, same hand and alternating hand over four keys 0.5). Runs reset
   on a character outside keygen's own set; Space is the right thumb. A
@@ -329,7 +329,7 @@ quiz, jumping!` on ten and twelve lines (across spaces and punctuation), ten
 
 - **Source.** https://github.com/semilin/genkey (semi), version 1.2, revision
   f1f4173 (2024-07-03), `config.toml`, `layout.go`, `generate.go`, `text.go`.
-  Licence: GPL-3.0-or-later.
+  License: GPL-3.0-or-later.
 - **Formula.** `3·finger speed + 1·LSB % + 0.3·|right index % − left index %|`,
   lower is better. Finger speed: `800 · Σ (SFB + 0.5·DSFB)·(1.4·dx² + dy² +
 0.02) / speed of the finger / letters` (speeds 1.5 / 3.6 / 4.8 / 5.5 from
@@ -381,7 +381,7 @@ quiz, jumping!` on ten and twelve lines (across spaces and punctuation), ten
 
 - **Source.** https://github.com/O-X-E-Y/oxeylyzer, revision 5a85ca0
   (2026-11-12), `config.toml` and `oxeylyzer-core`; corpus configs on its
-  `data-files` branch (9cd336c); key geometry from `libdof` 0.25.0. Licence:
+  `data-files` branch (9cd336c); key geometry from `libdof` 0.25.0. License:
   Apache-2.0 (`LICENCE.md`).
 - **Formula.** Higher is better; shown as Oxeylyzer does, `total / characters /
 100`. Total = trigram classes (inrolls 2.5, outrolls 2.4, onehands 0.9,
@@ -447,7 +447,7 @@ r·skip1 + r²·skip2 + r³·skip3)` (r = 1/7) times the distance and 5.5 / fing
 
 - **Source.** https://github.com/dariogoetz/keyboard_layout_optimizer,
   revision 8c8ec9f (2026-04-24), `config/evaluation/default.yml`,
-  `config/keyboard/standard.yml`, `layout_evaluation/src/`. Licence:
+  `config/keyboard/standard.yml`, `layout_evaluation/src/`. License:
   GPL-3.0-or-later. Site: https://dariogoetz.github.io/keyboard_layout_optimizer/.
 - **Formula.** The sum of 12 weighted metrics, lower is better: finger balance
   (50), hand disbalance (40), modifier usage (100), key costs (20), finger
@@ -486,7 +486,7 @@ r·skip1 + r²·skip2 + r³·skip3)` (r = 1/7) times the distance and 5.5 / fing
 ### cmini
 
 - **Source.** https://github.com/Apsu/cmini (AKL community Discord bot),
-  revision 0db088e (2026-08-23), `util/analyzer.py`, `table.json`. Licence:
+  revision 0db088e (2026-08-23), `util/analyzer.py`, `table.json`. License:
   GPL-3.0.
 - **Statistics, no score** (`rank` sorts by one statistic). The « view » block:
   SFB over every bigram; alternates, rolls in/out, one-hand in/out, redirects,
@@ -504,11 +504,11 @@ r·skip1 + r²·skip2 + r³·skip3)` (r = 1/7) times the distance and 5.5 / fing
   1e-14 point. Gate: hand-computed tables and cmini's own output on a
   two-sentence text on QWERTY, to 1e-9.
 
-### Ergo-L analyser and Kalamine statistics
+### Ergo-L analyzer and Kalamine statistics
 
 - **Source.** https://ergol.org/stats/, `code/layout-analyzer.js` of
   https://github.com/Nuclear-Squid/ergol (03c6c7c, 2026-09-22; WTFPL v2); the
-  same analyser in Kalamine, `kalamine/www/mjs/layout-analyzer.js` of
+  same analyzer in Kalamine, `kalamine/www/mjs/layout-analyzer.js` of
   https://github.com/OneDeadKey/kalamine (a9724bf, 2026-04-19; MIT).
 - **Statistics, no score, by design** (the page judges a layout by its worst
   criterion). SFU and SKU, LSB, scissors and extended scissors, inward and
@@ -525,12 +525,12 @@ r·skip1 + r²·skip2 + r³·skip3)` (r = 1/7) times the distance and 5.5 / fing
   library's Ergo-L lacks the one-dead-key-on-itself chain (ë), 0.002 %
   unsupported.
 
-### Cyanophage optimiser
+### Cyanophage optimizer
 
 - **Source.** https://cyanophage.github.io/optimiser.html, files
   `optimiser.js` (e562433) and `worker.js` (9e55a49, 2025-10-12) of
   https://github.com/cyanophage/cyanophage.github.io (site b02780b,
-  2026-06-12). No licence file: only the formula and its constants are used,
+  2026-06-12). No license file: only the formula and its constants are used,
   no line of its code.
 - **Formula.** Lower is better: `Σ max(0, (metric − floor) · weight)` over
   eleven terms (the vowels term is not clamped). As a percentage of the input
@@ -577,7 +577,7 @@ r·skip1 + r²·skip2 + r³·skip3)` (r = 1/7) times the distance and 5.5 / fing
   revision f8c6419 (2026-11-25), `internal/keycraft/analyser.go`,
   `layout.go`, `keys.go`, `scorer.go`, `ranking.go` and `corpus.go`; weights
   `data/config/weights.txt`, load targets `data/config/load_targets.txt`.
-  Licence: BSD-3-Clause (`LICENSE`, its notice in
+  License: BSD-3-Clause (`LICENSE`, its notice in
   `keycraft_reference.json`).
 - **Formula.** The score of `keycraft rank`, higher is better: Σ weight ×
   (metric − median) / IQR over its 20 weighted metrics (SFB −8, LSB −4, FSB
@@ -606,7 +606,7 @@ r·skip1 + r²·skip2 + r³·skip3)` (r = 1/7) times the distance and 5.5 / fing
   `.klf` file writes it: row-staggered (`rowstag`), its angle fingering
   (`anglemod`) when the layout or the keyboard is angle-modded, `ortho` on
   the ortholinear board. Its reader takes one byte per key, so a `.klf` file
-  cannot hold a non-ASCII character; its analyser reads any, and so does the
+  cannot hold a non-ASCII character; its analyzer reads any, and so does the
   scorer: bépo's « é » is typed where the layout puts it. The space bar
   never counts, as no n-gram holds a space.
 - **Reference statistics.** `tools/build/import-keycraft-layouts.cjs`
@@ -629,12 +629,12 @@ all`, 2 decimals) on every built-in corpus, 2026-11-25: its 102 layouts
   `ComputeRankings` to full precision gives every metric, median and IQR
   bit for bit on its own corpus and on _Germinal_, and the Score within 3e-14
   (its sum runs over a Go map, in no fixed order). Gate: keycraft's own
-  analyser (`NewAnalyser` on its `SplitLayout`, the median and IQR of its
+  analyzer (`NewAnalyser` on its `SplitLayout`, the median and IQR of its
   `ComputeRankings`), printed to 12 digits, on six short texts: QWERTY on
   the staggered and ortholinear boards, Colemak-DH with its angle mod,
   Dvorak on ANSI, AZERTY on French with no-break spaces, a tab and a line
   break, and bépo with « œ » and guillemets (non-ASCII keys, which its
-  analyser reads though a `.klf` file cannot hold them).
+  analyzer reads though a `.klf` file cannot hold them).
 
 ## Checking against the real tools
 
@@ -652,7 +652,7 @@ keygen; with `--perl=<exe> --carpalx-data=<its source folder>` (and
 `--carpalx-perl5lib` for the Perl modules it needs), carpalx itself; with
 `--klo=<evaluate exe> --klo-data=<its source folder>`, Keyboard Layout
 Optimizer (KLO in the table); with `--cyanophage=<folder with its optimiser.js,
-worker.js and words-english.json>`, the Cyanophage optimiser's own code; with
+worker.js and words-english.json>`, the Cyanophage optimizer's own code; with
 `--keycraft=<exe> --keycraft-data=<its source folder>`, `keycraft rank` on
 every built-in corpus (a text as the text the codegen counts, a word list or a
 count table as keycraft's corpus file of the same tables). Each
@@ -661,7 +661,7 @@ quoted in each section above). Measured on 2026-11-18, on 2026-11-19 for
 Cyanophage, on 2026-11-24 for Oxeylyzer and genkey and on 2026-11-25 for
 keycraft:
 
-| Analyser   | Points | Mean gap                                | Largest      |
+| Analyzer   | Points | Mean gap                                | Largest      |
 | ---------- | ------ | --------------------------------------- | ------------ |
 | KLAnext    | 126    | 0.0024 (its definitions), 0.18 % (ours) | 0.005, 2.5 % |
 | Oxeylyzer  | 72     | 0.0003 (0.0032 and 0.0044 before)       | 0.0007       |
@@ -685,7 +685,7 @@ but `sfb_distance`'s 0.26 (beside `sfb` 5, maintainer, 2026-11-19):
 
 - **`sfb_distance`**, the same-finger travel: `100 · Σ_SFB n · d · f / bigrams
   - 0.5 · 100 · Σ_SFS n · d · f / trigrams`, d the distance between the two
-keys' centres in mm, f the finger's `same_finger_factor`(pinky 1.7, ring
+keys' centers in mm, f the finger's `same_finger_factor`(pinky 1.7, ring
 1.3, middle and index 1). From genkey's finger speed (distance-weighted
 SFBs and skipgrams), Oxeylyzer's`SFB × distance × 5.5 / finger weight`,
 the Keyboard Layout Optimizer's `finger_repeats` (SFB with distance) and
@@ -698,13 +698,13 @@ the Keyboard Layout Optimizer's `finger_repeats` (SFB with distance) and
 - **Floors** (`floors` of `score_weights.json`, 0 by default): Cyanophage's
   `max(0, (metric − floor) · weight)` for every penalty metric.
 - **The relative ranking** (the Comparer's « Difference to … »): Alt Alpha
-  Ranker's normalisation against QWERTY, written as a difference to AZERTY on
+  Ranker's normalization against QWERTY, written as a difference to AZERTY on
   a French corpus and QWERTY otherwise.
 
 Longer skipgrams (genkey's gaps 1 to 9 weighted 1/2^(g−1), Oxeylyzer's 1 to 3
 weighted (1/7)^g) stay out of the Ergopti score; the two scorers of this page
 read them from each text corpus's `analysers` counts (see « API »), counted in
-the analyser's own token stream, where one character is one key. For our own
+the analyzer's own token stream, where one character is one key. For our own
 metrics, the corpus format keeps uni-, bi- and trigrams only.
 Measured on 2026-11-19, character pairs at gaps 2 and 3 would add 1.26 MB to
 the 9.2 MB of corpus files (about 40 % of each of the 25 text corpora: 57 KB
@@ -720,8 +720,8 @@ Listed by the search for this work, not reproduced (no score, or a score made
 of the user's own timings): Keysolve 2 (percentiles against a bundled table),
 trialyzer (the user's typing times), keymui / keymeow (metrics, no score),
 mw8/white_keyboard_layout, engram, kuehlmak, Oxeylyzer 2 and the newer
-analysers with a few stars (mana, chogalyzer, stronglytyped). KLA's
-`ergodox` and `matrix` boards are not modelled.
+analyzers with a few stars (mana, chogalyzer, stronglytyped). KLA's
+`ergodox` and `matrix` boards are not modeled.
 
 **shirolyzer** (akai-hana/shirolyzer, MIT since 2026-11, read at 0a0e30e,
 2026-11-21) is not reproduced: its README documents its configuration
@@ -743,10 +743,10 @@ draws the « Autres analyseurs » view of the Comparer, on the site
 through `LAYOUT_ANALYSIS_COMPARER.onResults` (the compared layout objects, so
 a layout edited in « Éditer » is scored as edited), and scores only once the
 view is visible, one layout per idle slice. A change of the user's finger model
-(`LAYOUT_ANALYSIS_FINGERING.onChange`) re-scores. Each analyser has two
+(`LAYOUT_ANALYSIS_FINGERING.onChange`) re-scores. Each analyzer has two
 columns, official and yours, and an « i » button (`analyser.<id>` of
-`sources.json`); an analyser without a score shows its headline statistics.
+`sources.json`); an analyzer without a score shows its headline statistics.
 The « Éditer » panel (`analysis_panel.js`) shows the same scores for the
-edited layout: each analyser's official score with the analysis, then the
-score with the user's finger model on the next tick (`score` per analyser
+edited layout: each analyzer's official score with the analysis, then the
+score with the user's finger model on the next tick (`score` per analyzer
 and fingering, so the first half paints before the second is computed).

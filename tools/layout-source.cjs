@@ -18,10 +18,10 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { loadLayoutSource } = require('./lib/layout-source.cjs');
-const { exportXkb } = require('./lib/layout-source-xkb.cjs');
-const { exportKlc } = require('./lib/layout-source-klc.cjs');
-const { targetReport } = require('./lib/layout-source-report.cjs');
+const { loadLayoutSource } = require('./lib/layouts/layout-source.cjs');
+const { exportXkb } = require('./lib/layouts/layout-source-xkb.cjs');
+const { exportKlc } = require('./lib/layouts/layout-source-klc.cjs');
+const { targetReport } = require('./lib/layouts/layout-source-report.cjs');
 
 /** Decode UTF-8 strictly while retaining an original byte-order mark. */
 function readText(file) {

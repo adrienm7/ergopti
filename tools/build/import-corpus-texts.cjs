@@ -52,7 +52,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { stripHtmlBlocks, stripTags } = require('../lib/html-strip.cjs');
+const { stripHtmlBlocks, stripTags } = require('../lib/text/html-strip.cjs');
 
 const CORPUS_DIR = repoPaths.abs('corpus');
 const REGISTER_REL = repoPaths.rel('corpus.common', 'register.json');

@@ -1,0 +1,528 @@
+file	line	state	operator	original	replacement
+{tools.build}/import-count-tables.cjs	183	survived	number	124	125
+{tools.build}/import-count-tables.cjs	183	survived	number	12	13
+{tools.build}/import-count-tables.cjs	186	survived	number	512	513
+{tools.build}/import-count-tables.cjs	192	survived	number	6	7
+{tools.build}/import-count-tables.cjs	192	survived	number	155	156
+{tools.build}/import-count-tables.cjs	193	survived	number	100	101
+{tools.build}/import-count-tables.cjs	193	survived	number	100	101
+{tools.build}/import-count-tables.cjs	256	survived	number	0	1
+{tools.build}/import-count-tables.cjs	257	survived	number	0	1
+{tools.build}/import-count-tables.cjs	257	survived	number	0	1
+{tools.build}/import-count-tables.cjs	257	survived	number	0	1
+{tools.build}/import-count-tables.cjs	258	survived	number	0	1
+{tools.build}/import-count-tables.cjs	261	survived	comparison	<=	<
+{tools.build}/import-count-tables.cjs	261	survived	number	0xff	256
+{tools.build}/import-count-tables.cjs	287	survived	comparison	>=	>
+{tools.build}/import-count-tables.cjs	287	survived	number	0xe0	225
+{tools.build}/import-count-tables.cjs	287	survived	condition	lead >= 0xc0	true
+{tools.build}/import-count-tables.cjs	287	survived	comparison	>=	>
+{tools.build}/import-count-tables.cjs	287	survived	number	0xc0	193
+{tools.build}/import-count-tables.cjs	287	survived	number	0	1
+{tools.build}/import-count-tables.cjs	288	survived	number	0	1
+{tools.build}/import-count-tables.cjs	436	survived	string	''	'mutated'
+{tools.build}/import-count-tables.cjs	475	survived	string	/\r$/	/(?!)/
+{tools.build}/import-count-tables.cjs	521	survived	statement	gunzip.on('error', (error) => { failure = error; lines.close(); })	void 0
+{tools.build}/import-count-tables.cjs	521	survived	string	'error'	''
+{tools.build}/import-count-tables.cjs	523	survived	statement	lines.close()	void 0
+{tools.build}/import-count-tables.cjs	539	survived	arithmetic	+	-
+{tools.build}/import-count-tables.cjs	548	survived	condition	failure	false
+{tools.build}/import-count-tables.cjs	548	uncovered	statement	throw failure;	{}
+{tools.build}/import-count-tables.cjs	576	survived	string	''	'mutated'
+{tools.build}/import-count-tables.cjs	577	survived	number	0	1
+{tools.build}/import-count-tables.cjs	635	survived	condition	a[0] < b[0]	true
+{tools.build}/import-count-tables.cjs	635	survived	comparison	<	<=
+{tools.build}/import-count-tables.cjs	635	survived	number	1	2
+{tools.build}/import-count-tables.cjs	635	survived	number	1	2
+{tools.build}/import-count-tables.cjs	648	survived	string	'utf8'	''
+{tools.build}/import-count-tables.cjs	671	survived	number	0	1
+{tools.build}/import-count-tables.cjs	799	survived	string	'utf8'	''
+{tools.build}/import-count-tables.cjs	802	survived	string	'utf8'	''
+{tools.build}/build-word-context.cjs	43	survived	string	'catalog/common/dictionaries'	''
+{tools.build}/build-word-context.cjs	47	survived	number	1	2
+{tools.build}/build-word-context.cjs	49	survived	string	'^'	''
+{tools.build}/build-word-context.cjs	51	survived	string	'#'	''
+{tools.build}/build-word-context.cjs	52	survived	number	36	37
+{tools.build}/build-word-context.cjs	70	uncovered	string	/\p{L}+(?:’\p{L}+)*’?|\d+|[.!?…:;]+|[,()«»"“”–—]/gu	/(?!)/
+{tools.build}/build-word-context.cjs	71	uncovered	string	'NFC'	''
+{tools.build}/build-word-context.cjs	71	uncovered	string	/['ʼ]/g	/(?!)/
+{tools.build}/build-word-context.cjs	71	uncovered	string	'’'	''
+{tools.build}/build-word-context.cjs	72	uncovered	condition	/^[.!?…:;]/.test(match)	true
+{tools.build}/build-word-context.cjs	72	uncovered	condition	/^[.!?…:;]/.test(match)	false
+{tools.build}/build-word-context.cjs	72	uncovered	string	/^[.!?…:;]/	/(?!)/
+{tools.build}/build-word-context.cjs	72	uncovered	statement	tokens.push(START)	void 0
+{tools.build}/build-word-context.cjs	73	uncovered	condition	!/^\p{L}/u.test(match)	true
+{tools.build}/build-word-context.cjs	73	uncovered	condition	!/^\p{L}/u.test(match)	false
+{tools.build}/build-word-context.cjs	73	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	73	uncovered	string	/^\p{L}/u	/(?!)/
+{tools.build}/build-word-context.cjs	73	uncovered	statement	tokens.push(BREAK)	void 0
+{tools.build}/build-word-context.cjs	76	uncovered	string	'’'	''
+{tools.build}/build-word-context.cjs	76	uncovered	condition	cut > 0	false
+{tools.build}/build-word-context.cjs	76	uncovered	comparison	>	>=
+{tools.build}/build-word-context.cjs	76	uncovered	comparison	>	<=
+{tools.build}/build-word-context.cjs	76	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	76	uncovered	string	'’'	''
+{tools.build}/build-word-context.cjs	77	uncovered	condition	!elisions.includes(rest.slice(0, cut).toLowerCase())	true
+{tools.build}/build-word-context.cjs	77	uncovered	condition	!elisions.includes(rest.slice(0, cut).toLowerCase())	false
+{tools.build}/build-word-context.cjs	77	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	77	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	78	uncovered	statement	tokens.push(rest.slice(0, cut + 1))	void 0
+{tools.build}/build-word-context.cjs	78	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	78	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	78	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	79	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	79	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	81	uncovered	condition	rest	true
+{tools.build}/build-word-context.cjs	81	uncovered	condition	rest	false
+{tools.build}/build-word-context.cjs	81	uncovered	statement	tokens.push(rest.replace(/’$/, ''))	void 0
+{tools.build}/build-word-context.cjs	81	uncovered	string	/’$/	/(?!)/
+{tools.build}/build-word-context.cjs	81	uncovered	string	''	'mutated'
+{tools.build}/build-word-context.cjs	84	uncovered	return	tokens	undefined
+{tools.build}/build-word-context.cjs	93	uncovered	number	0x811c9dc5	2166136262
+{tools.build}/build-word-context.cjs	94	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	94	uncovered	condition	i < text.length	false
+{tools.build}/build-word-context.cjs	94	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	94	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	94	uncovered	arithmetic	++	--
+{tools.build}/build-word-context.cjs	95	uncovered	number	0x01000193	16777620
+{tools.build}/build-word-context.cjs	97	uncovered	number	13	14
+{tools.build}/build-word-context.cjs	98	uncovered	number	0x5bd1e995	1540483478
+{tools.build}/build-word-context.cjs	99	uncovered	return	(value ^ (value >>> 15)) >>> 0	undefined
+{tools.build}/build-word-context.cjs	99	uncovered	number	15	16
+{tools.build}/build-word-context.cjs	99	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	113	uncovered	return	token.toLowerCase()	undefined
+{tools.build}/build-word-context.cjs	114	uncovered	return	word.length >= rule.key_word_min_length && !names.has(word)	undefined
+{tools.build}/build-word-context.cjs	114	uncovered	comparison	>=	>
+{tools.build}/build-word-context.cjs	114	uncovered	comparison	>=	<
+{tools.build}/build-word-context.cjs	114	uncovered	logic	&&	||
+{tools.build}/build-word-context.cjs	114	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	115	uncovered	return	hash([...new Set(words)].sort().join(' ')) % rule.one_in === 0	undefined
+{tools.build}/build-word-context.cjs	115	uncovered	string	' '	''
+{tools.build}/build-word-context.cjs	115	uncovered	arithmetic	%	*
+{tools.build}/build-word-context.cjs	115	uncovered	comparison	===	!==
+{tools.build}/build-word-context.cjs	115	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	124	uncovered	return	map.set(key, (map.get(key) || 0) + 1)	undefined
+{tools.build}/build-word-context.cjs	124	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	124	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	124	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	124	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	139	uncovered	statement	bump(this.totals, context)	void 0
+{tools.build}/build-word-context.cjs	140	uncovered	condition	!this.words.has(context)	true
+{tools.build}/build-word-context.cjs	140	uncovered	condition	!this.words.has(context)	false
+{tools.build}/build-word-context.cjs	140	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	140	uncovered	statement	this.words.set(context, new Map())	void 0
+{tools.build}/build-word-context.cjs	141	uncovered	statement	bump(this.words.get(context), word)	void 0
+{tools.build}/build-word-context.cjs	152	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	160	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	160	uncovered	condition	i < tokens.length	false
+{tools.build}/build-word-context.cjs	160	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	160	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	160	uncovered	arithmetic	++	--
+{tools.build}/build-word-context.cjs	162	uncovered	condition	token === START || token === BREAK	true
+{tools.build}/build-word-context.cjs	162	uncovered	condition	token === START || token === BREAK	false
+{tools.build}/build-word-context.cjs	162	uncovered	comparison	===	!==
+{tools.build}/build-word-context.cjs	162	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	162	uncovered	comparison	===	!==
+{tools.build}/build-word-context.cjs	164	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	164	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	165	uncovered	arithmetic	++	--
+{tools.build}/build-word-context.cjs	166	uncovered	statement	bump(counts.words, word)	void 0
+{tools.build}/build-word-context.cjs	167	uncovered	condition	before !== START	true
+{tools.build}/build-word-context.cjs	167	uncovered	condition	before !== START	false
+{tools.build}/build-word-context.cjs	167	uncovered	comparison	!==	===
+{tools.build}/build-word-context.cjs	168	uncovered	condition	!counts.inside.has(word)	true
+{tools.build}/build-word-context.cjs	168	uncovered	condition	!counts.inside.has(word)	false
+{tools.build}/build-word-context.cjs	168	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	168	uncovered	statement	counts.inside.set(word, new Map())	void 0
+{tools.build}/build-word-context.cjs	169	uncovered	statement	bump(counts.inside.get(word), token)	void 0
+{tools.build}/build-word-context.cjs	170	uncovered	condition	token !== word	true
+{tools.build}/build-word-context.cjs	170	uncovered	condition	token !== word	false
+{tools.build}/build-word-context.cjs	170	uncovered	comparison	!==	===
+{tools.build}/build-word-context.cjs	170	uncovered	statement	bump(counts.capitals, word)	void 0
+{tools.build}/build-word-context.cjs	172	uncovered	statement	counts.pairs.add(before, word)	void 0
+{tools.build}/build-word-context.cjs	173	uncovered	condition	i > 1 && before !== START && before !== BREAK	true
+{tools.build}/build-word-context.cjs	173	uncovered	condition	i > 1 && before !== START && before !== BREAK	false
+{tools.build}/build-word-context.cjs	173	uncovered	comparison	>	>=
+{tools.build}/build-word-context.cjs	173	uncovered	comparison	>	<=
+{tools.build}/build-word-context.cjs	173	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	173	uncovered	logic	&&	||
+{tools.build}/build-word-context.cjs	173	uncovered	comparison	!==	===
+{tools.build}/build-word-context.cjs	173	uncovered	logic	&&	||
+{tools.build}/build-word-context.cjs	173	uncovered	comparison	!==	===
+{tools.build}/build-word-context.cjs	174	uncovered	statement	counts.triples.add(`${tokens[i - 2].toLowerCase()} ${before}`, word)	void 0
+{tools.build}/build-word-context.cjs	174	uncovered	string	`${tokens[i - 2].toLowerCase()} ${before}`	``
+{tools.build}/build-word-context.cjs	174	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	174	uncovered	number	2	3
+{tools.build}/build-word-context.cjs	178	uncovered	return	counts	undefined
+{tools.build}/build-word-context.cjs	187	survived	number	1e9	1000000001
+{tools.build}/build-word-context.cjs	188	uncovered	return	Math.round(10 * Math.log10(probability * PER_BILLION))	undefined
+{tools.build}/build-word-context.cjs	188	uncovered	number	10	11
+{tools.build}/build-word-context.cjs	188	uncovered	arithmetic	*	/
+{tools.build}/build-word-context.cjs	188	uncovered	arithmetic	*	/
+{tools.build}/build-word-context.cjs	189	uncovered	return	b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)	undefined
+{tools.build}/build-word-context.cjs	189	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	189	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	189	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	189	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	189	uncovered	condition	a[0] < b[0]	true
+{tools.build}/build-word-context.cjs	189	uncovered	condition	a[0] < b[0]	false
+{tools.build}/build-word-context.cjs	189	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	189	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	189	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	189	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	189	uncovered	sign	-	
+{tools.build}/build-word-context.cjs	189	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	189	uncovered	condition	a[0] > b[0]	true
+{tools.build}/build-word-context.cjs	189	uncovered	condition	a[0] > b[0]	false
+{tools.build}/build-word-context.cjs	189	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	189	uncovered	comparison	>	>=
+{tools.build}/build-word-context.cjs	189	uncovered	comparison	>	<=
+{tools.build}/build-word-context.cjs	189	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	189	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	189	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	201	uncovered	condition	!seen	true
+{tools.build}/build-word-context.cjs	201	uncovered	condition	!seen	false
+{tools.build}/build-word-context.cjs	201	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	201	uncovered	return	word	undefined
+{tools.build}/build-word-context.cjs	202	uncovered	return	sum + count	undefined
+{tools.build}/build-word-context.cjs	202	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	202	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	203	uncovered	condition	(counts.capitals.get(word) || 0) / total < share	true
+{tools.build}/build-word-context.cjs	203	uncovered	condition	(counts.capitals.get(word) || 0) / total < share	false
+{tools.build}/build-word-context.cjs	203	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	203	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	203	uncovered	arithmetic	/	*
+{tools.build}/build-word-context.cjs	203	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	203	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	203	uncovered	return	word	undefined
+{tools.build}/build-word-context.cjs	204	uncovered	return	[...seen].sort(byScore)[0][0]	undefined
+{tools.build}/build-word-context.cjs	204	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	204	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	218	uncovered	condition	count < rules.min_count || refused.has(word)	true
+{tools.build}/build-word-context.cjs	218	uncovered	condition	count < rules.min_count || refused.has(word)	false
+{tools.build}/build-word-context.cjs	218	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	218	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	218	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	220	uncovered	comparison	>=	>
+{tools.build}/build-word-context.cjs	220	uncovered	comparison	>=	<
+{tools.build}/build-word-context.cjs	221	uncovered	string	'’'	''
+{tools.build}/build-word-context.cjs	222	uncovered	condition	!dictionary.words.has(word) && !(unlisted && (elided || shown !== word))	true
+{tools.build}/build-word-context.cjs	222	uncovered	condition	!dictionary.words.has(word) && !(unlisted && (elided || shown !== word))	false
+{tools.build}/build-word-context.cjs	222	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	222	uncovered	logic	&&	||
+{tools.build}/build-word-context.cjs	222	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	222	uncovered	logic	&&	||
+{tools.build}/build-word-context.cjs	222	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	222	uncovered	comparison	!==	===
+{tools.build}/build-word-context.cjs	223	uncovered	arithmetic	/	*
+{tools.build}/build-word-context.cjs	224	uncovered	condition	dictionary.frequent.has(word)	true
+{tools.build}/build-word-context.cjs	224	uncovered	condition	dictionary.frequent.has(word)	false
+{tools.build}/build-word-context.cjs	225	uncovered	number	10	11
+{tools.build}/build-word-context.cjs	225	uncovered	arithmetic	**	*
+{tools.build}/build-word-context.cjs	225	uncovered	arithmetic	/	*
+{tools.build}/build-word-context.cjs	225	uncovered	number	10	11
+{tools.build}/build-word-context.cjs	225	uncovered	arithmetic	/	*
+{tools.build}/build-word-context.cjs	227	uncovered	statement	chosen.push({ word, shown, count, score: score((here + there) / 2) })	void 0
+{tools.build}/build-word-context.cjs	227	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	227	uncovered	arithmetic	/	*
+{tools.build}/build-word-context.cjs	227	uncovered	number	2	3
+{tools.build}/build-word-context.cjs	229	uncovered	statement	chosen.sort((a, b) => b.count - a.count || (a.word < b.word ? -1 : 1))	void 0
+{tools.build}/build-word-context.cjs	229	uncovered	return	b.count - a.count || (a.word < b.word ? -1 : 1)	undefined
+{tools.build}/build-word-context.cjs	229	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	229	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	229	uncovered	condition	a.word < b.word	true
+{tools.build}/build-word-context.cjs	229	uncovered	condition	a.word < b.word	false
+{tools.build}/build-word-context.cjs	229	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	229	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	229	uncovered	sign	-	
+{tools.build}/build-word-context.cjs	229	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	229	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	230	uncovered	return	chosen .slice(0, rules.max_words) .sort((a, b) => b.score - a.score || (a.word < b.word ? -1 : 1))	undefined
+{tools.build}/build-word-context.cjs	231	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	232	uncovered	return	b.score - a.score || (a.word < b.word ? -1 : 1)	undefined
+{tools.build}/build-word-context.cjs	232	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	232	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	232	uncovered	condition	a.word < b.word	true
+{tools.build}/build-word-context.cjs	232	uncovered	condition	a.word < b.word	false
+{tools.build}/build-word-context.cjs	232	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	232	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	232	uncovered	sign	-	
+{tools.build}/build-word-context.cjs	232	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	232	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	247	uncovered	string	' '	''
+{tools.build}/build-word-context.cjs	247	uncovered	return	w === START || w === BREAK || known(w)	undefined
+{tools.build}/build-word-context.cjs	247	uncovered	comparison	===	!==
+{tools.build}/build-word-context.cjs	247	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	247	uncovered	comparison	===	!==
+{tools.build}/build-word-context.cjs	247	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	248	uncovered	condition	total < rules.min_context || !readable	true
+{tools.build}/build-word-context.cjs	248	uncovered	condition	total < rules.min_context || !readable	false
+{tools.build}/build-word-context.cjs	248	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	248	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	248	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	248	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	251	uncovered	condition	count < rules.min_count || !known(word)	true
+{tools.build}/build-word-context.cjs	251	uncovered	condition	count < rules.min_count || !known(word)	false
+{tools.build}/build-word-context.cjs	251	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	251	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	251	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	251	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	253	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	253	uncovered	arithmetic	/	*
+{tools.build}/build-word-context.cjs	253	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	254	uncovered	condition	value >= fallback(context, word) + rules.min_gain	true
+{tools.build}/build-word-context.cjs	254	uncovered	condition	value >= fallback(context, word) + rules.min_gain	false
+{tools.build}/build-word-context.cjs	254	uncovered	comparison	>=	>
+{tools.build}/build-word-context.cjs	254	uncovered	comparison	>=	<
+{tools.build}/build-word-context.cjs	254	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	254	uncovered	statement	kept.push([word, value])	void 0
+{tools.build}/build-word-context.cjs	256	uncovered	condition	kept.length	true
+{tools.build}/build-word-context.cjs	256	uncovered	condition	kept.length	false
+{tools.build}/build-word-context.cjs	256	uncovered	statement	chosen.set(context, kept.sort(byScore).slice(0, rules.max_words))	void 0
+{tools.build}/build-word-context.cjs	256	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	258	uncovered	return	chosen	undefined
+{tools.build}/build-word-context.cjs	275	uncovered	sign	-	
+{tools.build}/build-word-context.cjs	275	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	276	uncovered	condition	last?.value === value	true
+{tools.build}/build-word-context.cjs	276	uncovered	condition	last?.value === value	false
+{tools.build}/build-word-context.cjs	276	uncovered	comparison	===	!==
+{tools.build}/build-word-context.cjs	276	uncovered	statement	last.texts.push(text)	void 0
+{tools.build}/build-word-context.cjs	277	uncovered	statement	groups.push({ value, texts: [text] })	void 0
+{tools.build}/build-word-context.cjs	279	uncovered	return	groups.map(({ value, texts }) => `${value}:${texts.join(' ')}`).join(';')	undefined
+{tools.build}/build-word-context.cjs	279	uncovered	return	`${value}:${texts.join(' ')}`	undefined
+{tools.build}/build-word-context.cjs	279	uncovered	string	`${value}:${texts.join(' ')}`	``
+{tools.build}/build-word-context.cjs	279	uncovered	string	' '	''
+{tools.build}/build-word-context.cjs	279	uncovered	string	';'	''
+{tools.build}/build-word-context.cjs	292	uncovered	return	[word, i.toString(INDEX_BASE)]	undefined
+{tools.build}/build-word-context.cjs	294	uncovered	return	[...contexts] .sort((a, b) => (a[0] < b[0] ? -1 : 1)) .map(([context, words]) => `${context}\t${group(words.map(([w, v]) => [index.get(w), v]))}`)	undefined
+{tools.build}/build-word-context.cjs	295	uncovered	return	a[0] < b[0] ? -1 : 1	undefined
+{tools.build}/build-word-context.cjs	295	uncovered	condition	a[0] < b[0]	true
+{tools.build}/build-word-context.cjs	295	uncovered	condition	a[0] < b[0]	false
+{tools.build}/build-word-context.cjs	295	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	295	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	295	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	295	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	295	uncovered	sign	-	
+{tools.build}/build-word-context.cjs	295	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	295	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	296	uncovered	return	`${context}\t${group(words.map(([w, v]) => [index.get(w), v]))}`	undefined
+{tools.build}/build-word-context.cjs	296	uncovered	string	`${context}\t${group(words.map(([w, v]) => [index.get(w), v]))}`	``
+{tools.build}/build-word-context.cjs	296	uncovered	return	[index.get(w), v]	undefined
+{tools.build}/build-word-context.cjs	297	uncovered	return	[ '# Words in context. Generated by build-word-context.cjs; do not edit.', `# License: ${source.spdx}. ${source.attribution}.`, '# @words: score:words, best first; a word is named below by its place, 	undefined
+{tools.build}/build-word-context.cjs	298	uncovered	string	'# Words in context. Generated by build-word-context.cjs; do not edit.'	''
+{tools.build}/build-word-context.cjs	299	uncovered	string	`# License: ${source.spdx}. ${source.attribution}.`	``
+{tools.build}/build-word-context.cjs	300	uncovered	string	'# @words: score:words, best first; a word is named below by its place, in base 36.'	''
+{tools.build}/build-word-context.cjs	301	uncovered	string	'# @pairs and @triples: one or two words, TAB, score:words that follow.'	''
+{tools.build}/build-word-context.cjs	302	uncovered	string	'# ^ is the start of a sentence, # a number or a quote.'	''
+{tools.build}/build-word-context.cjs	303	uncovered	string	`@format ${FORMAT_VERSION}`	``
+{tools.build}/build-word-context.cjs	304	uncovered	string	`@language ${language}`	``
+{tools.build}/build-word-context.cjs	305	uncovered	string	`@count ${vocabulary.length}`	``
+{tools.build}/build-word-context.cjs	306	uncovered	string	'@words'	''
+{tools.build}/build-word-context.cjs	307	uncovered	return	[shown, value]	undefined
+{tools.build}/build-word-context.cjs	307	uncovered	string	';'	''
+{tools.build}/build-word-context.cjs	308	uncovered	string	'@pairs'	''
+{tools.build}/build-word-context.cjs	310	uncovered	string	'@triples'	''
+{tools.build}/build-word-context.cjs	312	uncovered	string	'@end'	''
+{tools.build}/build-word-context.cjs	313	uncovered	string	''	'mutated'
+{tools.build}/build-word-context.cjs	314	uncovered	string	'\n'	''
+{tools.build}/build-word-context.cjs	333	uncovered	condition	isHeldOut(tokens, constants.held_out, names)	true
+{tools.build}/build-word-context.cjs	333	uncovered	condition	isHeldOut(tokens, constants.held_out, names)	false
+{tools.build}/build-word-context.cjs	333	uncovered	statement	aside.push(line)	void 0
+{tools.build}/build-word-context.cjs	334	uncovered	statement	learned.push(tokens)	void 0
+{tools.build}/build-word-context.cjs	343	uncovered	return	[word, value]	undefined
+{tools.build}/build-word-context.cjs	344	uncovered	return	alone.has(word)	undefined
+{tools.build}/build-word-context.cjs	350	uncovered	return	alone.get(word) - step	undefined
+{tools.build}/build-word-context.cjs	350	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	352	uncovered	return	[context, new Map(words)]	undefined
+{tools.build}/build-word-context.cjs	354	uncovered	string	' '	''
+{tools.build}/build-word-context.cjs	354	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	354	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	355	uncovered	return	Math.max(pair ?? 0, alone.get(word) - step) - step	undefined
+{tools.build}/build-word-context.cjs	355	uncovered	logic	??	&&
+{tools.build}/build-word-context.cjs	355	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	355	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	355	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	357	uncovered	statement	aside.sort((a, b) => hash(a) - hash(b) || (a < b ? -1 : 1))	void 0
+{tools.build}/build-word-context.cjs	357	uncovered	return	hash(a) - hash(b) || (a < b ? -1 : 1)	undefined
+{tools.build}/build-word-context.cjs	357	uncovered	arithmetic	-	+
+{tools.build}/build-word-context.cjs	357	uncovered	logic	||	&&
+{tools.build}/build-word-context.cjs	357	uncovered	condition	a < b	true
+{tools.build}/build-word-context.cjs	357	uncovered	condition	a < b	false
+{tools.build}/build-word-context.cjs	357	uncovered	comparison	<	<=
+{tools.build}/build-word-context.cjs	357	uncovered	comparison	<	>=
+{tools.build}/build-word-context.cjs	357	uncovered	sign	-	
+{tools.build}/build-word-context.cjs	357	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	357	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	358	uncovered	return	{ context: render(language, source, vocabulary, pairs, triples), heldOut: `${aside.slice(0, constants.held_out.sentences).join('\n')}\n` }	undefined
+{tools.build}/build-word-context.cjs	360	uncovered	string	`${aside.slice(0, constants.held_out.sentences).join('\n')}\n`	``
+{tools.build}/build-word-context.cjs	360	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	360	uncovered	string	'\n'	''
+{tools.build}/build-word-context.cjs	376	uncovered	return	fs .readFileSync(path.join(repoPaths.REPO_ROOT, repoPaths.expand(template)), 'utf8') .split('\n') .filter((line) => line && !line.startsWith('#'))	undefined
+{tools.build}/build-word-context.cjs	377	uncovered	string	'utf8'	''
+{tools.build}/build-word-context.cjs	378	uncovered	string	'\n'	''
+{tools.build}/build-word-context.cjs	379	uncovered	return	line && !line.startsWith('#')	undefined
+{tools.build}/build-word-context.cjs	379	uncovered	logic	&&	||
+{tools.build}/build-word-context.cjs	379	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	379	uncovered	string	'#'	''
+{tools.build}/build-word-context.cjs	390	uncovered	string	''	'mutated'
+{tools.build}/build-word-context.cjs	391	uncovered	string	`${language}.txt`	``
+{tools.build}/build-word-context.cjs	391	uncovered	string	'utf8'	''
+{tools.build}/build-word-context.cjs	392	uncovered	string	'\n'	''
+{tools.build}/build-word-context.cjs	393	uncovered	condition	line.startsWith('@')	true
+{tools.build}/build-word-context.cjs	393	uncovered	condition	line.startsWith('@')	false
+{tools.build}/build-word-context.cjs	393	uncovered	string	'@'	''
+{tools.build}/build-word-context.cjs	394	uncovered	string	'\t'	''
+{tools.build}/build-word-context.cjs	395	uncovered	condition	section === '@frequent' && list	true
+{tools.build}/build-word-context.cjs	395	uncovered	condition	section === '@frequent' && list	false
+{tools.build}/build-word-context.cjs	395	uncovered	comparison	===	!==
+{tools.build}/build-word-context.cjs	395	uncovered	string	'@frequent'	''
+{tools.build}/build-word-context.cjs	395	uncovered	logic	&&	||
+{tools.build}/build-word-context.cjs	396	uncovered	string	' '	''
+{tools.build}/build-word-context.cjs	396	uncovered	statement	frequent.set(word, Number(head))	void 0
+{tools.build}/build-word-context.cjs	397	uncovered	condition	section === '@lexicon' && list	true
+{tools.build}/build-word-context.cjs	397	uncovered	condition	section === '@lexicon' && list	false
+{tools.build}/build-word-context.cjs	397	uncovered	comparison	===	!==
+{tools.build}/build-word-context.cjs	397	uncovered	string	'@lexicon'	''
+{tools.build}/build-word-context.cjs	397	uncovered	logic	&&	||
+{tools.build}/build-word-context.cjs	398	uncovered	string	' '	''
+{tools.build}/build-word-context.cjs	398	uncovered	statement	words.add(word)	void 0
+{tools.build}/build-word-context.cjs	401	uncovered	return	{ words, frequent }	undefined
+{tools.build}/build-word-context.cjs	412	uncovered	condition	!fs.existsSync(file)	true
+{tools.build}/build-word-context.cjs	412	uncovered	condition	!fs.existsSync(file)	false
+{tools.build}/build-word-context.cjs	412	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	414	uncovered	condition	!response.ok	true
+{tools.build}/build-word-context.cjs	414	uncovered	condition	!response.ok	false
+{tools.build}/build-word-context.cjs	414	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	414	uncovered	statement	throw new Error(`${source.input.url}: HTTP ${response.status}`);	{}
+{tools.build}/build-word-context.cjs	415	uncovered	statement	fs.mkdirSync(folder, { recursive: true })	void 0
+{tools.build}/build-word-context.cjs	415	uncovered	boolean	true	false
+{tools.build}/build-word-context.cjs	416	uncovered	statement	fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()))	void 0
+{tools.build}/build-word-context.cjs	419	uncovered	condition	sha256(bytes) !== source.input.sha256	true
+{tools.build}/build-word-context.cjs	419	uncovered	condition	sha256(bytes) !== source.input.sha256	false
+{tools.build}/build-word-context.cjs	419	uncovered	comparison	!==	===
+{tools.build}/build-word-context.cjs	420	uncovered	statement	throw new Error(`${file}: SHA-256 ${sha256(bytes)}, pinned ${source.input.sha256}`);	{}
+{tools.build}/build-word-context.cjs	422	uncovered	return	[...new Set(zlib.gunzipSync(bytes).toString('utf8').split('\n').filter(Boolean))]	undefined
+{tools.build}/build-word-context.cjs	422	uncovered	string	'utf8'	''
+{tools.build}/build-word-context.cjs	422	uncovered	string	'\n'	''
+{tools.build}/build-word-context.cjs	432	survived	condition	argv.includes('--inputs')	false
+{tools.build}/build-word-context.cjs	432	survived	string	'--inputs'	''
+{tools.build}/build-word-context.cjs	432	uncovered	string	'--inputs'	''
+{tools.build}/build-word-context.cjs	432	uncovered	arithmetic	+	-
+{tools.build}/build-word-context.cjs	432	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	433	survived	condition	!check && !folder	false
+{tools.build}/build-word-context.cjs	433	uncovered	negation	!	
+{tools.build}/build-word-context.cjs	433	uncovered	statement	throw new Error('--inputs <folder> is required to build');	{}
+{tools.build}/build-word-context.cjs	435	survived	string	'utf8'	''
+{tools.build}/build-word-context.cjs	443	survived	condition	folder	false
+{tools.build}/build-word-context.cjs	446	uncovered	statement	texts.push(built.context, built.heldOut)	void 0
+{tools.build}/build-word-context.cjs	448	survived	statement	outputs.forEach((output, i) => { if (!check) { fs.mkdirSync(path.dirname(files[i]), { recursive: true }); fs.writeFileSync(files[i], texts[i]); output.sha256 = sha256(texts[i]); } else { const committ	void 0
+{tools.build}/build-word-context.cjs	449	survived	condition	!check	false
+{tools.build}/build-word-context.cjs	450	uncovered	statement	fs.mkdirSync(path.dirname(files[i]), { recursive: true })	void 0
+{tools.build}/build-word-context.cjs	450	uncovered	boolean	true	false
+{tools.build}/build-word-context.cjs	451	uncovered	statement	fs.writeFileSync(files[i], texts[i])	void 0
+{tools.build}/build-word-context.cjs	454	survived	string	'utf8'	''
+{tools.build}/build-word-context.cjs	455	survived	condition	sha256(committed) !== output.sha256	false
+{tools.build}/build-word-context.cjs	456	uncovered	statement	problems.push(`${output.path} is not the pinned file: rebuild it`)	void 0
+{tools.build}/build-word-context.cjs	456	uncovered	string	`${output.path} is not the pinned file: rebuild it`	``
+{tools.build}/build-word-context.cjs	457	survived	condition	texts[i] !== undefined && texts[i] !== committed	false
+{tools.build}/build-word-context.cjs	457	uncovered	comparison	!==	===
+{tools.build}/build-word-context.cjs	458	uncovered	statement	problems.push(`${output.path} is stale: rebuild it`)	void 0
+{tools.build}/build-word-context.cjs	458	uncovered	string	`${output.path} is stale: rebuild it`	``
+{tools.build}/build-word-context.cjs	463	survived	condition	!check	true
+{tools.build}/build-word-context.cjs	463	survived	condition	!check	false
+{tools.build}/build-word-context.cjs	463	survived	negation	!	
+{tools.build}/build-word-context.cjs	463	uncovered	statement	fs.writeFileSync(SOURCES, `${JSON.stringify(document, null, '\t')}\n`)	void 0
+{tools.build}/build-word-context.cjs	463	uncovered	string	`${JSON.stringify(document, null, '\t')}\n`	``
+{tools.build}/build-word-context.cjs	463	uncovered	string	'\t'	''
+{tools.build}/build-word-context.cjs	469	survived	condition	require.main === module	false
+{tools.build}/build-word-context.cjs	470	uncovered	statement	main(process.argv.slice(2)).then( (problems) => { for (const problem of problems) console.error(`build-word-context: ${problem}`); process.exitCode = problems.length ? 1 : 0; }, (error) => { console.e	void 0
+{tools.build}/build-word-context.cjs	470	uncovered	number	2	3
+{tools.build}/build-word-context.cjs	472	uncovered	statement	console.error(`build-word-context: ${problem}`)	void 0
+{tools.build}/build-word-context.cjs	473	uncovered	condition	problems.length	true
+{tools.build}/build-word-context.cjs	473	uncovered	condition	problems.length	false
+{tools.build}/build-word-context.cjs	473	uncovered	number	1	2
+{tools.build}/build-word-context.cjs	473	uncovered	number	0	1
+{tools.build}/build-word-context.cjs	476	uncovered	statement	console.error(`build-word-context: ${error.message}`)	void 0
+{tools.build}/build-word-context.cjs	477	uncovered	number	1	2
+{tools.build}/check-appimage-update.cjs	56	survived	number	16	17
+{tools.build}/check-appimage-update.cjs	56	survived	number	1024	1025
+{tools.build}/check-appimage-update.cjs	56	survived	number	1024	1025
+{tools.build}/check-appimage-update.cjs	126	survived	comparison	<	<=
+{tools.build}/check-appimage-update.cjs	126	survived	number	0	1
+{tools.build}/check-appimage-update.cjs	162	survived	condition	chunk.length === blocksize	false
+{tools.build}/check-appimage-update.cjs	230	survived	string	''	'mutated'
+{tools.build}/check-appimage-update.cjs	252	survived	string	''	'mutated'
+{tools.build}/check-appimage-update.cjs	284	survived	condition	argv[0] === '--print-update-information'	true
+{tools.build}/import-kla-layouts.cjs	129	survived	string	'standard.tarmak3_'	''
+{tools.build}/import-kla-layouts.cjs	129	survived	string	'tarmak3'	''
+{tools.build}/import-kla-layouts.cjs	169	survived	string	'id'	''
+{tools.build}/import-kla-layouts.cjs	172	survived	string	'source'	''
+{tools.build}/import-kla-layouts.cjs	179	survived	number	0	1
+{tools.build}/import-kla-layouts.cjs	179	survived	number	2	3
+{tools.build}/import-kla-layouts.cjs	296	survived	comparison	<	<=
+{tools.build}/import-kla-layouts.cjs	296	survived	number	1	2
+{tools.build}/import-kla-layouts.cjs	296	survived	number	1	2
+{tools.build}/import-kla-layouts.cjs	345	survived	number	0	1
+{tools.build}/import-kla-layouts.cjs	468	survived	string	'layouts'	''
+{tools.build}/import-corpus-texts.cjs	108	survived	string	/\r\n/g	/(?!)/
+{tools.build}/import-corpus-texts.cjs	111	survived	comparison	<	<=
+{tools.build}/import-corpus-texts.cjs	113	survived	number	0	1
+{tools.build}/import-corpus-texts.cjs	205	survived	string	'utf8'	''
+{tools.build}/import-corpus-texts.cjs	224	survived	string	'utf8'	''
+{tools.build}/import-corpus-texts.cjs	243	survived	string	''	'mutated'
+{tools.build}/import-corpus-texts.cjs	250	survived	string	''	'mutated'
+{tools.build}/import-corpus-texts.cjs	254	survived	string	''	'mutated'
+{tools.build}/import-corpus-texts.cjs	284	survived	string	'utf8'	''
+{tools.build}/import-corpus-texts.cjs	291	survived	string	'utf8'	''
+{tools.build}/gen-tap-hold-web-data.cjs	347	survived	string	''	'mutated'
+{tools.build}/bench-hotstring.cjs	44	survived	number	8	9
+{tools.build}/bench-hotstring.cjs	135	survived	string	'utf8'	''
+{tools.build}/bench-hotstring.cjs	151	survived	comparison	<=	<
+{tools.build}/bench-hotstring.cjs	192	survived	string	'utf8'	''
+{tools.build}/bench-hotstring.cjs	196	survived	condition	bufLen < m.triggerBytes	false
+{tools.build}/bench-hotstring.cjs	232	survived	comparison	<	<=
+{tools.build}/bench-hotstring.cjs	282	survived	string	'utf8'	''
+{tools.build}/bench-hotstring.cjs	348	survived	number	100	101
+{tools.build}/bench-hotstring.cjs	360	survived	number	100	101
+{tools.build}/update-asset-signature.cjs	91	survived	string	'utf8'	''
+{tools.build}/update-asset-signature.cjs	135	survived	string	'utf8'	''
+{tools.build}/update-asset-signature.cjs	159	survived	string	'utf8'	''
+{tools.build}/build-domain.cjs	146	survived	condition	ok	false
+{tools.build}/build-domain.cjs	172	survived	condition	ok	false
+{tools.build}/build-domain.cjs	183	survived	condition	ok	false
+{tools.build}/build-domain.cjs	191	survived	condition	ok	false
+{tools.build}/build-domain.cjs	199	survived	condition	ok	false
+{tools.build}/build-domain.cjs	207	survived	condition	ok	false
+{tools.build}/build-domain.cjs	215	survived	condition	ok	false
+{tools.build}/build-domain.cjs	231	survived	condition	ok	false
+{tools.build}/build-domain.cjs	238	survived	condition	ok	false
+{tools.build}/build-domain.cjs	245	survived	condition	ok	false
+{tools.build}/build-domain.cjs	256	survived	condition	ok	false
+{tools.build}/build-domain.cjs	270	survived	condition	ok	false
+{tools.build}/build-domain.cjs	287	survived	condition	ok	false
+{tools.build}/build-domain.cjs	352	survived	number	0	1
+{tools.build}/compact-lua-payload.cjs	60	survived	comparison	<	<=
+{tools.build}/compact-lua-payload.cjs	60	survived	number	0	1
+{tools.build}/compact-lua-payload.cjs	67	survived	comparison	<	<=
+{tools.build}/compact-lua-payload.cjs	67	survived	number	2	3
+{tools.build}/macos-update-identity.cjs	81	survived	boolean	true	false
+{tools.build}/macos-update-identity.cjs	113	survived	string	''	'mutated'
+{tools.build}/macos-update-identity.cjs	117	survived	comparison	>	>=
+{tools.build}/macos-update-identity.cjs	143	survived	string	'utf8'	''
+{tools.build}/gen-hotstrings-web-catalogue.cjs	88	survived	string	'utf8'	''
+{tools.build}/gen-hotstrings-web-catalogue.cjs	129	survived	string	'utf8'	''
+{tools.build}/gen-hotstrings-web-catalogue.cjs	211	survived	string	'utf8'	''
+{tools.build}/gen-hotstrings-web-catalogue.cjs	249	survived	string	'utf8'	''
+{tools.build}/import-keycraft-layouts.cjs	81	survived	number	0	1
+{tools.build}/import-keycraft-layouts.cjs	95	survived	string	'utf8'	''
+{tools.build}/release-minimum-system.cjs	43	survived	string	'utf8'	''
+{tools.build}/release-minimum-system.cjs	81	survived	comparison	<	<=
+{tools.build}/release-minimum-system.cjs	114	survived	string	''	'mutated'
+{tools.build}/compact-bundle-sources.cjs	128	survived	string	'utf8'	''
+{tools.build}/gen-all.cjs	76	survived	number	0	1
+{tools.build}/site-library-ranking.cjs	60	survived	condition	id	false
+{tools.build}/site-library-ranking.cjs	60	survived	return	entry.id === id	undefined
+{tools.build}/site-library-ranking.cjs	60	survived	comparison	===	!==
+{tools.build}/site-library-ranking.cjs	61	survived	condition	!corpus	false
+{tools.build}/site-library-ranking.cjs	61	survived	statement	throw new Error(`site-library-ranking: no corpus ${id}`);	{}
+{tools.build}/site-library-ranking.cjs	110	survived	return	layout.id	undefined

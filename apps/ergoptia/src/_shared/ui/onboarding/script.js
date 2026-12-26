@@ -19,7 +19,7 @@ var LOCALES = [
 var DEFAULT_LOCALE_CODE = 'en';
 
 // The catalogue format this page renders; generated with the same number by
-// tools/codegen/codegen-onboarding-catalogue.cjs.
+// tools/codegen/settings/codegen-onboarding-catalogue.cjs.
 var CATALOGUE_SCHEMA_VERSION = 1;
 
 // Steps that precede the configuration pages.

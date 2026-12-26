@@ -26,7 +26,8 @@ const { createHash } = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 
@@ -88,7 +89,7 @@ function run(command, args, options) {
 }
 
 /** Whether a file is a test the runner discovers. */
-const isTest = (file) => /\/tests\/(?:unit|meta)\/(?:.*\/)?test_[^/]+\.lua$/.test(file);
+const isTest = (file) => /\/tests\/(?:unit|meta)\/(?:.*\/)?test_[^/]+\.lua$/.test(runnerPath(file));
 
 /** The digest of the data files: the coverage hook sees the code a test runs, not what it reads. */
 function dataDigest(files, repo) {
@@ -163,7 +164,7 @@ function stoppedIn(output, testFiles) {
 	if (output.length >= MOST_OUTPUT) return null;
 	const last = [...output.matchAll(LOADING)].pop();
 	const end = last && `/${last[1].replaceAll('.', '/')}.lua`;
-	return testFiles.find((file) => end && file.endsWith(end)) || null;
+	return testFiles.find((file) => end && runnerPath(file).endsWith(end)) || null;
 }
 
 /** One driver's unit suite, in the sandboxes. */
@@ -200,7 +201,7 @@ class LuaLane {
 	/** Runs some test files in one worker's sandbox. */
 	launch(worker, testFiles, extra, timeoutMs) {
 		const list = path.join(this.base, `list-${this.driver}-${worker}`);
-		const names = testFiles.map((file) => file.slice(this.root.length + 1));
+		const names = testFiles.map((file) => runnerPath(file).slice(this.root.length + 1));
 		fs.writeFileSync(list, `${names.join('\n')}\n`);
 		return run(this.interpreter, ['tests/run.lua', `--files=${list}`], {
 			cwd: path.join(this.roots[worker], this.root),
@@ -308,7 +309,7 @@ async function openLuaLane(options) {
 	const lane = new LuaLane(options);
 	const unit = `${lane.root}/tests/unit/`;
 	const chosen = options.files.filter(
-		(file) => file.startsWith(unit) && isTest(file) && options.tests(file)
+		(file) => runnerPath(file).startsWith(unit) && isTest(file) && options.tests(file)
 	);
 	if (chosen.length === 0) throw new Error(`the ${options.driver} lane selects no unit test file`);
 	await options.each(chosen, (file, worker) => lane.measure(file, worker));

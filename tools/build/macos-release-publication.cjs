@@ -13,8 +13,8 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { resolveArchives } = require('./macos-release-archives.cjs');
 const { shared } = require('../lib/paths.cjs');
-const { hosts } = require('../lib/identifiers.cjs');
-const { readOwnedDescriptor } = require('../lib/owned-descriptor-read.cjs');
+const { hosts } = require('../lib/product/identifiers.cjs');
+const { readOwnedDescriptor } = require('../lib/host/owned-descriptor-read.cjs');
 const { minimumOf } = require('./release-minimum-system.cjs');
 
 const RECEIPT = 'macos-publication.json';

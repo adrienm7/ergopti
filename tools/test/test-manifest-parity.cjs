@@ -29,7 +29,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -611,7 +611,7 @@ for (const feature of linuxHsFeatures) {
 	);
 }
 
-const { normalizeScopes } = require('../lib/configuration-scopes.cjs');
+const { normalizeScopes } = require('../lib/features/configuration-scopes.cjs');
 const scopeFixture = {
 	probe: {
 		prefixes: [],

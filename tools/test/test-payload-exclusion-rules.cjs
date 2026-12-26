@@ -18,7 +18,7 @@ const {
 	compileExclusionGroups,
 	exclusionFor,
 	requireLiveExclusions
-} = require('../lib/payload-exclusions.cjs');
+} = require('../lib/host/payload-exclusions.cjs');
 
 /** A valid group, with some of its keys changed. */
 const group = (changes = {}) => ({

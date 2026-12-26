@@ -246,13 +246,6 @@
 	},
 	{
 		"file": "layout_editor_window/script.js",
-		"source": "for (let at = 0; at < bytes.length; at += 0x8000)",
-		"mutator": "EqualityOperator",
-		"replacement": "at <= bytes.length",
-		"reason": "the extra turn converts an empty subarray to ''"
-	},
-	{
-		"file": "layout_editor_window/script.js",
 		"source": "for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);",
 		"mutator": "EqualityOperator",
 		"replacement": "i <= binary.length",

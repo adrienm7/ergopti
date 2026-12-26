@@ -35,12 +35,11 @@ M.REFUSALS = {
 
 --- Reads and indexes the registry file at a path.
 --- @param path string Absolute path of template_variables.json.
+--- @param read function The driver's file reader: read(path) -> text, or nil when it cannot be opened.
 --- @return table engine A template engine (`hotstrings.engine.template`).
-function M.load_engine(path)
+function M.load_engine(path, read)
 	local Json = require("core.text.engine.json")
-	local handle = assert(io.open(path, "rb"))
-	local raw = handle:read("*a")
-	handle:close()
+	local raw = assert(read(path), "template registry is unreadable: " .. tostring(path))
 	return require("hotstrings.engine.template").new(assert(Json.decode(raw), "template registry is not JSON"))
 end
 
@@ -52,9 +51,10 @@ M.REGISTRY_REL_PATH = "hotstrings/data/template_variables.json"
 
 --- The engine over the shared registry, read once and kept like the collision tiers.
 --- @param shared_path function The driver's shared-path resolver (core.fs.engine.paths.shared).
+--- @param read function The driver's file reader, as load_engine takes it.
 --- @return table engine
-function M.shared_engine(shared_path)
-	if not _shared_engine then _shared_engine = M.load_engine(shared_path(M.REGISTRY_REL_PATH)) end
+function M.shared_engine(shared_path, read)
+	if not _shared_engine then _shared_engine = M.load_engine(shared_path(M.REGISTRY_REL_PATH), read) end
 	return _shared_engine
 end
 

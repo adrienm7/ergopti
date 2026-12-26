@@ -3,7 +3,7 @@
 /**
  * The Linux tray root is read through one resolver.
  *
- * tools/lib/linux-menu-parts.cjs binds each
+ * tools/lib/menu/linux-menu-parts.cjs binds each
  * `local _build_x = require("<part module>").build` of
  * linux/menu/ui/builder/builder.lua to that module's builder and recomposes the
  * root the menu gates analyse. This gate proves the two halves of that
@@ -16,15 +16,15 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const {
 	LINUX_MENU_ROOT,
 	composeLinuxMenuRoot,
 	readLinuxMenuSources
-} = require('../lib/linux-menu-parts.cjs');
+} = require('../lib/menu/linux-menu-parts.cjs');
 const { splitQuit, quitWiringCases, verifyQuitSplit } = require('./lib/linux-menu-split.cjs');
 const { appPath } = require('../lib/paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const SP = path.join(__dirname, '..', '..', 'apps', 'ergoptia', 'src');
 const shape = (source) =>

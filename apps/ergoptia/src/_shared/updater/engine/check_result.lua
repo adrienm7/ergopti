@@ -66,8 +66,8 @@ M.NOTICES = {
 -- which names what the user can check
 local GENERIC_OFFLINE_CAUSES = { offline = true, unreachable = true }
 
--- The presentation kinds of managed_network.json, each with its page phase
-local KIND_STATES = { offline = "offline", unavailable = "unavailable", error = "error" }
+-- The presentation kinds of managed_network.json the page has a phase for
+local KINDS = { offline = true, unavailable = true, error = true }
 
 -- The reason keys a failed answer may carry besides a classified network cause
 local REASON_KEYS = {}
@@ -110,7 +110,7 @@ function M.classify_failure(reason, evidence)
 	-- An unknown cause proves nothing: « Could not reach GitHub » stays an error
 	if type(report) == "table" and type(report.cause) == "string" and report.cause ~= "unknown"
 		and network_message_key(report.message_key) and report.message_key == "network.failure." .. report.cause
-		and KIND_STATES[report.kind] then
+		and KINDS[report.kind] then
 		if report.kind == "offline" then
 			return GENERIC_OFFLINE_CAUSES[report.cause] and M.NOTICES.offline or report.message_key, "offline"
 		elseif report.kind == "unavailable" then

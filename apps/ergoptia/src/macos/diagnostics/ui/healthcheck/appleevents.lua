@@ -64,11 +64,19 @@ local function current(expected)
 		and actual.executable == expected.executable and actual.bundle == expected.bundle
 end
 
+--- Whether a reply is text, without error output, and no longer than any the script prints.
+--- @param stdout any
+--- @param stderr any
+--- @param expected string The nonce of this request.
+--- @return boolean
+local function readable_reply(stdout, stderr, expected)
+	return type(stdout) == "string" and stderr == ""
+		and #stdout <= math.max(#("OK:" .. expected .. "\n"), #("ERR:" .. tostring(-2147483648) .. "\n"))
+end
+
 local function native_result(code, stdout, stderr, expected)
 	if code ~= 0 then return "error", "native_exit", nil end
-	if type(stdout) ~= "string" or stderr ~= "" then return "error", "native_output_refused", nil end
-	local maximum = math.max(#("OK:" .. expected .. "\n"), #("ERR:" .. tostring(-2147483648) .. "\n"))
-	if #stdout > maximum then return "error", "native_output_refused", nil end
+	if not readable_reply(stdout, stderr, expected) then return "error", "native_output_refused", nil end
 	local frame = stdout:gsub("\n$", "")
 	if frame == "OK:" .. expected then return "ok", "nonce_acknowledged", 0 end
 	local text = frame:match("^ERR:(%-?%d+)$")

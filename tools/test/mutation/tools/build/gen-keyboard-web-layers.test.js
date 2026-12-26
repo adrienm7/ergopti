@@ -68,7 +68,7 @@ function generator(over = {}, options = {}) {
 		modules: {
 			fs,
 			'../lib/repo-paths.cjs': fakeRepoPaths,
-			'../lib/keymap-layers.cjs': Layers
+			'../lib/layouts/keymap-layers.cjs': Layers
 		}
 	});
 	return { ...loaded, fs, asked, api: loaded.exports };
@@ -106,7 +106,7 @@ const TEXT = [
 	`// Run: node tools.build/${NAME}`,
 	'// ==========================================',
 	'',
-	'// The recommended layers per OS as tools.lib/keymap-layers.cjs resolves them:',
+	'// The recommended layers per OS as tools.lib/layouts/keymap-layers.cjs resolves them:',
 	'// layers.<os>.<layer>.<KeyboardEvent.code> = { canonical, kind, ... }.',
 	'export const NAV_LAYERS = {',
 	'\t"platforms": [\n\t\t"windows",\n\t\t"linux"\n\t],',

@@ -41,7 +41,7 @@ class Terminators {
 
 
     ; -----------------------------------------------------------------------
-    ; __New — initialise from the generated catalogue.
+    ; __New — initialize from the generated catalogue.
     ; -----------------------------------------------------------------------
     __New() {
         this._catalogue := [

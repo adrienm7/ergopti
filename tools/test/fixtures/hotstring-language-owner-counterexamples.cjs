@@ -7,7 +7,7 @@ const {
 	hotstringLanguagePublication,
 	files,
 	readOwnerSources
-} = require('../../lib/menu-hotstring-language-binding.cjs');
+} = require('../../lib/menu/menu-hotstring-language-binding.cjs');
 const { verifyQuitSplit } = require('../lib/linux-menu-split.cjs');
 
 module.exports = function verifyHotstringLanguageOwners(base, manifest) {

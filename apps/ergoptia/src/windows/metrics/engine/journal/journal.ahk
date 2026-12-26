@@ -12,7 +12,7 @@
 #Include set_aside.ahk
 
 _KL_RolloverPending() {
-	return IsSet(Keystats) && Keystats.HasOwnProp("rollover_pending") ? Keystats.rollover_pending : 0
+	return Keystats.rollover_pending
 }
 
 _KL_JournalOwnerFor(Port := 0) {
@@ -151,23 +151,7 @@ KL_JournalUnsealEntry(Entry) {
 }
 
 _KL_JournalRollbackAppend(Fh, Boundary, FlushFn := 0) {
-	if !IsObject(Fh) || !IsInteger(Boundary) || Boundary < 0
-		return false
-	try {
-		ResolvedFlush := HasMethod(FlushFn, "Call") ? FlushFn : KL_FlushTodayFh
-		Handle := Fh.Handle
-		NewPosition := 0
-		if !DllCall("kernel32\SetFilePointerEx", "Ptr", Handle,
-			"Int64", Boundary, "Int64*", &NewPosition, "UInt", 0, "Int")
-			return false
-		if (NewPosition != Boundary)
-			return false
-		if !DllCall("kernel32\SetEndOfFile", "Ptr", Handle, "Int")
-			return false
-		return ResolvedFlush.Call(Fh) == true
-	} catch {
-		return false
-	}
+	return KL_RollbackDataSqlAppend(Fh, Boundary, HasMethod(FlushFn, "Call") ? FlushFn : KL_FlushTodayFh)
 }
 
 _KL_JournalAppendDefault(Fh, Line, WriteFn := 0) {
@@ -196,21 +180,6 @@ _KL_JournalRestoreSnapshot(Snapshot, StartIndex := 1) {
 	}
 }
 
-_KL_JournalEndsWithNewline(Path, Length) {
-	Fh := false
-	try {
-		Fh := FileOpen(Path, "r")
-		if !IsObject(Fh) or Length = 0
-			return true
-		Fh.Seek(Length - 1, 0)
-		Byte := Buffer(1)
-		return Fh.RawRead(Byte, 1) = 1 && NumGet(Byte, 0, "UChar") = 0x0A
-	} finally {
-		if IsObject(Fh)
-			try Fh.Close()
-	}
-}
-
 ; Malformed JSON may be skipped by the generic line reader. A complete typed
 ; event with a nonnumeric reserved identity must instead retain its checkpoint
 ; The refusal stays outside that decoder's deliberately contained exceptions
@@ -233,18 +202,23 @@ _KL_JournalDecodeIdentity(Refusal, Line) {
 	}
 }
 
+; The answer for a journal that could not be read: nothing consumed, no end reached.
+_KL_JournalUnread(Offset) {
+	return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
+}
+
 _KL_ReadJournalEvents(Path, Offset, MaxLines) {
 	Refusal := Map("invalid", false, "sealed", [])
 	Read := _KL_JournalReadLines(Path, Offset, MaxLines, _KL_JournalDecodeIdentity.Bind(Refusal))
 	if Refusal["invalid"] {
 		LoggerError("Keystats", "Journal reserved event identity is not a JSON number; checkpoint unchanged.")
-		return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
+		return _KL_JournalUnread(Offset)
 	}
 	if Read["ok"] && Refusal["sealed"].Length {
 		try KL_SetAside_Keep(Path, Refusal["sealed"])
 		catch as Err {
 			LoggerError("Keystats", "{1} Checkpoint unchanged.", Err.Message)
-			return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
+			return _KL_JournalUnread(Offset)
 		}
 	}
 	return Read
@@ -257,7 +231,6 @@ _KL_ReadJournalEvents(Path, Offset, MaxLines) {
 _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 	if !HasMethod(DecodeFn, "Call")
 		throw TypeError("keystats journal decoder must be callable")
-	Fh := false
 	try {
 		if Type(Offset) != "Integer" || Offset < 0
 			throw ValueError("Journal checkpoint must be a nonnegative byte offset")
@@ -267,8 +240,6 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 			return Map("ok", true, "offset", Offset, "entries", [], "eof", true)
 		}
 		Fh := FileOpen(Path, "r", "UTF-8")
-		if !IsObject(Fh)
-			return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
 		SnapshotLength := Fh.Length
 		; EOF authorizes rollover cleanup. A stale checkpoint cannot prove that
 		; the remaining journal was consumed, and resetting it would replay rows.
@@ -279,21 +250,15 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 		; JSONL delimiter. Starting inside a record makes its suffix undecodable
 		; and would silently acknowledge the omitted event as malformed JSON.
 		if Offset != 0 && Offset != InitialPosition {
-			Fh.Seek(Offset - 1, 0)
-			Byte := Buffer(1)
-			if Fh.Pos != Offset - 1 || Fh.RawRead(Byte, 1) != 1 || NumGet(Byte, 0, "UChar") != 0x0A
+			Fh.Pos := Offset - 1
+			if Fh.ReadUChar() != 0x0A
 				throw ValueError("Journal checkpoint is not at a record boundary")
 		}
-		; FileOpen already consumed an optional UTF-8 BOM. Seeking back to zero
-		; exposes it to the JSON decoder and silently discards the first record.
-		Position := Offset = 0 ? InitialPosition : Offset
-		Fh.Seek(Position, 0)
-		if Fh.Pos != Position
-			throw Error("Cannot seek to journal checkpoint")
+		; Read from here on: past an optional UTF-8 BOM, which FileOpen consumed and
+		; the JSON decoder would refuse with the first record, or at the checkpoint.
 		Entries := []
 		Lines := 0
 		Checkpoint := Fh.Pos
-		IncompleteTail := false
 		; ReadLine splits long records at its character limit. Frame UTF-8 bytes
 		; first so neither that limit nor a split code point acknowledges a fragment.
 		Chunk := Buffer(65536)
@@ -318,9 +283,8 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 				Span := Delimiter ? Delimiter - Start : Available - Cursor
 				if Record.Size < RecordLength + Span
 					Record.Size := Max(RecordLength + Span, Record.Size * 2)
-				if Span
-					DllCall("ntdll\RtlMoveMemory", "Ptr", Record.Ptr + RecordLength,
-						"Ptr", Start, "UPtr", Span)
+				DllCall("ntdll\RtlMoveMemory", "Ptr", Record.Ptr + RecordLength,
+					"Ptr", Start, "UPtr", Span)
 				RecordLength += Span
 				Cursor += Span
 				if Delimiter {
@@ -329,24 +293,19 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 					break
 				}
 			}
-			if !Complete {
-				IncompleteTail := true
+			if !Complete
 				break
-			}
 			Checkpoint := Fh.Pos - Available + Cursor
 			; Every complete record costs work, including blank and malformed lines.
 			Lines += 1
-			; StrGet truncates at NUL even with an explicit byte count. Such a
-			; record is malformed JSON, not a valid prefix followed by hidden bytes.
-			if RecordLength && DllCall("msvcrt\memchr", "Ptr", Record.Ptr, "Int", 0,
-				"UPtr", RecordLength, "CDecl Ptr") {
-				continue
-			}
 			if RecordLength && NumGet(Record, RecordLength - 1, "UChar") = 13
 				RecordLength -= 1
-			Line := RecordLength ? StrGet(Record, RecordLength, "UTF-8") : ""
-			if (Line = "")
+			; StrGet truncates at NUL even with an explicit byte count. Such a
+			; record is malformed JSON, not a valid prefix followed by hidden bytes.
+			if !RecordLength || DllCall("msvcrt\memchr", "Ptr", Record.Ptr, "Int", 0,
+				"UPtr", RecordLength, "CDecl Ptr")
 				continue
+			Line := StrGet(Record, RecordLength, "UTF-8")
 			try {
 				Entry := DecodeFn.Call(Line)
 				if (Entry is Map && Entry.Has("type"))
@@ -354,14 +313,14 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 			}
 		}
 		return Map("ok", true, "offset", Checkpoint, "entries", Entries,
-			"eof", Checkpoint >= SnapshotLength && !IncompleteTail)
+			"eof", Checkpoint >= SnapshotLength)
 	} catch as Err {
 		try LoggerError("Keystats", "Cannot read today.log for ingest: {1}.",
 			Err.Message)
-		return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
+		return _KL_JournalUnread(Offset)
 	} finally {
-		if IsObject(Fh)
-			try Fh.Close()
+		if IsSet(Fh)
+			Fh.Close()
 	}
 }
 
@@ -417,7 +376,7 @@ KL_FlushShutdownReady(Port := 0, FlushBufferFn := KL_FlushBuffer, &Reason := "")
 	JournalResult := _KL_JournalPendingEntries(Port)
 	if JournalResult["ok"] = true
 		return true
-	Reason := JournalResult.Get("reason", "journal_failed")
+	Reason := JournalResult["reason"]
 	return false
 }
 
@@ -495,9 +454,7 @@ _KL_JournalPendingEntriesOwned(Port, Owner, Token) {
 	Journaled := 0
 	try {
 		for Entry in Snapshot {
-			Line := StrReplace(EncodeFn.Call(Entry), "`n", "\n")
-			Line := StrReplace(Line, "`r", "")
-			if !AppendFn.Call(Fh, Line)
+			if !AppendFn.Call(Fh, EncodeFn.Call(Entry))
 				throw Error("journal append port rejected the line")
 			Journaled += 1
 		}

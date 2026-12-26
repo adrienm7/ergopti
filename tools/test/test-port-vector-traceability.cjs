@@ -41,7 +41,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const PORTS = path.join(ROOT, 'apps/ergoptia/src/_shared/core/ports');

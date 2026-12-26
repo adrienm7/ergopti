@@ -25,9 +25,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { load, type, matcherClass } = require('../lib/hotstring-web-replay.cjs');
-const catalogue = require('../lib/hotstring-catalogue.cjs');
-const wordLists = require('../lib/hotstring-word-lists.cjs');
+const { load, type, matcherClass } = require('../lib/hotstrings/hotstring-web-replay.cjs');
+const catalogue = require('../lib/hotstrings/hotstring-catalogue.cjs');
+const wordLists = require('../lib/hotstrings/hotstring-word-lists.cjs');
 
 const CORPUS = path.join(repoPaths.abs('corpus'), 'catalog');
 const DICTIONARY = repoPaths.abs('ergoptia.shared', 'dictionary', 'data', 'dictionaries', 'fr.txt');

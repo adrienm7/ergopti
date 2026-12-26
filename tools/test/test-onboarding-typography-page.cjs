@@ -29,7 +29,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 const { loadPage } = require('./lib/onboarding-page.cjs');
 
 const ACTIVE = 'hotstrings.typography.active';

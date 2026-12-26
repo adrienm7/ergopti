@@ -2,7 +2,7 @@
 
 /**
  * Split-module counterexamples for the gates that read the Linux tray root
- * through tools/lib/linux-menu-parts.cjs.
+ * through tools/lib/menu/linux-menu-parts.cjs.
  *
  * A gate that follows the module boundary must still fail when the code it
  * guards is broken INSIDE a split module, or wired to the root any other way.
@@ -15,7 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { LINUX_MENU_ROOT, composeLinuxMenuRoot } = require('../../lib/linux-menu-parts.cjs');
+const { LINUX_MENU_ROOT, composeLinuxMenuRoot } = require('../../lib/menu/linux-menu-parts.cjs');
 
 const QUIT_FILE = 'linux/menu/ui/builder/quit.lua';
 const QUIT_BINDING = 'local _build_quit = require("menu.ui.builder.quit").build';

@@ -33,7 +33,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.dirname(require('../lib/repo-paths.cjs').abs('tools'));
 const HOOK = path.join(ROOT, '.husky', 'pre-push');

@@ -81,7 +81,7 @@ jobs:
         id: admit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"
+        run: node tools/ci/release/site-deploy-admission.cjs admit "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/producer-plan/ci-publication-plan.json" "$RUNNER_TEMP/site-admission.json"
 
       - name: Checkout exact producer source
         if: steps.admit.outputs.superseded == 'false'
@@ -115,7 +115,7 @@ jobs:
         if: steps.admit.outputs.superseded == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/site-deploy-admission.cjs verify "$RUNNER_TEMP/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"
+        run: node tools/ci/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"
 
       - name: Retain admitted producer identity
         if: steps.admit.outputs.superseded == 'false'
@@ -185,7 +185,7 @@ jobs:
       - name: Verify tested bytes and source again
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/site-deploy-admission.cjs verify "$RUNNER_TEMP/admission/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"
+        run: node tools/ci/release/site-deploy-admission.cjs verify "$RUNNER_TEMP/admission/site-admission.json" "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/received-testbuild/site-testbuild.json" "$GITHUB_WORKSPACE/producer-source"
 
       - name: Deploy to GitHub Pages
         env:
@@ -233,6 +233,6 @@ jobs:
               exit 0
           fi
           git -C "$GHP" commit -m "deploy: ${LABEL} from ${SITE_SOURCE_SHA} (${SITE_TARGET})"
-          node "$GITHUB_WORKSPACE/tools/ci/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"
+          node "$GITHUB_WORKSPACE/tools/ci/release/site-deploy-admission.cjs" current "$RUNNER_TEMP/admission/site-admission.json"
           git -C "$GHP" push origin gh-pages
           echo "Deployed to ${LABEL}"

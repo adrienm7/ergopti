@@ -27,7 +27,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const Census = require('../audit/keystats-sql-census.cjs');
-const Codegen = require('../codegen/codegen-keystats-queries.cjs');
+const Codegen = require('../codegen/metrics/codegen-keystats-queries.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 // Transaction control is the SQLite dialect itself, not a statement worth a catalogue name.

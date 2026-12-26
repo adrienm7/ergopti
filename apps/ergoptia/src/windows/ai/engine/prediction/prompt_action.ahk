@@ -72,7 +72,7 @@ LLM_PromptAction_Parse(Value, &Reason := "") {
 		Reason := "not a string"
 		return false
 	}
-	SeparatorAt := InStr(Value, LLM_PROMPT_ACTION_SEPARATOR, true)
+	SeparatorAt := InStr(Value, LLM_PROMPT_ACTION_SEPARATOR)
 	ProfileId := SeparatorAt ? SubStr(Value, 1, SeparatorAt - 1) : Value
 	if (ProfileId == "") {
 		Reason := "empty profile id"
@@ -89,8 +89,7 @@ LLM_PromptAction_Parse(Value, &Reason := "") {
 	if !SeparatorAt
 		return Map("profile_id", ProfileId)
 	Count := SubStr(Value, SeparatorAt + 1)
-	TranslationTarget := ""
-	TargetAt := InStr(Count, LLM_PROMPT_ACTION_SEPARATOR, true)
+	TargetAt := InStr(Count, LLM_PROMPT_ACTION_SEPARATOR)
 	if TargetAt {
 		TranslationTarget := SubStr(Count, TargetAt + 1)
 		Count := SubStr(Count, 1, TargetAt - 1)

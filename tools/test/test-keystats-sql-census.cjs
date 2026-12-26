@@ -59,6 +59,10 @@ check('a Lua string.format template replaces its slots and stops at the argument
 	assert.deepEqual(statementsOf(source, '.lua'), ['SELECT token FROM ? ?']);
 });
 
+check('a chain that ends its file keeps its last spliced operand', () => {
+	assert.deepEqual(statementsOf('q = "SELECT a " .. x', '.lua'), ['SELECT a  ?']);
+});
+
 check('commented SQL is not counted', () => {
 	assert.deepEqual(statementsOf('-- "SELECT 1"\nlocal x = 1', '.lua'), []);
 	assert.deepEqual(statementsOf('; "SELECT 1"\nx := 1', '.ahk'), []);

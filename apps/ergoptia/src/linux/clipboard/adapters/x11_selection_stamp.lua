@@ -65,11 +65,11 @@ local _bound = nil
 --- @return string|nil reason
 local function bind()
 	if _bound then return _bound end
-	local has_ffi, ffi = pcall(require, "ffi")
-	if not has_ffi then return nil, "unsupported" end
+	-- Without FFI, `ffi` is the reason why: its first declaration is refused.
+	local _, ffi = pcall(require, "ffi")
 	for _, declaration in ipairs(DECLARATIONS) do
 		local ok, err = pcall(ffi.cdef, declaration)
-		if not ok and not tostring(err):find("redefin", 1, true) then return nil, "unsupported" end
+		if not ok and not tostring(err):find("redefin") then return nil, "unsupported" end
 	end
 	local loaded, x11 = pcall(ffi.load, Runtime.x11)
 	if not loaded then return nil, "unsupported" end

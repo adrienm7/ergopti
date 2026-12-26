@@ -10,11 +10,11 @@ date in the file that states it.
 ## Cross-cutting
 
 - [metrics.md](../../../../analysis/analyzer/docs/research/metrics.md) — every metric definition across tools, where they
-  disagree, what our analyser lacks, and the findings of its property tests.
-- [\_tool-survey.md](../../../../analysis/analyzer/docs/research/_tool-survey.md) — each analyser read from its source
+  disagree, what our analyzer lacks, and the findings of its property tests.
+- [\_tool-survey.md](../../../../analysis/analyzer/docs/research/_tool-survey.md) — each analyzer read from its source
   code at a pinned commit, with reproducible reference values.
-- [feature-gaps.md](../../../../analysis/analyzer/docs/research/feature-gaps.md) — analyser, Lab and trainer features
-  others have and we lack, prioritised.
+- [feature-gaps.md](../../../../analysis/analyzer/docs/research/feature-gaps.md) — analyzer, Lab and trainer features
+  others have and we lack, prioritized.
 - [blog-ideas.md](blog-ideas.md) — technical blog post ideas with outlines
   and sources.
 

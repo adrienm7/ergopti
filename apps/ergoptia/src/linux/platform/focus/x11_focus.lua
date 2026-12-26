@@ -350,7 +350,7 @@ local function monitor_at(x, y)
 end
 
 --- The focused window's topology: its root-relative geometry, its EWMH state
---- and the monitor holding its centre. One in-process round trip per reading.
+--- and the monitor holding its center. One in-process round trip per reading.
 --- @return table|nil observation { window, x, y, w, h, state, monitor }; nil with a reason when unanswerable.
 --- @return string|nil reason
 function M.active_topology()

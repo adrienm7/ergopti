@@ -6,7 +6,7 @@
 # exists because a native driver has no stylesheet to read.
 #
 # Generated into _shared/core/ui/engine/native_theme_data.lua and, for the palette,
-# windows/_generated/native_theme.ahk by tools/codegen/codegen-native-theme.cjs.
+# windows/_generated/native_theme.ahk by tools/codegen/app/codegen-native-theme.cjs.
 # Edit this file, then run `npm run gen`; never edit the generated files by hand.
 
 # The ordered palette: the 14 colours the three drivers offer, along the hue wheel

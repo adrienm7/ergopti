@@ -85,7 +85,7 @@ for (const source of [
 	'tools/build/build-linux-flatpak.sh',
 	'tools/build/stage-linux-network-runtime.py',
 	'tools/build/templates/linux-portable-runtime-env.sh',
-	'tools/codegen/codegen-linux-native-runtime.cjs',
+	'tools/codegen/network/codegen-linux-native-runtime.cjs',
 	'tools/test/test-linux-portable-network-runtime.cjs',
 	'tools/test/run-linux-portable-network-native.cjs',
 	'.github/workflows/ci-linux.yml'

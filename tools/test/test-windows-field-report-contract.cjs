@@ -40,7 +40,7 @@ const path = require('node:path');
 const { GUARD, offWindows, startNamesake } = require('./lib/windows-collector-copy.cjs');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/field-report/collect-windows-field-report.ps1';
@@ -81,7 +81,7 @@ const LOG = {
 	extension: tomlValue('extension'),
 	bootstrap: tomlValue('bootstrap_log'),
 	// The folder is the products manifest's field [app] names (2026-12-16).
-	folder: require('../lib/products.cjs').name('app', tomlValue('folder_name_field'))
+	folder: require('../lib/product/products.cjs').name('app', tomlValue('folder_name_field'))
 };
 let checks = 0;
 

@@ -20,7 +20,7 @@ const vm = require('node:vm');
 const { SHARED_REL, TREES_REL } = require('../../../lib/paths.cjs');
 const { makeTree, loadLua } = require('../helpers/script-tree-theme.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-shortcut-sequences.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/actions/codegen-shortcut-sequences.cjs`;
 const DATA = `${SHARED_REL}/shortcuts/data`;
 const GRAMMAR = `${DATA}/shortcut_sequences.json`;
 const CHORDS = `${DATA}/actions/modifier_chords.json`;

@@ -16,7 +16,7 @@ import test from 'node:test';
 import { loadModel, t } from './lib/healthcheck-scripts.js';
 
 const require = createRequire(import.meta.url);
-const APP = require('../../lib/products.cjs').manifest.products.app.current.file_stem;
+const APP = require('../../lib/product/products.cjs').manifest.products.app.current.file_stem;
 
 const model = loadModel();
 

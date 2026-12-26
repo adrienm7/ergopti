@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { render } = require('../codegen/codegen-managed-bootstrap.cjs');
+const { render } = require('../codegen/network/codegen-managed-bootstrap.cjs');
 const root = path.resolve(__dirname, '../..');
 const shared = path.join(root, 'apps/ergoptia/src/_shared');
 const bootstrap = fs.readFileSync(path.join(shared, 'ai/data/managed_ollama_bootstrap.json'));
@@ -332,7 +332,7 @@ const goInputs = new Map(
 	[...canonicalEmbeds.keys()].map((name) => [name, fs.readFileSync(path.join(goRoot, name))])
 );
 admitGoClosure(goModule, goInputs);
-const { renderOutputs } = require('../codegen/codegen-managed-bootstrap.cjs');
+const { renderOutputs } = require('../codegen/network/codegen-managed-bootstrap.cjs');
 const ownerOutputs = renderOutputs(bootstrap, proxy, serveEnvironment);
 for (const [name, bytes] of goInputs)
 	assert.deepEqual(ownerOutputs.get(path.join(goRoot, name)), bytes);

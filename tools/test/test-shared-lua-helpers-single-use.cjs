@@ -32,7 +32,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { stripComments } = require('../lib/script-source.cjs');
+const { stripComments } = require('../lib/drivers/script-source.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -188,13 +188,6 @@ const ALLOWED = {
 		basename: {
 			count: 1,
 			reason: 'arg[0] has its backslashes rewritten to "/" first, which native_path never does'
-		}
-	},
-	'linux/clipboard/adapters/owner_worker.lua': {
-		basename: {
-			count: 1,
-			reason:
-				'ffi-only child started without the shared Lua root on package.path; its arg[0] has its backslashes rewritten to "/" first'
 		}
 	},
 	'linux/layouts/adapters/input_source_group_worker.lua': {

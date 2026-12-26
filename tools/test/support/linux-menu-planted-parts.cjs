@@ -10,7 +10,7 @@
 
 'use strict';
 
-const { LINUX_MENU_ROOT: ROOT } = require('../../lib/linux-menu-parts.cjs');
+const { LINUX_MENU_ROOT: ROOT } = require('../../lib/menu/linux-menu-parts.cjs');
 
 /** The path of a planted part. */
 const at = (name) => `linux/menu/ui/builder/${name}.lua`;

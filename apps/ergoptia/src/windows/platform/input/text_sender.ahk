@@ -36,8 +36,9 @@ global TEXT_CLIPBOARD_THRESHOLD := 1000
 #Include %A_LineFile%\..\..\..\clipboard\adapters\editor_replace.ahk
 
 ; Metadata only: never retain document, prediction or clipboard text in a log.
-_TextSenderReadClipboardDiagnosticState() {
-	Hwnd := WinExist("A")
+; ActiveFn is the test seam for the active window, WinExist("A") by default.
+_TextSenderReadClipboardDiagnosticState(ActiveFn := 0) {
+	Hwnd := ActiveFn ? ActiveFn.Call() : WinExist("A")
 	Pid := Hwnd ? WinGetPID("ahk_id " . Hwnd) : 0
 	ProcessName := Hwnd ? WinGetProcessName("ahk_id " . Hwnd) : ""
 	WindowClass := Hwnd ? WinGetClass("ahk_id " . Hwnd) : ""
@@ -518,10 +519,7 @@ _TextSenderRunAtomicOutput(SenderFn, Opts, Operation) {
 	return {
 		Ok: Emitted,
 		ErrorMessage: CallbackError,
-		Rejected: Rejected,
-		CommitOk: Emitted and CommitError == "",
-		JournalOk: Emitted and PrepareError == "" and JournalError == ""
-			and !JournalRejected
+		Rejected: Rejected
 	}
 }
 

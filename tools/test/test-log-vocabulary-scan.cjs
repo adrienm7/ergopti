@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Log Vocabulary Scanner Tests
  * DESCRIPTION:
- * The census and the closed-enum gate both trust tools/lib/log-vocabulary-scan.cjs.
+ * The census and the closed-enum gate both trust tools/lib/drivers/log-vocabulary-scan.cjs.
  * A scanner that silently stopped matching one shape would let that shape
  * escape the enum while both report green, so every shape is pinned here on a
  * synthetic source, together with what must NOT match.
@@ -16,7 +16,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const Scan = require('../lib/log-vocabulary-scan.cjs');
+const Scan = require('../lib/drivers/log-vocabulary-scan.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 

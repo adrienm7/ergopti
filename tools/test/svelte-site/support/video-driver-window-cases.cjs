@@ -54,7 +54,10 @@ function fakeWindow() {
 		media('print'),
 		// A rule with only one of the two is not a media rule.
 		{ cssRules: [media('(prefers-color-scheme: dark)')] },
-		{ media: { mediaText: '(prefers-color-scheme: dark)' } }
+		{ media: { mediaText: '(prefers-color-scheme: dark)' } },
+		// The other spelling of each scheme: with a space and without.
+		media('(prefers-color-scheme: dark)'),
+		media('(prefers-color-scheme:light)')
 	];
 	const head = [];
 	const queried = [];
@@ -165,7 +168,8 @@ function loadWindow() {
 
 function checkTheme({ win }) {
 	// The window takes its dark theme before the host fills it.
-	const [, dark, light, print, group, bare] = win.rules;
+	const [, dark, light, print, group, bare, spacedDark, tightLight] = win.rules;
+	assert.deepEqual([spacedDark.media.mediaText, tightLight.media.mediaText], ['all', 'not all']);
 	assert.equal(group.cssRules[0].media.mediaText, '(prefers-color-scheme: dark)');
 	assert.equal(bare.media.mediaText, '(prefers-color-scheme: dark)');
 	assert.deepEqual(
@@ -230,7 +234,9 @@ async function checkFrames({ win, view, scripted }) {
 	assert.deepEqual(windowLog, [['delay', 'Driver window editor frame 3']]);
 	await win.tick(149);
 	assert.equal(windowLog.length, 1);
+	const painted = win.frames;
 	await win.tick(1);
+	assert.equal(win.frames - painted, 4, 'the scripted change is painted before the capture');
 	assert.deepEqual(windowLog.at(-1), ['continue', 'Driver window editor frame 3']);
 	view.at(3);
 	view.flush();
@@ -270,6 +276,74 @@ async function checkNothingToScript({ view, frame }) {
 	assert.deepEqual(windowLog, []);
 }
 
+/** Mounts a window on a new page and starts its load. */
+function startLoad(props, prepare = () => {}) {
+	const win = fakeWindow();
+	FakeObserver.prototype.win = win;
+	prepare(win);
+	const view = h.mount(driver.DriverWindow, props);
+	const frame = h.one(view.at(0), 'IFrame').props;
+	frame.ref.current = { contentWindow: win };
+	return { win, view, frame };
+}
+
+/** Changes the page until the longest wait is over. */
+async function neverQuiet(win) {
+	for (let i = 0; i < 300; i++) {
+		await win.tick(100);
+		win.mutate();
+	}
+	await win.tick(0);
+}
+
+async function checkLoadOrder() {
+	// The fonts settle before the window is watched; no onReady is needed.
+	windowLog.length = 0;
+	let fontsReady;
+	const slow = startLoad({ id: 'other' }, (win) => {
+		win.document.fonts.ready = new Promise((resolve) => (fontsReady = resolve));
+	});
+	slow.frame.onLoad();
+	await slow.win.tick(2000);
+	assert.ok(!windowLog.some(([what]) => what === 'settle'));
+	assert.equal(slow.win.observers.size, 0);
+	fontsReady();
+	await slow.win.tick(2000);
+	assert.ok(windowLog.some(([what]) => what === 'settle'));
+	assert.ok(!windowLog.some(([what]) => what === 'cancel'));
+}
+
+async function checkRestlessLoad() {
+	// Both waits of the load name the window when it never stops changing.
+	for (const quietFirst of [0, 800]) {
+		windowLog.length = 0;
+		const restless = startLoad({ id: 'other' });
+		restless.frame.onLoad();
+		await restless.win.tick(quietFirst);
+		assert.equal(
+			windowLog.some(([what]) => what === 'settle'),
+			quietFirst > 0
+		);
+		await neverQuiet(restless.win);
+		assert.deepEqual(windowLog.at(-1), [
+			'cancel',
+			'Driver window other failed to populate: Driver window other kept changing for 30000 ms'
+		]);
+	}
+}
+
+async function checkNewCallback() {
+	// A frame loaded after a new render reports to that render's onReady.
+	const heard = [];
+	const props = { id: 'other', onReady: () => heard.push('first') };
+	const { win, view } = startLoad(props);
+	props.onReady = () => heard.push('second');
+	const frame = h.one(view.at(1), 'IFrame').props;
+	frame.onLoad();
+	await win.tick(2000);
+	assert.deepEqual(heard, ['second']);
+}
+
 async function checkFailures() {
 	// A host failure, and a frame with no window.
 	windowLog.length = 0;
@@ -287,6 +361,7 @@ async function checkFailures() {
 	h.one(failed, 'IFrame').props.onLoad();
 	await settled();
 	assert.deepEqual(windowLog.at(-1), ['cancel', 'Driver window other failed to populate: boom']);
+	hosted.fail = null;
 	failing.flush();
 }
 
@@ -302,6 +377,9 @@ async function driverWindow() {
 		await checkFrames(loaded);
 		await checkNothingToScript(loaded);
 		await checkFailures();
+		await checkLoadOrder();
+		await checkRestlessLoad();
+		await checkNewCallback();
 	} finally {
 		global.setTimeout = realTimeout;
 		delete global.MutationObserver;

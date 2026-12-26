@@ -33,7 +33,7 @@ const {
 	DATE_STYLES,
 	TIME_STYLES,
 	LATIN_DIGITS
-} = require('../lib/hotstring-template-locales.cjs');
+} = require('../lib/hotstrings/hotstring-template-locales.cjs');
 
 const registry = JSON.parse(
 	fs.readFileSync(repoPaths.abs('hotstrings.catalog', 'common', 'template_variables.json'), 'utf8')

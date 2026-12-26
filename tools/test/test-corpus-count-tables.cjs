@@ -30,7 +30,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const { REPO_ROOT } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Analysis = require('../codegen/codegen-layout-analysis-data-js.cjs');
+const Analysis = require('../codegen/layouts/codegen-layout-analysis-data-js.cjs');
 const Import = require('../build/import-count-tables.cjs');
 
 const CORPUS = repoPaths.abs('corpus');

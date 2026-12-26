@@ -20,8 +20,8 @@
 
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
-const modules = require('../lib/modules.cjs');
-const structure = require('../lib/module-structure.cjs');
+const modules = require('../lib/modules/modules.cjs');
+const structure = require('../lib/modules/module-structure.cjs');
 
 const PACKAGES = repoPaths.rel('packages');
 // The template's code folder; spelled once, as it is also a former root name.

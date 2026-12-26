@@ -262,12 +262,10 @@ function M.mapping_fires(mapping, buf_cps, body_len, start_is_boundary)
 	return eff, typed
 end
 
--- The suffix index of each bucket, built the first time a key asks for it and
--- gone with its bucket: a catalogue load publishes new buckets and edits none.
-local _suffix_indexes = setmetatable({}, { __mode = "k" })
-
 --- The mappings of one tail bucket whose trigger can still end at `body_len`, in
---- the bucket's order. A common last letter holds hundreds of triggers.
+--- the bucket's order. A common last letter holds hundreds of triggers. The
+--- suffix index is built the first time a key asks for it and goes with its
+--- bucket: a catalogue load publishes new buckets and edits none.
 --- @param buf_cps table Array of UTF-8 codepoint strings.
 --- @param buckets table Tail-char buckets.
 --- @param body_len number
@@ -275,10 +273,12 @@ local _suffix_indexes = setmetatable({}, { __mode = "k" })
 local function candidates_ending_at(buf_cps, buckets, body_len)
 	local bucket = buckets[text_utils.trig_fold(buf_cps[body_len])]
 	if not bucket then return nil end
-	local index = _suffix_indexes[bucket]
+	-- Kept on the bucket, not in a weak-keyed table: the index holds the bucket,
+	-- and LuaJIT, without ephemeron tables, would then never collect either.
+	local index = bucket.suffix_index
 	if not index then
 		index = SuffixIndex.new(bucket)
-		_suffix_indexes[bucket] = index
+		bucket.suffix_index = index
 	end
 	return SuffixIndex.candidates_before(index, buf_cps, body_len)
 end

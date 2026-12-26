@@ -21,7 +21,7 @@ const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const { REPO, withTree, runScript, read } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-config-keys.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/settings/codegen-config-keys.cjs`;
 const codegen = require(path.join(REPO, SCRIPT));
 
 // ==========================================

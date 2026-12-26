@@ -182,7 +182,7 @@ function M.cancel()
 	end
 	request.terminal = true
 	if _active == request then _active = nil end
-	Logger.info(LOG, "Deletion of the Ollama model '%s' cancelled.", request.tag)
+	Logger.info(LOG, "Deletion of the Ollama model '%s' canceled.", request.tag)
 	return true
 end
 

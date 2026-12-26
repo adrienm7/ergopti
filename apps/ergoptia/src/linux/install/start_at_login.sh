@@ -116,7 +116,8 @@ startup_unit_compatible() {
 	local unit_path="$1" expected line count=0
 	[ -f "$unit_path" ] && [ ! -L "$unit_path" ] || return 1
 	expected="$(ergopti_systemd_exec "$LAUNCHER")" || return 1
-	while IFS= read -r line || [ -n "$line" ]; do
+	# A read that fails on an error keeps the last value: cleared, the loop ends.
+	while line=; IFS= read -r line || [ -n "$line" ]; do
 		case "$line" in
 			ExecStart=*)
 				count=$((count + 1))
@@ -264,13 +265,13 @@ if [ -f "$DESKTOP_FILE" ]; then
 fi
 hidden=false
 if [ "$ACTION" = disable ]; then hidden=true; fi
+# Each write returns its own failure: the loop runs left of ||, where errexit is off.
 write_desktop_choice() {
 	local line normalized carriage group= inserted=false newline= last_newline=true
 	while :; do
 		line= newline=
 		if IFS= read -r line; then newline=$'\n'; else [ -n "$line" ] || break; fi
 		normalized="$line"
-		[ -z "$newline" ] || normalized="${normalized%$'\r'}"
 		normalized="${normalized#"${normalized%%[![:space:]]*}"}"
 		case "$normalized" in
 			\[*\]*)

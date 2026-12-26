@@ -578,7 +578,7 @@ end
 --- Its snapshot declares capabilities { install_system, add_source }, each
 ---   { scope = "all" | "none" | "listed", ids?, reason? }; the registry offers
 ---   install_system(id, on_done) and add_source(id, on_done) for the layouts it
----   declares (M.capability_covers), and the page greys the others with reason.
+---   declares (M.capability_covers), and the page grays the others with reason.
 --- deps.registry also offers the composer (packages/layout/editor/docs/layout-composer.md) as
 ---   composer_open(on_done) and composer_save(payload, on_done)
 ---   (_shared/layouts/engine/composer/composer.lua); a registry without them
@@ -589,7 +589,7 @@ end
 ---   source_export(payload, on_done) writes the editor's downloads, and a
 ---   registry without it refuses source_export.
 --- deps.pick_source(on_done) optionally opens a native file panel for the
----   layout editor and answers {filename, text} or {} when cancelled, or
+---   layout editor and answers {filename, text} or {} when canceled, or
 ---   {code, detail} on a refusal (macOS); without it source_pick is refused.
 --- deps.apply_nav(text, on_done) optionally saves and applies a layers.toml the
 ---   layout editor built from its navigation layer, through the driver's

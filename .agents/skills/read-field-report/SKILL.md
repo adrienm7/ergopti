@@ -5,7 +5,7 @@ description: Read a field report a real Windows PC, Mac or Linux machine pushed,
 
 # Reading a field report
 
-Some behaviour only a real machine shows (real keys, a UAC prompt, a signed
+Some behavior only a real machine shows (real keys, a UAC prompt, a signed
 app, a desktop session). The maintainer runs one collector there; it runs the
 driver's field run, gathers the logs and pushes one report. The report
 decides the open « To confirm » lines of `TODO-tests-<os>.md`, each tagged

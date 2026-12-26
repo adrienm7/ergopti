@@ -1,0 +1,259 @@
+file	line	original	replacement	state
+{hotstrings}/src/macos/adapters/editor_selection.lua	36	"."	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/editor_selection.lua	42	1	2	new-test-not-rerun
+{hotstrings}/src/macos/adapters/editor_selection.lua	42	true	false	equivalent-recorded
+{hotstrings}/src/macos/adapters/editor_selection.lua	65	false	true	new-test-not-rerun
+{hotstrings}/src/macos/adapters/editor_selection.lua	66	"withheld"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/editor_selection.lua	68	"accessibility"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/editor_selection.lua	71	"caret"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/editor_selection.lua	74	+	-	new-test-not-rerun
+{hotstrings}/src/macos/adapters/editor_selection.lua	76	"copy"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/editor_selection.lua	77	"unavailable"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/front_application.lua	45	nil, nil	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/reminder_notice.lua	21	"hotstrings.reminder_notice"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/reminder_notice.lua	31	"reminder notice: no text"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	31	"hotstrings.adapters.template_desktop"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	34	M.CLIPBOARD_FAMILY = Identifiers.hotstring_template.borrower	do end	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	77	not app	false	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	107	require("clipboard.borrowers").foreign_holder(M.CLIPBOARD_FAMILY)	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	113	require("clipboard.adapters.clipboard").read()	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	120	require("shortcuts.engine.actions.text").read_ax_selection()	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	128	require("shortcuts.engine.actions.text").read_copied_selection(SELECTION_PARENT,\n\t\tfunction(text) done(text) end, function() done(nil) end, nil, is_selection)	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	129	==	~=	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	129	true	false	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	165	not PersonalInfo.is_enabled()	true	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	165	not PersonalInfo.is_enabled()	false	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	165	not		new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	165	nil, "unavailable"	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	165	"unavailable"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	167	value == nil	true	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	167	value == nil	false	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	167	==	~=	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	167	nil, "not_found"	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	167	"not_found"	""	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	168	tostring(value)	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	190	text, status	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	202	require("platform.system.notifier").send(text, { kind = "info" })	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	227	require("shortcuts.engine.workflows").run({ id = id }) == true	nil	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	227	==	~=	new-test-not-rerun
+{hotstrings}/src/macos/adapters/template_desktop.lua	227	true	false	new-test-not-rerun
+{hotstrings}/src/macos/engine/expander/expander.lua	1343	keystats and type(keystats.log_hotstring) == "function"	true	new-test-not-rerun
+{hotstrings}/src/macos/engine/expander/expander.lua	1343	and	or	new-test-not-rerun
+{hotstrings}/src/macos/engine/expander/expander.lua	1695	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)	do end	survived
+{hotstrings}/src/macos/engine/expander/expander.lua	1737	Logger.debug(LOG, "Dictionary completion: typed '%s' (%d deletion(s)).", text, deletes)	do end	survived
+{hotstrings}/src/macos/engine/expander/expander.lua	1856	M.is_mask_reason(reason)	true	equivalent-recorded
+{hotstrings}/src/macos/engine/expander/init.lua	1503	==	~=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1503	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1517	Perf.report(name)	nil	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1522	Perf.report_all(function(_, fmt, ...)\n\t\tLogger.info(LOG, fmt, ...)\n\tend)	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1523	Logger.info(LOG, fmt, ...)	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1530	Perf.reset(name)	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1531	Logger.debug(LOG, "Perf bucket reset: %s.", tostring(name or "<all>"))	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1531	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1538	""	"mutated"	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1539	1	2	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1541	1	2	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1544	false	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1603	"autocorrect"	""	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1639	*	/	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1640	(star_allowed == 0 or _tc_dt <= star_allowed)\n\t\tand Expander.try_repeat_feature(chars, false)	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1640	==	~=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1640	0	1	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1640	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1640	<=	<	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1640	<=	>	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1641	false	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1795	true	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	1968	0	1	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2057	TypedWordOwner.leave_in_place(CoreState, "unsure")	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2191	buffer_before == ""	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2191	""	"mutated"	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2191	CoreState.typed_word_withheld = false	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2193	#CoreState.buffer > BUFFER_TRIM_BYTE_GATE	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2193	>	>=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2246	chars_bytes == 1	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2248	chars_bytes == 2	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2249	2	3	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2250	first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2250	>=	>	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2250	0xC2	195	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2250	<=	<	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2250	>=	>	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2250	0x80	129	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2250	<=	<	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2252	first < 0x80 and second < 0x80	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2252	first < 0x80 and second < 0x80	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2252	<	>=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2252	0x80	129	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2252	and	or	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2252	<	>=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2252	0x80	129	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2298	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2313	newer == nil	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2313	older	nil	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2316	merged[#merged + 1] = event	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2316	+	-	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2316	1	2	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2334	false	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2335	phase == "down"	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2335	phase == "down"	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2335	==	~=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2335	"down"	""	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2337	autorepeat = ok_repeat and value ~= nil and value ~= 0	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2337	~=	==	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2340	and	or	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2340	~=	==	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2342	type(keycode) == "number"	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2359	and	or	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2359	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2362	""	"mutated"	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2379	classify_ok	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2384	fence_consumes_original = fence_or_nil.consume_original == true	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2384	true	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2387	not _callbacks_retired	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2391	key_ok	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2394	>=	>	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2403	pcall(Logger.error, LOG, "Synthetic event provenance classification failed: %s.",\n\t\t\ttostring(provenance_or_err))	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2408	fence_ok and fence_or_err	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2409	fence_events = fence_or_err.events	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2410	fence_consumes_original = fence_or_err.consume_original == true	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2410	==	~=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2410	true	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2411	not fence_ok	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2411	not fence_ok	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2411	not		survived
+{hotstrings}/src/macos/engine/expander/init.lua	2412	pcall(Logger.error, LOG, "Synthetic physical-input fence failed: %s.",\n\t\t\t\ttostring(fence_or_err))	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2416	fence_consumes_original	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2417	HotPath.log_if_slow("keydown", t0_hot)	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2418	true, fence_events	nil	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2418	true	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2423	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2423	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2423	==	~=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2423	true	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2426	HotPath.log_if_slow("keydown", t0_hot)	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2437	HotPath.log_if_slow("keydown", t0_hot)	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2440	true	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2442	provenance_status ~= EventProvenance.STATUS_OWNED	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2451	HotPath.log_if_slow("keydown", t0_hot)	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2452	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2452	==	~=	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2452	true	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2459	_key_down_context.keycode = nil	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2460	_key_down_context.stale = false	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2460	false	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2462	false	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2466	result = consume_or_err	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2470	result = consume_or_err	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2474	abort_requires_consumption = abort_ok and consume_original == true	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2484	not settled	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2485	ok = false	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2485	false	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2486	result = settle_error	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2489	t0	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2489	t0	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2489	Perf.sample("keymap_keydown", t0)	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2489	"keymap_keydown"	""	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2494	"error"	""	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2494	"consumed"	""	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2505	"keyDown"	""	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2506	Logger.warn(LOG, "Event tap disabled after error — re-enabling.")	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2507	"keyDown"	""	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2513	invalidate_observed_context()	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2515	or	and	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2515	true	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2558	keycode == nil	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2657	_shift_last_side = nil	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2689	_shift_left_down	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2712	_shift_last_side = nil	do end	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2789	0	1	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2988	not timer	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	2988	false, false	nil	survived
+{hotstrings}/src/macos/engine/expander/init.lua	3030	not stop_watchdog()	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	3030	false	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	3124	not t	false	survived
+{hotstrings}/src/macos/engine/expander/init.lua	3124	false	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	3194	watch	true	survived
+{hotstrings}/src/macos/engine/expander/init.lua	3295	not _action_listener_registered	true	survived
+{hotstrings}/src/macos/engine/expander/registry.lua	352	""	"mutated"	survived
+{hotstrings}/src/macos/engine/expander/registry.lua	504	""	"mutated"	survived
+{hotstrings}/src/macos/engine/expander/registry.lua	632	_sort_pending  = false	do end	survived
+{hotstrings}/src/macos/engine/expander/registry.lua	784	""	"mutated"	survived
+{hotstrings}/src/macos/engine/expander/registry.lua	1252	""	"mutated"	survived
+{hotstrings}/src/macos/engine/expander/registry_index.lua	478	""	"mutated"	equivalent-recorded
+{hotstrings}/src/macos/engine/expander/reminder.lua	114	0	1	new-test-not-rerun
+{hotstrings}/src/macos/engine/expander/tap_copy.lua	203	true	false	new-test-not-rerun
+{hotstrings}/src/macos/engine/expander/tap_copy.lua	208	and	or	new-test-not-rerun
+{hotstrings}/src/macos/engine/expander/utils.lua	196	tx == nil or token == nil	false	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	196	or	and	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	196	true	false	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	259	_paste_timer_cleanup = nil	do end	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	321	true, nil	nil	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	330	false, ownership_error	nil	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	816	type(tok) ~= "table"	false	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	857	1	2	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	863	1	2	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	894	1	2	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	943	handle	true	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	954	tx	true	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	972	*	/	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	990	tx	true	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	993	emission.run()	do end	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1032	ordered_owner.tx and not ordered_owner.released	true	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1032	and	or	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1088	_paste_saved_original = nil	do end	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1132	1	2	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1138	1	2	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1139	1	2	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1306	type(titles) ~= "table" or type(patterns) ~= "table"	false	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1306	or	and	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1306	true	false	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1362	error("application watcher construction returned nil", 0)	do end	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1465	error("focused-window watcher construction returned nil", 0)	do end	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1520	error("title watcher construction returned nil", 0)	do end	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1752	_secure_field_cache_value = nil	do end	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1890	nil, _ignored_win_context_generation	nil	survived
+{hotstrings}/src/macos/engine/expander/utils.lua	1927	nil, _ignored_win_context_generation	nil	survived
+{hotstrings}/src/macos/engine/matcher/choice_catalogue.lua	27	"hotstrings.engine.matcher.choice_catalogue"	""	new-test-not-rerun
+{hotstrings}/src/macos/engine/matcher/choice_catalogue.lua	44	Logger.success(LOG, "Hotstring choice catalogue published.")	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/matcher/longer_over.lua	50	record = nil	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/matcher/longer_over.lua	55	>	>=	new-test-not-rerun
+{hotstrings}/src/macos/engine/matcher/longer_over.lua	57	record.shown = edit.shown	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/matcher/magic_action.lua	80	not wanted	false	equivalent-recorded
+{hotstrings}/src/macos/engine/matcher/magic_action.lua	122	""	"mutated"	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/chooser.lua	26	"hotstrings.engine.template.chooser"	""	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/counters.lua	27	"hotstrings.template.counters"	""	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/counters.lua	65	>=	>	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/counters.lua	65	0	1	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	40	"hotstrings.template.executor"	""	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	55	error("a rendered template operation has no known kind", 0)	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	55	"a rendered template operation has no known kind"	""	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	55	0	1	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	203	values[key] = { reason = "unavailable" }	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	203	"unavailable"	""	equivalent-recorded
+{hotstrings}/src/macos/engine/template/executor.lua	235	finished	false	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	238	not cancelled	true	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	242	cancelled = true	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	242	true	false	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	243	pending_cancel	true	equivalent-recorded
+{hotstrings}/src/macos/engine/template/executor.lua	255	settled or finished	false	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	255	or	and	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	257	pending_cancel = nil	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	259	"unavailable"	""	equivalent-recorded
+{hotstrings}/src/macos/engine/template/executor.lua	273	assert(finished, "an immediate template provider did not answer at once")	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	273	"an immediate template provider did not answer at once"	""	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	278	finished	false	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	282	values[key] = { reason = "unavailable" }	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	282	"unavailable"	""	equivalent-recorded
+{hotstrings}/src/macos/engine/template/executor.lua	286	pending_cancel	true	equivalent-recorded
+{hotstrings}/src/macos/engine/template/executor.lua	320	"chord"	""	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	347	0	1	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	353	active[state] = nil	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	371	state.timer = nil	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	398	0	1	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	416	0	1	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	425	<=	<	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	437	state.timer	true	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/executor.lua	438	state.timer = nil	do end	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/providers.lua	99	page	nil	new-test-not-rerun
+{hotstrings}/src/macos/engine/template/runtime.lua	31	_keys == nil	true	new-test-not-rerun

@@ -159,7 +159,7 @@ nearest native mechanism on each OS, or to driver emulation.
 - VK_NUMPAD0-9 and VK_DECIMAL switch to navigation functions with NumLock off. They remain normally mappable (any Unicode, dead key, ligature) with NumLock on, wherever they are assigned.
 - Shift on numpad inverts NumLock instead of acting as a modifier, so those Shift slots are read-only. They become editable with Caps-same-as-Shift or CAPLOKALTGR.
 - Numpad VKs can be put on any physical key to emulate a keypad.
-- Mouse Keys function assignments (VK_CLEAR for click, the arrow-like keys, and so on) are shown in the low-level editor by a grey mark and tooltip. Layout customisations are preserved, but not editable yet.
+- Mouse Keys function assignments (VK_CLEAR for click, the arrow-like keys, and so on) are shown in the low-level editor by a gray mark and tooltip. Layout customizations are preserved, but not editable yet.
 - Web/media VKs can be remapped to other keys, for example to a numpad (copy with Ctrl+drag), or turned into character keys.
 
 ### NLS special functions (togglable states, CapsLock/AltGr sharing, simulated keys)
@@ -167,7 +167,7 @@ nearest native mechanism on each OS, or to driver emulation.
 - Per key and per Shift/Ctrl/Alt combination, an NLS function can override the usual output. All 8 combinations are available, not only the active ones. (premium/personal)
 - The simple mode, "Alternative VK code", makes a key emit another VK under chosen modifier combinations, for example VK_APPS from Ctrl+OEM_2. Shift/Ctrl/Alt cannot be used as the produced VK.
 - The advanced editor offers 15 NLS function types (No Event, Send Base VK, Send Param VK, Kana Lock, Alpha Num, Hiragana, Katakana, Sbcs-Dbcs, Roman, Code Input, Help or End, Home or Clear, Numpad, Kana Event, Conv or Non-conv). Param VK is used by two of them.
-- Alternative key-up functions ("keydown switches to alternative keyup") give separate key-up behaviour and reduce stuck keys.
+- Alternative key-up functions ("keydown switches to alternative keyup") give separate key-up behavior and reduce stuck keys.
 - Togglable Roya/Loya is simulated through the alternative key-up trick: key-up sends the opposite modifier's key-up. Untoggle combinations use other Ctrl+key pairs.
 - Caps Lock and AltGr/Kana share one key: the key sends VK_OEM_8 (Kana), and Ctrl+key sends VK_CAPITAL.
 - Limits: the Ctrl/Shift/Alt "down" state cannot be suppressed, which makes cursor and function keys poor candidates. The original key can stick if the release order is wrong.
@@ -182,7 +182,7 @@ nearest native mechanism on each OS, or to driver emulation.
 - Mac .keylayout import accepts a bundle (picking a layout) or a single file, plus a layout Id choice. (premium/personal)
 - Import maps Caps Lock either "best effort" (Caps plus a Kana fallback) or fully to togglable Kana, and Option to AltGr and Cmd to Roya (Right Ctrl replaced only when Roya is needed). It selects a US or ISO physical type (not JIS).
 - Import is limited by Windows: 15 positions, no left/right Shift distinction, dead-key ligatures truncated to the first character, no non-BMP in dead keys, no `<terminators>`. The NBSP+combining heuristic is applied. Chaining works.
-- Mac .keylayout export (since 24.7) preserves single and ligature mappings, non-BMP characters, Caps behaviours and dead/chained transformations. (premium/personal)
+- Mac .keylayout export (since 24.7) preserves single and ligature mappings, non-BMP characters, Caps behaviors and dead/chained transformations. (premium/personal)
 - Export maps Shift, AltGr to Opt and Ctrl to Ctrl (Kana to Cmd, weak). It drops Roya/Loya, low-level changes, NLS and unreachable dead pairs. State names come from the dead-char names.
 - Installing on a Mac: copy to ~/Library/Keyboard Layouts/ (or /Library/Keyboard Layouts/ for all users), then log out and in. The layout appears under "Others".
 - Characters `< > ' " &` and chained dead chars were fixed in the export (24.12).
@@ -227,7 +227,7 @@ nearest native mechanism on each OS, or to driver emulation.
 - Unicode data has advanced to version 18.0.0.
 - Font selector for key captions (live preview). Special glyphs are shown for NBSP, LRM and similar, and bigger fonts for non-BMP.
 - Sticker map generator: per-block visibility, a cell matrix with free placement of modifier positions, rules for hiding duplicates and case equivalents (Shift/Caps/AltGr/Kana), color overrides for non-mappable and dead keys, and graphical symbols for special keys. A reset to default is available. (premium/personal/lite)
-- Sticker printing: fit to page, or exact key size in mm across several pages (each cap whole), via the standard print dialog, with landscape as default. Printing is not available in the Demo edition; Player can print but not customise.
+- Sticker printing: fit to page, or exact key size in mm across several pages (each cap whole), via the standard print dialog, with landscape as default. Printing is not available in the Demo edition; Player can print but not customize.
 - Preview: tests the current layout live in a text box (Undo/Redo, New and Open still work there). On-screen keys can be clicked to simulate physical presses, which helps with keys the hardware lacks. NumLock/Shift change numpad display.
 - Undo/Redo: unlimited multi-level history shared by all views, with descriptive labels (Ctrl+Z/Y, Alt+Backspace, Alt+Shift+Backspace).
 - Options: keyboard type (see Hardware), aspect ratio, auto-complete toggles, open default layout at startup, auto-reset palette, font.
@@ -259,7 +259,7 @@ nearest native mechanism on each OS, or to driver emulation.
 - Ctrl-based mappings are unreliable. Alt cannot be used alone as a modifier.
 - Kana, Roya and Loya are ignored by UWP apps before Windows 10 20H2.
 - IME layouts and the Japanese/Korean shadow DLLs cannot be created or registered. NEC/Fujitsu layouts cannot be edited.
-- Mouse-key customisation is not editable. Mac conversion is lossy (see import/export).
+- Mouse-key customization is not editable. Mac conversion is lossy (see import/export).
 - The Pause key's VK cannot be changed, and mouse-button VKs do nothing.
 - Edits to a layout currently loaded may need a re-login, and old layouts need a re-save to get DLL fixes.
 - Multiple layouts under one locale make switching clunkier.

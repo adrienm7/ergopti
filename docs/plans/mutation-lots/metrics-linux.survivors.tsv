@@ -1,0 +1,1143 @@
+file	line	state	operator	original	replacement
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	6	survived	string	"bridge.metrics_flush"	""
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	26	survived	logic	or	and
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	83	survived	number	0	1
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	83	survived	number	0	1
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	106	survived	arithmetic	+	-
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	106	survived	number	1	2
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	157	survived	condition	not mutation	false
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	158	survived	number	1	2
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	158	survived	number	1	2
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	159	survived	condition	not pending.requests[index].mutation	false
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	159	survived	statement	table.remove(pending.requests, index)	do end
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	166	survived	logic	or	and
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	167	survived	boolean	true	false
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	169	survived	assignment	pending.requests = {}	do end
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	173	survived	condition	pending.armed	true
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	177	survived	assignment	pending.requests = {}	do end
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	194	survived	arithmetic	+	-
+{ergoptia.linux}/metrics/ui/flush_bridge.lua	194	survived	number	1	2
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	17	survived	assignment	ManifestMenu = nil	do end
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	17	survived	condition	not ok_mm or type(ManifestMenu) ~= "table"	false
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	17	survived	logic	or	and
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	22	survived	string	"metrics.ui.menu.metrics"	""
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	66	survived	string	"an unmeasured metric names its reason"	""
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	97	survived	condition	not ManifestMenu	false
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	98	survived	statement	Logger.warn(LOG, "Manifest renderer unavailable — the metrics submenu loses its declared rows.")	do end
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	99	survived	return	{}	nil
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	367	survived	boolean	true	false
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	367	survived	comparison	==	~=
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	367	survived	string	"function"	""
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	389	survived	string	"Metrics"	""
+{ergoptia.linux}/metrics/ui/menu/metrics.lua	446	survived	string	"linux_metrics_absent_rows"	""
+{ergoptia.linux}/metrics/ui/metrics_apps/bridge.lua	181	survived	condition	type(payload) ~= "table"	false
+{ergoptia.linux}/metrics/ui/metrics_apps/bridge.lua	222	survived	condition	action == "pick"	true
+{ergoptia.linux}/metrics/ui/metrics_apps/bridge.lua	227	survived	statement	Logger.warn(LOG, "Unknown bridge action received: %s.", tostring(action))	do end
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	40	survived	string	"bridge.metrics_typing"	""
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	56	survived	number	0	1
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	65	survived	boolean	false	true
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	123	survived	return	refreshed	nil
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	180	survived	boolean	false	true
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	182	survived	number	0	1
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	196	survived	arithmetic	+	-
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	196	survived	number	1	2
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	227	survived	arithmetic	+	-
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	227	survived	assignment	_refresh_generation = _refresh_generation + 1	do end
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	227	survived	number	1	2
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	236	survived	boolean	false	true
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	296	survived	arithmetic	+	-
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	296	survived	number	1	2
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	408	survived	arithmetic	+	-
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	408	survived	assignment	_usage_generation = _usage_generation + 1	do end
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	408	survived	number	1	2
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	415	survived	arithmetic	+	-
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	415	survived	number	1	2
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	417	survived	assignment	_refresh_generation = 0	do end
+{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua	417	survived	number	0	1
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	37	survived	string	"metrics.ui.wpm.tray_readout"	""
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	137	survived	statement	cr:new_sub_path()	do end
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	157	survived	number	1	2
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	157	survived	sign	-	
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	184	survived	number	1	2
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	184	survived	sign	-	
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	245	survived	assignment	_state.last_key = nil	do end
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	246	survived	assignment	_state.presentation = nil	do end
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	247	survived	assignment	_state.pending = nil	do end
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	369	survived	assignment	_state.last_key = nil	do end
+{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua	420	survived	string	"|"	""
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	39	survived	string	"metrics.ui.wpm.widget"	""
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	135	survived	return	nil, nil	nil
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	162	survived	logic	or	and
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	162	survived	number	1	2
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	169	survived	boolean	false	true
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	169	survived	condition	not canon or not _state.anchor	false
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	169	survived	logic	or	and
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	172	survived	condition	_state.scale	true
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	217	survived	condition	not ok or type(Config) ~= "table" or type(Config.resolve) ~= "function"	false
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	217	survived	logic	or	and
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	217	survived	logic	or	and
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	219	survived	condition	not ledger	false
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	441	survived	logic	or	and
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	498	survived	number	1	2
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	500	survived	number	1	2
+{ergoptia.linux}/metrics/ui/wpm/widget.lua	586	survived	assignment	_state.default_scale = default_scale	do end
+{metrics}/src/linux/adapters/wpm_surface.lua	41	survived	string	"metrics.adapters.wpm_surface"	""
+{metrics}/src/linux/adapters/wpm_surface.lua	74	survived	string	""	"mutated"
+{metrics}/src/linux/adapters/wpm_surface.lua	106	survived	logic	or	and
+{metrics}/src/linux/adapters/wpm_surface.lua	170	survived	number	1	2
+{metrics}/src/linux/adapters/wpm_surface.lua	231	survived	condition	index == 1	false
+{metrics}/src/linux/adapters/wpm_surface.lua	284	survived	string	"move"	""
+{metrics}/src/linux/adapters/wpm_surface.lua	287	survived	string	"move"	""
+{metrics}/src/linux/adapters/wpm_surface.lua	366	survived	string	""	"mutated"
+{metrics}/src/linux/adapters/wpm_surface.lua	367	survived	boolean	false	true
+{metrics}/src/linux/adapters/wpm_surface.lua	370	survived	boolean	false	true
+{metrics}/src/linux/adapters/wpm_surface.lua	372	survived	boolean	false	true
+{metrics}/src/linux/adapters/wpm_surface.lua	374	survived	boolean	true	false
+{metrics}/src/linux/adapters/wpm_surface.lua	423	survived	condition	not _window	false
+{metrics}/src/linux/adapters/wpm_surface.lua	465	survived	condition	not g	false
+{metrics}/src/linux/adapters/wpm_surface.lua	479	survived	condition	not g	false
+{metrics}/src/linux/adapters/wpm_surface.lua	492	survived	logic	or	and
+{metrics}/src/linux/adapters/wpm_surface.lua	500	survived	condition	not g	false
+{metrics}/src/linux/adapters/wpm_surface.lua	514	survived	condition	not g	false
+{metrics}/src/linux/adapters/wpm_surface.lua	549	survived	condition	jit	false
+{metrics}/src/linux/adapters/wpm_surface.lua	549	survived	condition	jit	true
+{metrics}/src/linux/adapters/wpm_surface.lua	549	survived	statement	jit.off(M.pump)	do end
+{metrics}/src/linux/adapters/wpm_surface.lua	553	survived	condition	_window	true
+{metrics}/src/linux/adapters/wpm_surface.lua	557	survived	string	""	"mutated"
+{metrics}/src/linux/engine/aggregate_walker.lua	78	survived		not ok_paths	false
+{metrics}/src/linux/engine/aggregate_walker.lua	80	survived		not path	false
+{metrics}/src/linux/engine/aggregate_walker.lua	82	survived		not ok_json	false
+{metrics}/src/linux/engine/aggregate_walker.lua	86	survived		"qwerty"	""
+{metrics}/src/linux/engine/aggregate_walker.lua	90	survived		or	and
+{metrics}/src/linux/engine/aggregate_walker.lua	98	survived		and	or
+{metrics}/src/linux/engine/aggregate_walker.lua	98	survived		and	or
+{metrics}/src/linux/engine/aggregate_walker.lua	98	survived		type(char) == "string" and physical and not ambiguous[char]	true
+{metrics}/src/linux/engine/aggregate_walker.lua	101	survived		true	false
+{metrics}/src/linux/engine/aggregate_walker.lua	123	survived		not lookup	false
+{metrics}/src/linux/engine/aggregate_walker.lua	136	survived		not walks_by_family[family]	true
+{metrics}/src/linux/engine/aggregate_walker.lua	149	survived		ctx.last_was_bs = ctx.last_was_bs == true	do end
+{metrics}/src/linux/engine/aggregate_walker.lua	149	survived		true	false
+{metrics}/src/linux/engine/aggregate_walker.lua	150	survived		0	1
+{metrics}/src/linux/engine/aggregate_walker.lua	150	survived		ctx.same_finger_run = ctx.same_finger_run or 0	do end
+{metrics}/src/linux/engine/aggregate_walker.lua	150	survived		or	and
+{metrics}/src/linux/engine/aggregate_walker.lua	151	survived		0	1
+{metrics}/src/linux/engine/aggregate_walker.lua	151	survived		ctx.same_hand_run = ctx.same_hand_run or 0	do end
+{metrics}/src/linux/engine/aggregate_walker.lua	151	survived		or	and
+{metrics}/src/linux/engine/aggregate_walker.lua	200	survived		0	1
+{metrics}/src/linux/engine/aggregate_walker.lua	211	survived		0	1
+{metrics}/src/linux/engine/aggregate_walker.lua	224	survived		0	1
+{metrics}/src/linux/engine/aggregate_walker.lua	225	survived		-	+
+{metrics}/src/linux/engine/aggregate_walker.lua	264	survived		batch	false
+{metrics}/src/linux/engine/aggregate_walker.lua	318	survived		next(bucket.ngrams) ~= nil	true
+{metrics}/src/linux/engine/apps/category_file.lua	30	survived	string	"keystats.app_category_file"	""
+{metrics}/src/linux/engine/apps/category_file.lua	55	survived	condition	errno == ENOENT	true
+{metrics}/src/linux/engine/apps/category_file.lua	56	survived	return	"unreadable", nil	nil
+{metrics}/src/linux/engine/apps/category_file.lua	56	survived	string	"unreadable"	""
+{metrics}/src/linux/engine/apps/category_file.lua	60	survived	condition	not read_ok or type(text) ~= "string" or not close_ok or closed ~= true	false
+{metrics}/src/linux/engine/apps/category_file.lua	60	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	60	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	60	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	60	survived	return	"unreadable", nil	nil
+{metrics}/src/linux/engine/apps/category_file.lua	60	survived	string	"unreadable"	""
+{metrics}/src/linux/engine/apps/category_file.lua	67	survived	condition	status == "unreadable"	false
+{metrics}/src/linux/engine/apps/category_file.lua	67	survived	string	"unreadable"	""
+{metrics}/src/linux/engine/apps/category_file.lua	68	survived	statement	Logger.error(LOG, "The app category file could not be read.")	do end
+{metrics}/src/linux/engine/apps/category_file.lua	69	survived	return	nil, "unreadable"	nil
+{metrics}/src/linux/engine/apps/category_file.lua	69	survived	string	"unreadable"	""
+{metrics}/src/linux/engine/apps/category_file.lua	75	survived	statement	Logger.error(LOG, "The app category file is invalid (%s); edits are refused.", tostring(reason))	do end
+{metrics}/src/linux/engine/apps/category_file.lua	84	survived	condition	not ok or type(uv.fs_stat) ~= "function"	false
+{metrics}/src/linux/engine/apps/category_file.lua	84	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	88	survived	comparison	>=	>
+{metrics}/src/linux/engine/apps/category_file.lua	88	survived	number	0	1
+{metrics}/src/linux/engine/apps/category_file.lua	100	survived	condition	not available or type(uv.fs_stat) ~= "function"	false
+{metrics}/src/linux/engine/apps/category_file.lua	100	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	100	survived	return	nil, "source identity unavailable"	nil
+{metrics}/src/linux/engine/apps/category_file.lua	100	survived	string	"source identity unavailable"	""
+{metrics}/src/linux/engine/apps/category_file.lua	104	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	104	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	104	survived	return	nil, reason	nil
+{metrics}/src/linux/engine/apps/category_file.lua	107	survived	return	nil, "source identity unavailable or changed"	nil
+{metrics}/src/linux/engine/apps/category_file.lua	107	survived	string	"source identity unavailable or changed"	""
+{metrics}/src/linux/engine/apps/category_file.lua	109	survived	condition	before ~= nil or after ~= nil	false
+{metrics}/src/linux/engine/apps/category_file.lua	109	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	110	survived	return	nil, "source identity changed"	nil
+{metrics}/src/linux/engine/apps/category_file.lua	110	survived	string	"source identity changed"	""
+{metrics}/src/linux/engine/apps/category_file.lua	121	survived	condition	type(source) ~= "table" or source.path ~= path or (source.status ~= "ok" and source.status ~= "absent")	false
+{metrics}/src/linux/engine/apps/category_file.lua	121	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	121	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	122	survived	statement	Logger.error(LOG, "The app category source receipt is missing or stale.")	do end
+{metrics}/src/linux/engine/apps/category_file.lua	123	survived	boolean	false	true
+{metrics}/src/linux/engine/apps/category_file.lua	126	survived	comparison	~=	==
+{metrics}/src/linux/engine/apps/category_file.lua	126	survived	condition	M.path() ~= path or (source.physical and physical_identity(path) ~= source.physical)	false
+{metrics}/src/linux/engine/apps/category_file.lua	126	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	129	survived	comparison	==	~=
+{metrics}/src/linux/engine/apps/category_file.lua	131	survived	condition	not source_current()	false
+{metrics}/src/linux/engine/apps/category_file.lua	135	survived	condition	not opened or not stream	false
+{metrics}/src/linux/engine/apps/category_file.lua	135	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	136	survived	statement	Logger.error(LOG, "The app category file could not be written.")	do end
+{metrics}/src/linux/engine/apps/category_file.lua	137	survived	boolean	false	true
+{metrics}/src/linux/engine/apps/category_file.lua	143	survived	condition	not wrote or not written or not closed or flushed ~= true	false
+{metrics}/src/linux/engine/apps/category_file.lua	143	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	143	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	143	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	144	survived	statement	remove_owned()	do end
+{metrics}/src/linux/engine/apps/category_file.lua	145	survived	statement	Logger.error(LOG, "The app category file write or close was refused.")	do end
+{metrics}/src/linux/engine/apps/category_file.lua	146	survived	boolean	false	true
+{metrics}/src/linux/engine/apps/category_file.lua	151	survived	statement	Logger.warn(LOG, "The app category source or staging file changed; save refused.")	do end
+{metrics}/src/linux/engine/apps/category_file.lua	155	survived	condition	not called or renamed ~= true	false
+{metrics}/src/linux/engine/apps/category_file.lua	155	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	156	survived	statement	remove_owned()	do end
+{metrics}/src/linux/engine/apps/category_file.lua	157	survived	logic	and	or
+{metrics}/src/linux/engine/apps/category_file.lua	157	survived	logic	or	and
+{metrics}/src/linux/engine/apps/category_file.lua	157	survived	statement	Logger.error(LOG, "The app category file could not be saved: %s", tostring(called and err or renamed))	do end
+{metrics}/src/linux/engine/apps/category_file.lua	158	survived	boolean	false	true
+{metrics}/src/linux/engine/apps/category_file.lua	186	survived	statement	Logger.error(LOG, "Legacy categories stay in SQLite: the file is %s.", tostring(reason))	do end
+{metrics}/src/linux/engine/apps/category_file.lua	191	survived	condition	Store.score_valid(entry.score)	false
+{metrics}/src/linux/engine/apps/category_file.lua	194	survived	statement	Logger.warn(LOG, "A legacy score of %s is outside the store's range; it is clamped.", tostring(entry.score))	do end
+{metrics}/src/linux/engine/apps/category_file.lua	199	survived	condition	not added	false
+{metrics}/src/linux/engine/apps/category_file.lua	200	survived	statement	Logger.error(LOG, "Legacy categories stay in SQLite: %s.", tostring(import_reason))	do end
+{metrics}/src/linux/engine/apps/category_file.lua	201	survived	boolean	false	true
+{metrics}/src/linux/engine/apps/category_file.lua	203	survived	boolean	true	false
+{metrics}/src/linux/engine/apps/category_file.lua	203	survived	condition	added == 0	false
+{metrics}/src/linux/engine/apps/category_file.lua	205	survived	statement	Logger.info(LOG, "Imported %d legacy application categories into the shared store.", added)	do end
+{metrics}/src/linux/engine/calendar.lua	25	survived	string	"Native calendar clock refused"	""
+{metrics}/src/linux/engine/calendar.lua	59	survived	condition	not boot_clock	false
+{metrics}/src/linux/engine/calendar.lua	98	survived	comparison	<	<=
+{metrics}/src/linux/engine/calendar.lua	112	survived	string	"Metrics calendar changed without a native midnight"	""
+{metrics}/src/linux/engine/calendar.lua	119	survived	string	"Missing metrics app constructor"	""
+{metrics}/src/linux/engine/collector.lua	36	survived	string	"metrics.engine.collector"	""
+{metrics}/src/linux/engine/collector.lua	85	survived	string	"M.init()"	""
+{metrics}/src/linux/engine/collector.lua	85	survived	string	"shared state not initialized"	""
+{metrics}/src/linux/engine/collector.lua	120	survived	statement	Logger.start(LOG, "Initializing…")	do end
+{metrics}/src/linux/engine/collector.lua	149	survived	statement	Logger.success(LOG, "Initialized (timeout=%dms wpm_window=%dms ngram=%d).",\n\t\t_state.session_timeout_ms, _state.wpm_window_ms, _state.ngram_size)	do end
+{metrics}/src/linux/engine/collector.lua	159	survived	string	"on_keydown"	""
+{metrics}/src/linux/engine/collector.lua	167	survived	statement	Logger.debug(LOG, "Session started at t=%d.", timestamp_ms)	do end
+{metrics}/src/linux/engine/collector.lua	185	survived	statement	Logger.debug(LOG, "Keydown recorded t=%d ks=%d.", timestamp_ms, _state.keystroke_count)	do end
+{metrics}/src/linux/engine/collector.lua	197	survived	condition	type(now_ms) == "number"	true
+{metrics}/src/linux/engine/collector.lua	199	survived	statement	Logger.debug(LOG, "get_wpm(): %.1f WPM from %d ring entries.", wpm, #_state.wpm_ring)	do end
+{metrics}/src/linux/engine/collector.lua	206	survived	string	"get_session_stats"	""
+{metrics}/src/linux/engine/collector.lua	228	survived	string	"get_ngrams"	""
+{metrics}/src/linux/engine/collector.lua	233	survived	statement	Logger.debug(LOG, "get_ngrams(%d): returning %d entry(ies).", n, #result)	do end
+{metrics}/src/linux/engine/focus_guard.lua	64	survived		true	false
+{metrics}/src/linux/engine/focus_guard.lua	108	survived		0	1
+{metrics}/src/linux/engine/focus_guard.lua	126	survived		0	1
+{metrics}/src/linux/engine/focus_guard.lua	146	survived		"focus-context:"	""
+{metrics}/src/linux/engine/focus_guard.lua	153	survived		request.revoked, request.context = true, nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	153	survived		true	false
+{metrics}/src/linux/engine/focus_guard.lua	154	survived		retiring_context	false
+{metrics}/src/linux/engine/focus_guard.lua	157	survived		true	false
+{metrics}/src/linux/engine/focus_guard.lua	170	survived		"\\0"	""
+{metrics}/src/linux/engine/focus_guard.lua	179	survived		1	2
+{metrics}/src/linux/engine/focus_guard.lua	180	survived		retry_not_before_ms = nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	181	survived		joining_context, joining_identity = false, nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	183	survived		admitted_receipt = nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	194	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	207	survived		context_generation ~= generation	false
+{metrics}/src/linux/engine/focus_guard.lua	216	survived		asynchronous	true
+{metrics}/src/linux/engine/focus_guard.lua	216	survived		joining_context, joining_identity = false, nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	217	survived		1	2
+{metrics}/src/linux/engine/focus_guard.lua	217	survived		true	false
+{metrics}/src/linux/engine/focus_guard.lua	218	survived		admitted_receipt = nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	222	survived		pending_epoch = nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	244	survived		false	true
+{metrics}/src/linux/engine/focus_guard.lua	244	survived		stopped	false
+{metrics}/src/linux/engine/focus_guard.lua	247	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	254	survived		request.operation == nil	true
+{metrics}/src/linux/engine/focus_guard.lua	259	survived		request.context = nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	261	survived		1	2
+{metrics}/src/linux/engine/focus_guard.lua	271	survived		retry_not_before_ms = nil	do end
+{metrics}/src/linux/engine/focus_guard.lua	280	survived		==	~=
+{metrics}/src/linux/engine/focus_guard.lua	280	survived		not context_pending and pending_epoch == nil	false
+{metrics}/src/linux/engine/focus_guard.lua	282	survived		false	true
+{metrics}/src/linux/engine/focus_guard.lua	288	survived		+	-
+{metrics}/src/linux/engine/focus_guard.lua	288	survived		1	2
+{metrics}/src/linux/engine/focus_guard.lua	288	survived		attempted_generation == context_generation	true
+{metrics}/src/linux/engine/focus_guard.lua	292	survived		false	true
+{metrics}/src/linux/engine/focus_guard.lua	301	survived		not authorized()	false
+{metrics}/src/linux/engine/focus_guard.lua	310	survived		1	2
+{metrics}/src/linux/engine/focus_guard.lua	322	survived		false	true
+{metrics}/src/linux/engine/focus_guard.lua	322	survived		suppress_watch	false
+{metrics}/src/linux/engine/focus_guard.lua	324	survived		"\\0"	""
+{metrics}/src/linux/engine/focus_guard.lua	324	survived		"\\0"	""
+{metrics}/src/linux/engine/focus_guard.lua	340	survived		false	true
+{metrics}/src/linux/engine/focus_guard.lua	365	survived		false	true
+{metrics}/src/linux/engine/focus_guard.lua	365	survived		joining_context	false
+{metrics}/src/linux/engine/focus_guard.lua	417	survived		joining_context	false
+{metrics}/src/linux/engine/focus_guard.lua	419	survived		watch.pump()	do end
+{metrics}/src/linux/engine/focus_guard.lua	485	survived		joining_context	false
+{metrics}/src/linux/engine/focus_guard.lua	506	survived		40	41
+{metrics}/src/linux/engine/focus_guard.lua	506	survived		snapshot and snapshot.role == 40	false
+{metrics}/src/linux/engine/focus_guard.lua	509	survived		context_pending	false
+{metrics}/src/linux/engine/focus_guard.lua	510	survived		"password_field"	""
+{metrics}/src/linux/engine/focus_guard.lua	510	survived		40	41
+{metrics}/src/linux/engine/focus_guard.lua	510	survived		==	~=
+{metrics}/src/linux/engine/focus_guard.lua	510	survived		and	or
+{metrics}/src/linux/engine/focus_guard.lua	510	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	510	survived		true	false
+{metrics}/src/linux/engine/focus_guard.lua	510	survived		true, snapshot, snapshot.role == 40 and "password_field" or context_reason()	nil
+{metrics}/src/linux/engine/focus_guard.lua	521	survived		"field_unknown"	""
+{metrics}/src/linux/engine/focus_guard.lua	526	survived		40	41
+{metrics}/src/linux/engine/focus_guard.lua	526	survived		and	or
+{metrics}/src/linux/engine/focus_guard.lua	526	survived		and	or
+{metrics}/src/linux/engine/focus_guard.lua	526	survived		and	or
+{metrics}/src/linux/engine/focus_guard.lua	528	survived		and	or
+{metrics}/src/linux/engine/focus_guard.lua	534	survived		"password_field"	""
+{metrics}/src/linux/engine/focus_guard.lua	534	survived		40	41
+{metrics}/src/linux/engine/focus_guard.lua	534	survived		snapshot and snapshot.role == 40	false
+{metrics}/src/linux/engine/focus_guard.lua	573	survived		"field"	""
+{metrics}/src/linux/engine/focus_guard.lua	603	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	603	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	603	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	603	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	604	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	604	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	608	survived		field.generation ~= context_generation or field.epoch == nil\n\t\t\t\tor detector.currentEpoch() ~= field.epoch	false
+{metrics}/src/linux/engine/focus_guard.lua	608	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	609	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	611	survived		40	41
+{metrics}/src/linux/engine/focus_guard.lua	611	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	612	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	612	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	612	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	613	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	614	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	614	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	614	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	614	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	629	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	629	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	629	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	630	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	630	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	631	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	631	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	657	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	663	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	664	survived		false	true
+{metrics}/src/linux/engine/focus_guard.lua	664	survived		not options.window_policy	false
+{metrics}/src/linux/engine/focus_guard.lua	676	survived		not window_owner.cached()	false
+{metrics}/src/linux/engine/focus_guard.lua	678	survived		and	or
+{metrics}/src/linux/engine/focus_guard.lua	678	survived		and	or
+{metrics}/src/linux/engine/focus_guard.lua	689	survived		not contextual or not watch or not detector	false
+{metrics}/src/linux/engine/focus_guard.lua	689	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	689	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	692	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	692	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	692	survived		type(focus) ~= "function" or type(barrier) ~= "function" or type(pump) ~= "function"\n\t\t\tor type(snapshot) ~= "function" or type(epoch) ~= "function" or type	false
+{metrics}/src/linux/engine/focus_guard.lua	693	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	693	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	693	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	694	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	700	survived		not ports_current()	false
+{metrics}/src/linux/engine/focus_guard.lua	703	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	703	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	721	survived		40	41
+{metrics}/src/linux/engine/focus_guard.lua	726	survived		and	or
+{metrics}/src/linux/engine/focus_guard.lua	744	survived		contextual	false
+{metrics}/src/linux/engine/focus_guard.lua	744	survived		revoke_context()	do end
+{metrics}/src/linux/engine/focus_guard.lua	759	survived		or	and
+{metrics}/src/linux/engine/focus_guard.lua	759	survived		or	and
+{metrics}/src/linux/engine/journal/device_ledger.lua	38	survived	boolean	false	true
+{metrics}/src/linux/engine/journal/device_ledger.lua	38	survived	number	0	1
+{metrics}/src/linux/engine/journal/device_ledger.lua	146	survived	number	0	1
+{metrics}/src/linux/engine/journal/device_ledger.lua	248	survived	number	0	1
+{metrics}/src/linux/engine/journal/device_ledger.lua	254	survived	number	0	1
+{metrics}/src/linux/engine/journal/ledger_publication.lua	63	survived	string	"done"	""
+{metrics}/src/linux/engine/journal/ledger_publication.lua	74	survived	string	"done"	""
+{metrics}/src/linux/engine/journal/ledger_publication.lua	85	survived	string	"done"	""
+{metrics}/src/linux/engine/journal/ledger_publication.lua	97	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	52	survived	number	16	17
+{metrics}/src/linux/engine/journal/sqlite_child.lua	52	survived	number	8	9
+{metrics}/src/linux/engine/journal/sqlite_child.lua	53	survived	number	11	12
+{metrics}/src/linux/engine/journal/sqlite_child.lua	53	survived	number	4	5
+{metrics}/src/linux/engine/journal/sqlite_child.lua	55	survived	number	4	5
+{metrics}/src/linux/engine/journal/sqlite_child.lua	127	survived	number	1000	1001
+{metrics}/src/linux/engine/journal/sqlite_child.lua	127	survived	number	1e6	1000001
+{metrics}/src/linux/engine/journal/sqlite_child.lua	132	survived	comparison	>=	>
+{metrics}/src/linux/engine/journal/sqlite_child.lua	132	survived	condition	fd and fd >= 0	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	132	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	137	survived	number	256	257
+{metrics}/src/linux/engine/journal/sqlite_child.lua	138	survived	arithmetic	%	*
+{metrics}/src/linux/engine/journal/sqlite_child.lua	138	survived	number	128	129
+{metrics}/src/linux/engine/journal/sqlite_child.lua	147	survived	assignment	child.stdin, child.stdout, child.stderr = -1, -1, -1	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	147	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_child.lua	147	survived	sign	-	
+{metrics}/src/linux/engine/journal/sqlite_child.lua	147	survived	sign	-	
+{metrics}/src/linux/engine/journal/sqlite_child.lua	148	survived	comparison	<=	<
+{metrics}/src/linux/engine/journal/sqlite_child.lua	148	survived	condition	_child == child and child.pid <= 0	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	148	survived	logic	and	or
+{metrics}/src/linux/engine/journal/sqlite_child.lua	148	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	156	survived	comparison	~=	==
+{metrics}/src/linux/engine/journal/sqlite_child.lua	156	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_child.lua	156	survived	sign	-	
+{metrics}/src/linux/engine/journal/sqlite_child.lua	177	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	196	survived	statement	C.ergopti_sqlite_child_attr_init(attributes)	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	199	survived	statement	C.ergopti_sqlite_child_sigemptyset(defaults)	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	201	survived	statement	C.ergopti_sqlite_child_sigemptyset(mask)	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	203	survived	statement	C.ergopti_sqlite_child_attr_sigmask(attributes, mask)	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	215	survived	assignment	argv[#words] = nil	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	244	survived	comparison	>	>=
+{metrics}/src/linux/engine/journal/sqlite_child.lua	244	survived	condition	count > 0	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	244	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	245	survived	comparison	==	~=
+{metrics}/src/linux/engine/journal/sqlite_child.lua	245	survived	condition	count == 0	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	247	survived	comparison	==	~=
+{metrics}/src/linux/engine/journal/sqlite_child.lua	247	survived	comparison	==	~=
+{metrics}/src/linux/engine/journal/sqlite_child.lua	247	survived	condition	errno == EINTR or errno == EAGAIN	false
+{metrics}/src/linux/engine/journal/sqlite_child.lua	247	survived	condition	errno == EINTR or errno == EAGAIN	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	247	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_child.lua	248	survived	string	""	"mutated"
+{metrics}/src/linux/engine/journal/sqlite_child.lua	266	survived	comparison	<=	<
+{metrics}/src/linux/engine/journal/sqlite_child.lua	266	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	269	survived	comparison	<	<=
+{metrics}/src/linux/engine/journal/sqlite_child.lua	269	survived	condition	sent < #payload and child.stdin >= 0	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	270	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	273	survived	condition	stdout_open	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	274	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	277	survived	condition	stderr_open	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	278	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	281	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	281	survived	return	"eof", table.concat(out), table.concat(err)	nil
+{metrics}/src/linux/engine/journal/sqlite_child.lua	281	survived	string	"eof"	""
+{metrics}/src/linux/engine/journal/sqlite_child.lua	282	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_child.lua	283	survived	comparison	~=	==
+{metrics}/src/linux/engine/journal/sqlite_child.lua	283	survived	string	"deadline"	""
+{metrics}/src/linux/engine/journal/sqlite_child.lua	284	survived	condition	ready > 0	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	285	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	286	survived	arithmetic	+	-
+{metrics}/src/linux/engine/journal/sqlite_child.lua	286	survived	arithmetic	+	-
+{metrics}/src/linux/engine/journal/sqlite_child.lua	287	survived	assignment	sent = #payload	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	290	survived	arithmetic	+	-
+{metrics}/src/linux/engine/journal/sqlite_child.lua	291	survived	comparison	>	>=
+{metrics}/src/linux/engine/journal/sqlite_child.lua	291	survived	condition	wrote > 0	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	291	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	293	survived	comparison	~=	==
+{metrics}/src/linux/engine/journal/sqlite_child.lua	293	survived	condition	ffi.errno() ~= EAGAIN and ffi.errno() ~= EINTR	false
+{metrics}/src/linux/engine/journal/sqlite_child.lua	293	survived	condition	ffi.errno() ~= EAGAIN and ffi.errno() ~= EINTR	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	293	survived	logic	and	or
+{metrics}/src/linux/engine/journal/sqlite_child.lua	294	survived	assignment	sent = #payload	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	300	survived	assignment	stderr_open = false	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	300	survived	boolean	false	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	300	survived	condition	chunk	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	300	survived	condition	chunk == ""	false
+{metrics}/src/linux/engine/journal/sqlite_child.lua	300	survived	string	""	"mutated"
+{metrics}/src/linux/engine/journal/sqlite_child.lua	306	survived	condition	chunk	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	320	survived	assignment	fds[0].fd, fds[0].events, fds[0].revents = child.stderr, POL	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	320	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	320	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	321	survived	comparison	<=	<
+{metrics}/src/linux/engine/journal/sqlite_child.lua	321	survived	condition	C.ergopti_sqlite_child_poll(fds, 1, 0) <= 0	false
+{metrics}/src/linux/engine/journal/sqlite_child.lua	321	survived	condition	C.ergopti_sqlite_child_poll(fds, 1, 0) <= 0	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	321	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	321	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_child.lua	323	survived	condition	chunk	false
+{metrics}/src/linux/engine/journal/sqlite_child.lua	323	survived	condition	chunk	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	325	survived	string	"eof"	""
+{metrics}/src/linux/engine/journal/sqlite_child.lua	336	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_child.lua	340	survived	condition	chunk == ""	true
+{metrics}/src/linux/engine/journal/sqlite_child.lua	384	survived	number	2	3
+{metrics}/src/linux/engine/journal/sqlite_child.lua	384	survived	string	"sqlite child: invalid run arguments"	""
+{metrics}/src/linux/engine/journal/sqlite_child.lua	392	survived	assignment	_child.pid = -1	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	392	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_child.lua	392	survived	sign	-	
+{metrics}/src/linux/engine/journal/sqlite_child.lua	445	survived	assignment	child.stdin = -1	do end
+{metrics}/src/linux/engine/journal/sqlite_child.lua	445	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_child.lua	447	survived	number	1000	1001
+{metrics}/src/linux/engine/journal/sqlite_child.lua	448	survived	comparison	<	<=
+{metrics}/src/linux/engine/journal/sqlite_child.lua	456	survived	condition	waited == -1 and n.ffi.errno() ~= EINTR	false
+{metrics}/src/linux/engine/journal/sqlite_child.lua	456	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_child.lua	456	survived	sign	-	
+{metrics}/src/linux/engine/journal/sqlite_child.lua	461	survived	number	5	6
+{metrics}/src/linux/engine/journal/sqlite_child.lua	461	survived	statement	n.C.ergopti_sqlite_child_poll(fds, 1, 5)	do end
+{metrics}/src/linux/engine/journal/sqlite_command.lua	92	survived	return	Shell.heredoc_token(sql, HEREDOC_BASE_TOKEN)	nil
+{metrics}/src/linux/engine/journal/sqlite_command.lua	114	survived	string	"db_path must be a non-empty string"	""
+{metrics}/src/linux/engine/journal/sqlite_command.lua	117	survived	return	nil, "sql must be a non-empty string"	nil
+{metrics}/src/linux/engine/journal/sqlite_command.lua	117	survived	string	"sql must be a non-empty string"	""
+{metrics}/src/linux/engine/journal/sqlite_command.lua	122	survived	comparison	<	<=
+{metrics}/src/linux/engine/journal/sqlite_command.lua	122	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_command.lua	122	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_command.lua	162	survived	string	"-c"	""
+{metrics}/src/linux/engine/journal/sqlite_command.lua	183	survived	boolean	false	true
+{metrics}/src/linux/engine/journal/sqlite_command.lua	183	survived	condition	type(output) ~= "string"	false
+{metrics}/src/linux/engine/journal/sqlite_command.lua	183	survived	return	false, "", Errors.SQLITE_EXIT_RECEIPT_MISSING	nil
+{metrics}/src/linux/engine/journal/sqlite_command.lua	183	survived	string	""	"mutated"
+{metrics}/src/linux/engine/journal/sqlite_command.lua	186	survived	number	255	256
+{metrics}/src/linux/engine/journal/sqlite_command.lua	186	survived	string	""	"mutated"
+{metrics}/src/linux/engine/journal/sqlite_command.lua	187	survived	string	"SQLite CLI exited with status "	""
+{metrics}/src/linux/engine/journal/sqlite_command.lua	227	survived	boolean	true	false
+{metrics}/src/linux/engine/journal/sqlite_command.lua	227	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	99	survived	boolean	false	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	127	survived	condition	type(s) ~= "string"	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	127	survived	string	""	"mutated"
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	155	survived	boolean	true	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	177	survived	boolean	true	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	177	survived	string	"output"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	188	survived	boolean	false	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	188	survived	condition	not _db_path or not _available	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	188	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	214	survived	boolean	true	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	214	survived	comparison	==	~=
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	214	survived	logic	and	or
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	230	survived	boolean	true	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	261	survived	condition	not _db_path or not _available	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	261	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	322	survived	assignment	count = math.max(1, math.floor(tonumber(count) or 1))	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	322	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	323	survived	condition	not M.is_available()	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	345	survived	statement	assert(params.utc_offset_min == nil, "a Linux row's offset i	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	345	survived	string	"a Linux row's offset is the one of its UTC instant"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	376	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	377	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	386	survived	condition	type(path) ~= "string"	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	388	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	408	survived	return	nil, nil	nil
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	431	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	448	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	494	survived	boolean	true	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	494	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	505	survived	boolean	false	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	508	survived	condition	not owned_triggers[name]	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	509	survived	assignment	owned_triggers[name] = true	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	509	survived	boolean	true	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	538	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	596	survived	condition	not loaded or type(uv.fs_mkdtemp) ~= "function" or type(uv.f	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	596	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	596	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	597	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	599	survived	condition	not uid_ok or type(uid) ~= "number"	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	599	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	603	survived	arithmetic	+	-
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	605	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	625	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	651	survived	string	" WHERE instr(token,'[')>0;"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	677	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	722	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	776	survived	string	"."	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	777	survived	condition	not FileSystem.exists(dir)	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	806	survived	string	"number"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	851	survived	assignment	_media_policy = nil	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	882	survived	assignment	_media_policy = nil	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	885	survived	assignment	_persistent_child = false	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	885	survived	boolean	false	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	901	survived	condition	not M.is_available()	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	913	survived	condition	not M.is_available()	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	935	survived	logic	and	or
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	945	survived	condition	not M.is_available() or _media_policy == nil or _media_termi	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	945	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	945	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	947	survived	string	"Media batch requires events"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	950	survived	string	"Media batch must be dense"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	954	survived	statement	assert(type(source) == "table", "Media event is missing")	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	954	survived	string	"Media event is missing"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	958	survived	statement	MediaStore.raw_sql(device_id, index, event, Json.encode)	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	979	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	987	survived	condition	not M.is_available() or _media_policy == nil or _media_termi	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	987	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	987	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	991	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1036	survived	condition	not text_id or not json_id	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1036	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1055	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1058	survived	logic	and	or
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1058	survived	logic	and	or
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1058	survived	statement	assert(type(derived) == "table" and type(derived.ngrams) == 	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1061	survived	number	1	2
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1064	survived	string	"errors"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1064	survived	string	"hourly"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1064	survived	string	"hourly_min5"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1065	survived	string	"app_bucket"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1065	survived	string	"burst"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1065	survived	string	"ergo"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1065	survived	string	"layout"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1065	survived	string	"session"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1069	survived	statement	assert(type(rows) == "table")	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1072	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1074	survived	condition	not composed	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1075	survived	statement	Logger.error(LOG, "Typing batch derived SQL composition refu	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1076	survived	boolean	false	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1112	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1171	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1208	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1236	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1252	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1274	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1283	survived	string	"a system event needs its action"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1290	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1298	survived	string	"a network event needs its kind"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1305	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1315	survived	string	"Invalid clipboard event"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1323	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1334	survived	string	" event"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1334	survived	string	"Invalid "	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1341	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1357	survived	string	"Invalid trigger ROI event"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1361	survived	string	"Invalid numeric ROI snapshot"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1363	survived	string	"Incomplete ROI snapshot"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1371	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1383	survived	statement	assert(_media_policy ~= nil, "Semantic media policy is not a	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1383	survived	string	"Semantic media policy is not admitted"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1391	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1695	survived	condition	not M.is_available()	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1719	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1751	survived	condition	body == nil	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	1754	survived	logic	or	and
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2010	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2011	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2011	survived	number	0	1
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2037	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2062	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2070	survived	condition	sql == ""	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2070	survived	string	""	"mutated"
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2085	survived	string	"Invalid open-walk record"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2118	survived	logic	and	or
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2118	survived	logic	and	or
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2118	survived	statement	assert(type(payload) == "table" and type(payload.raw) == "ta	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2123	survived	statement	assert(type(values) == "table", "Invalid SQLite flush array"	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2123	survived	string	"Invalid SQLite flush array"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2127	survived	string	"Invalid SQLite flush entry"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2130	survived	string	"Sparse SQLite flush array"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2135	survived	string	"Invalid SQLite flush intent"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2149	survived	statement	array(payload.raw.roi)	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2163	survived	string	"reservation"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2168	survived	assignment	state.read_safe = false	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2179	survived	assignment	sql, payload = nil, nil	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2197	survived	string	"Invalid SQLite flush statement"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2198	survived	string	""	"mutated"
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2202	survived	string	"\\n"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2237	survived	condition	state.phase == "cleanup_retry"	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2237	survived	statement	cleanup()	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2237	survived	string	"cleanup_retry"	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2238	survived	condition	state.phase == "compose_retry"	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2248	survived	boolean	true	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2248	survived	condition	state.committed	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2248	survived	statement	finish(true)	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2286	survived	condition	state.phase == "cleanup"	true
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2307	survived	statement	assert(type(formatter) == "function", "unknown derived famil	do end
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2307	survived	string	"unknown derived family "	""
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2318	survived	condition	not M.is_available()	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2327	survived	condition	not M.is_available()	false
+{metrics}/src/linux/engine/journal/sqlite_writer.lua	2352	survived	statement	Logger.warn(LOG, "SQLite metadata read returned an invalid J	do end
+{metrics}/src/linux/engine/keystats.lua	105	survived	cond_true	if ok_mc then Metrics = mc_mod end	if true then Metrics = mc_mod end
+{metrics}/src/linux/engine/keystats.lua	110	survived	cond_true	if ok_sw then SqliteWriter = sw_mod end	if true then SqliteWriter = sw_mod end
+{metrics}/src/linux/engine/keystats.lua	131	survived	cond_true	if ok_sysmetrics then SystemMetrics = sysmetrics_mod end	if true then SystemMetrics = sysmetrics_mod end
+{metrics}/src/linux/engine/keystats.lua	178	survived	string	local _meta_objects = setmetatable({}, { __mode = "k" })	local _meta_objects = setmetatable({}, { __mode = "" })
+{metrics}/src/linux/engine/keystats.lua	239	survived	number	local _flush_generation, _stop_final_dispatched, _stop_fallback_attempted = 0, false, false	local _flush_generation, _stop_final_dispatched, _stop_fallback_attempted = 1, false, false
+{metrics}/src/linux/engine/keystats.lua	241	survived	boolean	local _last_flush_committed = false	local _last_flush_committed = true
+{metrics}/src/linux/engine/keystats.lua	293	survived	number	local _capture_boundary = 0	local _capture_boundary = 1
+{metrics}/src/linux/engine/keystats.lua	396	survived	number	local _verdict = { private_window = false, secure_field = false, epoch = 0, withdrawing = false, gesture = nil }	local _verdict = { private_window = false, secure_field = false, epoch = 1, withdrawing = false, gesture = nil }
+{metrics}/src/linux/engine/keystats.lua	416	survived	arith	for _, app in ipairs(_SECURE_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS + 1] = app end	for _, app in ipairs(_SECURE_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS - 1] = app end
+{metrics}/src/linux/engine/keystats.lua	416	survived	number	for _, app in ipairs(_SECURE_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS + 1] = app end	for _, app in ipairs(_SECURE_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS + 0] = app end
+{metrics}/src/linux/engine/keystats.lua	417	survived	arith	for _, app in ipairs(_SYSTEM_AUTH_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS + 1] = app end	for _, app in ipairs(_SYSTEM_AUTH_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS - 1] = app end
+{metrics}/src/linux/engine/keystats.lua	417	survived	number	for _, app in ipairs(_SYSTEM_AUTH_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS + 1] = app end	for _, app in ipairs(_SYSTEM_AUTH_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS + 0] = app end
+{metrics}/src/linux/engine/keystats.lua	422	survived	number	\tfor i = 1, #_DEFAULT_PASSWORD_APPS do out[i] = _DEFAULT_PASSWORD_APPS[i] end	\tfor i = 0, #_DEFAULT_PASSWORD_APPS do out[i] = _DEFAULT_PASSWORD_APPS[i] end
+{metrics}/src/linux/engine/keystats.lua	422	survived	statement	\tfor i = 1, #_DEFAULT_PASSWORD_APPS do out[i] = _DEFAULT_PASSWORD_APPS[i] end	\tdo end
+{metrics}/src/linux/engine/keystats.lua	429	survived	number	\tfor i = 1, #_SECURE_APPS do out[i] = _SECURE_APPS[i] end	\tfor i = 0, #_SECURE_APPS do out[i] = _SECURE_APPS[i] end
+{metrics}/src/linux/engine/keystats.lua	473	survived	boolean	local _sqlite_admitted = false	local _sqlite_admitted = true
+{metrics}/src/linux/engine/keystats.lua	481	survived	string	local _device_id = "linux-unknown"	local _device_id = ""
+{metrics}/src/linux/engine/keystats.lua	560	survived	logic	\tif _focused_app_id and type(_focused_app_started_at) == "number" then	\tif _focused_app_id or type(_focused_app_started_at) == "number" then
+{metrics}/src/linux/engine/keystats.lua	572	survived	boolean	\t\tif focus_prefix then focus_prefix.closed = true end	\t\tif focus_prefix then focus_prefix.closed = false end
+{metrics}/src/linux/engine/keystats.lua	572	survived	cond_false	\t\tif focus_prefix then focus_prefix.closed = true end	\t\tif false then focus_prefix.closed = true end
+{metrics}/src/linux/engine/keystats.lua	572	survived	cond_true	\t\tif focus_prefix then focus_prefix.closed = true end	\t\tif true then focus_prefix.closed = true end
+{metrics}/src/linux/engine/keystats.lua	572	survived	statement	\t\tif focus_prefix then focus_prefix.closed = true end	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	576	survived	logic	\tif _current_title and _current_title_app and type(_title_since) == "number" then	\tif _current_title and _current_title_app or type(_title_since) == "number" then
+{metrics}/src/linux/engine/keystats.lua	576	survived	logic	\tif _current_title and _current_title_app and type(_title_since) == "number" then	\tif _current_title or _current_title_app and type(_title_since) == "number" then
+{metrics}/src/linux/engine/keystats.lua	577	survived	number	\t\tlocal elapsed = math.max(0, boundary - _title_since)	\t\tlocal elapsed = math.max(1, boundary - _title_since)
+{metrics}/src/linux/engine/keystats.lua	578	survived	compare	\t\tif elapsed > 0 then	\t\tif elapsed >= 0 then
+{metrics}/src/linux/engine/keystats.lua	578	survived	cond_true	\t\tif elapsed > 0 then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	580	survived	arith	\t\t\tlive.titles[_current_title].ms = live.titles[_current_title].ms + elapsed	\t\t\tlive.titles[_current_title].ms = live.titles[_current_title].ms - elapsed
+{metrics}/src/linux/engine/keystats.lua	580	survived	statement	\t\t\tlive.titles[_current_title].ms = live.titles[_current_title].ms + elapsed	\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	597	survived	logic	\tassert(type(clock.wall_ms) == "number" and type(clock.mono_ms) == "number" and type(clock.date) == "string",	\tassert(type(clock.wall_ms) == "number" and type(clock.mono_ms) == "number" or type(clock.date) == "string",
+{metrics}/src/linux/engine/keystats.lua	597	survived	logic	\tassert(type(clock.wall_ms) == "number" and type(clock.mono_ms) == "number" and type(clock.date) == "string",	\tassert(type(clock.wall_ms) == "number" or type(clock.mono_ms) == "number" and type(clock.date) == "string",
+{metrics}/src/linux/engine/keystats.lua	623	survived	compare	\tif part.accepted > part.credited then	\tif part.accepted >= part.credited then
+{metrics}/src/linux/engine/keystats.lua	623	survived	cond_true	\tif part.accepted > part.credited then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	625	survived	arith	\t\tday.focus_time_ms = day.focus_time_ms + part.accepted - part.credited	\t\tday.focus_time_ms = day.focus_time_ms + part.accepted + part.credited
+{metrics}/src/linux/engine/keystats.lua	637	survived	compare	\tif part.dropped and part.accepted > part.credited then	\tif part.dropped and part.accepted >= part.credited then
+{metrics}/src/linux/engine/keystats.lua	640	survived	statement	\t\tpart.credited = part.accepted	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	669	survived	not	\tif not SqliteWriter.drop_legacy_category_scores() then	\tif SqliteWriter.drop_legacy_category_scores() then
+{metrics}/src/linux/engine/keystats.lua	680	survived	arith	\t_flush_generation = _flush_generation + 1	\t_flush_generation = _flush_generation - 1
+{metrics}/src/linux/engine/keystats.lua	681	survived	statement	\t_flush_listeners = {}	\tdo end
+{metrics}/src/linux/engine/keystats.lua	685	survived	cond_true	\tif SystemMetrics then SystemMetrics.bind_event_capture(may_record, M.on_screen_lock) end	\tif true then SystemMetrics.bind_event_capture(may_record, M.on_screen_lock) end
+{metrics}/src/linux/engine/keystats.lua	688	survived	cond_true	\tif Metrics then Metrics.init({}) end	\tif true then Metrics.init({}) end
+{metrics}/src/linux/engine/keystats.lua	699	survived	string	\tlocal hostname = "linux"	\tlocal hostname = ""
+{metrics}/src/linux/engine/keystats.lua	703	survived	cond_true	\tif fh_host then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	704	survived	string	\t\thostname = fh_host:read("*l") or "linux"	\t\thostname = fh_host:read("*l") or ""
+{metrics}/src/linux/engine/keystats.lua	705	survived	statement	\t\tfh_host:close()	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	707	survived	statement	\thostname = hostname:gsub("%s+", "")	\tdo end
+{metrics}/src/linux/engine/keystats.lua	707	survived	string	\thostname = hostname:gsub("%s+", "")	\thostname = hostname:gsub("", "")
+{metrics}/src/linux/engine/keystats.lua	712	survived	boolean	\tlocal open_called, open_result, open_reason = false, false, "sqlite_unavailable"	\tlocal open_called, open_result, open_reason = false, true, "sqlite_unavailable"
+{metrics}/src/linux/engine/keystats.lua	712	survived	boolean	\tlocal open_called, open_result, open_reason = false, false, "sqlite_unavailable"	\tlocal open_called, open_result, open_reason = true, false, "sqlite_unavailable"
+{metrics}/src/linux/engine/keystats.lua	712	survived	string	\tlocal open_called, open_result, open_reason = false, false, "sqlite_unavailable"	\tlocal open_called, open_result, open_reason = false, false, ""
+{metrics}/src/linux/engine/keystats.lua	713	survived	cond_true	\tif SqliteWriter then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	722	survived	cond_true	\tif sqlite_opened then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	724	survived	logic	\t\tif resolved and type(identity_or_reason) == "table" then	\t\tif resolved or type(identity_or_reason) == "table" then
+{metrics}/src/linux/engine/keystats.lua	728	survived	statement	\t\t\tDeviceLedger.refuse(identity_or_reason)	\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	733	survived	string	\t_maintenance.sweep(identity and (options.metrics_dir or ConfigPaths.config("metrics")) .. "/by_device/" .. _device_id)	\t_maintenance.sweep(identity and (options.metrics_dir or ConfigPaths.config("")) .. "/by_device/" .. _device_id)
+{metrics}/src/linux/engine/keystats.lua	737	survived	boolean	\tlocal registration_ok, registered = false, false	\tlocal registration_ok, registered = false, true
+{metrics}/src/linux/engine/keystats.lua	737	survived	boolean	\tlocal registration_ok, registered = false, false	\tlocal registration_ok, registered = true, false
+{metrics}/src/linux/engine/keystats.lua	742	survived	boolean	\tlocal migration_ok, migrated = false, false	\tlocal migration_ok, migrated = false, true
+{metrics}/src/linux/engine/keystats.lua	742	survived	boolean	\tlocal migration_ok, migrated = false, false	\tlocal migration_ok, migrated = true, false
+{metrics}/src/linux/engine/keystats.lua	772	survived	cond_true	\t\t\tif recorded then	\t\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	774	survived	cond_false	\t\t\t\tif not _recovered_walks then	\t\t\t\tif false then
+{metrics}/src/linux/engine/keystats.lua	774	survived	cond_true	\t\t\t\tif not _recovered_walks then	\t\t\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	774	survived	not	\t\t\t\tif not _recovered_walks then	\t\t\t\tif _recovered_walks then
+{metrics}/src/linux/engine/keystats.lua	777	survived	cond_false	\t\t\telseif not read_ok then	\t\t\telseif false then
+{metrics}/src/linux/engine/keystats.lua	777	survived	cond_true	\t\t\telseif not read_ok then	\t\t\telseif true then
+{metrics}/src/linux/engine/keystats.lua	777	survived	not	\t\t\telseif not read_ok then	\t\t\telseif read_ok then
+{metrics}/src/linux/engine/keystats.lua	781	survived	cond_true	\t\tif SystemMetrics then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	792	survived	boolean	\t\t\tif not closed or detail == false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end	\t\t\tif not closed or detail == true then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end
+{metrics}/src/linux/engine/keystats.lua	792	survived	compare	\t\t\tif not closed or detail == false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end	\t\t\tif not closed or detail ~= false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end
+{metrics}/src/linux/engine/keystats.lua	792	survived	cond_false	\t\t\tif not closed or detail == false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end	\t\t\tif false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end
+{metrics}/src/linux/engine/keystats.lua	792	survived	cond_true	\t\t\tif not closed or detail == false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end	\t\t\tif true then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end
+{metrics}/src/linux/engine/keystats.lua	792	survived	logic	\t\t\tif not closed or detail == false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end	\t\t\tif not closed and detail == false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end
+{metrics}/src/linux/engine/keystats.lua	792	survived	not	\t\t\tif not closed or detail == false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end	\t\t\tif closed or detail == false then Logger.error(LOG, "SQLite cleanup after failed admission was refused.") end
+{metrics}/src/linux/engine/keystats.lua	794	survived	cond_false	\t\tif _storage_blocked then	\t\tif false then
+{metrics}/src/linux/engine/keystats.lua	794	survived	cond_true	\t\tif _storage_blocked then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	810	survived	cond_false	\t\tif not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end	\t\tif false then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
+{metrics}/src/linux/engine/keystats.lua	810	survived	cond_true	\t\tif not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end	\t\tif true then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
+{metrics}/src/linux/engine/keystats.lua	810	survived	not	\t\tif not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end	\t\tif opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
+{metrics}/src/linux/engine/keystats.lua	828	survived	statement	\t\t_password_apps = _default_password_apps()	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	831	survived	arith	\t\t\t_password_apps[#_password_apps + 1] = app:lower()	\t\t\t_password_apps[#_password_apps - 1] = app:lower()
+{metrics}/src/linux/engine/keystats.lua	831	survived	number	\t\t\t_password_apps[#_password_apps + 1] = app:lower()	\t\t\t_password_apps[#_password_apps + 0] = app:lower()
+{metrics}/src/linux/engine/keystats.lua	1003	survived	compare	\t\tif elapsed > 0 then interval = math.min(elapsed, MAX_TYPING_INTERVAL_MS) end	\t\tif elapsed >= 0 then interval = math.min(elapsed, MAX_TYPING_INTERVAL_MS) end
+{metrics}/src/linux/engine/keystats.lua	1014	survived	cond_true	\t\tif type(ch) == "string" and ch ~= "" then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	1014	survived	logic	\t\tif type(ch) == "string" and ch ~= "" then	\t\tif type(ch) == "string" or ch ~= "" then
+{metrics}/src/linux/engine/keystats.lua	1019	survived	arith	\tlive.wpm_ring[#live.wpm_ring + 1] = timestamp_ms	\tlive.wpm_ring[#live.wpm_ring - 1] = timestamp_ms
+{metrics}/src/linux/engine/keystats.lua	1019	survived	number	\tlive.wpm_ring[#live.wpm_ring + 1] = timestamp_ms	\tlive.wpm_ring[#live.wpm_ring + 0] = timestamp_ms
+{metrics}/src/linux/engine/keystats.lua	1020	survived	compare	\twhile #live.wpm_ring > WPM_RING_CAPACITY do table.remove(live.wpm_ring, 1) end	\twhile #live.wpm_ring >= WPM_RING_CAPACITY do table.remove(live.wpm_ring, 1) end
+{metrics}/src/linux/engine/keystats.lua	1020	survived	number	\twhile #live.wpm_ring > WPM_RING_CAPACITY do table.remove(live.wpm_ring, 1) end	\twhile #live.wpm_ring > WPM_RING_CAPACITY do table.remove(live.wpm_ring, 0) end
+{metrics}/src/linux/engine/keystats.lua	1038	survived	logic	\t\t\tassert(status == "ok" and type(body) == "string", "the media catalogue is unreadable")	\t\t\tassert(status == "ok" or type(body) == "string", "the media catalogue is unreadable")
+{metrics}/src/linux/engine/keystats.lua	1038	survived	statement	\t\t\tassert(status == "ok" and type(body) == "string", "the media catalogue is unreadable")	\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1041	survived	cond_true	\t\tif not ok then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	1107	survived	number	\tlocal key = tostring(device) .. ":" .. tostring(math.floor(tonumber(scancode) or 0))	\tlocal key = tostring(device) .. ":" .. tostring(math.floor(tonumber(scancode) or 1))
+{metrics}/src/linux/engine/keystats.lua	1136	survived	cond_false	\tif first_failure then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	1136	survived	cond_true	\tif first_failure then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	1161	survived	compare	\tif left and #left.runs > 0 then left.runs[#left.runs].closed = true end	\tif left and #left.runs >= 0 then left.runs[#left.runs].closed = true end
+{metrics}/src/linux/engine/keystats.lua	1171	survived	logic	\tassert(type(clock) == "table" and type(clock.layout) == "string", "Raw metrics require captured physical context")	\tassert(type(clock) == "table" or type(clock.layout) == "string", "Raw metrics require captured physical context")
+{metrics}/src/linux/engine/keystats.lua	1171	survived	statement	\tassert(type(clock) == "table" and type(clock.layout) == "string", "Raw metrics require captured physical context")	\tdo end
+{metrics}/src/linux/engine/keystats.lua	1187	survived	boolean	\t\tif run then run.closed = true end	\t\tif run then run.closed = false end
+{metrics}/src/linux/engine/keystats.lua	1187	survived	cond_false	\t\tif run then run.closed = true end	\t\tif false then run.closed = true end
+{metrics}/src/linux/engine/keystats.lua	1187	survived	statement	\t\tif run then run.closed = true end	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1225	survived	statement	\tassert(type(clock) == "table", "Synthetic metrics require captured input context")	\tdo end
+{metrics}/src/linux/engine/keystats.lua	1236	survived	statement	\t\tadd_synthetic_ngram(_app_stats[app_id], BACKSPACE_MARKER, source)	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1238	survived	cond_false	\tif type(text) ~= "string" or text == "" then return end	\tif false then return end
+{metrics}/src/linux/engine/keystats.lua	1238	survived	logic	\tif type(text) ~= "string" or text == "" then return end	\tif type(text) ~= "string" and text == "" then return end
+{metrics}/src/linux/engine/keystats.lua	1248	survived	arith	\t\tpending.wall_times[#pending.events] = clock.wall_ms / MS_PER_SECOND	\t\tpending.wall_times[#pending.events] = clock.wall_ms * MS_PER_SECOND
+{metrics}/src/linux/engine/keystats.lua	1249	survived	statement	\t\tadd_synthetic_ngram(dated, blob, source)	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1250	survived	statement	\t\tadd_synthetic_ngram(_app_stats[app_id], blob, source)	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1258	survived	arith	\t\tpending.wall_times[#pending.events] = clock.wall_ms / MS_PER_SECOND	\t\tpending.wall_times[#pending.events] = clock.wall_ms * MS_PER_SECOND
+{metrics}/src/linux/engine/keystats.lua	1260	survived	statement	\t\tadd_synthetic_ngram(_app_stats[app_id], char, source)	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1323	survived	logic	\tRoi.owner.hotstring(Roi.state, trigger, replacement, is_private, timestamp_ms or clock.mono_ms, app_id, clock.ts)	\tRoi.owner.hotstring(Roi.state, trigger, replacement, is_private, timestamp_ms and clock.mono_ms, app_id, clock.ts)
+{metrics}/src/linux/engine/keystats.lua	1353	survived	cond_false	\tif not portable then return false end	\tif false then return false end
+{metrics}/src/linux/engine/keystats.lua	1363	survived	cond_false	\tif not portable then return false end	\tif false then return false end
+{metrics}/src/linux/engine/keystats.lua	1381	survived	cond_false	\tif not portable then return false end	\tif false then return false end
+{metrics}/src/linux/engine/keystats.lua	1405	survived	cond_true	\tif type(replay_terminator) == "string" and replay_terminator ~= "" then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	1405	survived	logic	\tif type(replay_terminator) == "string" and replay_terminator ~= "" then	\tif type(replay_terminator) == "string" or replay_terminator ~= "" then
+{metrics}/src/linux/engine/keystats.lua	1541	survived	cond_false	\tif not admitted and not gesture then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	1542	survived	statement	\t\t_pointer.discard_frames()	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1543	survived	statement	\t\t_pointer.forget_position()	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1546	survived	compare	\t\tif kind == "reset" or kind == "dropped" or kind == "frame" or kind == "contact" or kind == "press" then	\t\tif kind == "reset" or kind == "dropped" or kind == "frame" or kind ~= "contact" or kind == "press" then
+{metrics}/src/linux/engine/keystats.lua	1546	survived	cond_true	\t\tif kind == "reset" or kind == "dropped" or kind == "frame" or kind == "contact" or kind == "press" then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	1546	survived	string	\t\tif kind == "reset" or kind == "dropped" or kind == "frame" or kind == "contact" or kind == "press" then	\t\tif kind == "reset" or kind == "dropped" or kind == "frame" or kind == "" or kind == "press" then
+{metrics}/src/linux/engine/keystats.lua	1556	survived	cond_true	\tif began ~= nil then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	1560	survived	cond_true	\t\telseif admitted or gesture then	\t\telseif true then
+{metrics}/src/linux/engine/keystats.lua	1589	survived	statement	\tassert(type(withdraw) == "function", "a pointer withdrawal is a function")	\tdo end
+{metrics}/src/linux/engine/keystats.lua	1596	survived	arith	\t\t_verdict.epoch = _verdict.epoch + 1	\t\t_verdict.epoch = _verdict.epoch - 1
+{metrics}/src/linux/engine/keystats.lua	1597	survived	number	\t\terror(failure, 0)	\t\terror(failure, 1)
+{metrics}/src/linux/engine/keystats.lua	1646	survived	statement	\tassert(allowed, "not an events_network kind: " .. tostring(kind))	\tdo end
+{metrics}/src/linux/engine/keystats.lua	1670	survived	statement	\tassert(type(now_ms) == "number", "a clipboard chord needs its time")	\tdo end
+{metrics}/src/linux/engine/keystats.lua	1698	survived	statement	\tassert(allowed, "not a window-topology or capture-presence kind: " .. tostring(kind))	\tdo end
+{metrics}/src/linux/engine/keystats.lua	1750	survived	cond_true	\t\tif owner then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	1752	survived	cond_true	\t\t\tif row then	\t\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	1753	survived	number	\t\t\t\tlocal elapsed = math.max(0, now - _title_since)	\t\t\t\tlocal elapsed = math.max(1, now - _title_since)
+{metrics}/src/linux/engine/keystats.lua	1754	survived	arith	\t\t\t\trow.ms = row.ms + elapsed	\t\t\t\trow.ms = row.ms - elapsed
+{metrics}/src/linux/engine/keystats.lua	1754	survived	statement	\t\t\t\trow.ms = row.ms + elapsed	\t\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1761	survived	logic	\tif _focused_app_id and type(_focused_app_started_at) == "number" then	\tif _focused_app_id or type(_focused_app_started_at) == "number" then
+{metrics}/src/linux/engine/keystats.lua	1767	survived	cond_true	\t\tif focus_prefix then focus_prefix.closed = true end	\t\tif true then focus_prefix.closed = true end
+{metrics}/src/linux/engine/keystats.lua	1801	survived	statement	\t\t_focused_app_id, _focused_app_started_at = nil, nil	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1802	survived	statement	\t\t_current_title, _title_since, _current_title_app = nil, nil, nil	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1833	survived	statement	\t\t_current_title, _title_since, _title_entered_at, _current_title_app = nil, nil, nil, nil	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	1839	survived	cond_true	\tif foreground.title then M.set_window_title(foreground.title_app, foreground.title, timestamp_ms) end	\tif true then M.set_window_title(foreground.title_app, foreground.title, timestamp_ms) end
+{metrics}/src/linux/engine/keystats.lua	1840	survived	cond_true	\tif foreground.app then M.on_app_focus(foreground.app, timestamp_ms) end	\tif true then M.on_app_focus(foreground.app, timestamp_ms) end
+{metrics}/src/linux/engine/keystats.lua	1849	survived	number	\t\tlocal focus_time_ms = stats.focus_time_ms or 0	\t\tlocal focus_time_ms = stats.focus_time_ms or 1
+{metrics}/src/linux/engine/keystats.lua	1858	survived	number	\t\t\ttyping_time_ms = stats.typing_time_ms or 0,	\t\t\ttyping_time_ms = stats.typing_time_ms or 1,
+{metrics}/src/linux/engine/keystats.lua	1860	survived	number	\t\t\ths_chars       = stats.hs_chars or 0,	\t\t\ths_chars       = stats.hs_chars or 1,
+{metrics}/src/linux/engine/keystats.lua	1861	survived	number	\t\t\ths_triggers    = stats.hs_triggers or 0,	\t\t\ths_triggers    = stats.hs_triggers or 1,
+{metrics}/src/linux/engine/keystats.lua	1862	survived	number	\t\t\ths_input_chars = stats.hs_input_chars or 0,	\t\t\ths_input_chars = stats.hs_input_chars or 1,
+{metrics}/src/linux/engine/keystats.lua	1863	survived	number	\t\t\tllm_chars = stats.llm_chars or 0,	\t\t\tllm_chars = stats.llm_chars or 1,
+{metrics}/src/linux/engine/keystats.lua	1864	survived	number	\t\t\tllm_triggers = stats.llm_triggers or 0,	\t\t\tllm_triggers = stats.llm_triggers or 1,
+{metrics}/src/linux/engine/keystats.lua	1865	survived	number	\t\t\tllm_input_chars = stats.llm_input_chars or 0,	\t\t\tllm_input_chars = stats.llm_input_chars or 1,
+{metrics}/src/linux/engine/keystats.lua	1871	survived	number	\t\t\ths_suggested = stats.hs_suggested or 0,	\t\t\ths_suggested = stats.hs_suggested or 1,
+{metrics}/src/linux/engine/keystats.lua	1872	survived	number	\t\t\tllm_suggested = stats.llm_suggested or 0,	\t\t\tllm_suggested = stats.llm_suggested or 1,
+{metrics}/src/linux/engine/keystats.lua	1907	survived	number	\t\tsnapshot.focus = { owner = focus_prefix, duration = math.max(0, clock.mono_ms - focus_prefix.started) }	\t\tsnapshot.focus = { owner = focus_prefix, duration = math.max(1, clock.mono_ms - focus_prefix.started) }
+{metrics}/src/linux/engine/keystats.lua	1988	survived	string	local app_category_edits = setmetatable({}, { __mode = "k" })	local app_category_edits = setmetatable({}, { __mode = "" })
+{metrics}/src/linux/engine/keystats.lua	1995	survived	logic	\tif not model or not source then return nil end	\tif not model and not source then return nil end
+{metrics}/src/linux/engine/keystats.lua	2015	survived	cond_false	\tif type(app_name) ~= "string" or app_name == "" then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	2015	survived	logic	\tif type(app_name) ~= "string" or app_name == "" then	\tif type(app_name) ~= "string" and app_name == "" then
+{metrics}/src/linux/engine/keystats.lua	2019	survived	cond_false	\tif type(category) ~= "string" or category == "" then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	2019	survived	logic	\tif type(category) ~= "string" or category == "" then	\tif type(category) ~= "string" and category == "" then
+{metrics}/src/linux/engine/keystats.lua	2111	survived	cond_false	\tif not SqliteReader then return nil, "SQLite projection unavailable" end	\tif false then return nil, "SQLite projection unavailable" end
+{metrics}/src/linux/engine/keystats.lua	2114	survived	cond_true	\tif sqlite_available() then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	2141	survived	cond_true	\tif SystemMetrics and type(SystemMetrics.space_change_availability) == "function" then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	2141	survived	logic	\tif SystemMetrics and type(SystemMetrics.space_change_availability) == "function" then	\tif SystemMetrics or type(SystemMetrics.space_change_availability) == "function" then
+{metrics}/src/linux/engine/keystats.lua	2192	survived	cond_false	\tif not SqliteReader then return nil, "SQLite projection unavailable" end	\tif false then return nil, "SQLite projection unavailable" end
+{metrics}/src/linux/engine/keystats.lua	2238	survived	number	\t\t\tif lower:find(pattern, 1, true) then return true end	\t\t\tif lower:find(pattern, 0, true) then return true end
+{metrics}/src/linux/engine/keystats.lua	2243	survived	number	\t\t\tif lower:find(pattern, 1, true) then return true end	\t\t\tif lower:find(pattern, 0, true) then return true end
+{metrics}/src/linux/engine/keystats.lua	2279	survived	arith	\tif not may_record() then _capture_boundary = _capture_boundary + 1 end	\tif not may_record() then _capture_boundary = _capture_boundary - 1 end
+{metrics}/src/linux/engine/keystats.lua	2284	survived	cond_false	\t\tif not _verdict.withdrawing then	\t\tif false then
+{metrics}/src/linux/engine/keystats.lua	2285	survived	statement	\t\t\t_pointer.discard_frames()	\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	2286	survived	statement	\t\t\t_pointer.forget_position()	\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	2296	survived	statement	\t\tobserve_calendar()	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	2297	survived	return	\t\treturn false	\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	2299	survived	statement	\tobserve_calendar()	\tdo end
+{metrics}/src/linux/engine/keystats.lua	2347	survived	compare	\t\tif duration > row.max_ms then row.max_ms = duration end	\t\tif duration >= row.max_ms then row.max_ms = duration end
+{metrics}/src/linux/engine/keystats.lua	2400	survived	cond_true	\tif _current_title and type(_title_since) == "number" then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	2400	survived	logic	\tif _current_title and type(_title_since) == "number" then	\tif _current_title or type(_title_since) == "number" then
+{metrics}/src/linux/engine/keystats.lua	2402	survived	cond_true	\t\tif owner then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	2404	survived	cond_true	\t\t\tif row then	\t\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	2406	survived	arith	\t\t\t\trow.ms = row.ms + elapsed	\t\t\t\trow.ms = row.ms - elapsed
+{metrics}/src/linux/engine/keystats.lua	2406	survived	statement	\t\t\t\trow.ms = row.ms + elapsed	\t\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	2420	survived	statement	\tdated_title(clock.date, app_id, title, now)	\tdo end
+{metrics}/src/linux/engine/keystats.lua	2437	survived	cond_true	\tif not _suppressed then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	2446	survived	cond_true	\tif _suppressed then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	2463	survived	number	\t\terror("keystats.set_script_paused() needs a boolean pause state", 2)	\t\terror("keystats.set_script_paused() needs a boolean pause state", 3)
+{metrics}/src/linux/engine/keystats.lua	2465	survived	cond_false	\tif _script_paused == paused then return end	\tif false then return end
+{metrics}/src/linux/engine/keystats.lua	2467	survived	cond_true	\tif paused then _live = new_live_tracker() end	\tif true then _live = new_live_tracker() end
+{metrics}/src/linux/engine/keystats.lua	2506	survived	arith	\t_verdict.epoch = _verdict.epoch + 1	\t_verdict.epoch = _verdict.epoch - 1
+{metrics}/src/linux/engine/keystats.lua	2522	survived	arith	\tif read == true or (read == nil and not _verdict.withdrawing) then _verdict.epoch = _verdict.epoch + 1 end	\tif read == true or (read == nil and not _verdict.withdrawing) then _verdict.epoch = _verdict.epoch - 1 end
+{metrics}/src/linux/engine/keystats.lua	2527	survived	compare	\tif _verdict.secure_field == was then return end	\tif _verdict.secure_field ~= was then return end
+{metrics}/src/linux/engine/keystats.lua	2527	survived	cond_false	\tif _verdict.secure_field == was then return end	\tif false then return end
+{metrics}/src/linux/engine/keystats.lua	2527	survived	cond_true	\tif _verdict.secure_field == was then return end	\tif true then return end
+{metrics}/src/linux/engine/keystats.lua	2528	survived	cond_false	\tif _verdict.secure_field then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	2528	survived	cond_true	\tif _verdict.secure_field then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	2543	survived	return	\treturn false	\treturn nil
+{metrics}/src/linux/engine/keystats.lua	2549	survived	string	\tif not admit_filter_change("Private-browsing") then return false end	\tif not admit_filter_change("") then return false end
+{metrics}/src/linux/engine/keystats.lua	2556	survived	arith	\t_verdict.epoch = _verdict.epoch + 1	\t_verdict.epoch = _verdict.epoch - 1
+{metrics}/src/linux/engine/keystats.lua	2580	survived	string	\tif not admit_filter_change("Excluded-applications") then return false end	\tif not admit_filter_change("") then return false end
+{metrics}/src/linux/engine/keystats.lua	2600	survived	string	\tif not admit_filter_change("Secure-field") then return false end	\tif not admit_filter_change("") then return false end
+{metrics}/src/linux/engine/keystats.lua	2607	survived	arith	\t_verdict.epoch = _verdict.epoch + 1	\t_verdict.epoch = _verdict.epoch - 1
+{metrics}/src/linux/engine/keystats.lua	2616	survived	string	\tif not admit_filter_change("System-auth") then return false end	\tif not admit_filter_change("") then return false end
+{metrics}/src/linux/engine/keystats.lua	2764	survived	number	\tlocal stats = { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 }	\tlocal stats = { keystrokes = 0, words = 0, start_time = 0, duration_ms = 1 }
+{metrics}/src/linux/engine/keystats.lua	2764	survived	number	\tlocal stats = { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 }	\tlocal stats = { keystrokes = 0, words = 0, start_time = 1, duration_ms = 0 }
+{metrics}/src/linux/engine/keystats.lua	2764	survived	number	\tlocal stats = { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 }	\tlocal stats = { keystrokes = 0, words = 1, start_time = 0, duration_ms = 0 }
+{metrics}/src/linux/engine/keystats.lua	2764	survived	number	\tlocal stats = { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 }	\tlocal stats = { keystrokes = 1, words = 0, start_time = 0, duration_ms = 0 }
+{metrics}/src/linux/engine/keystats.lua	2766	survived	cond_true	\tif Metrics then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	2806	survived	string	\tburst = { "char_count", "sum_delays", "sum_delays_sq", "max_delay" },	\tburst = { "char_count", "sum_delays", "sum_delays_sq", "" },
+{metrics}/src/linux/engine/keystats.lua	2816	survived	string	\t\tif type(value) ~= "table" then return "null" end	\t\tif type(value) ~= "table" then return "" end
+{metrics}/src/linux/engine/keystats.lua	2818	survived	number	\t\tfor index, field in ipairs(fields) do parts[index] = Json.encode(value[field] or 0) end	\t\tfor index, field in ipairs(fields) do parts[index] = Json.encode(value[field] or 1) end
+{metrics}/src/linux/engine/keystats.lua	2826	survived	logic	\t\tif type(ctx.date) == "string" and type(ctx.app) == "string" and (session or burst) then	\t\tif type(ctx.date) == "string" and type(ctx.app) == "string" and (session and burst) then
+{metrics}/src/linux/engine/keystats.lua	2826	survived	logic	\t\tif type(ctx.date) == "string" and type(ctx.app) == "string" and (session or burst) then	\t\tif type(ctx.date) == "string" and type(ctx.app) == "string" or (session or burst) then
+{metrics}/src/linux/engine/keystats.lua	2826	survived	logic	\t\tif type(ctx.date) == "string" and type(ctx.app) == "string" and (session or burst) then	\t\tif type(ctx.date) == "string" or type(ctx.app) == "string" and (session or burst) then
+{metrics}/src/linux/engine/keystats.lua	2844	survived	compare	\tif not ok or type(records) ~= "table" or (next(records) ~= nil and #records == 0) then return nil end	\tif not ok or type(records) ~= "table" or (next(records) == nil and #records == 0) then return nil end
+{metrics}/src/linux/engine/keystats.lua	2847	survived	string	\t\tif value == nil or (type(value) == "table" and next(value) == nil) then return true, nil end	\t\tif value == nil or (type(value) == "" and next(value) == nil) then return true, nil end
+{metrics}/src/linux/engine/keystats.lua	2920	survived	compare	\t\t\tif #pending.events > 0 or mouse then	\t\t\tif #pending.events >= 0 or mouse then
+{metrics}/src/linux/engine/keystats.lua	2920	survived	cond_true	\t\t\tif #pending.events > 0 or mouse then	\t\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	2929	survived	number	\t\t\t\tfor _, event in ipairs(pending.events) do total_time_ms = total_time_ms + (event[2] or 0) end	\t\t\t\tfor _, event in ipairs(pending.events) do total_time_ms = total_time_ms + (event[2] or 1) end
+{metrics}/src/linux/engine/keystats.lua	2941	survived	compare	\t\t\tif #pending.events > 0 then	\t\t\tif #pending.events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	2941	survived	cond_true	\t\t\tif #pending.events > 0 then	\t\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	2945	survived	cond_false	\t\t\t\t\tif not ok_settle then	\t\t\t\t\tif false then
+{metrics}/src/linux/engine/keystats.lua	2946	survived	return	\t\t\t\t\t\treturn nil, "Typing aggregate settlement failed; pending source remains unacknowledged"	\t\t\t\t\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	2960	survived	return	\t\t\t\t\treturn nil, "Typing aggregate derivation failed; pending source remains unacknowledged"	\t\t\t\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	2972	survived	return	\t\t\treturn nil, "Typing aggregate settlement failed; pending source remains unacknowledged"	\t\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	2982	survived	return	\t\t\treturn nil, "Recovered open session settlement failed; its record remains retained"	\t\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	2991	survived	cond_true	\tif ngram_batch then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3003	survived	compare	\tif #_pending_hotstring_events > 0 then	\tif #_pending_hotstring_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3003	survived	cond_true	\tif #_pending_hotstring_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3005	survived	statement	\t\t_pending_hotstring_events = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3007	survived	compare	\tif #_pending_shortcut_events > 0 then	\tif #_pending_shortcut_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3007	survived	cond_true	\tif #_pending_shortcut_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3009	survived	statement	\t\t_pending_shortcut_events = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3013	survived	compare	\tif #_pending_clipboard_events > 0 then	\tif #_pending_clipboard_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3013	survived	cond_true	\tif #_pending_clipboard_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3015	survived	statement	\t\t_pending_clipboard_events = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3018	survived	compare	\tif #_pending_llm_events > 0 then	\tif #_pending_llm_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3018	survived	cond_true	\tif #_pending_llm_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3020	survived	statement	\t\t_pending_llm_events = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3022	survived	compare	\tif #_pending_window_switch_events > 0 then	\tif #_pending_window_switch_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3022	survived	cond_true	\tif #_pending_window_switch_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3024	survived	statement	\t\t_pending_window_switch_events = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3026	survived	compare	\tif #_pending_session_events > 0 then	\tif #_pending_session_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3026	survived	cond_true	\tif #_pending_session_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3028	survived	statement	\t\t_pending_session_events = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3030	survived	compare	\tif #_pending_system_events > 0 then	\tif #_pending_system_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3030	survived	cond_true	\tif #_pending_system_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3032	survived	statement	\t\t_pending_system_events = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3037	survived	compare	\tif #_pending_media_events > 0 then	\tif #_pending_media_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3037	survived	cond_true	\tif #_pending_media_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3051	survived	cond_true	\tif SystemMetrics then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3056	survived	compare	\tif #_pending_app_switch_events > 0 then	\tif #_pending_app_switch_events >= 0 then
+{metrics}/src/linux/engine/keystats.lua	3056	survived	cond_true	\tif #_pending_app_switch_events > 0 then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3063	survived	string	\t\t\t\tlocal key = event.date .. "\\1" .. event.prev_app .. "\\1" .. event.next_app	\t\t\t\tlocal key = event.date .. "" .. event.prev_app .. "\\1" .. event.next_app
+{metrics}/src/linux/engine/keystats.lua	3073	survived	statement	\t\t_pending_app_switch_events = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3103	survived	number	\t\t\t\t\tor { sum_ms = 0, count = 0, max_ms = 0, tap_count = 0, hold_count = 0 }	\t\t\t\t\tor { sum_ms = 0, count = 0, max_ms = 1, tap_count = 0, hold_count = 0 }
+{metrics}/src/linux/engine/keystats.lua	3130	survived	number	\t\t\t\tlocal delta_c = math.max(0, (row.c or 0) - before.c)	\t\t\t\tlocal delta_c = math.max(0, (row.c or 1) - before.c)
+{metrics}/src/linux/engine/keystats.lua	3131	survived	number	\t\t\t\tlocal delta_ms = math.max(0, (row.ms or 0) - before.ms)	\t\t\t\tlocal delta_ms = math.max(0, (row.ms or 1) - before.ms)
+{metrics}/src/linux/engine/keystats.lua	3138	survived	number	\t\t\t\tflushed_titles[title] = { c = row.c or 0, ms = row.ms or 0 }	\t\t\t\tflushed_titles[title] = { c = row.c or 0, ms = row.ms or 1 }
+{metrics}/src/linux/engine/keystats.lua	3138	survived	number	\t\t\t\tflushed_titles[title] = { c = row.c or 0, ms = row.ms or 0 }	\t\t\t\tflushed_titles[title] = { c = row.c or 1, ms = row.ms or 0 }
+{metrics}/src/linux/engine/keystats.lua	3237	survived	statement	\t\t_maintenance.advance(); publish_flush_observation()	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3243	survived	cond_false	\tif not called then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	3257	survived	cond_true	\t\t\tif marks.recovered then _recovered_walks = nil end	\t\t\tif true then _recovered_walks = nil end
+{metrics}/src/linux/engine/keystats.lua	3258	survived	statement	\t\t\t_projection_cache = { manifest = {}, today = {} }	\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3263	survived	cond_true	\t\t\tif state.snapshot.system then SystemMetrics.acknowledge(state.snapshot.system) end	\t\t\tif true then SystemMetrics.acknowledge(state.snapshot.system) end
+{metrics}/src/linux/engine/keystats.lua	3373	survived	boolean	\tstate.constructing = true	\tstate.constructing = false
+{metrics}/src/linux/engine/keystats.lua	3373	survived	statement	\tstate.constructing = true	\tdo end
+{metrics}/src/linux/engine/keystats.lua	3375	survived	boolean	\tstate.constructing = false	\tstate.constructing = true
+{metrics}/src/linux/engine/keystats.lua	3375	survived	statement	\tstate.constructing = false	\tdo end
+{metrics}/src/linux/engine/keystats.lua	3398	survived	boolean	\t\treturn false	\t\treturn true
+{metrics}/src/linux/engine/keystats.lua	3398	survived	return	\t\treturn false	\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	3407	survived	cond_false	\tif status ~= "ok" and status ~= "absent" then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	3409	survived	boolean	\t\treturn false	\t\treturn true
+{metrics}/src/linux/engine/keystats.lua	3409	survived	return	\t\treturn false	\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	3414	survived	return	\t\treturn false	\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	3417	survived	cond_false	\tif written ~= true then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	3419	survived	boolean	\t\treturn false	\t\treturn true
+{metrics}/src/linux/engine/keystats.lua	3419	survived	return	\t\treturn false	\t\treturn nil
+{metrics}/src/linux/engine/keystats.lua	3462	survived	cond_true	\tif SystemMetrics then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3500	survived	statement	\t\t_maintenance.advance()	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3502	survived	statement	\t\t_flush_listeners = {}	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3512	survived	cond_true	\t\tif operation:is_settled() then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	3514	survived	cond_true	\t\t\tif type(result) == "table" and result.committed ~= true then return true end	\t\t\tif true then return true end
+{metrics}/src/linux/engine/keystats.lua	3514	survived	logic	\t\t\tif type(result) == "table" and result.committed ~= true then return true end	\t\t\tif type(result) == "table" or result.committed ~= true then return true end
+{metrics}/src/linux/engine/keystats.lua	3516	survived	cond_true	\t\tif _flush_state then return false end	\t\tif true then return false end
+{metrics}/src/linux/engine/keystats.lua	3522	survived	cond_true	\t\tif _flush_state then return settle_final_flush() end	\t\tif true then return settle_final_flush() end
+{metrics}/src/linux/engine/keystats.lua	3523	survived	cond_false	\t\tif SqliteWriter.flush_transport_available() then	\t\tif false then
+{metrics}/src/linux/engine/keystats.lua	3523	survived	cond_true	\t\tif SqliteWriter.flush_transport_available() then	\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	3528	survived	cond_true	\tif not _stop_fallback_attempted then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3529	survived	boolean	\t\t_stop_fallback_attempted = true	\t\t_stop_fallback_attempted = false
+{metrics}/src/linux/engine/keystats.lua	3529	survived	statement	\t\t_stop_fallback_attempted = true	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3530	survived	boolean	\t\t_last_flush_committed = false	\t\t_last_flush_committed = true
+{metrics}/src/linux/engine/keystats.lua	3530	survived	statement	\t\t_last_flush_committed = false	\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3557	survived	cond_false	\tif not Metrics then return 0.0 end	\tif false then return 0.0 end
+{metrics}/src/linux/engine/keystats.lua	3572	survived	cond_false	\tif not Metrics then return { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 } end	\tif false then return { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 } end
+{metrics}/src/linux/engine/keystats.lua	3572	survived	number	\tif not Metrics then return { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 } end	\tif not Metrics then return { keystrokes = 0, words = 0, start_time = 0, duration_ms = 1 } end
+{metrics}/src/linux/engine/keystats.lua	3572	survived	number	\tif not Metrics then return { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 } end	\tif not Metrics then return { keystrokes = 0, words = 0, start_time = 1, duration_ms = 0 } end
+{metrics}/src/linux/engine/keystats.lua	3572	survived	number	\tif not Metrics then return { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 } end	\tif not Metrics then return { keystrokes = 0, words = 1, start_time = 0, duration_ms = 0 } end
+{metrics}/src/linux/engine/keystats.lua	3572	survived	number	\tif not Metrics then return { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 } end	\tif not Metrics then return { keystrokes = 1, words = 0, start_time = 0, duration_ms = 0 } end
+{metrics}/src/linux/engine/keystats.lua	3581	survived	cond_false	\tif not Metrics then return {} end	\tif false then return {} end
+{metrics}/src/linux/engine/keystats.lua	3609	survived	cond_false	\tif _maintenance.request ~= request then return end	\tif false then return end
+{metrics}/src/linux/engine/keystats.lua	3612	survived	cond_false	\tif success then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	3612	survived	cond_true	\tif success then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3614	survived	cond_false	\telseif recorded then	\telseif false then
+{metrics}/src/linux/engine/keystats.lua	3614	survived	cond_true	\telseif recorded then	\telseif true then
+{metrics}/src/linux/engine/keystats.lua	3620	survived	cond_false	\tif not called then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	3620	survived	cond_true	\tif not called then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3620	survived	not	\tif not called then	\tif called then
+{metrics}/src/linux/engine/keystats.lua	3630	survived	cond_false	\tif not folder then	\tif false then
+{metrics}/src/linux/engine/keystats.lua	3658	survived	statement	\t\t\t_projection_cache = { manifest = {}, today = {} }	\t\t\tdo end
+{metrics}/src/linux/engine/keystats.lua	3659	survived	cond_true	\t\t\tif _last_flush_committed ~= true then	\t\t\tif true then
+{metrics}/src/linux/engine/keystats.lua	3694	survived	cond_true	\tif request.tombstone and _maintenance.request == request and not _flush_state then _maintenance.advance() end	\tif true then _maintenance.advance() end
+{metrics}/src/linux/engine/keystats.lua	3694	survived	logic	\tif request.tombstone and _maintenance.request == request and not _flush_state then _maintenance.advance() end	\tif request.tombstone and _maintenance.request == request or not _flush_state then _maintenance.advance() end
+{metrics}/src/linux/engine/keystats.lua	3694	survived	logic	\tif request.tombstone and _maintenance.request == request and not _flush_state then _maintenance.advance() end	\tif request.tombstone or _maintenance.request == request and not _flush_state then _maintenance.advance() end
+{metrics}/src/linux/engine/keystats.lua	3734	survived	cond_false	\tif type(val) == "nil" then return "null" end	\tif false then return "null" end
+{metrics}/src/linux/engine/keystats.lua	3734	survived	string	\tif type(val) == "nil" then return "null" end	\tif type(val) == "" then return "null" end
+{metrics}/src/linux/engine/keystats.lua	3734	survived	string	\tif type(val) == "nil" then return "null" end	\tif type(val) == "nil" then return "" end
+{metrics}/src/linux/engine/keystats.lua	3747	survived	cond_false	\t\t\tif ch == '\\\\' then return '\\\\\\\\' end	\t\t\tif false then return '\\\\\\\\' end
+{metrics}/src/linux/engine/keystats.lua	3747	survived	string	\t\t\tif ch == '\\\\' then return '\\\\\\\\' end	\t\t\tif ch == "" then return '\\\\\\\\' end
+{metrics}/src/linux/engine/keystats.lua	3748	survived	cond_false	\t\t\tif ch == '"' then return '\\\\"' end	\t\t\tif false then return '\\\\"' end
+{metrics}/src/linux/engine/keystats.lua	3748	survived	string	\t\t\tif ch == '"' then return '\\\\"' end	\t\t\tif ch == "" then return '\\\\"' end
+{metrics}/src/linux/engine/keystats.lua	3749	survived	cond_false	\t\t\tif ch == '\\n' then return '\\\\n' end	\t\t\tif false then return '\\\\n' end
+{metrics}/src/linux/engine/keystats.lua	3749	survived	string	\t\t\tif ch == '\\n' then return '\\\\n' end	\t\t\tif ch == "" then return '\\\\n' end
+{metrics}/src/linux/engine/keystats.lua	3751	survived	cond_false	\t\t\tif ch == '\\t' then return '\\\\t' end	\t\t\tif false then return '\\\\t' end
+{metrics}/src/linux/engine/keystats.lua	3751	survived	string	\t\t\tif ch == '\\t' then return '\\\\t' end	\t\t\tif ch == "" then return '\\\\t' end
+{metrics}/src/linux/engine/keystats.lua	3752	survived	cond_false	\t\t\tif ch == '\\b' then return '\\\\b' end	\t\t\tif false then return '\\\\b' end
+{metrics}/src/linux/engine/keystats.lua	3752	survived	string	\t\t\tif ch == '\\b' then return '\\\\b' end	\t\t\tif ch == "" then return '\\\\b' end
+{metrics}/src/linux/engine/keystats.lua	3753	survived	cond_false	\t\t\tif ch == '\\f' then return '\\\\f' end	\t\t\tif false then return '\\\\f' end
+{metrics}/src/linux/engine/keystats.lua	3753	survived	string	\t\t\tif ch == '\\f' then return '\\\\f' end	\t\t\tif ch == "" then return '\\\\f' end
+{metrics}/src/linux/engine/keystats.lua	3757	survived	cond_true	\tif type(val) == "table" then	\tif true then
+{metrics}/src/linux/engine/keystats.lua	3771	survived	return	\treturn "null"	\treturn nil
+{metrics}/src/linux/engine/keystats.lua	3771	survived	string	\treturn "null"	\treturn ""
+{metrics}/src/linux/engine/keystats.lua	3780	survived	arith	\t\t+ #_raw_pending.network + #_clipboard.pending + #Roi.pending + #_raw_pending.window_topo + #_raw_pending.av	\t\t+ #_raw_pending.network + #_clipboard.pending - #Roi.pending + #_raw_pending.window_topo + #_raw_pending.av
+{metrics}/src/linux/engine/ledger.lua	100	survived	statement	table.sort(keys)	do end
+{metrics}/src/linux/engine/ledger.lua	117	survived	string	\\"\\"	\\"mutated\\
+{metrics}/src/linux/engine/ledger.lua	118	survived	string	\\"\\"	\\"mutated\\
+{metrics}/src/linux/engine/ledger.lua	145	survived	number	16	17
+{metrics}/src/linux/engine/ledger.lua	250	survived	string	\\"\\"	\\"mutated\\
+{metrics}/src/linux/engine/ledger.lua	363	survived	string	\\"\\\\n\\"	\\"\\
+{metrics}/src/linux/engine/ledger.lua	460	survived	condition	not ok	true
+{metrics}/src/linux/engine/ledger.lua	548	survived	condition	not called	false
+{metrics}/src/linux/engine/ledger.lua	565	survived	string	\\" 2>/dev/null\\"	\\"\\
+{metrics}/src/linux/engine/ledger.lua	566	survived	boolean	true	false
+{metrics}/src/linux/engine/ledger.lua	566	survived	comparison	==	~=
+{metrics}/src/linux/engine/ledger.lua	566	survived	logic	and	or
+{metrics}/src/linux/engine/ledger_import.lua	49	survived		"keystats.ledger_import"	""
+{metrics}/src/linux/engine/ledger_import.lua	75	survived		"$"	""
+{metrics}/src/linux/engine/ledger_import.lua	75	survived		"^"	""
+{metrics}/src/linux/engine/ledger_import.lua	106	survived		"\\n"	""
+{metrics}/src/linux/engine/ledger_import.lua	112	survived		"a raw table without device_id and id: "	""
+{metrics}/src/linux/engine/ledger_import.lua	115	survived		"the shared schema names no raw table"	""
+{metrics}/src/linux/engine/ledger_import.lua	132	survived		2	3
+{metrics}/src/linux/engine/ledger_import.lua	132	survived		true	false
+{metrics}/src/linux/engine/ledger_import.lua	141	survived		true	false
+{metrics}/src/linux/engine/ledger_import.lua	143	survived		"'"	""
+{metrics}/src/linux/engine/ledger_import.lua	143	survived		+	-
+{metrics}/src/linux/engine/ledger_import.lua	143	survived		+	-
+{metrics}/src/linux/engine/ledger_import.lua	143	survived		1	2
+{metrics}/src/linux/engine/ledger_import.lua	143	survived		1	2
+{metrics}/src/linux/engine/ledger_import.lua	161	survived		true	false
+{metrics}/src/linux/engine/ledger_import.lua	187	survived		chunk:sub(after + 2, after + 2) == "'"	true
+{metrics}/src/linux/engine/ledger_import.lua	224	survived		1	2
+{metrics}/src/linux/engine/ledger_import.lua	225	survived		>	>=
+{metrics}/src/linux/engine/ledger_import.lua	227	survived		true	false
+{metrics}/src/linux/engine/ledger_import.lua	320	survived		false	true
+{metrics}/src/linux/engine/ledger_import.lua	324	survived		""	"mutated"
+{metrics}/src/linux/engine/ledger_import.lua	324	survived		true	false
+{metrics}/src/linux/engine/ledger_import.lua	340	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	340	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	341	survived		0	1
+{metrics}/src/linux/engine/ledger_import.lua	344	survived		>	>=
+{metrics}/src/linux/engine/ledger_import.lua	348	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	348	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	355	survived		verifying[device_id] = nil	do end
+{metrics}/src/linux/engine/ledger_import.lua	356	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	356	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	360	survived		verifying[device_id] = nil	do end
+{metrics}/src/linux/engine/ledger_import.lua	362	survived		verified[device_id] = { identity = identity, offset = offset, stream = job.stream }	do end
+{metrics}/src/linux/engine/ledger_import.lua	372	survived		0	1
+{metrics}/src/linux/engine/ledger_import.lua	375	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	375	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	378	survived		0	1
+{metrics}/src/linux/engine/ledger_import.lua	386	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	386	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	389	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	389	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	391	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	391	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	401	survived		"\\n"	""
+{metrics}/src/linux/engine/ledger_import.lua	404	survived		"1"	""
+{metrics}/src/linux/engine/ledger_import.lua	407	survived		"\\n"	""
+{metrics}/src/linux/engine/ledger_import.lua	409	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	409	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	420	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	420	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	420	survived		not readable	false
+{metrics}/src/linux/engine/ledger_import.lua	421	survived		"idle"	""
+{metrics}/src/linux/engine/ledger_import.lua	421	survived		"idle"	nil
+{metrics}/src/linux/engine/ledger_import.lua	425	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	425	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	435	survived		"\\n"	""
+{metrics}/src/linux/engine/ledger_import.lua	440	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	440	survived		"failed"	nil
+{metrics}/src/linux/engine/ledger_import.lua	487	survived		0	1
+{metrics}/src/linux/engine/ledger_import.lua	492	survived		"failed"	""
+{metrics}/src/linux/engine/ledger_import.lua	495	survived		verified[device_id], verifying[device_id] = nil, nil	do end
+{metrics}/src/linux/engine/ledger_import.lua	536	survived		""	"mutated"
+{metrics}/src/linux/engine/ledger_rebuild.lua	111	survived		+	-
+{metrics}/src/linux/engine/ledger_rebuild.lua	111	survived		count = count + 1	do end
+{metrics}/src/linux/engine/ledger_rebuild.lua	112	survived		or	and
+{metrics}/src/linux/engine/ledger_rebuild.lua	112	survived		or	and
+{metrics}/src/linux/engine/ledger_rebuild.lua	116	survived		"typing event shape refused"	""
+{metrics}/src/linux/engine/ledger_rebuild.lua	116	survived		0	1
+{metrics}/src/linux/engine/ledger_rebuild.lua	116	survived		error("typing event shape refused", 0)	do end
+{metrics}/src/linux/engine/ledger_rebuild.lua	116	survived		events[index] == nil	false
+{metrics}/src/linux/engine/ledger_rebuild.lua	160	survived		action == "wake"	true
+{metrics}/src/linux/engine/ledger_rebuild.lua	180	survived		""	"mutated"
+{metrics}/src/linux/engine/ledger_rebuild.lua	193	survived		""	"mutated"
+{metrics}/src/linux/engine/ledger_rebuild.lua	215	survived		""	"mutated"
+{metrics}/src/linux/engine/ledger_rebuild.lua	215	survived		"{}"	""
+{metrics}/src/linux/engine/ledger_rebuild.lua	228	survived		""	"mutated"
+{metrics}/src/linux/engine/ledger_rebuild.lua	228	survived		"{}"	""
+{metrics}/src/linux/engine/ledger_rebuild.lua	236	survived		0	1
+{metrics}/src/linux/engine/ledger_rebuild.lua	262	survived		"the shared schema names no derived table"	""
+{metrics}/src/linux/engine/ledger_rebuild.lua	262	survived		0	1
+{metrics}/src/linux/engine/left_files.lua	28	survived	string	"metrics.engine.left_files"	""
+{metrics}/src/linux/engine/left_files.lua	53	new-test-not-rerun	assignment	entries, message, code = nil, entries, nil	do end
+{metrics}/src/linux/engine/left_files.lua	53	new-test-not-rerun	condition	not listed	false
+{metrics}/src/linux/engine/left_files.lua	56	survived	statement	Logger.error(LOG, "The cache folder could not be listed for left statistics copies: %s.", tostring(message))	do end
+{metrics}/src/linux/engine/left_files.lua	65	survived	statement	Logger.info(LOG, "Removed the work folder a stopped statistics copy left.")	do end
+{metrics}/src/linux/engine/left_files.lua	67	survived	statement	Logger.error(LOG, "A left statistics copy could not be removed: %s.", entry.name)	do end
+{metrics}/src/linux/engine/left_files.lua	101	survived	statement	Logger.error(LOG, "Left metrics files could not be checked: %s.",\n\t\trequire("diagnostics.engine.reports.error_description").describe(removed))	do end
+{metrics}/src/linux/engine/perf/phase_stats.lua	27	survived	string	"phase_stats"	""
+{metrics}/src/linux/engine/perf/phase_stats.lua	30	new-test-not-rerun	number	1e6	1000001
+{metrics}/src/linux/engine/perf/phase_stats.lua	68	equivalent-listed	statement	M.reset()	do end
+{metrics}/src/linux/engine/perf/phase_stats.lua	69	equivalent-listed	statement	M.use_clock(nil)	do end
+{metrics}/src/linux/engine/preferences.lua	121	survived	string	""	"mutated"
+{metrics}/src/linux/engine/privacy/text_migration.lua	95	survived	boolean	false	true
+{metrics}/src/linux/engine/privacy/text_migration.lua	95	survived	condition	not statements	false
+{metrics}/src/linux/engine/privacy/text_migration.lua	96	survived	string	"\\n"	""
+{metrics}/src/linux/engine/privacy/text_migration.lua	131	survived	statement	assert(module, err)	do end
+{metrics}/src/linux/engine/privacy/vault.lua	117	survived	boolean	false	true
+{metrics}/src/linux/engine/privacy/vault.lua	117	survived	condition	_device_key == false	false
+{metrics}/src/linux/engine/privacy/vault.lua	205	survived	string	\\"/+$\\"	\\"\\
+{metrics}/src/linux/engine/scope.lua	13	survived	string	"metrics.engine.scope"	""
+{metrics}/src/linux/engine/scope.lua	25	survived	string	""	"mutated"
+{metrics}/src/linux/engine/scope.lua	60	equivalent-listed	condition	touched[path]	true
+{metrics}/src/linux/engine/scope.lua	65	equivalent-listed	condition	touched[path]	true
+{metrics}/src/linux/engine/studio_snapshot.lua	28	survived	string	"keystats.studio_snapshot"	""
+{metrics}/src/linux/engine/system/network_metrics.lua	30	survived	string	"metrics.engine.system.network_metrics"	""
+{metrics}/src/linux/engine/system/network_metrics.lua	57	survived	string	""	"mutated"
+{metrics}/src/linux/engine/system/network_metrics.lua	58	survived	string	""	"mutated"
+{metrics}/src/linux/engine/system/topology_metrics.lua	33	survived	string	"metrics.engine.system.topology_metrics"	""
+{metrics}/src/linux/engine/system/topology_metrics.lua	36	survived	number	4096	4097
+{metrics}/src/linux/engine/system/topology_metrics.lua	39	survived	string	"platform_reason.window_topology_needs_x11"	""
+{metrics}/src/linux/engine/system/topology_metrics.lua	57	survived	statement	assert(read == nil or type(read) == "function", "a topology source is a function")	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	57	survived	string	"a topology source is a function"	""
+{metrics}/src/linux/engine/system/topology_metrics.lua	58	survived	logic	or	and
+{metrics}/src/linux/engine/system/topology_metrics.lua	59	survived	condition	M._daemon	false
+{metrics}/src/linux/engine/system/topology_metrics.lua	59	survived	statement	M._daemon.set_topology(read)	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	101	survived	logic	and	or
+{metrics}/src/linux/engine/system/topology_metrics.lua	101	survived	statement	assert(type(opts) == "table" and type(opts.record) == "function", "the topology sampler needs a recorder")	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	101	survived	string	"the topology sampler needs a recorder"	""
+{metrics}/src/linux/engine/system/topology_metrics.lua	102	survived	logic	and	or
+{metrics}/src/linux/engine/system/topology_metrics.lua	102	survived	statement	assert(type(opts.processes) == "function" and type(opts.now_ms) == "function", "the topology sampler needs its ports")	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	102	survived	string	"the topology sampler needs its ports"	""
+{metrics}/src/linux/engine/system/topology_metrics.lua	112	survived	assignment	state.topology = read	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	113	survived	statement	reducer.reset()	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	119	survived	condition	state.topology and now >= state.next_topo	true
+{metrics}/src/linux/engine/system/topology_metrics.lua	119	survived	logic	and	or
+{metrics}/src/linux/engine/system/topology_metrics.lua	120	survived	arithmetic	+	-
+{metrics}/src/linux/engine/system/topology_metrics.lua	120	survived	assignment	state.next_topo = now + topo_ms	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	123	survived	condition	read and type(observation) == "table"	true
+{metrics}/src/linux/engine/system/topology_metrics.lua	123	survived	logic	and	or
+{metrics}/src/linux/engine/system/topology_metrics.lua	123	survived	string	""	"mutated"
+{metrics}/src/linux/engine/system/topology_metrics.lua	128	survived	negation	not	
+{metrics}/src/linux/engine/system/topology_metrics.lua	128	survived	string	""	"mutated"
+{metrics}/src/linux/engine/system/topology_metrics.lua	129	survived	statement	Logger.debug(LOG, "The process list is unreadable; the capture state is kept.")	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	135	survived	string	""	"mutated"
+{metrics}/src/linux/engine/system/topology_metrics.lua	146	survived	string	"rb"	""
+{metrics}/src/linux/engine/system/topology_metrics.lua	147	survived	condition	not handle	false
+{metrics}/src/linux/engine/system/topology_metrics.lua	147	survived	condition	not handle	true
+{metrics}/src/linux/engine/system/topology_metrics.lua	147	survived	negation	not	
+{metrics}/src/linux/engine/system/topology_metrics.lua	148	survived	string	"*l"	""
+{metrics}/src/linux/engine/system/topology_metrics.lua	149	survived	statement	handle:close()	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	150	survived	return	line	nil
+{metrics}/src/linux/engine/system/topology_metrics.lua	156	survived	return	M.process_names("/proc", function(path) return NativeDirectory.entries(path) end, read)	nil
+{metrics}/src/linux/engine/system/topology_metrics.lua	156	survived	return	NativeDirectory.entries(path)	nil
+{metrics}/src/linux/engine/system/topology_metrics.lua	156	survived	string	"/proc"	""
+{metrics}/src/linux/engine/system/topology_metrics.lua	158	survived	return	require("core.logger.engine.monotonic").now_ms()	nil
+{metrics}/src/linux/engine/system/topology_metrics.lua	160	survived	condition	_source.read	false
+{metrics}/src/linux/engine/system/topology_metrics.lua	160	survived	condition	_source.read	true
+{metrics}/src/linux/engine/system/topology_metrics.lua	161	survived	statement	Logger.info(LOG, "Window topology and capture-program presence are recorded.")	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	163	survived	statement	Logger.info(LOG, "Capture-program presence is recorded; window topology is not measured (%s).", _source.reason)	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	165	survived	return	sampler	nil
+{metrics}/src/linux/engine/system/topology_metrics.lua	171	survived	condition	M._disabled	false
+{metrics}/src/linux/engine/system/topology_metrics.lua	171	survived	condition	M._disabled	true
+{metrics}/src/linux/engine/system/topology_metrics.lua	173	survived	assignment	M._daemon = M._daemon or M.start(record)	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	173	survived	logic	or	and
+{metrics}/src/linux/engine/system/topology_metrics.lua	174	survived	statement	M._daemon.tick()	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	176	survived	condition	not ok	false
+{metrics}/src/linux/engine/system/topology_metrics.lua	176	survived	condition	not ok	true
+{metrics}/src/linux/engine/system/topology_metrics.lua	176	survived	negation	not	
+{metrics}/src/linux/engine/system/topology_metrics.lua	178	survived	assignment	M._disabled = true	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	178	survived	boolean	true	false
+{metrics}/src/linux/engine/system/topology_metrics.lua	179	survived	statement	Logger.error(LOG, "Window topology and capture presence are no longer recorded: %s.", tostring(reason))	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	185	survived	condition	not M._daemon	false
+{metrics}/src/linux/engine/system/topology_metrics.lua	185	survived	condition	not M._daemon	true
+{metrics}/src/linux/engine/system/topology_metrics.lua	185	survived	negation	not	
+{metrics}/src/linux/engine/system/topology_metrics.lua	187	survived	condition	not ok	false
+{metrics}/src/linux/engine/system/topology_metrics.lua	187	survived	condition	not ok	true
+{metrics}/src/linux/engine/system/topology_metrics.lua	187	survived	negation	not	
+{metrics}/src/linux/engine/system/topology_metrics.lua	187	survived	statement	Logger.error(LOG, "The open capture interval was not closed: %s.", tostring(reason))	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	188	survived	assignment	M._daemon = nil	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	193	survived	assignment	_source = { read = nil, reason = NEEDS_X11 }	do end
+{metrics}/src/linux/engine/system/topology_metrics.lua	194	survived	assignment	M._daemon, M._disabled = nil, nil	do end
+{metrics}/src/linux/engine/typed_input_withheld.lua	39	new-test-not-rerun	condition	not ok or type(Monotonic) ~= "table" or type(Monotonic.now_ms) ~= "function"	false
+{metrics}/src/linux/engine/typed_input_withheld.lua	39	new-test-not-rerun	logic	or	and
+{metrics}/src/linux/engine/typed_input_withheld.lua	39	new-test-not-rerun	logic	or	and
+{metrics}/src/linux/engine/typed_input_withheld.lua	53	equivalent-listed	condition	_observer	true
+{metrics}/src/linux/engine/typed_input_withheld.lua	60	new-test-not-rerun	string	"typed_input_withheld: the observer must be a function or nil"	""
+{metrics}/src/linux/engine/wpm/constants.lua	24	survived	string	"metrics.engine.wpm.constants"	""
+{metrics}/src/linux/engine/wpm/constants.lua	32	new-test-not-rerun	condition	_constants ~= nil	false
+{metrics}/src/linux/engine/wpm/constants.lua	35	new-test-not-rerun	condition	not canon	false
+{metrics}/src/linux/engine/wpm/constants.lua	36	survived	statement	Logger.error(LOG, "The WPM readout canon is unusable (%s) — the readouts cannot draw.", tostring(err))	do end
+{metrics}/src/linux/engine/wpm/constants.lua	40	survived	statement	Logger.info(LOG, "WPM readout canon loaded from the shared constants.")	do end
+{metrics}/src/linux/engine/wpm/constants.lua	53	new-test-not-rerun	assignment	_constants = nil	do end
+{metrics}/src/linux/engine/wpm/constants.lua	54	new-test-not-rerun	statement	Ledger._reset()	do end

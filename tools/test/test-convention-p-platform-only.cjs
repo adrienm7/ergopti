@@ -39,7 +39,7 @@ const os = require('os');
 const path = require('path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('child_process');
-const { isDriverMarkerPath } = require('../lib/driver-roots.cjs');
+const { isDriverMarkerPath } = require('../lib/drivers/driver-roots.cjs');
 const { reportKnownDebt } = require('./lib/known-debt.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 

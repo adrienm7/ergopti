@@ -30,7 +30,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
@@ -387,6 +387,8 @@ let sharedAhkBlocks = null;
  * Every AHK function of the scanned trees by name. The AHK suite is one process
  * with one global namespace, so a test may delegate to an asserting helper that
  * another test file defines; the delegation walk still has to reach an assertion.
+ * The scripts under fixtures/ run in a process of their own: a function of theirs
+ * is no helper of the suite, and must not hide the suite's own of that name.
  * @returns {Map<string, {name: string, start: number, text: string}>} By name.
  */
 function sharedAhkFunctionBlocks() {
@@ -395,6 +397,7 @@ function sharedAhkFunctionBlocks() {
 	for (const tree of TREES) {
 		if (tree.ext !== '.ahk') continue;
 		for (const file of testSources(tree.dir, tree.ext)) {
+			if (rel(file).includes('/tests/fixtures/')) continue;
 			for (const [name, blk] of ahkAllFunctionBlocks(fs.readFileSync(file, 'utf8'))) {
 				if (!sharedAhkBlocks.has(name)) sharedAhkBlocks.set(name, blk);
 			}

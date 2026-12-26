@@ -226,7 +226,7 @@ export function loadConfig(file = CONFIG_PATH) {
 	// Loaded here, not at the top: a page may import this module for its pure functions.
 	const require = createRequire(import.meta.url);
 	return validateConfig(JSON.parse(fs.readFileSync(file, 'utf8')), {
-		products: require('../../lib/products.cjs').manifest,
+		products: require('../../lib/product/products.cjs').manifest,
 		paths: require('../../lib/repo-paths.cjs').manifest
 	});
 }

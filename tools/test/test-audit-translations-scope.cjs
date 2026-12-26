@@ -97,7 +97,7 @@ for (const word of ['legend_title', 'dead_key']) {
 // A key the antivirus site inventory lists is a bundle site, not a reader: a
 // baseline key that inventory names stays unused.
 const avSites = fs.readFileSync(
-	path.join(ROOT, 'tools', 'ci', 'windows-exe-av-sites.json'),
+	path.join(ROOT, 'tools', 'ci', 'security/windows-exe-av-sites.json'),
 	'utf8'
 );
 const baselineForSites = JSON.parse(

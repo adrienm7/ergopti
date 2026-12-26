@@ -23,7 +23,7 @@
 
 'use strict';
 
-const competitors = require('../lib/competitors.cjs');
+const competitors = require('../lib/site/competitors/competitors.cjs');
 
 /** How many requests run at once. */
 const CONCURRENCY = 6;

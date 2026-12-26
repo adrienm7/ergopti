@@ -26,7 +26,7 @@ const {
 	readAll,
 	retryServerErrors,
 	fetchGitHubApi
-} = require('../ci/github-api-read.cjs');
+} = require('../ci/runner/github-api-read.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -154,7 +154,7 @@ async function main() {
 	await sideBySideReads();
 
 	// No CI script fetches the API outside the shared reader.
-	const reader = require('../lib/repo-paths.cjs').rel('tools.ci', 'github-api-read.cjs');
+	const reader = require('../lib/repo-paths.cjs').rel('tools.ci', 'runner/github-api-read.cjs');
 	const byHand = execFileSync(
 		'git',
 		['ls-files', '-z', '--', repoPaths.rel('tools.ci'), repoPaths.rel('tools.build')],

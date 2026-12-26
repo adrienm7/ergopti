@@ -73,7 +73,7 @@ runs:
       run: ./tools/build/build_windows_nav_owner.ps1
 
     # The screen vision worker loads this assembly; nothing compiles C# at
-    # run time (tools/ci/windows-exe-av-surface.json). The AHK suites and the
+    # run time (tools/ci/security/windows-exe-av-surface.json). The AHK suites and the
     # static bundle both need it, and it is not tracked.
     - name: Build the screen vision assembly
       shell: pwsh
@@ -207,11 +207,11 @@ runs:
 
     # The exe's copyright notice ends at the year of the commit checked out
     # (_generated/exe_version_info.ahk reads it through an Ahk2Exe directive).
-    # tools/lib/app-metadata.cjs owns that year for the three package builds.
+    # tools/lib/product/app-metadata.cjs owns that year for the three package builds.
     - name: Stamp BUNDLE_BUILD_YEAR
       shell: pwsh
       run: |
-        $year = node tools/lib/app-metadata.cjs build-year
+        $year = node tools/lib/product/app-metadata.cjs build-year
         if ($LASTEXITCODE -ne 0 -or $year -notmatch '^[0-9]{4}$') {
             throw "The build year could not be derived: '$year'."
         }
@@ -303,7 +303,7 @@ runs:
         }
         Write-Host "Compiled: $out ($('{0:N0}' -f (Get-Item -LiteralPath $out).Length) bytes)"
 
-    # The identity fields are owned by tools/lib/app-metadata.cjs through the
+    # The identity fields are owned by tools/lib/product/app-metadata.cjs through the
     # generated _generated/exe_version_info.ahk, the version by the
     # BUNDLE_VERSION stamp and the copyright's end by BUNDLE_BUILD_YEAR; a
     # compiler that drops them would ship the bare AutoHotkey defaults again.
@@ -314,7 +314,7 @@ runs:
       run: |
         $out = "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         $version = "${{ inputs.version || '0.0.0-dev' }}"
-        $expected = node tools/ci/windows-exe-version-info.cjs --version $version | ConvertFrom-Json
+        $expected = node tools/ci/windows/windows-exe-version-info.cjs --version $version | ConvertFrom-Json
         if ($LASTEXITCODE -ne 0) { throw "The expected version resource could not be derived." }
         $actual = (Get-Item -LiteralPath $out).VersionInfo
         foreach ($field in $expected.PSObject.Properties) {
@@ -327,7 +327,7 @@ runs:
 
     # Proxies and antivirus engines read the plain-text compiled script: v1.0.4
     # was blocked after an inline PowerShell P/Invoke stage reached it. The
-    # policy (tools/ci/windows-exe-av-surface.json) forbids such stages and
+    # policy (tools/ci/security/windows-exe-av-surface.json) forbids such stages and
     # holds the remaining PowerShell launch patterns at their measured counts.
     - name: Check the Ergoptia.exe antivirus surface
       shell: pwsh
@@ -337,7 +337,7 @@ runs:
         # printed in the job summary: the hash is what a false-positive
         # submission and a VirusTotal lookup need.
         $record = Join-Path $env:RUNNER_TEMP "ergoptia-av-surface.json"
-        node tools/ci/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\apps\ergoptia\src\windows" --record $record "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
+        node tools/ci/security/windows-exe-av-surface.cjs --breakdown --sources "${{ github.workspace }}\apps\ergoptia\src\windows" --record $record "${{ github.workspace }}\apps\ergoptia\src\windows\Ergoptia.exe"
         $gateExit = $LASTEXITCODE
         if (Test-Path -LiteralPath $record) {
             $counts = Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
@@ -468,7 +468,7 @@ runs:
             }
             $env:ERGOPTI_WINDOWS_AUTHENTICODE_STATUS = 'NotSigned'
             $env:ERGOPTI_UNSIGNED_ARTIFACT_SHA256 = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
-            $receipt = & node tools/ci/windows-stable-signing.cjs --receipt
+            $receipt = & node tools/ci/release/windows-stable-signing.cjs --receipt
             if ($LASTEXITCODE -ne 0) { throw "Stable Windows releases require every signing secret." }
             [IO.File]::WriteAllText("${{ github.workspace }}\apps\ergoptia\src\windows\windows-signing-qualification.json",
                 ($receipt -join "`n") + "`n", [Text.UTF8Encoding]::new($false))
@@ -554,7 +554,7 @@ runs:
     # package-size-budgets.json: a package that grew past its budget fails here.
     - name: Check the package size
       shell: bash
-      run: node tools/ci/check-package-sizes.cjs windows
+      run: node tools/ci/publishing/check-package-sizes.cjs windows
 
     - name: Upload the application and layout
       uses: actions/upload-artifact@v4

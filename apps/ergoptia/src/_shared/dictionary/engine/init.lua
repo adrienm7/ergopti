@@ -54,7 +54,8 @@ end
 local function checked_constants(constants)
 	local required = {
 		correction = { "min_word_length", "min_edit_word_length", "min_candidate_zipf10", "edit_margin_zipf10",
-			"cost_adjacent_substitution", "cost_transposition", "cost_doubled_letter", "cost_other_edit" },
+			"cost_adjacent_substitution", "cost_transposition", "cost_doubled_letter", "cost_other_edit",
+			"cost_unfinished" },
 		completion = { "min_prefix_length", "min_extra_letters", "min_zipf10" },
 		build = { "completion_bucket_length" },
 	}
@@ -269,6 +270,28 @@ function Engine:_edits(lower, alphabet)
 	return out
 end
 
+--- The most frequent longer word that letters start, or nil: the user may have
+--- stopped before its end.
+--- @param key string Folded typed word.
+--- @param languages table
+--- @return string|nil, number|nil The word and its zipf10.
+function Engine:_unfinished_word(key, languages)
+	local bucket_key = key:sub(1, self.constants.build.completion_bucket_length)
+	local best, best_z = nil, nil
+	for _, language in ipairs(languages) do
+		local dict = self.dicts[language]
+		local bucket = Store.bucket(dict, bucket_key)
+		for i, longer in ipairs(bucket and bucket.keys or {}) do
+			if #longer > #key and longer:sub(1, #key) == key then
+				local z = dict.frequent[bucket.words[i]]
+				if not best_z or z > best_z then best, best_z = bucket.words[i], z end
+				break
+			end
+		end
+	end
+	return best, best_z
+end
+
 --- The correction of a finished word, or nil and the reason there is none.
 --- @param typed string The word as typed, without its end character.
 --- @param active table Result of M.active_languages.
@@ -321,6 +344,11 @@ function Engine:correct(typed, active)
 	end)
 	local first, second = scores[1], scores[2]
 	if second and first.score - second.score < c.edit_margin_zipf10 then return nil, "ambiguous" end
+	-- « bonj » is « bonjour » cut short rather than « bon » or « bons ».
+	local longer, longer_z = self:_unfinished_word(key, active.candidates)
+	if longer and longer ~= first.word and first.score - (longer_z - c.cost_unfinished) < c.edit_margin_zipf10 then
+		return nil, "unfinished"
+	end
 	return { output = Charset.apply_case(self.charset, first.word, word.shape), erase = #word.chars,
 		kind = "edit", language = first.language,
 		category = self.constants.ledger.category, section = self.constants.ledger.correction_section }

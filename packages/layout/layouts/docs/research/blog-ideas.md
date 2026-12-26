@@ -6,8 +6,8 @@ Ideas for the Learn/blog section, each with a working title, the question it
 answers, an outline and its sources. Every fact named here is cited in the
 research file it links to, with the URL and access date; the « Sources » line
 of each idea names those files and the primary pages to read before writing.
-Numbers measured by our own analyser must be measured again on the pinned
-corpus when the post is written, and labelled as ours. Where a post compares
+Numbers measured by our own analyzer must be measured again on the pinned
+corpus when the post is written, and labeled as ours. Where a post compares
 layouts, give each designer's goals in their own terms before judging.
 
 Access date of every URL below: 2026-12-21.
@@ -19,7 +19,7 @@ Access date of every URL below: 2026-12-21.
 - **Outline.** The home rows of bépo, Optimot and Ergopti side by side; the
   Optim7 snapshots and the step that moved `É` to the left ring finger; SFB,
   rolls and finger load of each candidate on the French and English corpora;
-  what the analysers miss (the v2.1 trade of SFBs for comfort).
+  what the analyzers miss (the v2.1 trade of SFBs for comfort).
 - **Sources.** [ergopti.md](ergopti.md), [optimot.md](optimot.md),
   [bepo.md](bepo.md); `packages/layout/layouts/docs/history/0_old/` (the Optim7 files).
 
@@ -39,10 +39,10 @@ Access date of every URL below: 2026-12-21.
 
 - **Question.** Which French features (accents, `ç`, guillemets, the space
   before `: ; ? !`, apostrophe contractions, `qu`) break an English-tuned
-  analyser or layout?
+  analyzer or layout?
 - **Outline.** Character frequencies of a French corpus beyond a–z; how bépo,
   Optimot, Ergo-L and AFNOR reach the accents (direct, dead key, 1DFH); what
-  a 30-key analyser does with them (drops them); Semimak's contraction SFBs
+  a 30-key analyzer does with them (drops them); Semimak's contraction SFBs
   as the English parallel.
 - **Sources.** [bepo.md](bepo.md), [ergo-l.md](ergo-l.md),
   [azerty-afnor.md](azerty-afnor.md), [semimak.md](semimak.md),
@@ -54,7 +54,7 @@ Access date of every URL below: 2026-12-21.
   same-finger moves and learning?
 - **Outline.** Bépo's dead keys and AltGr; Optimot's multi-table `^` dead key;
   Ergo-L's single dead key (1DFH) and its compact-board argument; Ergopti's
-  direct accents; our analyser's dead-key and modifier usage on each.
+  direct accents; our analyzer's dead-key and modifier usage on each.
 - **Sources.** [bepo.md](bepo.md), [optimot.md](optimot.md),
   [ergo-l.md](ergo-l.md), https://optimot.fr/touches-mortes.html,
   https://ergol.org/.
@@ -64,7 +64,7 @@ Access date of every URL below: 2026-12-21.
 - **Question.** How was the 2019 French keyboard standard built, and why did
   it keep the AZERTY letters?
 - **Outline.** The commission, the five-billion-character corpus, the timed
-  key sequences, the integer programme; familiarity as a weighted criterion;
+  key sequences, the integer program; familiarity as a weighted criterion;
   the bépo annex; what changed for a typist.
 - **Sources.** [azerty-afnor.md](azerty-afnor.md),
   https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf,
@@ -80,7 +80,7 @@ Access date of every URL below: 2026-12-21.
 
 ## 7. Lillian Malt's 1977 tables: reproducing a forgotten benchmark
 
-- **Question.** Can our analyser reproduce Malt's Brown-corpus home-row shares
+- **Question.** Can our analyzer reproduce Malt's Brown-corpus home-row shares
   for QWERTY, Dvorak and Maltron?
 - **Outline.** The paper and its corpus; the thumb `E`; the tables; our
   numbers on the closest public corpus, with the gap explained.
@@ -99,7 +99,7 @@ Access date of every URL below: 2026-12-21.
 ## 9. Scissors: one word, four definitions
 
 - **Question.** Why does a layout's « scissors » figure differ by a factor of
-  several between analysers?
+  several between analyzers?
 - **Outline.** Full and half scissors; the « longer finger lower » rule;
   pinky–ring pairs; Ergo-L's extended scissors; the same layout under each.
 - **Sources.** [metrics.md](../../../../analysis/analyzer/docs/research/metrics.md), [ergo-l.md](ergo-l.md).
@@ -125,10 +125,10 @@ Access date of every URL below: 2026-12-21.
 
 ## 12. Why Colemak-DH moved D and H
 
-- **Question.** What is wrong with the centre column, and how does an effort
+- **Question.** What is wrong with the center column, and how does an effort
   model decide it?
 - **Outline.** Colemak's migration constraint; the D/H criticism (Workman,
-  then Mod-DH); the Mod-DH effort grid and its centre-column figures; what it
+  then Mod-DH); the Mod-DH effort grid and its center-column figures; what it
   means for French consonants.
 - **Sources.** [colemak.md](colemak.md), [colemak-dh.md](colemak-dh.md),
   [workman.md](workman.md), https://colemakmods.github.io/mod-dh/model.html.
@@ -144,10 +144,10 @@ Access date of every URL below: 2026-12-21.
 
 ## 14. Generated or hand-made? Halmak, Graphite and Gallium
 
-- **Question.** How much of a modern layout comes from an optimiser, and
+- **Question.** How much of a modern layout comes from an optimizer, and
   where does hand work still win?
 - **Outline.** Halmak's genetic search; Graphite's Oxeylyzer run and hand
-  punctuation; Gallium's column method; what our Optimiser leaves to the
+  punctuation; Gallium's column method; what our Optimizer leaves to the
   designer.
 - **Sources.** [halmak.md](halmak.md), [graphite.md](graphite.md),
   [gallium.md](gallium.md).
@@ -192,7 +192,7 @@ Access date of every URL below: 2026-12-21.
 
 - **Question.** Can keyboard logic remove the SFBs a letter layout leaves?
 - **Outline.** Hands Down's Adaptive Keys and proposed French combos; Focal's
-  `TH` combo idea; Ergopti's repeat and magic keys; what the analyser counts.
+  `TH` combo idea; Ergopti's repeat and magic keys; what the analyzer counts.
 - **Sources.** [hands-down.md](hands-down.md), [focal.md](focal.md),
   [ergopti.md](ergopti.md).
 
@@ -210,7 +210,7 @@ Access date of every URL below: 2026-12-21.
 - **Question.** How should brackets and operators be placed for code without
   hurting prose?
 - **Outline.** Arensito's symbol layer and its « what comes next » rule;
-  AFNOR's separate symbol optimisation; Ergopti's AltGr layer; our code
+  AFNOR's separate symbol optimization; Ergopti's AltGr layer; our code
   corpora.
 - **Sources.** [arensito.md](arensito.md), [azerty-afnor.md](azerty-afnor.md),
   [ergopti.md](ergopti.md).

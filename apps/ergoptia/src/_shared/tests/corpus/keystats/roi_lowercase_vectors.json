@@ -1,5 +1,5 @@
 {
-	"_generated": "tools/codegen/codegen-keystats-roi-case.cjs; do not edit",
+	"_generated": "tools/codegen/metrics/codegen-keystats-roi-case.cjs; do not edit",
 	"qualification": {
 		"run_url": "https://github.com/adrienm7/ergopti/actions/runs/42375413450",
 		"source_sha": "0c8cc28552f1cb5fa1c61daf0103727ac4b79dc9",

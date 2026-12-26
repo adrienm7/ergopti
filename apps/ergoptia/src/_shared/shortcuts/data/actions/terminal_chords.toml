@@ -14,7 +14,7 @@
 # and Windows Terminal: « If no selection exists, the key chord is sent directly
 # to the terminal »).
 #
-# READ BY {tools.codegen}/codegen-terminal-chords.cjs, which generates
+# READ BY {tools.codegen}/actions/codegen-terminal-chords.cjs, which generates
 # windows/_generated/terminal_chords.ahk and linux/_generated/terminal_chords.lua.
 # macOS needs none: Cmd+C is no terminal key.
 #

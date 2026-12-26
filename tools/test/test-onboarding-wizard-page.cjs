@@ -31,9 +31,9 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
-const { deepFreeze, memoizeBySource } = require('../lib/script-source.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { deepFreeze, memoizeBySource } = require('../lib/drivers/script-source.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 const { html, loadPage } = require('./lib/onboarding-page.cjs');
 
 const assert = require('node:assert/strict');
@@ -42,8 +42,8 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const vm = require('node:vm');
 const TOML = require('smol-toml');
-const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
-const KeyNames = require('../lib/key-names.cjs');
+const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
+const KeyNames = require('../lib/layouts/key-names.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const { expectedTapHold } = require('./lib/onboarding-tap-holds.cjs');
 
@@ -1591,7 +1591,7 @@ function assertSeparated(row, where) {
 })();
 
 (function triggerOptionProjectionRejectsInvalidDeclarations() {
-	const generatorPath = path.join(ROOT, 'tools/codegen/codegen-onboarding-catalogue.cjs');
+	const generatorPath = path.join(ROOT, 'tools/codegen/settings/codegen-onboarding-catalogue.cjs');
 	const generatorSource = fs.readFileSync(generatorPath, 'utf8');
 	const originalRequire = require('node:module').createRequire(generatorPath);
 	const manifestPath = path.join(SHARED, 'settings/data/features/manifest.toml');

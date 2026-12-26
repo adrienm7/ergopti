@@ -65,9 +65,9 @@ local function cases_rows_of_another_platform()
 		} })
 		h.assert_eq(rows, {})
 		h.assert_eq(lines, {
-			"error|Greyed row 'a' in 'menu' lacks its label or reason — not drawn.",
-			"error|Greyed row 'b' in 'menu' lacks its label or reason — not drawn.",
-			"error|Greyed row 'C' in 'menu' lacks its label or reason — not drawn.",
+			"error|Grayed row 'a' in 'menu' lacks its label or reason — not drawn.",
+			"error|Grayed row 'b' in 'menu' lacks its label or reason — not drawn.",
+			"error|Grayed row 'C' in 'menu' lacks its label or reason — not drawn.",
 		})
 	end)
 end

@@ -86,7 +86,7 @@ reuses for its own file.
 (default on, `Config.INTEGRATION_ENABLED_DEFAULT`); a value that is not a
 boolean refuses the whole file like a corrupt one. The older `[karabiner]
 enabled` is never read: builds before 2026-09-22 wrote `enabled = false` on
-first launch without asking, so honouring it would silently turn remapping off
+first launch without asking, so honoring it would silently turn remapping off
 after an update. A save drops it. It is read before any lease or guardian work:
 off means no generation token, no lease worker, and every rule carrying the
 exact ErgoptiPlus marker removed from `karabiner.json` by
@@ -124,7 +124,7 @@ Every generated ErgoptiPlus rule is gated by two generation-specific Karabiner v
   writer can reactivate that generation.
 
 `../adapters/karabiner/lease_controller.lua` starts a headless mode of the signed `ErgoptiPlus`
-launcher and waits for protocol acknowledgements before publishing state
+launcher and waits for protocol acknowledgments before publishing state
 transitions. Its outer role owns only the Hammerspoon pipes and an exact direct
 inner child. The inner role owns only its private socket and each exact direct
 `karabiner_cli` child that it creates, signals and reaps. No role enumerates or
@@ -158,7 +158,7 @@ The generator removes or replaces only rules carrying an exact ErgoptiPlus marke
 Publication uses the filesystem adapter's proven atomic-write path. The complete
 merged file is staged beside the resolved target and renamed into place, so
 Karabiner never observes a partially written JSON document. Symlink routes are
-revalidated around publication and ambiguous staging artefacts are retained for
+revalidated around publication and ambiguous staging artifacts are retained for
 diagnosis. Stock Karabiner does not participate in an ErgoptiPlus lock or
 compare-and-swap protocol, so ErgoptiPlus makes no claim that it can preserve a
 personal edit made concurrently between its read and rename.

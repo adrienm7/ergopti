@@ -79,7 +79,7 @@ const PROXY_MODES = Object.freeze([
  * @param {Buffer} message The input.
  * @returns {Buffer} The 16-byte digest.
  */
-const { md4 } = require('../../lib/md4.cjs');
+const { md4 } = require('../../lib/host/md4.cjs');
 
 const hmacMd5 = (key, ...parts) => {
 	const hmac = crypto.createHmac('md5', key);

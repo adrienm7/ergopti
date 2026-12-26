@@ -426,8 +426,8 @@ local function mask_lone_release(self, out, state)
 	if state.cancelled then return end
 	for _, mod in ipairs(state.emitted) do
 		if MENU_MODIFIERS[mod] and (self.key_refs[mod] or 0) == 1 and not self.passed_down[mod] then
-			out[#out + 1] = { code = EvdevCodes.KEY_F24, value = DOWN }
-			out[#out + 1] = { code = EvdevCodes.KEY_F24, value = UP }
+			out[#out + 1] = { code = EvdevCodes.KEY_F24, value = DOWN, mask = true }
+			out[#out + 1] = { code = EvdevCodes.KEY_F24, value = UP, mask = true }
 			return
 		end
 	end

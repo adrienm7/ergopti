@@ -221,7 +221,7 @@
 		},
 		"keep_awake_menu.keep_awake_auto_click": {
 			"verdict": "self_explained",
-			"why": "says what it does; greyed with its reason where clicks cannot be sent"
+			"why": "says what it does; grayed with its reason where clicks cannot be sent"
 		},
 		"keep_awake_menu.keep_awake_switch": {
 			"verdict": "self_explained",
@@ -487,7 +487,7 @@
 		},
 		"metrics_menu.menubar_colors": {
 			"verdict": "self_explained",
-			"why": "nested under the row it colours"
+			"why": "nested under the row it colors"
 		},
 		"metrics_menu.metrics_toggle": {
 			"verdict": "self_explained",
@@ -495,7 +495,7 @@
 		},
 		"metrics_menu.widget_colors": {
 			"verdict": "self_explained",
-			"why": "nested under the row it colours"
+			"why": "nested under the row it colors"
 		},
 		"metrics_menu.wpm_menubar": {
 			"verdict": "needs_help",
@@ -657,7 +657,7 @@
 		},
 		"preview_colored_control.preview_colored_tooltips": {
 			"verdict": "self_explained",
-			"why": "names what is coloured"
+			"why": "names what is colored"
 		},
 		"preview_glyphs_control.preview_category_glyphs": {
 			"verdict": "self_explained",

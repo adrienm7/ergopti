@@ -157,7 +157,7 @@ Decisions and rationale:
   that "poses a speed trap for the slow thumbs" [2]. `N` (Silver) is the least
   frequent double letter among the candidates [2]. `R` (Titanium, Rhodium,
   Vibranium) reduces left-pinky use and the inner-column load [1][2].
-- **`B` between `M` and `L` in the centre column.** `B` often pairs with both,
+- **`B` between `M` and `L` in the center column.** `B` often pairs with both,
   so this is a compromise position. Adaptive Keys (`BD` gives `BL`) remove the
   stretch [2].
 - **Adaptive Keys to fix the remaining SFBs and scissors.** `AH` gives `AU`,
@@ -304,7 +304,7 @@ one (`AH` to `AU`). The author's proposed French combos (`IE` for `é`, `EO` for
 `è`, `IO` for `ê`, `OA` for `à`, `SN` for `ç`) show one way to reach accented
 letters [8]. The project also shows the cost: statistics that leave out these
 features, or estimate around them, are hard to reproduce. An Ergopti analyzer
-should therefore model its own adaptive behaviour explicitly.
+should therefore model its own adaptive behavior explicitly.
 
 ## Sources
 

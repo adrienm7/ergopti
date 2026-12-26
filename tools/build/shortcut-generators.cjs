@@ -15,14 +15,14 @@
 /** @type {{script: string, outputs: string[]}[]} */
 const SHORTCUT_GENERATORS = [
 	{
-		script: 'codegen/codegen-slot-roles.cjs',
+		script: 'codegen/actions/codegen-slot-roles.cjs',
 		outputs: [
 			'{shortcuts}/_generated/common/slot_roles_data.lua',
 			'{ergoptia.windows}/_generated/slot_roles.ahk'
 		]
 	},
 	{
-		script: 'codegen/codegen-shortcut-sequences.cjs',
+		script: 'codegen/actions/codegen-shortcut-sequences.cjs',
 		outputs: [
 			'{shortcuts}/_generated/common/sequences/sequences_data.lua',
 			'{ergoptia.windows}/_generated/shortcut_sequences.ahk',
@@ -30,7 +30,7 @@ const SHORTCUT_GENERATORS = [
 		]
 	},
 	{
-		script: 'codegen/codegen-terminal-chords.cjs',
+		script: 'codegen/actions/codegen-terminal-chords.cjs',
 		outputs: [
 			'{ergoptia.linux}/_generated/terminal_chords.lua',
 			'{ergoptia.windows}/_generated/terminal_chords.ahk'

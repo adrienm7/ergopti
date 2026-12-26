@@ -69,6 +69,7 @@ assert.equal(h.one(proof, 'Caption').props.title, 'Prod in real life.');
 assert.ok(h.text(proof).includes('REAL CAPTURE · Windows 11'));
 for (const [frame, dot] of [
 	[0, 1],
+	[1, 1],
 	[14, 1],
 	[15, 0.4],
 	[29, 0.4],

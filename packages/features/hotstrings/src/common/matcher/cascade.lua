@@ -49,7 +49,6 @@ function M.codepoints(s)
 		elseif b < 0xF0 then len = 3
 		else len = 4
 		end
-		len = math.min(len, #s - i + 1)
 		cps[#cps + 1] = s:sub(i, i + len - 1)
 		i = i + len
 	end
@@ -101,11 +100,10 @@ function M.resolve(spec)
 
 	local function apply(erase, text, terminator)
 		for _ = 1, erase do
-			if #vcps == 0 then break end
 			vcps[#vcps] = nil
 			vtimes[#vtimes] = nil
 		end
-		if #vcps < stable then stable = #vcps end
+		stable = math.min(stable, #vcps)
 		for _, cp in ipairs(M.codepoints(text)) do
 			vcps[#vcps + 1] = cp
 			vtimes[#vtimes + 1] = stamp

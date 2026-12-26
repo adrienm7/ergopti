@@ -34,7 +34,7 @@ function M.bind(ffi)
 		struct timespec { long tv_sec; long tv_nsec; };
 		int nanosleep(const struct timespec *req, struct timespec *rem);
 	]])
-	if not ok_cdef and not tostring(cdef_err):find("redefin", 1, true) then return nil end
+	if not ok_cdef and not tostring(cdef_err):find("redefin") then return nil end
 	local req = ffi.new("struct timespec[1]")
 	local remaining = ffi.new("struct timespec[1]")
 	return function(seconds)

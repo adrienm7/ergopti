@@ -51,7 +51,7 @@ end
 
 local function close_session(session, state, context)
 	if _active_session ~= session then return false end
-	local closed = false
+	local closed
 	if type(context) == "table" and type(context.close_owned_window) == "function" then
 		closed = context.close_owned_window() == true
 	else
@@ -69,12 +69,7 @@ local function close_session(session, state, context)
 	return true
 end
 
-local function push_init(session, state, context)
-	if _active_session ~= session
-			or (type(context) == "table" and context.epoch ~= nil
-				and context.epoch ~= session.window_epoch) then
-		return false, nil
-	end
+local function push_init(session, state)
 	local manager = dependency(state, "webview_manager", "core.ui.ui.webview_manager")
 	if not manager or type(manager.eval_js) ~= "function" then return false, nil end
 	local ok_json, encoded = pcall(Json.encode, session.payload)
@@ -229,7 +224,7 @@ function M.on_message(payload, state, context)
 				and context.epoch ~= session.window_epoch then
 			return { pushed = false }
 		end
-		local pushed, data = push_init(session, state, context)
+		local pushed, data = push_init(session, state)
 		if not pushed then Logger.error(LOG, "Prompt editor initial data could not reach the page.") end
 		return { pushed = pushed, data = data }
 	end

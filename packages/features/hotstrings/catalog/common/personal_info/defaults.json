@@ -1,5 +1,5 @@
 {
-	"$comment": "First-boot personal_info.toml values on every driver. Placeholders only, never a real person's data. tools/codegen/codegen-personal-info-defaults.cjs emits _shared/hotstrings/engine/personal_info/defaults.lua and windows/_generated/personal_info_defaults.ahk from this file; the phone prefixes compare the stored number with phone_number here and register no typing completion for this example number.",
+	"$comment": "First-boot personal_info.toml values on every driver. Placeholders only, never a real person's data. tools/codegen/hotstrings/codegen-personal-info-defaults.cjs emits _shared/hotstrings/engine/personal_info/defaults.lua and windows/_generated/personal_info_defaults.ahk from this file; the phone prefixes compare the stored number with phone_number here and register no typing completion for this example number.",
 	"info": {
 		"first_name": "Prénom",
 		"last_name": "Nom",

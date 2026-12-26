@@ -30,18 +30,16 @@ KLR_BuildManifestJson(db, start_date := "", end_date := "", &Index := unset, Now
 						for App in Apps
 								KLR_GetCell(Manifest, Day, App)
 		KLR_AddLiveForegroundTime(Manifest, start_date, end_date, Now?)
-		Output := "{"
+		Output := ""
 		for Day, Apps in Manifest {
 				Index[Day] := Map()
-				Output .= (StrLen(Output) > 1 ? "," : "") . KL_JsonEncode(Day) . ":{"
-				First := true
+				Cells := ""
 				for App, Cell in Apps {
 						Index[Day][App] := true
 						RawApp := KLR_ManifestAppLabel(App)
 						TitleJson := Titles.Has(Day) ? Titles[Day].Get(RawApp, "{}") : "{}"
 						if App == "_system" {
-								Output .= (First ? "" : ",") . KL_JsonEncode(App) . ":" . KLR_EncodeManifestCell(Cell, TitleJson)
-								First := false
+								Cells .= (Cells == "" ? "" : ",") . KL_JsonEncode(App) . ":" . KLR_EncodeManifestCell(Cell, TitleJson)
 								continue
 						}
 						; These cells are owned locally, never borrowed from the Map cache.
@@ -50,14 +48,13 @@ KLR_BuildManifestJson(db, start_date := "", end_date := "", &Index := unset, Now
 						Raw := KLR_EncodeManifestCell(Cell, TitleJson)
 						HourJson := Hourly.Has(Day) ? Hourly[Day].Get(RawApp, "{}") : "{}"
 						MinJson := Min5.Has(Day) ? Min5[Day].Get(RawApp, "{}") : "{}"
-						Output .= (First ? "" : ",") . KL_JsonEncode(App) . ":"
+						Cells .= (Cells == "" ? "" : ",") . KL_JsonEncode(App) . ":"
 								. SubStr(Raw, 1, StrLen(Raw) - 1) . ',"hourly":' . HourJson
 								. ',"hourly_min5":' . MinJson . "}"
-						First := false
 				}
-				Output .= "}"
+				Output .= (Output == "" ? "" : ",") . KL_JsonEncode(Day) . ":{" . Cells . "}"
 		}
-		return Output . "}"
+		return "{" . Output . "}"
 }
 
 ; Titles are already grouped across devices. Keep their private strings inside
@@ -137,10 +134,10 @@ KLR_EncodedTimeSeries(db, FiveMinute, Where, NormalizeHistogram := unset) {
 						Output[Day] := Map()
 				Existing := Output[Day].Get(App, "")
 				Histogram := Errors.Has(Day) && Errors[Day].Has(App)
-						? Errors[Day][App].Get(Row["bin"], 0) : 0
+						? Errors[Day][App].Get(Row["bin"], Map()) : Map()
 				Raw := Row["payload"]
 				Raw := SubStr(Raw, 1, StrLen(Raw) - 1) . ',"e_buckets":'
-						. (Histogram is Map ? KL_JsonEncode(Histogram) : "{}") . "}"
+						. KL_JsonEncode(Histogram) . "}"
 				Output[Day][App] := Existing . (Existing != "" ? "," : "")
 						. KL_JsonEncode(String(Row["bin"])) . ":" . Raw
 		}

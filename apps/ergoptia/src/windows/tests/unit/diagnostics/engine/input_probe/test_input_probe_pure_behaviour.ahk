@@ -40,8 +40,8 @@ _IPPB_Classify() {
 		["abc", "abc", "", "ok", 0], ["abc", "ab", "", "lost", 1], ["abc", "", "", "lost", 3],
 		["abc", "abd", "", "garbled", 0],
 		["abc", "abc#", "#", "ok", 0], ["abc", "a#bc", "#", "interleaved", 0],
-		; Without its rival key the burst is whole but the rival never arrived: not exact.
-		["abc", "abc", "#", "garbled", 0], ["abc", "ab", "#", "lost", 1], ["abc", "abcd#", "#", "garbled", 0]]
+		; A rival key that never arrived is a key the user lost, as macOS and Linux count it.
+		["abc", "abc", "#", "lost", 1], ["abc", "ab", "#", "lost", 2], ["abc", "abcd#", "#", "garbled", 0]]
 	for Sample in Cases {
 		Judged := InputProbe_ClassifyText(Sample[1], Sample[2], Sample[3])
 		AssertEqual(Sample[4], Judged["kind"], "<" . Sample[2] . "> rival <" . Sample[3] . ">")

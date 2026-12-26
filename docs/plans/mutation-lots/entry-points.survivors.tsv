@@ -1,0 +1,463 @@
+file	line	state	operator	original	replacement
+{ergoptia.extensions}/ergopti-demo/shortcuts/menu.lua	8	survived	statement	add_item({ title = t("ext.demo.open_demo_gui"), fn = function() hs.dialog.alert(ext_name, t("ext.demo.gui_message"), "OK") end, })	do end
+{ergoptia.extensions}/ergopti-demo/shortcuts/menu.lua	18	survived	string	"Info"	""
+{ergoptia.extensions}/ergopti-demo/shortcuts/menu.lua	27	survived	statement	hs.urlevent.openURL("https://github.com/adrienm7/ergopti")	do end
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	30	survived	arithmetic	+	-
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	33	survived	arithmetic	+	-
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	49	survived	boolean	false	true
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	54	survived	boolean	false	true
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	59	survived	logic	and	or
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	61	survived	string	"none"	""
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	66	survived	comparison	~=	==
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	67	survived	string	"none"	""
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	71	survived	return	accepted	nil
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	81	survived	string	"—"	""
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	84	survived	comparison	==	~=
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	101	survived	logic	or	and
+{ergoptia.linux}/tap_hold/ui/dance_rows.lua	109	survived	boolean	false	true
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	20	survived	string	"tap_hold.ui.delay_prompts"	""
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	35	survived	statement	Logger.warn(LOG, "Typed value '%s' for %s refused (%s).", tostring(text), key, result.reason)	do end
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	54	survived	boolean	false	true
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	69	survived	condition	not guard	false
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	73	survived	condition	value == nil	false
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	76	survived	assignment	seconds = nil	do end
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	85	survived	negation	not	
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	87	survived	return	prompt_text_async(i18n_safe("menu.tapholds.tap_hold_dialog_title"), string.format(i18n_safe("menu.tapholds.tap_hold_dialog_prompt"), default_ms), tostring(current_ms), function(value) if value == nil then return nil end local seconds = read_typed(ValueCheck.KEY.TAP_HOLD_TIME_ACTIVATION_SECONDS, value, require("tap_hold.engine.loader").GLOBAL_DEFAULT_SECONDS) if seconds == nil then return false end return commit_typed(guard, function() return setter(seconds, guard) end) end)	nil
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	93	survived	condition	seconds == nil	false
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	103	survived	condition	not guard	true
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	106	survived	condition	value == nil	true
+{ergoptia.linux}/tap_hold/ui/delay_prompts.lua	111	survived	return	setter(ms, guard)	nil
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	16	survived	condition	not ok_mm or type(ManifestMenu) ~= "table"	false
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	23	survived	string	"tap_hold.ui.menu_tap_holds"	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	39	survived	comparison	==	~=
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	42	survived	string	"function"	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	45	survived	comparison	==	~=
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	47	survived	comparison	~=	==
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	57	survived	string	""	"mutated"
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	60	survived	comparison	==	~=
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	61	survived	logic	or	and
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	62	survived	logic	or	and
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	91	survived	condition	not ok	true
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	92	survived	string	"function"	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	104	survived	logic	or	and
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	109	survived	logic	and	or
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	125	survived	condition	not guard	true
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	128	survived	logic	or	and
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	136	survived	statement	table.sort(items, function(left, right) return left.label < right.label end)	do end
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	137	survived	boolean	false	true
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	141	survived	logic	or	and
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	146	survived	boolean	false	true
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	148	survived	boolean	true	false
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	165	survived	string	"function"	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	176	survived	comparison	==	~=
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	179	survived	boolean	false	true
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	186	survived	comparison	~=	==
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	200	survived	negation	not	
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	202	survived	boolean	true	false
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	214	survived	condition	ms == 0	false
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	220	survived	string	"set_threshold"	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	223	survived	negation	not	
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	227	survived	boolean	true	false
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	246	survived	logic	and	or
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	247	survived	number	1	2
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	250	survived	comparison	~=	==
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	255	survived	logic	and	or
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	258	survived	return	pick_hold(catalog_entry, hold)	nil
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	266	survived	return	reset_delay(key_id)	nil
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	272	survived	condition	own_delay	true
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	289	survived	string	" / "	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	300	survived	arithmetic	+	-
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	313	survived	comparison	==	~=
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	315	survived	logic	or	and
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	322	survived	assignment	row.joins_reload = true	do end
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	327	survived	string	"menu.tapholds.tap_hold_title"	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	335	survived	number	0	1
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	348	survived	arithmetic	+	-
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	359	survived	return	hand_rows("left")	nil
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	366	survived	string	"table"	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	373	survived	assignment	render_ctx[key] = value	do end
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	381	survived	logic	and	or
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	393	survived	string	"recommended"	""
+{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua	402	survived	string	"function"	""
+{ergoptia.linux}/tap_hold/ui/remap_capability.lua	48	survived	logic	or	and
+{ergoptia.macos}/core/fs/adapters/shared_file.lua	19	survived	string	"the shared file "	""
+{ergoptia.macos}/init.lua	20	uncovered	string	"^@"	""
+{ergoptia.macos}/init.lua	23	uncovered	negation	not	
+{ergoptia.macos}/init.lua	36	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	40	uncovered	string	"^(.*)/[^/]+$"	""
+{ergoptia.macos}/init.lua	45	uncovered	condition	not package.path:find(_shared, 1, true)	false
+{ergoptia.macos}/init.lua	53	uncovered	condition	searchers	true
+{ergoptia.macos}/init.lua	55	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	59	uncovered	string	"init.lua"	""
+{ergoptia.macos}/init.lua	66	uncovered	string	"luaopen_hs__asm_undocumented_touchdevice_"	""
+{ergoptia.macos}/init.lua	79	uncovered	condition	dev_ok and dev_root and searchers	true
+{ergoptia.macos}/init.lua	112	uncovered	condition	id == "hotkey" or id == "window.filter"	true
+{ergoptia.macos}/init.lua	112	uncovered	string	"warning"	""
+{ergoptia.macos}/init.lua	128	uncovered	statement	pcall(print, "[logger] Privacy initialization refused; bootstrap not continued.")	do end
+{ergoptia.macos}/init.lua	143	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	148	uncovered	statement	Logger.error("init", "Runtime identity unavailable; treating this Hammerspoon as foreign: %s.", tostring(local_source))	do end
+{ergoptia.macos}/init.lua	161	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	167	uncovered	condition	InstanceAdmission.may_exit_process(decision)	true
+{ergoptia.macos}/init.lua	177	uncovered	condition	InstanceAdmission.shows_dialog(decision)	false
+{ergoptia.macos}/init.lua	185	uncovered	condition	not shown_ok	false
+{ergoptia.macos}/init.lua	206	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	216	uncovered	string	"not granted at start"	""
+{ergoptia.macos}/init.lua	238	uncovered	statement	Storage.set(HS_BOOT_READY_SETTING_KEY, false)	do end
+{ergoptia.macos}/init.lua	255	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	259	uncovered	string	""	"mutated"
+{ergoptia.macos}/init.lua	261	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	282	uncovered	condition	scripting_observed ~= true or scripting_written ~= true	false
+{ergoptia.macos}/init.lua	283	uncovered	string	"Native scripting server witness publication unacknowledged."	""
+{ergoptia.macos}/init.lua	302	uncovered	comparison	>	>=
+{ergoptia.macos}/init.lua	303	uncovered	comparison	>	<=
+{ergoptia.macos}/init.lua	322	uncovered	statement	reload_guard.clear()	do end
+{ergoptia.macos}/init.lua	330	uncovered	return	_native_hs_reload(...)	nil
+{ergoptia.macos}/init.lua	346	uncovered	statement	i18n.set_locale_injector(function(code) locale_mod.set_locale(code) end)	do end
+{ergoptia.macos}/init.lua	364	uncovered	condition	not shown_ok	false
+{ergoptia.macos}/init.lua	385	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	387	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	392	uncovered	statement	Logger.error(LOG, "Pre-runtime boot abort could not stop every producer: %s.", tostring(quiet_err))	do end
+{ergoptia.macos}/init.lua	396	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	402	uncovered	number	1	2
+{ergoptia.macos}/init.lua	422	uncovered	condition	script_path:sub(1, 1) == "@"	false
+{ergoptia.macos}/init.lua	424	uncovered	string	"./"	""
+{ergoptia.macos}/init.lua	439	uncovered	statement	require("settings.engine.scope.script_scope").adopt_configured()	do end
+{ergoptia.macos}/init.lua	455	uncovered	return	require("hotstrings.engine.magic_key_display").display_text(text, trigger, key)	nil
+{ergoptia.macos}/init.lua	475	uncovered	number	14	15
+{ergoptia.macos}/init.lua	477	uncovered	string	""	"mutated"
+{ergoptia.macos}/init.lua	497	uncovered	condition	logger_boot_mode ~= "managed"	true
+{ergoptia.macos}/init.lua	500	uncovered	assignment	refusal_detail = "native logger authority absent; launch the full driver through the ErgoptiPlus launcher"	do end
+{ergoptia.macos}/init.lua	511	uncovered	statement	abort_logger_boot("native_logger_transport", async_log_err)	do end
+{ergoptia.macos}/init.lua	534	uncovered	condition	helper_path	true
+{ergoptia.macos}/init.lua	538	uncovered	string	"."	""
+{ergoptia.macos}/init.lua	554	uncovered	statement	Boot.stage("Path: runtime error capture installed")	do end
+{ergoptia.macos}/init.lua	574	uncovered	condition	type(owner) ~= "table"	true
+{ergoptia.macos}/init.lua	575	uncovered	condition	owner:reconcile() ~= true	false
+{ergoptia.macos}/init.lua	578	uncovered	negation	not	
+{ergoptia.macos}/init.lua	588	uncovered	statement	Boot.mark("Factory-reset recovery reconciled")	do end
+{ergoptia.macos}/init.lua	609	uncovered	string	"string"	""
+{ergoptia.macos}/init.lua	615	uncovered	condition	ok_cache and type(toml_cache) == "table" and type(toml_cache.init) == "function"	true
+{ergoptia.macos}/init.lua	616	uncovered	statement	toml_cache.init(TOML_CACHE_DIR)	do end
+{ergoptia.macos}/init.lua	618	uncovered	string	"function"	""
+{ergoptia.macos}/init.lua	635	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	652	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	669	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	677	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	681	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	686	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	691	uncovered	statement	Logger.error(LOG, "Exact Karabiner lease initialization query failed: %s", tostring(initialized))	do end
+{ergoptia.macos}/init.lua	695	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	702	uncovered	statement	Logger.error(LOG, "Exact Karabiner lease status query failed: %s", tostring(phase))	do end
+{ergoptia.macos}/init.lua	706	uncovered	string	"uninitialized"	""
+{ergoptia.macos}/init.lua	711	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	716	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	719	uncovered	return	callback_succeeded	nil
+{ergoptia.macos}/init.lua	727	uncovered	string	"function"	""
+{ergoptia.macos}/init.lua	734	uncovered	condition	not call_ok	false
+{ergoptia.macos}/init.lua	736	uncovered	string	"controller-stop-raised"	""
+{ergoptia.macos}/init.lua	740	uncovered	statement	finish(false, "controller-stop-rejected")	do end
+{ergoptia.macos}/init.lua	749	uncovered	return	package.loaded["menu.ui"]	nil
+{ergoptia.macos}/init.lua	769	uncovered	condition	owner == nil	false
+{ergoptia.macos}/init.lua	772	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	775	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	781	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	788	uncovered	condition	physical.owner == nil	false
+{ergoptia.macos}/init.lua	791	uncovered	string	"retired"	""
+{ergoptia.macos}/init.lua	795	uncovered	negation	not	
+{ergoptia.macos}/init.lua	797	uncovered	condition	physical.pending or physical.probing	false
+{ergoptia.macos}/init.lua	800	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	801	uncovered	string	"boolean"	""
+{ergoptia.macos}/init.lua	806	uncovered	assignment	physical.settled = true	do end
+{ergoptia.macos}/init.lua	809	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	815	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	820	uncovered	condition	not current() or not notified or result == false	true
+{ergoptia.macos}/init.lua	821	uncovered	assignment	physical.failed = true	do end
+{ergoptia.macos}/init.lua	828	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	830	uncovered	negation	not	
+{ergoptia.macos}/init.lua	836	uncovered	negation	not	
+{ergoptia.macos}/init.lua	838	uncovered	negation	not	
+{ergoptia.macos}/init.lua	840	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	843	uncovered	assignment	continuation = handle	do end
+{ergoptia.macos}/init.lua	845	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	846	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	854	uncovered	negation	not	
+{ergoptia.macos}/init.lua	861	uncovered	condition	callback_claimed	true
+{ergoptia.macos}/init.lua	862	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	866	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	885	uncovered	condition	record.pending	true
+{ergoptia.macos}/init.lua	887	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	892	uncovered	statement	Logger.error(LOG, "%s teardown refused: %s is unavailable.", owner.label, owner.method)	do end
+{ergoptia.macos}/init.lua	899	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	904	uncovered	assignment	record.pending = false	do end
+{ergoptia.macos}/init.lua	909	uncovered	condition	not callback_ok	true
+{ergoptia.macos}/init.lua	917	uncovered	return	module[owner.method](on_settled)	nil
+{ergoptia.macos}/init.lua	922	uncovered	negation	not	
+{ergoptia.macos}/init.lua	927	uncovered	statement	Logger.debug(LOG, "%s teardown is awaiting exact task completion.", owner.label)	do end
+{ergoptia.macos}/init.lua	941	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	958	uncovered	string	"mlx"	""
+{ergoptia.macos}/init.lua	962	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	966	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	973	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	979	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	986	uncovered	negation	not	
+{ergoptia.macos}/init.lua	990	uncovered	return	karabiner.teardown_local()	nil
+{ergoptia.macos}/init.lua	997	uncovered	condition	type(keymap.stop) ~= "function"	false
+{ergoptia.macos}/init.lua	1004	uncovered	condition	type(gestures) ~= "table"	true
+{ergoptia.macos}/init.lua	1005	uncovered	string	"function"	""
+{ergoptia.macos}/init.lua	1012	uncovered	string	"table"	""
+{ergoptia.macos}/init.lua	1014	uncovered	return	shortcuts.stop()	nil
+{ergoptia.macos}/init.lua	1021	uncovered	condition	type(gestures.restore_all_overrides) ~= "function"	false
+{ergoptia.macos}/init.lua	1031	uncovered	condition	module == nil	true
+{ergoptia.macos}/init.lua	1032	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	1042	uncovered	condition	module == nil	true
+{ergoptia.macos}/init.lua	1043	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	1053	uncovered	condition	module == nil	true
+{ergoptia.macos}/init.lua	1055	uncovered	statement	error("terminate_helper_processes is unavailable")	do end
+{ergoptia.macos}/init.lua	1062	uncovered	arithmetic	+	-
+{ergoptia.macos}/init.lua	1067	uncovered	condition	type(module.terminate_orphan_mlx_server) ~= "function"	true
+{ergoptia.macos}/init.lua	1074	uncovered	condition	type(_G.script_watchers) == "table"	false
+{ergoptia.macos}/init.lua	1083	uncovered	assignment	steps[#steps + 1] = { name = "report-shortcut", run = function() local module = package.loaded["diagnostics.ui.report_shortcut"] if module == nil then return true end return module.stop() end, }	do end
+{ergoptia.macos}/init.lua	1087	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	1095	uncovered	condition	module == nil	false
+{ergoptia.macos}/init.lua	1102	uncovered	string	"diagnostics.engine.field_run.field_run"	""
+{ergoptia.macos}/init.lua	1109	uncovered	number	1	2
+{ergoptia.macos}/init.lua	1114	uncovered	condition	type(module) ~= "table" or type(module.stop_watchers) ~= "function"	false
+{ergoptia.macos}/init.lua	1117	uncovered	return	module.stop_watchers()	nil
+{ergoptia.macos}/init.lua	1137	uncovered	statement	pcall(function() return ReloadBreadcrumb.record(termination_kind, stage) end)	do end
+{ergoptia.macos}/init.lua	1139	uncovered	number	2	3
+{ergoptia.macos}/init.lua	1142	uncovered	number	1	2
+{ergoptia.macos}/init.lua	1151	uncovered	condition	completed == false	true
+{ergoptia.macos}/init.lua	1163	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	1165	uncovered	assignment	_controlled_terminal_finalized = true	do end
+{ergoptia.macos}/init.lua	1180	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	1196	uncovered	statement	pcall(function() is_reload = reload_guard.is_reloading() == true end)	do end
+{ergoptia.macos}/init.lua	1200	uncovered	condition	not is_reload	false
+{ergoptia.macos}/init.lua	1209	uncovered	condition	fenced	false
+{ergoptia.macos}/init.lua	1221	uncovered	assignment	hs.shutdownCallback = shutdown_all_resources	do end
+{ergoptia.macos}/init.lua	1236	uncovered	string	"string"	""
+{ergoptia.macos}/init.lua	1242	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	1259	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	1279	uncovered	negation	not	
+{ergoptia.macos}/init.lua	1291	uncovered	return	emergency_exit_after_runtime_failure("launcher_liveness", reason)	nil
+{ergoptia.macos}/init.lua	1297	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	1300	uncovered	condition	managed_launcher_expected()	false
+{ergoptia.macos}/init.lua	1310	uncovered	condition	managed_launcher_expected()	true
+{ergoptia.macos}/init.lua	1313	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	1333	uncovered	statement	Logger.error(LOG, "keyboard.engine failed to load: %s — the Karabiner bridge is " .. "disabled for this session; everything else continues.", tostring(karabiner))	do end
+{ergoptia.macos}/init.lua	1363	uncovered	return	os.exit(code)	nil
+{ergoptia.macos}/init.lua	1380	uncovered	return	reload_guard.is_reloading() == true	nil
+{ergoptia.macos}/init.lua	1388	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	1399	uncovered	condition	LauncherGuard and type(LauncherGuard.watch_quit_request) == "function"	true
+{ergoptia.macos}/init.lua	1403	uncovered	condition	registered ~= true	false
+{ergoptia.macos}/init.lua	1418	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	1433	uncovered	statement	Boot.stage("Config schema migration")	do end
+{ergoptia.macos}/init.lua	1451	uncovered	condition	catalogue_ok	true
+{ergoptia.macos}/init.lua	1464	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	1478	uncovered	condition	type(home) == "string" and home ~= ""	true
+{ergoptia.macos}/init.lua	1479	uncovered	string	"/"	""
+{ergoptia.macos}/init.lua	1498	uncovered	condition	notice	true
+{ergoptia.macos}/init.lua	1506	uncovered	statement	Boot.stage("First-launch guard (onboarding check)")	do end
+{ergoptia.macos}/init.lua	1538	uncovered	condition	not ok_ob or type(onboarding_mod) ~= "table"	false
+{ergoptia.macos}/init.lua	1540	uncovered	string	"module_load_failed"	""
+{ergoptia.macos}/init.lua	1550	uncovered	statement	Boot.mark("First-launch guard (onboarding check)")	do end
+{ergoptia.macos}/init.lua	1576	uncovered	string	"ERGOPTI_LAUNCHER_DEVICE"	""
+{ergoptia.macos}/init.lua	1578	uncovered	string	""	"mutated"
+{ergoptia.macos}/init.lua	1592	uncovered	condition	LauncherGuard == nil	true
+{ergoptia.macos}/init.lua	1595	uncovered	negation	not	
+{ergoptia.macos}/init.lua	1626	uncovered	condition	notice_result == true	true
+{ergoptia.macos}/init.lua	1628	uncovered	negation	not	
+{ergoptia.macos}/init.lua	1632	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	1642	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	1653	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	1679	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	1695	uncovered	condition	#copies == 0	false
+{ergoptia.macos}/init.lua	1699	uncovered	condition	AccessibilityPermission.is_trusted() ~= true	true
+{ergoptia.macos}/init.lua	1709	uncovered	return	Storage.set(ACCESSIBILITY_RESET_STORAGE_KEY, identity)	nil
+{ergoptia.macos}/init.lua	1722	uncovered	condition	guided ~= true	false
+{ergoptia.macos}/init.lua	1744	uncovered	return	AccessibilityWait.ask_again() or require("onboarding.ui.permission_dialog.assistant").open({ focus = "accessibility", start = "guide", floating = true })	nil
+{ergoptia.macos}/init.lua	1750	uncovered	statement	Boot.mark("Accessibility permission")	do end
+{ergoptia.macos}/init.lua	1765	uncovered	statement	Boot.mark("Shortcuts pre-start")	do end
+{ergoptia.macos}/init.lua	1773	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	1778	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	1784	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	1793	uncovered	string	"ConfigTomlPath"	""
+{ergoptia.macos}/init.lua	1805	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	1808	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	1815	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	1825	uncovered	condition	cleanup_success ~= true	true
+{ergoptia.macos}/init.lua	1830	uncovered	statement	Logger.callback(LOG, "Deferred LLM bootstrap", pending)	do end
+{ergoptia.macos}/init.lua	1854	uncovered	negation	not	
+{ergoptia.macos}/init.lua	1899	uncovered	statement	Logger.info(LOG, "Bootstrapping default LLM backend: %s", active_backend)	do end
+{ergoptia.macos}/init.lua	1909	uncovered	assignment	selected_checker = ollama_deps_checker	do end
+{ergoptia.macos}/init.lua	1920	uncovered	condition	not schedule_ok or scheduled ~= true	true
+{ergoptia.macos}/init.lua	1925	uncovered	condition	ok_core_llm and type(core_llm.start_background_network_bootstrap) == "function"	false
+{ergoptia.macos}/init.lua	1931	uncovered	condition	mlx_cleanup_settled	false
+{ergoptia.macos}/init.lua	1942	uncovered	string	"TOML discovery + ordering"	""
+{ergoptia.macos}/init.lua	1966	uncovered	condition	not HotstringCatalogueFiles.is_category_file(fname)	true
+{ergoptia.macos}/init.lua	1969	uncovered	return	stem	nil
+{ergoptia.macos}/init.lua	1978	uncovered	string	""	"mutated"
+{ergoptia.macos}/init.lua	1980	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	1989	uncovered	condition	not has_common_hotstring_groups(configured_hotstrings_dir) and has_common_hotstring_groups(bundled_hotstrings_dir)	true
+{ergoptia.macos}/init.lua	2011	uncovered	condition	ok_attr and type(attr) == "table" and attr.mode == "file"	true
+{ergoptia.macos}/init.lua	2011	uncovered	return	candidate	nil
+{ergoptia.macos}/init.lua	2023	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	2057	uncovered	string	".toml"	""
+{ergoptia.macos}/init.lua	2059	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	2065	uncovered	return	config_paths.get("PersonalTomlPath")	nil
+{ergoptia.macos}/init.lua	2070	uncovered	string	"/"	""
+{ergoptia.macos}/init.lua	2075	uncovered	string	"/"	""
+{ergoptia.macos}/init.lua	2091	uncovered	return	sources	nil
+{ergoptia.macos}/init.lua	2102	uncovered	condition	ok_cw and cw and type(cw.setup) == "function"	true
+{ergoptia.macos}/init.lua	2105	uncovered	string	"PersonalHotstringsDir"	""
+{ergoptia.macos}/init.lua	2154	uncovered	condition	fh	true
+{ergoptia.macos}/init.lua	2158	uncovered	string	"table"	""
+{ergoptia.macos}/init.lua	2161	uncovered	assignment	ordered_names = menu.categories_order	do end
+{ergoptia.macos}/init.lua	2176	uncovered	condition	stem	false
+{ergoptia.macos}/init.lua	2194	uncovered	string	"^(.-)%.toml$"	""
+{ergoptia.macos}/init.lua	2220	uncovered	statement	table.insert(remaining, fname)	do end
+{ergoptia.macos}/init.lua	2243	uncovered	statement	error("the typed-language settings did not commit before the hotstring groups load")	do end
+{ergoptia.macos}/init.lua	2278	uncovered	assignment	hotfile_paths[g.name] = g.path	do end
+{ergoptia.macos}/init.lua	2295	uncovered	string	"PersonalInfoTomlPath"	""
+{ergoptia.macos}/init.lua	2301	uncovered	condition	boot_user_code_time == nil	false
+{ergoptia.macos}/init.lua	2304	uncovered	condition	dynamic_hotstrings.set_user_code_time_activation(boot_user_code_time) ~= true	false
+{ergoptia.macos}/init.lua	2308	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	2313	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	2318	uncovered	statement	Boot.sub("dynamic hotstrings")	do end
+{ergoptia.macos}/init.lua	2340	uncovered	assignment	bundled_sources[name] = own	do end
+{ergoptia.macos}/init.lua	2348	uncovered	condition	receipt.committed	true
+{ergoptia.macos}/init.lua	2349	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	2353	uncovered	statement	Boot.sub("common hotstring files")	do end
+{ergoptia.macos}/init.lua	2369	uncovered	assignment	carried_categories[name] = true	do end
+{ergoptia.macos}/init.lua	2370	uncovered	boolean	false	true
+{ergoptia.macos}/init.lua	2374	uncovered	assignment	bundled_complete = false	do end
+{ergoptia.macos}/init.lua	2387	uncovered	statement	Logger.error(LOG, "An extension binds sections of '%s', a category this driver does not carry.", route.category)	do end
+{ergoptia.macos}/init.lua	2412	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	2418	uncovered	condition	not build_sections[id]	true
+{ergoptia.macos}/init.lua	2423	uncovered	condition	published ~= true	false
+{ergoptia.macos}/init.lua	2428	uncovered	arithmetic	*	/
+{ergoptia.macos}/init.lua	2434	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	2437	uncovered	number	0	1
+{ergoptia.macos}/init.lua	2444	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	2453	uncovered	number	1000	1001
+{ergoptia.macos}/init.lua	2460	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	2464	uncovered	string	"canonical hotstring preferences did not commit before eventtap startup"	""
+{ergoptia.macos}/init.lua	2477	uncovered	statement	DictionaryLayer.init(DictionaryLayer.production_deps())	do end
+{ergoptia.macos}/init.lua	2488	uncovered	statement	Boot.mark("Keymap engine started")	do end
+{ergoptia.macos}/init.lua	2505	uncovered	string	"absent"	""
+{ergoptia.macos}/init.lua	2510	uncovered	statement	error("karabiner.set_script_chords_source did not commit")	do end
+{ergoptia.macos}/init.lua	2515	uncovered	string	"karabiner.set_game_apps_source did not commit"	""
+{ergoptia.macos}/init.lua	2529	uncovered	condition	karabiner.get_enabled()	true
+{ergoptia.macos}/init.lua	2543	uncovered	condition	flat == nil	true
+{ergoptia.macos}/init.lua	2544	uncovered	string	""	"mutated"
+{ergoptia.macos}/init.lua	2550	uncovered	condition	registered ~= true	false
+{ergoptia.macos}/init.lua	2552	uncovered	string	"table"	""
+{ergoptia.macos}/init.lua	2565	uncovered	condition	presenter_ok ~= true or registered ~= true	true
+{ergoptia.macos}/init.lua	2574	uncovered	return	karabiner.set_legacy_cleanup_presenter(function() return require("keyboard.ui.legacy_rules_cleanup").offer(karabiner) end)	nil
+{ergoptia.macos}/init.lua	2578	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	2588	uncovered	statement	Boot.mark("UI: karabiner.init")	do end
+{ergoptia.macos}/init.lua	2607	uncovered	logic	or	and
+{ergoptia.macos}/init.lua	2613	uncovered	statement	error("menu.start did not commit")	do end
+{ergoptia.macos}/init.lua	2625	uncovered	string	"UI: menu ready"	""
+{ergoptia.macos}/init.lua	2686	uncovered	logic	and	or
+{ergoptia.macos}/init.lua	2694	uncovered	statement	error("file-watcher startup did not commit")	do end
+{ergoptia.macos}/init.lua	2715	uncovered	comparison	~=	==
+{ergoptia.macos}/init.lua	2731	uncovered	boolean	true	false
+{ergoptia.macos}/init.lua	2748	uncovered	number	0	1
+{ergoptia.macos}/init.lua	2763	uncovered	statement	require("settings.ui.menu.unused_keys_cleanup").warn_unused(config_paths.get("ConfigTomlPath"))	do end
+{ergoptia.macos}/init.lua	2774	uncovered	condition	not reported	false
+{ergoptia.macos}/init.lua	2791	uncovered	statement	schedule_boot_deferral("keyboard layout checks", require("core.timing.engine.timings").sec("ui", "pending_layout_activation_delay_ms"), function() local reported, report_err = xpcall(require("layouts.engine.registry.install").report_duplicate_bundles, debug.traceback) if not reported then Logger.error(LOG, "The duplicate keyboard-layout bundles could not be listed: %s", tostring(report_err)) end local function resume_pending() local resumed, resume_err = xpcall(PendingLayoutActivation.resume, debug.traceback) if not resumed then Logger.error(LOG, "The pending keyboard layouts could not be checked: %s", tostring(resume_err)) end end local cleaned, clean_err = xpcall(ProbeLeftovers.run, debug.traceback, resume_pending) if not cleaned then Logger.error(LOG, "The input-source probe leftovers could not be removed: %s", tostring(clean_err)) resume_pending() end end)	do end
+{ergoptia.macos}/init.lua	2798	uncovered	negation	not	
+{ergoptia.macos}/init.lua	2809	uncovered	string	"Boot complete (post-init deferrals scheduled)"	""
+{ergoptia.macos}/init.lua	2816	uncovered	arithmetic	-	+
+{ergoptia.macos}/init.lua	2826	uncovered	statement	Logger.info(LOG, "════════════════════════════════════════════════════════════")	do end
+{ergoptia.macos}/init.lua	2844	uncovered	condition	type(field_run_root) == "string" and field_run_root ~= ""	true
+{ergoptia.macos}/init.lua	2855	uncovered	return	require("diagnostics.ui.field_check").show_interrupted_run()	nil
+{ergoptia.macos}/init.lua	2864	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	2867	uncovered	string	"function"	""
+{ergoptia.macos}/init.lua	2874	uncovered	comparison	==	~=
+{ergoptia.macos}/init.lua	2885	uncovered	string	"boot"	""
+{ergoptia.macos}/tap_hold/ui/dance_rows.lua	66	survived	logic	and	or
+{ergoptia.macos}/tap_hold/ui/dance_rows.lua	77	survived	condition	row	true
+{ergoptia.macos}/tap_hold/ui/home_row.lua	46	survived	return	{}	nil
+{ergoptia.macos}/tap_hold/ui/keyboards_editor.lua	68	survived	condition	status ~= "ok"	false
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	44	survived	string	"menu.tap_holds"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	91	survived	number	1000	1001
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	309	survived	string	"request-refused"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	339	survived	string	")…"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	384	survived	return	tostring(ms // 1000) .. " s"	nil
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	456	survived	assignment	current_tap = "none"	do end
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	469	survived	condition	not ok_to	false
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	499	survived	logic	or	and
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	509	survived	string	"Per-key tap/hold timeout"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	523	survived	string	"Tap/hold binding cleared."	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	598	survived	condition	not listed[key_def.id]	false
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	625	survived	string	"hold"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	687	survived	string	"pair"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	695	survived	string	"Clearing one modifier combo…"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	904	survived	string	"?"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	927	survived	logic	or	and
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	931	survived	string	"text returned"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	949	survived	boolean	true	false
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	983	survived	string	"0"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	985	survived	string	"0"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	990	survived	string	"none"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	993	survived	string	"none"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1016	survived	statement	Logger.debug(LOG, "Picker trees served from cache.")	do end
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1042	survived	condition	not hinted	false
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1226	survived	boolean	false	true
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1237	survived	return	{}	nil
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1299	survived	string	"reload"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1307	survived	string	"reload"	""
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1446	survived	return	commit_menu_setting(karabiner, "Home row modifiers", mutate, update_menu)	nil
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1460	survived	assignment	render_ctx.state_getters[key] = value	do end
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1481	survived	condition	row	true
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1515	survived	negation	not	
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1617	survived	condition	ok ~= true	false
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1624	survived	condition	type(update_menu) == "function"	true
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1626	survived	boolean	true	false
+{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1637	survived	statement	pcall(build_picker_trees, karabiner, ctx and ctx.updateMenu, ok and enabled or false)	do end
+{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua	102	survived	return	Bindings.reconcile_tap_keys() == true	nil
+{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua	152	survived	statement	Logger.success(LOG, "Watching input-source changes for the tap-key names.")	do end
+{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua	162	survived	logic	or	and
+{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua	178	survived	string	"tap_key"	""
+{ergoptia.macos}/tap_hold/ui/slot_picker.lua	72	survived	statement	Logger.debug(LOG, "Opening the %s action picker for '%s' (current='%s').", target.setter, target.id, current)	do end
+{ergoptia.macos}/tap_hold/ui/slot_picker.lua	115	survived	condition	listed[here]	false
+{ergoptia.macos}/tap_hold/ui/slot_picker.lua	117	survived	string	"sg_actions."	""
+{ergoptia.macos}/tap_hold/ui/slot_picker.lua	122	survived	condition	not (listed[item.id] or listed[names.shared_of_action[item.id] or item.id])	false
+{ergoptia.macos}/tap_hold/ui/slot_picker.lua	124	survived	arithmetic	+	-
+{apps.package}/src/linux/encryptor.lua	5	survived	string	"ERGOPTI_LITERAL_SHARED_ROOT"	""
+{apps.package}/src/linux/encryptor.lua	6	survived	logic	and	or
+{apps.package}/src/linux/encryptor.lua	6	survived	logic	or	and
+{apps.package}/src/linux/encryptor.lua	38	survived	condition	type(value) ~= "string" or value == ""	false
+{apps.package}/src/linux/encryptor.lua	56	survived	condition	not folder or folder == ""	false
+{apps.package}/src/linux/encryptor.lua	57	survived	string	"xdg-open"	""
+{apps.package}/src/linux/encryptor.lua	66	survived	string	"\n"	""
+{apps.package}/src/linux/encryptor.lua	75	survived	logic	and	or
+{apps.package}/src/linux/encryptor.lua	76	survived	number	0	1
+{apps.package}/src/linux/encryptor.lua	83	survived	return	0	nil
+{apps.package}/src/linux/encryptor.lua	86	survived	comparison	==	~=
+{apps.package}/src/linux/encryptor.lua	89	survived	statement	os.exit(M.main(argv))	do end
+{apps.package}/src/linux/encryptor_core.lua	63	survived	logic	and	or
+{apps.package}/src/linux/encryptor_core.lua	69	survived	string	"the shared Encryptor format is malformed"	""
+{apps.package}/src/linux/encryptor_core.lua	123	survived	string	"unknown Encryptor mode: "	""
+{apps.package}/src/linux/encryptor_core.lua	264	survived	statement	os.remove(params)	do end
+{apps.package}/src/linux/encryptor_core.lua	278	survived	number	0	1
+{apps.package}/src/linux/encryptor_core.lua	280	survived	string	"open_failed"	""
+{apps.package}/src/linux/encryptor_core.lua	295	survived	logic	or	and
+{apps.package}/src/linux/encryptor_core.lua	309	survived	statement	os.remove(params)	do end
+{apps.package}/src/linux/encryptor_core.lua	333	survived	string	"an Encryptor password is required"	""
+{apps.package}/src/linux/encryptor_core.lua	353	survived	string	"foreign"	""
+{apps.package}/src/linux/encryptor_core.lua	354	survived	string	"test -e "	""
+{apps.package}/src/linux/encryptor_core.lua	358	survived	string	""	"mutated"
+{apps.package}/src/linux/encryptor_core.lua	360	survived	assignment	stage = nil	do end
+{apps.package}/src/linux/encryptor_core.lua	363	survived	assignment	envelope = nil	do end
+{apps.package}/src/linux/encryptor_core.lua	371	survived	number	8	9
+{apps.package}/src/linux/encryptor_core.lua	374	survived	number	0	1
+{apps.package}/src/linux/encryptor_core.lua	382	survived	assignment	reason = "rename_failed"	do end
+{apps.package}/src/linux/encryptor_core.lua	390	survived	string	"header"	""
+{apps.package}/src/linux/encryptor_core.lua	433	survived	statement	dialogs.message("error", t("apps.encryptor.title_encrypt"), t("apps.encryptor.err_file_missing") .. "\n\n" .. path)	do end
+{apps.package}/src/linux/encryptor_core.lua	446	survived	string	"button.decrypt"	""
+{apps.package}/src/linux/encryptor_core.lua	448	survived	condition	password == ""	false
+{apps.package}/src/linux/encryptor_core.lua	451	survived	string	"apps.encryptor.prompt_confirm"	""
+{apps.package}/src/linux/encryptor_core.lua	453	survived	string	"cancelled"	""
+{apps.package}/src/linux/encryptor_core.lua	472	survived	assignment	reason_key = "apps.encryptor.reason_cannot_write"	do end

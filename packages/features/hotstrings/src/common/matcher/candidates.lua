@@ -70,8 +70,6 @@ end
 --- @return table Array of { trigger, replacement, group, section, fires, blocked }.
 function M.at(mapping_fires, buckets, cps, start_is_boundary, limit)
 	local out = {}
-	if #cps == 0 then return out end
-
 	local bucket = buckets[text_utils.trig_fold(cps[#cps])]
 	if not bucket then return out end
 

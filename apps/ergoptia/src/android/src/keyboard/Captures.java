@@ -29,7 +29,8 @@ final class Captures {
 	}
 
 	private static final int FRESH_S = 180,
-		THUMB = 96;
+		THUMB = 96,
+		SMALLER = 8;
 	static final String PERMISSION =
 		Build.VERSION.SDK_INT >= 33 ? "android.permission.READ_MEDIA_IMAGES" : Manifest.permission.READ_EXTERNAL_STORAGE;
 
@@ -50,7 +51,7 @@ final class Captures {
 
 	static boolean allowed(Context c) {
 		return (
-			Store.prefs(c).getBoolean("captures", false) &&
+			Store.prefs(c).getBoolean("captures", true) &&
 			c.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 		);
 	}
@@ -148,43 +149,43 @@ final class Captures {
 	}
 
 	private Bitmap thumb(ContentResolver r, Uri u) {
-		BitmapFactory.Options o = new BitmapFactory.Options();
-		o.inSampleSize = 8;
-		InputStream in = null;
 		try {
-			in = r.openInputStream(u);
-			return ThumbnailUtils.extractThumbnail(BitmapFactory.decodeStream(in, null, o), THUMB, THUMB);
+			return ThumbnailUtils.extractThumbnail(small(r.openInputStream(u), SMALLER), THUMB, THUMB);
 		} catch (IOException e) {
-			return null;
+			return null; // Still being written: the observer calls again.
+		}
+	}
+
+	/** Reads a picture this many times smaller, and closes it; null when it cannot be read. */
+	static Bitmap small(InputStream in, int times) throws IOException {
+		BitmapFactory.Options o = new BitmapFactory.Options();
+		o.inSampleSize = times;
+		try {
+			return BitmapFactory.decodeStream(in, null, o);
 		} finally {
-			// Still being written: the observer calls again.
-			if (in != null) try {
-				in.close();
-			} catch (IOException e) {
-				Log.w("Clavier", "screenshot", e);
+			in.close();
+		}
+	}
+
+	static void copy(InputStream in, File to) throws IOException {
+		try {
+			OutputStream out = new FileOutputStream(to);
+			try {
+				byte[] b = new byte[65536];
+				int n;
+				while ((n = in.read(b)) > 0) out.write(b, 0, n);
+			} finally {
+				out.close();
 			}
+		} finally {
+			in.close();
 		}
 	}
 
 	/** Copies the screenshot where Partage may hand it to the application being typed in. */
-	Uri copy() throws IOException {
-		String name = "capture." + (mime.endsWith("jpeg") ? "jpg" : mime.endsWith("webp") ? "webp" : "png");
-		File f = new File(c.getCacheDir(), name);
-		InputStream in = c.getContentResolver().openInputStream(uri);
-		OutputStream out = new FileOutputStream(f);
-		try {
-			byte[] b = new byte[65536];
-			int n;
-			while ((n = in.read(b)) > 0) out.write(b, 0, n);
-		} finally {
-			in.close();
-			out.close();
-		}
-		return new Uri.Builder()
-			.scheme("content")
-			.authority(Partage.authority(c))
-			.appendPath(name)
-			.appendQueryParameter("t", String.valueOf(f.lastModified()))
-			.build();
+	File copy() throws IOException {
+		File f = Partage.fresh(c, mime.endsWith("jpeg") ? "jpg" : mime.endsWith("webp") ? "webp" : "png");
+		copy(c.getContentResolver().openInputStream(uri), f);
+		return f;
 	}
 }

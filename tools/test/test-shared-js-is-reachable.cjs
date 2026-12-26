@@ -41,7 +41,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED_ROOT = path.join(ROOT, 'apps/ergoptia/src/_shared');

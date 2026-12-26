@@ -19,8 +19,8 @@
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
-const { stripComments } = require('../lib/script-source.cjs');
-const { luaManifestSource } = require('../lib/lua-manifest-view.cjs');
+const { stripComments } = require('../lib/drivers/script-source.cjs');
+const { luaManifestSource } = require('../lib/features/lua-manifest-view.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const PATH = 'shortcuts.tap_keys.number_row_left';

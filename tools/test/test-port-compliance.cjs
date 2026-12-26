@@ -11,7 +11,7 @@
  * Previously this script validated a hand-typed table of JS adapter stubs
  * (HS_ADAPTERS) — itself a fourth mirror of the contract that had to be kept in
  * sync by hand. That mirror is gone: contracts.json is now projected directly
- * from the spec.js files by tools/codegen/codegen-contracts-json.cjs, and the
+ * from the spec.js files by tools/codegen/settings/codegen-contracts-json.cjs, and the
  * macOS + Linux drivers validate their real adapters against that JSON at
  * runtime in their own Lua suites.
  *
@@ -32,7 +32,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const { buildContracts, buildEnums, serialise } = require('../codegen/codegen-contracts-json.cjs');
+const {
+	buildContracts,
+	buildEnums,
+	serialise
+} = require('../codegen/settings/codegen-contracts-json.cjs');
 const { shared } = require('../lib/paths.cjs');
 
 const ROOT = path.join(__dirname, '../..');

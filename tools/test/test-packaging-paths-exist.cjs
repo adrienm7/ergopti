@@ -441,7 +441,7 @@ for (const name of scripts) {
 // rewrites (maintainer policy, 2026-12-19). A path they name in the shared
 // folder must exist: a move that missed one would otherwise leave it stale.
 const repoPaths = require('../lib/repo-paths.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 /**
  * The one anchor id ending with a role suffix, found by role so no product

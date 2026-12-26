@@ -29,10 +29,10 @@ const os = require('node:os');
 const path = require('node:path');
 const { shared } = require('../lib/paths.cjs');
 const { folderName } = require('./lib/app-dirs.cjs');
-const Loader = require('../lib/hotstring-import.cjs');
-const File = require('../lib/hotstring-import-file.cjs');
+const Loader = require('../lib/hotstrings/hotstring-import.cjs');
+const File = require('../lib/hotstrings/hotstring-import-file.cjs');
 const Migrate = require('../migrate/migrate.cjs');
-const { loadCjsModule } = require('../lib/load-cjs-module.cjs');
+const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 const { same, fakeResult } = require('./lib/hotstring-import-check.cjs');
 const TOML = loadCjsModule(shared('ui', 'vendor', 'smol-toml.js'));
 

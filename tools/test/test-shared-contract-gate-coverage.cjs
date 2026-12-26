@@ -39,7 +39,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 
 const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 // The unit-suite gate of each driver. An e2e gate is deliberately NOT required:
 // the e2e rules exclude tests/ on purpose, and a corpus edit is a contract

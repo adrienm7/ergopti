@@ -5,7 +5,7 @@
  * MODULE: Config-Key Constant Tokens
  * DESCRIPTION:
  * Source-shape gates pin the string a Lua call passes. When the call names the
- * generated constant instead, the shared tokenizer (tools/lib/script-source.cjs)
+ * generated constant instead, the shared tokenizer (tools/lib/drivers/script-source.cjs)
  * must read it as the same string, and must still refuse a constant that does
  * not exist or that stands for another key.
  * ==============================================================================
@@ -14,12 +14,12 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { scriptTokens } = require('../lib/script-source.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const {
 	collapseConfigKeys,
 	expandConfigKeys,
 	expandAhkConfigKeys
-} = require('../lib/config-key-tokens.cjs');
+} = require('../lib/drivers/config-key-tokens.cjs');
 
 // AutoHotkey: the generated class reads as its literal; a name it does not hold, a
 // reference inside a string and one inside a comment stay exactly as written.
@@ -133,7 +133,7 @@ assert.equal(
 		/(ConfigKeys|require\("settings.engine.keys"\))\.(KEY|LEAF|COMMAND)\./.test(raw),
 		'the probe file names constants'
 	);
-	require('../lib/config-key-source-view.cjs').install();
+	require('../lib/drivers/config-key-source-view.cjs').install();
 	const viewed = fs.readFileSync(
 		path.join(root, 'apps/ergoptia/src/macos/shortcuts/ui/menu/scope.lua'),
 		'utf8'

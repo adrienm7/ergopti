@@ -53,7 +53,7 @@ local function _build_gestures(ctx)
 		[require("settings.engine.keys").COMMAND.SCOPE_CLEAR] = function() return apply_scope("clear") end,
 	}
 
-	-- The master toggle's BEHAVIOUR. Its label, its position and the two i18n keys
+	-- The master toggle's BEHAVIOR. Its label, its position and the two i18n keys
 	-- that distinguish on from off are the manifest's, and the shared renderer
 	-- draws it — which also retires the " ✓" this driver glued to a translated
 	-- label, a mark that belonged to the tray rather than to the string.
@@ -212,11 +212,11 @@ local function _build_gestures(ctx)
 				reachable = Finder.slot_is_reachable(slot, max_fingers)
 			end
 			if not reachable then
-				-- Greyed with its reason rather than hidden: a row that vanishes
+				-- Grayed with its reason rather than hidden: a row that vanishes
 				-- reads as a bug, and the user cannot tell "this hardware cannot"
 				-- from "this driver forgot". The renderer ends the label with the
 				-- head of the reason only (« Not on this touchpad ») and draws the
-				-- whole reason in the inert rows below it, as for every greyed row
+				-- whole reason in the inert rows below it, as for every grayed row
 				-- with a reason: the whole sentence in the label made the menu wide.
 				out[#out + 1] = {
 					label    = ge.slot_label(slot),
@@ -231,7 +231,7 @@ local function _build_gestures(ctx)
 				or ge.get_action_label(action)
 			local slot_label = ge.slot_label(slot)
 			if SlotReport.slot_held_by_desktop(slot) then
-				-- The desktop scrolls or clicks on these touches: greyed with its
+				-- The desktop scrolls or clicks on these touches: grayed with its
 				-- reason, the stored binding still shown (never a double action);
 				-- the head of the reason ends the row's label.
 				out[#out + 1] = {

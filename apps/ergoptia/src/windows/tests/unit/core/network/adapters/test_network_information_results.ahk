@@ -88,6 +88,19 @@ _NetInfo_CacheEntry() {
 }
 Test("network information: a WLAN result is held with its time", _NetInfo_CacheEntry)
 
+_NetInfo_CacheAge() {
+	global NI_WLAN_CACHE_TTL_MS
+	Marker := Map("status", "marker")
+	Aged(Age) {
+		TickElapsed64.DefineProp("Call", {call: (Self, Start, Now?) => Age})
+		try return _NetInfo_With(Marker, () => _NI_QueryWlan() == Marker)
+		finally TickElapsed64.DeleteProp("Call")
+	}
+	AssertTrue(Aged(NI_WLAN_CACHE_TTL_MS - 1), "a result is served until its last millisecond")
+	AssertFalse(Aged(NI_WLAN_CACHE_TTL_MS), "then the network is asked again")
+}
+Test("network information: a held WLAN result ages out on its millisecond", _NetInfo_CacheAge)
+
 _NetInfo_OctetText() {
 	Octets := Buffer(4, 0)
 	NumPut("UChar", 0x00, "UChar", 0x0A, "UChar", 0xFF, "UChar", 0x61, Octets)

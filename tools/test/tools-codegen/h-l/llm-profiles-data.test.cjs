@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-llm-profiles-data-ahk.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/ai/codegen-llm-profiles-data-ahk.cjs`;
 const SHARED = repoPath('{ergoptia.shared}');
 const OUTPUT = `${repoPath('{ergoptia.windows}')}/_generated/llm_profiles_data.ahk`;
 const BOM = '﻿';

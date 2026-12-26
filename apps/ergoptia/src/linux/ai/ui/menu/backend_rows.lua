@@ -380,7 +380,7 @@ function M.bind_page(llm, options)
 	require("ai.ui.model_browser.bridge").bind({
 		llm = llm, dialogs = options.dialogs, on_changed = options.on_changed,
 		delete_model = options.delete_model, context = options.context,
-		-- Ollama's install state greys its group (ai/engine/ollama/install_state.lua).
+		-- Ollama's install state grays its group (ai/engine/ollama/install_state.lua).
 		ollama_state = function(engine) return require("ai.engine.ollama.install_state").capture(engine) end,
 		-- The page's "Install Ollama" runs the AI enable, which offers Ergopti's
 		-- own Ollama download when it is missing (prediction_engine.enable).
@@ -475,7 +475,7 @@ function M.api_page(llm, dialogs, on_changed, context, listings, page_current)
 	local function queue(row)
 		if row.alternative or row.typed then later[#later + 1] = row else push(row) end
 	end
-	--- The row of an entry restored without its key: greyed, saying the key
+	--- The row of an entry restored without its key: grayed, saying the key
 	--- must be entered again, with that action and the removal.
 	--- @param entry table
 	--- @param label string

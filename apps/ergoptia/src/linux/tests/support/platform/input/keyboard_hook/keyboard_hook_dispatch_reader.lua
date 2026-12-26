@@ -114,8 +114,6 @@ local function authority_ports(state)
 			return receipt
 		end,
 		event_current = function(receipt) return lease_open(state.receipts[receipt]) end,
-		-- No later read ends a scripted receipt, so nothing needs to be kept.
-		retain_event = function() return nil end,
 		event_view = function(receipt)
 			local record = state.receipts[receipt]
 			if not lease_open(record) then return nil end

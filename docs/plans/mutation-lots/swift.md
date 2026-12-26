@@ -1,0 +1,194 @@
+# Mutation lot swift (macOS launcher): handover
+
+Two branches; merge dev again before integrating (`mutation/swift` stands on dev
+`031eaf2dd8`, `mutation/swift-lane` on `13354d2a4d`).
+
+- `mutation/swift`: tests, repairs and a few refactors of
+  `{ergoptia.macos}/launcher`, plus the Linux test package
+  (`tools/mutation/swift`). **Do not integrate it before the Mac run below is
+  green.**
+- `mutation/swift-lane` at `f6817ffd69`: the mutation lane (tools only, already
+  checked). Integrate it first; `mutation/swift` holds none of its lane.
+
+## The Mac run comes first
+
+Nothing of `mutation/swift` was ever compiled with Apple's SDK: everything ran on
+Linux with stand-ins. Frozen version for the Mac: `e293f815dd` (later commits are
+documents only). 54 launcher sources differ from dev, many run with administrator
+rights. Full Xcode is needed, and the application must be quit.
+
+    git fetch origin mutation/swift
+    git worktree add --detach ../ergopti-swift e293f815dd && cd ../ergopti-swift
+    python3 tools/build/owned_runtime_helper_compile_check.py
+    npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
+
+Green: « owned runtime helper compile check: N commands passed », then
+« Test Suite 'All tests' passed » and « [OK] macOS Swift launcher release build,
+plist lint, and XCTest passed. » No password is asked. Estimated at half an hour.
+
+After the merge, on the signed dev prerelease only: install or reinstall the
+runtime (one password prompt); cancel that prompt (the runtime in place still
+works); `sudo launchctl bootout system/fr.ergopti.ergoptia.runtime.core`, reload
+and repair the service; start at login on and off; save and clear a token; check
+for updates; and
+`"/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" --request-virtual-hid-daemon-report`,
+which ends with 0 and a line, or 1 when canceled, and leaves no
+`/private/tmp/.ergopti-vhd-report-*`.
+
+## Lane, configuration, command
+
+Lane `swift`, configuration `tools/mutation/modules/swift.mutation.json`, both on
+`mutation/swift-lane`. Swift 6.1.2 for Linux is needed (`/opt/swift/usr` here).
+Take that branch's `tools/mutation` and the launcher of `mutation/swift` in one
+worktree, then:
+
+    node tools/mutation/run.cjs tools/mutation/modules/swift.mutation.json --workers=10 --report=swift.json
+
+About five hours on four cores; `--file=<glob>` measures one file. Every mutant sits
+behind a switch in one program, so listing and weaving always cover the whole
+launcher, then only the chosen files run.
+
+## Scores
+
+Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.31 %** of the 28,774 judged mutants (18,473 killed, 2,334 timeouts, 5,413 survived, 2,554 never reached), beside 629 the compiler refused and 596 not run. It was 29.51 % before the lot, with the code compiled for tests only still counted.
+
+| File                                              | Score           | Survived | Never reached | Not run | Measure  |
+| ------------------------------------------------- | --------------- | -------- | ------------- | ------- | -------- |
+| `OwnedSuspendedImageGuardian.swift`               | 61.93 % of 1492 | 356      | 212           | 8       | this run |
+| `RemapLeaseGuardian.swift`                        | 68.60 % of 1573 | 351      | 143           | 0       | this run |
+| `RemapLeaseWorker.swift`                          | 74.75 % of 1865 | 322      | 149           | 2       | this run |
+| `OwnedAutomationQueryWorker.swift`                | 65.23 % of 1346 | 236      | 232           | 4       | this run |
+| `ManagedPTYWorker.swift`                          | 71.72 % of 1372 | 291      | 97            | 3       | this run |
+| `ManagedHTTPWorker.swift`                         | 64.53 % of 1091 | 179      | 208           | 6       | this run |
+| `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 68.19 % of 1185 | 311      | 66            | 0       | this run |
+| `OwnedVirtualHIDDaemonReportObserver.swift`       | 58.64 % of 880  | 260      | 104           | 0       | this run |
+| `main.swift`                                      | 62.06 % of 788  | 132      | 167           | 6       | this run |
+| `OwnedProgramWorker.swift`                        | 66.34 % of 820  | 205      | 71            | 0       | this run |
+| `InstalledPhysicalSourceBridge.swift`             | 55.50 % of 618  | 152      | 123           | 0       | this run |
+| `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 69.32 % of 779  | 167      | 72            | 0       | this run |
+| `OwnedRuntimeInstallWorker.swift`                 | 67.99 % of 731  | 154      | 80            | 0       | this run |
+| `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 61.09 % of 496  | 167      | 26            | 0       | this run |
+| `ManagedOllamaAPIWorker.swift`                    | 77.78 % of 837  | 169      | 17            | 0       | this run |
+| `LoggerDatagramWorker.swift`                      | 81.00 % of 937  | 146      | 32            | 0       | this run |
+| `ManagedBootstrapDownload.swift`                  | 84.34 % of 1124 | 150      | 26            | 0       | this run |
+| `OwnedRuntimeInstallJournal.swift`                | 79.20 % of 827  | 151      | 21            | 0       | this run |
+| `OwnedRuntimeCoreProvisionOwner.swift`            | 64.29 % of 462  | 123      | 42            | 0       | this run |
+| `OwnedRuntimeCoreServiceOwner.swift`              | 73.86 % of 612  | 108      | 52            | 0       | this run |
+| `OwnedRuntimeCorePlistCustody.swift`              | 70.25 % of 511  | 121      | 31            | 0       | this run |
+| `OwnedRuntimeUserConsoleOwner.swift`              | 69.23 % of 468  | 92       | 52            | 0       | this run |
+| `SuspendedImageProxyRelay.swift`                  | 75.87 % of 547  | 99       | 33            | 0       | this run |
+| `OwnedRuntimeBootstrapStageOwner.swift`           | 56.81 % of 301  | 93       | 37            | 0       | this run |
+| `OwnedRuntimeCoreLaunchctl.swift`                 | 59.75 % of 323  | 92       | 38            | 0       | this run |
+| `OwnedRuntimeServiceLifecycleLock.swift`          | 64.46 % of 332  | 63       | 55            | 0       | this run |
+| `ManagedPACSource.swift`                          | 68.45 % of 355  | 90       | 22            | 0       | this run |
+| `OwnedRuntimeInstalledPeerOwner.swift`            | 77.72 % of 377  | 73       | 11            | 0       | this run |
+| `UninstallWorker.swift`                           | 78.68 % of 380  | 31       | 50            | 0       | this run |
+| `OwnedRuntimePublisherIdentity.swift`             | 83.85 % of 384  | 48       | 14            | 0       | this run |
+| `NumberRowSourceProbe.swift`                      | 65.12 % of 172  | 3        | 57            | 3       | this run |
+| `ManagedProxyRouteWorker.swift`                   | 67.88 % of 165  | 31       | 22            | 6       | this run |
+| `ManagedImageAlias.swift`                         | 84.05 % of 326  | 51       | 1             | 0       | this run |
+| `ScreenVisionMatcher.swift`                       | 89.96 % of 468  | 47       | 0             | 0       | this run |
+| `OwnedVirtualHIDDaemonReportWorker.swift`         | 70.39 % of 152  | 34       | 11            | 0       | this run |
+| `OwnedRuntimeInstallOwner.swift`                  | 89.23 % of 390  | 27       | 15            | 0       | this run |
+| `ReleaseRenameWorker.swift`                       | 84.05 % of 257  | 33       | 8             | 0       | this run |
+| `OwnedRuntimeFirstInstallOwner.swift`             | 74.34 % of 152  | 36       | 3             | 0       | this run |
+| `OwnedRuntimeDownloadedHelper.swift`              | 81.03 % of 174  | 6        | 27            | 0       | this run |
+| `OwnedRuntimeBuildValidationEntry.swift`          | 76.42 % of 123  | 28       | 1             | 0       | this run |
+| `ManagedCertificateAuthorities.swift`             | 73.12 % of 93   | 13       | 12            | 0       | this run |
+| `EmbeddedProcessExitMonitor.swift`                | 58.93 % of 56   | 22       | 1             | 0       | this run |
+| `UserOwnedLocationRelocation.swift`               | 85.90 % of 156  | 20       | 2             | 0       | this run |
+| `FormerIdentityMigration.swift`                   | 83.49 % of 109  | 16       | 2             | 0       | this run |
+| `OwnedRuntimeCoreExitObservation.swift`           | 64.71 % of 51   | 18       | 0             | 0       | this run |
+| `OwnedRuntimeInstallMainOperation.swift`          | 93.08 % of 260  | 10       | 8             | 0       | this run |
+| `EmbeddedEngineRename.swift`                      | 19.05 % of 21   | 0        | 17            | 0       | this run |
+| `PreviousCopyRetirement.swift`                    | 68.52 % of 54   | 0        | 17            | 0       | this run |
+| `KeychainTokenWorker.swift`                       | 88.73 % of 142  | 16       | 0             | 0       | this run |
+| `OwnedVHDReportCapture.swift`                     | 69.39 % of 49   | 10       | 5             | 0       | this run |
+| `InputSourceSelectionWorker.swift`                | 81.82 % of 77   | 6        | 8             | 0       | this run |
+| `KeyboardSourceProbe.swift`                       | 88.39 % of 112  | 4        | 9             | 0       | this run |
+| `OwnedVirtualHIDDaemonReportClock.swift`          | 67.50 % of 40   | 13       | 0             | 0       | this run |
+| `LauncherInstanceOwnership.swift`                 | 86.30 % of 73   | 9        | 1             | 0       | this run |
+| `MenuFontRegistration.swift`                      | 75.00 % of 40   | 0        | 10            | 0       | this run |
+| `InputSourceUpgradeWorker.swift`                  | 87.67 % of 73   | 6        | 3             | 0       | this run |
+| `OwnedRuntimeVirtualHIDProvisionOwner.swift`      | 85.25 % of 61   | 4        | 5             | 0       | this run |
+| `PermissionDragPanel.swift`                       | 89.16 % of 83   | 1        | 8             | 100     | this run |
+| `OwnedLogDirectory.swift`                         | 93.18 % of 88   | 5        | 1             | 0       | this run |
+| `CopyHandover.swift`                              | 71.43 % of 14   | 0        | 4             | 0       | this run |
+| `LauncherLocalization.swift`                      | 92.73 % of 55   | 1        | 3             | 0       | this run |
+| `UpdaterCommandRouter.swift`                      | 97.55 % of 163  | 3        | 1             | 0       | this run |
+| `EmbeddedChildActivity.swift`                     | 70.00 % of 10   | 0        | 3             | 0       | this run |
+| `EmbeddedFatalReport.swift`                       | 95.31 % of 64   | 2        | 1             | 0       | this run |
+| `StoppedGuardian.swift`                           | 33.33 % of 3    | 2        | 0             | 0       | this run |
+| `LoginStartupWorker.swift`                        | 97.06 % of 68   | 1        | 1             | 0       | this run |
+| `CatalogUpdateUserDriver.swift`                   | 99.07 % of 107  | 0        | 1             | 0       | this run |
+| `LauncherConstants.swift`                         | 80.00 % of 5    | 1        | 0             | 0       | this run |
+| `OwnedRuntimeIdleServiceEntry.swift`              | 97.73 % of 44   | 1        | 0             | 0       | this run |
+| `OwnedRuntimeServiceRepairEntry.swift`            | 96.88 % of 32   | 1        | 0             | 0       | this run |
+| `POSIXCompatibility.swift`                        | 88.89 % of 9    | 0        | 1             | 0       | this run |
+| `UpdateChannelFeed.swift`                         | 88.89 % of 9    | 0        | 1             | 0       | this run |
+| `UpdatePromptTexts.swift`                         | 98.25 % of 57   | 0        | 1             | 0       | this run |
+| `ShortcutCatalogue.swift`                         | 100.00 % of 100 | 0        | 0             | 0       | this run |
+| `InputMonitoringAccessWorker.swift`               | 100.00 % of 27  | 0        | 0             | 0       | this run |
+| `KeyboardGeometry.swift`                          | 100.00 % of 39  | 0        | 0             | 0       | this run |
+| `LuaSourceSelection.swift`                        | 100.00 % of 26  | 0        | 0             | 0       | this run |
+| `OwnedVirtualHIDDaemonReportProtocol.swift`       | 100.00 % of 63  | 0        | 0             | 0       | this run |
+| `PrivacyAccessWorker.swift`                       | 100.00 % of 37  | 0        | 0             | 0       | this run |
+| `ScreenVisionCaptureKit.swift`                    | — of 0          | 0        | 0             | 36      | this run |
+| `ScreenVisionWorker.swift`                        | — of 0          | 0        | 0             | 305     | this run |
+| `UpdateConsentPolicy.swift`                       | 100.00 % of 12  | 0        | 0             | 0       | this run |
+| `UpdatePromptPanel.swift`                         | — of 0          | 0        | 0             | 117     | this run |
+
+`swift.survivors.tsv` lists every line behind these figures: `survived` (tests ran
+the code and did not notice) and `uncovered` (no test here ran it). « Not run »
+counts the mutants that lead to a call only a Mac answers.
+
+## What is left, in three kinds
+
+- **Equivalents: none is recorded.** The configuration's list is empty. Many
+  survivors are one of several looks in a row at the same proof (file still the
+  same, launcher still the same, lock taken): one is equivalent only while the
+  other look stands, and its entry must name that look. I proved none one by one.
+- **Only a Mac can run them**, not equivalents: Apple Events and the Shortcuts
+  catalogue (`OwnedAutomationQueryWorker`), everything after the signed image is
+  admitted (`OwnedSuspendedImageGuardian`), service registration, and the tests of
+  `tools/mutation/swift/needs-mac-tests.json` with their reasons. Never measured at
+  all: `ScreenVisionWorker`, `UpdatePromptPanel`, `ScreenVisionCaptureKit`, the
+  window part of `PermissionDragPanel`, and the C and C++ of
+  `CPOSIXCompatibility`.
+- **Open**: all the rest. The largest gain is `OwnedSuspendedImageGuardian` (the
+  local AI server): it needs its signature and image questions passed in, as the
+  other owners have, so shipped code and a second Mac run.
+
+## Decisions taken
+
+- System calls are passed in through small structs whose defaults are the real
+  ones. `test-macos-owned-runtime-code-hash-rule.cjs` refuses a shipped line that
+  gives one another answer.
+- Repeated looks before an administrator prompt are never merged to raise a score.
+- No more shipped change before the Mac result.
+- Code compiled for tests only is out of the score, with its reason.
+
+## Repairs in the branch, each with a test seen red
+
+`118f85b8d1`, `f0ed81cffb`, `20cdd2dd26`, `9b89961e8d`, `f44f5bf0fc`, `cc8d13aa64`,
+`996bfb507e`, `5a867ae77b`, `f4a71df96a`, `2d21731145`, `087971b37b`, `0709cb4328`,
+`398e7e52f3`. All were reproduced on Linux only.
+
+## Pitfalls
+
+- `NumberRowSourceProbe.swift` and `ManagedHTTPWorker.swift` are pinned by hash or
+  byte for byte; several Lua and Node checks read the launcher's sources.
+- `requestRetirement` and `withBootstrapStageRemoval` have no caller in the product.
+- The report role is started by no menu. A menu that starts it must call
+  `requestStop()` from its Cancel.
+- Do not measure while a push runs: timed Windows tests under Wine and
+  `test:metrics-filter-cache` (256 MB a shard) go red on a busy machine.
+- `OwnedSuspendedImageTests` checks closed files by number only (line 534); run it
+  again alone if it is the only red on a Mac.
+- A stopped Wine run leaves `.ergopti_native_retirement_child_*.ahk` in
+  `apps/ergoptia/src/windows/tests`; delete it or `test:check-scans` stays red.
+- The verdict cache is not pushed.
+
+## Not pushed
+
+Nothing of value: only helper scripts and reports of the session's container.

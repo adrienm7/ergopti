@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { measuredLayouts } = require('../../codegen/codegen-site-layout-metrics.cjs');
+const { measuredLayouts } = require('../../codegen/site/codegen-site-layout-metrics.cjs');
 const { KINDS } = require('./learn-content-check.cjs');
 
 const ROOT = path.join(repoPaths.REPO_ROOT, repoPaths.rel('site.learn'));

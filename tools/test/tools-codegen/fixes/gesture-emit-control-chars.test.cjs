@@ -21,21 +21,25 @@ const CATALOGUE = `${repoPath('{ergoptia.shared}')}/shortcuts/data/actions/actio
 // Each generator with its row, the file it must not write and its bad value.
 const CASES = [
 	[
-		'codegen-gesture-emit-actions-linux.cjs',
+		'actions/codegen-gesture-emit-actions-linux.cjs',
 		'linux/_generated/gesture_emit_actions.lua',
 		'emit_linux'
 	],
 	[
-		'codegen-gesture-emit-actions-hs.cjs',
+		'actions/codegen-gesture-emit-actions-hs.cjs',
 		'macos/_generated/gesture_emit_actions.lua',
 		'emit_hs_key'
 	],
 	[
-		'codegen-gesture-emit-actions.cjs',
+		'actions/codegen-gesture-emit-actions.cjs',
 		'windows/_generated/gesture_emit_actions.ahk',
 		'emit_ahk_key'
 	],
-	['codegen-gesture-emit-actions.cjs', 'windows/_generated/gesture_emit_actions.ahk', 'emit_ahk']
+	[
+		'actions/codegen-gesture-emit-actions.cjs',
+		'windows/_generated/gesture_emit_actions.ahk',
+		'emit_ahk'
+	]
 ];
 
 test('a control character in an emit row aborts generation (gesture-emit-control-chars)', (t) => {

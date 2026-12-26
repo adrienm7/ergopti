@@ -16,9 +16,9 @@ const { expand: repoPath } = require('#paths');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { sandbox } = require('../helpers/script-tree-lua.cjs');
-const products = require('../../../lib/products.cjs');
+const products = require('../../../lib/product/products.cjs');
 
-const SCRIPT = 'codegen-linux-shell-messages.cjs';
+const SCRIPT = 'app/codegen-linux-shell-messages.cjs';
 const I18N = `${repoPath('{i18n}')}/data`;
 const OUT = `${repoPath('{ergoptia.linux}')}/_generated/shell_messages`;
 

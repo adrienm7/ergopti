@@ -73,10 +73,25 @@ function M.new(opts)
 	end
 
 
+	--- Names the owners still waited for, each once: the polls that follow ask them
+	--- again many times a second, and an exit that never ends must say who holds it.
+	local function report_wait()
+		local names = {}
+		for _, claim in ipairs(native_claims) do
+			if pending[claim] and not claim.named then
+				claim.named = true
+				names[#names + 1] = claim.name
+			end
+		end
+		-- The log never decides whether a native owner is waited for.
+		if #names > 0 then pcall(Logger.info, LOG, "Shutdown waits for: %s.", table.concat(names, ", ")) end
+	end
+
 	-- Terminal signal watchers must survive the external cleanup barrier: a second
 	-- TERM while native owners retire still belongs to this transaction.
 	finish = function()
-		if complete or busy or not input_stopped or next(pending) ~= nil then return end
+		if complete or busy or not input_stopped then return end
+		if next(pending) ~= nil then report_wait() return end
 		if not final_started then
 			final_started, busy = true, true
 			for _, claim in ipairs(final_claims) do
@@ -88,7 +103,7 @@ function M.new(opts)
 				end
 			end
 			busy = false
-			if next(pending) ~= nil then return end
+			if next(pending) ~= nil then report_wait() return end
 		end
 		complete = true
 		event_loop.stop()
@@ -130,6 +145,7 @@ function M.new(opts)
 				local ok, failure = xpcall(stop, debug.traceback)
 				if claim and (not ok or failure ~= true) then pending[claim] = true end
 				if not ok then
+					if claim then claim.named = true end
 					if waits_for_native then
 						pcall(Logger.error, LOG, "Shutdown owner '%s' failed: %s", name, tostring(failure))
 					else

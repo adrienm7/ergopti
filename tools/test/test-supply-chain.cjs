@@ -29,10 +29,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
-const { repositoryFiles } = require('../lib/modules.cjs');
+const { repositoryFiles } = require('../lib/modules/modules.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const sbom = require('../build/build-sbom.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

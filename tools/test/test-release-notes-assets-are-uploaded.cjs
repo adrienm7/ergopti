@@ -114,7 +114,7 @@ if (!/^[A-Za-z0-9._+-]+\.tar\.gz$/.test(linuxBundleAsset || '')) {
 const filmAsset = require('child_process')
 	.execFileSync(
 		process.execPath,
-		[repoPaths.abs('tools.ci', 'release-media.cjs'), 'asset', 'promo_film'],
+		[repoPaths.abs('tools.ci', 'release/release-media.cjs'), 'asset', 'promo_film'],
 		{
 			encoding: 'utf8'
 		}
@@ -347,14 +347,26 @@ if (!assetLoop || !/if \[ ! -s "release-assets\/\$asset" \]; then/.test(assetLoo
 } else if (!/if \[ "\$missing" -gt 0 \]; then\n[^\n]*\n\s*exit 1/.test(preflight)) {
 	errors.push(`"${PREFLIGHT}" must exit 1 when any required asset is missing`);
 }
-if (required.length < linked.size + UNLINKED_REQUIRED.length) {
+// A release may lack one app, never half of it: its section stands under a test of its
+// file, and the preflight refuses the file without its checksum.
+const optional = [...release.body.matchAll(/^\s*if \[ -s release-assets\/(\S+) \]; then$/gm)]
+	.map((guard) => guard[1])
+	.filter((name) =>
+		preflight.includes(
+			`if [ -e release-assets/${name} ] && [ ! -s release-assets/${name}.sha256 ]; then`
+		)
+	)
+	.flatMap((name) => [name, `${name}.sha256`]);
+if (optional.length > 2)
+	errors.push(`the Android app alone is optional in a release, not ${optional.join(', ')}`);
+if (required.length < linked.size - optional.length + UNLINKED_REQUIRED.length) {
 	errors.push(
 		`"${PREFLIGHT}" requires ${required.length} asset(s), fewer than the ${linked.size} linked plus ` +
 			`${UNLINKED_REQUIRED.length} feed and checksum files; the list parse drifted or entries were dropped`
 	);
 }
 for (const name of [...linked.keys(), ...UNLINKED_REQUIRED]) {
-	if (!required.includes(name)) {
+	if (!required.includes(name) && !optional.includes(name)) {
 		errors.push(
 			`"${name}" is not in the asset list of "${PREFLIGHT}" (${release.file}): a run whose box ` +
 				'skipped it would publish anyway. Add it to the loop.'

@@ -28,7 +28,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.lib.git_bash import bash_executable  # noqa: E402
+from tools.lib.host.git_bash import bash_executable  # noqa: E402
 
 
 class RuntimeRefused(RuntimeError):

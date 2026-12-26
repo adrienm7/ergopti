@@ -48,7 +48,7 @@ function mirrors({ manifest = MANIFEST, tracked = [], files = {}, main = false }
 				manifest,
 				resolveIds: (given) => given.ids
 			},
-			'../lib/git-paths.cjs': {
+			'../lib/host/git-paths.cjs': {
 				gitPaths: (...args) => {
 					asked.push(args);
 					return tracked;

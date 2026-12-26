@@ -29,8 +29,8 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

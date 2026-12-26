@@ -29,7 +29,7 @@
 'use strict';
 const repoPaths = require('../lib/repo-paths.cjs');
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const p = require('path');

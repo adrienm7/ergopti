@@ -12,8 +12,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import loader from '../../lib/load.cjs';
-import identifiers from '../../../../../lib/identifiers.cjs';
-import products from '../../../../../lib/products.cjs';
+import identifiers from '../../../../../lib/product/identifiers.cjs';
+import products from '../../../../../lib/product/products.cjs';
 
 const { load, fakeProcess } = loader;
 const SCRIPT = 'dev/ahk/bench-ahk-startup.cjs';

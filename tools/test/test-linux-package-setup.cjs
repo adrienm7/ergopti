@@ -13,13 +13,13 @@
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 // The command and its systemd unit bear the application's name.
-const COMMAND = require('../lib/products.cjs').name('app', 'slug');
+const COMMAND = require('../lib/product/products.cjs').name('app', 'slug');
 const assert = require('assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { bashExecutable, bashPath, spawnBashScript } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath, spawnBashScript } = require('../lib/host/git-bash.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -1290,7 +1290,7 @@ else echo "users input uinput"; fi`
 	for (const kind of ['deb', 'rpm']) {
 		const builder = fs.readFileSync(path.join(ROOT, `tools/build/build-linux-${kind}.sh`), 'utf8');
 		// The entry comes from the shared producer with the packager's own
-		// arguments (tools/lib/app-metadata.cjs desktop-entry).
+		// arguments (tools/lib/product/app-metadata.cjs desktop-entry).
 		const producer = builder.match(
 			/node "\$APP_METADATA" desktop-entry --exec "([^"]+)" --icon (\S+)( --autostart)?/
 		);
@@ -1299,7 +1299,7 @@ else echo "users input uinput"; fi`
 		const produced = spawnSync(
 			process.execPath,
 			[
-				path.join(ROOT, 'tools/lib/app-metadata.cjs'),
+				path.join(ROOT, 'tools/lib/product/app-metadata.cjs'),
 				'desktop-entry',
 				'--exec',
 				producer[1],

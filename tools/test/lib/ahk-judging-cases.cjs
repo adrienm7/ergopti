@@ -13,17 +13,13 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const {
-	BatchJudge,
-	limitAfter,
-	openMutants,
-	readSteps,
-	refusedLine
-} = require('../../mutation/ahk-batch.cjs');
+const { BatchJudge, limitAfter } = require('../../mutation/ahk-batch.cjs');
+const { openMutants, readSteps, refusedLine } = require('../../mutation/ahk-steps.cjs');
 const { judging } = require('../../mutation/ahk-judge.cjs');
 const { checkComposing } = require('./ahk-composing-cases.cjs');
 const { checkKeptCoverage } = require('./ahk-kept-coverage-cases.cjs');
 const { checkKillStates } = require('./ahk-kill-state-cases.cjs');
+const { checkModuleTests } = require('./ahk-module-tests-cases.cjs');
 const { checkFitness, ended, keeper, parts } = require('./ahk-fitness-cases.cjs');
 const { AhkLane, capStages, stagesOf } = require('../../mutation/ahk-lane.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
@@ -291,6 +287,7 @@ async function checkVerdicts() {
 	await checkComposing();
 	await checkKillStates();
 	await checkKeptCoverage();
+	await checkModuleTests();
 	await checkAlone();
 	checkSilentTest();
 }

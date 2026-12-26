@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.lib.git_bash import bash_executable  # noqa: E402 (direct-file test needs repository root)
+from tools.lib.host.git_bash import bash_executable  # noqa: E402 (direct-file test needs repository root)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 from repo_paths import rel  # noqa: E402  (the generated path projection)

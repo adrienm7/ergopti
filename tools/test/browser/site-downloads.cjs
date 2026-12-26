@@ -16,7 +16,7 @@
 const assert = require('node:assert/strict');
 const { stageOf } = require('../../lib/platform-stages.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 
 const APP = products.name('app', 'display');
 const STAGE_WORDS = require(repoPaths.abs('site.learn', 'statuses.json')).en;

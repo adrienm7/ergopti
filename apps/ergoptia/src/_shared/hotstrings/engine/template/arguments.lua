@@ -186,7 +186,8 @@ end
 --- Checks a relative path under the personal folder.
 function M.relative_path(registry, text, position)
 	local clean = Util.unescape_tag(text)
-	if clean == "" or Util.length(clean) > registry.limits.relative_path_max_chars or clean:find("[%c\\:]") or clean:sub(1, 1) == "/"
+	-- An empty or absolute path has an empty segment, refused below.
+	if Util.length(clean) > registry.limits.relative_path_max_chars or clean:find("[%c\\:]")
 		or clean:sub(1, 1) == "~" then M.fail("bad_argument", position) end
 	for _, segment in ipairs(Util.split(clean, "/")) do
 		if segment == "" or segment == "." or segment == ".." then M.fail("bad_argument", position) end
@@ -213,7 +214,6 @@ end
 function M.choices(text, separator, position)
 	local options = {}
 	for _, piece in ipairs(Util.split(text, separator)) do options[#options + 1] = Util.literal(piece) end
-	if #options < 1 then M.fail("bad_argument", position) end
 	return options
 end
 

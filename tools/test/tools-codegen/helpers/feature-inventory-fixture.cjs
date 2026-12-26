@@ -12,13 +12,15 @@
 'use strict';
 
 const { expand: repoPath } = require('#paths');
-const { name: productName } = require('../../../lib/products.cjs');
+const { name: productName } = require('../../../lib/product/products.cjs');
 const test = require('node:test');
 const { sandbox } = require('./script-tree-icons.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-feature-inventory.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/settings/codegen-feature-inventory.cjs`;
 
-const mod = require(require('#paths').abs('tools.codegen', 'codegen-feature-inventory.cjs'));
+const mod = require(
+	require('#paths').abs('tools.codegen', 'settings/codegen-feature-inventory.cjs')
+);
 
 const DOCS = repoPath('{ergoptia.docs}');
 
@@ -133,7 +135,7 @@ const input = () => ({
 function inventorySandbox(onEnd) {
 	const box = sandbox(onEnd, [
 		SCRIPT,
-		`${repoPath('{tools.lib}')}/derived-cache.cjs`,
+		`${repoPath('{tools.lib}')}/host/derived-cache.cjs`,
 		'.prettierrc'
 	]);
 	box.write(
@@ -141,8 +143,8 @@ function inventorySandbox(onEnd) {
 		"module.exports = { loadFeatureModel: () => require('../../model.json') };\n"
 	);
 	box.write(
-		`${repoPath('{tools.lib}')}/behavior-capabilities.cjs`,
-		"module.exports = { loadBehaviors: () => require('../../behaviors.json') };\n"
+		`${repoPath('{tools.lib}')}/features/behavior-capabilities.cjs`,
+		"module.exports = { loadBehaviors: () => require('../../../behaviors.json') };\n"
 	);
 	return box;
 }

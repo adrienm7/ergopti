@@ -55,7 +55,7 @@ Test("toml flat writer: owned rows render sorted, three blank lines before a chi
 _TFWR_RetainedRecords() {
 	Five := "`n`n`n`n`n"
 	AssertEqual("", _TFWR_Mismatches([
-		["[a]`ny=5`nx = 2`n", "[a]`ny=5`nx = 1 # c`n", _TCWR_Set("a", "x", 2)],
+		["[a]`ny=5`nx = 2 # c`n", "[a]`ny=5`nx = 1 # c`n", _TCWR_Set("a", "x", 2)],
 		["[a]`ny=5`nx = 1 # c`nw = 2`nz = 1`n", "[a]`ny=5`nx = 1 # c`n", [_TCWR_Set("a", "z", 1), _TCWR_Set("a", "w", 2)]],
 		["# top`n[a]`nx = 2`n", "# top`n[a]`nx = 1`n", _TCWR_Set("a", "x", 2)],
 		["[a] # c`nx = 2`n", "[a] # c`nx = 1`n", _TCWR_Set("a", "x", 2)], ["[a]`nx = 2`n[b]`n", "[a]`nx=1`n[b]`n", _TCWR_Set("a", "x", 2)],
@@ -126,7 +126,7 @@ _TFWR_InlineRecords() {
 	Gone := Map("delete", true)
 	_TLSB_Rows(_TOML_InlineTableRewriteRecord, [
 		["s:t = { a = 2, b = 1 } # c", "t = { a = 1, b = 1 } # c", Map("a", Change(2))], ["s:t = { b = 1 }", "t = { a = 1, b = 1 }", Map("a", Gone)],
-		["s:t = {}", "t = { a = 1 }", Map("a", Gone)], ["s:t = { a = 1}", "t = {}", Map("a", Change(1))], ["s:t = {}", "t = {}", Map("a", Gone)],
+		["s:t = {}", "t = { a = 1 }", Map("a", Gone)], ["s:t = { a = 1}", "t = {}", Map("a", Change(1))], ["s:t = {}", "t = {}", Map("a", Gone)], ["s:t = { a = 5}", "t = { }", Map("a", Change(5))],
 		["s:t = { a = 5, b = 1}", "t = { a.x = 1, b = 1, a.y = 2}", Map("a", Change(5))], ['s:t =`t{ "x y" = "v"}', "t =`t{}", Map("x y", Change("v"))],
 		["s:t = {A = 1, a = 3}", "t = {A = 1, a = 2}", Map("a", Change(3))],
 		["ValueError: An inline edit requires an assignment record", "t", Map()], ["ValueError: An inline edit requires a table container", "t = 1", Map()],
@@ -145,7 +145,7 @@ _TFWR_ArrayPartitions() {
 		["i:1", ["a"], ["A"], false], ["i:0", ["a", "c"], ["a", "b"]]])
 	Document := Map("a", Map("b", 1, "c", 2), "d", 3)
 	_TLSB_Rows(_TOML_WithoutNamespaces, [["{a={c=i:2}|d=i:3}", Document, [["a", "b"]]], ["{d=i:3}", Document, [["a"]]], ["{a={}|d=i:3}", Document, [["a", "b"], ["a", "c"]]],
-		["{a={b=i:1|c=i:2}|d=i:3}", Document, [["z", "y"], ["d", "x"], ["a", "z"]]]])
+		["{a={b=i:1|c=i:2}|d=i:3}", Document, [["z", "y"], ["d", "x"], ["a", "z"], ["a", "z", "c"]]]])
 	AssertEqual("{a={b=i:1|c=i:2}|d=i:3}", _TLSB_Show(Document), "the source model is never changed")
 	Sections := Map("r", Map("x", 1), "r.s", Map(), "rs", Map(), "p", Map("y", 1))
 	AssertTrue(_TOML_ArrayProjectionSections(Sections, []) == Sections, "without arrays the model is used as it is")
@@ -153,3 +153,25 @@ _TFWR_ArrayPartitions() {
 		['{"q.q".n={}|x={}}', Map("x", Map()), [["q.q", "n", "z"]]], ["{r.s={}}", Map("r", Map(), "r.s", Map()), [["r"], ["r", "s", "t"]]]])
 }
 Test("toml flat writer: table arrays partition the model by exact namespace", _TFWR_ArrayPartitions)
+
+; What the writer makes of a file with an array of tables: its new text, or nothing.
+_TFWR_Admitted(Update, Prefixes := [], Changes := 0) {
+	Listed := "[[a.list]]`nx = 1`n", Source := Listed . "[settings]`nowned = 1`n"
+	Given := Map("source", Source, "seen", Map("settings", Map("owned", 1)), "after", Map("settings", Map("owned", 2)), "candidate", "[settings]`nowned = 2`n", "roots", [["a", "list"]])
+	for Name, Value in Changes || Map()
+		Given[Name] := Value
+	Flat := (Sections) => _TOML_FlatDocument(_TOML_ArrayProjectionSections(Sections, Given["roots"]))
+	Answer := _TOML_AdmitForeignTableArrays(Given["source"], TOML_ParseDocument(Given["source"]), Flat(Given["seen"]), Given["after"], Given["candidate"], Update ? [Update] : [], Prefixes)
+	return Answer is Map ? StrReplace(Answer["content"], "`n", "/") : Answer
+}
+
+_TFWR_ArrayAdmission() {
+	Owned := { Section: "settings", Key: "owned", Value: 2 }
+	_TLSB_Rows(_TFWR_Admitted, [["s:" . Chr(0xFEFF) . "[[a.list]]/x = 1/[settings]/owned = 2/", Owned],
+		["i:0", Owned, [], Map("source", "[settings]`nowned = 1`n", "roots", [])], ["i:0", Owned, [], Map("seen", Map("settings", Map("owned", 7)))],
+		["i:0", { Section: "a", Key: "list", Value: 2 }], ["i:0", { Section: "A.LIST", Key: "x", Value: 2 }],
+		["i:0", { Section: "A", Key: "b", Value: 2 }, [], Map("source", "[[a.b.c]]`nx = 1`n[settings]`nowned = 1`n", "roots", [["a", "b", "c"]])],
+		["i:0", Owned, ["a"]], ["i:0", Owned, ["A"]], ["i:0", Owned, ["a.list.x"]], ["i:0", Owned, ["A.LIST.x"]],
+		["ValueError: The canonical TOML candidate differs outside its retained table arrays", Owned, [], Map("after", Map("settings", Map("owned", 3)))]])
+}
+Test("toml flat writer: a file with table arrays is written only beside them, in any case", _TFWR_ArrayAdmission)

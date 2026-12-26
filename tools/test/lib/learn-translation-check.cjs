@@ -26,9 +26,9 @@
 'use strict';
 
 const { createHash } = require('node:crypto');
-const { figuresOf } = require('../../lib/figures.cjs');
-const { addressedWords } = require('../../lib/french-voice.cjs');
-const { MAX_WORDS, longSentences } = require('../../lib/sentences.cjs');
+const { figuresOf } = require('../../lib/text/figures.cjs');
+const { addressedWords } = require('../../lib/text/french-voice.cjs');
+const { MAX_WORDS, longSentences } = require('../../lib/text/sentences.cjs');
 
 /** The front-matter keys a translation writes; it takes the others from the English page. */
 const WORD_KEYS = Object.freeze([

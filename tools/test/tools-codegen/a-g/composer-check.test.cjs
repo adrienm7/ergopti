@@ -18,9 +18,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, repoPaths, withTree, runScript, read, put } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-composer-check.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-composer-check.cjs`;
 const DIR = `${repoPaths.rel('ergoptia.shared')}/layouts/data/composer_check`;
-const OUTPUT = `${DIR}/composed.keylayout`;
+const OUTPUT = `${repoPaths.rel('layouts')}/_generated/common/data/composer_check/composed.keylayout`;
 
 // Serialises what it was handed, so the test sees what the script passed on.
 const LOADER = `'use strict';
@@ -40,7 +40,7 @@ module.exports.loadComposer = () => ({
 const tree = (declaration) => ({
 	copy: [SCRIPT],
 	files: {
-		[`${repoPath('{tools.lib}')}/layout-composer.cjs`]: LOADER,
+		[`${repoPath('{tools.lib}')}/layouts/layout-composer.cjs`]: LOADER,
 		[`${DIR}/composition.json`]: JSON.stringify(declaration)
 	}
 });

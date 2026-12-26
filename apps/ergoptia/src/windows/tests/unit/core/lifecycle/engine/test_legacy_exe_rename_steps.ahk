@@ -50,6 +50,7 @@ _LRS_TheNames() {
 			"C:\a\" . Identifiers.App.EXE, 0, "", 0)
 		AssertEqual(Expected, LegacyRename_IsLegacyExe(Path), Path)
 	AssertEqual(0, LegacyRename_IsLegacyExe(5))
+	AssertEqual(0, LegacyRename_IsLegacyExe(Map()), "an object is no path")
 	AssertEqual("D:\my app\" . Identifiers.App.EXE, LegacyRename_TargetPath("D:\my app\" . LEGACY_EXE_NAME))
 	AssertEqual(Stem . ".lnk", LegacyRename_StartupLinkName())
 }

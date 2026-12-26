@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const section = require('../lib/competitors-readme.cjs');
+const section = require('../lib/site/competitors/competitors-readme.cjs');
 const PACKAGES = repoPaths.rel('packages');
 
 const URL_OF = 'https://planted.example.org/';

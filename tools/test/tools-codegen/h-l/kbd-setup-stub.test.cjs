@@ -20,7 +20,7 @@ const crypto = require('node:crypto');
 const vm = require('node:vm');
 const { withSandbox } = require('../helpers/script-tree-apps.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-kbd-setup-stub-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-kbd-setup-stub-js.cjs`;
 const DEFAULTS = `${repoPath('{ergoptia.shared}')}/layouts/data/defaults.json`;
 const DIR = `${repoPath('{editor}')}/_generated/layout_editor`;
 const META = `${DIR}/kbd_setup_stub.js`;
@@ -38,8 +38,8 @@ function tree({ available = true, defaults } = {}) {
 			'manifest/paths.json'
 		],
 		files: {
-			[`${repoPath('{tools.lib}')}/generator.cjs`]: `'use strict';
-module.exports = { kbdDll: (name) => {
+			[`${repoPath('{tools.lib}')}/layouts/generator.cjs`]: `'use strict';
+module.exports = { windowsBuild: (name) => {
 	if (name !== 'installer.cjs') throw new Error('unexpected module ' + name);
 	return {
 		STUB_FILE: 'Stub_Setup.exe',
@@ -108,7 +108,7 @@ test('without makensis nothing is written', () => {
 	withSandbox(tree({ available: false }), (box) => {
 		const result = box.run(SCRIPT);
 		assert.notEqual(result.status, 0);
-		assert.match(result.stderr, /makensis is required \(tools\/ci\/ubuntu_apt\.py nsis\)/);
+		assert.match(result.stderr, /makensis is required \(tools\/ci\/runner\/ubuntu_apt\.py nsis\)/);
 		assert.ok(!box.exists(EXE) && !box.exists(META));
 	});
 });

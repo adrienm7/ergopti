@@ -59,7 +59,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -167,7 +167,7 @@ const {
 	classifyMenuRow,
 	validateMenuAvailability,
 	validateChildTemplates
-} = require('../lib/menu-row-availability.cjs');
+} = require('../lib/menu/menu-row-availability.cjs');
 
 const PLATFORMS = ['ahk', 'hs', 'linux'];
 
@@ -341,7 +341,9 @@ function run() {
 		// The feature tables and the menu tables are one coverage: concatenating
 		// the two sources is valid TOML, since menu.toml holds only [menu].
 		coverage = readCoverage(
-			fs.readFileSync(MANIFEST, 'utf8') + '\n' + require('../lib/menu-source.cjs').readMenuSource()
+			fs.readFileSync(MANIFEST, 'utf8') +
+				'\n' +
+				require('../lib/menu/menu-source.cjs').readMenuSource()
 		);
 	} catch (error) {
 		console.error('\x1b[31m[ERROR] platform coverage:\x1b[0m');

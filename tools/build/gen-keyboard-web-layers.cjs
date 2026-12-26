@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Writes @ergopti/keyboard-web _generated/web/nav_layers.js: Ergopti's
  * recommended layer file (layers.recommended.toml) resolved for each OS by the
- * JavaScript reference loader ({tools.lib}/keymap-layers.cjs), with each
+ * JavaScript reference loader ({tools.lib}/layouts/keymap-layers.cjs), with each
  * resolution's canonical text form and the editor group and label key of the
  * vocabulary action it comes from (layer_actions.toml).
  *
@@ -30,7 +30,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const Layers = require('../lib/keymap-layers.cjs');
+const Layers = require('../lib/layouts/keymap-layers.cjs');
 
 // ============================
 // ======= 1/ Constants =======
@@ -47,7 +47,7 @@ const OUT = repoPaths.abs(
 /** This generator, as the header of its output names it. */
 const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));
 /** The reference loader that resolves the layers. */
-const LOADER = repoPaths.rel('tools.lib', 'keymap-layers.cjs');
+const LOADER = repoPaths.rel('tools.lib', 'layouts/keymap-layers.cjs');
 
 // ============================
 // ======= 2/ Projection ======

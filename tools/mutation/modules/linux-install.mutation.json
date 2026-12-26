@@ -1,0 +1,669 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "shell",
+			"mutate": ["{ergoptia.linux}/install/*.sh", "{ergoptia.linux}/install/startup/*.sh"],
+			"tests": [
+				"{tools.test}/test-linux-*.cjs",
+				"{tools.test}/test-linux-*.py",
+				"{tools.test}/test-opensuse-ci-origin.cjs",
+				"{ergoptia.linux}/tests/hardware/core/test_session_lock.py",
+				"{ergoptia.linux}/tests/hardware/core/test_startup_desktop.py"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/install/stop_sessions.sh",
+			"source": "[[ \"$uid\" =~ ^[0-9]+$ ]] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "errexit already ends the script with status 1 on the failed test; the guard spells that out."
+		},
+		{
+			"file": "{ergoptia.linux}/install/build_native_luv.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned before it is read: the argument count is checked first, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/build_native_luv.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "The script has no pipeline."
+		},
+		{
+			"file": "{ergoptia.linux}/install/build_native_luv.sh",
+			"source": "[[ \"$INCLUDE_DIR\" == /* && -f \"$INCLUDE_DIR/lua.h\" ]] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "errexit already ends the script with status 1 on the failed test; the guard spells that out."
+		},
+		{
+			"file": "{ergoptia.linux}/install/build_native_luv.sh",
+			"source": "[[ -f \"$BUILD/luv.so\" && ! -L \"$BUILD/luv.so\" ]] || exit 1",
+			"original": " || exit 1",
+			"replacement": "",
+			"reason": "errexit already ends the script with status 1 on the failed test; the guard spells that out."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "before=\"$(stat -c '%d:%i:%f:%s:%y:%z' -- \"$marker\")\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "The first observation stays empty, so it cannot equal the second and the marker is refused all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "after=\"$(stat -c '%d:%i:%f:%s:%y:%z' -- \"$marker\")\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "The second observation stays empty, so it cannot equal the first and the marker is refused all the same."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "expected=\"$(printf '2\\n' | sha256sum)\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "A failed digest leaves an expected value that no read digest equals."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "[ -e \"${source_pack}\" ] || continue",
+			"original": "[ -e \"${source_pack}\" ]",
+			"replacement": "true",
+			"reason": "An unmatched glob names no user file, which the next test skips."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "[ -e \"${source_pack}\" ] || continue",
+			"original": "[ -e \"${source_pack}\" ] || continue",
+			"replacement": ":",
+			"reason": "An unmatched glob names no user file, which the next test skips."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "rm -f -- \"${marker_tmp}\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "The function returns 1 on the next line whether or not the removal succeeds."
+		},
+		{
+			"file": "{ergoptia.linux}/install/canonical_packs.sh",
+			"source": "rm -f -- \"${marker_tmp}\" || return 1",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The function returns 1 on both branches."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned or counted before it is read, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "No pipeline outside a process substitution is read for its status."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "set -uo pipefail",
+			"original": "-uo pipefail",
+			"replacement": "-o pipefail",
+			"reason": "Every variable the script reads is set or defaulted, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "set -uo pipefail",
+			"original": "-uo pipefail",
+			"replacement": "-u",
+			"reason": "No pipeline in the script is read for its status."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "With no command printed, every caller then runs an empty name, which fails just as the refusal did."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "if ! \"$first\" && _same_tree \"$source\" \"$GNOME_TARGET\"; then return 0; fi",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ ! -L \"$GNOME_TARGET\" ] || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "grep -Fqs \"\\\"uuid\\\": \\\"${GNOME_FOCUS_UUID}\\\"\" \"$GNOME_TARGET/metadata.json\" || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "kept=()",
+			"original": "kept=()",
+			"replacement": ":",
+			"reason": "Bash expands a declared array without elements, even under nounset."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "reader=\"$(_first_command kreadconfig6 kreadconfig5)\" || return 0",
+			"original": " || return 0",
+			"replacement": "",
+			"reason": "With no reader the next command fails and takes the same return 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "if ! \"$first\" && _same_tree \"$source\" \"$KWIN_TARGET\"; then return 0; fi",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ ! -L \"$KWIN_TARGET\" ] || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "grep -Fqs \"\\\"Id\\\": \\\"${KWIN_FOCUS_ID}\\\"\" \"$KWIN_TARGET/metadata.json\" || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned or defaulted before it is read, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "No pipeline status decides anything that the digest comparison does not already decide."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "bash \"${BASH_SOURCE[0]}\" disable || exit",
+			"original": " || exit",
+			"replacement": "",
+			"reason": "errexit already ends the script with the status of the failed disable."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "trap - EXIT",
+			"original": "trap - EXIT",
+			"replacement": ":",
+			"reason": "Bash does not run the EXIT trap again from an exit inside it."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "previous_desktop_digest=",
+			"original": "previous_desktop_digest=",
+			"replacement": ":",
+			"reason": "It is read only when a previous entry exists, and is then assigned first."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "IFS= read -r -d '' prefix < <(CDPATH= cd -Pe -- \"$account_home/.local\" && printf '%s\\0' \"$PWD\") || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "A folder that cannot be entered leaves the prefix empty, which the comparison below never accepts as this launcher's."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eo pipefail",
+			"reason": "Every variable is assigned before it is read, so nounset has nothing to catch."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "set -euo pipefail",
+			"original": "-euo pipefail",
+			"replacement": "-eu",
+			"reason": "The piped writers read files already known to be regular, so no pipeline fails on its first command."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "new_exec=\"$(ergopti_systemd_exec \"$COMMAND\")\" || exit 78",
+			"original": " || exit 78",
+			"replacement": "",
+			"reason": "The command's path fails only if the former command's does, and that line stops first."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "new_exec=\"$(ergopti_systemd_exec \"$COMMAND\")\" || exit 78",
+			"original": "exit 78",
+			"replacement": "exit 0",
+			"reason": "The command's path fails only if the former command's does, and that line stops first."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/desktop_entry.sh",
+			"source": "if [ \"${ERGOPTI_DESKTOP_DIRECT_EXEC:-false}\" = true ]; then",
+			"original": "false",
+			"replacement": "",
+			"reason": "An empty default differs from « true » just as « false » does."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/desktop_entry.sh",
+			"source": "original=\"$(sha256sum < \"$file\")\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "An unreadable file leaves an empty first digest, which the second one never equals."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "done 2>/dev/null <\"$1\" || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Its only caller runs it left of ||, where errexit is off, and reads nothing of this status."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "done 2>/dev/null <\"$1\" || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Its only caller runs it left of ||, where errexit is off, and reads nothing of this status."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "kill -TERM \"${holders[@]}\" 2>/dev/null || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The function runs left of ||, where errexit is off: a refused signal is then caught by the lock wait."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "kill -TERM \"${holders[@]}\" 2>/dev/null || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The function runs left of ||, where errexit is off: a refused signal is then caught by the lock wait."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "bash \"$DRIVER_ROOT/install/compositor_focus.sh\" install \"$DRIVER_ROOT\" 9>&- || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "errexit ignores a failure left of && as it does left of ||."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "bash \"$DRIVER_ROOT/install/start_at_login.sh\" migrate 9>&- || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "errexit ignores a failure left of && as it does left of ||."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "&& exec \"$BASH\" \"$DRIVER_ROOT/install/startup/public_names.sh\" rename \"${DRIVER_ROOT%/lib/ergopti/linux}\" \"$names_config\" ) 9>&- || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "errexit ignores a failure left of && as it does left of ||."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ -d \"$target\" ] && [ ! -L \"$target\" ] || return 1",
+			"original": "[ -d \"$target\" ]",
+			"replacement": "true",
+			"reason": "Its callers compare only an existing target folder; the guard stands in case one does not."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "--method \"org.kde.kwin.Scripting.$1\" \"${@:2}\" >/dev/null 2>&1 || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "--method \"org.kde.kwin.Scripting.$1\" \"${@:2}\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ -d \"$GNOME_TARGET\" ] && [ ! -L \"$GNOME_TARGET\" ] || return 0",
+			"original": "[ -d \"$GNOME_TARGET\" ]",
+			"replacement": "true",
+			"reason": "An absent folder holds no metadata, so the next line returns as well; the guard stays before the removal."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ -d \"$GNOME_TARGET\" ] && [ ! -L \"$GNOME_TARGET\" ] || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "gnome-extensions disable \"$GNOME_FOCUS_UUID\" >/dev/null 2>&1 || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "gnome-extensions disable \"$GNOME_FOCUS_UUID\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "gsettings set org.gnome.shell enabled-extensions \"[${joined}]\" >/dev/null 2>&1 || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "gsettings set org.gnome.shell enabled-extensions \"[${joined}]\" >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "--method org.kde.KWin.reconfigure >/dev/null 2>&1 || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "--method org.kde.KWin.reconfigure >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ -d \"$KWIN_TARGET\" ] && [ ! -L \"$KWIN_TARGET\" ] || return 0",
+			"original": "[ -d \"$KWIN_TARGET\" ]",
+			"replacement": "true",
+			"reason": "An absent folder holds no metadata, so the next line returns as well; the guard stays before the removal."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "[ -d \"$KWIN_TARGET\" ] && [ ! -L \"$KWIN_TARGET\" ] || return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"reason": "No caller reads this status and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "\"$writer\" --file kwinrc --group Plugins --key \"${KWIN_FOCUS_ID}Enabled\" --delete >/dev/null 2>&1 || true",
+			"original": " || true",
+			"replacement": "",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "\"$writer\" --file kwinrc --group Plugins --key \"${KWIN_FOCUS_ID}Enabled\" --delete >/dev/null 2>&1 || true",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "if [ \"$pid\" != \"$$\" ] && [ \"$pid\" != \"${BASHPID:-$$}\" ]; then holders+=(\"$pid\"); fi",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The function runs in the main shell, where BASHPID is $$; kept so that it can never signal its own shell."
+		},
+		{
+			"file": "{ergoptia.linux}/install/launch.sh",
+			"source": "if [ \"$pid\" != \"$$\" ] && [ \"$pid\" != \"${BASHPID:-$$}\" ]; then holders+=(\"$pid\"); fi",
+			"original": "$$",
+			"replacement": "",
+			"reason": "The function runs in the main shell, where BASHPID is $$; kept so that it can never signal its own shell."
+		},
+		{
+			"file": "{ergoptia.linux}/install/native_modules_env.sh",
+			"source": "if [ -L \"$modules\" ] || [ ! -d \"$modules\" ] \\",
+			"original": "[ ! -d \"$modules\" ]",
+			"replacement": "false",
+			"reason": "No file exists below what is not a folder, so the last test refuses it too; kept to say what is required."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership.sh",
+			"source": "[[ \"$relative\" != */ ]] || return 1",
+			"original": "[[ \"$relative\" != */ ]] || return 1",
+			"replacement": ":",
+			"reason": "find lists files only and every prefix is admitted before, so no listed path reaches this; kept so ownership does not depend on the callers."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership.sh",
+			"source": "[[ \"$relative\" != */ ]] || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "find lists files only and every prefix is admitted before, so no listed path reaches this; kept so ownership does not depend on the callers."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership.sh",
+			"source": "[[ \"$relative\" != */ ]] || return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "find lists files only and every prefix is admitted before, so no listed path reaches this; kept so ownership does not depend on the callers."
+		},
+		{
+			"file": "{ergoptia.linux}/install/ownership.sh",
+			"source": "return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "find lists files only and every prefix is admitted before, so no listed path reaches this; kept so ownership does not depend on the callers."
+		},
+		{
+			"file": "{ergoptia.linux}/install/setup_permissions.sh",
+			"source": "if [ ! -e /etc/udev/rules.d/99-ergopti-uinput.rules ] && [ ! -L /etc/udev/rules.d/99-ergopti-uinput.rules ]; then",
+			"original": "[ ! -L /etc/udev/rules.d/99-ergopti-uinput.rules ]",
+			"replacement": "true",
+			"reason": "A dangling link was refused above, so an absent file is no link; kept because this writes in /etc as root."
+		},
+		{
+			"file": "{ergoptia.linux}/install/setup_permissions.sh",
+			"source": "if [ ! -e /etc/modules-load.d/ergopti-uinput.conf ] && [ ! -L /etc/modules-load.d/ergopti-uinput.conf ]; then",
+			"original": "[ ! -L /etc/modules-load.d/ergopti-uinput.conf ]",
+			"replacement": "true",
+			"reason": "A dangling link was refused above, so an absent file is no link; kept because this writes in /etc as root."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "done < \"$desktop_previous\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "errexit is on here: a failed write or redirection ends the script with status 1 without the guard."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "done < \"$desktop_previous\" || return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "errexit is on here: a failed write or redirection ends the script with status 1 without the guard."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "if ! \"$last_newline\"; then printf '\\n' || return 1; fi",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "errexit is on here: a failed write or redirection ends the script with status 1 without the guard."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "if ! \"$last_newline\"; then printf '\\n' || return 1; fi",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "errexit is on here: a failed write or redirection ends the script with status 1 without the guard."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "printf 'Hidden=%s\\nX-Ergopti-Startup=true\\n' \"$hidden\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "errexit is on here: a failed write or redirection ends the script with status 1 without the guard."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "printf 'Hidden=%s\\nX-Ergopti-Startup=true\\n' \"$hidden\" || return 1",
+			"original": "return 1",
+			"replacement": "return 0",
+			"reason": "errexit is on here: a failed write or redirection ends the script with status 1 without the guard."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "mapfile -t exec_lines < <(\"$tool_grep\" '^ExecStart=' \"$FORMER_UNIT\" || true)",
+			"original": " || true",
+			"replacement": "",
+			"reason": "The status of a process substitution is read by nothing; kept for a caller that would read it."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "mapfile -t exec_lines < <(\"$tool_grep\" '^ExecStart=' \"$FORMER_UNIT\" || true)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The status of a process substitution is read by nothing; kept for a caller that would read it."
+		},
+		{
+			"file": "{ergoptia.linux}/install/messages.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
+			"original": "while ",
+			"replacement": "while ! ",
+			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+		},
+		{
+			"file": "{ergoptia.linux}/install/startup/public_names.sh",
+			"source": "made=\"$(\"$tool_mktemp\" \"${2%/*}/.name-copy.XXXXXX\")\" || return 1",
+			"original": " || return 1",
+			"replacement": "",
+			"reason": "errexit ends the script on the failed temporary file without the guard."
+		}
+	]
+}

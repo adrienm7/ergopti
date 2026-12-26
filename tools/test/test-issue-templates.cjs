@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { parseIssueFormYaml } = require('./support/issue-form-yaml.cjs');
-const { LABELS_FILE } = require('../ci/repository-labels.cjs');
+const { LABELS_FILE } = require('../ci/runner/repository-labels.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');

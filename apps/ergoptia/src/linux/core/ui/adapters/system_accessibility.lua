@@ -4,7 +4,7 @@
 --- MODULE: System Accessibility Settings (Linux)
 --- DESCRIPTION:
 --- Reads the desktop's accessibility settings the GNOME schemas expose, which
---- most GTK desktops honour: whether a screen reader is enabled, high contrast,
+--- most GTK desktops honor: whether a screen reader is enabled, high contrast,
 --- animations and the text scale.
 ---
 --- FEATURES & RATIONALE:

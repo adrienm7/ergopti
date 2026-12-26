@@ -58,13 +58,13 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
-require('../lib/config-key-source-view.cjs').install(); // driver source may name a generated constant
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver source may name a generated constant
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -623,7 +623,7 @@ for (const locale of [
 		errors.push(`${locale}: Agent IA needs its localized unready reason.`);
 }
 
-const availability = require('../lib/menu-row-availability.cjs');
+const availability = require('../lib/menu/menu-row-availability.cjs');
 const disabledBase = {
 	id: 'agent',
 	disabled: true,
@@ -668,7 +668,7 @@ for (const [driver, why] of Object.entries(KNOWN_ORDER_DIVERGENCES)) {
 // Disabled metadata remains rejected by the same inert owner on every compiler path.
 {
 	const assert = require('node:assert/strict');
-	const { classifyMenuRow } = require('../lib/menu-row-availability.cjs');
+	const { classifyMenuRow } = require('../lib/menu/menu-row-availability.cjs');
 	for (const [type, reason] of [
 		['section_header', /section header needs a caption without behavior metadata/],
 		['label', /inert label needs an identity and caption without behavior metadata/]

@@ -23,7 +23,7 @@ the README, so the layout itself has been stable since its release [2].
   ring and pinky fingers of their right hand. They first suspected Dvorak's `L` and
   `S` placement and began trying other layouts [1]. They later concluded that the
   real cause was desk height, not the layout [1]. They learned "one or two dozen"
-  layouts and gave up on most of them in favour of MTGAP [1].
+  layouts and gave up on most of them in favor of MTGAP [1].
 - **Starting from Sturdy.** In its default configuration, Oxeylyzer generates
   Oxey's Sturdy layout [1][3]. The author had "a few nitpicks" with Sturdy. They
   forked Oxeylyzer and changed its source code to filter out some bigrams they
@@ -231,7 +231,7 @@ The README has its own "Shortcomings and Mitigations" section [1]:
   definition [1].
 - **Analyzer blind spots.** These are given as the reason the punctuation is
   hand-tuned, and they also apply to every number in the table: Shift and
-  punctuation layers are not modelled [1].
+  punctuation layers are not modeled [1].
 - **Left-to-right roll bias.** The author acknowledges it and argues that it
   does not dominate the feel [1]. No independent study of this was found.
 - **Deviations from QWERTY punctuation** (`<` and `>` flipped, `_` and `-`

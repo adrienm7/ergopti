@@ -64,7 +64,6 @@ _desktop_is() {
 _publish_tree() {
 	local source="$1" target="$2" file relative
 	[ -L "$target" ] && return 1
-	install -d -- "$target" || return 1
 	while IFS= read -r -d '' file; do
 		relative="${file#"$source"/}"
 		install -D -m 644 -- "$file" "$target/$relative" || return 1
@@ -95,7 +94,6 @@ _first_command() {
 
 # Asks the running KWin to load or unload a script; harmless without KWin.
 _kwin_scripting() {
-	command -v gdbus >/dev/null 2>&1 || return 0
 	gdbus call --session --dest org.kde.KWin --object-path /Scripting \
 		--method "org.kde.kwin.Scripting.$1" "${@:2}" >/dev/null 2>&1 || true
 }
@@ -154,7 +152,6 @@ _remove_gnome() {
 		enabled="$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)"
 		if [[ "$enabled" == *"'${GNOME_FOCUS_UUID}'"* ]]; then
 			kept=()
-			enabled="${enabled#@as }"
 			enabled="${enabled#[}"
 			enabled="${enabled%]}"
 			IFS=',' read -r -a entries <<< "$enabled"

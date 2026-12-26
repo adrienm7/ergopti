@@ -40,7 +40,7 @@ const { verifyAggregate } = require('./linux-ci-evidence.cjs');
 const { run } = require('./run-linux-window-switch-receipts.cjs');
 const { spawnSync } = require('node:child_process');
 const crypto = require('node:crypto');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const NATIVE = 'tools/test/run-linux-window-switch-receipts.cjs';
@@ -131,7 +131,8 @@ function validate(root) {
 	assert.equal(Pipeline.stepField(step, 'timeout-minutes'), '4', 'native step is bounded');
 	const command = Pipeline.stepField(step, 'run');
 	assert.match(command, /set -euo pipefail/);
-	const apt = (line) => /^sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/ubuntu_apt\.py" /.test(line);
+	const apt = (line) =>
+		/^sudo python3 "\$GITHUB_WORKSPACE\/tools\/ci\/runner\/ubuntu_apt\.py" /.test(line);
 	assert.equal(
 		Pipeline.runOf(step).filter(apt).length,
 		0,
@@ -584,7 +585,7 @@ async function main() {
 		if (name === '../lint/check-mount-edits.cjs') return { rangeMismatches: () => [] };
 		if (name === './lib/nearest-ahk-tests.cjs') return { nearestAhkTests: (tests) => tests };
 		// The range's changed paths, as Git's inventory reader returns them.
-		if (name === '../lib/git-paths.cjs') return { gitPaths: () => [changed] };
+		if (name === '../lib/host/git-paths.cjs') return { gitPaths: () => [changed] };
 		if (name === 'node:child_process')
 			return {
 				execFileSync: () => `${changed}\0`,
@@ -648,7 +649,8 @@ async function main() {
 			'tools/test/validate-ahk-suite-manifest.cjs',
 			'tools/test/validate-ahk-e2e-manifest.cjs',
 			'tools/test/test-ahk-test-coverage.cjs',
-			'tools/lib/script-source.cjs',
+			require('../lib/repo-paths.cjs').rel('tools.lib', 'android-app.cjs'),
+			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
 			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',
 			'tools/test/run-js-suite.cjs',

@@ -29,7 +29,7 @@ const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { shared } = require('../lib/paths.cjs');
-const { RECOMMENDED_PATH } = require('../lib/keymap-layers.cjs');
+const { RECOMMENDED_PATH } = require('../lib/layouts/keymap-layers.cjs');
 
 // ============================
 // ======= 1/ Fixtures ========

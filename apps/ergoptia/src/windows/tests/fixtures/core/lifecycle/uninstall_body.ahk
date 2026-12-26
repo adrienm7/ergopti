@@ -32,7 +32,7 @@ DllCall(Target, Parts*) {
 	Types := ""
 	loop Parts.Length
 		Types .= Mod(A_Index, 2) ? Parts[A_Index] . " " : (Parts[A_Index] is Buffer ? "[" . Parts[A_Index].Size . "]" : Parts[A_Index]) . " "
-	Status := Story.Ask("random", 0, Target . " " . Trim(Types))
+	Status := Story.Ask("random", 0, Target . " " . Trim(Types) . " " . Phase())
 	loop 16
 		NumPut("UChar", 0x0A + A_Index, Parts[4], A_Index - 1)
 	return Status
@@ -48,7 +48,8 @@ Updater_IsLocalSource() => Story.Ask("source", 0)
 _Updater_PowerShellPath() => "ps.exe"
 _Updater_QuoteCreateProcessArg(Text) => StrReplace(Text, A_ScriptFullPath, "ITSELF")
 ShellRunner_WinPsArgv(First, Rest*) => (First.Push(Rest*), First)
-Ui_MsgBox(Text, Title, Options) => Story.Ask("box", InStr(Text, "erase_question") ? "No" : "Yes", Text . "," . Title . "," . Options)
+Ui_MsgBox(Text, Title, Options) => Story.Ask("box", InStr(Text, "erase_question") ? "No" : "Yes", Text . "," . Title . "," . Options . "," . Phase())
+Phase() => UninstallState().Has("Owner") ? "phase " . UninstallState()["Owner"]["Phase"] : "no owner"
 LifecycleNoteExitRequester(Who) => Story.Ask("note", 1, Who)
 ExitApp(Code := 0) => Story.Ask("exit", 0, "phase " . UninstallState()["Owner"]["Phase"])
 Sleep(Delay) => Story.Ask("sleep", 0, Delay)
@@ -91,6 +92,14 @@ Revoked(Call) {
 for Call in ["root", "box", "create", "resume", "exit"]
 	Story.One("revoked at " . Call, Revoked.Bind(Call), , "I|resume|note")
 
+; Another removal takes the place of this one during a call, which answers Answer or raises it.
+Taken(Answer) => (UninstallState()["Owner"] := Map("Phase", "another"), Answer is Error ? Raised(Answer) : Answer)
+Raised(Err) {
+	throw Err
+}
+for Name, Answer in Map("read1", Error("held"), "root1", "\", "box1", "No", "box2", "Cancel", "box2 ", "No")
+	Story.One("taken over at " . Name . (Answer is Error ? "" : " <" . Answer . ">"), Asked, Map(Trim(Name), Taken.Bind(Answer)))
+Story.One("a local version", Asked, Map("source1", 1))
 Story.Each("commit", () => Commit(Holder()), , "^close\d$")
 Story.One("commit of nothing", () => Commit(0)), Story.One("commit for a reload", () => Commit(Holder(), "Reload")), Story.One("commit too soon", () => Commit(Holder("Preparing"))), Story.One("commit without a phase", () => Commit((Owner := Holder(), Owner.Delete("Phase"), Owner)))
 Story.One("commit after the worker ended", () => Commit(Holder()), Map("wait1", 0))

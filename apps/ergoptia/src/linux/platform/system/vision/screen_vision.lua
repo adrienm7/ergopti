@@ -4,8 +4,8 @@
 --- MODULE: Screen Vision Service (Linux)
 --- DESCRIPTION:
 --- The Linux implementation of the screen vision service: capture a window or
---- a region into a grayscale image, find library images in it, recognise its
---- text, and find text targets among the recognised words. The anti-sleep
+--- a region into a grayscale image, find library images in it, recognize its
+--- text, and find text targets among the recognized words. The anti-sleep
 --- auto-clicker, the Ctrl+O text capture and the user workflows call only this
 --- interface ({ergoptia.docs}/design/screen-vision.md), never the capture or OCR modules.
 ---
@@ -14,7 +14,7 @@
 ---    once; a second init() is refused, and every call before init() fails
 ---    fast rather than answering "unavailable".
 --- 2. availability() names what works and why the rest does not, as a reason
----    of the closed vocabulary: the menu greys an option with that reason and
+---    of the closed vocabulary: the menu grays an option with that reason and
 ---    component_status shows it in red, so nothing fails silently.
 --- 3. Wayland: a window is captured through XWayland (VS Code's default), a
 ---    region of the screen is not: the root window of XWayland shows nothing
@@ -75,7 +75,7 @@ end
 ---   display_scale = function() -> number|nil (test seam in place of the X session's sources) }
 --- @return boolean ok
 function M.init(options)
-	assert(not _initialized, "the screen vision service is already initialised")
+	assert(not _initialized, "the screen vision service is already initialized")
 	options = options or {}
 	if options.getenv then _environment = options.getenv end
 	_transport_option = options.transport
@@ -115,7 +115,7 @@ function M.stop()
 end
 
 local function require_init()
-	assert(_initialized, "the screen vision service is not initialised")
+	assert(_initialized, "the screen vision service is not initialized")
 end
 
 
@@ -283,7 +283,7 @@ function M.match(image, templates, options, callback)
 	callback(match_now(image, templates, options))
 end
 
---- Recognises the text of a captured image.
+--- Recognizes the text of a captured image.
 --- @param image table
 --- @param options table { layout = "sparse"|"block", locale = string }
 --- @param callback function (words|nil, reason)
@@ -294,7 +294,7 @@ function M.recognize_text(image, options, callback)
 	Ocr.recognize(image, options, callback)
 end
 
---- Recognises the text of an image file (a screenshot tool's capture).
+--- Recognizes the text of an image file (a screenshot tool's capture).
 --- @param path string
 --- @param options table As recognize_text.
 --- @param callback function (words|nil, reason)
@@ -329,7 +329,7 @@ function M.scan_window(window, request, callback)
 	end)
 end
 
---- Finds text targets among recognised words.
+--- Finds text targets among recognized words.
 --- @param words table As recognize_text returns them.
 --- @param targets table { { id, variants, max_distance } }
 --- @return table hits { id, variant, text, x, y, width, height, distance }

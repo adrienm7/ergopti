@@ -71,35 +71,48 @@ local APPLEEVENT_REASONS = {
 	["-1708"] = "not_supported", -- the application does not handle the event
 }
 
---- Whether text is an address the browser reported.
+--- Whether text is a whole address the browser reported. « localhost:8080 » is a
+--- host and its port: no address has a digit right after its scheme.
 --- @param text any
 --- @return boolean
 local function is_address(text)
-	return type(text) == "string" and text:match("^%a[%w+.-]*:%S+$") ~= nil
+	return type(text) == "string" and text:match("^%a[%w+.-]*:[^%s%d]%S*$") ~= nil
+end
+
+--- The address of a page the browser shows, not of its own interface.
+local function is_page_address(text)
+	return is_address(text) and (text:match("^https?:") or text:match("^file:")) ~= nil
 end
 
 --- Finds the address bar value in an Accessibility tree, breadth first.
 --- @param root any The window node.
---- @param tree table { children = fn(node), role = fn(node), value = fn(node) }
---- @return string|nil address The first text field whose value is an address.
+--- @param tree table { children = fn(node), role = fn(node), value = fn(node), url = fn(node) }
+--- @return string|nil address The first text field whose value is a whole address,
+---   else the page's own when the bar hides its scheme.
 function M.find_address(root, tree)
 	local queue, head, visited = { { node = root, depth = 0 } }, 1, 0
+	local page = nil
 	while head <= #queue do
 		local item = queue[head]
 		head = head + 1
 		visited = visited + 1
-		if visited > M.AX_WALK_MAX_NODES then return nil end
-		if tree.role(item.node) == "AXTextField" then
+		if visited > M.AX_WALK_MAX_NODES then return page end
+		local role, shown = tree.role(item.node), false
+		if role == "AXTextField" then
 			local value = tree.value(item.node)
 			if is_address(value) then return value end
+		elseif role == "AXWebArea" then
+			-- What a page holds is never its address bar: its fields are not read.
+			local url = tree.url(item.node)
+			if is_page_address(url) then page, shown = page or url, true end
 		end
-		if item.depth < M.AX_WALK_MAX_DEPTH then
+		if not shown and item.depth < M.AX_WALK_MAX_DEPTH then
 			for _, child in ipairs(tree.children(item.node) or {}) do
 				queue[#queue + 1] = { node = child, depth = item.depth + 1 }
 			end
 		end
 	end
-	return nil
+	return page
 end
 
 --- Normalizes a system locale (`fr_FR@rg=...`) to a BCP 47 tag (`fr-FR`).

@@ -22,7 +22,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { isDefinition, isMember, killStates } = require('./ahk-kill-state.cjs');
+const { isDefinition, isMember, isTest, killStates } = require('./ahk-kill-state.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const RUNNER = 'run_all.ahk';
@@ -33,7 +33,9 @@ const END_OF_TESTS = '; Watchdog: kill the process if RunTests()';
 const FIXTURES = ['fixtures', 'support'];
 const FRAMEWORK = /^(?:test|assert\w*)$/;
 
-const isTest = (file) => /^(?:unit|meta)\//.test(file);
+// The list of the tests the modules keep, and the function that names them.
+const MODULE_TESTS = 'support/module_tests.ahk';
+const NAMES_MODULE_TESTS = 'IsModuleTest(*) => true';
 
 /** The path below tests/ an #Include names, from the file holding it. */
 function included(from, target) {
@@ -159,6 +161,8 @@ function openRunner(tests, extra = []) {
 		const lines = (list) => list.map((file) => `#Include ${file}`).join('\n');
 		const text = source.replace(INCLUDE, (line, target) => {
 			const file = included(RUNNER, target);
+			if (file === MODULE_TESTS)
+				return `${lines(files.get(file).includes.filter((test) => wanted.has(test)))}\n${NAMES_MODULE_TESTS}`;
 			return isTest(file) ? lines(handOver(file, new Set())) : line;
 		});
 		const parts = text.split(END_OF_TESTS);
@@ -166,7 +170,9 @@ function openRunner(tests, extra = []) {
 		const unlisted = selected.filter((file) => !listed.has(file));
 		return `${parts[0]}${lines(unlisted)}\n\n${END_OF_TESTS}${parts[1]}`;
 	};
-	const support = [...files.keys()].filter((file) => !isTest(file) && !file.startsWith('../'));
+	const support = [...files.keys()].filter(
+		(file) => !isTest(file) && !file.startsWith('../') && file !== MODULE_TESTS
+	);
 	const dependencies = (file) => [...new Set([...closure([file]), ...support])].sort();
 	const registering = new Set(
 		[...listed].filter((file) => isTest(file) && files.get(file).calls.has('test'))
@@ -179,4 +185,4 @@ function openRunner(tests, extra = []) {
 	return { dependencies, killStates: states, registering, write };
 }
 
-module.exports = { openRunner };
+module.exports = { isTest, openRunner };

@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/gen-architecture-diagram.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/repository/gen-architecture-diagram.cjs`;
 const SRC = `${repoPath('{ergoptia}')}/src`;
 const PORTS = `${SRC}/_shared/core/ports`;
 const DOMAIN = `${SRC}/_shared/core/text/data/domain`;

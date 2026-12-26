@@ -17,7 +17,7 @@ import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
 import { ROOT, load, mockImport, run, test } from '../support/site-lib-loader.mjs';
-import products from '../../../lib/products.cjs';
+import products from '../../../lib/product/products.cjs';
 import repoPaths from '../../../lib/repo-paths.cjs';
 
 const BOARD = '/islands/keyviz/index.js';

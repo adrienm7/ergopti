@@ -7,8 +7,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
-const generator = require('../codegen/codegen-linux-native-runtime.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 const root = path.resolve(__dirname, '../..');
 // The installer's functions print through its message reader.
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();

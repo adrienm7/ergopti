@@ -35,9 +35,8 @@ local function watch_command()
 	return SystemCommands.path("cat") .. " >/dev/null; echo"
 end
 
-local _operation = nil
-local _count = 0
-local _running = false
+-- The running watcher, the changes it saw and whether it still counts.
+local _operation, _count, _running
 
 --- Starts the watcher.
 --- @param ports table|nil { start_process = fn(executable, args, options, callback), has_command = fn(name) } for tests.
@@ -56,8 +55,7 @@ function M.start(ports)
 		owner = "wayland-selection-counter", capture_tail = true, max_output_bytes = OUTPUT_TAIL_BYTES,
 		on_output = function(chunk, kind)
 			if kind ~= "stdout" then return end
-			local _, lines = chunk:gsub("\n", "")
-			_count = _count + lines
+			for _ in chunk:gmatch("\n") do _count = _count + 1 end
 		end,
 	}, function()
 		if _running then

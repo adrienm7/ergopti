@@ -9,12 +9,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { scriptTokens } = require('../../lib/script-source.cjs');
+const { scriptTokens } = require('../../lib/drivers/script-source.cjs');
 const root = path.resolve(__dirname, '../../..');
 const source = fs.readFileSync(
 	path.join(
 		root,
-		'apps/ergoptia/src/windows/tests/unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
+		'packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_key_combinations.ahk'
 	),
 	'utf8'
 );

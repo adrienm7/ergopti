@@ -51,6 +51,7 @@ final class Gestes {
 		"selectright",
 		"selectup",
 		"selectdown",
+		"selectword",
 		Bottom.TEXT,
 	};
 	static final String[] NAMES = {
@@ -90,6 +91,7 @@ final class Gestes {
 		"Sélectionner à droite",
 		"Sélectionner vers le haut",
 		"Sélectionner vers le bas",
+		"Sélectionner le mot, puis la phrase",
 		"Écrire un texte…",
 	};
 	static final int FEWEST = 2,

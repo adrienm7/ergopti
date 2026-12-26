@@ -1,15 +1,16 @@
 --- tests/unit/core/fs/test_engine_small_readers.lua
 
 --- ==============================================================================
---- MODULE: File Head, Shared JSON Readers and Application Folder Names
+--- MODULE: File Head, Whole File, Shared JSON Readers and Application Folder Names
 --- DESCRIPTION:
---- Exercises core/fs/engine/file_head over real files, shared_json over a
+--- Exercises core/fs/engine/file_head and whole_file over real files, shared_json over a
 --- recording resolver and reader, and app_folder_name over each driver.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 local FileHead = require("core.fs.engine.file_head")
+local WholeFile = require("core.fs.engine.whole_file")
 local SharedJson = require("core.fs.engine.shared_json")
 local AppFolderName = require("core.fs.engine.app_folder_name")
 local AppDirs = require("core.fs.engine.app_dirs")
@@ -33,6 +34,32 @@ local function open_descriptors()
 	end
 	return count
 end
+
+helpers.describe("whole file (engine-whole-file)", function()
+	helpers.it("tells an absent file from one it cannot read", function()
+		with_file("abc\r\n\0def", function(path)
+			local before = open_descriptors()
+			helpers.assert_eq(WholeFile.read(path), "abc\r\n\0def")
+			helpers.assert_eq(WholeFile.read_shipped(path, "owner"), "abc\r\n\0def")
+			helpers.assert_eq(open_descriptors(), before, "every handle is closed")
+		end)
+		with_file("", function(path) helpers.assert_eq(WholeFile.read(path), "") end)
+		helpers.assert_nil(WholeFile.read("/nonexistent-dir/a"))
+		local ok, reason = pcall(WholeFile.read, "/")
+		helpers.assert_eq({ ok, reason }, { false, "cannot read /" })
+	end)
+
+	helpers.it("names the owner and the shipped file it cannot give", function()
+		local function refusal(path)
+			local ok, reason = pcall(WholeFile.read_shipped, path, "owner")
+			helpers.assert_eq(ok, false)
+			return reason
+		end
+		helpers.assert_contains(refusal("/nonexistent-dir/a"), "owner: cannot read /nonexistent-dir/a: ")
+		helpers.assert_contains(refusal("/"), "owner: cannot read /: ")
+		with_file("", function(path) helpers.assert_eq(refusal(path), "owner: " .. path .. " is empty") end)
+	end)
+end)
 
 helpers.describe("file head (engine-file-head)", function()
 	helpers.it("reads the whole file or its first bytes", function()

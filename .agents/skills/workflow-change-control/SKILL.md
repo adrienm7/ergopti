@@ -36,7 +36,7 @@ When the user adds or amends a requirement while a workflow runs:
 ## The only reasons to stop
 
 Stop only when the run is doing damage: destroying data, pushing, spending on
-work the user cancelled, or building something the user reversed that is
+work the user canceled, or building something the user reversed that is
 expensive to undo. Even then:
 
 1. Measure, never estimate. For every agent in flight, read the first and last

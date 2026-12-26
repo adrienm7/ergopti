@@ -29,17 +29,17 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const TOML = require('smol-toml');
-const KeyNames = require('../lib/key-names.cjs');
+const KeyNames = require('../lib/layouts/key-names.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -363,7 +363,7 @@ const manifest = TOML.parse(
 	)
 );
 // The menu rows live in the tray-menu source, beside the generated manifest.
-manifest.menu = require('../lib/menu-source.cjs').readMenuTables(TOML.parse);
+manifest.menu = require('../lib/menu/menu-source.cjs').readMenuTables(TOML.parse);
 const combinations = manifest.menu.shortcuts_menu.find((row) => row.id === 'key_combinations');
 const linuxManager = stripLineComments(read(appPath('linux/tap_hold/engine/manager.lua')), '.lua');
 const linuxPairs = stripLineComments(

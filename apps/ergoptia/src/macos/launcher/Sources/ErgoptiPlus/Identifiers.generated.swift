@@ -9,9 +9,9 @@ enum Identifiers {
 		static let ahk = "Ergoptia.ahk"
 		static let exe = "Ergoptia.exe"
 		static let bundle = "Ergoptia.app"
+		static let engineBundle = "ErgoptiaEngine.app"
+		static let engineExecutable = "ErgoptiaEngine"
 		static let displayName = "Ergoptia"
-		static let engineBundle = "Hammerspoon.app"
-		static let engineExecutable = "Hammerspoon"
 	}
 	enum BundleIds {
 		static let launcher = "fr.ergopti.ergoptia"

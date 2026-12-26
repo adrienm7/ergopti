@@ -533,7 +533,7 @@ check(
 		const manifest = parse(
 			fs.readFileSync(path.join(shared, 'settings/data/features/manifest.toml'), 'utf8')
 		);
-		manifest.menu = require('../lib/menu-source.cjs').readMenuTables(parse);
+		manifest.menu = require('../lib/menu/menu-source.cjs').readMenuTables(parse);
 		assert.ok(!manifest.menu.hotstring_groups.standard.includes('distances_reduction'));
 		assert.ok(manifest.menu.hotstring_groups.ergopti.includes('distances_reduction'));
 		const index = parse(

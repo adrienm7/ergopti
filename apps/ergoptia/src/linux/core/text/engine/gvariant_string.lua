@@ -26,7 +26,7 @@ local STRING_TYPE = ffi.new("char[2]", "s")
 --- @return string|nil value Decoded string, including the empty string.
 --- @return string|nil error Constant refusal without settings content.
 function M.decode(text)
-	if type(text) ~= "string" or text:find("\0", 1, true) then return nil, "invalid GVariant string" end
+	if type(text) ~= "string" or text:find("%z") then return nil, "invalid GVariant string" end
 	local variant, error_slot = nil, ffi.new("void *[1]")
 	local called, value = pcall(function()
 		-- A null endptr requires the whole input, and the explicit type refuses

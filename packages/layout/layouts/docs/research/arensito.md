@@ -30,7 +30,7 @@ with a small user base [1][2][9].
   "optimal layout" project planned to use Klausler's evolutionary algorithm
   [4]. The main page links to Maltron as an ideal target keyboard [1].
 - **Later projects.** The "optimal" page sketches a multilingual,
-  algorithmically optimised successor. It uses a "strain" cost function, a
+  algorithmically optimized successor. It uses a "strain" cost function, a
   five-genre corpus, and language weights of English 58%, Spanish 15%,
   German 9%, Portuguese 8%, French 6%, Italian 3% and Dutch 1%. It never
   reports results [4].
@@ -40,8 +40,8 @@ with a small user base [1][2][9].
 The designer's stated properties for the letter layer [1]:
 
 - Put the eight most used characters under the fingertips.
-- Minimise the probability of using the same finger twice in succession.
-- Maximise the probability of neighbouring fingers in succession, so that
+- Minimize the probability of using the same finger twice in succession.
+- Maximize the probability of neighboring fingers in succession, so that
   digraphs and trigraphs are struck quickly. Distant same-hand pairs such
   as y-d or z-l stay rare.
 - Keep the workload off the pinkies: "Both pinkies press a button about 40%
@@ -92,8 +92,8 @@ AltGr layer from the main page [1]:
   positions are read from the layout. The author gives no per-letter
   rationale [1]. Their
   stated method was to place letters to avoid same-finger repeats first,
-  then to maximise adjacent-key rolls [2].
-- **Centre (index-stretch) columns** hold B and J on the left and G and V
+  then to maximize adjacent-key rolls [2].
+- **Center (index-stretch) columns** hold B and J on the left and G and V
   on the right, with symbols on the two top-row stretch keys [1][5]. A
   Mindprod comment quoted on the Colemak forum, about the placement of g, b,
   c and h, says the author found bending fingers easier than moving them
@@ -114,8 +114,8 @@ AltGr layer from the main page [1]:
   numeric data, Perl, Python and XML files. Their frequencies were averaged
   and compared with ordinary text [2].
 - **Method:** manual placement under explicit constraints (same finger,
-  pinky load, hand balance), then roll maximisation [2]. The evolutionary
-  optimiser described on the "optimal" page is later and unfinished [4].
+  pinky load, hand balance), then roll maximization [2]. The evolutionary
+  optimizer described on the "optimal" page is later and unfinished [4].
 - **Evaluation:** a modified version of Maxwell's comparison applet. It
   measures distance (back to home unless the same finger is reused),
   same-hand % and same-finger % for consecutive distinct characters, with
@@ -166,7 +166,7 @@ used as an exact regression reference.
 ## Relevance to Ergopti
 
 Arensito shows how to design a layout as three layers. It treats the
-programming-symbol layer as its own optimisation problem, with its own code
+programming-symbol layer as its own optimization problem, with its own code
 corpus. It places symbols by what follows them (Enter on the right means `{`
 and `;` on the left). It also designs the thumb assignment alongside the
 letters. For Ergopti, which has to serve French, English and code, this

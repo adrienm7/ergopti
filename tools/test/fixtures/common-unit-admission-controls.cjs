@@ -4,8 +4,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { createPlan, admitPlan, selectPlannedLot } = require('../../ci/js-feature-matrix.cjs');
-const { selectUnitJobs, receiveUnit } = require('../../ci/validate-js-feature-results.cjs');
+const { createPlan, admitPlan, selectPlannedLot } = require('../../ci/scope/js-feature-matrix.cjs');
+const {
+	selectUnitJobs,
+	receiveUnit
+} = require('../../ci/verdicts/validate-js-feature-results.cjs');
 const { prependObjectMember } = require('../lib/json-text-mutations.cjs');
 
 /** Exercise the real admission functions without a Git, network or child-process actor. */

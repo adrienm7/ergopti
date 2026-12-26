@@ -92,7 +92,7 @@ runs:
     # carries the resolved state to every later Swift command.
     - name: Resolve SwiftPM dependencies
       shell: bash
-      run: bash tools/ci/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
+      run: bash tools/ci/runner/swiftpm-resolve.sh apps/ergoptia/src/macos/launcher "$RUNNER_TEMP/swift-launcher-ci"
 
     # A composite action step takes no timeout-minutes: the caller's job
     # timeout bounds the build.
@@ -409,7 +409,7 @@ runs:
     # package-size-budgets.json: a package that grew past its budget fails here.
     - name: Check the package sizes
       shell: bash
-      run: node tools/ci/check-package-sizes.cjs macos
+      run: node tools/ci/publishing/check-package-sizes.cjs macos
 
     - name: Upload the package
       uses: actions/upload-artifact@v4

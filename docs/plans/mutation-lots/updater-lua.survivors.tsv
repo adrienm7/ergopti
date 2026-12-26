@@ -1,0 +1,730 @@
+file	line	state	operator	original	replacement
+{updater.package}/src/common/engine/check_session.lua	323	equivalent-recorded	assignment	generation = generation + 1	do end
+{updater.package}/src/common/engine/release_install.lua	192	equivalent-recorded	condition	not publication_current() or terminal ~= current	false
+{updater.package}/src/common/engine/release_install.lua	198	equivalent-recorded	condition	terminal == current	true
+{updater.package}/src/common/engine/release_install.lua	206	equivalent-recorded	condition	not publication_current()	false
+{updater.package}/src/common/engine/release_install.lua	381	equivalent-recorded	condition	not retired and last_operation == current and running == nil	true
+{updater.package}/src/common/engine/release_install.lua	381	equivalent-recorded	logic	and	or
+{updater.package}/src/common/engine/release_install.lua	381	equivalent-recorded	logic	and	or
+{updater.package}/src/common/engine/transfer_budget.lua	55	equivalent-recorded	arithmetic	-	+
+{updater.package}/src/common/engine/transfer_budget.lua	75	equivalent-recorded	condition	not index	false
+{updater.package}/src/common/engine/transfer_budget.lua	96	equivalent-recorded	comparison	>	>=
+{updater.package}/src/linux/engine/appimage_update.lua	140	equivalent-recorded	assignment	run.cancelled = true	do end
+{updater.package}/src/linux/engine/appimage_update.lua	140	equivalent-recorded	boolean	true	false
+{updater.package}/src/linux/engine/appimage_update.lua	189	equivalent-recorded	condition	active ~= run	false
+{updater.package}/src/linux/engine/appimage_update.lua	199	equivalent-recorded	condition	active ~= run	false
+{updater.package}/src/linux/engine/appimage_update.lua	204	equivalent-recorded	condition	not alive()	false
+{updater.package}/src/linux/engine/appimage_update.lua	249	equivalent-recorded	condition	not alive()	false
+{updater.package}/src/linux/engine/appimage_update.lua	260	equivalent-recorded	condition	not alive()	false
+{updater.package}/src/linux/engine/appimage_update.lua	270	equivalent-recorded	condition	not alive()	false
+{updater.package}/src/linux/engine/appimage_update.lua	284	equivalent-recorded	condition	not alive()	false
+{updater.package}/src/linux/engine/config_backup.lua	41	survived	assignment	M._overrides = nil	do end
+{updater.package}/src/linux/engine/config_backup.lua	63	survived	condition	kind ~= "link"	false
+{updater.package}/src/linux/engine/config_backup.lua	66	survived	condition	target == "directory"	false
+{updater.package}/src/linux/engine/config_backup.lua	66	survived	string	"directory"	""
+{updater.package}/src/linux/engine/config_backup.lua	156	survived	condition	path	true
+{updater.package}/src/linux/engine/manager.lua	75	survived	condition	not ok_storage	false
+{updater.package}/src/linux/engine/manager.lua	75	survived	assignment	Storage = nil	do end
+{updater.package}/src/linux/engine/manager.lua	77	survived	condition	not ok_timer	false
+{updater.package}/src/linux/engine/manager.lua	77	survived	assignment	Timer = nil	do end
+{updater.package}/src/linux/engine/manager.lua	79	survived	string	"updater.engine.manager"	""
+{updater.package}/src/linux/engine/manager.lua	98	survived	string	"adrienm7"	""
+{updater.package}/src/linux/engine/manager.lua	98	survived	string	"ergopti"	""
+{updater.package}/src/linux/engine/manager.lua	99	survived	number	86400	86401
+{updater.package}/src/linux/engine/manager.lua	99	survived	number	30	31
+{updater.package}/src/linux/engine/manager.lua	118	survived	condition	path	true
+{updater.package}/src/linux/engine/manager.lua	120	survived	condition	raw	true
+{updater.package}/src/linux/engine/manager.lua	122	survived	condition	type(parsed) == "table"	true
+{updater.package}/src/linux/engine/manager.lua	123	survived	statement	Logger.debug(LOG, "Loaded updater defaults from %s.", path)	do end
+{updater.package}/src/linux/engine/manager.lua	128	survived	statement	Logger.warn(LOG, "defaults.json not readable — using hardcoded updater fallback.")	do end
+{updater.package}/src/linux/engine/manager.lua	129	survived	return	_DEFAULTS_FALLBACK	nil
+{updater.package}/src/linux/engine/manager.lua	146	survived	number	1	2
+{updater.package}/src/linux/engine/manager.lua	146	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	173	survived	string	"Ergoptia-Updater-Linux/1.0"	""
+{updater.package}/src/linux/engine/manager.lua	184	survived	number	4096	4097
+{updater.package}/src/linux/engine/manager.lua	193	survived	number	0	1
+{updater.package}/src/linux/engine/manager.lua	272	survived	string	".sha256"	""
+{updater.package}/src/linux/engine/manager.lua	309	survived	number	0	1
+{updater.package}/src/linux/engine/manager.lua	310	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	325	survived	number	0	1
+{updater.package}/src/linux/engine/manager.lua	338	survived	condition	Storage	true
+{updater.package}/src/linux/engine/manager.lua	341	survived	return	default	nil
+{updater.package}/src/linux/engine/manager.lua	345	survived	condition	Storage	true
+{updater.package}/src/linux/engine/manager.lua	348	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	360	survived	condition	raw == nil	false
+{updater.package}/src/linux/engine/manager.lua	360	survived	return	nil, nil	nil
+{updater.package}/src/linux/engine/manager.lua	372	survived	condition	type(path) ~= "string" or path == ""	false
+{updater.package}/src/linux/engine/manager.lua	372	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	372	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	374	survived	condition	content == nil	false
+{updater.package}/src/linux/engine/manager.lua	394	survived	number	2	3
+{updater.package}/src/linux/engine/manager.lua	409	survived	condition	type(path) ~= "string" or path == ""	false
+{updater.package}/src/linux/engine/manager.lua	409	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	409	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	409	survived	return	DEFAULT_INTERVAL_SEC	nil
+{updater.package}/src/linux/engine/manager.lua	411	survived	condition	content == nil	false
+{updater.package}/src/linux/engine/manager.lua	416	survived	condition	raw == nil	false
+{updater.package}/src/linux/engine/manager.lua	439	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	441	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	462	survived	assignment	_check_state = state	do end
+{updater.package}/src/linux/engine/manager.lua	465	survived	number	4294967296	4294967297
+{updater.package}/src/linux/engine/manager.lua	465	survived	arithmetic	*	/
+{updater.package}/src/linux/engine/manager.lua	465	survived	number	1000000	1000001
+{updater.package}/src/linux/engine/manager.lua	465	survived	arithmetic	%	*
+{updater.package}/src/linux/engine/manager.lua	465	survived	number	4294967296	4294967297
+{updater.package}/src/linux/engine/manager.lua	479	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	487	survived	string	"\0"	""
+{updater.package}/src/linux/engine/manager.lua	487	survived	string	"\0"	""
+{updater.package}/src/linux/engine/manager.lua	489	survived	statement	table.sort(parts)	do end
+{updater.package}/src/linux/engine/manager.lua	490	survived	string	"\n"	""
+{updater.package}/src/linux/engine/manager.lua	497	survived	condition	_list_cache_loaded	false
+{updater.package}/src/linux/engine/manager.lua	498	survived	assignment	_list_cache_loaded = true	do end
+{updater.package}/src/linux/engine/manager.lua	498	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	510	survived	comparison	>	>=
+{updater.package}/src/linux/engine/manager.lua	520	survived	assignment	_list_cache_saved = _list_cache_signature()	do end
+{updater.package}/src/linux/engine/manager.lua	521	survived	statement	Logger.debug(LOG, "Release-list copies restored from storage.")	do end
+{updater.package}/src/linux/engine/manager.lua	528	survived	condition	signature == _list_cache_saved	false
+{updater.package}/src/linux/engine/manager.lua	532	survived	condition	copy	true
+{updater.package}/src/linux/engine/manager.lua	543	survived	assignment	_channel_persisted = persisted ~= nil	do end
+{updater.package}/src/linux/engine/manager.lua	546	survived	assignment	_check_state = nil	do end
+{updater.package}/src/linux/engine/manager.lua	547	survived	statement	_load_check_state()	do end
+{updater.package}/src/linux/engine/manager.lua	554	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	563	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	563	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	587	survived	return	RepositoryUrl.document_url(GH_OWNER, GH_REPO, require("updater.engine.version").identity(),\n\t\tRepositoryUrl.NETWORK_DOCUMENT)	nil
+{updater.package}/src/linux/engine/manager.lua	661	survived	comparison	<	<=
+{updater.package}/src/linux/engine/manager.lua	661	survived	number	1	2
+{updater.package}/src/linux/engine/manager.lua	673	survived	condition	terminal or _release_fetch_cancel ~= cancel	false
+{updater.package}/src/linux/engine/manager.lua	673	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	674	survived	assignment	terminal = true	do end
+{updater.package}/src/linux/engine/manager.lua	674	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	679	survived	condition	_release_fetch_cancel == cancel	true
+{updater.package}/src/linux/engine/manager.lua	679	survived	condition	_release_fetch_cancel == cancel	false
+{updater.package}/src/linux/engine/manager.lua	679	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	679	survived	assignment	_release_fetch_cancel = nil	do end
+{updater.package}/src/linux/engine/manager.lua	692	survived	condition	terminal or _release_fetch_cancel ~= cancel	false
+{updater.package}/src/linux/engine/manager.lua	692	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	694	survived	condition	active_page	true
+{updater.package}/src/linux/engine/manager.lua	700	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	702	survived	assignment	work.publishing = true	do end
+{updater.package}/src/linux/engine/manager.lua	704	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	704	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	708	survived	condition	not page_current(work) or work.delivered	false
+{updater.package}/src/linux/engine/manager.lua	708	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	708	survived	assignment	work.publishing = false	do end
+{updater.package}/src/linux/engine/manager.lua	708	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	710	survived	assignment	work.publishing = false	do end
+{updater.package}/src/linux/engine/manager.lua	710	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	713	survived	assignment	work.delivered = true	do end
+{updater.package}/src/linux/engine/manager.lua	713	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	717	survived	assignment	work.publishing = false	do end
+{updater.package}/src/linux/engine/manager.lua	717	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	720	survived	condition	terminal or cancelled or _release_fetch_cancel ~= cancel	false
+{updater.package}/src/linux/engine/manager.lua	720	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	720	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	720	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	726	survived	assignment	work.constructing = false	do end
+{updater.package}/src/linux/engine/manager.lua	726	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	726	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	729	survived	assignment	work.constructing = false	do end
+{updater.package}/src/linux/engine/manager.lua	729	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	735	survived	condition	type(get) ~= "function"	false
+{updater.package}/src/linux/engine/manager.lua	735	survived	statement	error("release HTTP operation unavailable")	do end
+{updater.package}/src/linux/engine/manager.lua	735	survived	string	"release HTTP operation unavailable"	""
+{updater.package}/src/linux/engine/manager.lua	737	survived	condition	not page_current(work) or work.answered	false
+{updater.package}/src/linux/engine/manager.lua	737	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	754	survived	assignment	work.uncertain = true	do end
+{updater.package}/src/linux/engine/manager.lua	754	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	755	survived	assignment	work.uncertain = true	do end
+{updater.package}/src/linux/engine/manager.lua	755	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	757	survived	condition	not page_current(work)	false
+{updater.package}/src/linux/engine/manager.lua	762	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	765	survived	condition	not page_current(work)	false
+{updater.package}/src/linux/engine/manager.lua	787	survived	assignment	_list_cache[key] = nil	do end
+{updater.package}/src/linux/engine/manager.lua	826	survived	condition	not page_current(work)	false
+{updater.package}/src/linux/engine/manager.lua	827	survived	condition	cancelled	false
+{updater.package}/src/linux/engine/manager.lua	829	survived	condition	not page_current(work)	false
+{updater.package}/src/linux/engine/manager.lua	859	survived	condition	_release_sources	false
+{updater.package}/src/linux/engine/manager.lua	861	survived	assignment	_release_sources = sources	do end
+{updater.package}/src/linux/engine/manager.lua	882	survived	assignment	terminal = true	do end
+{updater.package}/src/linux/engine/manager.lua	882	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	883	survived	assignment	_release_fetch_cancel = nil	do end
+{updater.package}/src/linux/engine/manager.lua	892	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	894	survived	assignment	work.publishing = true	do end
+{updater.package}/src/linux/engine/manager.lua	894	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	896	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	896	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	900	survived	condition	terminal or work.delivered	false
+{updater.package}/src/linux/engine/manager.lua	900	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	900	survived	assignment	work.publishing = false	do end
+{updater.package}/src/linux/engine/manager.lua	900	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	902	survived	assignment	work.publishing = false	do end
+{updater.package}/src/linux/engine/manager.lua	902	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	904	survived	assignment	work.delivered = true	do end
+{updater.package}/src/linux/engine/manager.lua	904	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	917	survived	assignment	work.publishing = false	do end
+{updater.package}/src/linux/engine/manager.lua	917	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	920	survived	condition	terminal or _release_fetch_cancel ~= cancel	false
+{updater.package}/src/linux/engine/manager.lua	920	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	928	survived	condition	type(get) ~= "function"	false
+{updater.package}/src/linux/engine/manager.lua	928	survived	statement	error("feed HTTP operation unavailable")	do end
+{updater.package}/src/linux/engine/manager.lua	928	survived	string	"feed HTTP operation unavailable"	""
+{updater.package}/src/linux/engine/manager.lua	936	survived	condition	terminal or work.answered	false
+{updater.package}/src/linux/engine/manager.lua	936	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	951	survived	assignment	work.uncertain = true	do end
+{updater.package}/src/linux/engine/manager.lua	951	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	952	survived	assignment	work.uncertain = true	do end
+{updater.package}/src/linux/engine/manager.lua	952	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	954	survived	condition	terminal	false
+{updater.package}/src/linux/engine/manager.lua	954	survived	return	sent == true	nil
+{updater.package}/src/linux/engine/manager.lua	954	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	954	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	957	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	957	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	957	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	974	survived	assignment	M._release_carries_linux = _release_carries_linux	do end
+{updater.package}/src/linux/engine/manager.lua	1004	survived	condition	not body:match("^%s*%[")	false
+{updater.package}/src/linux/engine/manager.lua	1004	survived	string	"^%s*%["	""
+{updater.package}/src/linux/engine/manager.lua	1028	survived	condition	url == ""	false
+{updater.package}/src/linux/engine/manager.lua	1028	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	1067	survived	condition	type(text) ~= "string"	false
+{updater.package}/src/linux/engine/manager.lua	1067	survived	return	nil, "bad_policy"	nil
+{updater.package}/src/linux/engine/manager.lua	1069	survived	condition	not decoded_ok or type(decoded) ~= "table"	false
+{updater.package}/src/linux/engine/manager.lua	1069	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1069	survived	return	nil, "bad_policy"	nil
+{updater.package}/src/linux/engine/manager.lua	1103	survived	assignment	M._select_signature_asset = _select_signature_asset	do end
+{updater.package}/src/linux/engine/manager.lua	1117	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	1163	survived	condition	type(body) ~= "string" or body == ""	false
+{updater.package}/src/linux/engine/manager.lua	1163	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1163	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	1218	survived	condition	latest_tag == ""	false
+{updater.package}/src/linux/engine/manager.lua	1218	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	1219	survived	statement	Logger.warn(LOG, "Could not parse tag from GitHub response.")	do end
+{updater.package}/src/linux/engine/manager.lua	1220	survived	assignment	_cached_release = nil	do end
+{updater.package}/src/linux/engine/manager.lua	1221	survived	assignment	_state = "idle"	do end
+{updater.package}/src/linux/engine/manager.lua	1221	survived	string	"idle"	""
+{updater.package}/src/linux/engine/manager.lua	1222	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	1310	survived	condition	type(callback) ~= "function"	false
+{updater.package}/src/linux/engine/manager.lua	1312	survived	condition	not ok	true
+{updater.package}/src/linux/engine/manager.lua	1326	survived	condition	not _network_contract	true
+{updater.package}/src/linux/engine/manager.lua	1329	survived	statement	assert(status == "ok", "managed network policy read or close refused")	do end
+{updater.package}/src/linux/engine/manager.lua	1329	survived	string	"managed network policy read or close refused"	""
+{updater.package}/src/linux/engine/manager.lua	1333	survived	condition	classified	true
+{updater.package}/src/linux/engine/manager.lua	1334	survived	statement	Logger.error(LOG, "The check's failure receipt could not be classified: %s.", tostring(value))	do end
+{updater.package}/src/linux/engine/manager.lua	1350	survived	string	"installing"	""
+{updater.package}/src/linux/engine/manager.lua	1366	survived	assignment	_cached_release = known	do end
+{updater.package}/src/linux/engine/manager.lua	1369	survived	condition	reason == nil	true
+{updater.package}/src/linux/engine/manager.lua	1377	survived	condition	record	true
+{updater.package}/src/linux/engine/manager.lua	1382	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1382	survived	number	0	1
+{updater.package}/src/linux/engine/manager.lua	1392	survived	assignment	_cached_release = nil	do end
+{updater.package}/src/linux/engine/manager.lua	1401	survived	condition	available	false
+{updater.package}/src/linux/engine/manager.lua	1403	survived	assignment	result.state, result.latest = "available", _cached_release.tag	do end
+{updater.package}/src/linux/engine/manager.lua	1404	survived	condition	check_only == true or _cached_release.check_only == true	false
+{updater.package}/src/linux/engine/manager.lua	1404	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1404	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1404	survived	assignment	result.check_only = true	do end
+{updater.package}/src/linux/engine/manager.lua	1429	survived	condition	feed_published	false
+{updater.package}/src/linux/engine/manager.lua	1430	survived	assignment	feed_published = true	do end
+{updater.package}/src/linux/engine/manager.lua	1430	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1438	survived	assignment	feed_published = true	do end
+{updater.package}/src/linux/engine/manager.lua	1438	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1443	survived	string	"idle"	""
+{updater.package}/src/linux/engine/manager.lua	1451	survived	string	"available"	""
+{updater.package}/src/linux/engine/manager.lua	1452	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	1467	survived	assignment	_schedule_active = false	do end
+{updater.package}/src/linux/engine/manager.lua	1467	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	1468	survived	arithmetic	+	-
+{updater.package}/src/linux/engine/manager.lua	1468	survived	number	1	2
+{updater.package}/src/linux/engine/manager.lua	1471	survived	assignment	_bg_timer_handle = nil	do end
+{updater.package}/src/linux/engine/manager.lua	1486	survived	condition	not _schedule_current(generation)	false
+{updater.package}/src/linux/engine/manager.lua	1488	survived	condition	not previous	false
+{updater.package}/src/linux/engine/manager.lua	1493	survived	condition	type(_on_checked) == "function"	true
+{updater.package}/src/linux/engine/manager.lua	1495	survived	condition	not ok_checked	true
+{updater.package}/src/linux/engine/manager.lua	1500	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	1506	survived	condition	not _schedule_current(generation)	false
+{updater.package}/src/linux/engine/manager.lua	1507	survived	statement	Logger.info(LOG, "New release available: %s.", release.tag)	do end
+{updater.package}/src/linux/engine/manager.lua	1531	survived	condition	_schedule_active ~= true	false
+{updater.package}/src/linux/engine/manager.lua	1532	survived	assignment	_bg_timer_handle = nil	do end
+{updater.package}/src/linux/engine/manager.lua	1534	survived	comparison	<	<=
+{updater.package}/src/linux/engine/manager.lua	1547	survived	condition	not state	false
+{updater.package}/src/linux/engine/manager.lua	1552	survived	condition	due_at == nil	false
+{updater.package}/src/linux/engine/manager.lua	1553	survived	statement	Logger.debug(LOG, "Automatic update checks are off (%s).", reason)	do end
+{updater.package}/src/linux/engine/manager.lua	1567	survived	string	"downloading"	""
+{updater.package}/src/linux/engine/manager.lua	1567	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1567	survived	string	"installing"	""
+{updater.package}/src/linux/engine/manager.lua	1571	survived	statement	Logger.info(LOG, "Background update check due (%s).", reason)	do end
+{updater.package}/src/linux/engine/manager.lua	1580	survived	assignment	M._evaluate_schedule = _evaluate_schedule	do end
+{updater.package}/src/linux/engine/manager.lua	1613	survived	condition	channel	true
+{updater.package}/src/linux/engine/manager.lua	1613	survived	condition	channel	false
+{updater.package}/src/linux/engine/manager.lua	1614	survived	statement	M.set_channel(channel)	do end
+{updater.package}/src/linux/engine/manager.lua	1616	survived	condition	type(interval_sec) == "number" and interval_sec >= 0	true
+{updater.package}/src/linux/engine/manager.lua	1620	survived	number	0	1
+{updater.package}/src/linux/engine/manager.lua	1621	survived	statement	Logger.debug(LOG, "Check interval 0 — background checks disabled.")	do end
+{updater.package}/src/linux/engine/manager.lua	1636	survived	statement	Logger.debug(LOG, "Local source — background checks disabled.")	do end
+{updater.package}/src/linux/engine/manager.lua	1650	survived	condition	InstallOrigin.update_blocked_key(kind, refusal)	true
+{updater.package}/src/linux/engine/manager.lua	1658	survived	condition	now < _started_at	true
+{updater.package}/src/linux/engine/manager.lua	1658	survived	condition	now < _started_at	false
+{updater.package}/src/linux/engine/manager.lua	1658	survived	comparison	<	<=
+{updater.package}/src/linux/engine/manager.lua	1658	survived	comparison	<	>=
+{updater.package}/src/linux/engine/manager.lua	1658	survived	assignment	_started_at = now	do end
+{updater.package}/src/linux/engine/manager.lua	1664	survived	assignment	reason = "record_unavailable"	do end
+{updater.package}/src/linux/engine/manager.lua	1664	survived	string	"record_unavailable"	""
+{updater.package}/src/linux/engine/manager.lua	1666	survived	statement	Logger.start(LOG, "Background checks every %ds on channel '%s' (next evaluation in %ds, %s).",\n\t\t_check_interval, _channel, first_delay, reason)	do end
+{updater.package}/src/linux/engine/manager.lua	1708	survived	condition	not path and failure_state == "available" and _cached_release == nil	false
+{updater.package}/src/linux/engine/manager.lua	1708	survived	negation	not	
+{updater.package}/src/linux/engine/manager.lua	1708	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1708	survived	string	"available"	""
+{updater.package}/src/linux/engine/manager.lua	1708	survived	assignment	failure_state = "idle"	do end
+{updater.package}/src/linux/engine/manager.lua	1708	survived	string	"idle"	""
+{updater.package}/src/linux/engine/manager.lua	1710	survived	assignment	_verified_archive = path	do end
+{updater.package}/src/linux/engine/manager.lua	1711	survived	assignment	_verified_release = path and release or nil	do end
+{updater.package}/src/linux/engine/manager.lua	1711	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1711	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1712	survived	condition	err	true
+{updater.package}/src/linux/engine/manager.lua	1713	survived	condition	type(callback) ~= "function"	false
+{updater.package}/src/linux/engine/manager.lua	1715	survived	condition	not ok	true
+{updater.package}/src/linux/engine/manager.lua	1727	survived	condition	type(release) ~= "table"	false
+{updater.package}/src/linux/engine/manager.lua	1731	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1731	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	1731	survived	number	1	2
+{updater.package}/src/linux/engine/manager.lua	1731	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1734	survived	string	"signature_url"	""
+{updater.package}/src/linux/engine/manager.lua	1735	survived	condition	type(signature_url) == "string" and signature_url ~= "" and not signature_url:find("\0", 1, true)	true
+{updater.package}/src/linux/engine/manager.lua	1735	survived	condition	type(signature_url) == "string" and signature_url ~= "" and not signature_url:find("\0", 1, true)	false
+{updater.package}/src/linux/engine/manager.lua	1735	survived	string	"string"	""
+{updater.package}/src/linux/engine/manager.lua	1735	survived	comparison	~=	==
+{updater.package}/src/linux/engine/manager.lua	1735	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	1735	survived	negation	not	
+{updater.package}/src/linux/engine/manager.lua	1735	survived	string	"\0"	""
+{updater.package}/src/linux/engine/manager.lua	1735	survived	number	1	2
+{updater.package}/src/linux/engine/manager.lua	1735	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1736	survived	assignment	copy.signature_url = signature_url	do end
+{updater.package}/src/linux/engine/manager.lua	1738	survived	condition	rawget(release, "signature_required") == true	true
+{updater.package}/src/linux/engine/manager.lua	1738	survived	condition	rawget(release, "signature_required") == true	false
+{updater.package}/src/linux/engine/manager.lua	1738	survived	string	"signature_required"	""
+{updater.package}/src/linux/engine/manager.lua	1738	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1738	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1738	survived	assignment	copy.signature_required = true	do end
+{updater.package}/src/linux/engine/manager.lua	1738	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1750	survived	condition	type(value) ~= "number" or value <= 0 or value % 1 ~= 0	false
+{updater.package}/src/linux/engine/manager.lua	1750	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1750	survived	comparison	<=	<
+{updater.package}/src/linux/engine/manager.lua	1750	survived	number	0	1
+{updater.package}/src/linux/engine/manager.lua	1750	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1750	survived	number	1	2
+{updater.package}/src/linux/engine/manager.lua	1751	survived	statement	error("updater defaults declare no archive_transfer.phase_timeout_ms." .. tostring(name), 0)	do end
+{updater.package}/src/linux/engine/manager.lua	1751	survived	string	"updater defaults declare no archive_transfer.phase_timeout_ms."	""
+{updater.package}/src/linux/engine/manager.lua	1751	survived	number	0	1
+{updater.package}/src/linux/engine/manager.lua	1769	survived	assignment	M._parse_appimage_checksum = parse_appimage_checksum	do end
+{updater.package}/src/linux/engine/manager.lua	1796	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1796	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1796	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1796	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1796	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1797	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1797	survived	number	0	1
+{updater.package}/src/linux/engine/manager.lua	1808	survived	assignment	_appimage_staged = nil	do end
+{updater.package}/src/linux/engine/manager.lua	1809	survived	condition	_verified_archive == staged.path	true
+{updater.package}/src/linux/engine/manager.lua	1809	survived	condition	_verified_archive == staged.path	false
+{updater.package}/src/linux/engine/manager.lua	1809	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1809	survived	assignment	_verified_archive, _verified_release = nil, nil	do end
+{updater.package}/src/linux/engine/manager.lua	1816	survived	condition	_appimage_running or native_transfer or native_install or native_channel_intent	false
+{updater.package}/src/linux/engine/manager.lua	1816	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1816	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1816	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1816	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	1842	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1842	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1842	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1843	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1847	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1852	survived	statement	Logger.start(LOG, "Replacing the AppImage %s with %s…", staged.target.path, staged.tag)	do end
+{updater.package}/src/linux/engine/manager.lua	1856	survived	assignment	_verified_archive, _verified_release = nil, nil	do end
+{updater.package}/src/linux/engine/manager.lua	1860	survived	string	"idle"	""
+{updater.package}/src/linux/engine/manager.lua	1869	survived	string	"available"	""
+{updater.package}/src/linux/engine/manager.lua	1891	survived	condition	native_install	false
+{updater.package}/src/linux/engine/manager.lua	1891	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	1896	survived	assignment	native_verified, _verified_archive, _verified_release = nil, nil, nil	do end
+{updater.package}/src/linux/engine/manager.lua	1900	survived	condition	native_transfer ~= record or record.cancelled or record.done or record.generation ~= native_generation\n  or M._http_client ~= record.http	false
+{updater.package}/src/linux/engine/manager.lua	1900	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1900	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1900	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1901	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1902	survived	string	"tag"	""
+{updater.package}/src/linux/engine/manager.lua	1902	survived	string	"download_url"	""
+{updater.package}/src/linux/engine/manager.lua	1902	survived	string	"checksum_url"	""
+{updater.package}/src/linux/engine/manager.lua	1903	survived	condition	rawget(record.release, key) ~= record.selected[key]	false
+{updater.package}/src/linux/engine/manager.lua	1907	survived	condition	type(record.pause) == "function"	true
+{updater.package}/src/linux/engine/manager.lua	1916	survived	comparison	~=	==
+{updater.package}/src/linux/engine/manager.lua	1919	survived	condition	type(operation) ~= "table"	false
+{updater.package}/src/linux/engine/manager.lua	1927	survived	condition	native_transfer or native_install or native_channel_intent	false
+{updater.package}/src/linux/engine/manager.lua	1927	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1927	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1927	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	1929	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1931	survived	assignment	native_generation = native_generation + 1	do end
+{updater.package}/src/linux/engine/manager.lua	1931	survived	arithmetic	+	-
+{updater.package}/src/linux/engine/manager.lua	1931	survived	number	1	2
+{updater.package}/src/linux/engine/manager.lua	1937	survived	condition	native_transfer == record	true
+{updater.package}/src/linux/engine/manager.lua	1938	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1943	survived	condition	type(callback) == "function"	true
+{updater.package}/src/linux/engine/manager.lua	1947	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1955	survived	condition	deliver	true
+{updater.package}/src/linux/engine/manager.lua	1955	survived	condition	deliver	false
+{updater.package}/src/linux/engine/manager.lua	1955	survived	statement	deliver()	do end
+{updater.package}/src/linux/engine/manager.lua	1958	survived	condition	record.delivering or record.constructing or record.done or record.unknown or not record.operation	false
+{updater.package}/src/linux/engine/manager.lua	1958	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1958	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1958	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1958	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	1965	survived	assignment	record.delivering = true	do end
+{updater.package}/src/linux/engine/manager.lua	1965	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1967	survived	condition	not intact()	false
+{updater.package}/src/linux/engine/manager.lua	1971	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1973	survived	condition	not intact()	false
+{updater.package}/src/linux/engine/manager.lua	1976	survived	string	"download"	""
+{updater.package}/src/linux/engine/manager.lua	1983	survived	condition	not intact()	false
+{updater.package}/src/linux/engine/manager.lua	1993	survived	condition	not intact()	false
+{updater.package}/src/linux/engine/manager.lua	1996	survived	condition	record.received and record.original_started == false and record.closed_allocation_refusal == true\n    and result.path == nil and result.brand == nil and type(result.error) == "string" and result.stage == "download"	true
+{updater.package}/src/linux/engine/manager.lua	1996	survived	condition	record.received and record.original_started == false and record.closed_allocation_refusal == true\n    and result.path == nil and result.brand == nil and type(result.error) == "string" and result.stage == "download"	false
+{updater.package}/src/linux/engine/manager.lua	1996	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1996	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1996	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	1996	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1996	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1996	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	1997	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1997	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1997	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1997	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1997	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1997	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1997	survived	string	"string"	""
+{updater.package}/src/linux/engine/manager.lua	1997	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	1997	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	1997	survived	string	"download"	""
+{updater.package}/src/linux/engine/manager.lua	2001	survived	condition	not intact()	false
+{updater.package}/src/linux/engine/manager.lua	2002	survived	condition	checked and source_current == true and not record.cancelled	true
+{updater.package}/src/linux/engine/manager.lua	2002	survived	condition	checked and source_current == true and not record.cancelled	false
+{updater.package}/src/linux/engine/manager.lua	2002	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2002	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	2002	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	2002	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2002	survived	negation	not	
+{updater.package}/src/linux/engine/manager.lua	2002	survived	assignment	receiving_failure_state = previous_state	do end
+{updater.package}/src/linux/engine/manager.lua	2005	survived	condition	type(result.path) == "string" and result.brand ~= nil	true
+{updater.package}/src/linux/engine/manager.lua	2005	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2013	survived	assignment	record.unknown = true	do end
+{updater.package}/src/linux/engine/manager.lua	2013	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	2014	survived	condition	not record.signalled	true
+{updater.package}/src/linux/engine/manager.lua	2014	survived	assignment	record.signalled = true	do end
+{updater.package}/src/linux/engine/manager.lua	2014	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	2025	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2026	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2029	survived	condition	type(artifact) ~= "table"	false
+{updater.package}/src/linux/engine/manager.lua	2049	survived	assignment	record.flow = flow	do end
+{updater.package}/src/linux/engine/manager.lua	2055	survived	assignment	record.closed_allocation_refusal = rawget(operation, "closed_allocation_refusal") == true	do end
+{updater.package}/src/linux/engine/manager.lua	2055	survived	string	"closed_allocation_refusal"	""
+{updater.package}/src/linux/engine/manager.lua	2055	survived	comparison	==	~=
+{updater.package}/src/linux/engine/manager.lua	2055	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	2063	survived	assignment	record.done, native_transfer = true, nil	do end
+{updater.package}/src/linux/engine/manager.lua	2063	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	2091	survived	condition	native_channel_intent	false
+{updater.package}/src/linux/engine/manager.lua	2091	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	2098	survived	condition	type(callback) == "function"	true
+{updater.package}/src/linux/engine/manager.lua	2102	survived	condition	type(callback) == "function"	true
+{updater.package}/src/linux/engine/manager.lua	2117	survived	condition	native_channel_intent	false
+{updater.package}/src/linux/engine/manager.lua	2117	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	2118	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2119	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	2120	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	2121	survived	statement	Logger.error(LOG, "Refused to download a release without its canonical Linux bundle and checksum.")	do end
+{updater.package}/src/linux/engine/manager.lua	2125	survived	string	"installing"	""
+{updater.package}/src/linux/engine/manager.lua	2130	survived	statement	Logger.info(LOG, "Downloading the chosen release %s.", release.tag)	do end
+{updater.package}/src/linux/engine/manager.lua	2151	survived	condition	record.methods and type(record.methods.retry_cleanup) == "function"	true
+{updater.package}/src/linux/engine/manager.lua	2151	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2158	survived	condition	not retire_verified_artifact()	false
+{updater.package}/src/linux/engine/manager.lua	2168	survived	condition	_state == "installing"	false
+{updater.package}/src/linux/engine/manager.lua	2168	survived	string	"installing"	""
+{updater.package}/src/linux/engine/manager.lua	2168	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	2169	survived	condition	not retire_verified_artifact()	false
+{updater.package}/src/linux/engine/manager.lua	2169	survived	boolean	false	true
+{updater.package}/src/linux/engine/manager.lua	2170	survived	condition	_verified_archive	true
+{updater.package}/src/linux/engine/manager.lua	2170	survived	assignment	_verified_archive = nil	do end
+{updater.package}/src/linux/engine/manager.lua	2171	survived	assignment	_verified_release = nil	do end
+{updater.package}/src/linux/engine/manager.lua	2177	survived	number	1	2
+{updater.package}/src/linux/engine/manager.lua	2178	survived	return	source_path:match("^@(.+)$") or source_path	nil
+{updater.package}/src/linux/engine/manager.lua	2178	survived	string	"^@(.+)$"	""
+{updater.package}/src/linux/engine/manager.lua	2178	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2191	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2198	survived	assignment	_state = "installing"	do end
+{updater.package}/src/linux/engine/manager.lua	2198	survived	string	"installing"	""
+{updater.package}/src/linux/engine/manager.lua	2218	survived	condition	detail	true
+{updater.package}/src/linux/engine/manager.lua	2219	survived	statement	Logger.success(LOG, "Update installed with a verified rollback backup.")	do end
+{updater.package}/src/linux/engine/manager.lua	2221	survived	assignment	_verified_release = nil	do end
+{updater.package}/src/linux/engine/manager.lua	2242	survived	condition	type(tag) ~= "string" or not _verified_release or _verified_release.tag ~= tag	true
+{updater.package}/src/linux/engine/manager.lua	2242	survived	comparison	~=	==
+{updater.package}/src/linux/engine/manager.lua	2242	survived	string	"string"	""
+{updater.package}/src/linux/engine/manager.lua	2242	survived	comparison	~=	==
+{updater.package}/src/linux/engine/manager.lua	2254	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2257	survived	condition	type(resolver) ~= "function" or type(install) ~= "function"	false
+{updater.package}/src/linux/engine/manager.lua	2257	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2280	survived	condition	native_install == work	true
+{updater.package}/src/linux/engine/manager.lua	2283	survived	assignment	work.token = token	do end
+{updater.package}/src/linux/engine/manager.lua	2288	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	2302	survived	condition	started and type(operation) == "table"	true
+{updater.package}/src/linux/engine/manager.lua	2302	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2308	survived	assignment	work.unknown = true	do end
+{updater.package}/src/linux/engine/manager.lua	2308	survived	boolean	true	false
+{updater.package}/src/linux/engine/manager.lua	2388	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2388	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2389	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2389	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2389	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2392	survived	negation	not	
+{updater.package}/src/linux/engine/manager.lua	2397	survived	condition	_verified_archive	true
+{updater.package}/src/linux/engine/manager.lua	2397	survived	condition	_verified_archive	false
+{updater.package}/src/linux/engine/manager.lua	2397	survived	assignment	_verified_archive = nil	do end
+{updater.package}/src/linux/engine/manager.lua	2401	survived	condition	native_channel_intent == intent	true
+{updater.package}/src/linux/engine/manager.lua	2427	survived	condition	type(_config_path) ~= "string" or _config_path == ""	false
+{updater.package}/src/linux/engine/manager.lua	2427	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2427	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/manager.lua	2428	survived	statement	Logger.error(LOG, "Check interval %ds cannot be saved: the updater has no config path (init not run).", wanted)	do end
+{updater.package}/src/linux/engine/manager.lua	2436	survived	logic	and	or
+{updater.package}/src/linux/engine/manager.lua	2436	survived	logic	or	and
+{updater.package}/src/linux/engine/manager.lua	2440	survived	statement	Logger.info(LOG, "Check interval set to %ds (persisted).", _check_interval)	do end
+{updater.package}/src/linux/engine/manager.lua	2469	survived	negation	not	
+{updater.package}/src/linux/engine/manager.lua	2474	survived	condition	_verified_archive	true
+{updater.package}/src/linux/engine/manager.lua	2474	survived	condition	_verified_archive	false
+{updater.package}/src/linux/engine/manager.lua	2474	survived	assignment	_verified_archive = nil	do end
+{updater.package}/src/linux/engine/manager.lua	2475	survived	assignment	_verified_release = nil	do end
+{updater.package}/src/linux/engine/manager.lua	2477	survived	assignment	_state = "idle"	do end
+{updater.package}/src/linux/engine/manager.lua	2541	survived	number	2	3
+{updater.package}/src/linux/engine/manager.lua	2550	survived	condition	opts.channel	true
+{updater.package}/src/linux/engine/manager.lua	2553	survived	condition	type(opts.interval_sec) == "number" and opts.interval_sec >= 0	true
+{updater.package}/src/linux/engine/ownership_receipt.lua	135	equivalent-recorded	condition	not called	false
+{updater.package}/src/linux/engine/ownership_receipt.lua	137	equivalent-recorded	condition	type(fact) ~= "table" or fact.type ~= "file"	false
+{updater.package}/src/linux/engine/restarter.lua	37	survived	string	"updater.engine.restarter"	""
+{updater.package}/src/linux/engine/restarter.lua	117	survived	number	1	2
+{updater.package}/src/linux/engine/restarter.lua	117	survived	boolean	true	false
+{updater.package}/src/linux/engine/restarter.lua	118	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/restarter.lua	157	survived	string	'launched='	""
+{updater.package}/src/linux/engine/restarter.lua	165	survived	string	'successor='	""
+{updater.package}/src/linux/engine/restarter.lua	192	uncovered	string	'fi'	""
+{updater.package}/src/linux/engine/restarter.lua	193	uncovered	string	'if ! "$tool_mv" -T -n "$root.old" "$root" || [ -e "$root.old" ]; then'	""
+{updater.package}/src/linux/engine/restarter.lua	194	uncovered	string	'\tnote "The previous installation could not be restored: it stays at $root.old, the new one at $failed."'	""
+{updater.package}/src/linux/engine/restarter.lua	195	uncovered	string	'\tfinish; exit 1'	""
+{updater.package}/src/linux/engine/restarter.lua	196	uncovered	string	'fi'	""
+{updater.package}/src/linux/engine/restarter.lua	199	uncovered	string	'for older in "$root".failed-*; do'	""
+{updater.package}/src/linux/engine/restarter.lua	200	uncovered	string	'\t[ "$older" = "$failed" ] && continue'	""
+{updater.package}/src/linux/engine/restarter.lua	201	uncovered	string	'\t[ -e "$older" ] || [ -L "$older" ] || continue'	""
+{updater.package}/src/linux/engine/restarter.lua	202	uncovered	string	'\tif "$tool_rm" -rf -- "$older"; then note "The earlier failed build $older is removed."'	""
+{updater.package}/src/linux/engine/restarter.lua	203	uncovered	string	'\telse note "The earlier failed build $older could not be removed."; fi'	""
+{updater.package}/src/linux/engine/restarter.lua	204	uncovered	string	'done'	""
+{updater.package}/src/linux/engine/restarter.lua	205	uncovered	string	'note "The updated daemon did not start ($failure): the previous installation is back and the new one is at $failed."'	""
+{updater.package}/src/linux/engine/restarter.lua	206	uncovered	string	'finish'	""
+{updater.package}/src/linux/engine/restarter.lua	207	uncovered	string	'[ "$mode" = systemd ] && { "$tool_systemctl" --user start "$unit"; exit 9; }'	""
+{updater.package}/src/linux/engine/restarter.lua	208	uncovered	string	'exec "$@"'	""
+{updater.package}/src/linux/engine/restarter.lua	213	survived	statement	assert(M.WATCH_READY_TICKS, "The update watcher names no boot-ready wait")	do end
+{updater.package}/src/linux/engine/restarter.lua	213	survived	string	"The update watcher names no boot-ready wait"	""
+{updater.package}/src/linux/engine/restarter.lua	220	survived	string	"/tmp"	""
+{updater.package}/src/linux/engine/restarter.lua	253	survived	logic	or	and
+{updater.package}/src/linux/engine/restarter.lua	304	survived	string	" </dev/null >/dev/null 2>&1"	""
+{updater.package}/src/linux/engine/restarter.lua	319	survived	statement	assert(type(gate) == "string" and gate:sub(1, 1) == "/", "a Flatpak relay needs an absolute gate")	do end
+{updater.package}/src/linux/engine/restarter.lua	319	survived	logic	and	or
+{updater.package}/src/linux/engine/restarter.lua	319	survived	string	"a Flatpak relay needs an absolute gate"	""
+{updater.package}/src/linux/engine/restarter.lua	324	survived	string	"rm"	""
+{updater.package}/src/linux/engine/restarter.lua	326	survived	string	"true"	""
+{updater.package}/src/linux/engine/restarter.lua	327	survived	string	" "	""
+{updater.package}/src/linux/engine/restarter.lua	338	survived	string	" </dev/null >/dev/null 2>&1"	""
+{updater.package}/src/linux/engine/restarter.lua	350	survived	condition	type(pid) ~= "number" or pid <= 0 or pid % 1 ~= 0	false
+{updater.package}/src/linux/engine/restarter.lua	350	survived	logic	or	and
+{updater.package}/src/linux/engine/restarter.lua	350	survived	comparison	<=	<
+{updater.package}/src/linux/engine/restarter.lua	350	survived	number	0	1
+{updater.package}/src/linux/engine/restarter.lua	350	survived	logic	or	and
+{updater.package}/src/linux/engine/restarter.lua	351	survived	assignment	start_tick = start_tick or M.process_start_time(pid)	do end
+{updater.package}/src/linux/engine/restarter.lua	382	survived	assignment	opts = opts or {}	do end
+{updater.package}/src/linux/engine/restarter.lua	389	survived	return	false, "systemctl refused to stop the update watcher"	nil
+{updater.package}/src/linux/engine/restarter.lua	389	survived	boolean	false	true
+{updater.package}/src/linux/engine/restarter.lua	389	survived	string	"systemctl refused to stop the update watcher"	""
+{updater.package}/src/linux/engine/restarter.lua	391	survived	statement	run(SystemCommands.path("systemctl") .. " --user unset-environment ERGOPTI_UPDATER_BOOT_READY")	do end
+{updater.package}/src/linux/engine/restarter.lua	391	survived	string	"systemctl"	""
+{updater.package}/src/linux/engine/restarter.lua	391	survived	string	" --user unset-environment ERGOPTI_UPDATER_BOOT_READY"	""
+{updater.package}/src/linux/engine/restarter.lua	392	survived	condition	watch_token	true
+{updater.package}/src/linux/engine/restarter.lua	392	survived	condition	watch_token	false
+{updater.package}/src/linux/engine/restarter.lua	392	survived	statement	os.remove((watch_token:gsub("/ready$", "")))	do end
+{updater.package}/src/linux/engine/restarter.lua	392	survived	string	"/ready$"	""
+{updater.package}/src/linux/engine/restarter.lua	392	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/restarter.lua	393	survived	assignment	watch_unit, watch_token = nil, nil	do end
+{updater.package}/src/linux/engine/restarter.lua	396	survived	statement	Logger.info(LOG, "The pending restart was replaced by a stop.")	do end
+{updater.package}/src/linux/engine/restarter.lua	403	survived	condition	not pid	false
+{updater.package}/src/linux/engine/restarter.lua	403	survived	return	false, "own process id unreadable"	nil
+{updater.package}/src/linux/engine/restarter.lua	403	survived	boolean	false	true
+{updater.package}/src/linux/engine/restarter.lua	403	survived	string	"own process id unreadable"	""
+{updater.package}/src/linux/engine/restarter.lua	405	survived	logic	or	and
+{updater.package}/src/linux/engine/restarter.lua	408	survived	string	"the relay process identity is unreadable"	""
+{updater.package}/src/linux/engine/restarter.lua	412	survived	statement	Logger.info(LOG, "The restart relay was told not to start the launcher.")	do end
+{updater.package}/src/linux/engine/restarter.lua	425	survived	condition	type(opts) ~= "table" or type(opts.wrapper) ~= "string" or opts.wrapper == ""	false
+{updater.package}/src/linux/engine/restarter.lua	425	survived	logic	or	and
+{updater.package}/src/linux/engine/restarter.lua	425	survived	logic	or	and
+{updater.package}/src/linux/engine/restarter.lua	425	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/restarter.lua	426	survived	statement	error("restart requires the installed launcher", 2)	do end
+{updater.package}/src/linux/engine/restarter.lua	426	survived	string	"restart requires the installed launcher"	""
+{updater.package}/src/linux/engine/restarter.lua	426	survived	number	2	3
+{updater.package}/src/linux/engine/restarter.lua	434	survived	statement	Logger.error(LOG, "Restart refused: %s.", tostring(detail))	do end
+{updater.package}/src/linux/engine/restarter.lua	443	survived	condition	token	true
+{updater.package}/src/linux/engine/restarter.lua	445	survived	string	".update-watch.log"	""
+{updater.package}/src/linux/engine/restarter.lua	447	survived	statement	Logger.warn(LOG, "No boot-ready token could be allocated; the updated daemon starts unwatched.")	do end
+{updater.package}/src/linux/engine/restarter.lua	451	survived	condition	successor	false
+{updater.package}/src/linux/engine/restarter.lua	451	survived	statement	os.remove((successor.token:gsub("/ready$", "")))	do end
+{updater.package}/src/linux/engine/restarter.lua	451	survived	string	"/ready$"	""
+{updater.package}/src/linux/engine/restarter.lua	451	survived	string	""	"mutated"
+{updater.package}/src/linux/engine/restarter.lua	452	survived	assignment	successor = nil	do end
+{updater.package}/src/linux/engine/restarter.lua	457	survived	statement	Logger.error(LOG, "Own cgroup unavailable or invalid — restart route cannot be determined.")	do end
+{updater.package}/src/linux/engine/restarter.lua	467	survived	statement	Logger.warn(LOG, "systemd refused the boot-ready token; the updated daemon starts unwatched.")	do end
+{updater.package}/src/linux/engine/restarter.lua	468	survived	statement	unwatched()	do end
+{updater.package}/src/linux/engine/restarter.lua	470	survived	string	"ergopti%-boot%-ready%.(%w+)/ready$"	""
+{updater.package}/src/linux/engine/restarter.lua	470	survived	string	".service"	""
+{updater.package}/src/linux/engine/restarter.lua	473	survived	statement	Logger.warn(LOG, "The update watcher unit could not start; the updated daemon starts unwatched.")	do end
+{updater.package}/src/linux/engine/restarter.lua	474	survived	statement	run(SystemCommands.path("systemctl") .. " --user unset-environment ERGOPTI_UPDATER_BOOT_READY")	do end
+{updater.package}/src/linux/engine/restarter.lua	474	survived	string	"systemctl"	""
+{updater.package}/src/linux/engine/restarter.lua	474	survived	string	" --user unset-environment ERGOPTI_UPDATER_BOOT_READY"	""
+{updater.package}/src/linux/engine/restarter.lua	475	survived	statement	unwatched()	do end
+{updater.package}/src/linux/engine/restarter.lua	478	survived	statement	Logger.info(LOG, "Update watcher armed: the previous installation returns unless the new daemon reports ready.")	do end
+{updater.package}/src/linux/engine/restarter.lua	485	survived	statement	Logger.info(LOG, "Restart on the update requested from systemd.")	do end
+{updater.package}/src/linux/engine/restarter.lua	489	survived	condition	watch_unit	true
+{updater.package}/src/linux/engine/restarter.lua	492	survived	assignment	watch_unit, watch_token = nil, nil	do end
+{updater.package}/src/linux/engine/restarter.lua	493	survived	statement	unwatched()	do end
+{updater.package}/src/linux/engine/restarter.lua	495	survived	statement	Logger.error(LOG, "systemctl refused the restart — the update applies at the next login.")	do end
+{updater.package}/src/linux/engine/restarter.lua	499	survived	condition	not pid	false
+{updater.package}/src/linux/engine/restarter.lua	500	survived	statement	Logger.error(LOG, "Own process id unreadable — the update applies at the next start.")	do end
+{updater.package}/src/linux/engine/restarter.lua	504	survived	condition	type(start_tick) ~= "string" or not start_tick:match("^%d+$")	false
+{updater.package}/src/linux/engine/restarter.lua	504	survived	logic	or	and
+{updater.package}/src/linux/engine/restarter.lua	504	survived	string	"^%d+$"	""
+{updater.package}/src/linux/engine/restarter.lua	505	survived	statement	Logger.error(LOG, "Own process identity unreadable — the update applies at the next start.")	do end
+{updater.package}/src/linux/engine/restarter.lua	510	survived	statement	Logger.error(LOG, "Own boot identity unreadable — the update applies at the next start.")	do end
+{updater.package}/src/linux/engine/restarter.lua	515	survived	statement	unwatched()	do end
+{updater.package}/src/linux/engine/restarter.lua	516	survived	string	".restart-gate"	""
+{updater.package}/src/linux/engine/restarter.lua	517	survived	string	"core.lifecycle.engine.shutdown.session_lock"	""
+{updater.package}/src/linux/engine/restarter.lua	520	survived	statement	Logger.error(LOG, "The Flatpak restart gate could not be held (%s) — the daemon keeps running.", tostring(why))	do end
+{updater.package}/src/linux/engine/restarter.lua	524	survived	statement	Logger.error(LOG, "The Flatpak portal did not start the new instance — the daemon keeps running.")	do end
+{updater.package}/src/linux/engine/restarter.lua	527	survived	assignment	relay_marker, relay_pid = marker, pid	do end
+{updater.package}/src/linux/engine/restarter.lua	528	survived	statement	Logger.info(LOG, "Flatpak restart armed: a new instance starts %s once process %d exits.", opts.wrapper, pid)	do end
+{updater.package}/src/linux/engine/restarter.lua	532	survived	statement	Logger.error(LOG, "The restart relay could not be started — the update applies at the next start.")	do end
+{updater.package}/src/linux/engine/restarter.lua	536	survived	statement	Logger.info(LOG, "Restart relay armed: %s starts once process %d exits.", opts.wrapper, pid)	do end
+{updater.package}/src/linux/engine/restarter.lua	541	survived	negation	not	
+{updater.package}/src/linux/engine/restarter.lua	542	survived	statement	Logger.error(LOG, "The refused restart could not retire its pause handoff.")	do end
+{updater.package}/src/linux/engine/restarter.lua	544	survived	condition	not ok	true
+{updater.package}/src/linux/engine/restarter.lua	544	survived	condition	not ok	false
+{updater.package}/src/linux/engine/restarter.lua	544	survived	negation	not	
+{updater.package}/src/linux/engine/restarter.lua	544	survived	statement	Logger.error(LOG, "Restart dispatch failed: %s.", tostring(how))	do end
+{updater.package}/src/macos/engine/config_backup.lua	40	survived	string	"updater.engine.config_backup.core"	""
+{updater.package}/src/macos/engine/config_backup.lua	43	survived	assignment	M._overrides = nil	do end
+{updater.package}/src/macos/engine/config_backup.lua	61	survived	condition	status == "absent"	false
+{updater.package}/src/macos/engine/config_backup.lua	61	survived	string	"absent"	""
+{updater.package}/src/macos/engine/config_backup.lua	61	survived	return	"other"	nil
+{updater.package}/src/macos/engine/config_backup.lua	61	survived	string	"other"	""
+{updater.package}/src/macos/engine/config_backup.lua	76	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	90	survived	condition	listed ~= true	false
+{updater.package}/src/macos/engine/config_backup.lua	90	survived	return	nil, tostring(err)	nil
+{updater.package}/src/macos/engine/config_backup.lua	93	survived	condition	name ~= "." and name ~= ".."	true
+{updater.package}/src/macos/engine/config_backup.lua	93	survived	string	"."	""
+{updater.package}/src/macos/engine/config_backup.lua	93	survived	logic	and	or
+{updater.package}/src/macos/engine/config_backup.lua	93	survived	string	".."	""
+{updater.package}/src/macos/engine/config_backup.lua	94	survived	string	"/+$"	""
+{updater.package}/src/macos/engine/config_backup.lua	94	survived	string	""	"mutated"
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	condition	status ~= "ok" or type(attrs) ~= "table" or attrs.mode ~= "directory"	true
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	condition	status ~= "ok" or type(attrs) ~= "table" or attrs.mode ~= "directory"	false
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	comparison	~=	==
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	string	"ok"	""
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	comparison	~=	==
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	string	"table"	""
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	comparison	~=	==
+{updater.package}/src/macos/engine/config_backup.lua	110	survived	string	"directory"	""
+{updater.package}/src/macos/engine/config_backup.lua	111	survived	return	nil, detail or status or "not a directory"	nil
+{updater.package}/src/macos/engine/config_backup.lua	111	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	111	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	111	survived	string	"not a directory"	""
+{updater.package}/src/macos/engine/config_backup.lua	113	survived	return	{ dev = attrs.dev, ino = attrs.ino }	nil
+{updater.package}/src/macos/engine/config_backup.lua	117	survived	condition	status == "ok"	true
+{updater.package}/src/macos/engine/config_backup.lua	117	survived	condition	status == "ok"	false
+{updater.package}/src/macos/engine/config_backup.lua	117	survived	comparison	==	~=
+{updater.package}/src/macos/engine/config_backup.lua	117	survived	string	"ok"	""
+{updater.package}/src/macos/engine/config_backup.lua	117	survived	return	content	nil
+{updater.package}/src/macos/engine/config_backup.lua	118	survived	condition	status == "absent"	true
+{updater.package}/src/macos/engine/config_backup.lua	118	survived	condition	status == "absent"	false
+{updater.package}/src/macos/engine/config_backup.lua	118	survived	comparison	==	~=
+{updater.package}/src/macos/engine/config_backup.lua	118	survived	string	"absent"	""
+{updater.package}/src/macos/engine/config_backup.lua	118	survived	return	nil, "absent"	nil
+{updater.package}/src/macos/engine/config_backup.lua	118	survived	string	"absent"	""
+{updater.package}/src/macos/engine/config_backup.lua	119	survived	return	nil, tostring(detail or status)	nil
+{updater.package}/src/macos/engine/config_backup.lua	119	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	122	survived	condition	ConfigPaths.ensure_dir(path) == true	true
+{updater.package}/src/macos/engine/config_backup.lua	122	survived	condition	ConfigPaths.ensure_dir(path) == true	false
+{updater.package}/src/macos/engine/config_backup.lua	122	survived	comparison	==	~=
+{updater.package}/src/macos/engine/config_backup.lua	122	survived	boolean	true	false
+{updater.package}/src/macos/engine/config_backup.lua	122	survived	boolean	true	false
+{updater.package}/src/macos/engine/config_backup.lua	123	survived	return	nil, "cannot create the folder"	nil
+{updater.package}/src/macos/engine/config_backup.lua	123	survived	string	"cannot create the folder"	""
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	condition	not hs or not hs.fs or type(hs.fs.mkdir) ~= "function"	true
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	condition	not hs or not hs.fs or type(hs.fs.mkdir) ~= "function"	false
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	negation	not	
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	negation	not	
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	comparison	~=	==
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	string	"function"	""
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	return	nil, "mkdir unavailable"	nil
+{updater.package}/src/macos/engine/config_backup.lua	126	survived	string	"mkdir unavailable"	""
+{updater.package}/src/macos/engine/config_backup.lua	128	survived	condition	ok and created == true	true
+{updater.package}/src/macos/engine/config_backup.lua	128	survived	condition	ok and created == true	false
+{updater.package}/src/macos/engine/config_backup.lua	128	survived	logic	and	or
+{updater.package}/src/macos/engine/config_backup.lua	128	survived	comparison	==	~=
+{updater.package}/src/macos/engine/config_backup.lua	128	survived	boolean	true	false
+{updater.package}/src/macos/engine/config_backup.lua	128	survived	boolean	true	false
+{updater.package}/src/macos/engine/config_backup.lua	129	survived	return	nil, tostring(ok and err or created)	nil
+{updater.package}/src/macos/engine/config_backup.lua	129	survived	logic	and	or
+{updater.package}/src/macos/engine/config_backup.lua	129	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	133	survived	condition	created == true	true
+{updater.package}/src/macos/engine/config_backup.lua	133	survived	condition	created == true	false
+{updater.package}/src/macos/engine/config_backup.lua	133	survived	comparison	==	~=
+{updater.package}/src/macos/engine/config_backup.lua	133	survived	boolean	true	false
+{updater.package}/src/macos/engine/config_backup.lua	133	survived	boolean	true	false
+{updater.package}/src/macos/engine/config_backup.lua	134	survived	return	nil, tostring(detail or status)	nil
+{updater.package}/src/macos/engine/config_backup.lua	134	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	condition	status ~= "ok" and status ~= "absent"	true
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	condition	status ~= "ok" and status ~= "absent"	false
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	comparison	~=	==
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	string	"ok"	""
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	logic	and	or
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	comparison	~=	==
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	string	"absent"	""
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	return	nil, tostring(detail or status)	nil
+{updater.package}/src/macos/engine/config_backup.lua	138	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	139	survived	return	FileSystem.write_if_unchanged(path, content, { status = status, content = current })	nil
+{updater.package}/src/macos/engine/config_backup.lua	148	survived	return	{ stamp = os.date("!%Y%m%d-%H%M%S", now), iso = os.date("!%Y-%m-%dT%H:%M:%SZ", now) }	nil
+{updater.package}/src/macos/engine/config_backup.lua	148	survived	string	"!%Y%m%d-%H%M%S"	""
+{updater.package}/src/macos/engine/config_backup.lua	148	survived	string	"!%Y-%m-%dT%H:%M:%SZ"	""
+{updater.package}/src/macos/engine/config_backup.lua	167	survived	condition	type(raw) ~= "string"	false
+{updater.package}/src/macos/engine/config_backup.lua	167	survived	return	nil, "the shared updater defaults are unreadable"	nil
+{updater.package}/src/macos/engine/config_backup.lua	167	survived	string	"the shared updater defaults are unreadable"	""
+{updater.package}/src/macos/engine/config_backup.lua	169	survived	condition	decoded == nil	false
+{updater.package}/src/macos/engine/config_backup.lua	169	survived	return	nil, tostring(decode_err or "the shared updater defaults are not JSON")	nil
+{updater.package}/src/macos/engine/config_backup.lua	169	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	169	survived	string	"the shared updater defaults are not JSON"	""
+{updater.package}/src/macos/engine/config_backup.lua	187	survived	return	nil, "the API entries could not be read from hs.settings"	nil
+{updater.package}/src/macos/engine/config_backup.lua	187	survived	string	"the API entries could not be read from hs.settings"	""
+{updater.package}/src/macos/engine/config_backup.lua	190	survived	condition	type(encoded) ~= "string"	false
+{updater.package}/src/macos/engine/config_backup.lua	190	survived	return	nil, "the API entries cannot be written as JSON"	nil
+{updater.package}/src/macos/engine/config_backup.lua	190	survived	string	"the API entries cannot be written as JSON"	""
+{updater.package}/src/macos/engine/config_backup.lua	195	survived	return	nil, "the backed-up API entries are not JSON"	nil
+{updater.package}/src/macos/engine/config_backup.lua	195	survived	string	"the backed-up API entries are not JSON"	""
+{updater.package}/src/macos/engine/config_backup.lua	196	survived	return	nil, "hs.settings refused the API entries"	nil
+{updater.package}/src/macos/engine/config_backup.lua	196	survived	string	"hs.settings refused the API entries"	""
+{updater.package}/src/macos/engine/config_backup.lua	209	survived	condition	type(config_dir) ~= "string" or config_dir:sub(1, 1) ~= "/"	false
+{updater.package}/src/macos/engine/config_backup.lua	209	survived	logic	or	and
+{updater.package}/src/macos/engine/config_backup.lua	210	survived	string	"configuration folder unknown"	""
+{updater.package}/src/macos/engine/config_backup.lua	211	survived	string	"Configuration backup refused: the configuration folder is unknown."	""

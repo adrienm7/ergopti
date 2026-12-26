@@ -179,11 +179,11 @@ function executable(name, environment) {
 /** The files a run copies from the checked repository before it trusts any. */
 const OWNER_INPUTS = [
 	'tools/build/stage-linux-network-runtime.py',
-	'tools/lib/git_bash.py',
+	'tools/lib/host/git_bash.py',
 	'tools/test/run-linux-managed-http-phase.py',
 	'tools/__init__.py',
 	'tools/test/prepare-linux-updater-archive-snapshot.py',
-	'tools/lib/git-bash.cjs',
+	'tools/lib/host/git-bash.cjs',
 	'package.json',
 	'tools/build/write_build_stamp.sh'
 ];
@@ -317,16 +317,16 @@ async function run({
 			ordinary(path.join(clone, relative));
 			if (hash(fs.readFileSync(path.join(clone, relative))) !== identities[relative]) refused();
 		}
-		const resolver = path.join(root, 'tools/lib/git-bash.cjs');
+		const resolver = path.join(root, 'tools/lib/host/git-bash.cjs');
 		// The canonical resolver is the only Bash selector; refuse an unqualified bare fallback.
-		if (require.resolve('../lib/git-bash.cjs') !== resolver) refused();
+		if (require.resolve('../lib/host/git-bash.cjs') !== resolver) refused();
 		const resolverCurrent = () => {
 			ordinary(resolver);
-			if (hash(fs.readFileSync(resolver)) !== identities['tools/lib/git-bash.cjs']) refused();
+			if (hash(fs.readFileSync(resolver)) !== identities['tools/lib/host/git-bash.cjs']) refused();
 			current();
 		};
 		resolverCurrent();
-		const { bashExecutable } = require('../lib/git-bash.cjs');
+		const { bashExecutable } = require('../lib/host/git-bash.cjs');
 		resolverCurrent();
 		const bash = bashExecutable();
 		resolverCurrent();

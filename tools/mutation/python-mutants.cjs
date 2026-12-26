@@ -13,7 +13,7 @@
 
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const MAX_LIST_BYTES = 256 * 1024 * 1024;
 

@@ -47,7 +47,8 @@ function M.builtin_state_leaves(document)
 	local defaults, paths = M.defaults(), {}
 	for _, name in ipairs(M.BUILTIN_LEAF_TABLES) do
 		local stored = hotstrings[name]
-		if type(stored) == "table" and not (next(stored) ~= nil and #stored > 0) then
+		-- An array holds no delimiter name, so it gives no leaf.
+		if type(stored) == "table" then
 			local keys = {}
 			for key in pairs(stored) do
 				if type(key) == "string" and defaults[key] ~= nil then keys[#keys + 1] = key end

@@ -48,13 +48,14 @@ const OUT_DIR = path.join(DATA, 'dictionaries');
 const SOURCES = path.join(OUT_DIR, 'sources.json');
 const CHARSET = path.join(DATA, 'charset.txt');
 const CONSTANTS = path.join(DATA, 'constants.toml');
+const LANGUAGES = repoPaths.abs('dictionary.package', 'catalog/languages');
 const NEIGHBOURS = path.join(DATA, 'keyboard_neighbours.txt');
 const LAYOUT = repoPaths.abs('layouts.registry', 'ergopti', 'sources', 'ergopti.toml');
 const PHYSICAL_KEYS = path.join(SHARED, 'layouts', 'data', 'keycodes', 'physical_keys.json');
 // The strings Ergoptia.exe must not carry (tools/test/test-windows-exe-av-surface.cjs):
 // the Windows bundle embeds the dictionaries, so a word matching one of them
 // (French « keylogger ») is left out rather than flagged by an antivirus.
-const AV_SURFACE = path.join(ROOT, 'tools', 'ci', 'windows-exe-av-surface.json');
+const AV_SURFACE = path.join(ROOT, 'tools', 'ci', 'security/windows-exe-av-surface.json');
 
 const FORMAT_VERSION = 1;
 // Two keys are neighbours when their centres are at most this far apart, in
@@ -127,6 +128,18 @@ function zipf10(perMillion) {
 // ======================================
 // ======================================
 
+// Where French writes « œ » and Lexique « oe »: before « u » (cœur), in « œil »,
+// at the start of a word (œdème, œnologie) and in the Greek roots below.
+// « moelle », « coexister » and « poème » keep their two letters.
+const FRENCH_LIGATURE = /oe(?=u|il)|^oe|(?<=^f)oe(?=t)|(?<=^c)oe(?=l)|(?<=^st)oe(?=c)|(?<=^myx)oe/g;
+
+/**
+ * Writes a French word with its « œ ».
+ * @param {string} word Lower-case word.
+ * @returns {string} The word as French spells it.
+ */
+const withLigature = (word) => word.replace(FRENCH_LIGATURE, 'œ');
+
 /**
  * French: every single-word form of Lexique 4.10 with its orthographic
  * frequency (11_FreqOrtho, per million).
@@ -145,8 +158,9 @@ function frenchWords(tsvPath, charset) {
 	for (const line of lines.slice(1)) {
 		if (line === '') continue;
 		const cells = line.split('\t');
-		const word = normalise(cells[wordColumn], charset);
-		if (!word) continue;
+		const listed = normalise(cells[wordColumn], charset);
+		if (!listed) continue;
+		const word = withLigature(listed);
 		const z = zipf10(Number(cells[freqColumn]));
 		if (!words.has(word) || words.get(word) < z) words.set(word, z);
 	}
@@ -178,6 +192,27 @@ function englishWords(wordsPath, countsPath, charset) {
 		const count = counts.get(word) || 0;
 		const z = zipf10((count / total) * 1e6);
 		if (!words.has(word) || words.get(word) < z) words.set(word, z);
+	}
+	return words;
+}
+
+/** Where the words of a language typed on purpose are listed. */
+const LANGUAGE_FOLDER = { fr: 'french', en: 'english' };
+
+/**
+ * The words people write on purpose in messages though no dictionary has them.
+ * @param {string} language Language code.
+ * @param {Map} charset Letters.
+ * @returns {string[]} The words.
+ */
+function typedAsIs(language, charset) {
+	const file = path.join(LANGUAGES, LANGUAGE_FOLDER[language], 'typed_as_is.txt');
+	const lines = fs.readFileSync(file, 'utf8').split('\n');
+	const words = lines.filter((line) => line && !line.startsWith('#'));
+	for (const word of words) {
+		if (normalise(word, charset) !== word) {
+			throw new Error(`${file}: « ${word} » is not a word in lower case`);
+		}
 	}
 	return words;
 }
@@ -417,6 +452,9 @@ function main(argv) {
 			continue;
 		}
 		if (words) {
+			// Known, so never corrected; without a frequency, so not offered from here.
+			for (const word of typedAsIs(source.language, charset))
+				if (!words.has(word)) words.set(word, 0);
 			for (const word of [...words.keys()])
 				if (forbidden.some((re) => re.test(word))) words.delete(word);
 			const text = renderDictionary(source.language, words, source, charset, constants);
@@ -451,4 +489,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { fold, normalise, readCharset, zipf10 };
+module.exports = { fold, normalise, readCharset, withLigature, zipf10 };

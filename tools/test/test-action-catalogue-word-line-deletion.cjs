@@ -43,7 +43,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 const SP = path.join(repoPaths.REPO_ROOT, TREES_REL);
 const LOCALES = repoPaths.abs('i18n.package', 'locales');
-const Generator = require('../codegen/codegen-action-catalogue.cjs');
+const Generator = require('../codegen/actions/codegen-action-catalogue.cjs');
 
 const DRIVERS = ['ahk', 'hs', 'linux'];
 const KEYS_HEADING = 'sg_actions.sg_order.header.keys';

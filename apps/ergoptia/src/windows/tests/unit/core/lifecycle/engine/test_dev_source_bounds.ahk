@@ -82,8 +82,8 @@ Test("dev source: a clone is known by its identifiers file (dev-source-bounds)",
 _DSB_AGitFileIsFollowed() {
 	Clone := _DST_Clone("none")
 	try {
-		DirCreate(Clone . "\elsewhere\wt")
-		for Row in [["gitdir: elsewhere/wt", Clone . "\elsewhere\wt"], ["# note`r`ngitdir:`t" . StrReplace(Clone, "\", "/") . "/elsewhere/wt `r`n", Clone . "\elsewhere\wt"]] {
+		DirCreate(Clone . "\elsewhere\wt"), DirCreate(Clone . "\élan\wt")
+		for Row in [["gitdir: elsewhere/wt", Clone . "\elsewhere\wt"], ["gitdir: élan/wt", Clone . "\élan\wt"], ["# note`r`ngitdir:`t" . StrReplace(Clone, "\", "/") . "/elsewhere/wt `r`n", Clone . "\elsewhere\wt"]] {
 			FileOpen(Clone . "\.git", "w", "UTF-8-RAW").Write(Row[1])
 			AssertEqual(Row[2], DevSource_GitDir(Clone))
 		}

@@ -5,7 +5,7 @@
  * MODULE: Linux Shell Messages Contract
  * DESCRIPTION:
  * The Linux shell scripts print their sentences through linux/install/messages.sh,
- * which reads the catalogue tools/codegen/codegen-linux-shell-messages.cjs
+ * which reads the catalogue tools/codegen/app/codegen-linux-shell-messages.cjs
  * generates from the `linux_shell.*` locale keys. This gate runs the real
  * reader under bash and checks the scripts against the real catalogues.
  *
@@ -38,7 +38,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { bashExecutable } = require('../lib/git-bash.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const LINUX = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
@@ -147,8 +147,44 @@ try {
 		assert.equal(result.stdout, 'status 2\n');
 		assert.match(result.stderr, /missing_key/);
 	});
+	check('a language name is read whatever its case', () =>
+		assert.equal(greet({ LANG: 'FR_fr' }), 'Bonjour Ada\n')
+	);
+	check('a catalogue is read once, then kept', () => {
+		const copy = fakeDriver(FAKE);
+		try {
+			const out = run(copy, `rm -r "${copy}/_generated"\nergopti_msg greet Ada`, { LANG: 'fr' });
+			assert.equal(out.stdout, 'Bonjour Ada\n', out.stderr);
+		} finally {
+			fs.rmSync(copy, { recursive: true, force: true });
+		}
+	});
+	check('an unknown key names the catalogue that lacks it', () => {
+		const result = run(root, 'ergopti_msg missing_key || :', { LANG: 'fr' });
+		assert.match(result.stderr, /is not in .*shell_messages\/fr\.msg\n$/);
+	});
+	check('a prefixed message that cannot be formed prints nothing and fails', () => {
+		// Without errexit: the status is the reader's, not the shell's.
+		const result = run(root, 'set +e\nergopti_msg_with "> " missing_key\necho "status $?"', {
+			LANG: 'en'
+		});
+		assert.equal(result.stdout, 'status 2\n');
+	});
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
+}
+
+const unended = fakeDriver({ en: 'greet=Hello {1}\nlast=No newline after me' });
+try {
+	check('the last line of a catalogue needs no newline', () => {
+		assert.equal(run(unended, 'ergopti_msg last').stdout, 'No newline after me\n');
+	});
+	check('the reader is found when it is sourced by its bare name', () => {
+		const out = run(unended, `cd "${unended}/install"\nsource messages.sh\nergopti_msg greet Ada`);
+		assert.equal(out.stdout, 'Hello Ada\n', out.stderr);
+	});
+} finally {
+	fs.rmSync(unended, { recursive: true, force: true });
 }
 
 const empty = fakeDriver(null);
@@ -158,6 +194,17 @@ try {
 		assert.notEqual(result.status, 0);
 		assert.equal(result.stdout, '');
 		assert.match(result.stderr, /catalogue/);
+	});
+	check('without a catalogue every message call fails, and says only why', () => {
+		for (const call of ['ergopti_text greet', 'ergopti_msg greet', 'ergopti_msg_with x greet']) {
+			const script = `source "${empty}/install/messages.sh" 2>/dev/null\n${call}\necho "status $?"`;
+			const result = spawnSync(bashExecutable(), ['-c', script], {
+				encoding: 'utf8',
+				env: { PATH: process.env.PATH }
+			});
+			assert.equal(result.stdout, 'status 2\n', call);
+			assert.match(result.stderr, /^ergopti: message catalogue missing: [^\n]*\n$/, call);
+		}
 	});
 } finally {
 	fs.rmSync(empty, { recursive: true, force: true });

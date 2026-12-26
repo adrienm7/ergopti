@@ -229,3 +229,12 @@ test('the duration comes only from a whole case frame', () => {
 	assert.deepEqual(result.errors, ['test-frame', 'native-duration', 'incomplete']);
 	assert.equal(result.case_duration_seconds, null);
 });
+
+test('a suite line that quotes a summary is not the summary', () => {
+	const quoted = `Test Suite x ${count().trim()}`;
+	assert.deepEqual(errors(replaced(6, quoted)), ['summary']);
+});
+
+test('a case longer than a minute reports no duration', () => {
+	assert.equal(judge(PASSING('61')).case_duration_seconds, null);
+});

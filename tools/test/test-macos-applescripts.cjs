@@ -25,7 +25,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { rel, abs, REPO_ROOT } = require('../lib/repo-paths.cjs');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const TOOL = abs('tools.build', 'compile-macos-applescripts.py');
 const APPS = rel('ergoptia.macos', 'apps');

@@ -312,11 +312,11 @@ async function run({
 
 		const inputs = [
 			'tools/build/stage-linux-network-runtime.py',
-			'tools/lib/git_bash.py',
+			'tools/lib/host/git_bash.py',
 			'tools/test/run-linux-managed-http-phase.py',
 			'tools/__init__.py',
 			'tools/test/prepare-linux-updater-archive-snapshot.py',
-			'tools/lib/git-bash.cjs',
+			'tools/lib/host/git-bash.cjs',
 			'tools/build/build-linux-native-output.sh',
 			'tools/test/run-linux-managed-http-native.cjs',
 			'tools/test/run-linux-updater-archive-native.cjs',
@@ -416,10 +416,10 @@ async function run({
 			ordinary(path.join(clone, relative));
 			if (hash(fs.readFileSync(path.join(clone, relative))) !== identities[relative]) refused();
 		}
-		const resolver = path.join(root, 'tools/lib/git-bash.cjs');
-		if (require.resolve('../lib/git-bash.cjs') !== resolver) refused();
+		const resolver = path.join(root, 'tools/lib/host/git-bash.cjs');
+		if (require.resolve('../lib/host/git-bash.cjs') !== resolver) refused();
 		sourceCurrent();
-		const { bashExecutable } = require('../lib/git-bash.cjs');
+		const { bashExecutable } = require('../lib/host/git-bash.cjs');
 		const bash = bashExecutable();
 		sourceCurrent();
 		if (typeof bash !== 'string' || !path.isAbsolute(bash)) refused();

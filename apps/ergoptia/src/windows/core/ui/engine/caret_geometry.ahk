@@ -195,10 +195,6 @@ class CaretGeomMemory {
 		return Learned
 	}
 
-	Order(Key, Layers) {
-		return CaretGeomOrderLayers(Layers, this.Learned(Key))
-	}
-
 	Remember(Key, Layer) {
 		if (Key == "")
 			return

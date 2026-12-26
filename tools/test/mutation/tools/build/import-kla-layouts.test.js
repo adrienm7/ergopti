@@ -135,6 +135,9 @@ test('the Tarmak files have their own ids, which nothing else may take', () => {
 	assert.throws(() => classify(files, { known: [known('tarmak4', 'z')] }), {
 		message: 'standard.tarmak4_: the id tarmak4 is taken'
 	});
+	assert.throws(() => classify(files, { known: [known('tarmak3', 'z')] }), {
+		message: 'standard.tarmak3_: the id tarmak3 is taken'
+	});
 });
 
 test('a name already used says where it comes from', () => {

@@ -21,6 +21,7 @@ SetWorkingDir(A_ScriptDir)
 
 #Include ../core/text/engine/json.ahk
 #Include ../ai/engine/prediction/rewrite.ahk
+#Include ../ai/engine/api/parser_overlap.ahk
 #Include ../ai/engine/api/parser.ahk
 
 _OUT := A_Temp . "\ergopti_parity_pp.txt"

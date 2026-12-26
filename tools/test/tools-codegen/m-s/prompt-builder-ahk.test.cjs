@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { REPO, sandbox } = require('../helpers/script-tree-icons.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-prompt-builder-ahk.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/ai/codegen-prompt-builder-ahk.cjs`;
 const OUT = `${repoPath('{ergoptia.windows}')}/_generated/prompt_builder.ahk`;
 const CORE = `${repoPath('{ai}')}/engine/prediction/prompt_builder_core.lua`;
 

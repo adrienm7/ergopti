@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
-import identifiers from '../../../../lib/identifiers.cjs';
+import identifiers from '../../../../lib/product/identifiers.cjs';
 import { plain } from './lib/load-build-tool.cjs';
 import {
 	DIR,
@@ -265,7 +265,8 @@ test('the import returns its result without writing it', () => {
 });
 
 test('the command needs a KLA checkout', () => {
-	for (const argv of [[], [path.join(path.sep, 'elsewhere')]]) {
+	// The third folder exists but holds no layouts.
+	for (const argv of [[], [path.join(path.sep, 'elsewhere')], [path.dirname(LIBRARY)]]) {
 		const { load, table } = setup({ 'standard.demo': kla('a') });
 		assert.equal(
 			load(argv).failure.message,

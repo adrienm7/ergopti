@@ -297,7 +297,7 @@ local function new_session(updater)
 				on_result(result)
 				hook("on_menu_changed")
 			end)
-			-- The menu greys its check row while the check runs
+			-- The menu grays its check row while the check runs
 			if dispatched == true then hook("on_menu_changed") end
 			return dispatched
 		end,

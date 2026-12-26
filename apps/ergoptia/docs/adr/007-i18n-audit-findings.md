@@ -15,7 +15,7 @@ user-visible string to verify it flows through the i18n system (`i18n.get()`)
 rather than being hardcoded in source files.
 
 The project rule (copilot-instructions §1) states: _"ONLY user-facing text must
-be written in French"_, and by implication all UI strings must be internationalised
+be written in French"_, and by implication all UI strings must be internationalized
 through the 21-language i18n table — never hardcoded.
 
 ---

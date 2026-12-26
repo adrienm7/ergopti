@@ -30,7 +30,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 const { PENDING } = require('../maintainer/scaffold-lib.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;

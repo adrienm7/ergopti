@@ -21,10 +21,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const modules = require('../lib/modules.cjs');
-const readme = require('../lib/module-readme.cjs');
-const { readmeParts } = require('../lib/site-content.cjs');
-const { pairReadme, printOf } = require('../lib/readme-translation.cjs');
+const modules = require('../lib/modules/modules.cjs');
+const readme = require('../lib/modules/module-readme.cjs');
+const { readmeParts } = require('../lib/site/site-content.cjs');
+const { pairReadme, printOf } = require('../lib/modules/readme-translation.cjs');
 const { checkFrenchMarkdown } = require('./lib/learn-translation-check.cjs');
 
 /**

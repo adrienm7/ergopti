@@ -64,8 +64,7 @@ function M.erase_count(spec)
 	local nbsp = spec.nbsp_stripped == true and 1 or 0
 	local erase
 	if spec.path == M.PATH_AUTO then
-		erase = trigger_len - (spec.event_on_screen and 0 or event_len)
-		if erase < 0 then erase = 0 end
+		erase = math.max(0, trigger_len - (spec.event_on_screen and 0 or event_len))
 	elseif spec.path == M.PATH_TERMINATOR then
 		erase = trigger_len + (spec.event_on_screen and event_len or 0) + nbsp
 	else

@@ -102,7 +102,8 @@ local function constant_cases()
 		end
 		local expected = {
 			correction = { "min_word_length", "min_edit_word_length", "min_candidate_zipf10", "edit_margin_zipf10",
-				"cost_adjacent_substitution", "cost_transposition", "cost_doubled_letter", "cost_other_edit" },
+				"cost_adjacent_substitution", "cost_transposition", "cost_doubled_letter", "cost_other_edit",
+				"cost_unfinished" },
 			completion = { "min_prefix_length", "min_extra_letters", "min_zipf10" },
 			build = { "completion_bucket_length" },
 		}

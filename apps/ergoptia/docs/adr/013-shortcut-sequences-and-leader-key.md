@@ -125,7 +125,7 @@ and the Linux daemon's own evdev stream.
 
 ### Positive
 
-- One behaviour on three OSes, pinned by one corpus; the tap dance and the
+- One behavior on three OSes, pinned by one corpus; the tap dance and the
   double-tap shortcuts share one notion of "twice quickly".
 - No added latency on ordinary keys: they never reach the engine on Windows
   and macOS, and cost one lookup on Linux.

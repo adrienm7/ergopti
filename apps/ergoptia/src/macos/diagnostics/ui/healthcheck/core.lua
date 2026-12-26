@@ -815,11 +815,11 @@ end
 local function complete_local_state(snapshot)
 	local started = hs.timer.absoluteTime()
 	local steps, sections = M.local_state_steps(snapshot)
-	local failures = {}
+	local failed = false
 	for index, step in ipairs(steps) do
 		local ok, err = pcall(step)
 		if not ok then
-			failures[#failures + 1] = tostring(err):match("^[^\n]*")
+			failed = true
 			Logger.error(LOG, "Local state step %d raised: %s.", index, tostring(err))
 		end
 	end
@@ -827,7 +827,7 @@ local function complete_local_state(snapshot)
 		for key, value in pairs(values) do snapshot.sections[id][key] = value end
 	end
 	snapshot.probes.local_state = {
-		state   = #failures == 0 and "ok" or "error",
+		state   = failed and "error" or "ok",
 		cleanup = "settled",
 		ms      = math.floor((hs.timer.absoluteTime() - started) / 1e6 + 0.5),
 	}
@@ -982,13 +982,12 @@ end
 --- Sends a message into the session's page.
 --- @param session table
 --- @param message table
---- @return boolean submitted
 local function send(session, message)
-	if _session ~= session or _window ~= session.webview then return false end
+	if _session ~= session or _window ~= session.webview then return end
 	local ok_json, json = pcall(hs.json.encode, message)
 	if not ok_json or type(json) ~= "string" then
 		Logger.error(LOG, "A diagnostics message could not be encoded: %s.", tostring(json))
-		return false
+		return
 	end
 	local WebviewResult = require("core.ui.adapters.webview_result")
 	local ok, err = pcall(function()
@@ -1001,9 +1000,7 @@ local function send(session, message)
 	end)
 	if not ok then
 		Logger.error(LOG, "The diagnostics page could not be reached: %s.", tostring(err))
-		return false
 	end
-	return true
 end
 
 --- Starts the probes of the session's snapshot; each answer is kept in the

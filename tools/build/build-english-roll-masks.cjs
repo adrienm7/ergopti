@@ -29,7 +29,7 @@
 'use strict';
 
 const fs = require('node:fs');
-const wordLists = require('../lib/hotstring-word-lists.cjs');
+const wordLists = require('../lib/hotstrings/hotstring-word-lists.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const FILE = repoPaths.abs('layouts.registry', 'ergopti/hotstrings/rolls.toml');

@@ -206,6 +206,7 @@ setUp('0', { stubs: {}, base: '', env: {}, client: false });
  */
 export async function run(label, body) {
 	// Failed until the end is reached: a promise that never settles is no success.
+	const earlier = process.exitCode || 0;
 	process.exitCode = 1;
 	let failure;
 	try {
@@ -222,7 +223,8 @@ export async function run(label, body) {
 		return;
 	}
 	console.log(`PASS ${label}`);
-	process.exitCode = 0;
+	// A later pass does not take back an earlier failure of the same file.
+	process.exitCode = earlier;
 }
 
 /** The site's source folder, for a test that reads its data files. */

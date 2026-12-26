@@ -21,7 +21,10 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
-const { readOwnedDescriptor, runWithOwnedCleanup } = require('../lib/owned-descriptor-read.cjs');
+const {
+	readOwnedDescriptor,
+	runWithOwnedCleanup
+} = require('../lib/host/owned-descriptor-read.cjs');
 
 const FORMATS = new Map([
 	['zip', '.zip'],

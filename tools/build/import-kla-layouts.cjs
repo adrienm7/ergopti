@@ -46,7 +46,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { shared } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
-const identifiers = require('../lib/identifiers.cjs');
+const identifiers = require('../lib/product/identifiers.cjs');
 
 const LIBRARY_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_library.json');
 const CREDITS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'layout_credits.json');

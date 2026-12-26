@@ -190,8 +190,8 @@ function M.new(options)
 				local segments = KeyPath.parse(row.section, true)
 				assert(segments, "scope row has an invalid table path: " .. tostring(row.section))
 				segments[#segments + 1] = row.key
-				local path_text = row.section .. "." .. row.key
-				if row.delete or not owned_set[path_text] then
+				-- The section text quotes a pack's « ext:… » id; the owned paths do not.
+				if row.delete or not owned_set[table.concat(segments, ".")] then
 					operations[#operations + 1] = { path = segments, delete = true }
 				else
 					operations[#operations + 1] = { path = segments, value = row.value }

@@ -26,8 +26,8 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -54,7 +54,7 @@ const PRE_CONSENT_KEYS = [
 
 // The sentence each locale showed once a consented download was staged; it
 // defines each locale's word for "ready" (the prompt itself is retired).
-const READY_SAMPLES = require('../lib/products.cjs').fillCatalogue(
+const READY_SAMPLES = require('../lib/product/products.cjs').fillCatalogue(
 	JSON.parse(
 		fs.readFileSync(path.join(__dirname, 'fixtures', 'updater-ready-samples.json'), 'utf8')
 	).samples

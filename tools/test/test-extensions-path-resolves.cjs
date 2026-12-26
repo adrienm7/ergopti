@@ -39,7 +39,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { stripComments, scriptTokens } = require('../lib/script-source.cjs');
+const { stripComments, scriptTokens } = require('../lib/drivers/script-source.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { appPath } = require('../lib/paths.cjs');

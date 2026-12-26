@@ -26,6 +26,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { BatchJudge } = require('./ahk-batch.cjs');
@@ -136,9 +137,13 @@ class AhkLane {
 		return this.hashes.get(file);
 	}
 
-	/** The state a kill by a test of this file depends on; nothing for a file no longer there. */
+	/**
+	 * The state a kill by a test of this file depends on; nothing for a file no longer there.
+	 * One that moved beside its module since is the same test: the state tells whether it changed.
+	 */
 	killStateOf(file) {
-		return this.hashes.has(file) ? this.killStates(file) : undefined;
+		const at = this.hashes.has(file) ? file : keptPath(file);
+		return this.hashes.has(at) ? this.killStates(at) : undefined;
 	}
 
 	loads(list) {
@@ -309,7 +314,9 @@ class AhkLane {
 /** Prepares the lane: opens one desktop per worker and measures the coverage. */
 async function openAhkLane({ tests, files, mutated, covered, roots, cache, each, quick, budget }) {
 	const suite = path.posix.join(rel('ergoptia.windows'), 'tests');
-	const wanted = files.filter((file) => file.startsWith(`${suite}/unit/`) && tests(file));
+	const wanted = files.filter(
+		(file) => runnerPath(file).startsWith(`${suite}/unit/`) && tests(file)
+	);
 	const below = (file) => path.posix.relative(suite, file);
 	const named = wanted.filter((file) => TEST_NAME.test(path.posix.basename(file)));
 	const runner = openRunner(path.join(REPO_ROOT, suite), named.map(below));
@@ -332,7 +339,9 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 		throw error;
 	}
 	const folders = [rel('ergoptia.windows'), rel('ergoptia.shared')];
-	const watched = files.filter((file) => folders.some((folder) => file.startsWith(`${folder}/`)));
+	const watched = files.filter((file) =>
+		folders.some((folder) => runnerPath(file).startsWith(`${folder}/`))
+	);
 	const tree = new TreeGuard(REPO_ROOT, roots, watched);
 	const own = { sources, coverage, tree, quick, budget };
 	return new AhkLane({ ...parts, ...own });

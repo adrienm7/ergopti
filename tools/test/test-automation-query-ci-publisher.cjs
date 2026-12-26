@@ -60,7 +60,7 @@ assert(
 // Replay the shipped signing function with controlled tools. This exercises the
 // actual optional branch order, without claiming any macOS codesign execution.
 const os = require('node:os');
-const { bashExecutable, bashPath } = require('../lib/git-bash.cjs');
+const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'query-ci-signing-order-'));
 try {
 	for (const relative of [

@@ -20,7 +20,7 @@ const test = require('node:test');
 const { makeTree } = require('./script-tree-glossary.cjs');
 const { SHARED, fixture, writeFixture, entry, setting } = require('./onboarding-fixture.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-onboarding-catalogue.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/settings/codegen-onboarding-catalogue.cjs`;
 
 const tree = makeTree([SCRIPT, `${SHARED}/layouts/data/keycodes/key_names.json`]);
 

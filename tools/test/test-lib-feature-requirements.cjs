@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const requirements = require('../lib/feature-requirements.cjs');
+const requirements = require('../lib/features/feature-requirements.cjs');
 
 const feature = (section, id, oses = ['macos', 'linux', 'windows'], requires) => ({
 	path: `${section}.${id}`,

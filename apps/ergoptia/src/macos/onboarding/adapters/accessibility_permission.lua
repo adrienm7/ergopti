@@ -192,8 +192,7 @@ function M.bundle_id()
 end
 
 --- Returns the path of the running runtime bundle. Packaged, it is the
---- Hammerspoon.app nested in Ergoptia.app, which macOS lists as
---- "Hammerspoon".
+--- embedded engine (identifiers.json app.engine_bundle) nested in Ergoptia.app.
 --- @return string|nil path Nil when the running process reports none.
 --- @return string|nil detail Exact reason when path is nil.
 function M.bundle_path()

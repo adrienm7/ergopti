@@ -25,7 +25,7 @@ every pull request into them, and on manual dispatch:
    file holds its stages as jobs, in the same order on every lane:
    `Unit tests`, `Integration tests`, `E2E tests`, `Build`,
    `Install and launch`, `Verdict`. A unit test checks one module with its
-   neighbours replaced; an integration test runs several real modules, files,
+   neighbors replaced; an integration test runs several real modules, files,
    processes or the whole driver's startup together; an E2E test drives the
    driver the way a user does. A
    check therefore reads in two levels, `<lane> / <stage> (<what it tests>)`,
@@ -104,7 +104,7 @@ stable tag):
 | push to `main`, requested prerelease, manual run of `CI` | complete | everything, and `ci-complete.yml`: Publish waits for all of it |
 
 A fast run names in its summary what it leaves to the complete one
-(`tools/ci/complete-only.cjs`). No timer starts a complete run: it runs when its
+(`tools/ci/scope/complete-only.cjs`). No timer starts a complete run: it runs when its
 answer is needed, before anything is published. To ask for one, start `CI` by
 hand on `dev`. GitHub may have no Mac for one of its jobs; the run then starts
 `rerun-unstarted.yml`, which asks for that job again three times at most.
@@ -158,7 +158,7 @@ request. The version and the changelog come from changesets
 
 Trusted publishing (OIDC) authenticates every upload, so no token is stored.
 Before a package's first release, the maintainer creates the `@ergopti` npm
-organisation and links the package to this repository and workflow file
+organization and links the package to this repository and workflow file
 (npmjs.com, package settings, « Trusted publisher »); for PyPI, a pending
 trusted publisher names the project, this repository, the workflow file and
 the `pypi` environment. Every package stays private until then.

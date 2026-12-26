@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Preloaded in the command line's child process (--import): `playwright`
  * resolves to a browser that loads nothing, and `fetch` records its request
- * instead of sending it. SEO_FAKE_FCP and SEO_FAKE_STATUS set the answers.
+ * instead of sending it. SEO_FAKE_FCP, SEO_FAKE_LCP and SEO_FAKE_STATUS set the answers.
  * ==============================================================================
  */
 
@@ -25,7 +25,12 @@ export const chromium = {
 	launch: async () => ({
 		newContext: async () => ({
 			newPage: async () =>
-				page({ fcp: Number(process.env.SEO_FAKE_FCP ?? 0), lcp: 0, cls: 0, tbt: 0 }),
+				page({
+					fcp: Number(process.env.SEO_FAKE_FCP ?? 0),
+					lcp: Number(process.env.SEO_FAKE_LCP ?? 0),
+					cls: 0,
+					tbt: 0
+				}),
 			newCDPSession: async () => ({ send: async () => {}, on: () => {} }),
 			close: async () => {}
 		}),

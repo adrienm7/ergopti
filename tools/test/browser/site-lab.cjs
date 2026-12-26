@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const products = require('../../lib/products.cjs');
+const products = require('../../lib/product/products.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { compared, openSheet, openTable, shownView } = require('./comparer-frame.cjs');
 const { visit } = require('./site-new-pages.cjs');

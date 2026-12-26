@@ -217,3 +217,22 @@ _SIP_Payload() {
 		SendKeysOutputPayload(SendKeysParseOutput("a+{tab 2}{enter}{{}{left}")))
 }
 Test("hotstring output: the Send string escapes text and names keys with their count", _SIP_Payload)
+
+_SIP_Words(Callback) {
+	try Callback.Call()
+	catch Error as Err
+		return Err.Message
+	return ""
+}
+
+_SIP_MissingWords() {
+	AssertContains(_SIP_Words(() => SendKeysVocabulary()), "vocabulary is missing")
+}
+Test("send vocabulary: a missing file is named as missing", _SIP_WithVocabulary.Bind("", _SIP_MissingWords))
+
+_SIP_RefusalWords() {
+	AssertContains(_SIP_Words(() => SendKeysParseOutput(5)), "must be a string")
+	AssertContains(_SIP_Words(() => SendKeysParse("macro", "a")), "kind 'macro'")
+	AssertContains(_SIP_Words(() => SendKeysEmit("text", "")), "parsed value")
+}
+Test("send input: each refusal says what it wanted", _SIP_RefusalWords)

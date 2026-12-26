@@ -1,6 +1,6 @@
 # tools/lib/_generated/repo_paths.py
 # AUTO-GENERATED from manifest/paths.json and manifest/products.json.
-# DO NOT EDIT BY HAND — run `node tools/codegen/codegen-repo-paths.cjs` to refresh.
+# DO NOT EDIT BY HAND — run `node tools/codegen/repository/codegen-repo-paths.cjs` to refresh.
 """Repository paths and product names for the Python tools.
 
 IDS maps every root and anchor id to its repository-relative POSIX path;

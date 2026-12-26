@@ -6,12 +6,12 @@ Floating `hs.canvas` widget showing real-time typing speed (WPM net). Renders a 
 
 ## Key files
 
-| File          | Description                                             |
-| ------------- | ------------------------------------------------------- |
-| `init.lua`    | `M.init(state)` / `M.start()` / `M.stop()` lifecycle    |
-| `widget.lua`  | Canvas drawing, tick handler, colour and geometry logic |
-| `menubar.lua` | Menu bar WPM item (always visible, no canvas window)    |
+| File          | Description                                            |
+| ------------- | ------------------------------------------------------ |
+| `init.lua`    | `M.init(state)` / `M.start()` / `M.stop()` lifecycle   |
+| `widget.lua`  | Canvas drawing, tick handler, color and geometry logic |
+| `menubar.lua` | Menu bar WPM item (always visible, no canvas window)   |
 
 ## Shared constants
 
-`_shared/metrics/data/wpm_widget/constants.toml` — colours and geometry; mirrored in both drivers.
+`_shared/metrics/data/wpm_widget/constants.toml` — colors and geometry; mirrored in both drivers.

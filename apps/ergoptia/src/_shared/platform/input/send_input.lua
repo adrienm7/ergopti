@@ -39,7 +39,7 @@ end
 
 --- Splits UTF-8 text into code points.
 --- @param text string
---- @return table|nil Array of { char = string, code = integer }, or nil when
+--- @return table|nil Array of { code = integer }, or nil when
 ---   the text is not valid UTF-8.
 local function code_points(text)
 	local out = {}
@@ -69,7 +69,7 @@ local function code_points(text)
 			or (width == 4 and (code < 0x10000 or code > 0x10FFFF)) then
 			return nil
 		end
-		out[#out + 1] = { char = text:sub(i, i + width - 1), code = code }
+		out[#out + 1] = { code = code }
 		i = i + width
 	end
 	return out

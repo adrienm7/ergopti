@@ -16,8 +16,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const labels = require('../lib/manifest-label-keys.cjs');
-const site = require('../lib/site-analyzer-data.cjs');
+const labels = require('../lib/menu/manifest-label-keys.cjs');
+const site = require('../lib/site/site-analyzer-data.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 // ==============================
@@ -119,7 +119,7 @@ assert.equal(
 		const all = read(150);
 		assert.equal(all.length, 150);
 		assert.deepEqual(all.at(-1), { path: 'p149', key: 'k149', type: 'feature' });
-		assert.throws(() => read(149), /yielded 149 labelled row\(s\); its shape changed\.$/);
+		assert.throws(() => read(149), /yielded 149 labeled row\(s\); its shape changed\.$/);
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}

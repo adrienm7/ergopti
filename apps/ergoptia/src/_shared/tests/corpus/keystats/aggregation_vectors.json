@@ -967,6 +967,30 @@
 			{
 				"input": "",
 				"expect": "other"
+			},
+			{
+				"input": "«",
+				"expect": "other"
+			},
+			{
+				"input": "»",
+				"expect": "other"
+			},
+			{
+				"input": "°",
+				"expect": "other"
+			},
+			{
+				"input": "§",
+				"expect": "other"
+			},
+			{
+				"input": "¿",
+				"expect": "other"
+			},
+			{
+				"input": "é",
+				"expect": "letter"
 			}
 		],
 		"pop_utf8": [

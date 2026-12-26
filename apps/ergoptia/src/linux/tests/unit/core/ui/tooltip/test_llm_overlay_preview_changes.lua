@@ -162,7 +162,7 @@ helpers.describe("AI overlay: a preview whose revision moves", function()
 				helpers.assert_eq(overlay.is_showing(), false, name)
 				state.broken, scene.on_anchor = false, nil
 				helpers.assert_eq(overlay.init(scene.options), true, name .. ": no draw is left pending")
-				helpers.assert_eq(overlay.show(offer("c")), true, name)
+				helpers.assert_eq(overlay.show(offer("c", "d"), { active_index = 2 }), true, name)
 				state.broken = true
 				local anchors = scene.anchors
 				helpers.assert_eq(overlay.redraw(), false, name .. ": unreadable from the start")

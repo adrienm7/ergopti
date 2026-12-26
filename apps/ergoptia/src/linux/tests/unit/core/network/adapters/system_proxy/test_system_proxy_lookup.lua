@@ -252,9 +252,19 @@ helpers.describe("system proxy lookup: ownership", function()
 		helpers.assert_eq(order, { "terminal true false", "answer false", "listener 1", "listener 2" })
 		helpers.assert_eq(operation.on_settled(function() order[#order + 1] = "late" end), true)
 		helpers.assert_eq(order[5], "late")
+		local calls = #state.calls
 		helpers.assert_eq({ operation.cancel(), operation.retry_cleanup() }, { true, true })
+		helpers.assert_eq(#state.calls, calls, "a finished lookup touches no native handle again")
 		helpers.assert_eq(signals(state), {})
 		helpers.assert_eq(state.errors, 0)
+	end)
+
+	helpers.it("(proxy-lookup) answers once when each close is over in its own call", function()
+		local operation, state, answers = Ports.start({ answers = { close = function(_, _, handle, callback) handle.closing = true; callback() end } })
+		local told = 0
+		operation.on_settled(function() told = told + 1 end)
+		state.finish(Json.encode(Ports.selection()))
+		helpers.assert_eq({ #answers, told, operation.is_settled() }, { 1, 1, true })
 	end)
 
 	helpers.it("(proxy-lookup) reports each raising callback", function()
@@ -267,6 +277,23 @@ helpers.describe("system proxy lookup: ownership", function()
 		helpers.assert_eq(state.errors, 3)
 		operation.on_settled(raise)
 		helpers.assert_eq(state.errors, 4)
+	end)
+end)
+
+helpers.describe("system proxy lookup: the early result", function()
+	helpers.it("(proxy-lookup) names a cancellation, and tells one failure once however often it is met", function()
+		local results = {}
+		local function start(answers)
+			local adapter, state = Ports.load({ answers = answers })
+			local operation = assert(adapter.lookup_owned(Ports.URL, { owner = "owner", timeout_ms = 5,
+				on_native_terminal = function(result) results[#results + 1] = result end }, function() end))
+			return operation, state
+		end
+		start().cancel()
+		-- The end of the input fails in its callback, then as the answer of the same call.
+		local _, state = start({ shutdown = function(_, _, _, callback) callback("ENOTCONN"); return nil end })
+		state.written(nil)
+		helpers.assert_eq(results, { { ok = false, error = "proxy-cancelled" }, { ok = false, error = "proxy-input-failed" } })
 	end)
 end)
 
@@ -294,6 +321,18 @@ helpers.describe("system proxy lookup: cancellation and retry", function()
 		state.exit(0, 9)
 		state.retire()
 		helpers.assert_eq({ operation.is_settled(), #answers }, { true, 0 })
+	end)
+
+	helpers.it("(proxy-lookup) asks a child again that could not be stopped, until it is over", function()
+		local refused = true
+		local operation, state = Ports.start({ answers = { kill = function(_, default, ...) if refused then return nil, "refused", "EPERM" end; return default(...) end } })
+		helpers.assert_eq(operation.cancel(), false)
+		helpers.assert_eq(signals(state), { "sigterm" })
+		refused = false
+		helpers.assert_eq({ operation.retry_cleanup(), signals(state) }, { false, { "sigterm", "sigterm", "sigkill" } })
+		state.exit(0, 9)
+		state.retire()
+		helpers.assert_eq({ operation.retry_cleanup(), #signals(state) }, { true, 3 }, "a child that is over is asked nothing more")
 	end)
 
 	helpers.it("(proxy-lookup) retries a refused close, and never one that may be pending", function()

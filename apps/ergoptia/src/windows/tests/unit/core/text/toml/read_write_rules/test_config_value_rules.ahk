@@ -89,6 +89,23 @@ _TCLR_Shapes() {
 }
 Test("config rules: a value that no longer fits says why", _TCLR_Shapes)
 
+; What a record keeps of the entries of its table: how many were applied, and the record.
+_TCLR_Merged(Section, Seed, Typed) {
+	Tree := _TCLR_Tree(), Tree["category_enabled"] := Map(), Raw := Map(), Unknown := 0, Names := "", Outdated := ""
+	for Key, Child in Typed
+		Raw[Key] := Child is Map ? Map("a", "1") : String(Child)
+	Merged := TomlConfigMergeFeatureRecord(Tree, Section, Seed, Typed, Raw, &Applied, &Migrated, Map(), &Unknown, &Names, &Outdated)
+	return (Applied > 0) . " " . _TLSB_Show(Merged) . Names
+}
+
+_TCLR_Records() {
+	Mine := "hotstrings.personal.mine"
+	_TLSB_Rows(_TCLR_Merged, [["s:1 {a=i:1|b=i:2}", Mine, Map("a", 1), Map("b", 2)], ["s:1 {b={a=i:1}}", Mine, Map(), Map("b", Map("a", 1))],
+		["s:1 {b={a=i:1|c=i:3}}", Mine, Map("b", Map("c", 3)), Map("b", Map("a", 1))], ["s:0 {b={c=i:3}}", Mine, Map("b", Map("c", 3)), Map("b", Map())],
+		["s:0 {rolls=i:7}", "category_enabled", Map("rolls", 7), Map("rolls", 1)], ["s:0 {}[category_enabled].zz", "category_enabled", Map(), Map("zz", 1)]])
+}
+Test("config rules: a record takes its own new entries and leaves those of another module", _TCLR_Records)
+
 _TCLR_LogValues() {
 	_TLSB_Rows(TomlConfigLogValue, [["s:<Array:2>", [1, 2]], ["s:<Map:1>", Map("a", 1)], ["s:<Object>", {}], ["s:<TOML_Bool>", TOML_Bool(1)], ["i:5", 5], ["s:x", "x"]])
 }

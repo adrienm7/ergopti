@@ -247,6 +247,15 @@ helpers.describe("configuration source on a runtime without a descriptor API", f
 		end)
 	end)
 
+	helpers.it("refuses a path no file can have without asking a program", function()
+		for _, path in ipairs({ "", 12, false, "/etc/passwd\0x" }) do
+			with_doubles({ luv = false, ffi = false, execute = function() error("a program was asked") end }, function()
+				local stream, failure, errno = Reader.open_source(path)
+				helpers.assert_eq({ stream, explained(failure), errno }, { nil, true, 22 })
+			end)
+		end
+	end)
+
 	helpers.it("reads either receipt of a passed test", function()
 		with_folder(function(dir)
 			write(dir .. "/file", "text")

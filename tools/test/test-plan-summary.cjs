@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { summaryTable } = require('../ci/plan-summary.cjs');
+const { summaryTable } = require('../ci/scope/plan-summary.cjs');
 
 const lane = (runs, tail, reason, scope) => ({ runs, tail, reason, scope });
 const full = { mode: 'full', rows: ['a', 'b'], whole: [], files: [] };
@@ -30,6 +30,7 @@ function narrowed() {
 			linux: lane(false, false, 'green', full)
 		},
 		site: { runs: false, reason: 'no page' },
+		android: { runs: true, reason: 'its data' },
 		common: { scope: { mode: 'scoped' }, reasons: ['one', 'two'] },
 		features: ['hotstrings', 'settings']
 	};
@@ -50,6 +51,7 @@ function narrowed() {
 			'| macOS Unit tests | rows: a, b |  |',
 			'| macOS later stages | skipped |  |',
 			'| Linux | skipped | green |',
+			'| Android app | runs | its data |',
 			'| Common site chain | skipped | no page |',
 			'| Common checks | the lots listed | one; two |',
 			'',
@@ -75,6 +77,7 @@ function complete() {
 	const plan = {
 		lanes: { windows: whole, macos: whole, linux: whole },
 		site: { runs: true, reason: 'release' },
+		android: { runs: false, reason: 'no file' },
 		common: { scope: { mode: 'full' }, reasons: [] },
 		features: []
 	};
@@ -94,6 +97,7 @@ function complete() {
 			'| Part | Decision | Why |',
 			'| --- | --- | --- |',
 			...rows,
+			'| Android app | skipped | no file |',
 			'| Common site chain | runs | release |',
 			'| Common checks | every lot | nothing to check |',
 			'',

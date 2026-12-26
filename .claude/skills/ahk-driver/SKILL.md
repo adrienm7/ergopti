@@ -25,7 +25,7 @@ Inside a double-quoted string, a literal quote is `` `" ``. **`\"` is invalid**
 and aborts the parse with the same silent signature as above. `""` is AHK v1
 syntax and is also wrong.
 
-Simplest defence when embedding quotes: use a single-quoted AHK string.
+Simplest defense when embedding quotes: use a single-quoted AHK string.
 
 ```ahk
 Assert(InStr(Src, 'Features["hotstrings"]') > 0, "…")   ; clean

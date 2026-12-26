@@ -321,8 +321,6 @@ local _config_path     = nil       -- config.toml holding [updater] channel; set
 local _channel_persisted = false   -- whether config.toml names the channel (else it is the default)
 local _installed_launcher = nil  -- wrapper of the installation an update replaced
 local _installed_root = nil      -- root of that installation, whose .old the restart watcher restores
-local _download_part   = nil
-local _download_dest   = nil
 local native_transfer, native_verified, native_install, native_channel_intent
 local native_generation = 0
 local _verified_archive = nil
@@ -1697,20 +1695,6 @@ end
 
 M._parse_checksum = parse_checksum
 
---- Returns the byte length of a regular file without loading it into memory.
---- @param path string
---- @return number|nil
-local function file_size(path)
-	local ok, size = pcall(function()
-		local handle = io.open(path, "rb")
-		if not handle then return nil end
-		local value = handle:seek("end")
-		handle:close()
-		return value
-	end)
-	return ok and tonumber(size) or nil
-end
-
 --- Publishes one download result while restoring updater ownership.
 --- @param callback function|nil
 --- @param path string|nil
@@ -1725,17 +1709,10 @@ local function publish_download(callback, path, err, stage, release, failure_sta
 	_state = path and "available" or failure_state
 	_verified_archive = path
 	_verified_release = path and release or nil
-	_download_part = nil
-	_download_dest = nil
 	if err then Logger.error(LOG, "Update download failed (%s): %s.", tostring(stage), tostring(err)) end
 	if type(callback) ~= "function" then return end
 	local ok, callback_error = pcall(callback, path, err, not path and stage or nil, failure_receipt)
 	if not ok then Logger.error(LOG, "Update download callback raised: %s.", tostring(callback_error)) end
-end
-
---- Removes the reserved partial file; the destination is not owned until publish.
-local function remove_partial_download()
-	if _download_part then Fs.delete(_download_part) end
 end
 
 --- Downloads one release's archive and its published checksum, and keeps the
@@ -2189,9 +2166,6 @@ function M.cancel_update()
 	local digest_cancelled = M._file_digest.cancel(REQUEST_OWNER)
 	if not http_cancelled or not digest_cancelled then return false end
 	if _state == "installing" then return true end
-	remove_partial_download()
-	_download_part = nil
-	_download_dest = nil
  if not retire_verified_artifact() then return false end
 	if _verified_archive then Fs.delete(_verified_archive); _verified_archive = nil end
 	_verified_release = nil

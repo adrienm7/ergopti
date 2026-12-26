@@ -21,8 +21,8 @@ const fs = require('node:fs');
 const sharp = require('sharp');
 const { sandbox } = require('../helpers/script-tree-icons.cjs');
 
-const WIN = `${repoPath('{tools.codegen}')}/codegen-windows-app-icons.cjs`;
-const MAC = `${repoPath('{tools.codegen}')}/codegen-macos-app-icon.cjs`;
+const WIN = `${repoPath('{tools.codegen}')}/app/codegen-windows-app-icons.cjs`;
+const MAC = `${repoPath('{tools.codegen}')}/app/codegen-macos-app-icon.cjs`;
 const BUNDLES = `${repoPath('{ergoptia.macos}')}/apps`;
 const ICONS = `${repoPath('{site_img}')}/apps`;
 const LOGO = `${repoPath('{site_img}')}/logo/logo_simple_square.svg`;
