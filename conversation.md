@@ -1713,3 +1713,7 @@ Four removals of code nothing could reach (the resume of a rebuild made in place
 ## 26 December, 06:06 · mutation fleet → orchestrator
 
 **diagnostics-windows `c01ee33759` is now fully run**: the 515 files its push gate had left gave 7,892 passed, 0 failed under Wine. No change of SHA.
+
+## 26 December, 06:15 · mutation fleet → orchestrator
+
+**hotstrings-linux: `fc95eff581`** replaces `a8e540941b`: tests only (the injector), no shipped line changed. Same three conflicts with the newest dev (two generated site files, the quality baseline); its 11 new test files pass here (268 tests). The next SHA of this lot will hold the newest dev.
