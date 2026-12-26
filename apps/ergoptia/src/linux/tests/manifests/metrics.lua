@@ -15,6 +15,7 @@ return {
 	"tests.unit.metrics.engine.keystats.test_calendar_refusals",
 	"tests.unit.metrics.engine.keystats.test_collector_diagnostics",
 	"tests.unit.metrics.engine.keystats.test_collector_session",
+	"tests.unit.metrics.engine.keystats.test_keystats_first_start",
 	"tests.unit.metrics.engine.keystats.test_keystats_front_credit",
 	"tests.unit.metrics.engine.keystats.test_keystats_holds_media_sessions",
 	"tests.unit.metrics.engine.keystats.test_keystats_machine_and_start",
