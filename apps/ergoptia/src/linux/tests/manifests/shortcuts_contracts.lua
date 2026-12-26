@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.shortcuts.keep_awake.test_keep_awake_text_target_contract",
 	"tests.unit.shortcuts.keyboard.test_config_load_owner",
 	"tests.unit.shortcuts.lifecycle.test_keep_awake_mode",
 	"tests.unit.shortcuts.lifecycle.test_personal_source_refusals",
@@ -26,5 +27,6 @@ return {
 	"tests.unit.shortcuts.sequences.test_sequence_check",
 	"tests.unit.shortcuts.sequences.test_sequence_config",
 	"tests.unit.shortcuts.sequences.test_sequence_display",
+	"tests.unit.shortcuts.sequences.test_sequence_release_owner",
 	"tests.unit.shortcuts.sequences.test_sequences_adapter_keys",
 }

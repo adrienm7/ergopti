@@ -143,6 +143,36 @@ helpers.describe("Linux anti-sleep mode: pause and resume", function()
 		restore()
 	end)
 
+	-- The second pause found the inhibitor still stopping and the first resume
+	-- had already dropped the wish, so keep-awake stayed off.
+	helpers.it("(double-pause-keepawake) a second pause during the cleanup keeps the inhibitor wanted", function()
+		local KeepAwake, seen = fixture()
+		KeepAwake.toggle()
+		seen.confirm()
+		for _ = 1, 2 do
+			KeepAwake.set_paused(true)
+			KeepAwake.set_paused(false)
+		end
+		helpers.assert_eq(#seen.launches, 1, "nothing starts before the old child settled")
+		seen.exit()
+		helpers.assert_eq(#seen.launches, 2, "given back once")
+		restore()
+	end)
+
+	helpers.it("(double-pause-keepawake) a pause still in force at settlement starts nothing", function()
+		local KeepAwake, seen = fixture()
+		KeepAwake.toggle()
+		seen.confirm()
+		KeepAwake.set_paused(true)
+		KeepAwake.set_paused(false)
+		KeepAwake.set_paused(true)
+		seen.exit()
+		helpers.assert_eq(#seen.launches, 1)
+		KeepAwake.set_paused(false)
+		helpers.assert_eq(#seen.launches, 2, "the last resume gives it back")
+		restore()
+	end)
+
 	helpers.it("(mutation-keep-awake) only an inhibitor the resume cannot take back is reported", function()
 		local line = "error: Keep-awake could not start again on resume."
 		for _, present in ipairs({ true, false }) do
