@@ -220,10 +220,45 @@ final class Captures {
 		}
 	}
 
-	/** Copies the screenshot where Partage may hand it to the application being typed in. */
-	File copy() throws IOException {
-		File f = Partage.fresh(c, mime.endsWith("jpeg") ? "jpg" : mime.endsWith("webp") ? "webp" : "png");
-		copy(open(c.getContentResolver(), uri), f);
-		return f;
+	/** What becomes of a screenshot the user took, told on the main thread. */
+	interface Given {
+		void got(File f, String mime);
+		void lost();
 	}
+
+	/** Copies the screenshot where Partage may hand it to the application being typed in, and keeps it with the copied texts. */
+	void take(final Clips clips, final Given then) {
+		final Uri from = uri;
+		final String type = mime;
+		done();
+		final File f = Partage.fresh(c, type.endsWith("jpeg") ? "jpg" : type.endsWith("webp") ? "webp" : "png");
+		final Clips.Clip k = clips.expect(f, type);
+		work.execute(
+			new Runnable() {
+				@Override
+				public void run() {
+					Runnable told;
+					try {
+						copy(open(c.getContentResolver(), from), f);
+						final boolean kept = k != null && clips.fill(k, f);
+						told = new Runnable() {
+							public void run() {
+								if (kept) clips.keep(k);
+								then.got(f, type);
+							}
+						};
+					} catch (IOException e) {
+						Log.w("Clavier", "screenshot", e);
+						told = new Runnable() {
+							public void run() {
+								then.lost();
+							}
+						};
+					}
+					hand.post(told);
+				}
+			}
+		);
+	}
+
 }

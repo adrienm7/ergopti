@@ -1417,6 +1417,7 @@ public class KeyboardTest {
 		shot(fr, "capture");
 		sent = null;
 		v.tips.get(0).run();
+		idle();
 		Assert.assertEquals(Partage.authority(k), sent.getAuthority());
 		ShadowLooper.idleMainLooper();
 		Assert.assertFalse(bar().contains("capture"));
