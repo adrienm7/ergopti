@@ -13,7 +13,7 @@ local journal = require("tests.support.metrics.journal_ports")
 local M = {}
 
 M.STAMP = "2026-03-04 10:00:00.000"
-M.DEFAULT_TURN_BYTES = 65536
+local DEFAULT_TURN_BYTES = 65536
 
 --- A handle that behaves as the real one except where a fault says otherwise.
 local function wrapped(handle, faults)
@@ -83,7 +83,7 @@ function M.run(options, body)
 			local rotation = require("metrics.engine.journal.rotation")
 			if not options.no_init then
 				rotation.init({ paths = { today_log_path = world.path }, state = {},
-					recovery_turn_bytes = options.turn_bytes or M.DEFAULT_TURN_BYTES,
+					recovery_turn_bytes = options.turn_bytes or DEFAULT_TURN_BYTES,
 					today_log_date = options.date, today_log_offset = options.offset })
 			end
 			body(rotation, world)
