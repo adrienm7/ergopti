@@ -240,12 +240,12 @@ helpers.describe("what the owner of the typed languages says (linux-language-set
 			owner.mark_config_reads({ hotstrings = { typed_languages = { "klingon" }, disabled_apps = { "" } } },
 				function(_, leaf) marked[#marked + 1] = leaf end)
 			helpers.assert_eq(#marked, 0)
-			helpers.assert_contains(logs(), "typed_languages")
-			helpers.assert_contains(logs(), "disabled_apps")
+			helpers.assert_contains(logs(), "'hotstrings.typed_languages'")
+			helpers.assert_contains(logs(), "'hotstrings.disabled_apps'")
 			helpers.assert_contains(logs(), "the value is not a list of applications")
 			owner.mark_config_reads({ hotstrings = "off" }, function(_, leaf) marked[#marked + 1] = leaf end)
 			helpers.assert_eq(#marked, 0)
-			helpers.assert_contains(logs(), "hotstrings")
+			helpers.assert_contains(logs(), "'hotstrings'")
 		end)
 	end)
 

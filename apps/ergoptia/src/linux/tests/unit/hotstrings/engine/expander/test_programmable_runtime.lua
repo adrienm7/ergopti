@@ -215,6 +215,8 @@ helpers.describe("the commit of a programmed hotstring (linux-programmable-runti
 			function(w) w.raise = true end,
 			function(w) w.delivery = { ok = false } end,
 			function(w) w.delivery = "sent" end,
+			function(w) w.delivery = 5 end,
+			function(w) w.delivery = false end,
 		}) do
 			local w = world()
 			local capture = captured(w)

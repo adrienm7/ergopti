@@ -8,8 +8,17 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.settings.preferences.test_legacy_hotstring_refusals",
+	"tests.unit.hotstrings.engine.engine.test_engine_wrapper",
+	"tests.unit.hotstrings.engine.injector.test_selected_output_admission",
+	"tests.unit.hotstrings.engine.injector.test_selected_output_preparation",
+	"tests.unit.hotstrings.engine.injector.test_selected_output_delivery",
 	"tests.unit.hotstrings.engine.expander.test_game_chat_capture_flow",
 	"tests.unit.hotstrings.engine.catalogue.test_language_settings_owner",
+	"tests.unit.hotstrings.engine.catalogue.test_scope_inventory",
+	"tests.unit.hotstrings.engine.catalogue.test_scope_runtime",
+	"tests.unit.hotstrings.engine.catalogue.test_scope_entry_points",
+	"tests.unit.hotstrings.engine.catalogue.test_scope_magic_owner",
 	"tests.unit.hotstrings.engine.template.test_chord",
 	"tests.unit.hotstrings.engine.template.test_counters",
 	"tests.unit.hotstrings.engine.template.test_executor_edges",

@@ -147,7 +147,10 @@ local function desktop(calls, files)
 		["core.fs.adapters.file_system"] = {
 			read = function(path)
 				if path == "/drawn" then return files.drawn end
-				if path:find("steps.json", 1, true) then return Json.encode({ limits = { template_pixels_max = 9 } }) end
+				if path:find("workflows/steps.json", 1, true) then
+					return Json.encode({ limits = { template_pixels_max = 9 } })
+				end
+				assert(path:find("shortcuts/data/auto_click_defaults.json", 1, true), "unexpected read of " .. path)
 				return Json.encode({ threshold = 0.8 })
 			end,
 			write = function(path, bytes) calls[#calls + 1] = "write:" .. path .. ":" .. bytes; return files.written end,
@@ -205,6 +208,7 @@ helpers.describe("the desktop behind a chat capture (linux-chat-capture-ports)",
 		end)
 		helpers.assert_eq(calls.decoded, { "png", 9 })
 		helpers.assert_eq(calls.match.templates[1].image, "gray")
+		helpers.assert_eq(calls.match.templates[1].id, "chat")
 		helpers.assert_eq(calls.match.templates[1].threshold, 0.8)
 		helpers.assert_eq(calls.match.templates[1].capture_scale, 2)
 		helpers.assert_eq(calls.match.options.threshold, 0.8)
@@ -238,5 +242,60 @@ helpers.describe("the desktop behind a chat capture (linux-chat-capture-ports)",
 			spoil(given)
 			native(desktop({}, given), function(made) helpers.assert_true(not made.store("/drawn", "game.png")) end)
 		end
+	end)
+end)
+
+helpers.describe("what a chat capture leaves in the log (linux-chat-capture-log)", function()
+	local function logged(change, body)
+		local logs = {}
+		local logger = helpers.make_logger_stub()
+		for _, level in ipairs({ "warn", "error" }) do
+			logger[level] = function(source, format, ...)
+				logs[#logs + 1] = level .. " " .. source .. " " .. format:format(...)
+			end
+		end
+		local shim = package.loaded["core.logger.engine.shim"]
+		package.loaded["core.logger.engine.shim"] = logger
+		local own = helpers.fresh_module("hotstrings.engine.expander.game_chat_capture")
+		package.loaded["core.logger.engine.shim"] = shim
+		local made, _, changed = ports(change)
+		own.run("Game.exe", changed, made)
+		body(table.concat(logs, "\n"))
+	end
+
+	local TAG = " keymap.game_chat_capture "
+
+	helpers.it("names each failure and says nothing of a success", function()
+		logged(nil, function(logs) helpers.assert_eq(logs, "") end)
+		logged({ select = function(callback) callback(nil, "capture_empty") end }, function(logs)
+			helpers.assert_eq(logs, "warn" .. TAG .. "The chat region of Game.exe was not drawn: capture_empty.")
+		end)
+		logged({ locate = function() return nil end }, function(logs)
+			helpers.assert_eq(logs, "warn" .. TAG .. "The chat region drawn for Game.exe is not inside its window.")
+		end)
+		logged({ store = function() return false end }, function(logs)
+			helpers.assert_eq(logs, "error" .. TAG .. "The chat reference of Game.exe could not be stored.")
+		end)
+		logged({ write = function() return false end }, function(logs)
+			helpers.assert_eq(logs, "", "the preferences owner reports its own refusal")
+		end)
+	end)
+
+	helpers.it("uses the desktop's own ports when none are given", function()
+		local calls = {}
+		local given = files()
+		given.front = nil
+		local saved = {}
+		for name, double in pairs(desktop(calls, given)) do
+			saved[#saved + 1] = { name, package.loaded[name] }
+			package.loaded[name] = double
+		end
+		local ok, result = pcall(function()
+			return helpers.fresh_module("hotstrings.engine.expander.game_chat_capture").run("Game.exe", function() end)
+		end)
+		for _, entry in ipairs(saved) do package.loaded[entry[1]] = entry[2] end
+		helpers.assert_true(ok, tostring(result))
+		helpers.assert_true(result == false, "no game window in front")
+		helpers.assert_contains(calls[1], "info:")
 	end)
 end)
