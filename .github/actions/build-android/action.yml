@@ -93,7 +93,7 @@ runs:
       with:
         name: android-report-${{ inputs.release == 'true' && 'release' || 'tests' }}
         path: |
-          apps/*/src/android/out/coverage/
+          node_modules/.cache/android-coverage/
           apps/*/src/android/out/shots/
         if-no-files-found: ignore
         retention-days: 7
