@@ -47,7 +47,8 @@ local function operation_of(request, shape)
 end
 
 --- @param setup table|nil { shape, sent = boolean, etag = saved ETag file text,
----   timer = stand-in scheduler, stored = initial storage values }
+---   timer = stand-in scheduler, stored = initial storage values,
+---   absent = set of paths that do not exist }
 --- @return table h { manager, requests, storage, said, lines }
 function M.boot(setup)
 	setup = setup or {}
@@ -57,7 +58,7 @@ function M.boot(setup)
 		["core.logger.engine.shim"] = recording_logger(h.lines),
 		["core.fs.adapters.storage"] = h.storage,
 		["core.fs.adapters.file_system"] = setmetatable({
-			exists = function() return true end,
+			exists = function(path) return not (setup.absent and setup.absent[path]) end,
 			read = function(path)
 				if tostring(path):find("/updater_etag_", 1, true) then return setup.etag end
 				if setup.defaults and tostring(path):find("updater/data/defaults.json", 1, true) then
