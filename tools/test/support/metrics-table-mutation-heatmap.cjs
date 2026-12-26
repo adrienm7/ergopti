@@ -51,4 +51,4 @@ function loadHeatmapPage(os) {
 	return { ...page, drawn, keyOf, lines };
 }
 
-module.exports = { loadHeatmapPage, popupLines };
+module.exports = { loadHeatmapPage };
