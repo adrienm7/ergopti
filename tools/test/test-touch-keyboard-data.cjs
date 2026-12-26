@@ -92,4 +92,27 @@ const catalog = JSON.parse(
 for (const { id } of JSON.parse(data('hotstrings.json')).families)
 	assert.ok(catalog.includes(id), `hotstrings.json: the catalog has no family « ${id} »`);
 
+/** What a copy is must be told by its form, and by one form only. */
+const { kinds, days, usualDays } = JSON.parse(
+	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
+);
+const recognized = (text) =>
+	Object.entries(kinds)
+		.filter(([, { pattern }]) => pattern)
+		// JavaScript has no (?i) inside a pattern; Java and Swift have it.
+		.filter(([, { pattern }]) => new RegExp(`^(?:${pattern.replace('(?i)', '')})$`, 'i').test(text))
+		.map(([id]) => id);
+for (const [text, kind] of Object.entries({
+	'https://ergopti.fr/a?b': 'link',
+	'moi@exemple.fr': 'mail',
+	'#6cb6ff': 'color',
+	'482 913': 'code',
+	'le 25 décembre': undefined
+}))
+	assert.deepEqual(recognized(text), kind ? [kind] : [], text);
+assert.ok(
+	days.some(({ count }) => count === usualDays),
+	'the usual number of days is one of the choices'
+);
+
 console.log('[OK] the data of the phone keyboards agrees with itself.');

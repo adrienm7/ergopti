@@ -65,18 +65,18 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 		boolean secret();
 	}
 
-	private static final int FRESH_MS = 60000,
-		LONGEST = 100000;
+	private static final int FRESH_MS = Shared.Clipboard.FRESH_MS,
+		LONGEST = Shared.Clipboard.LONGEST;
 	/** How many times smaller than the screenshot its small picture is, and its quality. */
-	private static final int SMALLER = 4,
-		QUALITY = 85;
+	private static final int SMALLER = Shared.Clipboard.THUMBNAIL_TIMES_SMALLER,
+		QUALITY = Shared.Clipboard.THUMBNAIL_JPEG_QUALITY;
 	private static final String THUMB = ".thumb";
 	private static final String SENSITIVE = "android.content.extra.IS_SENSITIVE";
 	private static final long DAY = 86400000L;
 	/** Days kept; 0 keeps everything, -1 keeps nothing. */
-	static final int[] DAYS = { -1, 1, 7, 30, 365, 0 };
-	static final String[] NAMES = { "Désactivé", "1 jour", "1 semaine", "1 mois", "1 an", "Sans limite" };
-	static final int MONTH = 30;
+	static final int[] DAYS = Shared.Clipboard.DAYS_COUNT;
+	static final String[] NAMES = Shared.Clipboard.DAYS_NAME;
+	static final int MONTH = Shared.Clipboard.USUAL_DAYS;
 	final List<Clip> all = new ArrayList<Clip>();
 	private long fresh = -FRESH_MS;
 	private final ClipboardManager m;

@@ -1,0 +1,75 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What the history of copies keeps. A copy its application marks as sensitive, and one made in a password field, is never kept; a pinned one never expires. A count of 0 days keeps everything, -1 nothing. Sizes are in characters, times in milliseconds.",
+	"days": [
+		{
+			"count": -1,
+			"name": "Désactivé"
+		},
+		{
+			"count": 1,
+			"name": "1 jour"
+		},
+		{
+			"count": 7,
+			"name": "1 semaine"
+		},
+		{
+			"count": 30,
+			"name": "1 mois"
+		},
+		{
+			"count": 365,
+			"name": "1 an"
+		},
+		{
+			"count": 0,
+			"name": "Sans limite"
+		}
+	],
+	"usualDays": 30,
+	"longest": 100000,
+	"freshMs": 60000,
+	"thumbnail": {
+		"timesSmaller": 4,
+		"jpegQuality": 85
+	},
+	"styles": [
+		{
+			"id": "cards",
+			"name": "Cartes"
+		},
+		{
+			"id": "lines",
+			"name": "Liste compacte"
+		},
+		{
+			"id": "days",
+			"name": "Par jour"
+		}
+	],
+	"recognizedUpTo": 2000,
+	"kinds": {
+		"text": {
+			"name": "Texte"
+		},
+		"link": {
+			"name": "Lien",
+			"pattern": "(?i)(?:https?://|www\\.)\\S+"
+		},
+		"mail": {
+			"name": "Adresse e-mail",
+			"pattern": "(?i)(?:mailto:)?[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+"
+		},
+		"color": {
+			"name": "Couleur",
+			"pattern": "#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})"
+		},
+		"code": {
+			"name": "Code",
+			"pattern": "\\d{4,8}|\\d{3}[ -]\\d{3}"
+		},
+		"picture": {
+			"name": "Capture d’écran"
+		}
+	}
+}
