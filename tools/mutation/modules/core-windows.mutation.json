@@ -3176,6 +3176,13 @@
 			"reason": "A shortcut: an empty line and a comment hold no assignment, which the next test finds too."
 		},
 		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if (Value == true or Value == 1)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "AutoHotkey writes « true » as the number 1: both comparisons are the same one."
+		},
+		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
 			"source": "HS_EntryActionFields(Entry, &Refusal := \"\") {",
 			"original": "\"\"",
@@ -3188,6 +3195,27 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "Value := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that no table was read and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "Value := Delimiter ? _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1))) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that no table was read and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "and SubStr(Trimmed, StrLen(Trimmed), 1) == Q) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only one character is left from the last one on."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
@@ -3223,6 +3251,125 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The owner is an object: no number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "AfterJoiner := false",
+			"original": "AfterJoiner := false",
+			"replacement": "",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "AfterJoiner := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\")",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The number only bounds what may be written, and the buffer is sized for the whole text, so neither bound is ever reached. The other « - » of the line, where there is one, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "ByteLen += StrPut(Ch, Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\") - 1",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The character written here is always « % », the same byte in every encoding of the system."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "ByteLen += StrPut(Ch, Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\") - 1",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The number only bounds what may be written, and the buffer is sized for the whole text, so neither bound is ever reached. The other « - » of the line, where there is one, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Joins := Previous >= 0 && (_TextExtendsCluster(Code) || AfterJoiner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A text holds no character zero, so what came before is negative or at least one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Joins := Previous >= 0 && (_TextExtendsCluster(Code) || AfterJoiner",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A text holds no character zero, so what came before is negative or at least one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "LiteralLength := NextEscape ? NextEscape - Pos : Len - Pos + 1",
+			"original": "-",
+			"replacement": "+",
+			"reason": "After the last « % » the length may be any number that reaches the end: SubStr stops there and the loop ends. The « - » before it, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "LiteralLength := NextEscape ? NextEscape - Pos : Len - Pos + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "After the last « % » the length may be any number that reaches the end: SubStr stops there and the loop ends. The « - » before it, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "NextEscape := InStr(s, \"%\", false, Pos + 1)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The searched « % » has no case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Previous := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative number means that no character came before: the first test of it is « Previous >= 0 »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "RegionalOpen := false",
+			"original": "RegionalOpen := false",
+			"replacement": "",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "RegionalOpen := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if (Ch == \"%\" and Pos + 2 <= Len) {",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A « % » followed by fewer than two characters is no pair of hexadecimal digits: the next lines copy it as it is, as the other branch does."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if End > 0 && _TextCodepointStart(Text, End + 1) == End",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no unit allowed the second condition compares 1 with 0 and refuses it as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if StrLen(Text) <= MaxUnits",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The shortcut only saves time: the first MaxUnits units of a text that fits are the whole text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if StrLen(Text) <= MaxUnits",
+			"original": "StrLen(Text) <= MaxUnits",
+			"replacement": "(false)",
+			"reason": "The shortcut only saves time: the first MaxUnits units of a text that fits are the whole text."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
