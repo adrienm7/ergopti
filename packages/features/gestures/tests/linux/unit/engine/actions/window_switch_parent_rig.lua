@@ -19,7 +19,8 @@ M.DIRECTORY = "/tmp/ergopti-window-000001"
 M.SOURCE = ":111.0"
 
 --- Builds an owner over stand-ins.
---- @param options table|nil `capture(binding, rig)` replaces the binding admission.
+--- @param options table|nil `capture(binding, rig)` replaces the binding admission,
+--- `no_constants` injects a native port without open flags.
 --- @return table rig
 function M.new(options)
 	options = options or {}
@@ -27,6 +28,7 @@ function M.new(options)
 	local rig = { fs = fs, children = {}, timers = {}, results = {}, allowed = true, source = M.SOURCE,
 		templates = {}, outputs = { snapshot = Packets.INITIAL, focus = Packets.FINAL } }
 	local native = fs.native
+	if options.no_constants then native.constants = nil end
 	local make = native.fs_mkdtemp
 	native.fs_mkdtemp = function(template)
 		rig.templates[#rig.templates + 1] = template

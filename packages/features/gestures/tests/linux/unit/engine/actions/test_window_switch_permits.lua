@@ -143,7 +143,6 @@ helpers.describe("Window switch: a permit that cannot be written", function()
 	end
 
 	for _, case in ipairs({
-		{ "it cannot be opened", "fs_open", function() return nil end },
 		{ "the write is short", "fs_write", function(call, ...) return call(...) - 1 end },
 		{ "the write raises", "fs_write", function() error("controlled write refusal") end },
 		{ "the truncation is refused", "fs_ftruncate", function() return false end },
@@ -156,21 +155,57 @@ helpers.describe("Window switch: a permit that cannot be written", function()
 		end)
 	end
 
+	helpers.it("stops the child and still removes everything when the permit cannot be opened", function()
+		focusing(function(rig, child)
+			on_permit(rig, "fs_open", function() return nil end)
+			ask(rig, "READY 1\n")
+			helpers.assert_eq(child.terminated, 1)
+			rig.finish(2)
+			helpers.assert_eq(rig.results, { false })
+			helpers.assert_true(rig.cleared())
+		end)
+	end)
+
+	helpers.it("closes the permit a refused close left open before removing the folder", function()
+		focusing(function(rig)
+			on_permit(rig, "fs_close", function() return false end)
+			ask(rig, "READY 1\n")
+			rig.finish(2)
+			helpers.assert_eq(rig.owner.has_pending(), true)
+			rig.fs.hooks.fs_close = nil
+			rig.tick()
+			helpers.assert_eq(rig.results, { false })
+			helpers.assert_true(rig.cleared(), "a descriptor is left open")
+		end)
+	end)
+
+	helpers.it("does not close a permit descriptor that changed while it was written", function()
+		focusing(function(rig, child)
+			local inspections = 0
+			on_permit(rig, "fs_fstat", function(call, fd)
+				inspections = inspections + 1
+				local stat = call(fd)
+				if inspections > 1 then stat.ino = stat.ino + 1 end
+				return stat
+			end)
+			ask(rig, "READY 1\n")
+			helpers.assert_eq(child.terminated, 1)
+			helpers.assert_eq(rig.fs.held(), 1)
+		end)
+	end)
+
 	for _, field in ipairs({ "type", "dev", "ino" }) do
 		helpers.it("writes nothing into a file of another " .. field .. " opened under the permit name", function()
-			local opened = nil
-			refused(function(rig)
+			focusing(function(rig, child)
 				on_permit(rig, "fs_fstat", function(call, fd)
 					local stat = call(fd)
-					opened = fd
 					stat[field] = field == "type" and "fifo" or stat[field] + 1
 					return stat
 				end)
-				rig.fs.hooks.fs_write = function() error("a foreign file was written") end
-				local write = rig.fs.native.fs_write
-				rig.fs.native.fs_write = function(...) rig.foreign_write = true; return write(...) end
+				ask(rig, "READY 1\n")
+				helpers.assert_eq(rig.node("permit").bytes, "")
+				helpers.assert_eq(child.terminated, 1)
 			end)
-			helpers.assert_not_nil(opened)
 		end)
 
 		helpers.it("opens no permit whose name now holds another " .. field, function()
@@ -209,7 +244,7 @@ helpers.describe("Window switch: a record the parent cannot trust", function()
 		end },
 		{ "the read answers nothing", function(rig) rig.fs.hooks.fs_read = function() return nil end end },
 		{ "the read raises", function(rig) rig.fs.hooks.fs_read = function() error("controlled") end end },
-		{ "it cannot be opened", function(rig) rig.fs.hooks.fs_open = function() return nil end end },
+		{ "it is shorter than its stated size", function(_, node) node.size = #node.bytes + 1 end },
 		{ "its descriptor cannot be inspected", function(rig) rig.fs.hooks.fs_fstat = function() return nil end end },
 	}) do
 		helpers.it("starts no focus child when " .. case[1], function() refused(case[2]) end)
@@ -223,8 +258,6 @@ helpers.describe("Window switch: a record the parent cannot trust", function()
 					stat[field] = field == "type" and "fifo" or stat[field] + 1
 					return stat
 				end
-				rig.fs.hooks.fs_read = function() error("a foreign file was read") end
-				rig.foreign_reads = rig.fs.count("fs_read")
 			end)
 		end)
 
@@ -240,6 +273,32 @@ helpers.describe("Window switch: a record the parent cannot trust", function()
 			end)
 		end)
 	end
+
+	helpers.it("ends the switch and removes everything when the record cannot be opened", function()
+		Rig.with(nil, function(rig)
+			helpers.assert_true(rig.run())
+			rig.fs.hooks.fs_open = function() return nil end
+			rig.finish(1)
+			helpers.assert_eq(rig.results, { false })
+			helpers.assert_true(rig.cleared())
+		end)
+	end)
+
+	helpers.it("does not close a record descriptor that changed while it was read", function()
+		Rig.with(nil, function(rig)
+			helpers.assert_true(rig.run())
+			local inspections = 0
+			rig.fs.hooks.fs_fstat = function(call, fd)
+				inspections = inspections + 1
+				local stat = call(fd)
+				if inspections > 1 then stat.ino = stat.ino + 1 end
+				return stat
+			end
+			rig.finish(1)
+			helpers.assert_eq(#rig.children, 1)
+			helpers.assert_eq(rig.fs.held(), 1)
+		end)
+	end)
 
 	helpers.it("takes a record of exactly 64 KiB", function()
 		Rig.with(nil, function(rig)

@@ -80,10 +80,8 @@ helpers.describe("Window switch: whether this computer can do it", function()
 end)
 
 helpers.describe("Window switch: with the driver's own ports", function()
-	local Constants = require("luv").constants
-
-	--- One switch up to its first child, over the module's own luv and runner.
-	local function started(ports, body)
+		--- One switch up to its first child, over the module's own luv and runner.
+	local function started(body)
 		local fs = Fs.new()
 		local native = fs.native
 		native.exepath = function() return "/fixture/luajit" end
@@ -109,7 +107,7 @@ helpers.describe("Window switch: with the driver's own ports", function()
 		local ok, failure = pcall(with_module, native, function(Switch)
 			Display._set_for_test(Display.X11, "default ports")
 			local capture = function() return function() return true end end
-			local owner = Switch.new(capture, ports and ports(native))
+			local owner = Switch.new(capture)
 			helpers.assert_true(owner.run("binding"))
 			body(fs, children)
 		end)
@@ -118,26 +116,19 @@ helpers.describe("Window switch: with the driver's own ports", function()
 	end
 
 	helpers.it("takes the session's display, the temporary folder and the program runner", function()
-		started(nil, function(fs, children)
+		started(function(fs, children)
 			helpers.assert_eq(children[1].arguments[7], ":7.0")
 			helpers.assert_not_nil(fs.nodes["/tmp/ergopti-window-000001"])
 		end)
 	end)
 
 	helpers.it("takes luv's open flags when the given native port names none", function()
-		local reader = nil
-		started(function(native)
-			local partial = {}
-			for name, value in pairs(native) do partial[name] = value end
-			partial.constants = nil
-			partial.timer_start = function(_, _, _, tick) reader = tick; return 0 end
-			return { native = partial }
-		end, function(fs)
-			local previous = #fs.opens
-			fs.nodes["/tmp/ergopti-window-000001/request"].bytes = "READY 1\n"
-			helpers.assert_not_nil(reader)
-			helpers.assert_eq(previous, 5)
-			helpers.assert_eq(Constants.O_RDONLY, 0)
+		local Rig = require("tests.unit.gestures.engine.actions.window_switch_parent_rig")
+		Rig.with({ no_constants = true }, function(rig)
+			helpers.assert_true(rig.run())
+			rig.finish(1)
+			rig.finish(2)
+			helpers.assert_eq(rig.results, { true })
 		end)
 	end)
 end)

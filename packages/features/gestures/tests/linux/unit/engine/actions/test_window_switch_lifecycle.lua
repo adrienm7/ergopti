@@ -37,10 +37,27 @@ helpers.describe("Window switch: what the children are told", function()
 			ended(rig, true)
 			helpers.assert_eq(rig.binding, "binding")
 			helpers.assert_eq(#rig.children, 2)
-			local previous = os.getenv("TMPDIR") or "/tmp"
-			helpers.assert_eq(rig.templates, { previous .. "/ergopti-window-XXXXXX" })
 		end)
 	end)
+
+	for _, case in ipairs({
+		{ "the session's temporary folder", "/run/user/7/tmp", "/run/user/7/tmp" },
+		{ "/tmp when the session names none", nil, "/tmp" },
+	}) do
+		helpers.it("makes its folder in " .. case[1], function()
+			local getenv = os.getenv
+			os.getenv = function(name)
+				if name == "TMPDIR" then return case[2] end
+				return getenv(name)
+			end
+			local ok, failure = pcall(Rig.with, nil, function(rig)
+				rig.run()
+				helpers.assert_eq(rig.templates, { case[3] .. "/ergopti-window-XXXXXX" })
+			end)
+			os.getenv = getenv
+			if not ok then error(failure, 0) end
+		end)
+	end
 
 	helpers.it("creates its five files readable by their owner only, never over an existing one", function()
 		Rig.with(nil, function(rig)
@@ -174,6 +191,7 @@ helpers.describe("Window switch: a switch that cannot succeed", function()
 			helpers.assert_eq(rig.run(), false)
 			helpers.assert_eq(#rig.children, 0)
 			helpers.assert_eq(rig.templates, {})
+			helpers.assert_eq(rig.results, { false })
 			helpers.assert_eq(rig.owner.has_pending(), false)
 		end)
 	end
@@ -343,6 +361,22 @@ helpers.describe("Window switch: stopping and pausing", function()
 			rig.owner.stop()
 			rig.finish(1)
 			helpers.assert_eq(rig.run(), false)
+			helpers.assert_eq(rig.results, { false }, "a refused switch reports nothing")
+			helpers.assert_eq(#rig.templates, 1, "nothing is made while paused")
+		end)
+	end)
+
+	helpers.it("keeps waiting callers when the completion callback starts the next switch", function()
+		Rig.with(nil, function(rig)
+			local settled = 0
+			helpers.assert_true(rig.owner.run("binding", function() rig.run() end))
+			rig.owner.when_settled(function() settled = settled + 1 end)
+			rig.finish(1)
+			rig.finish(2)
+			helpers.assert_eq(settled, 0)
+			rig.finish(3)
+			rig.finish(4)
+			helpers.assert_eq(settled, 1)
 		end)
 	end)
 
