@@ -125,6 +125,7 @@ return {
 	"tests.unit.hotstrings.engine.common.personal.test_adoption_edges",
 	"tests.unit.hotstrings.engine.common.personal.test_metadata_owners",
 	"tests.unit.hotstrings.engine.common.personal.test_editor_model_bytes",
+	"tests.unit.hotstrings.engine.common.personal.test_metadata_section_names",
 	"tests.unit.hotstrings.engine.common.personal.test_editor_model_fields",
 	"tests.unit.hotstrings.engine.common.store.test_override_refusals",
 }
