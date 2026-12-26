@@ -232,7 +232,13 @@ Case_Payload() {
 			_KL_Transfer_Decrypt(HOME . "\moved", 6, HOME . "\again", "pass")
 			Same(Repeat("p", Size), Read(HOME . "\again"), "size " . Size)
 		}
-		Same("AES refused", Told(() => _KL_Transfer_Decrypt(HOME . "\moved", 6, HOME . "\again", "other")))
+		; A salt of its own: under a drawn one, another key passes for the right one now and then
+		Salt := "saltsalt", Fixed := FileOpen(HOME . "\fixed", "w")
+		Fixed.RawWrite(_KL_Vault_Utf8(KL_TRANSFER_SALT_MARK . Salt))
+		_KL_Transfer_Cipher(HOME . "\plain", 0, Fixed, _KL_Transfer_Derive("pass", _KL_Vault_Utf8(Salt)), true), Fixed.Close()
+		_KL_Transfer_Decrypt(HOME . "\fixed", 0, HOME . "\again", "pass")
+		Same(Repeat("p", 100), Read(HOME . "\again"))
+		Same("AES refused", Told(() => _KL_Transfer_Decrypt(HOME . "\fixed", 0, HOME . "\again", "other")))
 		Same("the payload has no salt", Told(() => _KL_Transfer_Decrypt(HOME . "\moved", 5, HOME . "\again", "pass")))
 		Same("the payload has no salt", Told(() => _KL_Transfer_Decrypt(HOME . "\plain", 90, HOME . "\again", "pass")))
 	} finally KL_TRANSFER_SLICE_BYTES := Slice
