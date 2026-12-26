@@ -140,7 +140,8 @@ Test("Purge of the files: a held file is not called done, and goes at the next s
 
 ; The driver that goes on tries again by itself.
 _PGFL_TriedAgain(Home) {
-	Wait := KLLedgerPurge.RETRY_MS, KLLedgerPurge.RETRY_MS := 20
+	global _TimingsCache
+	Times := _TimingsCache["keystats"], Wait := Times["ledger_purge_retry_ms"], Times["ledger_purge_retry_ms"] := 20
 	try {
 		_PGFL_Type("2026-01-01 10:00:00.000", _PGFL_WORD)
 		Held := _PGFL_Reader(Keystats.data_sql_path)
@@ -150,7 +151,7 @@ _PGFL_TriedAgain(Home) {
 			if Keystats.ledger_purge != ""
 				Sleep(10)
 		AssertEqual("", _PGFL_Holding(Home) . Keystats.ledger_purge)
-	} finally KLLedgerPurge.RETRY_MS := Wait
+	} finally Times["ledger_purge_retry_ms"] := Wait
 }
 Test("Purge of the files: a held file is tried again (purge-files)", JournalHome_Run.Bind(_PGFL_Run.Bind(_PGFL_TriedAgain)))
 

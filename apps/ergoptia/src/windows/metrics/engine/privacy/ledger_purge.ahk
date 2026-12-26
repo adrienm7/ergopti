@@ -39,8 +39,6 @@ class KLLedgerPurge {
 	static UNKNOWN := "?"
 	; Beside data.sql while the new one is written. It never holds a row that goes.
 	static STAGE_SUFFIX := ".purging"
-	; A file another program holds is tried again after this long, and at the next start.
-	static RETRY_MS := 600000
 	; Letters read at once while a former purge is looked for.
 	static SCAN_CHARS := 1048576
 	; What the header of a transaction says of today.log: the place it was read to.
@@ -102,7 +100,7 @@ KL_LedgerPurge_Tick() {
 	if !A_IsSuspended && !KLMaintenance.active
 		KL_LedgerPurge_Run()
 	if Keystats.ledger_purge != ""
-		KL_LedgerPurge_Arm(KLLedgerPurge.RETRY_MS)
+		KL_LedgerPurge_Arm(TimingsGet("keystats", "ledger_purge_retry_ms"))
 }
 
 
@@ -182,7 +180,7 @@ KL_LedgerPurge_Run() {
 		return true
 	} catch as Err {
 		LoggerError("Keystats", "The files of a metrics purge could not all be cleaned: {1}. They are tried again.", RTrim(Err.Message, "."))
-		KL_LedgerPurge_Arm(KLLedgerPurge.RETRY_MS)
+		KL_LedgerPurge_Arm(TimingsGet("keystats", "ledger_purge_retry_ms"))
 		return false
 	} finally {
 		if IsObject(Scope)
