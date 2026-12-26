@@ -170,6 +170,24 @@ test('a step change is shown and announced, in red for a failure or a timeout', 
 	}
 });
 
+test('a step can go back to waiting', () => {
+	const made = started();
+	made.send({ type: 'step', id: 'a', state: 'running' });
+	made.send({ type: 'step', id: 'a', state: 'pending' });
+	assert.equal(made.lines()[0][0], 'Alpha — en pending');
+	assert.deepEqual(made.status(), ['en step 1/3 Alpha is en pending', 'status info']);
+});
+
+test('each step, and each count, is a list item of an emptied list', () => {
+	const made = finished({ counts: { fail: 1 } });
+	for (const id of ['steps', 'counts']) {
+		assert.equal(made.el(id).textContent, '', id);
+		for (const item of made.el(id).childNodes) assert.equal(item.tagName, 'LI', id);
+	}
+	assert.equal(made.el('steps').childNodes.length, 6);
+	assert.equal(made.el('counts').childNodes.length, 1);
+});
+
 test('the announced line follows a locale that lands after the step', () => {
 	const made = started();
 	made.send({ type: 'step', id: 'a', state: 'fail' });
@@ -306,6 +324,11 @@ test('a step that did not pass shows its failed lines first, two at most', () =>
 		lines
 	);
 	assert.equal(details(made, 2).shown, null, 'a passed step shows none');
+});
+
+test('a single failed line shows alone, over the lines around it', () => {
+	const made = finished({ details: { a: ['one', '❌ two', 'three'] } });
+	assert.deepEqual(details(made, 0).shown, ['LI ❌ two']);
 });
 
 test('without a failed line the first lines show, and no disclosure for so few', () => {
