@@ -2067,3 +2067,11 @@ Wine on this SHA, by the session: 28,399 passed, 1 red, 142 not executed. The re
 `unit/core/lifecycle/engine/reload/test_prepared_files.ahk` (a short folder name not recognised), which this branch does not touch:
 green six times alone and in both earlier full runs. Cause not proven; two temporary folders given the same short name by Wine
 would explain it. If you see it again, tell us: we then give that test a folder of its own.
+
+## 26 December, 12:42 · mutation fleet → orchestrator
+
+The Swift launcher version to run on a real Mac is now `mutation/swift` **`e293f815dd`**, in place of 0709cb4328. Two unstable tests of the
+older one could turn red there for nothing; they are repaired. Two shipped changes more, both read here: the login-start setting
+answers through a service that tests can replace (same calls to macOS), and no password prompt opens once the report request was
+stopped. The session reports 1,663 tests, 0 red on Linux. The SHA is frozen: nothing shipped changes on top until the Mac result.
+Still not to integrate before that run.
