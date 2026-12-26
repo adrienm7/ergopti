@@ -196,6 +196,28 @@ Case_NoLedger() {
 	Same(Size, FileGetSize(Keystats.data_sql_path), "an existing ledger is left as it is")
 }
 
+; A first start that was cut leaves a part of the heading: what is written after half a
+; statement could never be read again.
+Case_HalfLedger() {
+	Folder := Closed_()
+	Keystats.device_id := "d"
+	KL_ResolvePaths(Folder, "d"), DirCreate(Keystats.by_device_dir)
+	Path := Keystats.data_sql_path
+	Write(Text) => (FileOpen(Path, "w", "UTF-8").Write(Text), Path)
+	Same(true, KL_BootstrapDataSql())
+	Whole := FileRead(Path, "UTF-8")
+	for Part in ["", SubStr(Whole, 1, 5), SubStr(Whole, 1, -9), SubStr(Whole, 1, -1)] {
+		Write(Part)
+		Same(true, KL_BootstrapDataSql())
+		Same(Whole, FileRead(Path, "UTF-8"), StrLen(Part) . " characters")
+	}
+	for Other in [Whole . "INSERT", "-- another heading", StrUpper(SubStr(Whole, 1, 9))] {
+		Write(Other)
+		Same(true, KL_BootstrapDataSql())
+		Same(Other, FileRead(Path, "UTF-8"), "anything else is a history")
+	}
+}
+
 
 
 
@@ -393,6 +415,6 @@ Case_Midnight() {
 	KL_Stop()
 }
 
-Child_Main([Case_NewComputer, Case_TypedState, Case_Deferred, Case_Identities, Case_Refused, Case_NoLedger, Case_Modules, Case_Stop, Case_StopRefused,
+Child_Main([Case_NewComputer, Case_TypedState, Case_Deferred, Case_Identities, Case_Refused, Case_NoLedger, Case_HalfLedger, Case_Modules, Case_Stop, Case_StopRefused,
 	Case_StopDebts, Case_StopHandedOver, Case_StopWhilePaused, Case_Midnight])
 ExitApp(0)

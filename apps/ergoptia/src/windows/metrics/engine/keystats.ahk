@@ -1066,16 +1066,23 @@ KL_MidnightCheck() {
 ; ======================================
 ; ======================================
 
+; The ledger ready for its first or next batch. Its heading is written whole or not at all,
+; and a part of one, left by a first start that was cut, is written again: a batch after half
+; a statement would make the whole history unreadable.
 KL_BootstrapDataSql() {
-    if FileExist(Keystats.data_sql_path) {
-		return KL_AdmitExistingDataSql()
-	}
+    static BOM_BYTES := 3
     header := "-- ergopti metrics — device " . Keystats.device_id
         .  " — schema_version " . LEDGER_VERSION . "`n"
         .  "-- This file is APPEND-ONLY. Do not edit by hand.`n"
         .  "-- The launcher rebuilds db.sqlite from this file on demand.`n"
         .  "PRAGMA foreign_keys = OFF;`n"
-    try FileAppend(header, Keystats.data_sql_path, "UTF-8")
+    if FileExist(Keystats.data_sql_path) {
+        ; Only a file shorter than the heading is read: a history can be very large.
+        Written := FSSize(Keystats.data_sql_path) < StrPut(header, "UTF-8") + BOM_BYTES ? FSRead(Keystats.data_sql_path) : 0
+        if !(Written is String) || Written == header || !(Written == SubStr(header, 1, StrLen(Written)))
+            return KL_AdmitExistingDataSql()
+    }
+    try KL_WriteAtomic(Keystats.data_sql_path, header)
     catch as err {
         try LoggerError("Keystats", "Could not create data.sql: {1}", err.Message)
         return false
