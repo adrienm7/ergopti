@@ -145,6 +145,7 @@ final class Gifs extends Page {
 			new OnClickListener() {
 				public void onClick(View v) {
 					if (waiting) ask();
+					else if (!items.isEmpty()) show(items, "");
 				}
 			}
 		);
@@ -316,6 +317,9 @@ final class Gifs extends Page {
 							(Animatable) d
 						).start();
 					}
+
+					/** Its cell stays empty, with its name for a screen reader. */
+					public void lost() {}
 				}
 			);
 			return v;
@@ -324,6 +328,7 @@ final class Gifs extends Page {
 
 	private interface Taken {
 		void got(byte[] b, Drawable d);
+		void lost();
 	}
 
 	private void load(final String address, final Taken then) {
@@ -343,6 +348,13 @@ final class Gifs extends Page {
 						);
 					} catch (IOException e) {
 						android.util.Log.w("Clavier", "picture", e);
+						hand.post(
+							new Runnable() {
+								public void run() {
+									then.lost();
+								}
+							}
+						);
 					}
 				}
 			}
@@ -356,6 +368,10 @@ final class Gifs extends Page {
 				public void got(byte[] b, Drawable d) {
 					// The page was left meanwhile: the field in use now is not the one the picture was chosen for.
 					if (getParent() != null) host.picture(b);
+				}
+
+				public void lost() {
+					show(items, "L’image n’arrive pas : la connexion fonctionne-t-elle ?");
 				}
 			}
 		);
