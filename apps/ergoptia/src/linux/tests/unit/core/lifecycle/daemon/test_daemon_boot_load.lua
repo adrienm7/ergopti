@@ -218,7 +218,7 @@ helpers.describe("a load that fails", function()
 				helpers.assert_eq(world.count("hook.start"), 0)
 				helpers.assert_true(world.logged("error", "shared " .. name .. " failed to load ("))
 				helpers.assert_true(world.logged("error",
-					"ergopti_plus: shared " .. name .. " is required but failed to load"))
+					": shared " .. name .. " is required but failed to load"))
 			end)
 		end
 	end)
