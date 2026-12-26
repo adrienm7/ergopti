@@ -115,4 +115,85 @@ public class AccessTest extends Options {
 		for (int i = 0; i < all; i++) l.add("" + n.createAccessibilityNodeInfo(i).getContentDescription());
 		return l;
 	}
+
+	// ----- Without colors -----
+
+	/** Machado, Oliveira and Fernandes (2009), complete protanopia, deuteranopia and tritanopia, then no color at all. */
+	static final float[][] EYES = {
+		{ .152286f, 1.052583f, -.204868f, .114503f, .786281f, .099216f, -.003882f, -.048116f, 1.051998f },
+		{ .367322f, .860646f, -.227968f, .280085f, .672501f, .047413f, -.011820f, .042940f, .968881f },
+		{ 1.255528f, -.076749f, -.178779f, -.078411f, .930809f, .147602f, .004733f, .691367f, .303900f },
+		{ .2126f, .7152f, .0722f, .2126f, .7152f, .0722f, .2126f, .7152f, .0722f },
+	};
+	static final String[] EYE_NAMES = { "protanopia", "deuteranopia", "tritanopia", "no color" };
+
+	static double linear(int c) {
+		double x = c / 255.0;
+		return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4);
+	}
+
+	static double luminance(int color, float[] eye) {
+		double r = linear(Color.red(color)),
+			g = linear(Color.green(color)),
+			b = linear(Color.blue(color));
+		double[] o = new double[3];
+		for (int i = 0; i < 3; i++) o[i] = Math.max(0, Math.min(1, eye[3 * i] * r + eye[3 * i + 1] * g + eye[3 * i + 2] * b));
+		return .2126 * o[0] + .7152 * o[1] + .0722 * o[2];
+	}
+
+	Bitmap key(int kind) throws Exception {
+		Bitmap all = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+		v.draw(new Canvas(all));
+		RectF r = new RectF();
+		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
+		box.setAccessible(true);
+		for (Board.Key q : ((Board) g("board")).keys) if (q.kind == kind) {
+			box.invoke(v, q, r);
+			break;
+		}
+		return Bitmap.createBitmap(all, (int) r.left, (int) r.top, (int) r.width(), (int) r.height());
+	}
+
+	/** The share of two drawings that differ by at least 3:1 in light, for this eye. */
+	static double apart(Bitmap a, Bitmap b, float[] eye) {
+		int n = 0,
+			all = 0;
+		for (int y = 0; y < a.getHeight(); y += 2)
+			for (int x = 0; x < a.getWidth(); x += 2) {
+				double p = luminance(a.getPixel(x, y), eye),
+					q = luminance(b.getPixel(x, y), eye);
+				all++;
+				if ((Math.max(p, q) + .05) / (Math.min(p, q) + .05) >= 3) n++;
+			}
+		return (100.0 * n) / all;
+	}
+
+	/** Shift and AltGr show that they are off, on for one letter or locked by light or shape, not by color alone. */
+	@Test
+	public void states() throws Exception {
+		open(1170);
+		p.edit().putBoolean("caps", false).commit();
+		for (String theme : Palette.THEMES)
+			for (String style : Dress.STYLES) {
+				p.edit().putString("theme", theme).putString("style", style).commit();
+				settle();
+				for (int kind : new int[] { Board.SHIFT, Board.ALT }) {
+					Bitmap[] b = new Bitmap[3];
+					for (int i = 0; i < 3; i++) {
+						v.shift = kind == Board.SHIFT ? i : 0;
+						v.alt = kind == Board.ALT ? i : 0;
+						b[i] = key(kind);
+					}
+					v.shift = v.alt = 0;
+					for (int e = 0; e < EYES.length; e++)
+						for (int[] two : new int[][] { { 0, 1 }, { 1, 2 }, { 0, 2 } }) {
+							double d = apart(b[two[0]], b[two[1]], EYES[e]);
+							if (d < 1) faults.add(
+								(kind == Board.SHIFT ? "Shift " : "AltGr ") + theme + " " + style + " " + two[0] + "/" + two[1] + " " + EYE_NAMES[e] + String.format(Locale.ROOT, " %.1f %%", d)
+							);
+						}
+				}
+			}
+		told();
+	}
 }
