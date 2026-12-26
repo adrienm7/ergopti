@@ -12,10 +12,11 @@ local TABLE = "CREATE TABLE ngram_chars(device_id TEXT, date BLOB, c INTEGER, PR
 
 local function child()
 	local temporary = assert(arg[2])
-	local driver = assert(arg[0]:match("^(.*)/tests/unit/"))
+	local driver = assert(arg[1])
 	local shared = driver .. "/../_shared"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared
 		.. "/?/init.lua;" .. package.path
+	require("tests.lua.core_lifecycle.driver_tests").install(driver)
 	local json = require("core.text.engine.json")
 	local sqlite = require("tests.support.metrics.python_fixture").sqlite_over_stdio()
 	local Snapshot = require("metrics.engine.reader.rebuild_snapshot")
