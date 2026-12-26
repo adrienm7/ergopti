@@ -2938,6 +2938,20 @@
 			"reason": "Only the presence of the key is asked for, never its value."
 		},
 		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Mod(Bytes.Size - 2, 2)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Two more or two less bytes leave the size as odd or as even as it was."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "return Units ? StrGet(Bytes.Ptr + 2, -Units, \"UTF-16\") : \"\"",
+			"original": "-",
+			"replacement": "",
+			"reason": "The line above has refused every zero unit, so reading at most that many units and reading exactly that many give the same text."
+		},
+		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "&MigratedOverrides := 0, &OutdatedEntries := 0, &AdmittedSnapshot := 0) {",
 			"original": "0",
