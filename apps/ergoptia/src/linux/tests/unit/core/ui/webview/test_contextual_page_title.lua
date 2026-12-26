@@ -15,6 +15,8 @@ local Double = require("tests.support.core.ui.webview_double")
 
 local CONTEXT = "tap_hold_action"
 local SUFFIX = "Verr. Maj."
+-- Reads enough to compile the liveness check, far past LuaJIT's hot threshold
+local HOT_READS = 200
 local MANAGER = "core.ui.ui.webview_manager"
 
 --- The picker request a title is prepared for.
@@ -231,7 +233,13 @@ helpers.describe("a contextual title belongs to one request (Linux)", function()
 			collectgarbage()
 			collectgarbage()
 			helpers.assert_eq(manager.contextual_title_current(receipt), true, "kept while the receipt is")
+			for _ = 1, HOT_READS do assert(manager.contextual_title_current(receipt)) end
 			receipt = nil
+			-- A compiled trace keeps the closure it recorded as a constant, strongly and
+			-- outside any table of the manager. LuaJIT's hot counters are shared by
+			-- every function of the run, so earlier files decide whether this one is
+			-- compiled: drop the traces and judge only what the driver itself holds.
+			if jit then jit.flush() end
 			collectgarbage()
 			collectgarbage()
 			helpers.assert_nil(held.current, "a picker opened all day keeps no old title")
