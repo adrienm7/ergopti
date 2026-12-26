@@ -15,7 +15,7 @@ import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { assertPass, assertVerdict } from './lib/expect.cjs';
 
-const ROW = 'Hotstrings > Delays > Autocorrection: 500 ms (default)';
+const ROW = 'Hotstrings > Delays > Autocorrection delay: 500 ms (default)';
 function delayWorld(o = {}) {
 	return {
 		script: {
@@ -53,12 +53,12 @@ for (const [name, answer, shown] of [
 	});
 
 test('hotstring delays fail on a row that does not say the default', async () => {
-	const rows = 'Hotstrings > Delays > Autocorrection: 750 ms';
+	const rows = 'Hotstrings > Delays > Autocorrection delay: 750 ms';
 	await assertVerdict(
 		'hotstring-delays-recommended-cleared',
 		delayWorld({ rows }),
 		'FAIL',
-		`after Clear the row reads: ${rows}; expected "Autocorrection: 500 ms (default)"`
+		`after Clear the row reads: ${rows}; expected "Autocorrection delay: 500 ms (default)"`
 	);
 });
 
@@ -87,7 +87,7 @@ function familyWorld(o = {}) {
 	const expands = o.expands ?? ((alone, sample) => alone === sample.section);
 	return {
 		script: (session) => {
-			const alone = session.replace(/^.*?-family-/, '');
+			const alone = session.replace(/^family-/, '');
 			let typed = '';
 			return {
 				errors: o.errors,
