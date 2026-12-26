@@ -532,7 +532,7 @@ local OPEN_LOG = {
 --- candidates come first: a cascade ordered the other way would "succeed" and
 --- capture nothing on exactly the desktops this driver targets.
 ---
---- DESTINATION is replaced with the destination path for the SAVE variants; the
+--- `%s` is replaced with the destination path for the SAVE variants; the
 --- clipboard variants take no path.
 -- A pipeline reports the clipboard writer's status even if the capture tool
 -- failed. Stage the PNG privately so a failed or empty capture cannot erase the
@@ -544,14 +544,19 @@ local function screenshot_to_clipboard(capture, writer)
 		.. writer .. ' < "$f" )'
 end
 
--- Where a save cascade writes. Not a printf format: the portal candidate is a
--- whole script whose own `%s` must survive the substitution.
-local DESTINATION = "__DESTINATION__"
-
 -- Each candidate gets an empty reserved destination: a later command's
 -- successful exit cannot turn an earlier command's partial output into a PNG.
 local function screenshot_to_file(capture)
-	return "{ : > " .. DESTINATION .. " && " .. capture .. " " .. DESTINATION .. " && [ -s " .. DESTINATION .. " ]; }"
+	return "{ : > %s && " .. capture .. " %s && [ -s %s ]; }"
+end
+
+-- The desktop portal candidate is a whole script with a `%s` of its own (its
+-- printf): the cascade holds this mark until its destinations are written.
+local PORTAL_TOKEN = "__PORTAL__"
+
+local function with_portal(command)
+	local script = SystemCommands.fill(require("platform.system.portal_screenshot").command(true))
+	return (command:gsub(PORTAL_TOKEN, function() return script end))
 end
 
 local SCREENSHOT_COMMANDS = {
@@ -570,7 +575,7 @@ local SCREENSHOT_COMMANDS = {
 		screenshot_to_file('@{grim} -g "$(@{slurp})"') .. " || " .. screenshot_to_file("@{gnome-screenshot} -af")
 		.. " || " .. screenshot_to_file("@{spectacle} -bnro")
 		-- GNOME 42+ and Plasma 6 ship neither tool above: the desktop's own portal draws the region.
-		.. " || " .. screenshot_to_file(require("platform.system.portal_screenshot").command(true))
+		.. " || " .. screenshot_to_file(PORTAL_TOKEN)
 		.. " || " .. screenshot_to_file("@{maim} -s"),
 	["screenshot_window_clipboard"] =
 		"@{gnome-screenshot} -wc || @{spectacle} -bnac || "
@@ -604,7 +609,8 @@ end
 --- @param path string The destination file, shell-quoted by the caller.
 --- @return string
 function M.region_screenshot_command(path)
-	return (SystemCommands.fill(SCREENSHOT_COMMANDS["screenshot_region_save"]):gsub(DESTINATION, function() return path end))
+	local cascade = SystemCommands.fill(SCREENSHOT_COMMANDS["screenshot_region_save"])
+	return with_portal((cascade:gsub("%%s", function() return path end)))
 end
 
 --- The tag each save action stamps into its filename.
@@ -918,7 +924,7 @@ local function _execute_action(action_name, go_next, binding)
 			-- mktemp -d provides a fresh name without GNU's --suffix option. The
 			-- noclobber reservation also refuses an existing PNG from an older run.
 			local template = shell_quote(screenshot_path(kind) .. ".XXXXXXXX")
-			shot = shot:gsub(DESTINATION, '"$f"')
+			shot = with_portal((shot:gsub("%%s", '"$f"')))
 			local mktemp, rmdir = SystemCommands.path("mktemp"), SystemCommands.path("rmdir")
 			shot = '( d=$(' .. mktemp .. ' -d ' .. template .. ') || exit 1; f="$d.png"; '
 				.. '( set -C; : > "$f" ) || { ' .. rmdir .. ' "$d"; exit 1; }; ' .. rmdir .. ' "$d"; '
