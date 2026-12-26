@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "הייצוא נכשל: דבר לא נכתב. ודאו שאפשר לכתוב לתיקייה ושיש בה מקום פנוי, ונסו שוב.",
 	"ui_typing.maintenance_purge_done": "המדדים נמחקו בכל מכשיר.",
 	"ui_typing.maintenance_purge_failed": "המחיקה נכשלה: המדדים לא השתנו.",
+	"ui_typing.maintenance_purge_held": "המחיקה לא הושלמה: עותק של הטקסט שהוקלד עדיין שמור. יתבצע ניסיון נוסף בהפעלה הבאה של היישום.",
+	"ui_typing.maintenance_purge_recorded": "המחיקה נרשמה: היא תוחל בקרוב.",
 	"ui_typing.maintenance_timeout": "כותב המדדים עדיין לא ענה.",
 	"ui_typing.btn_restore_zoom": "אפס זום",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: מוסיף תווי hotstring לסטטיסטיקה. מושבת: רק הקשות ידניות.",

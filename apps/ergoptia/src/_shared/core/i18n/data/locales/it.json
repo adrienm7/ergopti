@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "Esportazione non riuscita: non è stato scritto nulla. Verifica che la cartella sia scrivibile e abbia spazio libero, poi riprova.",
 	"ui_typing.maintenance_purge_done": "Metriche eliminate su ogni dispositivo.",
 	"ui_typing.maintenance_purge_failed": "Eliminazione non riuscita: le metriche sono invariate.",
+	"ui_typing.maintenance_purge_held": "Eliminazione non completata: una copia del testo digitato è ancora salvata. Verrà ritentata al prossimo avvio dell’app.",
+	"ui_typing.maintenance_purge_recorded": "Eliminazione registrata: verrà applicata a breve.",
 	"ui_typing.maintenance_timeout": "Il gestore delle metriche non ha ancora risposto.",
 	"ui_typing.btn_restore_zoom": "Reimposta zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstring: aggiunge i caratteri delle hotstring alle statistiche. Disattivato: solo pressioni manuali.",

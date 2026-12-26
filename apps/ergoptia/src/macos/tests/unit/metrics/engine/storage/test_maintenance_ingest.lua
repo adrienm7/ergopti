@@ -90,6 +90,10 @@ local function child()
   if name == '_advance_maintenance' then advance = value end
  end
  assert(type(advance) == 'function', 'the ingest must settle the dashboard request')
+ -- A manager that was never initialized: the purge needs the history file's folder
+ for i = 1, math.huge do local name = debug.getupvalue(manager.ledger_for_rewrite, i); assert(name)
+  if name == '_paths' then debug.setupvalue(manager.ledger_for_rewrite, i,
+   { data_sql_path = temporary .. '/data.sql', today_log_path = temporary .. '/today.log' }); break end end
  local function own(request)
   for i = 1, math.huge do local name = debug.getupvalue(advance, i); assert(name)
    if name == '_maintenance_request' then debug.setupvalue(advance, i, request); return end end

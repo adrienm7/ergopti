@@ -170,6 +170,8 @@ end
 --- Runs one step of the ledger copy that follows a vault pass.
 --- @return boolean True when there is more to do.
 local function rewrite_ledger()
+	-- A purge replaces data.sql first: the pass waits for it
+	if require("metrics.engine.journal.purge_ledger").is_running() then return true end
 	local keyring = require("metrics.engine.privacy.vault").keyring()
 	local _, vault_id = keyring.active()
 	if vault_id == nil or SqliteWriter.get_db() == nil then return false end
@@ -225,6 +227,13 @@ assert(module, err)
 --- for its end (network_name_cleanup.lua).
 --- @return boolean
 function module.is_rewriting() return _copy ~= nil end
+
+--- Drops the copy of data.sql in flight and its resume point, whose offsets a
+--- replacement of the file makes false. The pass copies it again.
+function module.forget_rewrite()
+	if _copy then _copy.rewrite.cancel() end
+	forget_copy()
+end
 
 --- Whether no stored row of this Mac is left outside the open vault, in the
 --- cache and in data.sql alike.

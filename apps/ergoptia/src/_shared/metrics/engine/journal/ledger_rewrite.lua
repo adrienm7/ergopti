@@ -291,6 +291,21 @@ function M.holds(sql, staged, cipher)
 	return splice(sql, row.values, replaced) == staged
 end
 
+--- Reads the row one complete INSERT statement holds, without converting it.
+--- @param sql string One statement, with the blanks and comments before it.
+--- @return string|nil table_name Nil for any other statement or an unreadable row.
+--- @return function|nil literal fn(column) -> the column's SQL literal, nil when absent.
+function M.insert_row(sql)
+	local start = code_start(sql)
+	local name = sql:sub(start, start + 80):match(INSERT_PREFIX)
+	local row = name and read_row(sql, start)
+	if not row then return nil end
+	return name, function(column)
+		local position = row.index[column]
+		return position and trimmed(sql, row.values[position]) or nil
+	end
+end
+
 --- Replaces one text column of a statement that inserts into one table, on
 --- whichever device the row was written.
 --- @param sql string One complete statement, with the blanks and comments before it.

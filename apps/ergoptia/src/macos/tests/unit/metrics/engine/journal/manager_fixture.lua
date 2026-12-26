@@ -20,7 +20,7 @@ local SLOTS = {
 	"metrics.engine.reader.export", "metrics.engine.studio_snapshot", "metrics.adapters.private_copies",
 	"metrics.engine.capture.physical_accounting_mode", "metrics.engine.privacy.text_cipher",
 	"core.fs.adapters.file_system", "core.fs.adapters.ledger_append", "core.events.timer_scheduler",
-	"core.logger.engine.logger",
+	"core.logger.engine.logger", "metrics.engine.journal.purge_ledger",
 }
 
 --- A database recording statements; `refuse` names a fragment it rejects.
@@ -146,6 +146,15 @@ local function scheduler(world)
 	}
 end
 
+--- The rewrite of the history file, which this world has no file for.
+local function history(world)
+	return {
+		advance = function() return world.history_rewrite or "done" end,
+		clean_pending_sources = function() end, sweep = function() end, cancel = function() end,
+		is_running = function() return world.history_rewrite == "running" end,
+	}
+end
+
 local function new_state()
 	return {
 		LOG_DIR = "/virtual/metrics", CACHE_DIR = "/virtual/cache",
@@ -179,6 +188,7 @@ local function ports(world, db)
 	package.loaded["metrics.engine.journal.sqlite_writer"] = writer(world, db)
 	package.loaded["metrics.engine.aggregator.aggregator"] = aggregator(world)
 	package.loaded["core.fs.adapters.ledger_append"] = ledger(world)
+	package.loaded["metrics.engine.journal.purge_ledger"] = history(world)
 	package.loaded["core.events.timer_scheduler"] = scheduler(world)
 	package.loaded["metrics.engine.studio_snapshot"] = { retire = function() return true end }
 	package.loaded["metrics.engine.capture.physical_accounting_mode"] =

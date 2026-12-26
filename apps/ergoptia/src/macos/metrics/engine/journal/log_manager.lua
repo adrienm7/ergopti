@@ -61,6 +61,8 @@ local LOG     = "keystats.log_manager"
 local TextCipher = require("metrics.engine.privacy.text_cipher")
 local RebuildSnapshot = require("metrics.engine.reader.rebuild_snapshot")
 local PurgeRows = require("metrics.engine.journal.purge_rows")
+local PurgeLedger = require("metrics.engine.journal.purge_ledger")
+local LedgerCursor = require("metrics.engine.journal.ledger_cursor")
 local SqliteWriter = require("metrics.engine.journal.sqlite_writer")
 local Aggregator   = require("metrics.engine.aggregator.aggregator")
 local Rotation     = require("metrics.engine.journal.rotation")
@@ -1166,67 +1168,8 @@ local function _last_complete_ledger_offset(ledger)
 	return Export._last_complete_batch_offset(ledger)
 end
 
---- Recognize only standalone producer markers after the last complete batch.
---- User text inside SQL and torn batches cannot authorize a context reset.
----@param trailing string
----@return boolean
-local function _has_trailing_rollover(trailing)
-	local found = false
-	for line in trailing:gmatch("[^\n]+") do
-		if not line:match("^%s*$") then
-			local previous, date = line:match("^%-%- === day rollover (.-) %-%> (%d%d%d%d%-%d%d%-%d%d) ===$")
-			if not date or (previous ~= "" and not previous:match("^%d%d%d%d%-%d%d%-%d%d$")) then return false end
-			found = true
-		end
-	end
-	return found
-end
-
---- Derive the current today.log cursor from durable local ledger comments.
---- data.sql records byte offsets for every successful ingest batch. Reusing the
---- most recent offset after a tmp-cache loss prevents already-ledgered JSONL
---- lines from being assigned fresh ids and counted a second time at next boot.
----@param ledger string
----@param complete_offset integer
----@return table { offset: integer, date: string|nil, trailing_rollover: boolean }
-local function _local_ledger_replay_cursor(ledger, complete_offset)
-	local full_ledger = ledger or ""
-	local safe_ledger = full_ledger:sub(1, complete_offset or 0)
-	-- Day-rollover markers are deliberately written after the final transaction
-	-- (they are comments, not SQL statements). Preserve a complete trailing
-	-- marker so a newly-created today.log resumes at byte 0; reject any suffix
-	-- containing a partial BEGIN/INSERT batch, which is not yet durable.
-	local trailing = full_ledger:sub((complete_offset or 0) + 1)
-	local trailing_rollover = false
-	if trailing:match("^%s*%-%- === day rollover .- %-%> %d%d%d%d%-%d%d%-%d%d ===%s*$") then
-		safe_ledger = safe_ledger .. trailing
-		trailing_rollover = _has_trailing_rollover(trailing)
-	end
-	local offset, date, segment_start = 0, nil, 1
-	local pos = 1
-	while true do
-		local _, e, next_date = safe_ledger:find(
-			"%-%- === day rollover .- %-%> (%d%d%d%d%-%d%d%-%d%d) ===", pos)
-		if not e then break end
-		date = next_date
-		segment_start = e + 1
-		pos = e + 1
-	end
-
-	pos = segment_start
-	while true do
-		local _, e, batch_ts, _, batch_end = safe_ledger:find(
-			"%-%- === ingest batch ([^%(]-) %(offset (%d+) %-%> (%d+),", pos)
-		if not e then break end
-		offset = tonumber(batch_end) or offset
-		if not date then date = batch_ts:match("(%d%d%d%d%-%d%d%-%d%d)") end
-		pos = e + 1
-	end
-	return { offset = offset, date = date, trailing_rollover = trailing_rollover }
-end
-
--- Test seam for the restart/deduplication invariant above.
-M._local_ledger_replay_cursor = _local_ledger_replay_cursor
+-- Test seam for the restart/deduplication invariant of the ledger cursor.
+M._local_ledger_replay_cursor = LedgerCursor.cursor
 
 -- Forward-declared: the replay below and the paced deletes call it; it is
 -- defined with the recovery coroutine it yields.
@@ -1346,7 +1289,7 @@ local function _replay_local_data_sql(db, state)
 			or timer.absoluteTime()
 		local status, detail = LedgerReplay.step({
 			path = _paths.data_sql_path, size = size, state = state, exec = exec,
-			clock = timer.absoluteTime, deadline = deadline, cursor = _local_ledger_replay_cursor,
+			clock = timer.absoluteTime, deadline = deadline, cursor = LedgerCursor.cursor,
 		})
 		if status == "failed" then
 			restore_durability()
@@ -1522,7 +1465,7 @@ local function _outbox_covers_typing(db, device_id, after_id)
 	local outbox = _get_local_outbox(db)
 	local complete = _last_complete_ledger_offset(outbox)
 	if complete == 0 or not outbox:sub(complete + 1):match("^%s*$") then return false end
-	local facts = Export._typing_rollover_boundaries(outbox, _sq(device_id), true, _has_trailing_rollover)
+	local facts = Export._typing_rollover_boundaries(outbox, _sq(device_id), true, LedgerCursor.has_trailing_rollover)
 	if not facts or facts.unreadable or facts.has_markers then return false end
 	local condition = after_id ~= nil and (" AND id>" .. tostring(after_id)) or ""
 	local covered = true
@@ -1555,7 +1498,7 @@ local function _typing_replay_cutoffs(db, device_id)
 		return nil, "canonical typing ledger could not be read completely"
 	end
 	local facts, detail = Export._typing_rollover_boundaries(ledger, _sq(device_id), false,
-		_has_trailing_rollover, _recovery_pace)
+		LedgerCursor.has_trailing_rollover, _recovery_pace)
 	if not facts then return nil, detail end
 	if facts.regression then
 		Logger.warn(LOG, "Typing ids restart at ledger byte %d (id %d after rollover bound %d): "
@@ -2031,17 +1974,32 @@ function M.kept_cache_copies()
 	return { _paths.sqlite_path .. PRE_ENCODING_BACKUP_SUFFIX, _paths.legacy_sqlite_path }
 end
 
---- What a rewrite of this device's ledger needs from its owner.
+--- Whether no batch waits to be appended to data.sql.
+local function _ledger_idle()
+	local db = SqliteWriter.get_db()
+	return db ~= nil and _recovery == nil and not _local_ledger_replay_pending
+		and not _pending_rollover and _get_local_outbox(db) == ""
+end
+
+--- This device's paths when no writer runs. Never creates a device identity.
+--- @param metrics_dir string The metrics root.
+--- @param cache_dir string The metrics cache root.
+--- @return table|nil paths Nil while a writer is open, or without a folder of its own.
+function M.local_paths(metrics_dir, cache_dir)
+	if SqliteWriter.get_db() then return nil end
+	local device, unpublished = _resolve_device(metrics_dir)
+	if device and not unpublished then return _resolve_paths(metrics_dir, cache_dir, device.device_id) end
+	return nil
+end
+
+--- What a rewrite of this device's ledger needs from its owner. A purge's own
+--- rewrite goes first.
 --- @return table|nil { path = string, is_idle = function } nil before init or during a rebuild.
 function M.ledger_for_rewrite()
 	if not _paths or type(_paths.data_sql_path) ~= "string" then return nil end
 	return {
 		path = _paths.data_sql_path,
-		is_idle = function()
-			local db = SqliteWriter.get_db()
-			return db ~= nil and _recovery == nil and not _local_ledger_replay_pending
-				and not _pending_rollover and _get_local_outbox(db) == ""
-		end,
+		is_idle = function() return _ledger_idle() and not PurgeLedger.is_running() end,
 	}
 end
 
@@ -2387,7 +2345,9 @@ local _maintenance_request = nil
 local function _finish_maintenance(request, success, path, state)
 	if _maintenance_request ~= request then return end
 	_maintenance_request = nil
-	if success then
+	if state == "held" then
+		Logger.warn(LOG, "Metrics %s not finished: a copy of the history remains.", request.kind)
+	elseif success then
 		Logger.success(LOG, "Metrics %s done.", request.kind)
 	elseif state == "recorded" then
 		Logger.warn(LOG, "Metrics %s recorded; it applies with the next pass.", request.kind)
@@ -2438,7 +2398,7 @@ end
 --- @param db userdata
 --- @param request table The waiting request.
 --- @param settled boolean Whether today.log was read to its end.
---- @param removed boolean|nil False when a private copy of the history stays.
+--- @param removed boolean|nil False when a copy of the history stays.
 local function _answer_purge(db, request, settled, removed)
 	-- The writer stores a row's ts in UTC (KMD-1) while the tombstone's ts is
 	-- local time; its UTC instant, kept in the row's metadata, names it.
@@ -2456,6 +2416,12 @@ local function _answer_purge(db, request, settled, removed)
 	if settled then _finish_maintenance(request, false, nil, _has_deferred_logs() and "recorded" or nil) end
 end
 
+--- What the purge of data.sql needs from this writer.
+local function _purge_owner(db)
+	return { db = db, paths = _paths, is_idle = _ledger_idle,
+		settled = function() _advance_maintenance(db, false) end }
+end
+
 --- Acts on the store after an ingest: a Purge completes once its tombstone
 --- committed (or fails once the ingest settled without it); an Export copies
 --- the store only once the ingest has settled.
@@ -2463,9 +2429,16 @@ end
 --- @param settled boolean Whether today.log was read to its end.
 _advance_maintenance = function(db, settled)
 	local removed = _forget_new_purge(db)
+	local rewrite = PurgeLedger.advance(_purge_owner(db))
 	local request = _maintenance_request
 	if not request then return end
-	if request.kind == "purge" then return _answer_purge(db, request, settled, removed) end
+	if request.kind == "purge" then
+		-- Not done before data.sql is rewritten: the end of the rewrite answers
+		if rewrite == "running" then return end
+		-- A refused rewrite keeps a copy of the history, as a private copy does
+		if rewrite == "refused" then removed = false end
+		return _answer_purge(db, request, settled, removed)
+	end
 	if not settled then return end
 	local folder, reason = Maintenance.downloads_dir(os.getenv)
 	if not folder or not FileSystem.exists(folder) then
@@ -2556,6 +2529,7 @@ function M.ingest_once()
 		return
 	end
 	trace.mark("outbox")
+	PurgeLedger.clean_pending_sources(_purge_owner(db))
 
 	local entries, new_offset, read_status = Rotation.read_new_entries()
 	trace.mark("read")
@@ -3083,7 +3057,8 @@ local function _init(core_state)
 	_paths = paths
 	_adopt_legacy_cache(_paths)
 	require("metrics.adapters.private_copies").start(_paths.sqlite_path, M.kept_cache_copies(),
-		{ _paths.data_sql_path })
+		require("metrics.engine.journal.purge_sources").rewritten_files(_paths))
+	PurgeLedger.sweep(_paths.data_sql_path)
 	local cache_was_fresh = fs.attributes(_paths.sqlite_path) == nil
 	-- A rebuilt cache counts meta.rev from zero again: a saved Studio read of the
 	-- previous one could carry a revision the new one reaches with other counts.
@@ -3220,6 +3195,7 @@ end
 function M.ensure_ingest_running()
 	local physical_generation = _physical_sink_generation
 	if not _state then return false end
+	require("metrics.engine.journal.purge_offline").cancel()
 	-- A candidate may have become native-live before start() raised/refused. It is
 	-- cleanup debt, not an ingest owner; never reopen the database underneath it.
 	if _ingest_timer and not _ingest_timer_committed then return false end
@@ -3346,6 +3322,8 @@ function M.stop(opts)
 		complete = false
 		pcall(Logger.error, LOG, "Canonical ledger native cleanup remains pending.")
 	end
+	-- After the final ingest, which may have started one: the next start resumes it
+	PurgeLedger.cancel()
 	if not recovery_settled then
 		Logger.error(LOG, "Database close waits for exact recovery cleanup.")
 		return false

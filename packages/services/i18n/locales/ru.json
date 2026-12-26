@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "Экспорт не удался: ничего не записано. Проверьте, что в папку можно записывать и в ней есть свободное место, и повторите попытку.",
 	"ui_typing.maintenance_purge_done": "Метрики очищены на каждом устройстве.",
 	"ui_typing.maintenance_purge_failed": "Очистка не удалась: метрики не изменились.",
+	"ui_typing.maintenance_purge_held": "Очистка не завершена: копия набранного текста всё ещё хранится. Попытка повторится при следующем запуске приложения.",
+	"ui_typing.maintenance_purge_recorded": "Очистка записана: она будет выполнена в ближайшее время.",
 	"ui_typing.maintenance_timeout": "Модуль записи метрик ещё не ответил.",
 	"ui_typing.btn_restore_zoom": "Сбросить масштаб",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: добавляет символы hotstrings в статистику. Отключено: только ручные нажатия.",

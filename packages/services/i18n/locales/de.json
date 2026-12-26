@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "Export fehlgeschlagen: Es wurde nichts geschrieben. Prüfen Sie, ob der Ordner beschreibbar ist und freier Speicherplatz bleibt, und versuchen Sie es erneut.",
 	"ui_typing.maintenance_purge_done": "Metriken auf jedem Gerät gelöscht.",
 	"ui_typing.maintenance_purge_failed": "Löschen fehlgeschlagen: Die Metriken sind unverändert.",
+	"ui_typing.maintenance_purge_held": "Löschen nicht abgeschlossen: Eine Kopie des getippten Textes ist noch gespeichert. Beim nächsten Start der App wird es erneut versucht.",
+	"ui_typing.maintenance_purge_recorded": "Löschen vorgemerkt: Es wird in Kürze ausgeführt.",
 	"ui_typing.maintenance_timeout": "Der Metrik-Schreiber hat noch nicht geantwortet.",
 	"ui_typing.btn_restore_zoom": "Zoom zurücksetzen",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: fügt Hotstring-Zeichen zur Statistik hinzu. Deaktiviert: nur manuelle Tastenanschläge.",

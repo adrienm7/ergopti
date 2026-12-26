@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "Eksporten mislykkedes: intet blev skrevet. Kontrollér, at der kan skrives i mappen, og at der er ledig plads, og prøv igen.",
 	"ui_typing.maintenance_purge_done": "Målinger ryddet på hver enhed.",
 	"ui_typing.maintenance_purge_failed": "Rydningen mislykkedes: målingerne er uændrede.",
+	"ui_typing.maintenance_purge_held": "Rydningen er ikke færdig: en kopi af den indtastede tekst gemmes stadig. Der prøves igen, næste gang appen starter.",
+	"ui_typing.maintenance_purge_recorded": "Rydningen er registreret: den udføres om lidt.",
 	"ui_typing.maintenance_timeout": "Målingsskriveren har ikke svaret endnu.",
 	"ui_typing.btn_restore_zoom": "Nulstil zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: tilføjer hotstring-tegn til statistikker. Deaktiveret: kun manuelle tastetryk.",

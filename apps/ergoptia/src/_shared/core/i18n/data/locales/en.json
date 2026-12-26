@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "Export failed: nothing was written. Check that the folder is writable and has free space, then try again.",
 	"ui_typing.maintenance_purge_done": "Metrics purged on every device.",
 	"ui_typing.maintenance_purge_failed": "Purge failed: the metrics are unchanged.",
+	"ui_typing.maintenance_purge_held": "Purge not finished: a copy of the typed text is still stored. It is retried the next time the app starts.",
+	"ui_typing.maintenance_purge_recorded": "Purge recorded: it will be applied shortly.",
 	"ui_typing.maintenance_timeout": "The metrics writer has not answered yet.",
 	"ui_typing.btn_restore_zoom": "Reset zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: adds hotstring characters to statistics. Disabled: only manual keystrokes.",

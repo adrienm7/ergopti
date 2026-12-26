@@ -2595,6 +2595,8 @@ function M.stop()
 		if was_enabled then Logger.start(LOG, "Stopping keystats engine…") end
 		local complete = teardown_runtime()
 		if complete then
+			-- A recorded purge still erases this Mac's history file with the metrics off
+			require("metrics.engine.journal.purge_offline").start(CoreState.LOG_DIR, CoreState.CACHE_DIR, LogManager.local_paths)
 			if was_enabled then
 				Logger.success(LOG, "Keystats engine stopped.")
 			else

@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "Échec de l’export : rien n’a été écrit. Vérifier que le dossier est accessible en écriture et qu’il reste de la place, puis réessayer.",
 	"ui_typing.maintenance_purge_done": "Métriques purgées sur chaque appareil.",
 	"ui_typing.maintenance_purge_failed": "Échec de la purge : les métriques sont inchangées.",
+	"ui_typing.maintenance_purge_held": "Purge inachevée : une copie du texte tapé est encore stockée. Elle sera reprise au prochain démarrage de l’application.",
+	"ui_typing.maintenance_purge_recorded": "Purge enregistrée : elle sera appliquée sous peu.",
 	"ui_typing.maintenance_timeout": "Le gestionnaire de métriques n’a pas encore répondu.",
 	"ui_typing.btn_restore_zoom": "Restaurer le zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings : ajoute les caractères générés par les hotstrings aux statistiques. Désactivé : seules les frappes manuelles.",

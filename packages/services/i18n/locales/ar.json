@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "فشل التصدير: لم تتم كتابة أي شيء. تحقق من أن المجلد قابل للكتابة وفيه مساحة فارغة، ثم أعد المحاولة.",
 	"ui_typing.maintenance_purge_done": "تم مسح المقاييس على كل جهاز.",
 	"ui_typing.maintenance_purge_failed": "فشل المسح: لم تتغير المقاييس.",
+	"ui_typing.maintenance_purge_held": "لم يكتمل المسح: لا تزال نسخة من النص المكتوب محفوظة. ستُعاد المحاولة عند تشغيل التطبيق في المرة القادمة.",
+	"ui_typing.maintenance_purge_recorded": "سُجّل المسح: سيُطبّق بعد قليل.",
 	"ui_typing.maintenance_timeout": "لم يستجب كاتب المقاييس بعد.",
 	"ui_typing.btn_restore_zoom": "إعادة تعيين التكبير",
 	"ui_typing.btn_toggle_hs_title": "السلاسل النصية: تضيف أحرف السلاسل النصية إلى الإحصائيات. معطلة: ضغطات المفاتيح اليدوية فقط.",
