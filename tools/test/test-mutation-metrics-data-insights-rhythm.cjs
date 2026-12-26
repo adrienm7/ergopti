@@ -1,0 +1,198 @@
+// tools/test/test-mutation-metrics-data-insights-rhythm.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Typing Metrics Rhythm and Sessions Cards
+ * DESCRIPTION:
+ * Draws the burst and session cards of the real page from several days and reads
+ * the peaks, the regularity of the delays and the histogram of burst lengths.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { insightsPage, shown, card, label } = require('./support/metrics-data-insights-page.cjs');
+
+const CHART = 'rhythm_distribution_container';
+const RHYTHM = ['rhythm_val', 'rhythm_max_chars', 'rhythm_count', 'rhythm_mean_delay', 'rhythm_cv'];
+const SESSIONS = [
+	'sessions_val',
+	'sessions_total_time',
+	'sessions_longest_time',
+	'sessions_longest_chars',
+	'sessions_avg_time'
+];
+
+function drawn(render, ...apps) {
+	const days = Object.fromEntries(apps.map((app, i) => [`2026-09-0${i + 1}`, { code: app }]));
+	const page = insightsPage({ days });
+	page.run(`${render}()`);
+	return page;
+}
+
+const rhythm = (...apps) => drawn('render_rhythm_kpi', ...apps);
+const sessions = (...apps) => drawn('render_sessions_kpi', ...apps);
+
+const widths = (page) =>
+	[...page.html(CHART).matchAll(/height:100%;width:([\d.]+)%/g)].map((match) => Number(match[1]));
+
+test('bursts add up, the peaks are the best of the period', () => {
+	// Delays 100 and 300 ms: mean 200 ms, deviation 100 ms.
+	const page = rhythm(
+		{
+			burst_count_total: 2,
+			burst_max_chars: 40,
+			burst_max_cpm: 410.4,
+			burst_inter_delay_count: 1,
+			burst_inter_delay_sum: 100,
+			burst_inter_delay_sumsq: 10000
+		},
+		{
+			burst_count_total: 3,
+			burst_max_chars: 90,
+			burst_max_cpm: 320,
+			burst_inter_delay_count: 1,
+			burst_inter_delay_sum: 300,
+			burst_inter_delay_sumsq: 90000
+		},
+		{ burst_max_chars: 5, burst_max_cpm: 5 }
+	);
+	assert.deepEqual(shown(page, ...RHYTHM), [
+		`410 ${label(page, 'unit_cpm_burst')}`,
+		`90 ${label(page, 'col_chars')}`,
+		'5',
+		'200 ms',
+		'0,50'
+	]);
+	assert.equal(card(page, 'rhythm'), 'figures');
+});
+
+test('with one delay the regularity is that of a metronome', () => {
+	const page = rhythm({
+		burst_count_total: 1,
+		burst_inter_delay_count: 1,
+		burst_inter_delay_sum: 150,
+		burst_inter_delay_sumsq: 22500
+	});
+	assert.deepEqual(shown(page, 'rhythm_mean_delay', 'rhythm_cv'), ['150 ms', '0,00']);
+});
+
+test('a rounding below zero or null delays leave the regularity at zero', () => {
+	for (const [sum, sumsq] of [
+		[300, 1],
+		[0, 4]
+	]) {
+		const page = rhythm({
+			burst_inter_delay_count: 1,
+			burst_inter_delay_sum: sum,
+			burst_inter_delay_sumsq: sumsq
+		});
+		assert.equal(page.text('rhythm_cv'), '0,00');
+	}
+});
+
+test('without any burst the card says so', () => {
+	const page = rhythm({ chars: 3 });
+	assert.deepEqual(shown(page, ...RHYTHM), [
+		`0 ${label(page, 'unit_cpm_burst')}`,
+		'—',
+		'0',
+		'—',
+		'—'
+	]);
+	assert.equal(card(page, 'rhythm'), label(page, 'no_data'));
+	assert.equal(page.html(CHART), '');
+});
+
+test('one burst of one character shows the card', () => {
+	const page = rhythm({ burst_count_total: 1, burst_max_chars: 1, burst_max_cpm: 1 });
+	assert.equal(card(page, 'rhythm'), 'figures');
+	assert.equal(page.text('rhythm_max_chars'), `1 ${label(page, 'col_chars')}`);
+});
+
+test('the histogram counts the bursts of each length class', () => {
+	const page = rhythm(
+		{ burst_length_buckets: { 1: 2, 5: 4, '500+': 1, 7: 99 } },
+		{ burst_length_buckets: { 5: 4, 200: 2, 10: 0 } }
+	);
+	const chars = label(page, 'col_chars');
+	assert.deepEqual(page.rows(CHART), [
+		[`≤ 1 ${chars}`, '', '2'],
+		[`≤ 5 ${chars}`, '', '8'],
+		[`≤ 10 ${chars}`, '', '0'],
+		[`≤ 20 ${chars}`, '', '0'],
+		[`≤ 50 ${chars}`, '', '0'],
+		[`≤ 100 ${chars}`, '', '0'],
+		[`≤ 200 ${chars}`, '', '2'],
+		[`≤ 500 ${chars}`, '', '0'],
+		[`> 500 ${chars}`, '', '1']
+	]);
+	assert.deepEqual(widths(page), [25, 100, 0, 0, 0, 0, 25, 0, 12.5]);
+	assert.ok(page.html(CHART).includes(label(page, 'label_burst_length_dist')));
+	assert.match(page.html(CHART), /<\/tr><tr>/);
+	const single = rhythm({ burst_length_buckets: { 20: 1 } });
+	assert.deepEqual(widths(single), [0, 0, 0, 100, 0, 0, 0, 0, 0]);
+});
+
+test('a histogram with no burst left is removed', () => {
+	const page = rhythm({ burst_length_buckets: { 5: 1 } });
+	page.context.metrics_manifest = {};
+	page.run('render_rhythm_kpi()');
+	assert.equal(page.html(CHART), '');
+});
+
+test('sessions add up and keep the longest one', () => {
+	const page = sessions(
+		{
+			session_count_total: 2,
+			session_total_active_ms: 600000,
+			session_longest_ms: 400000,
+			session_longest_chars: 900
+		},
+		{
+			session_count_total: 1,
+			session_total_active_ms: 300000,
+			session_longest_ms: 200000,
+			session_longest_chars: 100
+		},
+		{ chars: 1 }
+	);
+	assert.deepEqual(shown(page, ...SESSIONS), [
+		`3 ${label(page, 'unit_sessions')}`,
+		'15 min',
+		'6 min 40 s',
+		`900 ${label(page, 'col_chars')}`,
+		'5 min'
+	]);
+	assert.equal(card(page, 'sessions'), 'figures');
+});
+
+test('a single one-millisecond session is shown as it is', () => {
+	const page = sessions({
+		session_count_total: 1,
+		session_total_active_ms: 1,
+		session_longest_ms: 1,
+		session_longest_chars: 1
+	});
+	assert.deepEqual(shown(page, ...SESSIONS).slice(1), [
+		'1 ms',
+		'1 ms',
+		`1 ${label(page, 'col_chars')}`,
+		'1 ms'
+	]);
+	assert.equal(card(page, 'sessions'), 'figures');
+});
+
+test('without any session every figure is a dash', () => {
+	const page = sessions({ chars: 4 });
+	assert.deepEqual(shown(page, ...SESSIONS), [
+		`0 ${label(page, 'unit_sessions')}`,
+		'—',
+		'—',
+		'—',
+		'—'
+	]);
+	assert.equal(card(page, 'sessions'), label(page, 'no_data'));
+});
