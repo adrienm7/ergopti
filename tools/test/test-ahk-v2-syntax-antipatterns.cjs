@@ -43,6 +43,9 @@
  *    (`catch as Err Failure := Err.Message`). AHK treats the trailing text as
  *    a class declaration and aborts every included test with `Invalid class`.
  *    Put the statement on its own line or inside braces.
+ * 9. an assignment to an `A_` name AutoHotkey does not have. It parses, makes an
+ *    ordinary variable and sets nothing: `A_MaxThreads := 64` left the driver at
+ *    ten threads for months, and a COM reference lost there froze an update.
  *
  * FEATURES & RATIONALE:
  * - Cross-platform: runs in the JS validation layer (npm run test:js) so a parse
@@ -60,6 +63,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { inventedBuiltIns, threadCeiling } = require('./lib/ahk-built-in-variables.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
@@ -455,6 +459,31 @@ for (const file of files) {
 		);
 	}
 }
+
+for (const [line, invented] of [
+	['A_MaxThreads := 64', ['A_MaxThreads']],
+	['global x := 1, A_Foo .= "a"', ['A_Foo']],
+	['A_IconHidden := false', []],
+	['Owner.A_Foo := 1', []],
+	['if (A_Index = 1) x := A_Index', []]
+])
+	if (inventedBuiltIns(line).join() !== invented.join())
+		throw new Error(`the built-in variable rule misreads « ${line} »`);
+for (const file of files)
+	fs.readFileSync(file, 'utf8')
+		.split('\n')
+		.forEach((line, index) => {
+			for (const name of inventedBuiltIns(stripAhkStringsAndComment(line)))
+				errors.push(
+					`${path.relative(ROOT, file)}:${index + 1}: AutoHotkey v2 has no variable "${name}" — ` +
+						'this assignment makes an ordinary one and sets nothing. Use its directive.'
+				);
+		});
+
+// The driver nests more than AutoHotkey's ten default threads (com-reference-ceiling).
+const entry = files.find((file) => path.dirname(file) === WIN_DIR);
+if (threadCeiling(fs.readFileSync(entry, 'utf8')) <= threadCeiling(''))
+	errors.push(`${path.relative(ROOT, entry)}: the driver raises its ceiling with #MaxThreads`);
 
 if (errors.length > 0) {
 	console.error(
