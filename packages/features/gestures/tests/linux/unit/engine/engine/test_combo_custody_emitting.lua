@@ -252,6 +252,9 @@ helpers.describe("chord custody: a write that fails (combo-custody)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("chord custody: a release that fails (combo-custody)", function()
 	helpers.it("fails when the last modifier cannot be released, and says custody is unresolved", function()
 		for _, throws in ipairs({ false, true }) do
 			local fail = function(op, code, value)
