@@ -118,6 +118,34 @@ local function list_cases(helpers, Engine)
 	end)
 end
 
+--- A sequence that is longer only in another application.
+local function prefix_cases(helpers, Engine)
+	helpers.describe("shortcut sequence engine: a longer sequence of another application", function()
+		local bindings = {
+			bind("seq-primary_k-s", "save", only("code")), bind("seq-primary_k-s-t", "other", only("term")),
+		}
+
+		helpers.it("(sequence-engine) the shorter one fires where the longer one does not apply", function()
+			local engine = new(Engine, bindings)
+			helpers.assert_eq(#engine:problems(), 0)
+			engine:press("primary_k", 0, { app = "code" })
+			helpers.assert_eq(engine:hints({ app = "code" }),
+				{ { step = "s", action = "save", trigger = "seq-primary_k-s" } })
+			local decision = engine:press("s", 10, { app = "code" })
+			helpers.assert_eq(decision.fire and decision.fire.action, "save")
+			helpers.assert_eq(engine:waiting(), false)
+		end)
+
+		helpers.it("(sequence-engine) the longer one is still waited for in its own application", function()
+			local engine = new(Engine, bindings)
+			engine:press("primary_k", 0, { app = "term" })
+			helpers.assert_eq(engine:hints({ app = "term" }), { { step = "s", prefix = "seq-primary_k-s" } })
+			helpers.assert_eq(engine:press("s", 10, { app = "term" }), { consume = true, waiting = true })
+			helpers.assert_eq(engine:press("t", 20, { app = "term" }).fire.action, "other")
+		end)
+	end)
+end
+
 --- Runs of taps still open.
 local function pending_cases(helpers, Engine)
 	helpers.describe("shortcut sequence engine: a run still open", function()
@@ -202,5 +230,6 @@ end
 return function(helpers, Engine)
 	setting_cases(helpers, Engine)
 	list_cases(helpers, Engine)
+	prefix_cases(helpers, Engine)
 	pending_cases(helpers, Engine)
 end
