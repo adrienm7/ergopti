@@ -161,4 +161,34 @@ public class EditingTest extends Bench {
 		write(" ok");
 		eq("12 rue des Lilas\n44000 Nantes ok");
 	}
+
+	private static String grown(String text, int start, int end) {
+		int[] r = Words.grow(text, start, end);
+		return text.substring(r[0], r[1]);
+	}
+
+	/** What holds a word together, and what ends a sentence only at its place. */
+	@Test
+	public void selectedWhole() {
+		Assert.assertEquals("porte-clé_2", grown("un porte-clé_2 ici", 5, 5));
+		Assert.assertEquals("a😀b", grown("a😀b c", 1, 1));
+		Assert.assertEquals("Il vaut 3.14 fois.", grown("Il vaut 3.14 fois. Fin", 8, 12));
+		Assert.assertEquals("Fin.", grown("Oui. Fin.", 5, 8));
+		Assert.assertEquals("the end of the text is a stop", "Fin.", grown("Fin.", 0, 3));
+		Assert.assertEquals("Un", grown("Un mot", 0, 0));
+	}
+
+	/** An accent goes with its letter; one that has none is no letter. */
+	@Test
+	public void letters() {
+		Assert.assertEquals(0, Words.letterBefore("e\u0301\u0302", 3));
+		Assert.assertEquals(2, Words.letterBefore("\u0301\u0302", 2));
+		Assert.assertEquals(0, Words.letterBefore("", 0));
+		Assert.assertEquals(3, Words.letterAfter("e\u0301\u0302", 0));
+		Assert.assertEquals(0, Words.letterAfter("\u0301e", 0));
+		Assert.assertEquals(0, Words.letterAfter("", 0));
+		Assert.assertEquals("oeuf ete", Words.fold("ŒUF ÉTÉ"));
+		Assert.assertEquals("abc", Words.fold("ABC"));
+		Assert.assertEquals("", Words.fold(""));
+	}
 }
