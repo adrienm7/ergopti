@@ -11,5 +11,279 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "local locale = \"en\"",
+			"original": "local locale = \"en\"",
+			"replacement": "local locale = \"\"",
+			"reason": "the fallback locale only selects description[locale] before description.en; no description is keyed \"\""
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"replacement": "if true then locale = current end",
+			"reason": "a non-string, empty or \"mutated\" locale indexes no description entry, so description.en is still chosen"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"replacement": "if type(current) == \"string\" or current ~= \"\" then locale = current end",
+			"reason": "a non-string, empty or \"mutated\" locale indexes no description entry, so description.en is still chosen"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"replacement": "if type(current) == \"string\" and current ~= \"mutated\" then locale = current end",
+			"reason": "a non-string, empty or \"mutated\" locale indexes no description entry, so description.en is still chosen"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if not owned() then return false end",
+			"original": "if not owned() then return false end",
+			"replacement": "if false then return false end",
+			"reason": "every paint call follows a passing owned() with no code of another owner in between, so this first check never refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if not owned() then return false end",
+			"original": "if not owned() then return false end",
+			"replacement": "if not owned() then return true end",
+			"reason": "every paint call follows a passing owned() with no code of another owner in between, so this first check never refuses"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "local APP_NAME = \"hotstring_editor\"",
+			"original": "\"hotstring_editor\"",
+			"replacement": "\"\"",
+			"reason": "this APP_NAME is shadowed by the second local APP_NAME at line 83 before any reader"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if _writer then return _writer end",
+			"original": "_writer",
+			"replacement": "false",
+			"reason": "memo of require: package.loaded holds the same table on every call"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if _reader then return _reader end",
+			"original": "_reader",
+			"replacement": "false",
+			"reason": "memo of require: package.loaded holds the same table on every call"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if not ok or type(Manager.current_epoch) ~= \"function\" then return false end",
+			"original": "not ok or type(Manager.current_epoch) ~= \"function\"",
+			"replacement": "false",
+			"reason": "a missing manager or current_epoch makes the following pcall fail, which returns false as well"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if not ok or type(Manager.current_epoch) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a missing manager or current_epoch makes the following pcall fail, which returns false as well"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if not codec_ok or type(codec.decode) ~= \"function\" then return nil end",
+			"original": "not codec_ok or type(codec.decode) ~= \"function\"",
+			"replacement": "false",
+			"reason": "a missing codec or decode makes the following pcall(codec.decode) fail, which returns nil as well"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if not codec_ok or type(codec.decode) ~= \"function\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a missing codec or decode makes the following pcall(codec.decode) fail, which returns nil as well"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if type(parsed) == \"table\" and type(parsed.sections_order) == \"table\" then",
+			"original": "type(parsed) == \"table\" and type(parsed.sections_order) == \"table\"",
+			"replacement": "true",
+			"reason": "capture_opening only hands a table with a sections_order table"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if type(parsed) == \"table\" and type(parsed.sections_order) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "capture_opening only hands a table with a sections_order table"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if ok_prio and type(Priority.source_priority) == \"function\" then",
+			"original": "ok_prio and type(Priority.source_priority) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a missing source_priority yields ok_value false, the same nil priority"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if ok_prio and type(Priority.source_priority) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "pcall of a missing source_priority yields ok_value false, the same nil priority"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "open_mode        = open_mode or \"menu\",",
+			"original": "\"menu\"",
+			"replacement": "\"\"",
+			"reason": "_pending_mode is always one of menu, shortcut, import, never nil"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if not path or not writer or not (_opening == opening and opening_current(opening, state, context)) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "without a path opening_current already refuses (path differs), and a writer exists whenever an opening does"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if type(sec) == \"table\" then",
+			"original": "type(sec) == \"table\"",
+			"replacement": "true",
+			"reason": "the validation loop above already refused any model where this condition is false"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if type(e.trigger) == \"string\" and e.trigger ~= \"\" then",
+			"original": "type(e.trigger) == \"string\" and e.trigger ~= \"\"",
+			"replacement": "true",
+			"reason": "the validation loop above already refused any model where this condition is false"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if type(e.trigger) == \"string\" and e.trigger ~= \"\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the validation loop above already refused any model where this condition is false"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "output            = type(e.output) == \"string\" and e.output or \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "validation refused any non-string output, so the fallback is unreachable"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "if not ok_json or not ok_mgr or type(Manager.eval_js) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "an unloadable json leaves json_mod a string whose encode pcall fails with the same log and false"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "or type(page_current) ~= \"function\" or Manager.current_epoch ~= current_epoch",
+			"original": "or",
+			"replacement": "and",
+			"reason": "lines 661-669 repeat these checks (pcall of a missing function, replaced owners and module); only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "or type(page_current) ~= \"function\" or Manager.current_epoch ~= current_epoch",
+			"original": "or",
+			"replacement": "and",
+			"reason": "lines 661-669 repeat these checks (pcall of a missing function, replaced owners and module); only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "or Manager.page_current ~= page_current or package.loaded[\"core.ui.ui.webview_manager\"] ~= Manager then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "lines 661-669 repeat these checks (pcall of a missing function, replaced owners and module); only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstring_editor/bridge.lua",
+			"source": "or Manager.page_current ~= page_current or package.loaded[\"core.ui.ui.webview_manager\"] ~= Manager then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "lines 661-669 repeat these checks (pcall of a missing function, replaced owners and module); only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "or owner.host.document_owner_current ~= owner.document_owner_current",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the closing comparisons at lines 44-47 (stored functions) or the pcall of a missing function refuse the same page; only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "or type(owner.host.document_owner_retained) ~= \"function\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the closing comparisons at lines 44-47 (stored functions) or the pcall of a missing function refuse the same page; only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "or owner.host.document_owner_retained ~= owner.document_owner_retained",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the closing comparisons at lines 44-47 (stored functions) or the pcall of a missing function refuse the same page; only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "or owner.host.current_epoch ~= owner.current_epoch or owner.host.page_current ~= owner.page_current",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the closing comparisons at lines 44-47 (stored functions) or the pcall of a missing function refuse the same page; only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "or type(owner.current_epoch) ~= \"function\" or type(owner.page_current) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the closing comparisons at lines 44-47 (stored functions) or the pcall of a missing function refuse the same page; only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "or type(owner.current_epoch) ~= \"function\" or type(owner.page_current) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the closing comparisons at lines 44-47 (stored functions) or the pcall of a missing function refuse the same page; only pure page queries differ"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "if type(state.notify_error) == \"function\" then pcall(state.notify_error, \"dialog.personal_info.save_failed\") end",
+			"original": "type(state.notify_error) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a non-function returns false without effect, the guard changes nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "if type(evaluate) ~= \"function\" then return false end",
+			"original": "type(evaluate) ~= \"function\"",
+			"replacement": "false",
+			"reason": "evaluate can only be a non-function when eval_owned_js is a truthy non-function, and pcall of it returns false as the guard does"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "local ok_reload, _mapping_count, reload_committed = false, nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "without a reload call one of the two flags stays false, so reloaded is false; a call overwrites both"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "local ok_reload, _mapping_count, reload_committed = false, nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "without a reload call one of the two flags stays false, so reloaded is false; a call overwrites both"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/personal_info_editor/bridge.lua",
+			"source": "if type(state.on_config_changed) == \"function\" then pcall(state.on_config_changed) end",
+			"original": "type(state.on_config_changed) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a non-function returns false without effect"
+		}
+	]
 }
