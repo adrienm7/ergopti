@@ -108,6 +108,14 @@ test('without any bigram the card shows a dash and the table says so', () => {
 	assert.match(page.html('rep_doublings_container'), /<td colspan="4" class="table-none">/);
 });
 
+test('a share is rounded to one decimal, and a single pair is already a share', () => {
+	const third = shown({ aa: item(1, { hs: 1 }), ab: item(2) });
+	assert.equal(third.text('rep_val'), '33,3 %');
+	assert.equal(third.text('rep_hs_pct'), '100,0 %');
+	const alone = shown({ aa: item(1) });
+	assert.equal(alone.text('rep_val'), '100 %');
+});
+
 test('the titles are those of the language, numbers aligned at the end, the largest first', () => {
 	const page = shown();
 	const columns = heads(page);

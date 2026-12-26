@@ -143,6 +143,25 @@ test('today and the applications chosen enter the card, hotstrings included', ()
 	assert.deepEqual(at('', ''), [0, 0]);
 });
 
+test('today is read like the history: by hand, any case, spaces counted', () => {
+	const today = { b: { bg: { DE: item(2), de: item(3, { llm: 1, hs: 1 }), 'a ': item(2) } } };
+	const page = shown({ history: {}, today });
+	assert.deepEqual(pairs(page), { de: 3 });
+	assert.equal(page.text('sfb_val'), '60 %');
+});
+
+test('a reply without live data keeps the history', () => {
+	const page = shown();
+	page.state.today_live_data = null;
+	page.context.render_sfb_kpi();
+	assert.equal(raw(page), 15);
+});
+
+test('a layout of a single key still names it', () => {
+	const page = shown({ history: { dd: item(2), de: item(2) }, layout: { 2: 'd' } });
+	assert.deepEqual(pairs(page), { dd: 2 });
+});
+
 test('a page without date fields counts today', () => {
 	const page = shown({
 		history: {},

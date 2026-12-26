@@ -82,6 +82,14 @@ test('no hand is named unless both names prove the same finger on opposite hands
 	}
 });
 
+test('hand words of different lengths are each cut from their own name', () => {
+	const words = { hand_l: 'gauche', hand_r: 'droit' };
+	const left = { ...words, r_mid: 'Majeur gauche', l_mid: 'Majeur droit' };
+	assert.equal(named(left)[1], 'gauche');
+	const right = { ...words, r_mid: 'Majeur droit', l_mid: 'Majeur gauche' };
+	assert.equal(named(right)[1], 'droit');
+});
+
 test('a name ending in both hand words names no hand', () => {
 	const names = { r_mid: 'Majeur GG', l_mid: 'Majeur D', hand_l: 'GG', hand_r: 'G' };
 	assert.equal(named(names)[1], '—');
