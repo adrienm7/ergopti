@@ -61,7 +61,9 @@ helpers.describe("the microphone", function()
 			helpers.assert_eq(System.mic_mute_toggle(SIBLING), true)
 		end)
 	end)
+end)
 
+helpers.describe("a microphone toggle that fails", function()
 	helpers.it("a failed or unreadable toggle is told and does not block the next", function()
 		for _, case in ipairs({
 			{ answer = { false, "muted 23", "denied" }, says = "could not be toggled" },
