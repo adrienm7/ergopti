@@ -2233,6 +2233,48 @@
 			"original": "\"zip_writer_bit_ops\"",
 			"replacement": "\"\"",
 			"reason": "The chunk name only labels tracebacks of bit operations that cannot raise here."
+		},
+		{
+			"file": "{ergoptia.shared}/core/i18n/engine/core.lua",
+			"source": "_state.load_failure_reported[code] = nil",
+			"original": "_state.load_failure_reported[code] = nil",
+			"replacement": "do end",
+			"reason": "A loaded catalogue is read again only after set_locale, which clears the same flag."
+		},
+		{
+			"file": "{ergoptia.shared}/core/i18n/engine/core.lua",
+			"source": "if _state.display_text then",
+			"original": "_state.display_text",
+			"replacement": "true",
+			"reason": "Calling a missing presentation hook is caught by the pcall around it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/i18n/engine/label_value.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{1}\", 1, true) or not template:find(\"{2}\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A brace is literal in this needle: plain and pattern search find the same match."
+		},
+		{
+			"file": "{ergoptia.shared}/core/i18n/engine/product_names.lua",
+			"source": "if not text:find(\"{@\", 1, true) then return text end",
+			"original": "not text:find(\"{@\", 1, true)",
+			"replacement": "false",
+			"reason": "The substitution below changes nothing when there is no placeholder, so the shortcut only saves work."
+		},
+		{
+			"file": "{ergoptia.shared}/core/i18n/engine/product_names.lua",
+			"source": "if not text:find(\"{@\", 1, true) then return text end",
+			"original": "\"{@\"",
+			"replacement": "\"\"",
+			"reason": "The substitution below changes nothing when there is no placeholder, so the shortcut only saves work."
+		},
+		{
+			"file": "{ergoptia.shared}/core/i18n/engine/product_names.lua",
+			"source": "if not text:find(\"{@\", 1, true) then return text end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The substitution below changes nothing when there is no placeholder, so the shortcut only saves work."
 		}
 	]
 }

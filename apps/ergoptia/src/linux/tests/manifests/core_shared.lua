@@ -23,6 +23,7 @@ return {
 	"tests.unit.core.fs.test_engine_zip_writer",
 	"tests.unit.core.i18n.test_engine_label_products_scope",
 	"tests.unit.core.i18n.test_engine_locale_core",
+	"tests.unit.core.i18n.test_product_refusal_origin",
 	"tests.unit.core.lifecycle.engine.test_engine_base64",
 	"tests.unit.core.lifecycle.engine.test_engine_entry_guard",
 	"tests.unit.core.lifecycle.engine.test_engine_lifecycle_edges",
