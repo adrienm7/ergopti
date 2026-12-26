@@ -1576,6 +1576,12 @@ public final class Reglages
 			Selected.ON,
 			true
 		);
+		if (android.os.Build.VERSION.SDK_INT >= Autofills.SINCE) ui.toggle(
+			"Codes et mots de passe d’Android",
+			"Ce que le téléphone propose pour ce champ, comme un code reçu par message. Le clavier ne le lit pas",
+			Autofills.ON,
+			true
+		);
 		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
 		ui.card(
 			"Aspect des suggestions",

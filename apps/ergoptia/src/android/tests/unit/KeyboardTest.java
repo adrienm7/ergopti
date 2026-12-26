@@ -3671,4 +3671,37 @@ public class KeyboardTest {
 		write(" le chat ");
 		Assert.assertFalse(bar(), bar().contains("★"));
 	}
+
+	/** The codes that Android offers take the bar, in our colors, and leave it at a touch of the cross. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void codesOfAndroid() throws Exception {
+		start(1170);
+		android.view.inputmethod.InlineSuggestionsRequest q = k.onCreateInlineSuggestionsRequest(new android.os.Bundle());
+		android.widget.inline.InlinePresentationSpec one = q.getInlinePresentationSpecs().get(0);
+		Assert.assertTrue(one.getMaxSize().getHeight() <= v.bar);
+		android.os.Bundle style = one.getStyle();
+		String version = style.getStringArrayList("androidx.autofill.inline.ui.version:key").get(0);
+		android.os.Bundle all = style.getBundle(version);
+		Assert.assertTrue(all.getBoolean("style_v1"));
+		int ink = all.getBundle("title_style").getInt("text_color");
+		Assert.assertTrue(Palette.contrast(ink, v.colors.key) >= Palette.TEXT);
+		Autofills a = new Autofills(k);
+		for (String code : new String[] { "482 913", "Mot de passe" }) {
+			TextView t = new TextView(k);
+			t.setText(code);
+			t.setTextColor(ink);
+			t.setGravity(17);
+			t.setBackground(k.getDrawable(R.drawable.chip));
+			t.getBackground().setTint(v.colors.key);
+			a.add(t, fr, v.colors, v.bar);
+		}
+		lay();
+		shot(fr, "codes");
+		Assert.assertNotNull(says(fr, "482 913"));
+		named(fr, "Revenir aux suggestions du clavier").performClick();
+		Assert.assertNull(says(fr, "482 913"));
+		Store.prefs(k).edit().putBoolean(Autofills.ON, false).commit();
+		Assert.assertNull(k.onCreateInlineSuggestionsRequest(new android.os.Bundle()));
+	}
 }

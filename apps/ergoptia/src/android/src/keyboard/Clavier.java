@@ -42,6 +42,8 @@ public class Clavier
 	private View list;
 	/** The text of the page, when the keys write there instead of in the application. */
 	private PageInput typing;
+	/** Codes and passwords offered by Android; null before its version 11. */
+	private Autofills autofills;
 	private final Selected selected = new Selected(this);
 	/** Whether the application says that some of its text is selected. */
 	private boolean chosen;
@@ -167,6 +169,18 @@ public class Clavier
 	}
 
 	@Override
+	public android.view.inputmethod.InlineSuggestionsRequest onCreateInlineSuggestionsRequest(android.os.Bundle b) {
+		if (view == null || !Store.prefs(this).getBoolean(Autofills.ON, true)) return null;
+		if (autofills == null) autofills = new Autofills(this);
+		return autofills.ask(view.colors, view.bar);
+	}
+
+	@Override
+	public boolean onInlineSuggestionsResponse(android.view.inputmethod.InlineSuggestionsResponse r) {
+		return autofills != null && autofills.show(r, frame, view.colors, view.bar);
+	}
+
+	@Override
 	public boolean onEvaluateFullscreenMode() {
 		return false;
 	}
@@ -255,6 +269,7 @@ public class Clavier
 		super.onFinishInputView(end);
 		closeList();
 		selected.stop();
+		if (autofills != null) autofills.clear();
 		remember();
 		learned.save();
 		captures.stop();

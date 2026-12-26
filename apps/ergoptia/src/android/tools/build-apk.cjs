@@ -7,8 +7,8 @@
  * Builds and signs the app with free packages only:
  *   apt-get install aapt apksigner dalvik-exchange libandroid-23-java zipalign
  * and one jar of Maven Central, org.robolectric:android-all (Apache 2.0), which
- * holds the classes of a recent Android (libraries.cjs downloads it); the packaged
- * platform holds the resources.
+ * holds the classes and the resources of a recent Android (libraries.cjs downloads
+ * it); the packaged platform only completes the classes.
  *
  * FEATURES & RATIONALE:
  * 1. Names, identifier and version come from the manifests; none is typed here.
@@ -186,7 +186,8 @@ function main() {
 	run('aapt', [
 		...['package', '-f', '-m', '-J', 'out/gen', '-M', 'out/AndroidManifest.xml'],
 		...['--custom-package', 'keyboard', '-S', 'out/res', '-A', 'out/assets'],
-		...['-I', PLATFORM, '-F', 'out/raw.apk', '-0', 'arsc']
+		// The recent Android, since the packaged platform does not know the attributes added after it.
+		...['-I', api, '-F', 'out/raw.apk', '-0', 'arsc']
 	]);
 	const sources = [path.join(ANDROID, SOURCES), ENGINE].flatMap((folder) =>
 		fs.readdirSync(folder).map((file) => path.join(folder, file))
