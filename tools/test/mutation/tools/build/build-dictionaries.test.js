@@ -26,8 +26,33 @@ import {
 	english
 } from './lib/dictionaries.js';
 
-test('only the four helpers are exported', () => {
-	assert.deepEqual(Object.keys(builder().exports), ['fold', 'normalise', 'readCharset', 'zipf10']);
+test('only the five helpers are exported', () => {
+	assert.deepEqual(Object.keys(builder().exports), [
+		'fold',
+		'normalise',
+		'readCharset',
+		'withLigature',
+		'zipf10'
+	]);
+});
+
+test('« oe » becomes « œ » where French writes it, and only there', () => {
+	const { withLigature } = builder().exports;
+	const written = {
+		coeur: 'cœur',
+		manoeuvre: 'manœuvre',
+		oeil: 'œil',
+		oedème: 'œdème',
+		foetus: 'fœtus',
+		coeliaque: 'cœliaque',
+		stoechiométrie: 'stœchiométrie',
+		myxoedème: 'myxœdème'
+	};
+	for (const [listed, word] of Object.entries(written)) assert.equal(withLigature(listed), word);
+	const kept = ['moelle', 'coexister', 'poe', 'foehn', 'groenlandais', 'coercition', 'phoenix'];
+	for (const word of kept) assert.equal(withLigature(word), word);
+	// A root counts at the start of a word only.
+	for (const word of ['xfoet', 'xcoel', 'xstoec', 'xmyxoe']) assert.equal(withLigature(word), word);
 });
 
 test('the charset reads its letters in file order, skipping comments and blanks', () => {
