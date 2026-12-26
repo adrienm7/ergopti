@@ -62,6 +62,24 @@ final class SuspendedImageRelayTests: XCTestCase {
 		assertNoChild("no child is left")
 	}
 
+	/// The guardian ignores or holds back these signals; the relay it starts must still end by them.
+	func testItEndsByTheSignalsItsOwnerIgnores() throws {
+		let kinds = [SIGTERM, SIGINT, SIGHUP, SIGPIPE]
+		for kind in kinds {
+			let old = Darwin.signal(kind, SIG_IGN)
+			defer { _ = Darwin.signal(kind, old) }
+			XCTAssertEqual(try start(Relay(), "kill -\(kind) $$; echo '\(line)'; cat"), .refused("relay_unavailable"), "ignored \(kind)")
+			assertNoChild()
+			_ = Darwin.signal(kind, old)
+			var held = sigset_t(), before = sigset_t()
+			sigemptyset(&held); sigaddset(&held, kind)
+			XCTAssertEqual(pthread_sigmask(SIG_BLOCK, &held, &before), 0)
+			defer { pthread_sigmask(SIG_SETMASK, &before, nil) }
+			XCTAssertEqual(try start(Relay(), "kill -\(kind) $$; echo '\(line)'; cat"), .refused("relay_unavailable"), "held \(kind)")
+			assertNoChild()
+		}
+	}
+
 	func testItsComplaintsGoWhereTheOwnerWants() throws {
 		let errors = open(folder.appendingPathComponent("errors").path, O_RDWR | O_CREAT | O_CLOEXEC, 0o600)
 		defer { Darwin.close(errors) }
