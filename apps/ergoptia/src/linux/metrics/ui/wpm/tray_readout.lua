@@ -345,7 +345,8 @@ function M.stop()
 	if not settle_pending() then return false end
 	local candidate = M.configuration_snapshot()
 	_restore_debt = M.configuration_snapshot()
-	candidate.running, candidate.presentation = false, nil
+	-- With no item on the panel, the next start publishes whatever it shows
+	candidate.running, candidate.presentation, candidate.last_key = false, nil, nil
 	if M.apply_configuration(candidate) ~= true or not store_bool("visible", false) then
 		M.retry_configuration_restore()
 		Logger.error(LOG, "The tray readout stop was refused; its previous state is retained for restoration.")
