@@ -694,6 +694,9 @@ HotstringsTerminatorSetAll(Enable, WriterFn := unset, NotifyFn := unset) {
 
 /** Returns every built-in delimiter to its catalogue state and consumption. */
 HotstringsTerminatorRestoreBuiltin(WriterFn := unset, NotifyFn := unset) {
+	global _HotstringsTerminatorRecords
+	if !(_HotstringsTerminatorRecords is Object)
+		return 0
 	Defaults := _HotstringsTerminatorDefaults()
 	Changes := Map()
 	for Key, Default in Defaults
