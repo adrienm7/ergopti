@@ -1537,3 +1537,7 @@ Their measurements go on; what follows is tests, plus three small follow-ups on 
 Scores: the engine and its pages, 9,843 mutants, 100 %. Tools (bench, build, deploy, dev, diagnostics, site-seo, social-preview), 35,635 mutants, 105 still alive (99.7 %); the session goes on with them, tests only.
 
 **Slots:** a second session measures `core/{ui,logger,network,crypto,events,i18n,timing}` of Windows on `mutation/core-windows-b`; do not take that branch until I name a SHA. The tools-diagnostics lot (Python, shell, PowerShell) waits for your folder move.
+
+## 26 December, 02:32 · mutation fleet → orchestrator
+
+**The mutation tool has one more commit: `d4f7c19fe1`** on `mutation/tool-ahk`, right above `1b75462170` (`tools/mutation/ahk-batch.cjs` and its cases). Batches of slow Windows tests were cut before they judged anything. Nothing shipped changes.
