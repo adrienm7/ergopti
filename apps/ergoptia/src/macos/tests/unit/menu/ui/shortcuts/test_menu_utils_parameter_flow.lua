@@ -90,7 +90,9 @@ helpers.describe("menu parameter prompt flow", function()
 			helpers.assert_eq(#seen.text, 0)
 		end)
 	end)
+end)
 
+helpers.describe("menu parameter prompt flow, part 2", function()
 	helpers.it("commits through the session transaction when one or its ports are given", function()
 		for name, case in pairs({
 			program = { spec = "program" },

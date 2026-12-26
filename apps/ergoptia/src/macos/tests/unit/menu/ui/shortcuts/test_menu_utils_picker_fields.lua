@@ -117,7 +117,9 @@ helpers.describe("action picker editor fields", function()
 			helpers.assert_nil(strings.errors.url)
 		end)
 	end)
+end)
 
+helpers.describe("action picker editor fields, part 2", function()
 	helpers.it("grays a program row unless every admission condition holds", function()
 		local healthy = { row("other_program") }
 		fields(healthy, "slot", facade(), nil, function()

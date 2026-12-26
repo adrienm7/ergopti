@@ -161,7 +161,9 @@ helpers.describe("parameter kind editors", function()
 			helpers.assert_eq(U.ask_parameter_value(GESTURES, "send_text", "send_text", "T", ""), " ")
 		end)
 	end)
+end)
 
+helpers.describe("parameter kind editors, part 2", function()
 	helpers.it("refuses a reserved program with its reason, for run_program only", function()
 		local modules = { ["shortcuts.adapters.apple_shortcuts_native"] = {
 			is_chosen_program = function() return true end,

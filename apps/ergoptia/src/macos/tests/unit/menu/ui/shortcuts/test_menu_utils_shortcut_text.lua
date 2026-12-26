@@ -80,7 +80,9 @@ helpers.describe("menu shortcut text", function()
 			helpers.assert_eq(U.shortcut_to_config_string("ctrl+a"), "")
 		end)
 	end)
+end)
 
+helpers.describe("menu shortcut text, part 2", function()
 	helpers.it("treats a damaged modifier list as no shortcut", function()
 		with(function(U)
 			local damaged = {
@@ -89,8 +91,10 @@ helpers.describe("menu shortcut text", function()
 			}
 			-- A hole balanced by a stray index: as many values as the list is long
 			for _, stray in ipairs({ 1.5, 0, 5 }) do
-				local mods = { "ctrl", nil, "shift" }
+				local mods = { "ctrl", "cmd", "shift" }
 				mods[stray] = "alt"
+				-- Emptied last: the list keeps its length of three around the hole
+				mods[2] = nil
 				damaged[#damaged + 1] = mods
 			end
 			damaged[#damaged + 1] = { "ctrl", nil, "shift" }
@@ -224,7 +228,9 @@ helpers.describe("menu shortcut prompt", function()
 		helpers.assert_eq(result, false)
 		helpers.assert_true(Fixture.logged(seen, "error", "disk full"), "the cause is kept")
 	end)
+end)
 
+helpers.describe("menu shortcut prompt, part 2", function()
 	helpers.it("titles a declared prompt from its presentation receipt", function()
 		local receipt = {}
 		local result, _, seen = prompted({ native_presentation_id = "capture" }, { { "save", "cmd+k" } },
