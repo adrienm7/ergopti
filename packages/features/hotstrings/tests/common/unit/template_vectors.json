@@ -2900,6 +2900,32 @@
 			"name_hint": "clipboard"
 		},
 		{
+			"name": "text-base-decode-padding-group",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "YWJj===="
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
+			"name": "text-base-decode-extra-padding",
+			"template": "{clipboard|base64_decode}",
+			"env": {
+				"values": {
+					"clipboard:": {
+						"value": "YQ======"
+					}
+				}
+			},
+			"refusal": "bad_base64",
+			"name_hint": "clipboard"
+		},
+		{
 			"name": "text-json-escape-1",
 			"template": "{clipboard|json_escape}",
 			"env": {
