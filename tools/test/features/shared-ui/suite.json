@@ -1609,6 +1609,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-import-wizard-advice.cjs"],
 			"repro": "npm run test:mutation-import-wizard-advice"
+		},
+		{
+			"id": "mutation-import-adapters-a-textexpander",
+			"ordinal": 1243,
+			"name": "Reading a TextExpander group, page or table translates each percent macro and lists what cannot be typed.",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-import-adapters-a-textexpander.cjs"],
+			"repro": "npm run test:mutation-import-adapters-a-textexpander"
 		}
 	]
 }
