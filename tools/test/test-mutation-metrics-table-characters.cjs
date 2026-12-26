@@ -160,6 +160,31 @@ assert.equal(shift(false, false), 0);
 page.show('mods');
 assert.deepEqual(counts(), {}, 'no modifier, no row');
 
+run(
+	`app_state.historical_cache = { c: null }; app_state.today_live_data = { Editor: { c: null } }`
+);
+assert.equal(shift(false, false), 0, 'a source without characters counts nothing');
+
+// A modifier pressed alone and used in shortcuts sums the two.
+draw('mods', {
+	kc: { 55: entry(4) },
+	sc: { 'cmd+a': entry(6, { time: 1000, accuracy_errors: 1 }) }
+});
+const cmd = item('cmd');
+assert.deepEqual(
+	[cmd.count, cmd.avg, cmd.acc, cmd.synth_hs, cmd.synth_llm, cmd.synth_other],
+	[10, 100, 90, 0, 0, 0]
+);
+run(`app_state.historical_cache = { c: { A: { c: 1 } } }`);
+draw('mods', { sc: { 'shift+a': entry(9, { time: 1000, accuracy_errors: 1 }) } });
+const held = item('shift');
+assert.deepEqual(
+	[held.count, held.avg, held.acc, held.synth_hs, held.synth_llm, held.synth_other],
+	[10, 100, 90, 0, 0, 0],
+	'one capital and nine shortcuts'
+);
+run('app_state.historical_cache = null; app_state.today_live_data = null');
+
 // Each modifier key pressed alone, then the capitals, then the shortcuts.
 const CODES = { 54: 1, 55: 2, 56: 4, 60: 8, 58: 16, 61: 32, 59: 64, 62: 128, 57: 256, 63: 512 };
 const kc = Object.fromEntries(Object.entries(CODES).map(([code, n]) => [code, entry(n)]));

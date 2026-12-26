@@ -218,9 +218,10 @@ assert.deepEqual(keys(), ['bathe']);
 // A page without a search field searches nothing.
 const search = page.elements.get('search_input');
 page.elements.delete('search_input');
-run("app_state.search_query = 'cat'; handle_search(); switch_tab('w')");
-page.paint();
+run("app_state.search_query = 'cat'; handle_search()");
 assert.equal(run('app_state.search_query'), '');
+run("switch_tab('w')");
+page.paint();
 page.elements.set('search_input', search);
 
 console.log('test-mutation-metrics-table-tabs: PASS');
