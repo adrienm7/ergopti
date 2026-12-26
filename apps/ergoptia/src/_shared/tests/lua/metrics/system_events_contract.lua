@@ -173,6 +173,8 @@ local function window_cases()
 		helpers.assert_eq(#rows, 1, "a settled change is recorded once")
 		see({ x = 200 })
 		helpers.assert_eq(#rows, 1, "the count starts over once a change is recorded")
+		see({ x = 300 })
+		helpers.assert_eq(rows[2][2].to_x, 300, "a change held two polls is written as last seen")
 	end)
 end
 
