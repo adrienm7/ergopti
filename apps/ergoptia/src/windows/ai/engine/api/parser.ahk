@@ -99,16 +99,6 @@ _LLM_Parser_StripPadding(Text) {
 	return RegExReplace(Text, "^" . Padding . "|" . Padding . "\z", "")
 }
 
-/**
- * Reduces a word to what tells it from another: no case, no punctuation, and
- * none of the no-break spaces and guillemets French typing sticks to it.
- * @param {String} Word A run without breakable spaces.
- * @returns {String} Empty for punctuation alone.
- */
-_LLM_Parser_BareWord(Word) {
-	return StrLower(RegExReplace(Word, "[[:punct:][:cntrl:]«»" . Chr(0x00A0) . Chr(0x202F) . "]", ""))
-}
-
 _LLM_Parser_CleanModelOutput(text) {
 	if (Type(text) != "String")
 		return ""
@@ -1083,44 +1073,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 	if (InStr(nw, "www.") or InStr(nw, "http") or InStr(nw, "</"))
 		return ""
 
-	; Strip buffer suffix overlap (last 20 words window)
-	full_words := []
-	pos := 1
-	while RegExMatch(full_text, "(\S+)", &m, pos) {
-		full_words.Push(m[1])
-		pos := m.Pos + m.Len
-	}
-	nw_words := []
-	pos := 1
-	while RegExMatch(nw, "(\S+)", &m, pos) {
-		nw_words.Push(m[1])
-		pos := m.Pos + m.Len
-	}
-	start_idx := Max(1, full_words.Length - 19)
-	loop (full_words.Length - start_idx + 1) {
-		i := start_idx + A_Index - 1
-		buf_suffix_count := full_words.Length - i + 1
-		if (buf_suffix_count <= nw_words.Length) {
-			match := true
-			loop buf_suffix_count {
-				bw := _LLM_Parser_BareWord(full_words[i + A_Index - 1])
-				if !(bw == _LLM_Parser_BareWord(nw_words[A_Index])) or bw == "" {
-					match := false
-					break
-				}
-			}
-			if match {
-				remaining := []
-				loop (nw_words.Length - buf_suffix_count)
-					remaining.Push(nw_words[buf_suffix_count + A_Index])
-				nw := ""
-				for _, w in remaining
-					nw .= (nw = "" ? w : " " w)
-				break
-			}
-		}
-	}
-
+	nw := LLM_Parser_StripRepeated(full_text, nw)
 	nw := RegExReplace(nw, "\s*\]$", "")
 	nw := RegExReplace(nw, "\s+$", "")
 	nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
@@ -1137,7 +1090,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		is_space := (t_last ~= "\s" or t_last = " " or t_last = " ")
 		is_apos := (t_last ~= "['’]")
 		type_start := SubStr(to_type, 1, 1)
-		if (!is_space and !is_apos and !(type_start ~= "[\s.,;?!]")) {
+		if (!is_space and !is_apos and !(type_start ~= "[\s.,;?!" . Chr(0x00A0) . Chr(0x202F) . "]")) {
 			to_type := " " to_type
 			nw := " " nw
 		} else if (is_space and RegExMatch(to_type, "^\s+")) {

@@ -30,6 +30,7 @@ local M = {}
 
 local utils  = require("core.text.engine.utils_core")
 local UnicodeCase = require("core.text.engine.unicode_case")
+local Overlap = require("ai.engine.api.parser_overlap")
 local Logger = require("core.logger.engine.shim")
 local Diff   = require("ai.engine.api.parser_diff")
 local LOG    = "ai.engine.api.parser_core"
@@ -108,16 +109,6 @@ local function apply_french_typography(s)
 	-- Space before closing guillemet → non-breaking space
 	s = s:gsub(" \194\187", NBSP .. "\194\187")
 	return s
-end
-
---- Reduces a word to what tells it from another: no case, no punctuation, and
---- none of the no-break spaces and guillemets French typing sticks to it.
---- @param word string A run without breakable spaces.
---- @return string bare Empty for punctuation alone.
-local function bare_word(word)
-	local bare = UnicodeCase.lower(word):gsub("[%p%c]", "")
-	for _, mark in ipairs({ NBSP, NNBSP, "«", "»" }) do bare = bare:gsub(mark, "") end
-	return bare
 end
 
 --- Enforces strict maximum word limits by truncating excess.
@@ -832,34 +823,7 @@ function M.process_prediction(full_text, tail_text, block, opts)
 
 		if nw:find("www%.") or nw:find("http") or nw:find("</") then return nil end
 		
-		local full_words = {}
-		for w in full_text:gmatch("%S+") do table.insert(full_words, w) end
-		
-		local nw_words = {}
-		for w in nw:gmatch("%S+") do table.insert(nw_words, w) end
-		
-		local start_idx = math.max(1, #full_words - 20)
-		for i = start_idx, #full_words do
-			local buf_suffix_count = #full_words - i + 1
-			if buf_suffix_count <= #nw_words then
-				local match = true
-				for j = 1, buf_suffix_count do
-					local bw = bare_word(full_words[i + j - 1])
-					local pw = bare_word(nw_words[j])
-					if bw ~= pw or bw == "" then
-						match = false
-						break
-					end
-				end
-				if match then
-					local remaining = {}
-					for j = buf_suffix_count + 1, #nw_words do table.insert(remaining, nw_words[j]) end
-					nw = table.concat(remaining, " ")
-					break
-				end
-			end
-		end
-		
+		nw = Overlap.strip_repeated(full_text, nw)
 		nw = nw:gsub("%s*%]$", "")
 		nw = enforce_word_limits(nw, max_w)
 
@@ -876,7 +840,8 @@ function M.process_prediction(full_text, tail_text, block, opts)
 			local is_apos  = is_apostrophe_character(t_last)
 			local type_start = utils.utf8_sub(to_type, 1, 1)
 			
-			if not is_space and not is_apos and not type_start:match("[%s.,;?!]") then
+			if not is_space and not is_apos and not is_spacing_character(type_start)
+				and not type_start:match("[.,;?!]") then
 				to_type = " " .. to_type
 				nw = " " .. nw
 			end
