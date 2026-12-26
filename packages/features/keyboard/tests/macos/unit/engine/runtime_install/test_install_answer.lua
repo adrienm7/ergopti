@@ -146,6 +146,19 @@ helpers.describe("owned runtime install answer: a failed administrator shell", f
 			{ 75, head .. "1|helper|a b\n", refusal("install_unanswered", "unexpected answer: " .. head .. "1|helper|a b") },
 		})
 	end)
+
+	helpers.it("reads no answer in a line that only ends like one", function()
+		local cases = {}
+		for _, answer in ipairs({
+			"|1|files-published-services-observed-staging-retired", "|1|files-published-service-cleanup-pending|" .. TRAIL,
+			"_REQUEST|1|cancelled", "_REQUEST|1|refused|launcher_unsigned", "_REQUEST|1|failed|1",
+			"_REQUEST|1|failed|1|helper", "_REQUEST|1|failed|1|helper|" .. TRAIL,
+		}) do
+			local line = "note: OWNED_RUNTIME_INSTALL" .. answer
+			cases[#cases + 1] = { 0, line .. "\n", refusal("install_unanswered", "unexpected answer: " .. line) }
+		end
+		assert_answers("parse", cases)
+	end)
 end)
 
 helpers.describe("owned runtime install answer: the closed cause", function()
