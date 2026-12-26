@@ -80,7 +80,7 @@ function plan(target, description) {
 		description: description.trim(),
 		entry: isCatalog ? rootEntry : entry,
 		test,
-		platforms: Object.fromEntries(modules.PLATFORMS.map((p) => [p, true]))
+		platforms: Object.fromEntries(modules.DECLARED_PLATFORMS.map((p) => [p, true]))
 	};
 	const files = {
 		[`${dir}/${modules.MODULE_FILE}`]: `${JSON.stringify(manifest, null, '\t')}\n`,

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Linux Distribution And Download Sizes Test
  * DESCRIPTION:
- * Behaviour of the page scripts distribution.js and downloads.js.
+ * Behavior of the page scripts distribution.js and downloads.js.
  * ==============================================================================
  */
 

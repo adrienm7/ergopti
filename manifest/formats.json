@@ -1,5 +1,5 @@
 {
-	"_comment": "The register of versioned formats: every data format a package ships or a user keeps, with its version. `field` names the field the files carry it in; the others are versioned here alone. `user_kept` marks a format people save and exchange. `data_keys` lists the paths of its tables keyed by data (a language, an id), \"\" for the file itself. A change that breaks a reader needs the next version and its migration (docs/howto/change-a-format.md); test-format-versions.cjs checks it against the shapes in format-shapes.json.",
+	"_comment": "The register of versioned formats: every data format a package ships or a user keeps, with its version. `field` names the field the files carry it in; the others are versioned here alone. `user_kept` marks a format people save and exchange, `strict` one whose readers refuse a field they do not know. `data_keys` lists the paths of its tables keyed by data (a language, an id), \"\" for the file itself. A change that breaks a reader needs the next version and its migration (docs/howto/change-a-format.md); test-format-versions.cjs checks it against the shapes in format-shapes.json.",
 	"schema": 1,
 	"formats": [
 		{
@@ -302,6 +302,17 @@
 			"version": 1
 		},
 		{
+			"id": "dictionary-context-rules",
+			"files": ["{dictionary.package}/catalog/languages/context.toml"],
+			"version": 1,
+			"data_keys": ["languages"]
+		},
+		{
+			"id": "dictionary-context-sources",
+			"files": ["{dictionary.package}/catalog/languages/context_sources.json"],
+			"version": 1
+		},
+		{
 			"id": "dictionary-dictionaries-sources",
 			"files": ["{dictionary.package}/catalog/common/dictionaries/sources.json"],
 			"version": 1
@@ -501,6 +512,13 @@
 			"id": "metrics-hotstring-families",
 			"files": ["{metrics}/catalog/common/hotstring_families.json"],
 			"version": 1
+		},
+		{
+			"id": "metrics-journal",
+			"files": ["{metrics}/catalog/common/db/schema.sql"],
+			"version": 1,
+			"user_kept": true,
+			"strict": true
 		},
 		{
 			"id": "metrics-keystats-roi-lowercase",

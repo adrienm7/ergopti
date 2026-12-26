@@ -94,7 +94,7 @@ slide(S.ShortcutColor, {
 	keys: 'Win + 3',
 	mac: 'Ctrl + 3',
 	title: 'S:pick_color',
-	lines: ['The colour under the mouse, as a hex code, straight to the clipboard.'],
+	lines: ['The color under the mouse, as a hex code, straight to the clipboard.'],
 	pressAt: [42]
 });
 slide(S.ShortcutSearch, {

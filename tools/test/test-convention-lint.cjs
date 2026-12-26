@@ -256,7 +256,7 @@ function repository(repo) {
 	// The hex baseline only goes down.
 	const owned = `${SHARED}/ui/theme.css`;
 	const used = `${SHARED}/ui/page.css`;
-	const baseline = `${rel('tools.lint')}/hex-literal-baseline.json`;
+	const baseline = `${rel('tools.lint')}/baselines/hex-literal-baseline.json`;
 	write(owned, 'a { color: #123456 }\n');
 	write(used, 'a {\n color: #abc; b: #def }\n');
 	git('add', '-A');
@@ -383,7 +383,7 @@ function layout(repo) {
 	put(`${mountList()[0].to}/copy.lua`, 'x\n');
 	put(`${SHARED}/ui/changelog/script.js`, "btnGh.style.display = 'none';\n");
 	put(`${SHARED}/ui/changelog/style.css`, '.btn-github {\n\tdisplay: none;\n}\n');
-	put(`${rel('tools.lint')}/hex-literal-baseline.json`, '{}\n');
+	put(`${rel('tools.lint')}/baselines/hex-literal-baseline.json`, '{}\n');
 	repo.git('add', '-A');
 	const run = lint(checkout, { trees: TREES, mounts: undefined });
 	assert.deepEqual(run.printed.slice(1, 4), [

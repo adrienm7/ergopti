@@ -17,13 +17,13 @@ const { contrast, palette, tokensCss } = await load('design/palette.js');
 
 const NONE = { count: 0, light: {}, glow: {} };
 
-/** The colour of one role of lightness and chroma. */
+/** The color of one role of lightness and chroma. */
 function solid(lightness, chroma, hue = 0) {
 	const themes = { light: { x: { hue: 'h', lightness, chroma } } };
 	return palette({ hues: { h: hue }, themes, fingers: NONE }, 'light').x;
 }
 
-/** A grey role of a contrast over grey grounds of these lightnesses. */
+/** A gray role of a contrast over gray grounds of these lightnesses. */
 function greyOver(ratio, ...lightnesses) {
 	const roles = {};
 	lightnesses.forEach((lightness, i) => (roles[`g${i}`] = { hue: 'h', lightness, chroma: 0 }));
@@ -59,12 +59,12 @@ test('the OKLCH primaries are the sRGB primaries', () => {
 	assert.equal(solid(0.5, 0), '#636363');
 });
 
-test('very dark greys use the linear part of the curve', () => {
+test('very dark grays use the linear part of the curve', () => {
 	assert.equal(solid(0.1, 0), '#030303');
 	assert.equal(solid(0.14, 0), '#090909');
 });
 
-test('a colour outside sRGB loses chroma, and light outside it is clipped', () => {
+test('a color outside sRGB loses chroma, and light outside it is clipped', () => {
 	assert.equal(solid(0.6, 0.4, 262), '#3276fb');
 	assert.equal(solid(0.9, 0.3, 30), '#fed2ca');
 	assert.equal(solid(0.3, 0.3, 140), '#0b3900');
@@ -87,7 +87,7 @@ test('a colour outside sRGB loses chroma, and light outside it is clipped', () =
 	}
 });
 
-test('a text is the closest grey that reaches its ratio, darker on light grounds', () => {
+test('a text is the closest gray that reaches its ratio, darker on light grounds', () => {
 	const { x, grounds } = greyOver(7, 0.97, 0.9);
 	for (const ground of grounds) assert.ok(contrast(x, ground) >= 7);
 	assert.ok(grounds.some((ground) => contrast(grey(level(x) + 1), ground) < 7));
@@ -112,7 +112,7 @@ test('the whole ratio of black on white is still reached; more is refused', () =
 	assert.equal(greyOver(21, 1).x, '#000000');
 	assert.equal(greyOver(21, 0).x, '#ffffff');
 	assert.throws(() => greyOver(21.1, 1), {
-		message: 'palette: no colour of hue 0 reaches 21.1:1'
+		message: 'palette: no color of hue 0 reaches 21.1:1'
 	});
 });
 

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Tap-hold Try-out Test
  * DESCRIPTION:
- * Behaviour of the page script taphold.js with a stand-in clock.
+ * Behavior of the page script taphold.js with a stand-in clock.
  * ==============================================================================
  */
 

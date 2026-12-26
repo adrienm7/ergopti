@@ -318,7 +318,7 @@ const marked = T.compileTyping(
 );
 assert.deepEqual(marked.marks, { m: 15 });
 assert.deepEqual(marked.keyframes[1], { frame: 16, runs: [{ text: 'XY', color: 'red', at: 16 }] });
-// A typed key never joins a coloured run.
+// A typed key never joins a colored run.
 assert.deepEqual(marked.keyframes[2].runs, [
 	{ text: 'XY', color: 'red', at: 16 },
 	{ text: 'z', at: 17 }

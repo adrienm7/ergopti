@@ -1,7 +1,7 @@
 // apps/video/src/common/components/Sound.tsx
 //
 // Audio placed in the film: the soundtrack and short interface sounds, all
-// synthesised by src/common/scripts/make-audio.mjs into public/audio/ so the film needs
+// synthesized by src/node/scripts/make-audio.mjs into public/audio/ so the film needs
 // no licensed asset.
 
 import React from 'react';

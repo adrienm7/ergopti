@@ -36,7 +36,7 @@ const {
 // =====================================
 
 const SIZE = 240 * 135;
-/** A frame at a grey level, with `changed` of its pixels one level brighter. */
+/** A frame at a gray level, with `changed` of its pixels one level brighter. */
 const frame = (level, changed = 0) => Buffer.alloc(SIZE, level).fill(level + 1, 0, changed);
 
 /** Runs the check over videos given as lists of frames. */
@@ -124,7 +124,7 @@ assert.deepEqual(two.errors, [
 assert.deepEqual(two.out, ['check-flicker: b.mp4 OK']);
 assert.deepEqual(two.log.at(-1), ['exit', 1]);
 assert.throws(() => check({}), {
-	message: `Usage: node ${['src', 'common', 'scripts', 'check-flicker.mjs'].join('/')} <video.mp4> [...]`
+	message: `Usage: node ${['src', 'node', 'scripts', 'check-flicker.mjs'].join('/')} <video.mp4> [...]`
 });
 
 /** The ffmpeg chosen on a system, and the packages looked for. */
@@ -332,7 +332,7 @@ async function stills() {
 // ======= repo-paths.mjs and keyviz-webpack.mjs ======
 // ====================================================
 
-const scriptFile = repoPaths.abs('video', 'src', 'common', 'scripts', 'repo-paths.mjs');
+const scriptFile = repoPaths.abs('video', 'src', 'node', 'scripts', 'repo-paths.mjs');
 const levels = [];
 for (let dir = path.dirname(scriptFile); ; dir = path.dirname(dir)) {
 	levels.push(dir);

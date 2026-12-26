@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Driver Files And Hotstring Catalogue Behaviour
+ * MODULE: Driver Files And Hotstring Catalogue Behavior
  * DESCRIPTION:
  * Runs lib/server/driver-files.server.js and hotstring-catalogue.server.js over
  * a repository of a few files, written in a temporary folder.

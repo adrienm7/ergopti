@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Site Release, Path and Frame Behaviour
+ * MODULE: Site Release, Path and Frame Behavior
  * DESCRIPTION:
  * The address of a release medium, the public address of a folder of the
  * repository, the theme handed to a frame and the sharing picture.
@@ -13,7 +13,7 @@ import { platformGeometry } from '@ergopti/keyviz';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import products from '../../../../manifest/products.json' with { type: 'json' };
+import products from '#manifest/products.json' with { type: 'json' };
 import { SITE, openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
 
 const PRODUCTS = { products: { app: { current: { name: 'Ergo', version: '', size: 3 } } } };
@@ -31,8 +31,8 @@ const paths = {
 
 const APP = products.products.app.current.display;
 
-await run('site release', async () => {
-	const site = openSite();
+/** The address of a release medium. */
+async function releases(site) {
 	const { releaseAsset, releaseMediaUrl } = await site.import('lib/releaseMedia.js');
 	assert.equal(releaseAsset(paths, PRODUCTS, 'setup'), 'Ergo-setup.exe');
 	assert.throws(() => releaseAsset(paths, PRODUCTS, 'none'), {
@@ -65,7 +65,10 @@ await run('site release', async () => {
 			() => releaseMediaUrl({ ...paths, release_download: template }, PRODUCTS, 'setup', 'v1'),
 			{ message: 'manifest/paths.json release_download needs {tag} and {asset}' }
 		);
+}
 
+/** The public address of a folder. */
+async function folders(site) {
 	const { manifestPath, publicRoot } = await site.import('lib/publicRoot.js');
 	const manifest = {
 		roots: {
@@ -99,7 +102,10 @@ await run('site release', async () => {
 		public: [{ from: 'b', url: 'u' }]
 	};
 	assert.throws(() => publicRoot(sibling, 'a'), /not public/);
+}
 
+/** The theme handed to a frame. */
+async function themes(site) {
 	const theme = await site.import('lib/js/frameTheme.js');
 	assert.equal(theme.THEME_MESSAGE, 'ergopti-theme');
 	assert.equal(theme.THEME_STORAGE_KEY, 'ergopti.studio.theme');
@@ -117,7 +123,10 @@ await run('site release', async () => {
 	assert.throws(() => theme.sendTheme(frame, 'blue'), {
 		message: 'frame theme: unknown theme blue'
 	});
+}
 
+/** The sharing picture and the drawn keyboard. */
+async function pictures(site) {
 	const { shareImage } = await site.import('lib/js/shareImage.js');
 	assert.ok(Object.isFrozen(shareImage));
 	assert.ok(shareImage.alt.length > 0 && !/\{\w/.test(shareImage.alt), shareImage.alt);
@@ -129,4 +138,12 @@ await run('site release', async () => {
 	const { SITE_GEOMETRY } = await site.import('lib/keyboard/siteGeometry.js');
 	assert.deepEqual(SITE_GEOMETRY, platformGeometry('macos'));
 	assert.notDeepEqual(SITE_GEOMETRY, platformGeometry('windows'), 'the two differ');
+}
+
+await run('site release', async () => {
+	const site = openSite();
+	await releases(site);
+	await folders(site);
+	await themes(site);
+	await pictures(site);
 });

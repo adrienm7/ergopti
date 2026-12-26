@@ -57,7 +57,7 @@ const metrics = () => ({
 const content = () => ({
 	counts: { hotstrings: 40, features: { list: [1, 2, 3], total: 9 }, name: 'x' },
 	platforms: {
-		windows: { status: 'stable', gaps: [] },
+		windows: { status: null, gaps: [] },
 		linux: { status: 'beta', gaps: ['a', 'b'] },
 		macos: { status: null, gaps: ['a'] }
 	}
@@ -221,7 +221,10 @@ test('driver data, platform badges and counts are published', (t) => {
 	assert.deepEqual(only(keys, 'platforms.'), {
 		[`platforms.${SLUG}.linux.badge`]: { value: 'beta', unit: null },
 		[`platforms.${SLUG}.linux.gaps.count`]: { value: 2, unit: null },
-		[`platforms.${SLUG}.windows.badge`]: { value: 'stable', unit: null },
+		// A system with nothing to show keeps its keys, so that no page loses one.
+		[`platforms.${SLUG}.macos.badge`]: { value: '', unit: null },
+		[`platforms.${SLUG}.macos.gaps.count`]: { value: 1, unit: null },
+		[`platforms.${SLUG}.windows.badge`]: { value: '', unit: null },
 		[`platforms.${SLUG}.windows.gaps.count`]: { value: 0, unit: null }
 	});
 	assert.deepEqual(only(keys, 'counts.'), {

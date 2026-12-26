@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Site Navigation Behaviour
+ * MODULE: Site Navigation Behavior
  * DESCRIPTION:
  * The routes of the site, the pages of its header and footer, and how a page's
  * route id becomes an address.
@@ -10,12 +10,18 @@
  */
 
 import assert from 'node:assert/strict';
+import products from '#manifest/products.json' with { type: 'json' };
+import routes from '../fixtures/site-routes.json' with { type: 'json' };
 import { openSite, run } from '../../../mutation/modules/svelte-site/index.mjs';
 
-await run('site navigation', async () => {
-	const navigation = await openSite().import('lib/navigation.js');
-	const { ROUTES } = navigation;
+const APP = products.products.app.current.route;
+/** The address of every page, by its name in ROUTES; {app} stands for the app's section. */
+const EXPECTED = Object.fromEntries(
+	Object.entries(routes).map(([name, route]) => [name, route.replace('{app}', APP)])
+);
 
+/** A route id becomes an address. */
+function addresses(navigation) {
 	assert.equal(navigation.addressOf('/(site)/[[lang=language]]/ergopti'), '/ergopti');
 	assert.equal(navigation.addressOf('/(site)/[[lang=language]]'), '/');
 	assert.equal(navigation.addressOf(undefined), '/');
@@ -26,59 +32,14 @@ await run('site navigation', async () => {
 	assert.equal(navigation.isAt('/(site)/[[lang=language]]/ergopti/plus', '/ergopti'), false);
 	assert.equal(navigation.isUnder('/(site)/[[lang=language]]/ergopti/plus', '/ergopti'), true);
 	assert.equal(navigation.isUnder('/(site)/[[lang=language]]/ergopti', '/ergopti'), false);
-	assert.equal(navigation.isUnder('/ergoptia', '/ergopti'), false);
+	assert.equal(navigation.isUnder(`/${APP}`, '/ergopti'), false);
+}
 
+/** The routes and the lists made from them. A change of an address breaks a link. */
+function tables(navigation) {
+	const { ROUTES } = navigation;
 	// The address of every page another page links to: a change here breaks a link.
-	assert.deepEqual(
-		{ ...ROUTES },
-		{
-			home: '/',
-			layout: '/ergopti',
-			layoutPlus: '/ergopti/plus',
-			app: '/ergoptia',
-			expansion: '/ergoptia/text-expansion',
-			variables: '/ergoptia/text-expansion/variables',
-			keys: '/ergoptia/keys',
-			actions: '/ergoptia/actions',
-			ai: '/ergoptia/ai',
-			statistics: '/ergoptia/statistics',
-			settings: '/ergoptia/settings',
-			help: '/ergoptia/help',
-			playground: '/playground',
-			lab: '/lab',
-			labCompare: '/lab/comparer',
-			labOptimize: '/lab/optimiser',
-			labTry: '/lab/essayer',
-			trainer: '/lab/ergotype',
-			learn: '/learn',
-			glossary: '/learn/glossary',
-			blog: '/learn/blog',
-			layouts: '/learn/layouts',
-			compare: '/compare',
-			compareApps: '/compare/apps',
-			compareTrainers: '/compare/trainers',
-			compareAnalyzers: '/compare/analyzers',
-			compareOptimizers: '/compare/optimizers',
-			compareEditors: '/compare/editors',
-			compareExpanders: '/compare/text-expanders',
-			compareRemappers: '/compare/remappers',
-			download: '/download',
-			downloadWindows: '/download/windows',
-			downloadMacos: '/download/macos',
-			downloadLinux: '/download/linux',
-			developers: '/developers',
-			docs: '/docs',
-			accessibility: '/accessibility',
-			notice: '/legal/notice',
-			privacy: '/legal/privacy',
-			licences: '/legal/licences',
-			search: '/search',
-			changelog: '/changelog',
-			compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
-			notFor: '/learn/blog/what-ergopti-is-not-built-for',
-			scoring: '/learn/blog/how-ergopti-scores-a-layout'
-		}
-	);
+	assert.deepEqual({ ...ROUTES }, EXPECTED);
 	assert.ok(Object.isFrozen(ROUTES));
 	assert.deepEqual(
 		navigation.LAB_TOOLS.map((tool) => ({ ...tool })),
@@ -105,11 +66,16 @@ await run('site navigation', async () => {
 		{
 			windows: '/download/windows',
 			macos: '/download/macos',
-			linux: '/download/linux'
+			linux: '/download/linux',
+			android: '/download/android'
 		}
 	);
 	assert.ok(Object.isFrozen(navigation.COMPARISONS) && Object.isFrozen(navigation.DOWNLOAD_PAGES));
+}
 
+/** The header, the footer and the addresses outside the site. */
+function menus(navigation) {
+	const { ROUTES } = navigation;
 	assert.deepEqual([...navigation.HEADER], ['layout', 'app', 'lab', 'learn', 'compare', 'search']);
 	assert.deepEqual(
 		[...navigation.FOOTER],
@@ -150,4 +116,12 @@ await run('site navigation', async () => {
 		}
 	);
 	assert.ok(Object.isFrozen(navigation.COMMUNITY));
+}
+
+await run('site navigation', async () => {
+	const navigation = await openSite().import('lib/navigation.js');
+
+	addresses(navigation);
+	tables(navigation);
+	menus(navigation);
 });

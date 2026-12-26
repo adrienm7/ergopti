@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Board Use And Board Layers Behaviour
+ * MODULE: Board Use And Board Layers Behavior
  * DESCRIPTION:
  * Runs lib/server/board-use.server.js over a small keyboard and corpus, and
  * lib/server/board-layers.server.js over a small list of layers.
@@ -48,7 +48,7 @@ const bigrams = {
 	ac: 500, // two fingers apart
 	aa: 500, // one finger twice
 	au: 500, // another row
-	dj: 500, // another hand, the neighbouring finger
+	dj: 500, // another hand, the neighboring finger
 	ta: 500, // a thumb
 	az: 500, // a character no key types
 	'a ': 700

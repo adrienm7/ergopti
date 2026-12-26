@@ -29,7 +29,7 @@
 	<p class="tag">{t('app.hero.tag')}</p>
 	<p class="lead">{t('app.hero.lead')}</p>
 	<div class="actions">
-		<MainDownload windows={data.systems.find(({ id }) => id === 'windows').app} />
+		<MainDownload {...data.main} />
 		<a class="more" href="#expansion">{t('app.hero.more')}</a>
 	</div>
 </div>

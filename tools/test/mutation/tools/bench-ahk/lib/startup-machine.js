@@ -16,7 +16,7 @@ import identifiers from '../../../../../lib/identifiers.cjs';
 import products from '../../../../../lib/products.cjs';
 
 const { load, fakeProcess } = loader;
-const SCRIPT = 'dev/bench-ahk-startup.cjs';
+const SCRIPT = 'dev/ahk/bench-ahk-startup.cjs';
 const APP = identifiers.app.ahk;
 const STEM = products.manifest.products.app.current.file_stem;
 const PUMP = 'while !TickExpired(_StartupSmokePumpStarted, 650)';
@@ -93,7 +93,7 @@ function harness(t, options = {}) {
 	});
 	const logs = [];
 	const stubs = {
-		'./lib/ahk-used-config.cjs': {
+		'../lib/ahk-used-config.cjs': {
 			writeUsedConfiguration: (folder, windows) => {
 				seen.used.push([folder, windows]);
 				fs.mkdirSync(folder, { recursive: true });
@@ -110,7 +110,7 @@ function harness(t, options = {}) {
 				}
 			}
 		},
-		'../test/lib/ahk-startup-fixture.cjs': {
+		'../../test/lib/ahk-startup-fixture.cjs': {
 			STARTUP_SCRATCH_REMOVAL: { recursive: true, force: true },
 			createStartupCodeFixture: (container, source) => {
 				seen.fixtures.push([container, source]);

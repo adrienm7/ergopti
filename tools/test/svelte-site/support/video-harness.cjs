@@ -25,6 +25,9 @@ const repoPaths = require('../../../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const SRC = repoPaths.rel('video', 'src', 'common');
+const NODE = repoPaths.rel('video', 'src', 'node');
+/** The folder of a source file: what runs under Node, or what the scenes share. */
+const rootOf = (rel) => (rel.startsWith('scripts/') ? NODE : SRC);
 const EXTENSIONS = ['', '.ts', '.tsx', '.mjs', '.js'];
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 
@@ -45,7 +48,7 @@ process.on('unhandledRejection', (error) => {
  * @param {string} target Repository-relative path of the imported file.
  */
 const specifier = (from, target) =>
-	path.posix.relative(path.posix.dirname(`${SRC}/${from}`), target);
+	path.posix.relative(path.posix.dirname(`${rootOf(from)}/${from}`), target);
 
 /**
  * Keeps the options of a dynamic import, which CommonJS output would drop, by
@@ -136,7 +139,7 @@ function load(rel, { stubs = {}, globals = {}, script = false } = {}) {
 		);
 		return asScript ? done.then(() => module.exports) : module.exports;
 	};
-	return run(path.join(ROOT, SRC, rel), script);
+	return run(path.join(ROOT, rootOf(rel), rel), script);
 }
 
 // ======================================

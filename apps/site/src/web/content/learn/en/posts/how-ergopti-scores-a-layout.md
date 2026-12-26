@@ -59,7 +59,7 @@ A [layout analyzer](term:layout-analyzer) measures dozens of things:
 [rolls](term:roll), [redirects](term:redirect),
 [finger load](term:finger-load), distance and more. To rank layouts you need
 to combine them into one number. That number is a
-[weighted score](term:weighted-score), and every choice in it is a judgement.
+[weighted score](term:weighted-score), and every choice in it is a judgment.
 
 This post explains how the score in [Ergopti Lab](page:lab-compare) is built,
 and which decisions the maintainer made along the way. One rule first: **the

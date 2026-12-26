@@ -153,6 +153,6 @@ what make that possible.
 
 ## Check the trade-offs yourself
 
-These are the author's own judgements. You can weigh them against measured
+These are the author's own judgments. You can weigh them against measured
 numbers on [the Ergopti benchmarks page](page:ergopti-benchmarks), next to
 other layouts on the same texts.

@@ -92,7 +92,7 @@ const bundled = [
 		webpackOverride: webpack
 	}
 ];
-const CHECK = `${VIDEO}/src/common/scripts/check-flicker.mjs`;
+const CHECK = `${VIDEO}/src/node/scripts/check-flicker.mjs`;
 const CLEAN = ['rm', '/tmp/bundle', { recursive: true, force: true }];
 const gl = { gl: 'angle' };
 

@@ -41,6 +41,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
@@ -75,22 +76,12 @@ function resolves(driver, mod) {
 	return false;
 }
 
-function walk(dir, acc = []) {
-	if (!fs.existsSync(dir)) return acc;
-	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-		const p = path.join(dir, e.name);
-		if (e.isDirectory()) walk(p, acc);
-		else if (e.name.endsWith('.lua')) acc.push(p);
-	}
-	return acc;
-}
-
 const errors = [];
 let assignments = 0;
 let filesScanned = 0;
 
 for (const driver of DRIVERS) {
-	for (const abs of walk(appPath(driver, 'tests'))) {
+	for (const abs of filesUnder(appPath(driver, 'tests')).filter((file) => file.endsWith('.lua'))) {
 		filesScanned++;
 		const rel = path.relative(SP, abs).split(path.sep).join('/');
 		const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);

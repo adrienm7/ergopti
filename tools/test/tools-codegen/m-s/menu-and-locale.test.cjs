@@ -111,7 +111,7 @@ function report(t) {
 	locale('de', { ...en, ok: 'Gut', unit: 'ms', hello: 'Hallo', bye: 'Tschüss', app: 'Öffnen' });
 	box.write(`${LOCALES}/notes.txt`, 'not a catalogue');
 	box.write(
-		`${repoPath('{tools.lint}')}/locale-identical-to-english-allowlist.json`,
+		`${repoPath('{tools.lint}')}/baselines/locale-identical-to-english-allowlist.json`,
 		JSON.stringify({ entries: { ok: { locales: '*' }, unit: { locales: ['de'] } } })
 	);
 	return box;

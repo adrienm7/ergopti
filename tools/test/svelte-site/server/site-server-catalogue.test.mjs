@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Comparison Catalogue Reader Behaviour
+ * MODULE: Comparison Catalogue Reader Behavior
  * DESCRIPTION:
  * Runs lib/server/catalogue.server.js over a few products written here.
  * ==============================================================================

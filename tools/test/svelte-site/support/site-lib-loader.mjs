@@ -24,6 +24,7 @@ import repoPaths from '../../../lib/repo-paths.cjs';
 
 export const ROOT = repoPaths.REPO_ROOT;
 export const LIB = repoPaths.abs('site.lib');
+const HOTSTRINGS_WEB = `${pathToFileURL(repoPaths.abs('hotstrings_web', 'src')).href}/`;
 
 const ALIASES = {
 	'#manifest/': 'manifest/',
@@ -69,7 +70,7 @@ registerHooks({
 			return { url: query ? `${url}?${query}` : url, shortCircuit: true };
 		}
 		// The hotstring engine is TypeScript that names its own files `.js`.
-		if (parent.includes('/hotstrings-web/src/') && /^\..*\.js$/.test(specifier)) {
+		if (parent.startsWith(HOTSTRINGS_WEB) && /^\..*\.js$/.test(specifier)) {
 			const source = new URL(specifier.replace(/js$/, 'ts'), parent);
 			if (fs.existsSync(source)) return nextResolve(source.href, context);
 		}

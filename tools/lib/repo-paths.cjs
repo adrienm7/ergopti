@@ -148,7 +148,16 @@ function currentPath(file, formers = FORMERS) {
 	return at;
 }
 
+/**
+ * The path id of the application: the root of the anchor every driver shares. It is
+ * no product name: a rename changes the names and leaves the ids.
+ */
+const APP_ID = Object.keys(manifest.anchors)
+	.find((id) => id.endsWith('.shared'))
+	.split('.')[0];
+
 module.exports = Object.freeze({
+	APP_ID,
 	MANIFEST_REL,
 	REPO_ROOT,
 	manifest: Object.freeze(manifest),

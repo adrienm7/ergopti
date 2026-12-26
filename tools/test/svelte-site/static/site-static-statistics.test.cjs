@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Visit Counter Test
  * DESCRIPTION:
- * Behaviour of the page script statistics.js: who is counted, when, and what is sent.
+ * Behavior of the page script statistics.js: who is counted, when, and what is sent.
  * ==============================================================================
  */
 

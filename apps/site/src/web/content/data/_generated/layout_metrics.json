@@ -1729,7 +1729,7 @@
 		{
 			"id": "sfb",
 			"name": "Same finger twice (SFB)",
-			"info": "Two keys in a row typed by the same finger: the worst event for every analyser.",
+			"info": "Two keys in a row typed by the same finger: the worst event for every analyzer.",
 			"unit": "%",
 			"better": "lower",
 			"digits": 2
@@ -1905,7 +1905,7 @@
 		{
 			"id": "distance",
 			"name": "Distance per character",
-			"info": "Mean distance per character from each finger’s home key, in millimetres (19.05 mm per key).",
+			"info": "Mean distance per character from each finger’s home key, in millimeters (19.05 mm per key).",
 			"unit": "mm",
 			"better": "lower",
 			"digits": 1
@@ -1929,7 +1929,7 @@
 		{
 			"id": "pinky_load",
 			"name": "Pinky load",
-			"info": "Both pinkies’ share of the presses; the pinky is the weakest finger for every analyser.",
+			"info": "Both pinkies’ share of the presses; the pinky is the weakest finger for every analyzer.",
 			"unit": "%",
 			"better": "lower",
 			"digits": 2
@@ -1945,7 +1945,7 @@
 		{
 			"id": "altgr_usage",
 			"name": "AltGr layer",
-			"info": "Characters typed with AltGr held (its layer). With the Shift or AltGr and dead key weights, it also decides how a character that has several ways is typed; changing one of them analyses again.",
+			"info": "Characters typed with AltGr held (its layer). With the Shift or AltGr and dead key weights, it also decides how a character that has several ways is typed; changing one of them analyzes again.",
 			"unit": "%",
 			"better": "lower",
 			"digits": 2
@@ -17276,7 +17276,7 @@
 			"language": "code",
 			"kind": "code",
 			"licence": "MIT",
-			"attribution": "Copyright OpenJS Foundation and other contributors (lodash, MIT); its licence text heads the file",
+			"attribution": "Copyright OpenJS Foundation and other contributors (lodash, MIT); its license text heads the file",
 			"url": "https://github.com/lodash/lodash/blob/4.17.21/lodash.js",
 			"results": [
 				{
@@ -18799,7 +18799,7 @@
 			"language": "code",
 			"kind": "code",
 			"licence": "MIT",
-			"attribution": "Copyright (c) 2020 Will McGugan (rich, MIT); its licence text heads the file",
+			"attribution": "Copyright (c) 2020 Will McGugan (rich, MIT); its license text heads the file",
 			"url": "https://github.com/Textualize/rich/tree/v13.7.1/rich",
 			"results": [
 				{
@@ -20322,7 +20322,7 @@
 			"language": "code",
 			"kind": "code",
 			"licence": "MIT (ripgrep is dual MIT or Unlicense)",
-			"attribution": "Copyright (c) 2015 Andrew Gallant (ripgrep, MIT); its licence text heads the file",
+			"attribution": "Copyright (c) 2015 Andrew Gallant (ripgrep, MIT); its license text heads the file",
 			"url": "https://github.com/BurntSushi/ripgrep/tree/14.1.0",
 			"results": [
 				{

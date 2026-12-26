@@ -70,6 +70,47 @@ const state = (extra = {}) => ({
 	...extra
 });
 
+/** @returns {object} What a test does with the page: read it, press it, send it a state. */
+function controls({ document, sandbox, context, messages, drawings }) {
+	const page = {
+		document,
+		window: sandbox,
+		context,
+		messages,
+		drawings,
+		byId(id) {
+			const found = document.getElementById(id);
+			if (!found) throw new Error(`no #${id} in the page`);
+			return found;
+		},
+		take: () => messages.splice(0),
+		/** The last drawing asked for. */
+		board: () => drawings[drawings.length - 1].config,
+		keys: () => plain(page.board().options.keys),
+		/** Sends the host's state. */
+		receive(extra) {
+			sandbox.receiveKeyboards(state(extra));
+			return page;
+		},
+		click: (id, init) => dispatch(page.byId(id), 'click', init),
+		change(id, value) {
+			const target = page.byId(id);
+			if (value !== undefined) target.value = value;
+			return dispatch(target, 'change');
+		},
+		tick(id, checked) {
+			page.byId(id).checked = checked;
+			return dispatch(page.byId(id), 'change');
+		},
+		fire: (id, type, init) => dispatch(page.byId(id), type, init),
+		options: (id) => page.byId(id).children.map((node) => [node.value, node.textContent]),
+		status: () => [page.byId('status').textContent, page.byId('status').className],
+		lines: () =>
+			page.byId('list').children.map((line) => line.children.map((cell) => cell.textContent))
+	};
+	return page;
+}
+
 /** @returns {object} The page, up to its « ready » message. */
 function loadPage() {
 	const document = new Document(readUi('keyboards_editor/index.html'));
@@ -124,43 +165,7 @@ function loadPage() {
 	const context = vm.createContext(sandbox);
 	for (const file of PAGE_SCRIPTS) vm.runInContext(readUi(file), context, { filename: file });
 
-	const page = {
-		document,
-		window: sandbox,
-		context,
-		messages,
-		drawings,
-		byId(id) {
-			const found = document.getElementById(id);
-			if (!found) throw new Error(`no #${id} in the page`);
-			return found;
-		},
-		take: () => messages.splice(0),
-		/** The last drawing asked for. */
-		board: () => drawings[drawings.length - 1].config,
-		keys: () => plain(page.board().options.keys),
-		/** Sends the host's state. */
-		receive(extra) {
-			sandbox.receiveKeyboards(state(extra));
-			return page;
-		},
-		click: (id, init) => dispatch(page.byId(id), 'click', init),
-		change(id, value) {
-			const target = page.byId(id);
-			if (value !== undefined) target.value = value;
-			return dispatch(target, 'change');
-		},
-		tick(id, checked) {
-			page.byId(id).checked = checked;
-			return dispatch(page.byId(id), 'change');
-		},
-		fire: (id, type, init) => dispatch(page.byId(id), type, init),
-		options: (id) => page.byId(id).children.map((node) => [node.value, node.textContent]),
-		status: () => [page.byId('status').textContent, page.byId('status').className],
-		lines: () =>
-			page.byId('list').children.map((line) => line.children.map((cell) => cell.textContent))
-	};
-	return page;
+	return controls({ document, sandbox, context, messages, drawings });
 }
 
 /** The page on its first state, the « ready » message taken. */
@@ -172,4 +177,25 @@ function openPage(extra) {
 	return page;
 }
 
-module.exports = { DRAWN, loadPage, openPage, state };
+// What several test files say: three keyboards, the messages posted and the shape of one.
+const SET = {
+	id: 'built_in',
+	name: '',
+	keys: [
+		{
+			code: 'KeyA',
+			tap: 'copy',
+			label: 'Copy',
+			native: false,
+			hold: { kind: 'layer', id: 'nav:one' }
+		}
+	],
+	chords: [{ name: 'ctrl_KeyS', action: 'paste', label: 'Paste' }]
+};
+const USB = { id: 'usb1', name: 'Desk', connected: true, keys: [], chords: [] };
+const AWAY = { id: 'usb2', name: '', connected: false, keys: [], chords: [] };
+
+const messages = (page) => page.take();
+const from = (action, rest) => ({ session: 's1', action, ...rest });
+
+module.exports = { AWAY, DRAWN, SET, USB, from, loadPage, messages, openPage, state };

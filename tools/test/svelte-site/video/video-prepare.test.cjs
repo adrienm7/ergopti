@@ -112,7 +112,7 @@ function checkTables(full) {
 		top('custom', 'Custom')
 	]);
 	assert.deepEqual(full.warnings, [
-		'prepare: menu rows labelled by driver code: 1',
+		'prepare: menu rows labeled by driver code: 1',
 		'prepare: menu keys missing from en.json (shown in French): row.french, desc.fr',
 		'prepare: best-of triggers absent from the driver: missing★'
 	]);
@@ -271,7 +271,7 @@ async function checkRefusals() {
 		f.extensionFiles['e.toml2'] = { main: [{ 'backup★': { output: 'no' } }] };
 		f.demoScript.hotstrings = ['backup★'];
 	}, absent('backup★'));
-	await refuses((f) => f.site.hotstringCategories.pop(), 'No tooltip colour for category words');
+	await refuses((f) => f.site.hotstringCategories.pop(), 'No tooltip color for category words');
 	await refuses(
 		(f) => delete f.en['sg_actions.one'],
 		'Locale key sg_actions.one missing from en.json'

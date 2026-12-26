@@ -39,6 +39,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const revArg = process.argv.indexOf('--rev');
@@ -71,17 +72,11 @@ function windowsFiles() {
 	if (!REV) {
 		files = [];
 		const base = path.join(ROOT, WINDOWS_REL);
-		const walk = (dir) => {
-			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-				const full = path.join(dir, entry.name);
-				if (entry.isDirectory()) walk(full);
-				else if (entry.name.toLowerCase().endsWith('.ahk')) {
-					const rel = path.relative(base, full).replace(/\\/g, '/');
-					files.push({ rel, content: fs.readFileSync(full, 'utf8') });
-				}
-			}
-		};
-		walk(base);
+		for (const full of filesUnder(base)) {
+			if (!full.toLowerCase().endsWith('.ahk')) continue;
+			const rel = path.relative(base, full).replace(/\\/g, '/');
+			files.push({ rel, content: fs.readFileSync(full, 'utf8') });
+		}
 	} else {
 		const listing = execFileSync('git', ['ls-tree', '-r', REV, '--', WINDOWS_REL], {
 			cwd: ROOT,

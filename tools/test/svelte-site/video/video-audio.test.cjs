@@ -5,7 +5,7 @@
  * MODULE: Video Audio Synthesis Test
  * DESCRIPTION:
  * make-audio.mjs on a short timeline: the WAV layout, the soundtrack's length
- * and, sample for sample, what it synthesises.
+ * and, sample for sample, what it synthesizes.
  *
  * FEATURES & RATIONALE:
  * 1. The film must re-render identically, so each file's digest is pinned. A

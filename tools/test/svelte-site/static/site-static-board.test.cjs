@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Site Keyboard Layers Test
  * DESCRIPTION:
- * Behaviour of the page script board.js on a stand-in figure.
+ * Behavior of the page script board.js on a stand-in figure.
  * ==============================================================================
  */
 

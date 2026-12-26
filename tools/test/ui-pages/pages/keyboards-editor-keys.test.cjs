@@ -2,7 +2,7 @@
 
 /**
  * ==============================================================================
- * MODULE: Keyboards Editor Keys Behaviour
+ * MODULE: Keyboards Editor Keys Behavior
  * DESCRIPTION:
  * How the editor names a key and a shortcut, reads a key pressed or a HID
  * number typed, and finds what a keyboard sets.
