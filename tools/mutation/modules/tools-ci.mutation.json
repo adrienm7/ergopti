@@ -5,6 +5,7 @@
 			"lane": "node",
 			"mutate": ["{tools}/ci/*.cjs"],
 			"tests": [
+				"{tools.test}/test-ci-rename-drill-command.cjs",
 				"{tools.test}/test-ci-exe-av-limits.cjs",
 				"{tools.test}/test-ci-macos-stage-refusals.cjs",
 				"{tools.test}/test-ci-macos-stage-command.cjs",

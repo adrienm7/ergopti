@@ -1882,6 +1882,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-exe-av-limits.cjs"],
 			"repro": "npm run test:ci-exe-av-limits"
+		},
+		{
+			"id": "tools-ci-ci-rename-drill-command",
+			"ordinal": 1142,
+			"name": "Rename drill command chain",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-rename-drill-command.cjs"],
+			"repro": "npm run test:ci-rename-drill-command"
 		}
 	]
 }

@@ -732,6 +732,7 @@
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
+		"test:ci-rename-drill-command": "node ./tools/test/test-ci-rename-drill-command.cjs",
 		"test:ci-exe-av-limits": "node ./tools/test/test-ci-exe-av-limits.cjs",
 		"test:ci-macos-stage-refusals": "node ./tools/test/test-ci-macos-stage-refusals.cjs",
 		"test:ci-macos-stage-command": "node ./tools/test/test-ci-macos-stage-command.cjs",
