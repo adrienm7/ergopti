@@ -891,6 +891,62 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-cells.cjs"],
 			"repro": "node tools/test/test-mutation-metrics-table-cells.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-manifest",
+			"ordinal": 1233,
+			"name": "Typing Metrics Manifest Figures",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-manifest.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-manifest.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-data-publication",
+			"ordinal": 1234,
+			"name": "Typing Metrics Publication And Scope",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-data-publication.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-data-publication.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-heatmap",
+			"ordinal": 1235,
+			"name": "Typing Metrics Key Heatmap",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-heatmap.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-heatmap.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-keyboard",
+			"ordinal": 1236,
+			"name": "Typing Metrics Heatmap Keyboard Shape and Caps",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-keyboard.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-keyboard.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-popups",
+			"ordinal": 1237,
+			"name": "Typing Metrics Heatmap Popups",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-popups.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-popups.cjs"
+		},
+		{
+			"id": "js-mutation-metrics-table-sfb",
+			"ordinal": 1238,
+			"name": "Typing Metrics Same-Finger Heatmap",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-metrics-table-sfb.cjs"],
+			"repro": "node tools/test/test-mutation-metrics-table-sfb.cjs"
+		},
+		{
+			"id": "js-mutation-screen-time-state-drilldown",
+			"ordinal": 1239,
+			"name": "Drill-Down of an Application",
+			"cmd": "node",
+			"args": ["tools/test/test-mutation-screen-time-state-drilldown.cjs"],
+			"repro": "node tools/test/test-mutation-screen-time-state-drilldown.cjs"
 		}
 	]
 }
