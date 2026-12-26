@@ -1,0 +1,359 @@
+package keyboard;
+
+import android.graphics.Canvas;
+import android.graphics.Picture;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.Selection;
+import android.text.TextUtils;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.inputmethod.BaseInputConnection;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.widget.FrameLayout;
+import java.io.PrintWriter;
+import java.lang.management.ManagementFactory;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+
+/**
+ * What the keyboard costs (tools/bench.cjs runs it and reads what it prints). Each line is « name, unit, median, 95th
+ * percentile, most ». The times are those of a computer: only their change says something of a phone. What is
+ * counted (bytes allocated, questions to the application, bytes kept) is the same on both, whatever the load.
+ */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34, qualifiers = "+fr-w411dp-h891dp-xxhdpi")
+public class Bench {
+
+	private static final int WARM = 6,
+		ROUNDS = 6,
+		SHOWS = 60,
+		COLD = 5;
+	private static final long LOAD_MS = 30000;
+	private static final double MILLION = 1e6;
+	/** Ordinary French, with a mistake, a capital, a hotstring beginning and a word of the other language. */
+	private static final String TEXT =
+		"bonjour je voulais savoir si la reunion de demain est toujours prevue car le meeting de lundi etait anule ";
+
+	private final com.sun.management.ThreadMXBean threads =
+		(com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+	private final Map<String, double[]> samples = new TreeMap<String, double[]>();
+	private final Map<String, String> units = new TreeMap<String, String>();
+
+	private void add(String name, String unit, double value) {
+		double[] old = samples.get(name),
+			all = old == null ? new double[1] : Arrays.copyOf(old, old.length + 1);
+		all[all.length - 1] = value;
+		samples.put(name, all);
+		units.put(name, unit);
+	}
+
+	/** The field of an application; each question to it crosses to its process on a phone. */
+	private static final class Field extends BaseInputConnection {
+
+		private final Editable text = Editable.Factory.getInstance().newEditable("");
+		int asked;
+		long written;
+
+		Field(View v) {
+			super(v, true);
+			Selection.setSelection(text, 0);
+		}
+
+		@Override
+		public Editable getEditable() {
+			return text;
+		}
+
+		@Override
+		public CharSequence getTextBeforeCursor(int n, int flags) {
+			asked++;
+			return super.getTextBeforeCursor(n, flags);
+		}
+
+		@Override
+		public CharSequence getSelectedText(int flags) {
+			asked++;
+			return super.getSelectedText(flags);
+		}
+
+		@Override
+		public android.view.inputmethod.ExtractedText getExtractedText(
+			android.view.inputmethod.ExtractedTextRequest q,
+			int flags
+		) {
+			asked++;
+			android.view.inputmethod.ExtractedText t = new android.view.inputmethod.ExtractedText();
+			t.text = text.toString();
+			t.partialStartOffset = t.partialEndOffset = -1;
+			t.selectionStart = Selection.getSelectionStart(text);
+			t.selectionEnd = Selection.getSelectionEnd(text);
+			return t;
+		}
+
+		@Override
+		public int getCursorCapsMode(int modes) {
+			asked++;
+			return TextUtils.getCapsMode(text, Selection.getSelectionEnd(text), modes);
+		}
+
+		@Override
+		public boolean commitText(CharSequence t, int at) {
+			boolean done = super.commitText(t, at);
+			written = System.nanoTime();
+			return done;
+		}
+
+		@Override
+		public boolean sendKeyEvent(KeyEvent k) {
+			return true;
+		}
+	}
+
+	private static final class Service extends Clavier {
+
+		Field text;
+		final EditorInfo info = new EditorInfo();
+
+		{
+			info.inputType =
+				InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE;
+			info.imeOptions = EditorInfo.IME_ACTION_NONE;
+			info.packageName = "bench";
+		}
+
+		@Override
+		InputConnection field() {
+			return text;
+		}
+
+		@Override
+		public EditorInfo getCurrentInputEditorInfo() {
+			return info;
+		}
+
+		@Override
+		public boolean isInputViewShown() {
+			return true;
+		}
+	}
+
+	private Service service;
+	private FrameLayout frame;
+	private KeyboardView view;
+	private int width;
+
+	private long bytes() {
+		return threads.getThreadAllocatedBytes(Thread.currentThread().getId());
+	}
+
+	/** Times a step on the main thread, with what it allocates. */
+	private void step(String name, Runnable work) {
+		long bytes = bytes(),
+			t = System.nanoTime();
+		work.run();
+		long spent = System.nanoTime() - t,
+			made = bytes() - bytes;
+		add(name, "ms", spent / MILLION);
+		add(name + ".bytes", "B", made);
+	}
+
+	private void lay() {
+		frame.measure(
+			View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(3000, View.MeasureSpec.AT_MOST)
+		);
+		frame.layout(0, 0, frame.getMeasuredWidth(), frame.getMeasuredHeight());
+	}
+
+	/** What the main thread does for a frame: the drawing orders, which the graphics processor then follows. */
+	private final Runnable draw = new Runnable() {
+		public void run() {
+			Picture p = new Picture();
+			Canvas c = p.beginRecording(frame.getWidth(), frame.getHeight());
+			frame.draw(c);
+			p.endRecording();
+		}
+	};
+
+	private void create() {
+		step("1 service created", () -> service = Robolectric.buildService(Service.class).create().get());
+		service.text = new Field(new View(service));
+		width = service.getResources().getDisplayMetrics().widthPixels;
+		step("2 onCreateInputView", () -> {
+			frame = (FrameLayout) service.onCreateInputView();
+		});
+	}
+
+	private void show(String when) {
+		step("3 onStartInputView" + when, () -> {
+			service.onStartInput(service.info, false);
+			service.onStartInputView(service.info, false);
+			lay();
+		});
+		step("4 first draw" + when, draw);
+	}
+
+	/** Waits for the dictionaries, read on a thread of their own. */
+	private void words() throws Exception {
+		long end = System.currentTimeMillis() + LOAD_MS,
+			t = System.nanoTime();
+		java.lang.reflect.Field f = Clavier.class.getDeclaredField("words");
+		f.setAccessible(true);
+		Predictor p = (Predictor) f.get(service);
+		while (!p.ready()) {
+			if (System.currentTimeMillis() > end) throw new IllegalStateException("no dictionary");
+			Thread.sleep(1);
+		}
+		add("5 dictionaries ready after", "ms", (System.nanoTime() - t) / MILLION);
+		Thread.sleep(20);
+		Shadows.shadowOf(Looper.getMainLooper()).idle();
+	}
+
+	private void touch(int action, float x, float y) {
+		long t = android.os.SystemClock.uptimeMillis();
+		MotionEvent e = MotionEvent.obtain(t, t, action, x, y, 0);
+		view.onTouchEvent(e);
+		e.recycle();
+	}
+
+	/** The middle of the key a screen reader names so. */
+	private float[] key(String name) {
+		android.view.accessibility.AccessibilityNodeProvider all = view.getAccessibilityNodeProvider();
+		android.graphics.Rect r = new android.graphics.Rect();
+		for (int i = 0; ; i++) {
+			android.view.accessibility.AccessibilityNodeInfo n = all.createAccessibilityNodeInfo(i);
+			if (n == null) throw new IllegalStateException("no key « " + name + " »");
+			if (!name.contentEquals(String.valueOf(n.getContentDescription()))) continue;
+			n.getBoundsInParent(r);
+			return new float[] { r.exactCenterX(), r.exactCenterY() };
+		}
+	}
+
+	/** The application says where its cursor is after each change. */
+	private void told() {
+		int at = Selection.getSelectionEnd(service.text.text);
+		service.onUpdateSelection(at, at, at, at, -1, -1);
+	}
+
+	private void type(final Map<String, float[]> keys, String text, final boolean kept) {
+		for (final String letter : text.split("")) {
+			final float[] at = keys.get(letter);
+			int asked = service.text.asked;
+			long bytes = bytes(),
+				t = System.nanoTime();
+			touch(MotionEvent.ACTION_DOWN, at[0], at[1]);
+			long down = System.nanoTime();
+			touch(MotionEvent.ACTION_UP, at[0], at[1]);
+			long up = System.nanoTime(),
+				written = service.text.written;
+			told();
+			long end = System.nanoTime(),
+				made = bytes() - bytes;
+			if (!kept) continue;
+			add("6 key: finger up to text", "ms", (written - down) / MILLION);
+			add("6 key: all the main thread does", "ms", (end - t) / MILLION);
+			add("6 key: after its text (suggestions)", "ms", (end - written) / MILLION);
+			add("6 key.bytes", "B", made);
+			add("6 key: questions to the application", "", service.text.asked - asked);
+			step("7 draw", draw);
+		}
+	}
+
+	private static long used() throws Exception {
+		Runtime r = Runtime.getRuntime();
+		for (int i = 0; i < 4; i++) {
+			System.gc();
+			Thread.sleep(30);
+		}
+		return r.totalMemory() - r.freeMemory();
+	}
+
+	@Test
+	public void measure() throws Exception {
+		for (int i = 0; i < COLD; i++) {
+			create();
+			show(i == 0 ? " (process just started)" : " (new view)");
+			words();
+		}
+		view = (KeyboardView) frame.getChildAt(1);
+		Map<String, float[]> keys = new TreeMap<String, float[]>();
+		view.shift = 0;
+		for (String s : TEXT.split("")) if (!keys.containsKey(s)) keys.put(s, key(s.equals(" ") ? "Espace" : s));
+		for (int i = 0; i < WARM + ROUNDS; i++) type(keys, TEXT, i >= WARM);
+		final float[] shift = key("Majuscule");
+		for (int i = 0; i < SHOWS; i++) {
+			final boolean kept = i >= SHOWS / 3;
+			Runnable layer = () -> {
+				touch(MotionEvent.ACTION_DOWN, shift[0], shift[1]);
+				touch(MotionEvent.ACTION_UP, shift[0], shift[1]);
+				draw.run();
+			};
+			if (kept) step("8 layer change with its draw", layer);
+			else layer.run();
+		}
+		for (int i = 0; i < SHOWS; i++) {
+			Runnable hide = () -> {
+				service.onFinishInputView(true);
+				service.onFinishInput();
+			};
+			if (i < SHOWS / 3) {
+				hide.run();
+				service.onStartInput(service.info, false);
+				service.onStartInputView(service.info, false);
+				continue;
+			}
+			step("9 onFinishInputView", hide);
+			show(" (again)");
+		}
+		memory();
+		print();
+	}
+
+	/** What stays in memory for the words and for the hotstrings. */
+	private void memory() throws Exception {
+		Learned learned = new Learned(service);
+		used();
+		long before = used();
+		final Predictor[] p = { new Predictor(service) };
+		p[0].load(learned, () -> {});
+		while (!p[0].ready()) Thread.sleep(5);
+		add("memory: dictionaries", "B", used() - before);
+		before = used();
+		Hotstrings[] h = { Store.hotstrings(service) };
+		add("memory: hotstrings", "B", used() - before);
+		if (p[0] == null || h[0] == null) throw new IllegalStateException();
+	}
+
+	private void print() throws Exception {
+		try (PrintWriter out = new PrintWriter(System.getProperty("bench.out"), "UTF-8")) {
+			for (Map.Entry<String, double[]> e : samples.entrySet()) {
+				double[] v = e.getValue().clone();
+				Arrays.sort(v);
+				out.printf(
+					Locale.ROOT,
+					"%s\t%s\t%.3f\t%.3f\t%.3f\t%d%n",
+					e.getKey(),
+					units.get(e.getKey()),
+					v[v.length / 2],
+					v[(int) ((v.length - 1) * .95)],
+					v[v.length - 1],
+					v.length
+				);
+			}
+		}
+	}
+}

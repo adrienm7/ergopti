@@ -668,6 +668,7 @@
 		"test:key-use": "node ./tools/test/test-key-use.cjs",
 		"test:android-app": "node ./tools/test/test-android-app.cjs",
 		"test:android": "node ./tools/build/android.cjs test",
+		"bench:android": "node ./tools/build/android.cjs bench",
 		"test:site-content": "node ./tools/test/test-site-content.cjs",
 		"codegen:site-content": "node ./tools/codegen/site/codegen-site-content.cjs",
 		"codegen:site-layout-metrics": "node ./tools/codegen/site/codegen-site-layout-metrics.cjs",

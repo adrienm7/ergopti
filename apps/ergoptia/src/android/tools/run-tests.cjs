@@ -83,8 +83,8 @@ function asJar(file) {
 }
 
 /** What Robolectric reads of the app: its resources, its assets and its manifest. */
-function describeApp() {
-	const file = path.join(TESTS, 'com', 'android', 'tools', 'test_config.properties');
+function describeApp(classes = TESTS) {
+	const file = path.join(classes, 'com', 'android', 'tools', 'test_config.properties');
 	fs.mkdirSync(path.dirname(file), { recursive: true });
 	fs.writeFileSync(
 		file,
@@ -188,4 +188,4 @@ function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ measured });
+module.exports = Object.freeze({ CLASSES, asJar, classpath, describeApp, measured, sdkFolder });
