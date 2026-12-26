@@ -27,9 +27,11 @@ const sharp = require('sharp');
 const repoPaths = require('#paths');
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./build-apk.cjs');
-const { prepare } = require('./run-tests.cjs');
+const { CLASSES, asJar, classpath, describeApp, sdkFolder } = require('./run-tests.cjs');
 
 const SHOTS = path.join(OUT, 'shots');
+/** The classes of the pictures, apart from those of the tests. */
+const CLASSES_HERE = path.join(OUT, 'picture-classes');
 const SITE = repoPaths.abs('site_img', 'phone');
 /** What the name of a picture made for the site starts with. */
 const PREFIX = 'site-';
@@ -51,11 +53,21 @@ function drawn() {
 
 async function main() {
 	run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
-	fs.rmSync(SHOTS, { recursive: true, force: true });
-	const sources = ['unit/KeyboardTest.java', 'pictures/Pictures.java'];
+	for (const folder of [SHOTS, CLASSES_HERE]) fs.rmSync(folder, { recursive: true, force: true });
+	fs.mkdirSync(SHOTS, { recursive: true });
+	describeApp(CLASSES_HERE);
+	const [api] = libraries.files('api');
+	const needed = libraries.files('test').map(asJar);
+	run('javac', [
+		...['-nowarn', '-encoding', 'UTF-8', '-d', CLASSES_HERE],
+		...['-classpath', classpath(needed, api, CLASSES)],
+		path.join('tests', 'unit', 'Bench.java'),
+		path.join('tests', 'pictures', 'Pictures.java')
+	]);
 	run('java', [
-		...prepare(sources.map((file) => path.join('tests', ...file.split('/')))),
-		'keyboard.Pictures'
+		...['-Drobolectric.offline=true', `-Drobolectric.dependency.dir=${sdkFolder()}`],
+		...['-cp', classpath(CLASSES_HERE, CLASSES, needed, api)],
+		...['org.junit.runner.JUnitCore', 'keyboard.Pictures']
 	]);
 	const names = drawn();
 	fs.rmSync(SITE, { recursive: true, force: true });

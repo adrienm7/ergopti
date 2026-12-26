@@ -17,7 +17,7 @@ import org.robolectric.shadows.ShadowLooper;
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34)
-public class Pictures {
+public class Pictures extends Bench {
 
 	private static final String PHONE = "w390dp-h860dp",
 		UNFOLDED = "w700dp-h780dp",
@@ -26,13 +26,6 @@ public class Pictures {
 	/** The widths of both screens in pixels: twice their width in dp. */
 	private static final int NARROW = 780,
 		OPEN = 1400;
-
-	private final KeyboardTest stage = new KeyboardTest();
-
-	@Before
-	public void french() {
-		stage.french();
-	}
 
 	@Test
 	@Config(qualifiers = PHONE + LIGHT)
@@ -75,53 +68,85 @@ public class Pictures {
 		typed("bjr");
 		offers("bonjour");
 		draw("star", look);
-		stage.write("★");
-		stage.eq("bonjour");
+		write("★");
+		eq("bonjour");
 
 		typed("Ma regle");
 		offers("règle");
 		draw("accents", look);
-		stage.write(" ");
-		stage.eq("Ma règle ");
+		write(" ");
+		eq("Ma règle ");
 
 		typed("jesuis");
 		offers("je suis");
 		draw("glued", look);
-		stage.write(" ");
-		stage.eq("je suis ");
+		write(" ");
+		eq("je suis ");
 
 		// The bar of a layer shows its buttons, not a next word.
-		Store.prefs(stage.k).edit().putBoolean(Learned.NEXT, false).commit();
+		Store.prefs(k).edit().putBoolean(Learned.NEXT, false).commit();
 		typed("");
-		Assert.assertTrue(stage.v.tips.isEmpty());
-		stage.tap(Board.ALT, null);
+		Assert.assertTrue(v.tips.isEmpty());
+		tap(Board.ALT, null);
 		draw("altgr", look);
-		stage.tap(Board.ALT, null);
+		tap(Board.ALT, null);
 
 		for (String id : new String[] { "azerty", "bepo" }) {
-			Store.choose(stage.k, id);
+			Store.choose(k, id);
 			settle();
 			draw(id, look);
 		}
-		stage.k.list();
+		k.list();
 		settle();
 		draw("list", look);
+		k.close();
+
+		Store.choose(k, Store.LAYOUT);
+		side(look);
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Modifiers.ROW + Mode.NARROW.key, true)
+			.commit();
+		settle();
+		draw("computer", look);
+	}
+
+	/** The keyboard for the right hand, with the stage that puts it there. */
+	private void side(String look) throws Exception {
+		k.setInputView(fr);
+		Stage stage = (Stage) f(k, "stage");
+		stage.stand().use(Stand.RIGHT);
+		for (int i = 0; i < 2; i++) {
+			ShadowLooper.idleMainLooper();
+			stage.measure(
+				View.MeasureSpec.makeMeasureSpec(NARROW, View.MeasureSpec.EXACTLY),
+				View.MeasureSpec.makeMeasureSpec(2 * NARROW, View.MeasureSpec.AT_MOST)
+			);
+			stage.layout(0, 0, stage.getMeasuredWidth(), stage.getMeasuredHeight());
+		}
+		android.graphics.Rect keys = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
+		stage.offsetDescendantRectToMyCoords(v, keys);
+		Assert.assertEquals("the keys stand at the right edge", NARROW, keys.right);
+		Assert.assertTrue("room is left beside them", keys.left > 0);
+		shot(stage, "site-side-" + look);
+		stage.stand().forget();
+		begin(NARROW);
 	}
 
 	private void open(String look) throws Exception {
 		begin(OPEN);
-		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(stage.k), true));
+		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(k), true));
 		draw("hands", look);
 	}
 
 	private void settings(String look) throws Exception {
 		Store.prefs(RuntimeEnvironment.getApplication()).edit().putString("theme", "system").commit();
-		Reglages app = stage.page();
+		Reglages app = page();
 		ViewGroup all = (ViewGroup) ((ViewGroup) app.findViewById(android.R.id.content)).getChildAt(0);
 		page(app, all, -1);
-		stage.shot(all, "site-start-" + look);
+		shot(all, "site-start-" + look);
 		page(app, all, Reglages.THEME);
-		stage.shot(all, "site-themes-" + look);
+		shot(all, "site-themes-" + look);
 	}
 
 	private void page(Reglages app, ViewGroup all, int page) {
@@ -136,30 +161,25 @@ public class Pictures {
 
 	/** Opens the keyboard, its dictionaries read. */
 	private void begin(int width) throws Exception {
-		stage.start(width);
-		Store.prefs(stage.k).edit().putString("theme", "system").putBoolean("caps", false).commit();
-		stage.ready();
-		stage.v.shift = 0;
+		start(width);
+		Store.prefs(k).edit().putString("theme", "system").putBoolean("caps", false).commit();
+		ready();
+		v.shift = 0;
 		settle();
 	}
 
-	private void settle() {
-		ShadowLooper.idleMainLooper();
-		stage.lay();
-	}
-
 	private void typed(String text) {
-		stage.after(text);
+		after(text);
 		settle();
 	}
 
 	/** The first suggestion of the bar. */
 	private void offers(String text) {
-		Assert.assertFalse("nothing is offered for « " + text + " »", stage.v.tips.isEmpty());
-		Assert.assertEquals(text, stage.v.tips.get(0).label);
+		Assert.assertFalse("nothing is offered for « " + text + " »", v.tips.isEmpty());
+		Assert.assertEquals(text, v.tips.get(0).label);
 	}
 
 	private void draw(String name, String look) throws Exception {
-		stage.shot(stage.fr, "site-" + name + "-" + look);
+		shot(fr, "site-" + name + "-" + look);
 	}
 }

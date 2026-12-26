@@ -2195,6 +2195,14 @@
 			"start": {
 				"alt": "La première page de l’application : le bouton qui active le clavier, un champ pour l’essayer et la liste des réglages.",
 				"caption": "La première page de l’application"
+			},
+			"side": {
+				"alt": "Le clavier rangé à droite de l’écran, avec ses boutons à gauche.",
+				"caption": "Pour la main droite"
+			},
+			"computer": {
+				"alt": "Le clavier avec une rangée de plus en haut : Échap, Tab, Ctrl, Alt et des flèches.",
+				"caption": "La rangée pour un terminal"
 			}
 		},
 		"layouts": {
@@ -2244,6 +2252,10 @@
 				"apart": {
 					"title": "Des réglages séparés",
 					"text": "L’écran étroit et l’écran large gardent chacun leur forme, leur taille et leurs touches."
+				},
+				"one": {
+					"title": "Une main, ou une petite fenêtre",
+					"text": "Le clavier peut se ranger d’un côté, ou flotter dans une fenêtre placée où l’on veut."
 				}
 			}
 		},
@@ -2298,6 +2310,14 @@
 				"bluetooth": {
 					"title": "Un vrai clavier aussi",
 					"text": "Un clavier Bluetooth ou USB écrit avec la même disposition."
+				},
+				"computer": {
+					"title": "Les touches d’un ordinateur",
+					"text": "Une rangée peut réunir Échap, Tab, Ctrl, Alt et les flèches, pour un terminal. Elle est coupée au départ."
+				},
+				"aims": {
+					"title": "Les doigts",
+					"text": "Après 200 appuis, les zones des touches se décalent là où les doigts se posent. Le dessin ne bouge pas."
 				}
 			}
 		},
@@ -2310,11 +2330,12 @@
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
 				"addresses": "Les dernières adresses e-mail tapées, pour les proposer de nouveau. Cette liste peut être coupée.",
 				"emojis": "Le nombre d’usages de chaque emoji, pour montrer d’abord les plus utilisés.",
-				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Ce qu’Android signale comme un mot de passe n’est pas gardé."
+				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Ce qu’Android signale comme un mot de passe n’est pas gardé.",
+				"touches": "L’endroit où les doigts se posent sur chaque touche : une moyenne, jamais le texte tapé. Cette mesure peut être coupée et effacée."
 			},
 			"gifs": {
 				"title": "Ce qu’envoie la recherche de GIF, une fois activée",
-				"words": "À son ouverture, les derniers mots tapés, quatre au plus, vont à Klipy ou à GIPHY pour trouver des images. Elle envoie ensuite les mots cherchés. Dans un champ de mot de passe, elle n’envoie aucun mot.",
+				"words": "À son ouverture, les derniers mots tapés, quatre au plus, sont inscrits mais pas envoyés. Ils vont à Klipy ou à GIPHY après un appui pour chercher, ou une frappe dans ce champ. Sans mot à inscrire, elle demande les images populaires.",
 				"memes": "Imgflip donne sa liste de mèmes et ne reçoit aucun mot : la recherche se fait sur le téléphone.",
 				"site": "Le site choisi voit l’adresse de la connexion, et la clé personnelle s’il en demande une."
 			},
@@ -2442,6 +2463,10 @@
 				"price": {
 					"question": "Combien coûte-t-il ?",
 					"answer": "Rien. Il n’a ni version payante, ni compte, ni publicité."
+				},
+				"permissions": {
+					"question": "Quelles permissions demande-t-il ?",
+					"answer": "Le micro, pour la dictée, et les photos, pour proposer la dernière capture. Les deux peuvent être refusés. Android accorde l’accès à Internet sans le demander : seule la recherche de GIF s’en sert."
 				}
 			}
 		}
