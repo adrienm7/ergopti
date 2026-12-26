@@ -1561,6 +1561,8 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/ui/test_action_picker_confirm.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_messages.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_open.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_payload.ahk"] := true
+		Names["unit/shortcuts/ui/test_action_picker_payload_choices.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_reopen.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_messages.ahk"] := true
@@ -3235,6 +3237,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_confirm.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_open.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_payload.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_payload_choices.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_reopen.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_messages.ahk
