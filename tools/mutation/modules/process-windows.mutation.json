@@ -12,5 +12,421 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/lifecycle.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "global _SR_TaskCounter  := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 28,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 29,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 30,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 31,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 32,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 33,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 34,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 35,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 36,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 37,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 38,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 39,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
+			"source": "local previous_critical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 40,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		}
+	]
 }
