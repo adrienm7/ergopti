@@ -1,0 +1,15 @@
+--- tests/manifests/shortcuts_contracts.lua
+
+--- ==============================================================================
+--- MODULE: Linux Test Modules, shortcuts contracts
+--- DESCRIPTION:
+--- Test modules added for the Linux shortcuts and the shared shortcut rules.
+--- ==============================================================================
+
+return {
+	"tests.unit.shortcuts.manager.test_case_and_wrap_actions",
+	"tests.unit.shortcuts.manager.test_line_actions",
+	"tests.unit.shortcuts.manager.test_one_shot_actions",
+	"tests.unit.shortcuts.manager.test_send_actions",
+	"tests.unit.shortcuts.manager.test_text_destination",
+}
