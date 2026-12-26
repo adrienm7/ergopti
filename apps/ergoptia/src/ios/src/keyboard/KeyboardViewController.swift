@@ -137,6 +137,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	}
 
 	private func start() {
+		model.setNeedsGlobe(needsInputModeSwitchKey)
+		bar.hasGlobe = needsInputModeSwitchKey
 		model.start(field)
 		changed()
 	}

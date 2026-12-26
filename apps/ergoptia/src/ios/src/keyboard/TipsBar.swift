@@ -12,6 +12,8 @@ final class TipsBar: UIView {
 	/// Under a page of emojis or of copied texts, the keys are away: what is still needed stands here.
 	private static let pageButtons: [KeyKind] = [.page, .emoji, .clips, .space, .back]
 
+	/// Whether the button that changes the keyboard stands here too, for the pages without that key.
+	var hasGlobe = false
 	var onTip: ((Tip) -> Void)?
 	var onButton: ((KeyKind) -> Void)?
 	private let scroll = UIScrollView()
@@ -49,13 +51,15 @@ final class TipsBar: UIView {
 	func show(_ tips: [Tip]) {
 		if tips == shown { return }
 		shown = tips
-		fill(tips.isEmpty ? TipsBar.buttons.map(button) : tips.map(button))
+		fill(tips.isEmpty ? withGlobe(TipsBar.buttons) : tips.map(button))
 	}
 
 	func showPageButtons() {
 		shown = nil
-		fill(TipsBar.pageButtons.map(button))
+		fill(withGlobe(TipsBar.pageButtons))
 	}
+
+	private func withGlobe(_ kinds: [KeyKind]) -> [UIView] { ((hasGlobe ? [.globe] : []) + kinds).map(button) }
 
 	/// Says something in place of the offers, until the next key.
 	func say(_ text: String) {

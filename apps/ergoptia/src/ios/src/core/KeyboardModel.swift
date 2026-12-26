@@ -49,6 +49,7 @@ public final class KeyboardModel {
 	private let boards: [String: [Board.Column]]
 	private weak var target: TextTarget?
 	private var isSplit = false
+	private var needsGlobe = false
 	private var shiftPressed: Double?
 
 	/// - Parameter boards: The column keyboards of boards.json.
@@ -88,6 +89,7 @@ public final class KeyboardModel {
 		shape.hasDigits = settings.flag("digits")
 		shape.last = settings.choice("last_column")
 		shape.middle = settings.choice("middle_key")
+		shape.needsGlobe = needsGlobe
 		shape.row = settings.text(isSplit ? "split_row" : "row")
 		func drawn(_ gap: Float) -> Board {
 			shape.gap = gap
@@ -113,6 +115,13 @@ public final class KeyboardModel {
 			self.isSplit = isSplit
 			place()
 		}
+	}
+
+	/// Whether the user can change keyboards only through a key of ours.
+	public func setNeedsGlobe(_ needsGlobe: Bool) {
+		guard needsGlobe != self.needsGlobe else { return }
+		self.needsGlobe = needsGlobe
+		place()
 	}
 
 	/// Another field: its page, and what may be written there.

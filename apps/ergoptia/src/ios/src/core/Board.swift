@@ -47,6 +47,8 @@ public struct Board: Sendable {
 		public var row = ""
 		public var last = LastColumn.show
 		public var middle = MiddleKey.right
+		/// Whether iOS shows no key of its own to change the keyboard: Apple then requires one.
+		public var needsGlobe = false
 
 		public init() {}
 	}
@@ -376,7 +378,7 @@ public struct Board: Sendable {
 
 	/// The user's row, kept usable: ★ and Enter are always somewhere, digits stay in reach when
 	/// their row is hidden, and a layout without AltGr gets the page of signs.
-	private func completed(_ row: ThumbRow, _ layout: Layout, hasDigits: Bool) -> [[ThumbRow.Cell]] {
+	private func completed(_ row: ThumbRow, _ layout: Layout, _ shape: Shape) -> [[ThumbRow.Cell]] {
 		var parts = row.parts
 		var hasPage = row.has(.page)
 		if !layout.hasAltgr {
@@ -391,14 +393,15 @@ public struct Board: Sendable {
 		func has(_ kind: KeyKind) -> Bool { row.has(kind) || keys.contains { $0.kind == kind } }
 		if !has(.star) { parts[0].insert(.init(kind: .star, width: 1.2), at: min(1, parts[0].count)) }
 		if !has(.enter) { parts[parts.count - 1].append(.init(kind: .enter, width: 1.4)) }
-		if !hasDigits, !hasPage { parts[0].insert(.init(kind: .page, width: 1.2), at: 0) }
+		if !shape.hasDigits, !hasPage { parts[0].insert(.init(kind: .page, width: 1.2), at: 0) }
+		if shape.needsGlobe, !has(.globe) { parts[0].insert(.init(kind: .globe, width: 1.1), at: 0) }
 		return parts.filter { !$0.isEmpty }
 	}
 
 	private mutating func putThumbs(
 		_ row: ThumbRow, _ layout: Layout, _ shape: Shape, leftWidth: Float, rightWidth: Float
 	) {
-		let parts = completed(row, layout, hasDigits: shape.hasDigits)
+		let parts = completed(row, layout, shape)
 		if shape.gap > 0, parts.count == 2 {
 			putPart(parts[0], from: 0, leftWidth, isEven: row.isEven, isCentered: false)
 			putPart(parts[1], from: leftWidth + shape.gap, rightWidth, isEven: row.isEven, isCentered: false)

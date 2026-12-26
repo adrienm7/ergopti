@@ -83,6 +83,13 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(model.key(atX: a.x + a.width / 2, y: middle, likely: [letter: 1])?.code, a.code)
 	}
 
+	func testAKeyChangesTheKeyboardWhenTheSystemShowsNone() throws {
+		let model = try model()
+		XCTAssertFalse(model.board.keys.contains { $0.kind == .globe })
+		model.setNeedsGlobe(true)
+		XCTAssertEqual(model.press(try key(model, .globe), time: 0), .nextKeyboard)
+	}
+
 	func testMovesByWord() throws {
 		let model = try model { $0["row"] = .text("wordleft,space,wordright,back,enter") }
 		field.before = "un deux "
