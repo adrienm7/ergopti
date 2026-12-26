@@ -151,7 +151,9 @@ helpers.describe("macOS recommended layer removal of a scope", function()
 			helpers.assert_eq({ scope.inverse(token) }, { nil, "invalid-navigation-layer-receipt" })
 		end)
 	end)
+end)
 
+helpers.describe("macOS recommended layer inverse of a scope", function()
 	helpers.it("tells the wheel owner about a removed file, not about a kept one", function()
 		for _, case in ipairs({ { reconciles = 1 }, { own = OWN, reconciles = 0 } }) do
 			with_scope(function(scope, world, log)

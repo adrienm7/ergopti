@@ -234,7 +234,9 @@ helpers.describe("macOS navigation layer saved but not applied", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("macOS navigation layer save, late answers", function()
 	helpers.it("logs a late failure, and the notice that could not be shown", function()
 		with_save(function(save, world, log)
 			apply(save, world)

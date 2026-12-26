@@ -111,7 +111,9 @@ helpers.describe("macOS recommended layer restoration of a scope", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("macOS recommended layer restoration of a scope, later", function()
 	helpers.it("remembers its removal through a later refused attempt", function()
 		with_scope(function(scope, world)
 			local inverse = committed_import(scope)
