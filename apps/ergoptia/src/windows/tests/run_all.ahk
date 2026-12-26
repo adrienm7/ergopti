@@ -723,6 +723,7 @@ InstallSendNoOps()
 #Include unit/hotstrings/engine/personal/test_entry_text_forms.ahk
 #Include unit/hotstrings/engine/personal/saving/test_file_as_read.ahk
 #Include unit/hotstrings/engine/personal/saving/test_saved_text.ahk
+#Include unit/hotstrings/engine/personal/saving/test_broken_lines.ahk
 #Include unit/hotstrings/engine/personal/saving/test_refused_saves.ahk
 #Include unit/hotstrings/engine/personal/saving/test_write_steps.ahk
 #Include unit/hotstrings/engine/personal/saving/test_save_queue.ahk
