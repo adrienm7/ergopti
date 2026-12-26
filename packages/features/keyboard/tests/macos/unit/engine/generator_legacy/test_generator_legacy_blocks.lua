@@ -72,6 +72,7 @@ helpers.describe("Legacy blocks: proven ours", function()
 			local context = Profile.context()
 			Profile.migrates(fixture, Profile.paused_block(), context)
 			Profile.stays_ambiguous(fixture, Profile.paused_block(), context, Profile.timings())
+			Profile.stays_ambiguous(fixture, Profile.paused_block(), context, { mine = 1 })
 			Profile.stays_ambiguous(fixture, Profile.block(Profile.V107, context), context)
 		end)
 	end)
@@ -153,6 +154,34 @@ helpers.describe("Legacy blocks: not proven", function()
 					Profile.stays_ambiguous(fixture, longer, context, Profile.timings(),
 						string.format("%s after rule %d", inserted.description, index))
 				end
+			end
+		end)
+	end)
+
+	helpers.it("refuses a block holding a rule without its shape, and never breaks on it", function()
+		World.run(function(fixture)
+			local context = Profile.context()
+			local whole = Profile.block(Profile.V107, context, TAPS, PAIRS)
+			local last = #whole
+			local title = whole[last].description
+			--- The last key's rule with other parameters.
+			local function timed(parameters)
+				local rule = deep_copy(whole[last])
+				rule.manipulators[#rule.manipulators].parameters = parameters
+				return rule
+			end
+			local own_delay = { [Profile.TAP_TIMEOUT] = 0 }
+			for _, broken in ipairs({
+				{ last, 5 }, { last, "text" }, { last, { description = title } }, { last, { description = 5 } },
+				{ last, { description = title, manipulators = {} } }, { last, timed(5) }, { last, timed({}) },
+				{ last, timed({ [Profile.TAP_TIMEOUT] = "200" }) }, { last, timed(own_delay) },
+				{ 2, 5 }, { 2, "text" }, { 2, { manipulators = {} } },
+			}) do
+				local block = deep_copy(whole)
+				block[broken[1]] = broken[2]
+				local merged, _, refusal = Profile.merge(fixture, Profile.profile(block, Profile.timings()), context)
+				helpers.assert_nil(merged)
+				helpers.assert_true(refusal.count > 0, "the rest of the block is reported")
 			end
 		end)
 	end)

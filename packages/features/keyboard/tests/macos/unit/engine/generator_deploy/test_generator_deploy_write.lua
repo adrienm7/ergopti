@@ -84,6 +84,18 @@ helpers.describe("Generator.deploy_string", function()
 		end)
 	end)
 
+	helpers.it("hands the plain writer the path and the bytes alone", function()
+		World.run(function(fixture)
+			local received
+			fixture.replace(fixture.files, "write", function(...)
+				received = table.pack(...)
+				return true
+			end)
+			helpers.assert_eq(deploy(fixture, DST, nil), { true, "ok" })
+			helpers.assert_eq(received, { n = 2, DST, "bytes" })
+		end)
+	end)
+
 	helpers.it("creates the missing folder once and writes again", function()
 		World.run(function(fixture)
 			fixture.write_succeeds = false

@@ -103,10 +103,41 @@ helpers.describe("The legacy catalogue", function()
 			local context = context_with(Profile.action("split", "Escape (tap) / Output", "f18"))
 			Profile.stays_ambiguous(fixture, block_with(context, "split"), context, Profile.timings())
 			Profile.stays_ambiguous(fixture, block_with(context, "escape", "split"), context, Profile.timings())
+			local leading = context_with(Profile.action("leading", " (tap) / Escape", "f18"))
+			Profile.stays_ambiguous(fixture, block_with(leading, "leading"), leading, Profile.timings())
 			context.mod_combos[1].label, context.mod_combos[2].label = "Pair", "Pair: Escape"
 			table.insert(context.available_actions, Profile.action("double", "Escape: Output", "f19"))
 			local block = Profile.block(Profile.V107, context, {}, { ab = { combo = "double" } })
 			Profile.stays_ambiguous(fixture, block, context, Profile.timings(), "two pairs read the same description")
+			context.mod_combos[2].menu_hidden = true
+			Profile.migrates(fixture, block, context, Profile.timings(), "a hidden pair never had a rule")
+		end)
+	end)
+
+	helpers.it("needs the action of a pair rule even when every key is known", function()
+		World.run(function(fixture)
+			for _, config in ipairs({ { combo = "output" }, { tap = "output" }, { hold = "output" } }) do
+				local context = Profile.context()
+				local block = Profile.block(Profile.V107, context, {}, { ab = config })
+				context.available_actions[4].label = "Sortie"
+				Profile.stays_ambiguous(fixture, block, context, Profile.timings())
+			end
+		end)
+	end)
+
+	helpers.it("is not misled by a label that imitates the rule of another pair", function()
+		World.run(function(fixture)
+			-- The chord of the second pair reads almost as a tap-hold of the first.
+			local context = context_with(Profile.action("odd", "Escape (tap) / Shift (hold)1234", "f18"))
+			context.mod_combos[1].label, context.mod_combos[2].label = "Pair", "Pair (a→b)"
+			Profile.migrates(fixture, Profile.block(Profile.V107, context, {}, { ba = { combo = "odd" } }),
+				context, Profile.timings())
+			-- A pair with one key never had a rule, whatever its label says.
+			context = context_with(Profile.action("odd", "Escape (b→a): Output", "f18"))
+			context.mod_combos[1].label, context.mod_combos[2].label = "Pair", "Pair (a→nil): Escape"
+			table.remove(context.mod_combos[1].from.simultaneous)
+			Profile.migrates(fixture, Profile.block(Profile.V107, context, {}, { ba = { tap = "output" } }),
+				context, Profile.timings())
 		end)
 	end)
 end)

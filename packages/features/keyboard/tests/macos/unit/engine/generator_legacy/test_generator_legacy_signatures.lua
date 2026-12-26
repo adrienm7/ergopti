@@ -38,6 +38,7 @@ local function traced(context)
 		{ Profile.paused_block()[2], { "matches a historical script-control rule" } },
 		{ sending("sets", { set_variable = { name = "ke_held_fn", value = 1 } }), { VARIABLE } },
 		{ sending("logs", { shell_command = "cat /x/karabiner_kc.log" }), { LOG } },
+		{ sending("bare", { shell_command = "karabiner_kc.log" }), { LOG } },
 		{ both, { VARIABLE, LOG } },
 	}
 end
@@ -66,11 +67,21 @@ helpers.describe("Legacy signatures", function()
 				personal_rule("CapsWord"), unnamed, "text",
 				sending("inside", { set_variable = { name = "my_ke_held_fn", value = 1 } }),
 				sending("number", { set_variable = { name = 5, value = 1 } }),
-				sending("pattern", { shell_command = "cat /x/karabinerXkc.log" }),
+				sending("pattern", { shell_command = "cat /x/karabiner_kcXlog" }),
 				sending("command", { shell_command = 5 }),
 				World.support.managed_rule(World.support.OLD_TOKEN_A, "normal", "old"),
 			}), Profile.context())
 			helpers.assert_eq(conflicts, {})
+		end)
+	end)
+
+	helpers.it("reads a rule that contains itself once", function()
+		World.run(function(fixture)
+			local rule = sending("loop", { set_variable = { name = "ke_held_fn", value = 1 } })
+			rule.manipulators[1].owner = rule
+			local conflicts = fixture.Generator.find_legacy_signature_conflicts(Profile.profile({ rule }), Profile.context())
+			helpers.assert_eq(#conflicts, 1)
+			helpers.assert_eq(conflicts[1].reasons, { VARIABLE })
 		end)
 	end)
 
