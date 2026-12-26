@@ -26,6 +26,9 @@
 <style>
 	@layer page {
 		.legal {
+			display: grid;
+			grid-template-columns: minmax(0, 35.5rem);
+			justify-content: center;
 			padding-block: clamp(2.5rem, 1.5rem + 3vw, 4.5rem) var(--band);
 		}
 
@@ -35,6 +38,11 @@
 
 		.meta {
 			margin-block: 1rem 2.5rem;
+		}
+
+		/* One column: reading.css puts a text beside its contents, and this page has none. */
+		.legal > .prose {
+			grid-column: auto;
 		}
 
 		.legal :global(.prose h2) {

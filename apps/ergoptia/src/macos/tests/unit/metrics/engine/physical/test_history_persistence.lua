@@ -92,7 +92,10 @@ function timer.new()
 		stop = function() active = false; return true end,
 		running = function() return active end }
 end
-function timer.absoluteTime() return math.floor(os.clock() * 1000000000) end
+-- Counted, not measured: a rebuild yields after 8 ms of processor time to a timer
+-- this fixture never fires, so a slow machine left it unfinished.
+local ticks = 0
+function timer.absoluteTime() ticks = ticks + 1000; return ticks end
 function timer.secondsSinceEpoch() return os.time() end
 local file_system
 require("tests.support.file_system_transaction_fixture").with_fixture(function(native)
@@ -464,7 +467,10 @@ function timer.new()
 		stop = function() active = false; return true end,
 		running = function() return active end }
 end
-function timer.absoluteTime() return math.floor(os.clock() * 1000000000) end
+-- Counted, not measured: a rebuild yields after 8 ms of processor time to a timer
+-- this fixture never fires, so a slow machine left it unfinished.
+local ticks = 0
+function timer.absoluteTime() ticks = ticks + 1000; return ticks end
 function timer.secondsSinceEpoch() return os.time() end
 local file_system
 require("tests.support.file_system_transaction_fixture").with_fixture(function(native)

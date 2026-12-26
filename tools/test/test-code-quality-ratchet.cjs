@@ -8,7 +8,7 @@
  * structural rules of skill quality-bar: short files and functions, low
  * complexity, no duplicated block, no import cycle and no export that no other
  * file names. {tools.lib}/quality/code.cjs defines each kind and its threshold;
- * the per-file counts sit in {tools.lint}/code-quality-baseline.json and may
+ * the per-file counts sit in {tools.lint}/baselines/code-quality-baseline.json and may
  * only go down, and a new file starts at zero.
  *
  * FEATURES & RATIONALE:
@@ -40,7 +40,7 @@ const cq = require('../lib/quality/code.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
 const { importGraph, cycleMembers } = require('../lib/quality/cross-file.cjs');
 
-const BASELINE_REL = repoPaths.rel('tools.lint', 'code-quality-baseline.json');
+const BASELINE_REL = repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json');
 const CACHE_FILE = path.join(
 	repoPaths.REPO_ROOT,
 	'node_modules',

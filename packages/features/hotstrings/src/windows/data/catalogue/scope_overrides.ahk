@@ -26,7 +26,7 @@ HotstringsScopeDelayRecommendations(Mode, Features, Groups, Inherited) {
 	for Group in Groups {
 		if !(Group is Map) || !(Group.Get("id", 0) is String) || Group["id"] == ""
 				|| !(Group.Get("sections", 0) is Array)
-				|| !(Group.Get("bundled", -1) is Integer)
+				|| !(Group.Get("bundled", "") is Integer)
 				|| !(Group["bundled"] == 0 || Group["bundled"] == 1)
 			throw TypeError("Hotstring scope delay group is malformed.")
 		Id := Group["id"]

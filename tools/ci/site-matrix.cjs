@@ -4,7 +4,7 @@
 'use strict';
 
 const fs = require('node:fs');
-const { siteLots, selectSiteLot } = require('../dev/site-context.cjs');
+const { siteLots, selectSiteLot } = require('../dev/site/site-context.cjs');
 const { planShards } = require('../test/browser/site-accessibility.playwright.cjs');
 
 /**

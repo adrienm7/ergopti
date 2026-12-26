@@ -443,3 +443,25 @@ test('it is reachable from this machine only', async (t) => {
 	t.after(() => mock.close());
 	assert.equal(servers[0].address().address, '127.0.0.1');
 });
+
+test('a failure after the stream has started ends the response with the error', async (t) => {
+	let sleeps = 0;
+	const { startMock } = load(SCRIPT, {
+		globals: {
+			setTimeout: (resolve) => {
+				sleeps += 1;
+				if (sleeps > 2) throw new Error('clock gone');
+				setImmediate(resolve);
+			}
+		}
+	}).exports;
+	const mock = await startMock({});
+	t.after(() => mock.close());
+	const response = await fetch(`${mock.url}/v1/chat/completions`, {
+		method: 'POST',
+		body: JSON.stringify({ messages: user('a'), max_tokens: 50, stream: true }),
+		signal: AbortSignal.timeout(5000)
+	});
+	assert.equal(response.status, 200);
+	assert.match(await response.text(), /clock gone$/);
+});

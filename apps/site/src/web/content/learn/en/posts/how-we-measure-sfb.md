@@ -258,7 +258,7 @@ You can check every step yourself in
    want, your own finger model.
 3. Pick the layouts. The SFB, SFS and same-finger travel appear with the other
    metrics.
-4. Open "Other analysers" to see each tool's official score next to its score
+4. Open "Other analyzers" to see each tool's official score next to its score
    under your own fingering.
 5. Use "Trace" to type a short text and see which pairs are penalized, key by
    key.

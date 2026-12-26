@@ -118,6 +118,23 @@ function formerFolders(source = manifest) {
 	);
 }
 
+/**
+ * The names a shown text carries the brand by, as one pattern source, longest
+ * first: the application's current and former names, and the layout's, which the
+ * project shares.
+ * @returns {string}
+ */
+function brandSource() {
+	const { app, layout } = manifest.products;
+	const names = [app.current, ...app.former]
+		.flatMap(({ display, file_stem }) => [display, file_stem])
+		.concat(layout.current.display)
+		.filter(Boolean)
+		.sort((a, b) => b.length - a.length)
+		.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+	return `(?:${[...new Set(names)].join('|')})`;
+}
+
 /** A text placeholder: `{@name}`, distinct from the runtime `{name}` slots. */
 const PLACEHOLDER = /\{@([a-z][a-z0-9_]*)\}/g;
 
@@ -177,6 +194,7 @@ function fillCatalogue(catalogue) {
 module.exports = Object.freeze({
 	MANIFEST_REL,
 	PLACEHOLDER,
+	brandSource,
 	fillCatalogue,
 	fillText,
 	textPlaceholders,

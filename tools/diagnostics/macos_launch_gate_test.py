@@ -275,14 +275,13 @@ class VerdictTests(unittest.TestCase):
         )
         self.assertTrue(any("sender refused" in value for value in failures))
 
-    def test_deferral_defers_only_the_consent_boundary(self):
+    def test_a_refused_boundary_or_a_missing_proof_fails_the_launch(self):
         refused = observe(
             appleevent_consent_boundary=consent_boundary(
                 exit_status=66, stdout="native_appleevent_status=-1712\n"
             )
         )
         self.assertTrue(gate.evaluate("clean", refused))
-        self.assertEqual(gate.evaluate("clean", refused, defer_native=True), [])
         for changes in (
             {"native_delayed_timer": None},
             {"native_startup_bootstrap_error": "RuntimeError: startup refused"},
@@ -290,13 +289,9 @@ class VerdictTests(unittest.TestCase):
             {"quit_seconds": None},
         ):
             with self.subTest(changes=changes):
-                self.assertTrue(gate.evaluate("clean", observe(**changes), defer_native=True))
+                self.assertTrue(gate.evaluate("clean", observe(**changes)))
         self.assertTrue(
-            gate.evaluate(
-                "karabiner_config",
-                karabiner_observation(native_script_scope=None),
-                defer_native=True,
-            )
+            gate.evaluate("karabiner_config", karabiner_observation(native_script_scope=None))
         )
 
     def test_journaled_scripting_state_must_reflect_the_enabled_preference(self):
@@ -394,23 +389,6 @@ class VerdictTests(unittest.TestCase):
             ],
         )
         self.assertTrue(all(not line.startswith("::") for line in lines))
-
-    def test_deferred_cli_names_only_the_deferred_boundary(self):
-        report = {"failures": [], "qualification": {"status": "deferred"}}
-        with tempfile.TemporaryDirectory() as root:
-            stdout = io.StringIO()
-            with (
-                mock.patch.object(gate.sys, "platform", "darwin"),
-                mock.patch.dict(gate.os.environ, {"GITHUB_ACTIONS": "true"}),
-                mock.patch.object(gate, "run", return_value=report),
-                contextlib.redirect_stdout(stdout),
-            ):
-                status = gate.main(
-                    ["/Applications/Ergoptia.app", str(Path(root) / "evidence"), "clean"]
-                )
-        self.assertEqual(status, 0)
-        self.assertIn("AppleEvent consent boundary qualified=false", stdout.getvalue())
-        self.assertIn("every startup-file native feature passed", stdout.getvalue())
 
     def test_healthy_launch_passes(self):
         self.assertEqual(gate.evaluate("clean", observe()), [])
@@ -1725,7 +1703,6 @@ class NativeQualificationRunTests(unittest.TestCase):
     def exercise(
         self,
         scenario,
-        deferred=False,
         boundary=None,
         refuse=(),
         leave_child=False,
@@ -1803,7 +1780,6 @@ class NativeQualificationRunTests(unittest.TestCase):
                 owner.observe.side_effect = observe_feature
                 return owner
 
-            qualification = {"status": "deferred", "scope": "macos-launch-appleevents"}
             with (
                 mock.patch.object(gate.Path, "home", return_value=home),
                 mock.patch.object(gate, "seed", return_value={"logs_dir": gate.logs_folder(home)}),
@@ -1812,7 +1788,6 @@ class NativeQualificationRunTests(unittest.TestCase):
                 mock.patch.object(gate, "observe_consent_boundary", side_effect=send),
                 mock.patch.object(gate, "AppleScriptPreference", return_value=preference),
                 mock.patch.object(gate, "NativeStartupBootstrap", side_effect=startup_owner),
-                mock.patch.object(gate, "read_launch_qualification", return_value=qualification),
                 mock.patch.object(gate, "processes", side_effect=processes),
                 mock.patch.object(gate.subprocess, "run", side_effect=native_run),
                 mock.patch.object(gate, "STARTUP_TIMEOUT_SECONDS", 0),
@@ -1833,9 +1808,7 @@ class NativeQualificationRunTests(unittest.TestCase):
                 ),
                 mock.patch.object(gate.signal, "SIGKILL", 9, create=True),
             ):
-                report = gate.run(
-                    app, output, scenario, "", "explicit-record" if deferred else None
-                )
+                report = gate.run(app, output, scenario, "")
         return events, report
 
     def test_clean_sends_one_consent_free_event_before_quit_then_qualifies_the_timer(self):
@@ -1867,16 +1840,8 @@ class NativeQualificationRunTests(unittest.TestCase):
         self.assertEqual(report["failures"], [])
         karabiner_probe.validate_summary(report["native_karabiner_config"])
 
-    def test_deferral_still_requires_every_startup_file_feature(self):
-        events, report = self.exercise(
-            "karabiner_config",
-            deferred=True,
-            boundary=RuntimeError("consent boundary unavailable"),
-        )
-        self.assertEqual(events[-2:], ["karabiner_config", "script_scope"])
-        self.assertEqual(report["failures"], [])
-        self.assertIs(report["native_qualified"], False)
-        events, report = self.exercise("clean", deferred=True, refuse=("delayed_timer",))
+    def test_a_refused_timer_fails_a_clean_launch(self):
+        events, report = self.exercise("clean", refuse=("delayed_timer",))
         self.assertIn("delayed_timer", events)
         self.assertTrue(any("delayed_timer refused" in value for value in report["failures"]))
 

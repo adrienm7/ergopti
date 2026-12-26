@@ -21,6 +21,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
 const drawings = require('./site-drawings.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
+const { expectCenteredText, expectOwnHatching } = require('./site-text-and-hatching.cjs');
 
 const ROUTE = Object.freeze(
 	Object.fromEntries(['layout', 'app', 'lab'].map((id) => [id, `/${products.name(id, 'route')}`]))
@@ -333,6 +334,9 @@ async function exerciseDocumentation(page, origin, basePath) {
 			Number.parseInt(document.querySelector('search [role=status]').textContent, 10) > before,
 		narrow
 	);
+	// The count is told before the results: a page left in between cuts their requests, and
+	// WebKit then says the index did not answer.
+	await results.first().waitFor({ state: 'visible' });
 }
 
 /** The keyboard package's page draws its layout without a script, then mounts the package itself. */
@@ -382,6 +386,17 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await page.keyboard.press('Escape');
 	await lab.waitFor({ state: 'hidden' });
 	await page.locator('.menu-button').click();
+	await page.locator('.menu-close').click();
+	await lab.waitFor({ state: 'hidden' });
+	// A notice can stand above the header, which sticks once that has scrolled away.
+	const above = await page.evaluate(
+		() => document.querySelector('.top').getBoundingClientRect().y + scrollY
+	);
+	await page.mouse.wheel(0, viewport.height);
+	await page.waitForFunction((height) => scrollY > height, above);
+	const top = await page.evaluate(() => document.querySelector('.top').getBoundingClientRect().y);
+	assert.equal(top, 0, 'The header stays in reach once the page has scrolled');
+	await page.locator('.menu-button').click();
 	await Promise.all([page.waitForURL(origin + basePath + ROUTE.lab), lab.click()]);
 	// The Lab brings its own frame: it settles before it is left.
 	await page.waitForLoadState('networkidle');
@@ -389,6 +404,8 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await drawings.expectWholeKeyboard(page, open, ['/', ROUTE.layout]);
 	await drawings.expectSketches(page, open);
 	await expectWholeNames(page, origin, basePath);
+	await expectOwnHatching(page, open, ROUTE.layout);
+	await expectCenteredText(page, open, viewport);
 }
 
 /**
@@ -409,6 +426,7 @@ async function exerciseFrame(page, origin, basePath, onOpen) {
 	await page.keyboard.press('Enter');
 	assert.equal((await focused()).id, 'content', 'The skip link leads to the content');
 	const firstLink = page.locator('#site-menu a').first();
+	const closing = page.locator('.menu-close');
 	assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
 	await page.focus('.menu-button');
 	await page.keyboard.press('Enter');
@@ -416,9 +434,9 @@ async function exerciseFrame(page, origin, basePath, onOpen) {
 	await onOpen();
 	await page.keyboard.press('Tab');
 	assert.equal(
-		await firstLink.evaluate((link) => link === document.activeElement),
+		await closing.evaluate((button) => button === document.activeElement),
 		true,
-		'The open menu is the next keyboard stop'
+		'The open menu is the next keyboard stop, its closing button first'
 	);
 	await page.keyboard.press('Escape');
 	await firstLink.waitFor({ state: 'hidden' });

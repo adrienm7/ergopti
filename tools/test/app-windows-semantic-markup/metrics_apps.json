@@ -12,6 +12,12 @@
 				"where": "id=\"app_drilldown_modal\"",
 				"count": 1,
 				"reason": "The dimmed backdrop behind the drill-down dialog, which a click closes as Escape and the close button do; the dialog itself is the section with role dialog inside."
+			},
+			{
+				"tag": "div",
+				"where": "class=\"page-top-row\"",
+				"count": 1,
+				"reason": "The row of the title, the tabs, the search and the filters: a box of its own because Orca joins the children of a flex landmark into one line and its next-landmark command then never leaves the tabs. Layout only, no element means a row of a header."
 			}
 		],
 		"modal.js": [

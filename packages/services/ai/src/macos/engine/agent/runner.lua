@@ -81,7 +81,7 @@ local PAUSED_KEY = "llm.manual_prediction.paused"
 -- What the debug log says for each blocker of the automatic mode (the plan names them).
 local AUTO_BLOCKER_TEXT = {
 	mode = "mode", paused = "paused", ai_off = "AI off", live = "live mode",
-	ai_busy = "AI action in flight or shown", vision = "vision flow",
+	ai_busy = "AI action in flight or shown",
 	hotstring_preview = "hotstring tooltip shown", focus_blocked = "excluded field or application",
 }
 local DISABLED_KEY = "llm.manual_prediction.disabled"
@@ -204,12 +204,9 @@ end
 --- @param ... any Values of its {1}, {2}, … placeholders.
 local function show_notice(key, ...)
 	local text = i18n.format(key, ...)
-	local ok_tooltip, tooltip = pcall(require, "core.ui.ui.tooltip")
-	local ok_show, shown = false, nil
-	if ok_tooltip and type(tooltip) == "table" and type(tooltip.show) == "function" then
-		ok_show, shown = pcall(tooltip.show, text, true, true)
-	end
-	if not ok_show or shown ~= true then
+	-- A failure is handed back as its message, which is not true either.
+	local _, shown = pcall(function() return require("core.ui.ui.tooltip").show(text, true, true) end)
+	if shown ~= true then
 		Logger.warn(LOG, "Agent notice '%s' was not shown: %s.", key, tostring(shown))
 	end
 end
@@ -219,8 +216,8 @@ end
 --- @param method string Function the module must expose.
 --- @return table|nil module The module, or nil after logging why it is unavailable.
 local function dependency(name, method)
-	local ok, module = pcall(require, name)
-	if not ok or type(module) ~= "table" or type(module[method]) ~= "function" then
+	local _, module = pcall(require, name)
+	if type(module) ~= "table" or type(module[method]) ~= "function" then
 		Logger.error(LOG, "Agent impossible: '%s.%s' is unavailable (%s).", name, method, tostring(module))
 		return nil
 	end
@@ -271,9 +268,7 @@ end
 --- @param value string The setting.
 --- @return boolean configured
 local function is_configured(value)
-	if value == nil or value == "" then return false end
 	local parsed = Vision.parse(value)
-	if not parsed then return false end
 	local Remote = require("ai.engine.api.remote")
 	return Agent.resolve_model(parsed, M.config(), { providers = Remote.PROVIDERS }) ~= nil
 end
@@ -323,15 +318,13 @@ local function chat(backend, payload, on_text, on_fail, use, current)
 	Remote.request_chat(backend.provider, backend.model, body, on_text, on_fail, use, current)
 end
 
---- Decodes a JSON text, raising on an invalid one (what the shared parsers expect).
+--- Decodes a JSON text for the shared parsers.
 --- @param text string
---- @return any value
+--- @return any value Nil for an invalid text.
 local function decode_json(text)
 	-- A chat answer is plain text: refused here, not reported by the codec
-	if type(text) ~= "string" or not text:match("^%s*[%[{]") then error("not a JSON text") end
-	local value, decode_error = JsonCodec.decode(text)
-	if decode_error then error(decode_error) end
-	return value
+	if not text:match("^%s*[%[{]") then return nil end
+	return (JsonCodec.decode(text))
 end
 
 --- Names the top-level keys of a decoded answer, never its values.
@@ -452,7 +445,7 @@ function M.refresh_tools(force, on_ready)
 		return
 	end
 	if _tools_waiters then
-		if on_ready then _tools_waiters[#_tools_waiters + 1] = on_ready end
+		_tools_waiters[#_tools_waiters + 1] = on_ready
 		return
 	end
 	_tools_waiters = { on_ready }
@@ -644,7 +637,6 @@ local function run_agent(generation, source, text, focus, backend, learning)
 			local consent_current = still_current
 			if session then
 				local closed_revision = engine.close_answer_surface(session)
-				if type(closed_revision) ~= "number" then return end
 				consent_current = function()
 					return still_current() and engine.current_request_revision() == closed_revision
 				end
@@ -963,7 +955,6 @@ local function auto_blocker()
 	local early = AgentPlan.auto_blocker(facts)
 	if early then return AUTO_BLOCKER_TEXT[early] end
 	local engine = package.loaded["ai.engine.prediction.engine"]
-	if type(engine) ~= "table" then return "no engine" end
 	facts.live = engine.get_live_prompt() ~= nil
 	-- An automatic next-word prediction shows before the typing pause ends: it
 	-- holds nothing back, the agent's actions replace it. Anything the user
@@ -1044,10 +1035,7 @@ end
 --- automatic requests in flight and waits for the next pause.
 --- @param buffer string|nil The typed text.
 function M.observe_typing(buffer)
-	if settings().llm_agent_mode ~= M.MODE_AUTO then
-		if _pause_timer then M.cancel_typing("mode") end
-		return
-	end
+	if settings().llm_agent_mode ~= M.MODE_AUTO then return end
 	-- With the AI off no pause is armed: a keystroke only withdraws what is
 	-- left, and the first keystroke after the switch-on arms it again.
 	if require("shortcuts.engine.ai_actions").off() then

@@ -3,7 +3,7 @@ type: article
 slug: typing-metrics-explained
 locale: en
 title: What do typing metrics like SFB and rolls mean?
-summary: Layout analyzers count how your fingers move over a text. Same-finger bigrams (SFB) are two keys in a row on one finger; rolls are smooth same-hand movements. Scissors and stretches pull fingers apart; finger load shows who does the work. Each is a percentage, and its weight in a score is a judgement call.
+summary: Layout analyzers count how your fingers move over a text. Same-finger bigrams (SFB) are two keys in a row on one finger; rolls are smooth same-hand movements. Scissors and stretches pull fingers apart; finger load shows who does the work. Each is a percentage, and its weight in a score is a judgment call.
 description: Plain definitions of every keyboard layout metric (SFB, SFS, rolls, redirects, scissors, LSB, finger load, distance, WPM) with QWERTY examples.
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson, Oulasvirta, CHI 2018)
@@ -14,7 +14,7 @@ sources:
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
     publisher: Aalto University
     accessed: 2026-12-22
-  - title: Ergo-L analyser
+  - title: Ergo-L analyzer
     url: https://ergol.org/stats/
     publisher: Ergo-L
     accessed: 2026-12-22
@@ -129,7 +129,7 @@ letters, like E, combine with almost every other letter. Pressing the same key
 twice (`ll`, `ee`) is a [same-key repeat](term:same-key-repeat), counted apart,
 because the finger does not move.
 
-**The judgement call.** Analyzers also differ on whether an SFB that jumps from
+**The judgment call.** Analyzers also differ on whether an SFB that jumps from
 the bottom row to the top row should cost more than one between neighboring
 keys. Some weigh by distance ([same-finger travel](term:same-finger-travel)).
 Ergopti Lab grades SFBs by the rows crossed and adds a distance term. The post
@@ -152,7 +152,7 @@ These metrics look at the order of hands and fingers.
 
 - **[Alternation](term:alternation)**: the hands take turns. In "the" on
   QWERTY, T is left, H right, E left. While one hand presses, the other gets
-  ready. Ergopti's site describes it as "parallelising" typing across the two
+  ready. Ergopti's site describes it as "parallelizing" typing across the two
   hands. The same keystroke study found that pairs typed by different hands are
   30 to 60 ms faster than pairs on the same hand, again summarizing earlier
   work.
@@ -258,7 +258,7 @@ These metrics matter most for French and for code, and they explain why an
 English-only layout should not be ranked on a French text without checking
 what it can type.
 
-## Why is the weight of each metric a judgement call?
+## Why is the weight of each metric a judgment call? {#why-is-the-weight-of-each-metric-a-judgement-call}
 
 Every metric above is measured; how much each one counts is chosen. Tools
 disagree:

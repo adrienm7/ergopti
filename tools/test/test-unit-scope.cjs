@@ -22,6 +22,7 @@ const Impact = require('../ci/change-impact.cjs');
 const Features = require('./lib/change-features.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
+const { trackedUnder } = require('../lib/driver-files.cjs');
 let checks = 0;
 const refuses = (action) => {
 	assert.throws(action);
@@ -113,7 +114,7 @@ const refuses = (action) => {
 	);
 	assert.ok(windows.includes('module: ${{ fromJSON(inputs.unit_scope).rows }}'));
 	assert.ok(windows.includes('UNIT_FILES: ${{ steps.unit-scope.outputs.files }}'));
-	assert.ok(windows.includes('$qualificationArgument$filesArgument'));
+	assert.ok(windows.includes('--module=$env:ERGOPTI_AHK_MODULE$filesArgument'));
 	checks++;
 }
 // A row's decision: a full scope runs it whole, a scoped one runs its list or
@@ -187,6 +188,16 @@ const refuses = (action) => {
 		)
 	);
 }
+
+// A mode no planner writes must not be read as a narrowed scope, which skips rows.
+refuses(() =>
+	UnitScope.rowDecision(
+		'linux',
+		'meta',
+		JSON.stringify({ mode: 'partial', rows: ['input'], whole: [], files: [] }),
+		'unused'
+	)
+);
 
 // ==================================================
 // ======= 2/ The rails =============================
@@ -286,14 +297,7 @@ refuses(() => UnitScope.parseSummary('partial', ['meta']));
 	const Verify = require('./verify-change.cjs');
 	const files = [expand('{ergoptia.shared}/hotstrings/data/magic_key.json')];
 	const real = Impact.planImpact(files, Impact.repositoryPorts(files));
-	const tracked = require('node:child_process')
-		.execFileSync('git', ['ls-files', '-z', '--', Features.APP_ROOT], {
-			maxBuffer: 64 * 1024 * 1024,
-			cwd: ROOT,
-			encoding: 'utf8'
-		})
-		.split('\0')
-		.filter(Boolean);
+	const tracked = trackedUnder([Features.APP_ROOT]);
 	for (const lane of Impact.LANES) {
 		assert.ok(real.lanes[lane], lane);
 		const result = UnitScope.unitScope(lane, real, (changed) =>
@@ -314,6 +318,78 @@ refuses(() => UnitScope.parseSummary('partial', ['meta']));
 		assert.ok(result.files.length < runnable.length / 4, lane + ' selects most of its suite');
 		checks++;
 	}
+}
+
+// ==================================================
+// ======= 4/ What a developer reads ================
+// ==================================================
+
+{
+	const says = (action, message) => {
+		assert.throws(action, { message });
+		checks++;
+	};
+	says(
+		() => UnitScope.parseAhkGroups('global OTHER := []'),
+		'test_framework.ahk declares no TEST_MODULE_GROUPS.'
+	);
+	says(
+		() => UnitScope.parseAhkGroups('global TEST_MODULE_GROUPS := [\n\t; none\n]'),
+		'TEST_MODULE_GROUPS lists no category.'
+	);
+	says(() => UnitScope.parseLuaGroups('M.OTHER = {}'), 'module_groups.lua declares no M.GROUPS.');
+	const catchAll = 'module_groups.lua must end with a catch-all group.';
+	says(() => UnitScope.parseLuaGroups('M.GROUPS = {\n\t-- none\n}'), catchAll);
+	assert.deepEqual(
+		UnitScope.parseLuaGroups('M.GROUPS = {\n\t{ name = "all", prefixes = {} },\n}'),
+		[{ name: 'all', prefixes: [] }]
+	);
+	const meta = [{ name: 'meta', pattern: /^meta\// }];
+	says(
+		() => UnitScope.rowOf('windows', expand('{ergoptia.windows}/tests/') + 'x/a.ahk', meta),
+		'No test category declares x/a.ahk.'
+	);
+
+	assert.deepEqual(UnitScope.distroRows('macos'), []);
+	assert.deepEqual(UnitScope.distroRows('windows'), []);
+	assert.ok(UnitScope.distroRows('linux').length > 0);
+
+	const windowsTest = expand('{ergoptia.windows}/tests/');
+	assert.equal(UnitScope.listedPath('windows', windowsTest + 'unit/a.ahk'), 'unit/a.ahk');
+	const linuxTest = expand('{ergoptia.linux}/');
+	assert.equal(UnitScope.listedPath('linux', linuxTest + 'tests/a.lua'), 'tests/a.lua');
+	says(
+		() => UnitScope.listedPath('linux', 'elsewhere/a.lua'),
+		'elsewhere/a.lua is not below ' + linuxTest
+	);
+
+	says(() => UnitScope.parseSummary('partial', ['meta']), 'Invalid unit scope: partial');
+	assert.equal(UnitScope.summary({ mode: 'scoped', rows: ['meta', 'ui'] }), 'scoped:meta,ui');
+}
+
+// The reason of a lane's scope names the file, or the tests and their rows.
+{
+	const own = [
+		{ name: 'integration', prefixes: ['tests/unit/wired/'] },
+		{ name: 'input', prefixes: ['tests/unit/hotstrings/'] },
+		{ name: 'ui', prefixes: [] }
+	];
+	const tests = ['tests/unit/menu/b.lua', 'tests/unit/hotstrings/a.lua'];
+	const file = (name) => expand('{ergoptia.linux}/') + name;
+	const source = file('hotstrings/engine/x.lua');
+	const decide = (selected, unscoped) =>
+		UnitScope.unitScope('linux', plan([source]), select(selected.map(file), unscoped), own);
+	const both = decide(tests);
+	assert.equal(both.reason, '2 test file(s) of input, ui cover the change');
+	assert.deepEqual(both.rows, ['input', 'ui']);
+	const integrationOnly = decide(['tests/unit/wired/test_c.lua']);
+	assert.equal(integrationOnly.reason, '0 test file(s) of no Unit row cover the change');
+	assert.deepEqual(integrationOnly.files, []);
+	assert.equal(decide(tests, [source]).reason, source + ' has no covering test');
+	assert.equal(scope(['package-lock.json']).reason, 'package-lock.json (shared infrastructure)');
+	const workflow = rel('github.workflows', 'ci-linux.yml');
+	assert.equal(scope([workflow]).reason, workflow + ' is a workflow file the lane reads');
+	checks++;
 }
 
 console.log(`Unit test scope: ${checks} checks passed.`);

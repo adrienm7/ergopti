@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Tray Menu / Misc Actions
 ; DESCRIPTION:
-; Standalone tray actions: metrics-frequency setter, open-personal-shortcuts, and the log-folder / today-log / error-log openers, with the personal-shortcuts file template.
+; Standalone tray actions: open-personal-shortcuts, and the log-folder / today-log / error-log openers, with the personal-shortcuts file template.
 ;
 ; Split out of menu/ui/tray_menu.ahk (the module split). tray_menu.ahk remains the module
 ; index: it declares the shared menu globals and #Include-s this file. Every
@@ -12,15 +12,6 @@
 ; ==============================================================================
 
 
-
-
-; Returns a menu callback bound to a specific check interval (in seconds).
-; Defined here rather than inline inside the menu builder so AHK captures the
-; value at call time — fat-arrow closures defined inside the loop would all
-; share the same loop-variable reference and persist only the last preset.
-_MakeFreqSetter(Seconds) {
-	return (*) => Updater_SetCheckInterval(Seconds)
-}
 
 
 ; Opens personal_shortcuts.ahk in Notepad. Same function the gesture binding

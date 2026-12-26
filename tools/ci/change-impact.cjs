@@ -104,7 +104,6 @@ const DOCS_PREFIXES = Object.freeze([
 	rel('agents') + '/',
 	'.claude/',
 	'.husky/',
-	rel('github') + '/ISSUE_TEMPLATE/',
 	expand('{ergoptia.docs}') + '/'
 ]);
 /** Markdown and licence files at the repository root. */
@@ -168,10 +167,6 @@ function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 	if (DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file)) {
 		const lanes = readers(namesOf(file));
 		return result('docs', lanes, false, [], lanes.length ? 'read by a lane source' : 'docs');
-	}
-	if (file.startsWith(SITE_PREFIX)) {
-		const lanes = readers(namesOf(file));
-		return result('site', lanes, false, [], lanes.length ? 'read by a lane source' : 'site');
 	}
 	if (file.startsWith(APP + '/')) {
 		const features = Features.domainsOfFile(file, domains);
@@ -1273,6 +1268,7 @@ module.exports = {
 	toolsIndex,
 	repositoryPorts,
 	summaryTable,
+	carriedNames,
 	main
 };
 

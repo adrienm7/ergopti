@@ -16,12 +16,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { MODULE } = require('./lib/harness.cjs');
 const { TOOLS, fresh, run, text, caseName } = require('./lib/harness.cjs');
-const { EXPIRY, SOURCE, STABLE_ID, fakeQualification } = require('./lib/fake-qualification.cjs');
 
-const state = fakeQualification({ owned: null });
 const swift = fresh('swift_xctest_evidence.cjs');
-const WORKERS = require(TOOLS + '/diagnostics/managed_http_pac_xctest_evidence.cjs').METHODS
-	.ManagedHTTPWorkerTests;
 
 const PASSING = () => run({ S: ['testA', 'testB'] }, { root: 'All tests' });
 const INCOMPLETE = {
@@ -45,30 +41,6 @@ const bare = (cases, count = summary(cases.length)) => [
 ];
 
 /** Admits a PAC receipt for the fake publication. */
-const pac = (mode, profile = STABLE_ID, methods = { P: ['testPac'] }) =>
-	swift.pacQualification(
-		{ mode, profile_id: profile, expires_at: EXPIRY, artifact: { methods } },
-		{ GITHUB_SHA: SOURCE },
-		new Date(0)
-	);
-/** Admits a Brew receipt, optionally with owned-runtime methods. */
-const brew = (mode, ownedMethods = null) => {
-	state.owned = ownedMethods && {
-		id: STABLE_ID,
-		expires_at: EXPIRY,
-		scopes: { 'macos-owned-runtime': { methods: ownedMethods } }
-	};
-	return swift.brewQualification(
-		{
-			mode,
-			profile_id: STABLE_ID,
-			expires_at: EXPIRY,
-			artifact: { path: 'x/BrewT.swift', name: 'testBrew' }
-		},
-		{ GITHUB_SHA: SOURCE },
-		new Date(0)
-	);
-};
 
 test('cleanTranscript removes terminal control sequences and normalizes newlines', () => {
 	assert.equal(swift.cleanTranscript('a\x1b]0;title\x07b\x1b]8;;link\x1b\\c'), 'abc');
@@ -256,101 +228,6 @@ test('the default repository is the checkout that holds the reader', () => {
 	assert.equal(result.failures[0].file, 'apps/x.swift');
 });
 
-test('a deferred run is judged on the Selected tests root', () => {
-	const admission = pac('deferred', 'auto');
-	const selected = run({ S: ['testA'] });
-	const result = judge(selected, admission);
-	assert.equal(result.complete, true);
-	assert.equal(result.qualification.status, 'deferred');
-	assert.equal(result.brew_qualification, undefined);
-	assert.equal(judge(run({ S: ['testA'] }, { root: 'All tests' }), admission).complete, false);
-	assert.equal(judge(selected).complete, false);
-});
-
-test('a narrow PAC deferral requires each of the twelve workers exactly once', () => {
-	const admission = pac('deferred');
-	const workers = run({ ManagedHTTPWorkerTests: WORKERS });
-	assert.equal(WORKERS.length, 12);
-	assert.equal(judge(workers, admission).complete, true);
-	const missing = { message: 'The twelve mandatory HTTP Worker cases did not complete.' };
-	const lacking = judge(run({ ManagedHTTPWorkerTests: WORKERS.slice(1) }), admission);
-	assert.equal(lacking.complete, false);
-	assert.deepEqual(lacking.failures, [missing, INCOMPLETE]);
-	const failed = workers.map((line) =>
-		line.includes(`${WORKERS[0]}]' passed`) ? line.replace(' passed ', ' failed ') : line
-	);
-	assert(judge(failed, admission).failures.some((f) => f.message === missing.message));
-	const twice = run({ ManagedHTTPWorkerTests: [...WORKERS, WORKERS[0]] });
-	assert(judge(twice, admission).failures.some((f) => f.message === missing.message));
-	// Neither a full receipt nor an unstable profile carries this obligation.
-	const other = run({ S: ['testA'] }, { root: 'All tests' });
-	assert.equal(judge(other, pac('full')).complete, true);
-	assert.equal(judge(run({ S: ['testA'] }), pac('deferred', 'auto')).complete, true);
-});
-
-test('executing a deferred case is refused under each spelling', () => {
-	const admission = pac('deferred', 'auto');
-	const message = { message: 'A deferred PAC case was unexpectedly executed.' };
-	const started = (name, ...rest) =>
-		judge([`Test Case '${name}' started.`], ...rest).failures.filter((f) =>
-			f.message.startsWith('A deferred')
-		);
-	for (const name of [
-		`-[${MODULE}Tests.ManagedHTTPWireTests testNew]`,
-		`${MODULE}Tests.ManagedHTTPWPADWireTests.testNew`,
-		`${MODULE}Tests.ManagedHTTPWorkerTests/testNew`,
-		`-[${MODULE}Tests.ManagedBootstrapDownloadTests testActualNativeBootstrapTLSFullURLPACAndArtifactPublication]`,
-		`${MODULE}Tests.ManagedBootstrapDownloadTests.testActualNativeBootstrapTLSFullURLPACAndArtifactPublication`,
-		`${MODULE}Tests.ManagedBootstrapDownloadTests/testActualNativeBootstrapTLSFullURLPACAndArtifactPublication`
-	])
-		assert.deepEqual(started(name, admission), [message], name);
-	for (const name of [
-		`-[${MODULE}Tests.ManagedHTTPWireTestsMore testNew]`,
-		`${MODULE}Tests.ManagedHTTPWireTestsMore/testNew`,
-		`x ${MODULE}Tests.ManagedHTTPWireTests.testNew`,
-		`-[${MODULE}Tests.ManagedBootstrapDownloadTests testOther]`
-	])
-		assert.deepEqual(started(name, admission), [], name);
-	const narrow = pac('deferred');
-	assert.deepEqual(started(`${MODULE}Tests.P.testPac`, narrow), [message]);
-	assert.deepEqual(started(`${MODULE}Tests.ManagedHTTPWireTests.testNew`, narrow), []);
-	assert.deepEqual(started(`${MODULE}Tests.P.testPac`, pac('full')), []);
-	assert.deepEqual(started(`${MODULE}Tests.P.testPac`), []);
-});
-
-test('executing a deferred Brew or owned-runtime case names its own scope', () => {
-	const full = pac('full');
-	const admission = brew('deferred', { Own: ['testOwn'] });
-	const result = judge(
-		[
-			`Test Case '${MODULE}Tests.BrewT.testBrew' started.`,
-			`Test Case '${MODULE}Tests.Own/testOwn' started.`
-		],
-		full,
-		admission
-	);
-	assert.deepEqual(
-		result.failures.filter((f) => f.message.startsWith('A deferred')),
-		[
-			{ message: 'A deferred owned-runtime case was unexpectedly executed.' },
-			{ message: 'A deferred Brew case was unexpectedly executed.' }
-		]
-	);
-	assert.equal(result.brew_qualification.scope, 'macos-brew-archive');
-	assert.deepEqual(result.owned_runtime_qualification, {
-		scope: 'macos-owned-runtime',
-		status: 'deferred',
-		qualified: false,
-		methods: { Own: ['testOwn'] },
-		source_sha: SOURCE,
-		profile_id: STABLE_ID,
-		expires_at: EXPIRY
-	});
-	const quiet = judge([`Test Case '${MODULE}Tests.BrewT.testBrew' started.`], full, brew('full'));
-	assert.equal(quiet.owned_runtime_qualification, undefined);
-	assert(!quiet.failures.some((f) => f.message.startsWith('A deferred')));
-});
-
 test('the reported summary keeps every digit and only a real summary line', () => {
 	const lines = (count) => bare([[A]], count);
 	assert.deepEqual(
@@ -364,15 +241,4 @@ test('the reported summary keeps every digit and only a real summary line', () =
 	});
 	assert.equal(judge(lines('noise ' + summary(1).trim())).summary, null);
 	assert.equal(judge([summary(1)]).summary, null);
-});
-
-test('every suite and every method of a deferral is matched', () => {
-	const admission = pac('deferred', STABLE_ID, { P: ['testOne', 'testTwo'], Q: ['testThree'] });
-	for (const name of [`${MODULE}Tests.P.testTwo`, `${MODULE}Tests.Q/testThree`]) {
-		const failures = judge([`Test Case '${name}' started.`], admission).failures;
-		assert(
-			failures.some((f) => f.message === 'A deferred PAC case was unexpectedly executed.'),
-			name
-		);
-	}
 });

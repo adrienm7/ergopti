@@ -29,6 +29,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const WINDOWS = repoPaths.abs('ergoptia.windows');
 // Each word was measured on v2.0.26 with /validate. The documentation also lists
@@ -97,9 +98,9 @@ for (const line of REFUSED)
 for (const line of ACCEPTED)
 	if (findings(line).length !== 0) throw new Error(`self-test: refused: ${line}`);
 
-const files = fs
-	.readdirSync(WINDOWS, { recursive: true })
-	.filter((name) => name.endsWith('.ahk') && !name.split(path.sep).includes('vendor'));
+const files = filesUnder(WINDOWS, (name) => name === 'vendor')
+	.filter((file) => file.endsWith('.ahk'))
+	.map((file) => path.relative(WINDOWS, file));
 if (files.length < 500) throw new Error(`only ${files.length} AutoHotkey files found`);
 let failures = 0;
 for (const name of files) {

@@ -51,7 +51,7 @@ helpers.describe("storage owned: detached value copy (engine-storage-owned)", fu
 		helpers.assert_true(rawequal(Owned.copy(NULL), NULL))
 		helpers.assert_eq(Owned.copy(0), 0)
 		helpers.assert_eq(Owned.copy(-2.5), -2.5)
-		helpers.assert_eq(1 / Owned.copy(-0.0), -math.huge, "negative zero keeps its sign")
+		helpers.assert_eq(1 / Owned.copy(tonumber("-0.0")), -math.huge, "negative zero keeps its sign")
 	end)
 
 	helpers.it("names each refusal", function()
@@ -91,7 +91,7 @@ helpers.describe("storage owned: detached value copy (engine-storage-owned)", fu
 			end)
 		end
 		with_codec(function() return 0 end, function(Isolated)
-			raises(function() Isolated.copy(-0.0) end, "numeric backup cannot round-trip")
+			raises(function() Isolated.copy(tonumber("-0.0")) end, "numeric backup cannot round-trip")
 		end)
 	end)
 end)
@@ -101,6 +101,8 @@ helpers.describe("storage owned: captured identities (engine-storage-owned)", fu
 		helpers.assert_true(Owned.equal(NULL, NULL))
 		helpers.assert_eq(Owned.equal(NULL, nil), false)
 		helpers.assert_eq(Owned.equal(nil, NULL), false)
+		helpers.assert_eq(Owned.equal(NULL, {}), false, "null is not an empty table")
+		helpers.assert_eq(Owned.equal({}, NULL), false, "an empty table is not null")
 		helpers.assert_eq(Owned.equal(1, "1"), false)
 		helpers.assert_eq(Owned.equal(1, 2), false)
 		helpers.assert_true(Owned.equal("a", "a"))

@@ -25,7 +25,7 @@ local MODULES = {
 
 M.ROOT = "/repo"
 -- Where the driver sits under a project root, as the checker expects it.
-M.DRIVER_REL = "/apps/" .. require("core.fs.engine.app_dirs").macos.folder_name:lower() .. "/src/macos"
+M.DRIVER_REL = "/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]
 M.DRIVER = M.ROOT .. M.DRIVER_REL
 M.RESOLVED_BIN = "/fixture/ollama"
 M.NATIVE_DIR = "/fixture/ollama-native-http"

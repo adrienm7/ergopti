@@ -633,81 +633,69 @@ _AHK04_UIAWrapperIsLosslessOnFailure() {
 ; ===== 1.5) Fired-metric transaction =====
 ; =========================================
 
+; Types Text through the keyboard hook's own callback, which owns the fire log.
+_AHK04_TypeThroughHook(Text) {
+	for Char in StrSplit(Text) {
+		_OnPrefixChar(0, Char, (*) => 0, (*) => true)
+		_PrefixCancelRender()
+	}
+}
+
+; The erase, the text and the end character are one burst, so a refused output
+; leaves the line as typed: no metric, no ring entry, nothing still held.
 _AHK04_FireMetricImpl() {
-	global _HSE_FireLogQueue, _AHK04_SendCalls, _PrefixWatcherSuppressed
-	; Fail each of the legacy recorder's three stages independently. The ring may
-	; reflect only output that the hook explicitly confirmed; a fire metric may
-	; appear only after erase, replacement, and end character all succeeded.
+	global _HSE_FireLogQueue, _HSE_FireLogScheduled, _AHK04_SendCalls, _PrefixWatcherSuppressed
+	global HSE_Buffer, _PrefixBuffer
+	HSE_TestReset()
+	; The reset gave the drain back to its timer, which would empty the queue read here.
+	_HSE_FireLogScheduled := true
+	CreateHotstring("", "ab", "R", Map("Category", "autocorrection", "Section", "common"))
+	_PrefixBuffer := ""
 	_LSCResetFrom(["seed"])
-	_AHK04_SetSendVerdicts(false)
-	Fired := _HotstringDispatch("R", " ", "{BackSpace 2}", "b", true, false,
-		0, 2, "ab", "autocorrection", "common", false)
-	AssertEqual(false, Fired,
-		"the recorder callback must propagate a failed first send")
-	AssertEqual(1, _AHK04_SendCalls.Length,
-		"a failed erase must abort before replacement or end-character output")
-	AssertEqual(0, _HSE_FireLogQueue.Length,
-		"failed output must enqueue zero fired metrics")
-	AssertEqual("seed", GetLastSentCharacterAt(-1),
-		"a failed first stage must leave the ring unchanged")
-	AssertEqual(0, _PrefixWatcherSuppressed,
-		"a failed first stage must release prefix suppression synchronously")
-	AssertEqual(0, Keystats.synth_active,
-		"a failed first stage must release synthetic attribution synchronously")
+	_AHK04_SetSendVerdict(false)
+	_AHK04_TypeThroughHook("ab ")
+	AssertEqual(1, _AHK04_SendCalls.Length, "the output is attempted once, whole")
+	AssertEqual("{BackSpace 3}{Text}R ", _AHK04_SendCalls[1].Args[1],
+		"erase, replacement and end character are one burst")
+	AssertEqual(0, _HSE_FireLogQueue.Length, "failed output must enqueue zero fired metrics")
+	AssertEqual("ab ", HSE_Buffer, "failed output leaves the engine on what was typed")
+	AssertEqual("seed", GetLastSentCharacterAt(-1), "failed output must leave the ring unchanged")
+	AssertEqual(0, _PrefixWatcherSuppressed, "failed output must release prefix suppression synchronously")
+	AssertEqual(0, Keystats.synth_active, "failed output must release synthetic attribution synchronously")
+	AssertEqual(0, Keystats.synth_owners.Length, "failed output must leave no synthetic owner")
 
-	_HSE_FireLogQueue := []
-	_LSCResetFrom(["seed"])
-	_AHK04_SetSendVerdicts(true, false)
-	Fired := _HotstringDispatch("R", " ", "{BackSpace 2}", "b", true, false,
-		0, 2, "ab", "autocorrection", "common", false)
-	AssertEqual(false, Fired,
-		"the recorder callback must propagate a failed replacement send")
-	AssertEqual(2, _AHK04_SendCalls.Length,
-		"a failed replacement must abort before end-character output")
-	AssertEqual(0, _HSE_FireLogQueue.Length,
-		"erase-only partial output must enqueue zero fired metrics")
-	AssertEqual("seed", GetLastSentCharacterAt(-1),
-		"the erase stage is intentionally excluded from the emitted-character ring")
-	AssertEqual(0, _PrefixWatcherSuppressed,
-		"a failed second stage must release prefix suppression synchronously")
-	AssertEqual(0, Keystats.synth_active,
-		"a failed second stage must release synthetic attribution synchronously")
+	HSE_FeedReset(true)
+	_PrefixBuffer := ""
+	_AHK04_SetSendVerdict(true)
+	_AHK04_TypeThroughHook("ab ")
+	AssertEqual(1, _AHK04_SendCalls.Length, "successful output is one burst")
+	AssertEqual(1, _HSE_FireLogQueue.Length, "successful output must enqueue exactly one fired metric")
+	Row := _HSE_FireLogQueue[1]
+	AssertTrue(Row.Trigger == "ab" && Row.Replacement == "R", "the metric names the entry that fired")
+	AssertEqual("autocorrection", Row.Category)
+	AssertEqual("R ", HSE_Buffer, "successful output is what the engine reads")
+	AssertEqual(" ", GetLastSentCharacterAt(-1), "success must commit the final end character to the ring")
+}
 
-	_HSE_FireLogQueue := []
-	_LSCResetFrom(["seed"])
-	_AHK04_SetSendVerdicts(true, true, false)
-	Fired := _HotstringDispatch("R", " ", "{BackSpace 2}", "b", true, false,
-		0, 2, "ab", "autocorrection", "common", false)
-	AssertEqual(false, Fired,
-		"the recorder callback must propagate a failed end-character send")
-	AssertEqual(3, _AHK04_SendCalls.Length,
-		"end-character failure must occur only after erase and replacement succeeded")
-	AssertEqual(0, _HSE_FireLogQueue.Length,
-		"replacement-only partial output must enqueue zero fired metrics")
-	AssertEqual("R", GetLastSentCharacterAt(-1),
-		"the ring must retain only the replacement stage proven to reach the screen")
-	AssertEqual(0, _PrefixWatcherSuppressed,
-		"a failed third stage must release prefix suppression synchronously")
-	AssertEqual(0, Keystats.synth_active,
-		"a failed third stage must release synthetic attribution synchronously")
-
-	_HSE_FireLogQueue := []
-	_LSCResetFrom(["seed"])
-	_AHK04_SetSendVerdicts(true, true, true)
-	Fired := _HotstringDispatch("R", " ", "{BackSpace 2}", "b", true, false,
-		0, 2, "ab", "autocorrection", "common", false)
-	AssertEqual(true, Fired,
-		"successful callback output must report one fire")
-	AssertEqual(1, _HSE_FireLogQueue.Length,
-		"successful output must enqueue exactly one fired metric")
-	AssertEqual(3, _AHK04_SendCalls.Length,
-		"the legacy recorder path must preserve its three ordered send stages")
-	AssertEqual(" ", GetLastSentCharacterAt(-1),
-		"full success must commit the final end character to the ring")
+; Runs Body isolated, with the keyboard hook ready to fire: hotstrings on, a field focused.
+_AHK04_WithReadyHook(Body) {
+	global CategoryEnabled, Features, _PrefixFocusedControlToken
+	Saved := { Categories: CategoryEnabled, Features: Features, Focus: _PrefixFocusedControlToken }
+	try {
+		CategoryEnabled := Map("Hotstrings", true)
+		Features := Map()
+		_PrefixFocusedControlToken := 1
+		_AHK04_RunIsolated(Body)
+	} finally {
+		CategoryEnabled := Saved.Categories
+		Features := Saved.Features
+		_PrefixFocusedControlToken := Saved.Focus
+		HSE_RegistryClear()
+	}
 }
 
 _AHK04_FireMetricsFollowTheSendVerdict() {
-	_AHK04_RunIsolated(_AHK04_FireMetricImpl)
+	_AHK04_WithReadyHook(_AHK04_FireMetricImpl)
 }
 
 Test("hotstrings: send primitives propagate false (AHK-04-send-transaction)",

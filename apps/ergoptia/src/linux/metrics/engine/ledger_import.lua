@@ -43,6 +43,7 @@ local M = {}
 local Json = require("core.text.engine.json")
 local Queries = require("metrics.engine.queries")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
+local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local MetricsLedger = require("metrics.engine.ledger")
 local Timings = require("core.timing.engine.timings")
 
@@ -461,6 +462,13 @@ function M.new(opts)
 			created_at = type(obj.created_at) == "string" and obj.created_at or opts.now_ts() }
 	end
 
+	--- Why a folder's ledger waits for a newer app; nil when this one reads it.
+	local function newer_ledger(path, stat)
+		local head = fs.read_range(path, 0, math.min(stat.size, LedgerVersion.HEAD_BYTES))
+		-- An unreadable ledger is reported by the proof of its prefix.
+		return type(head) == "string" and LedgerVersion.refusal(head) or nil
+	end
+
 	--- Asks for another reading of the devices with sealed rows, when this device
 	--- holds other keys than at the last one.
 	--- @return boolean asked False when the store refused.
@@ -485,6 +493,7 @@ function M.new(opts)
 				local stat = fs.stat(path)
 				local descriptor, unidentified
 				if stat and stat.size > 0 then descriptor, unidentified = descriptor_of(device_id) end
+				if descriptor then unidentified = newer_ledger(path, stat) end
 				if unidentified then
 					warn_once(device_id, unidentified)
 				elseif descriptor then

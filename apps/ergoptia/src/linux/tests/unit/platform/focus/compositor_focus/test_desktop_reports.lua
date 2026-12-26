@@ -82,6 +82,7 @@ helpers.describe("desktop focus worker: one report's arguments", function()
 	for _, case in ipairs({
 		{ "a class that is no text", { 5, "t", "1", "9" }, "malformed argument" },
 		{ "a NUL in the title", { "c", "t\0u", "1", "9" }, "malformed argument" },
+		{ "a class that starts with a NUL", { "\0c", "t", "1", "9" }, "malformed argument" },
 		{ "an oversized class", { ("c"):rep(257), "t", "1", "9" }, "oversized argument" },
 		{ "an oversized title", { "c", ("t"):rep(2049), "1", "9" }, "oversized argument" },
 		{ "an oversized id", { "c", "t", "1", ("i"):rep(129) }, "oversized argument" },
@@ -206,6 +207,7 @@ helpers.describe("desktop focus worker: what it asks GNOME Shell", function()
 		local silent = run_gnome({ function(world)
 			GDBus.report(world, ":1.99", "Cleared")
 			fired[1] = GDBus.elapse(world, SILENCE_MS)
+			helpers.assert_true(world.loop.running, "a silence is no failure")
 			fired[2] = GDBus.elapse(world, SILENCE_MS)
 		end })
 		helpers.assert_eq(reported(silent), { { kind = "extension", state = "active", silent = true } },
@@ -241,14 +243,15 @@ end)
 
 --- Runs a worker for KWin whose isScriptLoaded gives these answers in turn.
 --- @param answers table Array of { type, value } or false for no answer.
+--- @param refuses boolean|nil Whether KWin refuses to read its settings again.
 --- @return table world
-local function run_kwin(answers)
+local function run_kwin(answers, refuses)
 	local function done() return "()", {} end
 	return GDBus.new({ service = KDE, owner = SHELL, steps = { function(world)
 		world.fired = GDBus.elapse(world, SILENCE_MS)
 		leave(world)
 	end }, services = {
-		unloadScript = function() return "(b)", { true } end, start = done, reconfigure = done,
+		unloadScript = function() return "(b)", { true } end, start = done, reconfigure = not refuses and done or function() end,
 		isScriptLoaded = function()
 			local answer = table.remove(answers, 1)
 			if answer then return answer[1], { answer[2] } end
@@ -278,6 +281,11 @@ helpers.describe("desktop focus worker: what it asks KWin", function()
 			helpers.assert_eq(world.fired, 0, "KWin has no silence to wait for")
 		end)
 	end
+
+	helpers.it("(text-automation-visible) a KWin that refuses to read its settings again is still asked", function()
+		local world = run_kwin({ NOT_LOADED, NOT_LOADED }, true)
+		helpers.assert_eq({ world.ok, called(world), world.leaked, world.unfreed_errors }, { true, RETRIED, {}, 0 })
+	end)
 
 	helpers.it("(text-automation-visible) the script is reloaded and asked for by its package's name", function()
 		local world = run_kwin({ NOT_LOADED, LOADED })

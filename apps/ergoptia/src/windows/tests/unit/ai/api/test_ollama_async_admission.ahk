@@ -78,6 +78,7 @@ class _OAAD_Scene {
 				Item.Fn.DefineProp("Call", Item.Saved)
 			else
 				Item.Fn.DeleteProp("Call")
+			TestTimersHold(Item.Fn, false)
 		}
 		for Name, Item in this.Saved
 			%Name% := Item.Present ? Item.Value : unset
@@ -92,6 +93,7 @@ class _OAAD_Scene {
 	; Handler receives the replaced function first, then its arguments.
 	Replace(Fn, Handler) {
 		this.Replaced.Push({Fn: Fn, Saved: Fn.HasOwnProp("Call") ? Fn.GetOwnPropDesc("Call") : 0})
+		TestTimersHold(Fn, true)
 		Fn.DefineProp("Call", {Call: Handler})
 	}
 

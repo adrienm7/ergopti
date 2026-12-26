@@ -30,6 +30,7 @@ const path = require('path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
 const { scriptTokens } = require('../lib/script-source.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TESTS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows', 'tests');
@@ -109,24 +110,9 @@ const NOT_RUN_ALL = new Set(['e2e', 'fixtures', 'stubs', 'scratch_test_dir']);
  * @returns {string[]} Absolute POSIX-style paths.
  */
 function discoverTestFiles() {
-	const files = [];
-	const walk = (dir) => {
-		let entries = [];
-		try {
-			entries = fs.readdirSync(dir, { withFileTypes: true });
-		} catch {
-			return;
-		}
-		for (const e of entries) {
-			if (e.isDirectory()) {
-				if (!NOT_RUN_ALL.has(e.name)) walk(path.join(dir, e.name));
-			} else if (/^test_.+\.ahk$/i.test(e.name)) {
-				files.push(path.join(dir, e.name).replace(/\\/g, '/'));
-			}
-		}
-	};
-	walk(TESTS_DIR);
-	return files;
+	return filesUnder(TESTS_DIR, (name) => NOT_RUN_ALL.has(name))
+		.filter((file) => /^test_.+\.ahk$/i.test(path.basename(file)))
+		.map((file) => file.replace(/\\/g, '/'));
 }
 
 /**

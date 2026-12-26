@@ -18,7 +18,7 @@ local M = {}
 
 -- What a registry client offers (layouts/engine/registry and engine/composer).
 local REGISTRY = { "refresh", "install", "uninstall", "select", "install_system", "add_source", "composer_open",
-	"composer_save", "composer_emulate", "source_open", "source_save", "source_export", "source_export_step",
+	"composer_save", "composer_emulate", "source_open", "source_save", "source_saved", "source_export", "source_export_step",
 	"studio_list", "studio_save", "studio_remove", "studio_corpus", "studio_profile_load", "studio_profile_save",
 	"studio_workspace_load", "studio_workspace_save", "studio_setup_stub" }
 

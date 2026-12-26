@@ -11,7 +11,7 @@
 --- 1. One chain, one judgement: a later partial or final render of the same
 ---    request is the same display, not a new one.
 --- 2. The shared overrun line (_shared/core/logger/engine/perf_budget.lua), so
----    tools/dev/field-log-analyse.py reads the three drivers with one pattern.
+---    tools/dev/field-report/field-log-analyse.py reads the three drivers with one pattern.
 --- 3. The clock and the budget reader are ports, so a test drives both.
 --- ==============================================================================
 

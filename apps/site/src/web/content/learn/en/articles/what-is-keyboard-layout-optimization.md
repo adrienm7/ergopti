@@ -46,7 +46,7 @@ sources:
     url: https://ergol.org/
     publisher: Ergo-L
     accessed: 2026-12-21
-  - title: Ergo-L analyser
+  - title: Ergo-L analyzer
     url: https://ergol.org/stats/
     publisher: Ergo-L
     accessed: 2026-12-21
@@ -195,7 +195,7 @@ and the [weighted score](term:weighted-score) is the sum of each metric times
 its weight. Rewards such as rolls count with the opposite sign to penalties
 such as SFBs.
 
-The weights are a judgement, not a law of nature. One tool may say an SFB
+The weights are a judgment, not a law of nature. One tool may say an SFB
 costs five times a scissor; another may say three. Each analyzer makes its own
 choices, and they disagree:
 
@@ -204,7 +204,7 @@ choices, and they disagree:
   built from distance, finger use and same-finger and same-hand counts.
 - [genkey](https://github.com/semilin/genkey) evaluates and generates layouts
   with adjustable weights; its author used it to make the Semimak layout.
-- [Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer) analyses layouts and can
+- [Oxeylyzer](https://github.com/O-X-E-Y/oxeylyzer) analyzes layouts and can
   generate new ones or improve an existing one for a chosen language.
 - [cmini](https://github.com/Apsu/cmini) is a layout analyzer in the form of a
   Discord bot. It shows statistics for a layout rather than one total.

@@ -41,6 +41,7 @@ const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED_ROOT = path.join(ROOT, 'apps/ergoptia/src/_shared');
@@ -59,14 +60,8 @@ const DECLARED_UNREACHABLE = {};
 
 const errors = [];
 
-function walk(dir, acc = []) {
-	if (!fs.existsSync(dir)) return acc;
-	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-		const p = path.join(dir, e.name);
-		if (e.isDirectory()) walk(p, acc);
-		else acc.push(p);
-	}
-	return acc;
+function walk(dir) {
+	return fs.existsSync(dir) ? filesUnder(dir) : [];
 }
 
 /** Every driver + tools file that could name a shared module. */

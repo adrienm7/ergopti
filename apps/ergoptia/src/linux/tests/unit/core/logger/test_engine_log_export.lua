@@ -148,36 +148,9 @@ end)
 -- ================================
 
 helpers.describe("log export: scrub rules", function()
-	-- One row per rule of log_export.toml: the line, then what survives.
-	local CASES = {
-		{ "a Auto-expand: SECRET", "a Auto-expand: " },
-		{ "a Terminator-expand: SECRET", "a Terminator-expand: " },
-		{ "a KL_LogHotstring: trigger=SECRET", "a KL_LogHotstring: trigger=" },
-		{ "a Fire-log drain failed for trigger SECRET", "a Fire-log drain failed for trigger " },
-		{ "a PROMPT (12) -> SECRET", "a PROMPT (12) -> " },
-		{ "a STREAM chunk (3c): SECRET", "a STREAM chunk (3c): " },
-		{ "a KEEP: keystroke SECRET", "a KEEP: keystroke " },
-		{ "a DISMISS: keystroke SECRET", "a DISMISS: keystroke " },
-		{ "a OnChar error for char SECRET", "a OnChar error for char " },
-		{ "a UIA wrap error for char SECRET", "a UIA wrap error for char " },
-		{ "a DBG calling TooltipShow: n=1 first=SECRET", "a DBG calling TooltipShow: n=1 first=" },
-		{ "a Raw (4c): SECRET", "a Raw (4c): " },
-		{ "a Opening the selected url SECRET", "a Opening the selected url " },
-		{ "a Handed the selected path SECRET", "a Handed the selected path " },
-		{ "a Registry navigation to SECRET", "a Registry navigation to " },
-		{ "a inject(): bc=2 text=SECRET", "a inject(): bc=2 text=" },
-		{ "a Cannot deliver 'SECRET", "a Cannot deliver '" },
-		{ "a selection window opened — typing SECRET", "a selection window opened — typing " },
-		{ "a «SECRET", "a «" },
-	}
-
-	helpers.it("cuts every rule where log_export.toml says", function()
-		for _, case in ipairs(CASES) do
-			local kept, withheld = Export.scrub_line(case[1])
-			helpers.assert_eq(kept, case[2] .. W, case[1])
-			helpers.assert_eq(withheld, true, case[1])
-		end
-		helpers.assert_eq(#Data.rules, #CASES, "a new rule needs its case here")
+	-- Each rule has its line in log_export_vectors.json, which the log export
+	-- contract requires and test_log_export_vectors.lua replays.
+	helpers.it("reads the archive settings from log_export.toml", function()
 		helpers.assert_eq({ Data.days, Data.name_prefix, Data.extension, Data.crash_report_extension,
 			Data.withheld }, { 3, ARCHIVE_PREFIX, ".zip", ".json", W })
 	end)
@@ -234,5 +207,45 @@ helpers.describe("log export: scrubbed text", function()
 
 	helpers.it("refuses anything but a string", function()
 		raises_at_caller(function() Export.scrub_text(nil) end, "text must be a string")
+	end)
+end)
+
+helpers.describe("log export: crash reports and joined lines", function()
+	local CrashReport = require("diagnostics.engine.reports.crash_report")
+	local STAMP = "2026-11-25 10:00:00:000"
+	local TYPED = { "bleu indigo", "vert olive", "zzq", "cerise noire", "12 allée Imaginaire", "lundi matin" }
+	local RECORDS = {
+		"[TRACE] [inject] inject(): bc=3 text='bleu indigo'",
+		"[DEBUG] [expander] Auto-expand: 'zzq' → 'vert olive'.",
+		"[DEBUG] [llm] STREAM chunk (9 bytes): 'cerise noire'",
+		"[DEBUG] [expander] Terminator-expand: 'zzq' → '12 allée Imaginaire'.",
+		"[INFO] [llm] Model answered «lundi matin»",
+	}
+
+	--- The report document the drivers write, with these records as its log tail.
+	local function report(records)
+		local tail = {}
+		for _, record in ipairs(records) do tail[#tail + 1] = STAMP .. " " .. record end
+		return CrashReport.encode(CrashReport.build({ driver = "linux", error_msg = "boom",
+			log_tail = table.concat(tail, "\n") }))
+	end
+
+	helpers.it("keeps no typed text of a log tail, whatever record comes first", function()
+		for first = 1, #RECORDS do
+			local records = {}
+			for offset = 0, #RECORDS - 1 do records[#records + 1] = RECORDS[(first + offset - 1) % #RECORDS + 1] end
+			local out = Export.scrub_text(report(records))
+			for _, typed in ipairs(TYPED) do
+				helpers.assert_true(not out:find(typed, 1, true), records[1] .. " first keeps " .. typed)
+			end
+			helpers.assert_true(out:find('"error_msg": "boom"', 1, true) ~= nil, "the rest of the report stays")
+		end
+	end)
+
+	helpers.it("does not take a cut from beyond another marker", function()
+		helpers.assert_eq(Export.scrub_line("PROMPT (12 chars) orange amère\\nSTREAM chunk (4 bytes): 'prune' -> done"),
+			"PROMPT (" .. W)
+		helpers.assert_eq(Export.scrub_line("PROMPT (1 chars) m -> x «y»"), "PROMPT (1 chars) m -> " .. W,
+			"a marker after the cut leaves it")
 	end)
 end)

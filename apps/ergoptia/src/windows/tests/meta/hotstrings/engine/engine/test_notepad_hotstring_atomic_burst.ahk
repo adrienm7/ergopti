@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Modern literal output uses a retained native edit owner and commits only after
 ; verified completion. Keyboard/paste strategies must not re-enter this route.
-; Legacy compatibility callbacks retain their separate indivisible send contract.
+; The clipboard sender the other callers use keeps its indivisible erase and paste.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -70,12 +70,9 @@ _NHAB_AssertNativeRoute(Dispatch := unset, Begin := unset) {
 
 _NHAB_NotepadEraseAndPasteAreOneBurst() {
 	_NHAB_AssertNativeRoute()
-	Legacy := _DriverFuncBody("_HotstringDispatch")
 	Sender := _DriverFuncBody("SendInstant")
-	Assert(Legacy != "" && Sender != "", "legacy callback send owners must exist")
-	AssertContains(Legacy, "try Pasted := SendInstant(Replacement . EndChar, BackSpaceSeq)",
-		"the separate compatibility callback must retain its indivisible erase/paste burst")
-	AssertContains(Sender, 'TextSender_SendBatch(Prefix . "^v")', "the compatibility sender must retain its single batch")
+	Assert(Sender != "", "the clipboard sender must exist")
+	AssertContains(Sender, 'TextSender_SendBatch(Prefix . "^v")', "the clipboard sender must erase and paste in a single batch")
 }
 
 _NHAB_RequirePolicyRefusal(Dispatch, Begin, Expected) {

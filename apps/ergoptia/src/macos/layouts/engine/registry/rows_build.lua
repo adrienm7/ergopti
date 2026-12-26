@@ -112,7 +112,7 @@ end
 -- ==============================
 -- ==============================
 
---- Disables and deletes one build; fn(ok, reason).
+--- Disables and deletes one build; fn(ok), the reason in the log.
 --- @param deps table
 --- @param build table { name, path }
 --- @param on_done function
@@ -120,15 +120,15 @@ local function retire(deps, build, on_done)
 	deps.disable_source(build.name, build.name, function(disabled, _, reason)
 		if not disabled then
 			Logger.warn(LOG, "The build '%s' could not be disabled: %s.", build.name, tostring(reason))
-			return on_done(false, "disable_failed")
+			return on_done(false)
 		end
 		local deleted, delete_err = deps.delete_build(build.path)
 		if deleted == false or deps.exists(build.path) then
 			Logger.warn(LOG, "The build file '%s' could not be deleted: %s.", build.path, tostring(delete_err))
-			return on_done(false, "delete_failed")
+			return on_done(false)
 		end
 		Logger.info(LOG, "Retired the build '%s'; the system lists it until the next login.", build.name)
-		on_done(true, nil)
+		on_done(true)
 	end)
 end
 
@@ -367,10 +367,8 @@ end
 function M.retire_all(on_done, deps)
 	local record, record_err = read_record(deps)
 	if not record then return on_done(false, record_err) end
-	if record.current ~= nil then
-		record.pending_removal[#record.pending_removal + 1] = record.current
-		record.current = nil
-	end
+	record.pending_removal[#record.pending_removal + 1] = record.current
+	record.current = nil
 	retry_pending(deps, record, function()
 		local written, write_err = write_record(deps, record)
 		if not written then return on_done(false, write_err) end
