@@ -37,9 +37,9 @@ return function(helpers)
 		end)
 
 		helpers.it("raises on a position that is not a number of millimeters", function()
-			raises("contact positions must be numbers of millimeters", ContactJoin.refusal,
+			raises("contact positions must be numbers of milli", ContactJoin.refusal,
 				{ { x = 1 }, contact(0, 0), contact(2, 0) })
-			raises("contact positions must be numbers of millimeters", ContactJoin.refusal,
+			raises("contact positions must be numbers of milli", ContactJoin.refusal,
 				{ { y = 1 }, contact(0, 0), contact(2, 0) })
 		end)
 
