@@ -21,14 +21,12 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
+const { expand, REPO_ROOT } = require('../../lib/repo-paths.cjs');
 
 const COPIED = [
 	'manifest/paths.json',
 	'package.json',
-	'tools/lib',
-	'tools/mutation',
-	'tools/test/lib'
+	...['lib', 'mutation', 'test/lib'].map((folder) => expand(`{tools}/${folder}`))
 ];
 const MODULE = 'shop.mutation.json';
 const SHOP = 'SPARE = 5\n\n\ndef total(price, count):\n    return price * count\n';
@@ -51,7 +49,7 @@ function checkCommand() {
 	const run = (command, args) =>
 		spawnSync(command, args, { cwd: root, encoding: 'utf8', env: { ...process.env, CI: '' } });
 	const judge = (...flags) => {
-		const args = ['tools/mutation/run.cjs', MODULE, '--workers=1', ...flags];
+		const args = [expand('{tools}/mutation/run.cjs'), MODULE, '--workers=1', ...flags];
 		const { status, stdout, stderr } = run(process.execPath, args);
 		return { status, said: `${stdout}${stderr}` };
 	};
