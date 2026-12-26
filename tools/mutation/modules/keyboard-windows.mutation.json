@@ -129,5 +129,857 @@
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{keyboard.package}/src/windows/engine/capsword_state.ahk",
+			"source": "CapsWordActivationToggle(Ports := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the argument is only asked whether it is a Map of replacements: any string, empty or not, means no replacement"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/capsword_state.ahk",
+			"source": "CapsWordDeactivate(Ports := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the argument is only asked whether it is a Map of replacements: any string, empty or not, means no replacement"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/capsword_state.ahk",
+			"source": "CapsWordHandleAutoOff(Reason, Kind, Ports := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the argument is only asked whether it is a Map of replacements: any string, empty or not, means no replacement"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/capsword_state.ahk",
+			"source": "CapsWordSyncLed(Ports := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the argument is only asked whether it is a Map of replacements: any string, empty or not, means no replacement"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/altgr_criteria.ahk",
+			"source": "if !TapHoldIsActive(TapHold, \"alt_gr\")",
+			"original": "!TapHoldIsActive(TapHold, \"alt_gr\")",
+			"replacement": "(false)",
+			"reason": "an inactive tap-hold (absent, switched off, empty or skipped by a game) reads as no hold layer and no hold modifier, so AltGrHoldIsNative answers true on the next line: tried switched off with a Ctrl hold"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/altgr_family.ahk",
+			"source": "AltGrFamilyFollow(Hkl, BusyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the busy check is only asked whether it is an object with a call; 0 and 1 are both a number without one, and the default is taken for either"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/altgr_family.ahk",
+			"source": "AltGrFamilyResetProbes(ProbeFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the probe is only asked whether it is an object with a call; 0 and 1 are both a number without one, and the default is taken for either"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/altgr_family.ahk",
+			"source": "global _AltGrFamilyProbeFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the probe is only asked whether it is an object with a call; 0 and 1 are both a number without one, and the default is taken for either"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/altgr_family.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/copilot/copilot_chord.ahk",
+			"source": "CopilotSwallowChord(SendFn := 0, RetractFn := 0, IsLogicallyDownFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default of a test seam, only asked whether it is an object: 1 is no more one than 0 is",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/copilot/copilot_chord.ahk",
+			"source": "CopilotSwallowChord(SendFn := 0, RetractFn := 0, IsLogicallyDownFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default of a test seam, only asked whether it is an object: 1 is no more one than 0 is",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/copilot/copilot_chord.ahk",
+			"source": "CopilotSwallowChord(SendFn := 0, RetractFn := 0, IsLogicallyDownFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default of a test seam, only asked whether it is an object: 1 is no more one than 0 is",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/copilot/copilot_chord.ahk",
+			"source": "CopilotChordIsHeld(IsDownFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default of a test seam, only asked whether it is an object: 1 is no more one than 0 is"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/copilot/copilot_chord.ahk",
+			"source": "CopilotReplayChord(PressFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default of a test seam, only asked whether it is an object: 1 is no more one than 0 is"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/copilot/copilot_chord.ahk",
+			"source": "CopilotReportRelease(Result, WarnFn := 0, ThresholdMs := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default of a test seam, only asked whether it is an object: 1 is no more one than 0 is"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/space.ahk",
+			"source": "SpanStart := HSEMatch != \"\" ? HotPath_SpanTrace(\"hotstring.expand\") : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the start of the span is only read when a hotstring matched, and it then comes from HotPath_SpanTrace"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/space.ahk",
+			"source": "if IsSet(_HSE_QueueFireLog)",
+			"original": "IsSet(_HSE_QueueFireLog)",
+			"replacement": "(true)",
+			"reason": "the call is under a bare try: with the function absent it throws there and nothing follows; tried without the watcher loaded"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/space.ahk",
+			"source": "if IsSet(_ResetPrefixBuffer)",
+			"original": "IsSet(_ResetPrefixBuffer)",
+			"replacement": "(true)",
+			"reason": "the call is under a bare try: with the function absent it throws there and nothing follows; tried without the watcher loaded"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/space.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried by reading A_IsCritical during the press"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/space.ahk",
+			"source": "global _SpaceHoldInputHook := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no reader takes the value: the boot, the pause and the hook guard only ask whether it is an object"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/space.ahk",
+			"source": "if (Result.Get(\"decision\", \"\") == \"tap\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default is only compared with \"tap\": any other text answers the same"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
+			"source": "_TH_TabAltOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the only reader of the receipt asks whether it is an object, and 1 is no more one than 0 is"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "an AutoHotkey thread that interrupts this one ends before it goes on, and every press clears its own receipt as it ends: the receipt found here is this press's or already 0; the value restored is the one the press started with"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty argument of Critical as an omitted one, whose value is \"On\": tried by reading A_IsCritical during the press"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/tab.ahk",
+			"source": "if _TH_TabAltOwner == Owner",
+			"original": "_TH_TabAltOwner == Owner",
+			"replacement": "(true)",
+			"reason": "an AutoHotkey thread that interrupts this one ends before it goes on, and every press clears its own receipt as it ends: the receipt found here is this press's or already 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/chord.ahk",
+			"source": "present[CHORD_MOD_ALIASES[lowered]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the modifier in the map is asked, never its value",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/chord.ahk",
+			"source": "if (StrLen(key) = 1) {",
+			"original": "(StrLen(key) = 1)",
+			"replacement": "(false)",
+			"reason": "for a single character the general form gives the same text: its first letter in upper case and nothing after it",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/chord.ahk",
+			"source": "present[CHORD_MOD_ALIASES[lowered]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the modifier in the map is asked, never its value",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/chord.ahk",
+			"source": "label := \"\"",
+			"original": "label := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty one: the text is written the same, tried with one part and several"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/chord.ahk",
+			"source": "if (canonicalFirst = \"\" || canonicalSecond = \"\") {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "when only one chord is invalid its empty label differs from the other label, so the comparison below also answers false: tried both ways round"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Parts := \"\"",
+			"original": "Parts := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty one: the first chord or segment is written the same, tried with one and several"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Path := \"\"",
+			"original": "Path := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty one: the first chord or segment is written the same, tried with one and several"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Binding := (Parsed.Has(Section) && Parsed[Section].Has(Code)) ? Parsed[Section][Code] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a refused binding is only asked whether it is a Map: any string drops the key"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Resolved := (Unavailable is Map) ? \"\" : _KL_ResolveBinding(Entry[\"binding\"], Os, Ctx, &Unavailable)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a key the system lacks is only asked whether it resolved to a Map: any string reports it"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Kinds[Path] := \"implicit\"",
+			"original": "\"implicit\"",
+			"replacement": "\"\"",
+			"reason": "a parent a header only passes through is told apart from a value and from a table, and is recorded: the word itself is compared with nothing"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Result := _KL_Reject(Map(\"ok\", true, \"errors\", [], \"layers\", Map(), \"written\", Map()),",
+			"original": "\"layers\"",
+			"replacement": "\"\"",
+			"reason": "the rejection this map is built for writes both fields again before anyone reads them: read back after a load of a locked file"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Result := _KL_Reject(Map(\"ok\", true, \"errors\", [], \"layers\", Map(), \"written\", Map()),",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"reason": "the rejection this map is built for writes both fields again before anyone reads them: read back after a load of a locked file"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Mods[Modifier] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the modifier in the map is asked, never its value"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Result := _KL_Reject(Map(\"ok\", true, \"errors\", [], \"layers\", Map(), \"written\", Map()),",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the rejection this map is built for writes both fields again before anyone reads them: read back after a load of a locked file"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/loader.ahk",
+			"source": "Seen[Modifier] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the modifier in the map is asked, never its value"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer.ahk",
+			"source": "if !TapHoldReleasePhysicalKey(\"LAlt\")",
+			"original": "!TapHoldReleasePhysicalKey(\"LAlt\")",
+			"replacement": "(true)",
+			"reason": "the hotkey ends after this line whatever the verdict: only the release itself, which a test asserts, can be seen (kept: this replacement removes it)"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "IsSuspendedFn := 0, Owner := 0, CancelTapFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the port",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "KeyIsDownFn := 0, TickNowFn := 0, ActivateFn := 0, DisableFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the port",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "NavigationLayerUpdateIndicator(IsActive, ReadFn := 0, WriteFn := 0, LabelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the tray port",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "IsSuspendedFn := 0, Owner := 0, CancelTapFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the port",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "KeyIsDownFn := 0, TickNowFn := 0, ActivateFn := 0, DisableFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the port",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "NavigationLayerUpdateIndicator(IsActive, ReadFn := 0, WriteFn := 0, LabelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the tray port",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "Released := false, ReleaseProved := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the release is left unproved only when the owner is no longer current, and an epoch never comes back: the tap asks the owner again and is refused either way",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "IsSuspendedFn := 0, Owner := 0, CancelTapFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the port",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "KeyIsDownFn := 0, TickNowFn := 0, ActivateFn := 0, DisableFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the port",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "NavigationLayerUpdateIndicator(IsActive, ReadFn := 0, WriteFn := 0, LabelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the tray port",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "KeyIsDownFn := 0, TickNowFn := 0, ActivateFn := 0, DisableFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the port",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "DisableLayer(Owner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number is an owner"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "TapHoldOwnImmediateLayer(KeyId, KeyName, TapThresholdSec, WaitReleaseFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is only asked whether it is an object: neither number replaces the port"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_helpers.ahk",
+			"source": "if (GuardMs < 250)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "at exactly 250 the branch writes the value it already has"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_save.ahk",
+			"source": "Seen[Signature] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the signature in the map is asked, never its value"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_table.ahk",
+			"source": "global NAV_LAYER_POINTER_KINDS := Map(\"mouse_button\", true, \"wheel\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the kind in the map is asked, never its value",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_table.ahk",
+			"source": "global NAV_LAYER_POINTER_KINDS := Map(\"mouse_button\", true, \"wheel\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the kind in the map is asked, never its value",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_table.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty one: the text sent is the same, tried with one chord and several"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/nav_layer_table.ahk",
+			"source": "Present[NAV_LAYER_MODIFIER_CHORD_NAMES[Modifier]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the modifier in the map is asked, never its value"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/sticky_modifiers.ahk",
+			"source": "Seen[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name in the map is asked, never its value",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/sticky_modifiers.ahk",
+			"source": "Seen[Name] := true",
+			"original": "Seen[Name] := true",
+			"replacement": "",
+			"reason": "each of the four modifiers comes up once in this loop, so what it records for one is never asked again",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/sticky_modifiers.ahk",
+			"source": "Seen[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name in the map is asked, never its value",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/layers/sticky_modifiers.ahk",
+			"source": "Custom := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is only asked whether it is an object: neither number is a capture of the AltGr key"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/multi_tap.ahk",
+			"source": "Continues := this.Id == Id && this.LastMs != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the id and the time are set and cleared together, and an empty tap id is refused, so a counter whose id matches always has a time"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/script_altgr_hotkeys.ahk",
+			"source": "prev := last.Has(Slot) ? last[Slot] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a slot never pressed reads as last pressed when Windows started, 0 or 1 ms: both are far outside the 80 ms window of any press"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/slot_roles.ahk",
+			"source": "if Count > 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a modifier given twice adds no part, so the comparison of the number of parts with the number of modifiers returns the same empty answer: tried with Ctrl twice, alone and beside Shift"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/slot_roles.ahk",
+			"source": "if Count > 1",
+			"original": "Count > 1",
+			"replacement": "(false)",
+			"reason": "a modifier given twice adds no part, so the comparison of the number of parts with the number of modifiers returns the same empty answer: tried with Ctrl twice, alone and beside Shift"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/slot_roles.ahk",
+			"source": "Slot := \"\"",
+			"original": "Slot := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to an unset local as to an empty string, measured on 2.0.26, and the local is unset at each call"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "StarSlotProbeSource(Hkl, Generation, Keycodes := unset, TextFn := 0, EffectiveFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the probe is only asked whether it is an object with a call; 0 and 1 are both a number without one, and the default is taken for either"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "StarSlotProbeSource(Hkl, Generation, Keycodes := unset, TextFn := 0, EffectiveFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the owner of the typed text is only asked whether it is an object with a call; 0 and 1 are both a number without one, and the default is taken for either, which is not to be asked"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "\"direct\", Output.Count > 0, \"dead\", Output.Count < 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a key whose count is 0 was left out just above, so the whole number read here is never 0: below 1 and below 0 are the same"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "StarSlotStart(Present := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is handed on to _StarSlotExplicitClaim alone, which only asks whether it is a Map"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "_StarSlotExplicitClaim(Source, Hkl, Present := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the slots are only asked whether they are a Map; neither number is one, and the file read at the start is taken for either"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "if !(Keycodes is Map) || !(Keycodes.Get(\"keys\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for missing keys and is only asked whether it is an Array; neither number is one, so the keyboard is refused either way"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "if !(Registry is Map) || !(Registry.Get(\"keys\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for missing keys and is only asked whether it is a Map; neither number is one, so the registry is refused either way"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "return StarSlotProbeSource(Hkl, Generation, Keycodes, 0, _StarSlotEffectivePlain.Bind(Map()))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the probe is only asked whether it is an object with a call; 0 and 1 are both a number without one, and the default is taken for either"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "\"direct\", Output.Count > 0, \"dead\", Output.Count < 0))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a key whose count is 0 was left out just above, so the whole number read here is never 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "\"direct\", Output.Count > 0, \"dead\", Output.Count < 0))",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a key whose count is 0 was left out just above, so the whole number read here is never 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "? Format(\"SC{:03X}\", Decision[\"source\"][\"native_code\"]) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is compared with the key of a press, which is always written SC and three digits: neither text is ever that key"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Claims[Identity] := Map(\"legacy\", true)",
+			"original": "\"legacy\"",
+			"replacement": "\"\"",
+			"reason": "StarSlotResolve only asks whether a key is claimed, never what the claim holds"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Claims[Identity] := Map(\"legacy\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "StarSlotResolve only asks whether a key is claimed, never what the claim holds"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Handback[State[\"ordinary_handles\"][SlotId]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the list of hotkeys to give back is a set read by its keys alone, with Has or a loop over the names; the value is never read"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Known[Key[\"code\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the inventory of known keys is a set read by its keys alone, with Has or a loop over the names; the value is never read"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Scans[Format(\"SC{:03X}\", Selected[\"source\"][\"native_code\"])] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the list of wanted keys is a set read by its keys alone, with Has or a loop over the names; the value is never read"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Scans[Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the list of wanted keys is a set read by its keys alone, with Has or a loop over the names; the value is never read"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "FirstError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it only marks that no error was seen and is asked whether it is an object; neither number is one"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "RollbackError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it only marks that no error was seen and is asked whether it is an object; neither number is one"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "global _SIHO_NextToken := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the numbers only have to be positive, distinct and growing, whatever the first one is"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "static Cached := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the table is only taken for built when it is a string; neither number is one"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "Bytes := Buffer((Units + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "it only makes the buffer longer than the table, whose units are read by their exact count"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "Bytes := Buffer((Units + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "it only makes the buffer longer than the table, whose units are read by their exact count"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if !(Token is Integer) or (Token <= 0) or !_SIHO_Owners.Has(Token)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the register holds no number 0, so Has already answers for it"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if Groups > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "with no group of four, the loop runs no turn, the unit moves by 0 and the group word is never written; a run of negative length writes nothing either"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if Text == \"\" && Unit > 0 && !(Unit >= 0xD800 && Unit <= 0xDFFF) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the end key is one character long here, and a string of one character never holds the unit 0"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "return Token is Integer && Token > 0 && _SIHO_Owners.Has(Token)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the register holds no number 0, so Has already answers for it"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if Groups > 0 {",
+			"original": "Groups > 0",
+			"replacement": "(true)",
+			"reason": "with no group of four, the loop runs no turn, the unit moves by 0 and the group word is never written; a run of negative length writes nothing either"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if SendKey == \"\"",
+			"original": "SendKey == \"\"",
+			"replacement": "(false)",
+			"reason": "GetKeyVK answers 0 for an empty name, and the next line gives up on it with the same answer"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if StrLen(EndKey) != 1",
+			"original": "StrLen(EndKey) != 1",
+			"replacement": "(false)",
+			"reason": "only an empty end key gets here: its first unit reads as 0, which both tests below refuse, and the same answer is returned"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if Name != \"\" && EndKey = Name {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the end key is longer than one character here, so an empty name never equals it, and no key is named « mutated »"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if SendKey == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "GetKeyVK answers 0 for an empty name, and the next line gives up on it with the same answer; it does so for the name « mutated » too"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_pair.ahk",
+			"source": "At := InStr(Wanted, WRAP_PAIR_SEPARATOR, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the separator « | » has no other letter case, so a search that ignores case finds the same positions"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_pair.ahk",
+			"source": "if (At = 0 || InStr(Wanted, WRAP_PAIR_SEPARATOR, true, At + 1))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the separator « | » has no other letter case, so a search that ignores case finds the same positions"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shared/layers/script_chord_hint.ahk",
+			"source": "if Assignments.Get(Slot, \"none\") == Action",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "the function has already refused both \"none\" and an empty action, so neither default can equal the action asked for"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "CapsWordTouch._watch := \"\", CapsWordTouch._on_land := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object there means a listener: any string means nobody listens, and the callback is read only with a watch",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "Device := {reader: Reader, layout: \"\", pens: [], assembler: \"\", names_palms: Usage == CapsWordTouch.TOUCH_PAD}",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a pen keeps this value and is only asked whether it is an object; any other device replaces it before the record is returned",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "CapsWordTouch._watch := \"\", CapsWordTouch._on_land := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object there means a listener: any string means nobody listens, and the callback is read only with a watch",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "Device := {reader: Reader, layout: \"\", pens: [], assembler: \"\", names_palms: Usage == CapsWordTouch.TOUCH_PAD}",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a pen never reads its assembler; any other device replaces it before the record is returned",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "if !IsObject(CapsWordTouch._watch)",
+			"original": "!IsObject(CapsWordTouch._watch)",
+			"replacement": "(false)",
+			"reason": "without a listener nothing is subscribed: the hub answers a release nobody holds without touching the registration, and both fields are written with the value they have"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "CapsWordTouch._devices[Payload.device] := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a device that could not be read is only asked whether it is an object: any string leaves it unread"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the one caller only asks whether the answer is an Array: any string means the frame is not complete"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "static _on_land := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object there means a listener: any string means nobody listens, and the callback is read only with a watch"
+		},
+		{
+			"file": "{keyboard.package}/src/windows/shortcuts/capsword_touch.ahk",
+			"source": "static _watch := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an object there means a listener: any string means nobody listens, and the callback is read only with a watch"
+		}
+	]
 }
