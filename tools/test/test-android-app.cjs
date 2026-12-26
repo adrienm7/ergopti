@@ -165,6 +165,11 @@ function checkDownloads() {
 	assert.equal(wrong.status, 1);
 	assert.match(wrong.stderr, /not the locked/);
 	assert.deepEqual(wrong.kept, []);
+	// A server that answers and then sends nothing held a push for nine minutes.
+	const bounded = fetchWith(
+		'case " $* " in *" --connect-timeout "*" --speed-time "*) echo bounded >&2;; esac; exit 28'
+	);
+	assert.match(bounded.stderr, /bounded/, 'A download that stands still is given up');
 	const names = LOCK.libraries.map((library) => path.posix.basename(library.path));
 	assert.equal(new Set(names).size, names.length, 'Each library has a file name of its own');
 	for (const { sha256, repository, path: file } of LOCK.libraries) {
