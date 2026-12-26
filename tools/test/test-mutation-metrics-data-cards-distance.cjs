@@ -144,7 +144,8 @@ test('without any key the balance is a dash', () => {
 	assert.equal(page.text('dist_val'), '0 km');
 });
 
-const THREE = { 14: item(100000), 32: item(400000), 12: item(10000) };
+// Listed by the card in an order that no column sorts to.
+const THREE = { 12: item(100000), 14: item(400000), 32: item(10000) };
 
 test('the titles are those of the language and start on the longest distance', () => {
 	const page = shown({ kc: THREE, bg: {} });
@@ -157,26 +158,27 @@ test('the titles are those of the language and start on the longest distance', (
 			[`${t(page, 'unit_km')} ↓`, 'end', 'descending']
 		]
 	);
-	assert.deepEqual(fingers(page), ['Index', 'Majeur', 'Auriculaire']);
+	assert.deepEqual(fingers(page), ['Majeur', 'Auriculaire', 'Index']);
 });
 
 test('each title sorts its column, a second press reverses it', () => {
 	const page = shown({ kc: THREE, bg: {} });
-	click(page, 3);
-	assert.deepEqual(fingers(page), ['Auriculaire', 'Majeur', 'Index']);
-	click(page, 0);
-	assert.deepEqual(fingers(page), ['Auriculaire', 'Index', 'Majeur']);
-	click(page, 0);
-	assert.deepEqual(fingers(page), ['Majeur', 'Index', 'Auriculaire']);
+	const after = (column) => {
+		click(page, column);
+		return fingers(page);
+	};
+	const least = ['Index', 'Auriculaire', 'Majeur'];
+	const most = ['Majeur', 'Auriculaire', 'Index'];
+	assert.deepEqual(after(3), least);
+	assert.deepEqual(after(3), most);
+	assert.deepEqual(after(0), ['Auriculaire', 'Index', 'Majeur'], 'names start from the first');
+	assert.deepEqual(after(0), ['Majeur', 'Index', 'Auriculaire']);
 	click(page, 1);
 	assert.equal(rows(page)[0][1], 'D', 'hands start from the first letter');
-	click(page, 2);
-	assert.deepEqual(fingers(page), ['Auriculaire', 'Majeur', 'Index']);
-	click(page, 2);
-	assert.deepEqual(fingers(page), ['Index', 'Majeur', 'Auriculaire']);
-	click(page, 2);
-	click(page, 3);
-	assert.deepEqual(fingers(page), ['Index', 'Majeur', 'Auriculaire'], 'distance starts longest');
+	assert.deepEqual(after(2), least);
+	assert.deepEqual(after(2), most);
+	assert.deepEqual(after(2), least);
+	assert.deepEqual(after(3), most, 'distance starts longest');
 });
 
 test('a page without one of the distance parts still draws the others', () => {
