@@ -249,7 +249,9 @@ enum OwnedVirtualHIDDaemonReportRequestChannel {
 		func receiveRequest() -> Request? {
 			lock.lock(); defer { lock.unlock() }
 			if request == nil { guard let started = requestWaitStart, system.remains(started) else { refused = true; return nil } }
-			guard current(), let socket, let data = read(fd: socket, buffer: &incoming, start: &framingStart, refused: &refused, current: { self.current() }) else { return nil }
+			// current() reads `refused`: the read must not hold it meanwhile, or Swift stops the helper.
+			var lost = false; defer { if lost { refused = true } }
+			guard current(), let socket, let data = read(fd: socket, buffer: &incoming, start: &framingStart, refused: &lost, current: { self.current() }) else { return nil }
 			guard let frame = OwnedVHDReportWire.decode(data, direction: 0, nonce: nonce) else { refused = true; return nil }
 			if request == nil { nonce = frame.nonce; request = Request(self) }
 			if frame.operation == 2 { withdrawal = true }

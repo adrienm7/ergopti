@@ -446,7 +446,9 @@ extension OwnedVirtualHIDDaemonReportRequestChannel {
 		}
 		func receive() -> OwnedVHDReportWire.Frame? {
 			lock.lock(); defer { lock.unlock() }; if let terminal { return terminal }
-			guard receiveCurrent(), let stream, let data = read(fd: stream, buffer: &incoming, start: &framingStart, refused: &refused, current: { self.receiveCurrent() }) else { return nil }
+			// receiveCurrent() reads `refused`: the read must not hold it meanwhile, or Swift stops the launcher.
+			var lost = false; defer { if lost { refused = true } }
+			guard receiveCurrent(), let stream, let data = read(fd: stream, buffer: &incoming, start: &framingStart, refused: &lost, current: { self.receiveCurrent() }) else { return nil }
 			guard let frame = OwnedVHDReportWire.decode(data, direction: 1, nonce: nonce) else { refused = true; return nil }; terminal = frame; return frame
 		}
 		func exited() -> Int32? {
