@@ -61,8 +61,9 @@ _ASEB_DefaultLetter(State, Keys) {
 	AssertEqual("", AccentedShortcutEmulatedLayoutLetter("e_acute"), "an OS layout offers no letter")
 	State["on"] := true
 	AssertEqual("", AccentedShortcutEmulatedLayoutLetter("e_acute"), "a key the emulation lacks offers none")
-	Keys["e_acute"] := "SC003"
-	AssertEqual(Expected, AccentedShortcutEmulatedLayoutLetter("e_acute"))
+	; The registered key carries the letter its own layout types there.
+	Keys["e_acute"] := { scan: "SC003", letter: "q", layout: "q" }
+	AssertEqual("q", AccentedShortcutEmulatedLayoutLetter("e_acute"))
 	State["on"] := false
 	AssertEqual("", AccentedShortcutEmulatedLayoutLetter("e_acute"), "the key alone does not offer it")
 
