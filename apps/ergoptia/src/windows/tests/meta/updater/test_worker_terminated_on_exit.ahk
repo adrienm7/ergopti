@@ -76,7 +76,7 @@ _UWTE_AbortHelperTerminatesAndLogs() {
 		"ordinary exit must route through the same atomic take used by suspend entry")
 	Assert(InStr(CancelBody, "Worker.terminate()") > 0,
 		"ordinary exit must explicitly terminate the Job-owned ShellRunner tree before process teardown, rather than relying silently on kill-on-close")
-	TakePos := InStr(CancelBody, "Owner := (_UpdaterSwapOwner is Map)")
+	TakePos := InStr(CancelBody, "Owner := _UpdaterSwapOwner")
 	ClearPos := InStr(CancelBody, "_UpdaterSwapOwner := 0", , TakePos)
 	ExactClosePos := InStr(CancelBody, "_Updater_CloseSwapOwner(Owner, true)", , ClearPos)
 	Assert(TakePos > 0 and ClearPos > TakePos and ExactClosePos > ClearPos,
@@ -108,12 +108,12 @@ _UWTE_CloseOwnerTakesHandleBeforeTermination() {
 		and QueuePos > 0 and DrainPos > QueuePos
 		and TerminatePos > 0 and ClosePos > TerminatePos,
 		"ProcessHandle must be taken, published as debt, then terminated and closed")
-	Assert(InStr(Body, 'Owner.Get("ProcessHandle"') = 0
-		and InStr(Body, 'Owner.Get("ProcessInfo"') = 0,
+	Assert(InStr(Body, 'Owner["ProcessHandle"]') = 0
+		and InStr(Body, 'Owner["ProcessInfo"]') = 0,
 		"a stale callback must never read a closed ProcessHandle value from the shared Owner Map")
 	for GuardBody in [WaitBody, SetBody]
 		Assert(InStr(GuardBody, 'Critical("On")') > 0
-			and InStr(GuardBody, "Owner.Get(Name, 0)") > 0,
+			and InStr(GuardBody, "Owner[Name]") > 0,
 			"every non-owning shared HANDLE call must keep its Map read and Win32 use in one Critical span")
 }
 
@@ -142,11 +142,11 @@ _UWTE_UpdaterIntentTransfersBeforeOrdinaryAbort() {
 		and RecoveryGatePos > TransferPos && ProducerStopPos > RecoveryGatePos
 		and AbortPos > ProducerStopPos,
 		"all reversible drains and authority gates must precede producer teardown; only accepted ownership transfer may precede ordinary abort")
-	Assert(InStr(SignalBody, 'Current.Get("FinalExitHandle"') > 0
-		and InStr(SignalBody, "_Updater_ExitIntentStillAuthorized(Current)") > 0
+	Assert(InStr(SignalBody, 'Owner["FinalExitHandle"]') > 0
+		and InStr(SignalBody, "_Updater_ExitIntentStillAuthorized(Owner)") > 0
 		and InStr(SignalBody, "_Updater_FailSwapTransaction(") > 0,
 		"FinalExit must revalidate pause plus the exact intent owner immediately before SetEvent and fail the exact transaction on refusal")
-	Assert(InStr(TransferBody, "_Updater_ExitIntentStillAuthorized(Current)") > 0
+	Assert(InStr(TransferBody, "_Updater_ExitIntentStillAuthorized(Owner)") > 0
 		and InStr(TransferBody, "_UpdaterSwapOwner := 0") > 0
 		and InStr(TransferBody, "_UpdaterExitIntent := 0") > 0
 		and InStr(TransferBody, "_Updater_FailSwapTransaction(") > 0,

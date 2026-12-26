@@ -1,0 +1,3484 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"{updater.package}/src/windows/**/*.ahk",
+				"{ergoptia.windows}/updater/ui/**/*.ahk"
+			],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/test_updater.ahk",
+				"{ergoptia.windows}/tests/unit/updater/**/*.ahk",
+				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_network_windows_actions.ahk",
+				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_terminal_failure.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_changelog_*.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "global _CLW_RequestEpoch       := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "global _CLW_ActiveRequestEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_Ready   := false",
+			"original": "_CLW_Ready   := false",
+			"replacement": "",
+			"reason": "the closure before it, and the first load of the file, already left this value: tried by opening twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_Queue   := []",
+			"original": "_CLW_Queue   := []",
+			"replacement": "",
+			"reason": "the closure before it, and the first load of the file, already left this value: tried by opening twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "g.Destroy()",
+			"original": "g.Destroy()",
+			"replacement": "",
+			"reason": "the window was never shown and nothing else holds it: it goes with its last reference as the function returns, tried with a window that has a control and an event"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if _CLW_Ready",
+			"original": "_CLW_Ready",
+			"replacement": "(true)",
+			"reason": "the armed run looks at the same flag before it takes a script: tried with scripts sent before the page is ready"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SetTimer(_CLW_RunQueue, -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_FlushQueue(ExpectedWindowEpoch, OnlyIfUnready := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "its one caller always gives the second value: tried with a ready page and with the safety delay"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if !Envelope.Ok",
+			"original": "!Envelope.Ok",
+			"replacement": "(false)",
+			"reason": "a message that could not be read is empty, which is no JSON and is dropped just below: tried with a reading that raises"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Action := Payload.Has(\"action\") ? Payload[\"action\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an action named 'mutated' matches no branch, like ''; posted a message without action"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_SubscribeChannel(Payload.Has(\"channel\") ? Payload[\"channel\"] : \"\", Request)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "'mutated' is outside the channel registry like '', so the subscription is refused alike; posted set_channel without channel"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Url := Payload.Has(\"url\") ? Payload[\"url\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "'mutated' is not an http address like '', so it is refused with the same warning; posted open_url without url"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SetTimer(_CLW_DoFetch.Bind(Context), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SetTimer(_CLW_DoFetch.Bind(Feed), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_FindRelease(Tag, Channel := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no release belongs to an unknown channel either: tried by asking the feed without a channel"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Attempt.state := \"retired\"",
+			"original": "Attempt.state := \"retired\"",
+			"replacement": "",
+			"reason": "the attempt is already no longer waiting, the only state a late call may start from: tried by running the reload twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Attempt.state := \"retired\"",
+			"original": "\"retired\"",
+			"replacement": "\"\"",
+			"reason": "the state is only compared with the others: tried by running the reload twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Text := Buffer(78, 0)",
+			"original": "78",
+			"replacement": "79",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "Text := Buffer(78, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "\"Int\", 39, \"Int\") <= 0",
+			"original": "39",
+			"replacement": "40",
+			"reason": "the text always takes 39 characters: tried with 39 and 40"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "\"Int\", 39, \"Int\") <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows answers 39 or 0, never 1: tried with a real number and with a refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_WindowEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_RequestEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_ActiveRequest := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object is aborted: opened a window with no earlier load"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_ActiveRequestEpoch := 0",
+			"original": "_CLW_ActiveRequestEpoch := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "this number only tells whose request is held, and none is held here: tried by replacing and by closing a load"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_ActiveRequestEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "this number only tells whose request is held, and none is held here; it is compared with the number of a later load: tried by replacing and by closing a load"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_RequestEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_ActiveRequestEpoch := 0",
+			"original": "_CLW_ActiveRequestEpoch := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "this number only tells whose request is held, and none is held here: tried by replacing and by closing a load"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_ActiveRequestEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "this number only tells whose request is held, and none is held here; it is compared with the number of a later load: tried by replacing and by closing a load"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "ApiFailure: \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is read only after the first source failed, which writes it: tried with both sources failing"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "ApiStatus: 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is read only after the first source failed, which writes it: tried with both sources failing"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if IsObject(Request)",
+			"original": "IsObject(Request)",
+			"replacement": "(true)",
+			"reason": "0 has no Abort and the surrounding try swallows the call: began a load with none before it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "_CLW_Reset(ExpectedGui := unset, &RetiredEpoch := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a caller that gives no variable never sees the value, and the closure writes it for the other: tried with a refused browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SavedWebView := IsSet(_CLW_WebView) ? _CLW_WebView : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only keeps the page alive until the end: closed a window that never got its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SavedController := IsSet(_CLW_Controller) ? _CLW_Controller : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1.Close() fails inside its try as 0 is skipped: closed a window that never got its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "SavedSubscription := IsSet(_CLW_MsgSub) ? _CLW_MsgSub : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only released, never called: closed a window that never got its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if SavedController",
+			"original": "SavedController",
+			"replacement": "(true)",
+			"reason": "0.Close() fails inside its try: closed a window that never got its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "if IsSet(_CLW_Controller)",
+			"original": "IsSet(_CLW_Controller)",
+			"replacement": "(true)",
+			"reason": "the surrounding try swallows the unset browser: sized a window that is closed"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "RenderWork := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a pending script: closed a window whose page never loaded"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "RenderBudget := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is a budget: showed the first failure of a new window"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "TerminalClosedFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: closed a window opened without a closure callback"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "static Show(Receipt, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0, SafeReport := false, TitleKey := \"download_window.window_title\", ClosedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: showed a failure without a retry"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "static Show(Receipt, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0, SafeReport := false, TitleKey := \"download_window.window_title\", ClosedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: showed a failure without a retry"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "static Show(Receipt, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0, SafeReport := false, TitleKey := \"download_window.window_title\", ClosedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: showed a failure without a retry"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "Deliver(ExpectedWindowEpoch, Payload, ExpectedController := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 both mean the window's own browser: tried with a message given without its browser"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "this.TimerFn.Call(this._RunFailureScript.Bind(this, Work), -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "both callers ask IsObject only: an outcome for an earlier failure (epoch 0) closes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "both callers ask IsObject only: an outcome for an earlier failure (epoch 0) closes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "this.TerminalClosedFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: closed the same window twice"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "if WebViewHost._Instances.Get(this.AppId, 0) == this",
+			"original": "0",
+			"replacement": "1",
+			"reason": "compared with a window object: closed a window that was never registered"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "if this.Owners.Get(Scope, 0) != Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an unknown scope takes the default, and neither 0 nor 1 is an owner that can be asked: tried with a scope nobody owns"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "return Admitted && this.Owners.Get(Scope, 0) == Owner && !A_IsSuspended",
+			"original": "0",
+			"replacement": "1",
+			"reason": "compared with an owner object: asked a failure already given up"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "if this.Owners.Get(Scope, 0) == Expected",
+			"original": "0",
+			"replacement": "1",
+			"reason": "compared with an owner object: closed the window of a failure already given up"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "static Retire(Scope, Expected := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an expected owner: retired a scope without naming a failure"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "this.Intents[Scope] := this.Intents.Get(Scope, 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a change of this number matters, never its size: retired a scope that never published"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "this.Intents[Scope] := this.Intents.Get(Scope, 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only a change of this number matters, never its size: retired a scope during a publication"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "static _RetireOwner(Scope, Expected := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an expected owner: published over a former failure"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "Owner := this.Owners.Get(Scope, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is an owner: retired an empty scope"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "static Publish(Scope, Report, SourceCurrent, TitleKey, RetryFn := 0, PresentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: published a failure without a retry"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "static Publish(Scope, Report, SourceCurrent, TitleKey, RetryFn := 0, PresentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: published a failure without a retry"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "Intent := this.Intents.Get(Scope, 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a change of this number matters, never its size: published the first failure of a scope"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": "Intent := this.Intents.Get(Scope, 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "only a change of this number matters, never its size: published twice, the second inside the first"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/init.ahk",
+			"source": ": ManagedDownloadFailureWindow.Show(SafeReport, Owner, CurrentFn, Retry, 0, true, TitleKey, ClosedFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: published a report, which has no folder"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "static Counter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "session numbers are only compared with each other: the first window would be 2 instead of 1"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "Publish(Receipt, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object that can be called counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PublishReport(Report, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object that can be called counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PublishReport(Report, Owner, IsCurrentFn, RetryFn := 0, OwnedFolderFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object that can be called counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "Handle(Payload, PresentationCurrentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object that can be called counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "HasMethod(this.RetryFn, \"Call\") ? this._Retry.Bind(this, Epoch, this.RetryFn) : 0, this.OwnedFolderFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only asked HasMethod(value, \"Call\"), false for 0 and 1 alike: clicked retry on a failure that cannot be retried"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/download_window/session.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "\"current\", Current, \"latest\", \"\", \"others\", []), true)",
+			"original": "\"latest\"",
+			"replacement": "\"\"",
+			"reason": "a state without a latest version is written as one whose latest is empty: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "'mutated' is a channel no answer lists, like '': asked every other action without a channel"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "_UpdateCheck_Present(State, Reopen := false, Current := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "_UC_WindowEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "if _UC_PendingHost == Host",
+			"original": "_UC_PendingHost == Host",
+			"replacement": "(true)",
+			"reason": "an opening that replaced this one ended before it, so nothing else is pending: tried by opening again while a window opens"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "if !Failed",
+			"original": "!Failed",
+			"replacement": "(false)",
+			"reason": "a window closed or replaced meanwhile has another number, which gives the same refusal to speak: tried with both"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "Host.subscription := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "either value drops the subscription object: closed a window with one"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, BornSuspended, 0, Owner), -1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map replaces effects: clicked each button of the page"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, BornSuspended, 0, Owner), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "_UpdateCheck_HandleMessage(Epoch, Raw, BornSuspended := false, Effects := 0, ActionOwner := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "Message := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a message: posted '{'"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "_UpdateCheck_ShowManagedFailure(Request, State, Report, PresentFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with a longer and prefilled buffer"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Nonce := \"\"",
+			"original": "Nonce := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey joins to a name without a value as to an empty text: tried by making a folder from a known number"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "this.Directory := Map(\"path\", Candidate, \"handle\", 0, \"directory\", true)",
+			"original": "\"handle\"",
+			"replacement": "\"\"",
+			"reason": "the next line writes the handle, and nothing runs between: tried with a folder that opens and one that does not"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "this.Directory := Map(\"path\", Candidate, \"handle\", 0, \"directory\", true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the next line writes the handle, and nothing runs between: tried with a folder that opens and one that does not"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"reason": "both questions write their answer first: tried with a program that runs, one that ended and one that cannot be asked"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "both questions write their answer first: tried with a program that runs, one that ended and one that cannot be asked"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "|| Actual[\"size\"] <= 0 || Actual[\"size\"] >= ExpectedSize",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "an empty file then answers its own size, which is the 0 of the refusal: tried with an empty file"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Disposition := Buffer(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "only the first byte is read, and any value but 0 asks for the deletion: tried on real files with a longer buffer and with the value 2"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Disposition := Buffer(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "only the first byte is read, and any value but 0 asks for the deletion: tried on real files with a longer buffer and with the value 2"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Windows fills the first 52 bytes and no field is read past them: tried on real files, folders and links"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills every field that is read: tried on real files, folders and links"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Standard := Buffer(24, 0)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "Windows fills every field that is read: tried on real files, folders and links"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Standard := Buffer(24, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills every field that is read: tried on real files, folders and links"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "if !Entry[\"handle\"]",
+			"original": "!Entry[\"handle\"]",
+			"replacement": "(false)",
+			"reason": "the reading just below refuses a file without a handle the same way: tried with one"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Disposition := Buffer(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "only the first byte is read, and any value but 0 asks for the deletion: tried on real files with a longer buffer and with the value 2"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "Disposition := Buffer(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "only the first byte is read, and any value but 0 asks for the deletion: tried on real files with a longer buffer and with the value 2"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "if this.Retired || this.Acquiring || !this.ExclusiveAllocated || this.ProbeCloseDebt.Length",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "only the first ||: the check of the paths refuses each of the two states itself: tried with each"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "if Directory == \"\" || (Parent != \"\" && StrCompare(Parent, Directory, false) != 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "only the first \"\": the check of the path above already refused a path without a folder: tried with a bare file name"
+		},
+		{
+			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
+			"source": "if !(this.Directory is Map) {",
+			"original": "!(this.Directory is Map)",
+			"replacement": "(true)",
+			"reason": "the files are made once, and nothing holds a folder before: tried by making them twice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "(Json, CompletedRequest, Terminal := 0) => _Updater_OneClickUpdateCallback(",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object with a Kind is a cancellation, 0 and 1 are both none: tried with an answer given without an end"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "_Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object with a Kind is a cancellation, 0 and 1 are both none: tried with an answer given without an end"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "(FeedJson, CompletedRequest, FeedTerminal := 0) => _Updater_OneClickUpdateCallback(",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object with a Kind is a cancellation, 0 and 1 are both none: tried with a feed answer given without an end"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "|| Payload.Get(\"session\", \"\") !== ExpectedSession",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a session token, so a message without one is refused either way: tried with a message without a session"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/changelog.ahk",
+			"source": "|| Payload.Get(\"action\", \"\") !== \"open_url\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is open_url, so a message without an action is refused either way: tried with a message without an action"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "Excluded[Dir] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the name is read: tried with an excluded folder"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if !(Relative is String) || Relative == \"\" || SubStr(Relative, 1, 1) == \"/\"",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "only the second 1, the length: the empty first segment of a path beginning with / is refused just below: tried with /, /a and a/"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if !(Relative is String) || Relative == \"\" || SubStr(Relative, 1, 1) == \"/\"",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "the empty first segment of a path beginning with / is refused just below: tried with /, /a and a//b"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "Dir := (Relative == \"\") ? _ConfigBackup_Root(ConfigDir) : _ConfigBackup_Join(ConfigDir, Relative)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "joining nothing gives the root with a last separator, which the folder listing drops: tried by saving a real folder and with C:\\"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if Next <= Highest",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "one more is above, or below zero past the largest number, never equal: tried with the largest number"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if !FSExists(ManifestPath)",
+			"original": "!FSExists(ManifestPath)",
+			"replacement": "(false)",
+			"reason": "reading the missing file then fails, with the same answer: tried with a backup without its list"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "Seen[BackupFile[\"path\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the path is read: tried with a file listed twice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/config_backup.ahk",
+			"source": "if _ConfigBackup_CompareOrder(Record, Candidates[Best]) > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "two backups never compare equal, a folder name being unique; only the best compares equal to itself: tried with backups of one second, with and without a counter"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterAsyncCounter  := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterAsyncAdmissionBoundary := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterAsyncActionLeaseCounter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterChannelReloadTransition := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterPauseGeneration          := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterBackgroundGeneration     := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterChannelEpoch             := 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterRequestCounter           := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterPendingReleaseNotification := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterBackgroundOwner     := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "global _UpdaterListDiskEntry        := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_SurfaceFailure(MessageKey, LogMessage, NotifyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_UpdaterAsyncAdmissionBoundary := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_NotifyAsyncAdmissionRefusal(Action, Reason, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_AcquireAsyncActionLease(Action, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Reason := \"\"",
+			"original": "Reason := \"\"",
+			"replacement": "",
+			"reason": "both branches that refuse the lease set it, and only a refusal reads it: tried free, with a closed admission and with another action"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Reason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "both branches that refuse the lease set it, and only a refusal reads it: tried free, with a closed admission and with another action"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_UpdaterAsyncAdmissionBoundary := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_InvokeAsyncOnJson(OnJson, Json, Request, Terminal := 0, Context := \"async request\", TerminalRecord := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a Map counts here, 0 and 1 are both none: tried with an answer given without a record"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_ChannelConfigBundleReceipt(Bundle, Operation := \"inspect\", RetentionOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !(Bundle is Object) || !(Operation is String)",
+			"original": "!(Bundle is Object) || !(Operation is String)",
+			"replacement": "(false)",
+			"reason": "each operation refuses such arguments further down, since neither is a current hold nor a known operation: tried with 0 and 7"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !(Bundle is Object) || !(Operation is String)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "each operation refuses such arguments further down, since neither is a current hold nor a known operation: tried with 0 and 7"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_FinishChannelRecovery(ActionOwner, RebuildFn := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "FailureErr, ScheduleFn := 0, StartFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "FailureErr, ScheduleFn := 0, StartFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreclaimedOwner := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreclaimedOwner := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_UpdaterChannelReloadTransition := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Continuation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "ScheduleErr := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_BeginDeferredChannelReload(BoundaryOwner, ReloadFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "ScheduleFn := 0, FailureFn := 0, RecoverFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "ScheduleFn := 0, FailureFn := 0, RecoverFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "ScheduleFn := 0, FailureFn := 0, RecoverFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "StartTick := unset, TimeoutMs := unset, NotifyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "ConfigBundle := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "State := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "ReloadErr := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "State := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if (IsObject(_UpdaterChannelReloadTransition)",
+			"original": "(IsObject(_UpdaterChannelReloadTransition)\n\t\t\tand !_UpdaterChannelReloadTransition.Scheduled)",
+			"replacement": "(true)",
+			"reason": "arming refuses by itself no plan at all and a plan already scheduled: tried with none, with a scheduled one and with one to arm"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, ReloadFn := 0, ReloadScheduleFn := 0, ReloadFailureFn := 0, ReloadRecoverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, ReloadFn := 0, ReloadScheduleFn := 0, ReloadFailureFn := 0, ReloadRecoverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, ReloadFn := 0, ReloadScheduleFn := 0, ReloadFailureFn := 0, ReloadRecoverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, ReloadFn := 0, ReloadScheduleFn := 0, ReloadFailureFn := 0, ReloadRecoverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, ReloadFn := 0, ReloadScheduleFn := 0, ReloadFailureFn := 0, ReloadRecoverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetChannel(Channel, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, ReloadFn := 0, ReloadScheduleFn := 0, ReloadFailureFn := 0, ReloadRecoverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if IsObject(BoundaryOwner)",
+			"original": "IsObject(BoundaryOwner)",
+			"replacement": "(true)",
+			"reason": "without a boundary the change is refused before the cadence is read: tried with another action under way"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_UpdaterPendingReleaseNotification := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PostCommitErr := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_BuildCheckIntervalPlan(Seconds, MenuScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_ScheduleCheckIntervalMenu(MenuScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_FinalizeCheckInterval(State, Seconds, MenuScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetCheckInterval(Seconds, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, MenuScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetCheckInterval(Seconds, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, MenuScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_SetCheckInterval(Seconds, Request := unset, IsSuspended := unset, NotifyFn := 0, WriteFn := 0, MenuScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Candidate := (Seconds is String && RegExMatch(Seconds, \"^\\d+$\")) ? Seconds + 0 : Seconds",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or taking away 0 both read the text as its number: tried with \"300\""
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Utc := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "Windows reads the first 16 bytes and none is written past them: tried with the times of one day"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "\"UShort\", Integer(SubStr(Stamp, 11, 2)), \"UShort\", Integer(SubStr(Stamp, 13, 2)), Utc, 6)",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 2,
+			"reason": "only the last 2, the length: two digits are left there and SubStr stops at the end: tried with the times of one day"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "static Identity := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by asking for the identity twice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "return StrLen(ai) > StrLen(bi) ? 1 : -1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the two lengths differ on this line, so greater and greater or equal agree: tried with numbers of 1 to 30 digits"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if (aNumeric and bNumeric) {",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the line above already returned when only one of the two is a number, so both are equal here: tried with two numbers, two words and one of each"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_RefuseInstallWhileSuspended(NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_RequestMayPublish(Request, IsSuspended := unset, NotifyFn := 0, ForInstall := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !Published",
+			"original": "!Published",
+			"replacement": "(true)",
+			"reason": "for a request that is allowed the call answers true and does nothing more: tried with a published release and a reserved notice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !Reserved",
+			"original": "!Reserved",
+			"replacement": "(true)",
+			"reason": "for a request that is allowed the call answers true and does nothing more: tried with a published release and a reserved notice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_UpdaterPendingReleaseNotification := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by taking, ending and taking again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_TryPublishFetchCache(Channel, Etag, Json, Request, Index := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 28,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !(IsSuspended ?? A_IsSuspended) {",
+			"original": "!(IsSuspended ?? A_IsSuspended)",
+			"replacement": "(true)",
+			"reason": "during a pause the notices taken out are put back by the loop below, which answers false too: tried by resuming while still paused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 29,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_ReplayPendingMenuRebuild(RebuildFn := 0, IsSuspended := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_RunMenuRebuildForGeneration(Generation, WorkerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_RunMenuRebuildForRequest(Request, WorkerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_OpenManualUrl(ResolveUrlFn, Request := unset, IsSuspended := unset, NotifyFn := 0, RunFn := (Url) => Run(Url)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "RateLimit := 0, StageClockFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only the first 0, the rate limit: only a Map counts there, 0 and 1 are both none: tried with a refusal without its headers"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_RecordServerUnavailable(Request?, Status := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither 0 nor 1 is an HTTP 5xx: tried without a status"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_NewFetchCacheEntry(Etag, Json, Index := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_SelectChannelRelease(Json, Channel, Index := 0, FeedOnly := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_ReleaseNamesAsset(ReleaseJson, AssetName, &Notes := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first line empties it whatever the caller gave: tried with and without the notes"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_ParseReleaseFeed(Body, Owner, Repo, &Detail := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first line empties it whatever the caller gave: tried with and without the reason"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Position := 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "a feed never begins with an entry nor an entry with a link, the opening tag comes first: tried with the shared feeds and hand-written entries"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Updated := RegExMatch(Entry[0], \"<updated[^>]*>\\s*([^<]*?)\\s*</updated>\", &Stamp) ? Stamp[1] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that is no timestamp is emptied two lines below, as mutated is: tried with an entry without its date"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Position := 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "a feed never begins with an entry nor an entry with a link, the opening tag comes first: tried with the shared feeds and hand-written entries"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Owner := _Updater_RegisterAsyncRequestOwner(0, Channel, OnJson, Updater_ReleaseFeedUrl(), Request)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "0, Channel, OnJson, Url, Request)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "\"cancel_terminal\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "\"poll_fn\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 31,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 32,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 33,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "ArmErr := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 34,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if IsObject(ArmErr)",
+			"original": "IsObject(ArmErr)",
+			"replacement": "(true)",
+			"reason": "without an error, reading its message fails inside the try of that same line and nothing is logged: tried with a poll that is armed"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_PrepareLatestAsyncTransport(Owner, FactoryFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if Record[\"request\"].HasOwnProp(\"NetworkFailureReport\")",
+			"original": "Record[\"request\"].HasOwnProp(\"NetworkFailureReport\")",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "deleting a report that is not there does nothing: tried with a request with and without one"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_PrepareFeedAsyncTransport(Owner, FactoryFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_PrepareReleasesListAsyncTransport(Owner, FactoryFn := 0, Accept := \"application/vnd.github+json\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if Record[\"request\"].HasOwnProp(\"NetworkFailureReport\")",
+			"original": "Record[\"request\"].HasOwnProp(\"NetworkFailureReport\")",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "deleting a report that is not there does nothing: tried with a request with and without one"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "_Updater_SendOwnedAsyncRequest(Owner, PollFn, FailureContext, PrepareFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "SendError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if CancelledDuringLease",
+			"original": "CancelledDuringLease",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "a canceled request is no longer registered, so both exits below answer false and tell nobody: tried with a cancellation during the sending"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "rec := _UpdaterAsyncRequests.Has(id) ? _UpdaterAsyncRequests[id] : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with a request that is over"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !IsObject(rec)",
+			"original": "!IsObject(rec)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "a request that is over gets no turn on the next line, which answers false too: tried with a request that is over"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Install := IsSet(_UpdaterDownloadRequest) ? _UpdaterDownloadRequest : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "0, Channel, OnJson, Url, Request)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with and without the failure or the owner it stands for"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "rec := _UpdaterAsyncRequests.Has(id) ? _UpdaterAsyncRequests[id] : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried with a request that is over"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "if !IsObject(rec)",
+			"original": "!IsObject(rec)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "a request that is over gets no turn on the next lines, which answer false too: tried with a request that is over"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "Release := Release.Length ? Release[1] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map has a tag, 0 and 1 have none: tried with an empty list"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/core.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 37,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "global _ReleaseInstallOperation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each install, whatever it starts from: tried from 5 and from 0"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "global _ReleaseInstallFailureEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "_ReleaseInstallTerminal := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "a failure counts only for the install that runs, which has just been replaced: tried with an action of the former failure"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Observer := (Phase, ReasonKey := \"\", FailureReceipt := 0) =>",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a reason outside the list is an unexpected one, as no reason is: tried with a failure without a reason"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Observer := (Phase, ReasonKey := \"\", FailureReceipt := 0) =>",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only a map is a receipt: tried with a failure without one"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "&& Current.Get(\"id\", 0) == _ReleaseInstallOperation && StrCompare(_ReleaseInstallTag, Tag, true) == 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "every install has its number: tried with each start and each new attempt"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := \"\", FailureReceipt := 0, Expected := 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a reason outside the list is an unexpected one, as no reason is: tried with a failure without a reason"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := \"\", FailureReceipt := 0, Expected := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only a map is a receipt and only an object an install: tried without them"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstall_OnPhase(Deps, Tag, BackupPath, Phase, ReasonKey := \"\", FailureReceipt := 0, Expected := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a map is a receipt and only an object an install: tried without them"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "if _ReleaseInstall_ManagedFailure(Current, Message, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a map is a receipt: tried with a download that did not start"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "_ReleaseInstallTerminal := 0",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "a failure counts only for the install that runs, which has just been replaced: tried with an action of the former failure"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Observer := (Phase, ReasonKey := \"\", FailureReceipt := 0) =>",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "a reason outside the list is an unexpected one, as no reason is: tried with a failure without a reason"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Observer := (Phase, ReasonKey := \"\", FailureReceipt := 0) =>",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a map is a receipt: tried with a failure without one"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Text .= (Index++ ? \",\" : \"\") . JsonStringLiteral(Key) . \":\" . Message[Key]",
+			"original": "++",
+			"replacement": "--",
+			"reason": "the number only tells the first field from the next ones, and it never comes back to 0: tried with one, two and seven fields"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "Text .= (Index++ ? \",\" : \"\") . '\"failure_report\":' . Public . \"]}\"",
+			"original": "++",
+			"replacement": "--",
+			"reason": "it is the last field: the number is not read again: tried with a report alone and after others"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/schedule.ahk",
+			"source": "Best := Presets[1]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the loop's first two passes compare the first and second presets whatever it starts from, and keep the same one: tried with intervals below, between, at the tie of and above two presets"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterCheckStateStore := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by loading the updater and checking"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TimerFn: 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by arming, firing and arming the background check again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "ArmEpoch: 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Owner.ArmEpoch += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Owner.ArmEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Owner.TimerFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by arming, firing and arming the background check again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Updater_StopBackgroundChecks(CancelInFlight := true, ExpectedOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterBackgroundOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by arming, firing and arming the background check again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Owner.TimerFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by arming, firing and arming the background check again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Owner.Phase := \"fired\"",
+			"original": "\"fired\"",
+			"replacement": "\"\"",
+			"reason": "the phase is only compared with the other phases, which are never empty: tried by firing, retiring and arming again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_HandleBackgroundResult(Json, Current, Request, Terminal := 0, CheckOnly := false, FeedFn := _Updater_FetchFeedJsonAsync, ShowFn := _Updater_ShowReleaseBalloon) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "OnFeed := (FeedJson, CompletedRequest, FeedTerminal := 0) => _Updater_HandleBackgroundResult(",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterBalloon.ShowPending := false",
+			"original": "_UpdaterBalloon.ShowPending := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "only a balloon the updater owns is looked at, and owning one sets this mark again: tried an offer given up, another balloon, then a new offer"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterBalloon.ShowPending := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "only a balloon the updater owns is looked at, and owning one sets this mark again: tried an offer given up, another balloon, then a new offer"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterStagingTransportCounter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterSwapTransactionCounter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterSelfUpdateEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterCurlCaptureRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried with the first file that stays held"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterCurlCaptureRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried with a timer that is refused, then accepted"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterCurlCaptureRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried with files held twice in a row"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterSwapCleanupDebtCounter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterSwapCleanupRetryTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried with the first handle that stays open"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "return TimerArmOneShotMs(_Updater_SurfaceInheritedSwapFailure, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TimerArmOneShotMs(_Updater_RecoveryRepublishPoll, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (CandidatePath == \"\")",
+			"original": "(CandidatePath == \"\")",
+			"replacement": "(false)",
+			"reason": "an empty path is no recovery copy, so the next test clears it again and returns: tried with nothing left behind"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (CandidatePath == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty path is no recovery copy, so the next test clears it again and returns: tried with nothing left behind"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TimerArmOneShotMs(_Updater_RecoveryRepublishPoll, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "G.WVC := 0",
+			"original": "G.WVC := 0",
+			"replacement": "",
+			"reason": "closing the window looks for this name before it reads it: tried by closing an offer before its page exists"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "G.WVC := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "closing the window tries to close it and goes on when it cannot: tried by closing an offer before its page exists"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "G.Show(\"w740 AutoSize\")",
+			"original": "\"w740 AutoSize\"",
+			"replacement": "\"\"",
+			"reason": "AutoSize sets the size whatever width is asked, and a window shown first sizes itself: tried by measuring the window, 728 wide both ways"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if G.HasProp(\"WVSub\")",
+			"original": "G.HasProp(\"WVSub\")",
+			"replacement": "(true)",
+			"reason": "an empty value is put on a window about to be destroyed: tried by closing a window without a page"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "G.WVSub := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by closing the offer with and without its page: the subscription is freed by either"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if G.HasProp(\"WVC\") && G.WVC",
+			"original": "G.HasProp(\"WVC\") && G.WVC",
+			"replacement": "(true)",
+			"reason": "the closing is tried and its failure ignored: tried by closing a window without a page"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "(Json, CompletedRequest, Terminal := 0) => _Updater_ShowAvailableUpdateCallback(",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_ShowAvailableUpdateCallback(Json, Request, Terminal := 0, NotifyFn := Ui_MsgBox, PromptFn := Updater_ShowUpdatePrompt, Current := Updater_CurrentVersion()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterInstallObserverEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the counter only has to change at each step, whatever it starts from"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "global _UpdaterManagedFailureRetireFn := (*) => 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by ending a request or an install without a second listener"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "return IsObject(Artifacts) && Artifacts.HasOwnProp(\"InstallObservation\") ? Artifacts.InstallObservation : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by ending a download that lost its record"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterInstallObserverEpoch += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Updater_ConfigureManagedFailurePresenter(Contract, Presenter, RetireFn := (*) => 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by ending a request or an install without a second listener"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Key := _JsonParseString(&Stdout, &Position, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the flag only lets the reader share the text of repeated names, the text is the same: tried with every field of a report"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "throw ValueError(\"Duplicate private staging envelope field\")",
+			"original": "\"Duplicate private staging envelope field\"",
+			"replacement": "\"\"",
+			"reason": "nothing reads this text, the caller only learns that it was refused: tried with a report and an install that are"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Seen[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the names are looked for, never their value: tried with a field written twice"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_JsonParseValue(&Stdout, &Position, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the depth is only compared with the greatest allowed one, which JsonParse has already refused: tried with a report nested to the limit"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if StrCompare(Key, \"native_cleanup_debt\", true) == 0 {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the exact names of the fields are checked before: tried with the name in capitals, which is refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if StrCompare(Token, \"true\", true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the reader of the report refuses every other spelling before: tried with TRUE, which is refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "else if StrCompare(Token, \"false\", true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the reader of the report refuses every other spelling before: tried with False, which is refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "NativeDebt := false",
+			"original": "NativeDebt := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "it is still false there, as it was when the reading began: tried with false in the report"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "throw ValueError(\"Native cleanup flag is not a JSON boolean\")",
+			"original": "\"Native cleanup flag is not a JSON boolean\"",
+			"replacement": "\"\"",
+			"reason": "nothing reads this text, the caller only learns that it was refused: tried with a report and an install that are"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if !(Version is Integer) || Version != 1 || Envelope.Get(\"state\", 0) !== \"failed\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field reads as a value none of the admitted ones equals, 0 or 1: tried with a report without that field"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "|| Envelope.Get(\"operation\", 0) !== \"download\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field reads as a value none of the admitted ones equals, 0 or 1: tried with a report without that field"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Reason := Envelope.Get(\"reason\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field reads as a value none of the admitted ones equals, 0 or 1: tried with a report without that field"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Admitted := _Updater_AdmitStagingReceipt(Envelope.Get(\"receipt\", 0), Contract)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field reads as a value none of the admitted ones equals, 0 or 1: tried with a report without that field"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Resources[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the names are looked for, never their value: tried with the seven names and with others"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Resource := Entry.Get(\"resource\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field reads as a value none of the admitted ones equals, 0 or 1: tried with a report without that field"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "CleanReceipt := _Updater_AdmitStagingReceipt(Entry.Get(\"receipt\", 0), Contract)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field reads as a value none of the admitted ones equals, 0 or 1: tried with a report without that field"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TimerSetCallback(_Updater_DispatchManagedFailureRetirement.Bind(Owner), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_TryReserveDownloadTransaction(Request, BoundarySuspended, ExpectedFailureOwner := 0, Observation := _Updater_CaptureInstallObservation()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_BeginDownloadTransaction(Request, BoundarySuspended, Tag, AssetUrl, ExpectedFailureOwner := 0, Observation := _Updater_CaptureInstallObservation()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, RebuildFn := 0, NotifyFn := 0, ExpectedFailureOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, RebuildFn := 0, NotifyFn := 0, ExpectedFailureOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, RebuildFn := 0, NotifyFn := 0, ExpectedFailureOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterStagingTransportCounter += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterStagingTransportCounter += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Transport := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by failing before and after each of them is made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Worker := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by failing before and after each of them is made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"reason": "it is read only by the start of a worker, and without it a canceled start fails in silence as well: tried by canceling once the worker is made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Capture := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by failing before and after each of them is made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "throw Error(\"Curl capture transaction is no longer current.\")",
+			"original": "\"Curl capture transaction is no longer current.\"",
+			"replacement": "\"\"",
+			"reason": "nothing reads this text, the caller only learns that it was refused: tried with a report and an install that are"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "throw Error(\"Curl capture allocation crossed transaction retirement.\")",
+			"original": "\"Curl capture allocation crossed transaction retirement.\"",
+			"replacement": "\"\"",
+			"reason": "a download that is over never becomes the current one again, so these words are never logged: tried by canceling while its files are made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if IsObject(Capture)",
+			"original": "IsObject(Capture)",
+			"replacement": "(true)",
+			"reason": "retiring what is no capture does nothing and answers true: tried with a signed size of 0, refused before any file is made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if IsObject(Capture)",
+			"original": "IsObject(Capture)",
+			"replacement": "(false)",
+			"reason": "retiring what is no capture does nothing and answers true: tried with a signed size of 0, refused before any file is made"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterDownloadWorker := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by failing to start a worker and installing again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterDownloadProgress := {Epoch: StagingEpoch, Percent: -1, Shown: false}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any number below 0 is no percentage yet, and the first one shown differs from it: tried from the first byte"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Received := 0",
+			"original": "Received := 0",
+			"replacement": "",
+			"reason": "the reading sets it or the function returns: tried with bytes received and with a reading that fails"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Received := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the reading sets it or the function returns: tried with bytes received and with a reading that fails"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePausedRequest := false, ExpectedEpoch := 0, ByUser := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitIntent := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitInvocation := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if IsObject(Worker)",
+			"original": "IsObject(Worker)",
+			"replacement": "(true)",
+			"reason": "the end is tried and its failure ignored: tried by canceling an update without a worker"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (Owner is Map)",
+			"original": "(Owner is Map)",
+			"replacement": "(true)",
+			"reason": "closing what is no swap does nothing and answers true: tried by canceling an update without a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_RequestMayPublish(Request, true, 0, true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by ending a request or an install without a second listener"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "NotifyFn := 0, CancelFn := _Updater_CancelSelfUpdateTransaction, ExpectedEpoch := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object is called to tell the user, 0 and 1 are both none: tried with a deadline the watch meets"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch, FailureOwner := 0, CompletionTick := A_TickCount, DeadlineNotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, CurrentExe, Tag, StagingEpoch, FailureOwner := 0, CompletionTick := A_TickCount, DeadlineNotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_CancelSelfUpdateTransaction(\"Staging completion lacked its original install observation.\", false, false, StagingEpoch)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "no install reaches this end without its record, and only the redraw of the tray row would differ: tried by taking the record away from a started download"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)",
+			"original": "!_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)",
+			"replacement": "(false)",
+			"occurrence": 12,
+			"reason": "the two steps below ask the same question themselves: tried by canceling once the swap has started, followed by a window and not"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterSwapCleanupDebtCounter += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if !Terminated && PLC_WaitHandle(Handle, 0) != 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "waiting 1 ms instead of 0 answers the same for a process that has ended or not: tried with both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if !Handle",
+			"original": "!Handle",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "no handle makes no debt, and the debt number 0 that is then drained does not exist: tried by closing 0"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterSwapCleanupRetryTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried by trying the kept handles again"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if Pending",
+			"original": "Pending",
+			"replacement": "(true)",
+			"reason": "the timer is asked for only when a handle is owed, by that function itself: tried with no handle left"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 29,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 30,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Owner[\"ProcessInfo\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "\"ProcessInfo\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_ReserveSwapOwner(TransactionId, StagingEpoch := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 31,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitIntent := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitInvocation := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, TransactionId, ParentProcessHandle := 0, ReservedOwner := 0, BeforePublishFn := (*) => 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "ProcessInfo := Buffer((A_PtrSize * 2) + 8, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "longer than what is written there, and nothing is read past it: tried with a worker created and one refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "ProcessInfo := Buffer((A_PtrSize * 2) + 8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "longer than what is written there, and nothing is read past it: tried with a worker created and one refused"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(CommandLine) + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "longer than what is written there, and nothing is read past it: tried with a command line read back whole"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(CommandLine) + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "longer than what is written there, and nothing is read past it: tried with a command line read back whole"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(CommandLine) + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the command line and its end mark are written over it, and nothing is read past them: tried with a command line read back whole"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "StartupInfo := Buffer(A_PtrSize == 8 ? 104 : 68, 0)",
+			"original": "68",
+			"replacement": "69",
+			"reason": "only a 32-bit process reads this size: tried on the 64-bit one, whose record is 104 bytes long"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "Owner[\"ProcessInfo\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "LocalHandles[Name] := 0",
+			"original": "LocalHandles[Name] := 0",
+			"replacement": "",
+			"reason": "no step after this one can fail, so the list is never closed: tried with a worker created, and with one canceled just before"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "LocalHandles[Name] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no step after this one can fail, so the list is never closed: tried with a worker created, and with one canceled just before"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 34,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitIntent := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitInvocation := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "WaitResult := PLC_WaitHandle(Handle, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "waiting 1 ms instead of 0 answers the same for a process that has ended or not: tried with both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 35,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 36,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TransactionId := ++_UpdaterSwapTransactionCounter",
+			"original": "++",
+			"replacement": "--",
+			"reason": "the number is only compared for equality with an earlier copy: any change retires that copy"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (Claimed is Map)",
+			"original": "(Claimed is Map)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "closing what is no swap does nothing and answers true: tried by closing no swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if (Claimed is Map)",
+			"original": "(Claimed is Map)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "closing what is no swap does nothing and answers true: tried by canceling a swap while its worker starts"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TimerArmOneShotMs(_Updater_ShowDeferredSwapFailureNotice, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 37,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "try Launched := ReloadFn.Call(0, 0, ArmRetry)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the restart ignores its first two arguments when they are no object: tried through a refused and an accepted restart"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "try Launched := ReloadFn.Call(0, 0, ArmRetry)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the restart ignores its first two arguments when they are no object: tried through a refused and an accepted restart"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 38,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TimerArmOneShotMs(_Updater_ShowDeferredSwapFailureNotice, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 39,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 40,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TimerArmOneShotMs(() => _Updater_RequestExitForIntent(TransactionId), 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_IntentOwner(TransactionId := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 41,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 42,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 43,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitInvocation := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 44,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 45,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 46,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "if !InvocationPublished",
+			"original": "!InvocationPublished",
+			"replacement": "(true)",
+			"reason": "a refused exit ends the thread that asked for it, so nothing after it runs: tried with an exit refused and with one not asked"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 47,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "TimerArmOneShotMs(() => _Updater_ExhaustExitIntentRetry(TransactionId), 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a timer of 1 or 2 ms fires at the next tick of the system clock either way: tried by waiting for what it does"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 48,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterSwapOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitIntent := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterExitInvocation := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_UpdaterDownloadArtifacts := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object counts here, 0 and 1 are both none: tried by starting, canceling, refusing and handing over a swap"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "_Updater_EndDownloadTransaction(StagingEpoch := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/self_update.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 49,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		}
+	]
+}

@@ -31,9 +31,10 @@ const { gitPaths } = require('../lib/git-paths.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
 const { LuaLane } = require('../mutation/lua-lane.cjs');
-const { holds } = require('../mutation/verdicts.cjs');
+const { cappedByFile, holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
+const { checkEquivalents } = require('./lib/equivalents-cases.cjs');
 const { checkKillOrder } = require('./lib/kill-order-cases.cjs');
 const { checkMutationCache } = require('./lib/mutation-cache-cases.cjs');
 const { instrument } = require('../mutation/ahk-coverage.cjs');
@@ -189,6 +190,11 @@ try {
 		() => read({ schema: 1, targets: [target], equivalents: [equivalent] }),
 		/explains nothing/
 	);
+	const explained = { ...equivalent, reason: 'Nothing reads this value again.', occurrence: 0 };
+	assert.throws(
+		() => read({ schema: 1, targets: [target], equivalents: [explained] }),
+		/counts from 1/
+	);
 } finally {
 	fs.rmSync(directory, { recursive: true, force: true });
 }
@@ -255,7 +261,15 @@ for (const [known, tests, expected] of [
 		expected
 	);
 
+const unjudged = (file, left, capped = true) => ({ file, left, capped });
+assert.deepEqual(cappedByFile([unjudged('a.ahk', 3, false)]), [], 'another reason is not named');
+assert.deepEqual(
+	cappedByFile([unjudged('a.ahk', 3), unjudged('b.ahk', 5), unjudged('b.ahk', 40)]).slice(1),
+	['  2 mutant(s), up to 40 tests not run: b.ahk', '  1 mutant(s), up to 3 tests not run: a.ahk']
+);
+
 checkMutationCache();
+checkEquivalents();
 
 // A child script may answer the native calls itself: its report must not make one.
 const reporting = instrument('F() {\n}', [{ body: 5, end: 7, arrow: false }], [1]);

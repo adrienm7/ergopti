@@ -35,12 +35,23 @@ _MinSysTest_Refuse() {
 		AssertEqual(V["refused"] ? true : false, IsObject(Refusal),
 			V["name"] . " " . V["current"] . " against " . V["minimum"])
 	}
+	Refusal := MinimumSystem_Refusal(Map("WebView2", "2..1"), "WebView2", "2")
+	AssertEqual(3, Refusal.Count)
+	AssertEqual("WebView2 2..1 2", Refusal["name"] . " " . Refusal["minimum"] . " " . Refusal["current"], "the window names all three")
 }
 Test("Minimum system: an older system is refused (shared vectors)", _MinSysTest_Refuse)
 
 ; No runtime reaches the first release's floor, and every one reaches the
 ; second's; a machine without WebView2 is refused nothing.
 _MinSysTest_Selection() {
+	_MinSysTest_Selected()
+	for Version in ["", "120.0.2210.91"] {
+		Installed(Answer) => (*) => Answer
+		UpdaterDoubles_With([[WebView_RuntimeVersion, Installed(Version)]], _MinSysTest_Selected)
+	}
+}
+
+_MinSysTest_Selected() {
 	Assets := '"assets":[{"name":"' . _Updater_ReleaseAssetName() . '"}]'
 	List := '[{"tag_name":"v9.4.0","body":"Minimum system: WebView2 99999.0",' . Assets . '},'
 		. '{"tag_name":"v9.3.1","body":"Minimum system: WebView2 1.0",' . Assets . '}]'
