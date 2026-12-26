@@ -1452,6 +1452,10 @@ public class Clavier
 
 	@Override
 	public void voice() {
+		if (secret && !dictee.on()) {
+			said("La dictée est coupée dans les mots de passe");
+			return;
+		}
 		closeList();
 		dictee.toggle();
 		view.listening = dictee.on();
