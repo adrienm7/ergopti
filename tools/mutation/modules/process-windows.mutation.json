@@ -31,11 +31,76 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "__New(RouteFn := 0, PathFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without either"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "__New(RouteFn := 0, PathFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only a value that can be called counts, 0 and 1 are both none: tried without either"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 1,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "this.Debts.Push(Map(\"kind\", \"file\", \"handle\", Handle))",
+			"original": "\"file\"",
+			"replacement": "\"\"",
+			"reason": "every kind but a folder search is closed as a file: tried with a file that closes and one that does not"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Token := \"\"",
+			"original": "Token := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey joins to a name without a value as to an empty text: tried with a file whose fields are known"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "BinaryKind := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the kind before it is read, and says so by its answer: tried with a program, a text and a refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "After := Buffer(52, 0)",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "After := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
@@ -47,11 +112,53 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "this.Debts.Push(Map(\"kind\", \"file\", \"handle\", Probe))",
+			"original": "\"file\"",
+			"replacement": "\"\"",
+			"reason": "every kind but a folder search is closed as a file: tried with a file that closes and one that does not"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Observed := Buffer(52, 0)",
+			"original": "52",
+			"replacement": "53",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Observed := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Data := Buffer(592, 0)",
+			"original": "592",
+			"replacement": "593",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Data := Buffer(592, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte that is read, so neither the length above it nor the filling shows: tried with real files and folders"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 3,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/program_providers.ahk",
+			"source": "Name := StrGet(Data.Ptr + 44, 260, \"UTF-16\")",
+			"original": "260",
+			"replacement": "261",
+			"reason": "a name ends before the 260 letters Windows gives it: tried with real folders"
 		},
 		{
 			"file": "{ergoptia.windows}/core/process/adapters/shell_runner.ahk",
@@ -427,6 +534,22 @@
 			"replacement": "\"\"",
 			"occurrence": 40,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/system_programs.ahk",
+			"source": "static WindowsFolderPrograms := Map(\"explorer.exe\", true, \"regedit.exe\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "only the presence of the name is read: tried with both programs and with another one"
+		},
+		{
+			"file": "{ergoptia.windows}/core/process/adapters/system_programs.ahk",
+			"source": "static WindowsFolderPrograms := Map(\"explorer.exe\", true, \"regedit.exe\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "only the presence of the name is read: tried with both programs and with another one"
 		}
 	]
 }

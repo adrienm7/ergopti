@@ -1134,7 +1134,9 @@ _LLM_Deps_State := "ready"
 #Include unit/core/process/test_uia_probe_caret.ahk
 #Include unit/core/process/test_uia_probe_follow.ahk
 #Include unit/core/process/test_system_programs_open.ahk
+#Include unit/core/process/test_system_programs_callers.ahk
 #Include unit/core/process/test_program_inventory.ahk
+#Include unit/core/process/test_program_inventory_refusals.ahk
 #Include unit/core/logger/test_native_write.ahk
 #Include unit/metrics/engine/journal/test_sql_native_write.ahk
 #Include unit/metrics/engine/journal/test_sql_write_compensation.ahk
