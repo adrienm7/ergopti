@@ -62,6 +62,7 @@ const identifiers = require('../lib/product/identifiers.cjs');
 const { MANIFEST_REL: PRODUCTS_REL } = require('../lib/product/products.cjs');
 const { mountList } = require('../build/build-module-mounts.cjs');
 const { allOutputs } = require('../build/generators.cjs');
+const { npmCli } = require('../ci/publishing/pack-package.cjs');
 const {
 	assignFiles,
 	declareInternal,
@@ -301,34 +302,45 @@ function followReferences(move, files, tracked) {
 }
 
 /**
+ * The changes a prepared move makes to the files that stay: its edits, and the
+ * lists a new module or an internal one is entered in.
+ * @param {object} move The move.
+ * @returns {{file: string, change: (text: string) => string}[]} In order.
+ */
+function changesOf(move) {
+	const spelled = (text) => text.replace(/@\{([\w.]+)\}/g, (_, id) => repoPaths.rel(id));
+	const changes = [];
+	if (move.internal)
+		changes.push({
+			file: repoPaths.rel('tools.lib', 'site/competitors/competitors.cjs'),
+			change: (text) => declareInternal(text, path.posix.basename(move.dir), move.internal)
+		});
+	if (move.module)
+		changes.push({
+			file: repoPaths.rel('github', ...CONTRIBUTOR_FORM),
+			change: (text) => offerModule(text, path.posix.basename(move.dir))
+		});
+	for (const { file, replace } of move.edits ?? []) {
+		const target = repoPaths.expand(file);
+		// @{id} is the place of a path id, where the text spells it whole.
+		const texts = replace.map(([old, next]) => [spelled(old), next]);
+		changes.push({ file: target, change: (text) => editText(text, texts, target) });
+	}
+	return changes;
+}
+
+/**
  * Applies the prepared edits of the files that stay, and the reason of a module
  * that has no comparison file.
  * @param {object} move The move.
  * @returns {string[]} The files edited.
  */
 function applyChanges(move) {
-	const spelled = (text) => text.replace(/@\{([\w.]+)\}/g, (_, id) => repoPaths.rel(id));
-	const edited = [];
-	const edit = (file, change) => {
+	return changesOf(move).map(({ file, change }) => {
 		const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
 		fs.writeFileSync(path.join(ROOT, file), change(text));
-		edited.push(file);
-	};
-	if (move.internal)
-		edit(repoPaths.rel('tools.lib', 'site/competitors/competitors.cjs'), (text) =>
-			declareInternal(text, path.posix.basename(move.dir), move.internal)
-		);
-	if (move.module)
-		edit(repoPaths.rel('github', ...CONTRIBUTOR_FORM), (text) =>
-			offerModule(text, path.posix.basename(move.dir))
-		);
-	for (const { file, replace } of move.edits ?? []) {
-		const target = repoPaths.expand(file);
-		// @{id} is the place of a path id, where the text spells it whole.
-		const texts = replace.map(([old, next]) => [spelled(old), next]);
-		edit(target, (text) => editText(text, texts, target));
-	}
-	return edited;
+		return file;
+	});
 }
 
 /**
@@ -374,6 +386,15 @@ function tieFrenchPage(dir) {
 }
 
 /**
+ * Runs npm through Node: on Windows its command is a script Node cannot spawn.
+ * @param {...string} args Its arguments.
+ * @returns {string} Its output.
+ */
+function npm(...args) {
+	return run(process.execPath, [npmCli(), ...args]);
+}
+
+/**
  * Lowers the ratchets that count paths and names to what the moved tree holds.
  * They read the index, so this runs once the move is staged.
  * @param {string} prettier Prettier's command file.
@@ -392,12 +413,12 @@ function lowerRatchets(prettier) {
  * @returns {string[]} The generated paths and the lockfile.
  */
 function regenerate() {
-	run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']);
+	npm('install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund');
 	run(process.execPath, [
 		repoPaths.abs('tools.codegen', 'repository/codegen-competitors-readme.cjs')
 	]);
 	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')]);
-	run('npm', ['run', '-s', 'sync:agent-skills']);
+	npm('run', '-s', 'sync:agent-skills');
 	const list = 'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))';
 	const registry = repoPaths.abs('tools.build', 'generators.cjs');
 	const outputs = JSON.parse(run(process.execPath, ['-e', list, registry]));

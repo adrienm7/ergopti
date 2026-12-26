@@ -11,7 +11,10 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import path from 'node:path';
 import test from 'node:test';
 
 import { json } from './lib/repo.js';
@@ -128,4 +131,20 @@ test('a move into an existing package writes no module file', (t) => {
 		'held'
 	]);
 	assert.equal(repo.read('docs/guide.md'), 'Read there/windows/engine/x.ahk now.\n');
+});
+
+test('the move applies where no npm command can be started, as on Windows', (t) => {
+	const repo = world(t);
+	// Only Git and Node on the PATH: Windows cannot start the npm script either.
+	const bin = path.join(repo.base, 'bin');
+	fs.mkdirSync(bin);
+	// npm starts its scripts in a shell, which Windows finds by its full path.
+	for (const tool of ['git', 'sh']) {
+		const found = spawnSync('which', [tool], { encoding: 'utf8' }).stdout.trim();
+		fs.symlinkSync(found, path.join(bin, tool));
+	}
+	fs.symlinkSync(process.execPath, path.join(bin, 'node'));
+	const run = repo.run(SCRIPT, [PREPARED, '--apply'], { PATH: bin });
+	assert.equal(run.status, 0, run.stderr);
+	assert.ok(repo.has('package-lock.json'));
 });
