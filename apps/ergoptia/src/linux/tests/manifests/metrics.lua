@@ -9,6 +9,7 @@
 return {
 	"tests.unit.metrics.engine.aggregation.test_aggregate_walker_ports",
 	"tests.unit.metrics.engine.aggregation.test_phase_stats_interval",
+	"tests.unit.metrics.engine.aggregation.test_phase_stats_ports",
 	"tests.unit.metrics.engine.aggregation.test_wpm_canon_cache",
 	"tests.unit.metrics.engine.aggregation.test_wpm_constants_loading",
 	"tests.unit.metrics.engine.keystats.test_calendar_clocks",
@@ -116,6 +117,7 @@ return {
 	"tests.unit.metrics.engine.storage.test_studio_snapshot_refusals",
 	"tests.unit.metrics.settings.test_connectivity_probes",
 	"tests.unit.metrics.settings.test_preferences_contract",
+	"tests.unit.metrics.settings.test_scope_log",
 	"tests.unit.metrics.settings.test_scope_runtime",
 	"tests.unit.metrics.settings.test_touchpad_sources",
 	"tests.unit.metrics.ui.test_application_dashboard_answers",
