@@ -92,7 +92,7 @@ public class Clavier
 	@Override
 	public void onDestroy() {
 		hand.removeCallbacks(again);
-		captures.stop();
+		captures.close();
 		clips.stop();
 		dictee.stop();
 		lecture.stop();

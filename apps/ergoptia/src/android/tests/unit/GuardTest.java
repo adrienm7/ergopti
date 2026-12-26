@@ -483,4 +483,49 @@ public class GuardTest {
 				Assert.assertNotNull(e.getMessage());
 			}
 	}
+
+	/** A photo that cannot be read, for whatever reason, is no more than one that is not offered. */
+	@Test
+	public void unreadablePhotosAreLeftAside() throws Exception {
+		Captures c = (Captures) part("captures");
+		java.lang.reflect.Method thumb = Captures.class.getDeclaredMethod("thumb", ContentResolver.class, android.net.Uri.class);
+		thumb.setAccessible(true);
+		RuntimeException[] whys = {
+			new IllegalStateException("Only owner is able to interact with pending item"),
+			new SecurityException("no permission"),
+		};
+		for (int i = 0; i < whys.length; i++) {
+			final RuntimeException why = whys[i];
+			android.net.Uri u = android.net.Uri.parse("content://media/external/images/media/" + (70 + i));
+			Shadows.shadowOf(t.k.getContentResolver()).registerInputStreamSupplier(u, () -> { throw why; });
+			Assert.assertNull(thumb.invoke(c, t.k.getContentResolver(), u));
+			c.uri = u;
+			c.mime = "image/png";
+			c.picture = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888);
+			field(TEXT, 0);
+			c.uri = u;
+			c.mime = "image/png";
+			java.lang.reflect.Method take = Clavier.class.getDeclaredMethod("capture", boolean.class);
+			take.setAccessible(true);
+			take.invoke(t.k, false);
+			Assert.assertEquals("Capture illisible", part("notice"));
+		}
+	}
+
+	private static int photoThreads() {
+		int n = 0;
+		for (Thread one : Thread.getAllStackTraces().keySet()) if (one.getName().equals("captures")) n++;
+		return n;
+	}
+
+	/** Hundreds of photos that arrive together are looked at once or twice, by one thread. */
+	@Test
+	public void manyNewPhotosTakeOneThread() throws Exception {
+		Captures c = (Captures) part("captures");
+		java.lang.reflect.Method look = Captures.class.getDeclaredMethod("look");
+		look.setAccessible(true);
+		int before = photoThreads();
+		for (int i = 0; i < 300; i++) look.invoke(c);
+		Assert.assertTrue(photoThreads() + " threads", photoThreads() <= before + 1);
+	}
 }
