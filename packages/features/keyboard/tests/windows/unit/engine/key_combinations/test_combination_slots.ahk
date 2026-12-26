@@ -27,13 +27,14 @@ _KCSL_KnownHolds() {
 		AssertEqual(0, KeyCombinationHoldIsKnown(Unknown), KCX_Told(Unknown) . " cannot be held")
 	; A picker entry is no promise: an unnamed one, or one whose name reads as a
 	; number, must not let a value in that is no text or no value at all.
-	Odd := [Map("id", "", "kind", "modifier", "i18n", ""), Map("id", "5", "kind", "modifier", "i18n", "")]
+	Odd := [Map("id", "off", "kind", "none", "i18n", ""), Map("id", "", "kind", "modifier", "i18n", ""), Map("id", "5", "kind", "modifier", "i18n", "")]
 	KCX_Watch(Map("TapHoldHoldOptions", Odd), _KCSL_OddHolds)
 }
 _KCSL_OddHolds(*) {
 	AssertEqual(1, KeyCombinationHoldIsKnown("5"), "the text the picker offers is a hold")
 	AssertEqual(0, KeyCombinationHoldIsKnown(5), "the number is not")
 	AssertEqual(0, KeyCombinationHoldIsKnown(""), "no value is no hold")
+	AssertEqual(0, KeyCombinationHoldIsKnown("off"), "nor is the picker's way to say none")
 }
 Test("combination slots: a hold is one the shared picker offers", _KCSL_KnownHolds)
 

@@ -110,12 +110,14 @@ _KCHW_PlansTheCopy() {
 	KCX_World(_KCHW_PlansTheCopyBody)
 }
 _KCHW_PlansTheCopyBody() {
-	Source := '[shortcuts.key_combination_taps]`ncaps_lock_then_tab = "copy"`ntab_then_space = "one_shot_shift"`nalt_gr_then_tab = "copy"`n'
-		. '[mod_combos.config.win_then_tab]`ncombo = "copy"`n[mod_combos.config.win_then_space]`nother = 1`n'
+	Source := '[shortcuts.key_combination_taps]`ncaps_lock_then_tab = "copy"`nwin_then_enter = "no_such_action"`ntab_then_space = "one_shot_shift"`nalt_gr_then_tab = "copy"`n'
+		. '[mod_combos.config.win_then_tab]`ncombo = "copy"`n[mod_combos.config.win_then_space]`nother = 1`n[mod_combos.config.tab_then_tab]`ncombo = "copy"`n'
 	Told := KCX_Play(_KCHW_Doors(Map("ManifestFeaturesForSection", [])), KeyCombinationChordCopyRows.Bind(ConfigTomlDecodeSnapshot(Source)))
 	AssertEqual("[{Key: 'combo', Section: 'mod_combos.config.caps_lock_then_tab', Value: 'copy'}, {Delete: 1, Key: 'combo', Section: 'mod_combos.config.win_then_tab'}]"
 		. " | ManifestFeaturesForSection('shortcuts.key_combination_taps') LoggerWarn('KeyCombinations', 'Pair `'{1}`' tap `'{2}`' cannot run as a chord — its chord is left as it is.', 'tab_then_space', 'one_shot_shift')",
 		Told, "each chord takes its tap, but AltGr's pairs and a tap no chord can run")
+	Every := KCX_Play(_KCHW_Doors(Map("ManifestFeaturesForSection", [])), KeyCombinationChordCopyRows.Bind(ConfigTomlDecodeSnapshot(Source), (*) => true))
+	AssertTrue(InStr(Every, "alt_gr_then_tab") && !InStr(Every, "tab_then_tab"), "a given rule may allow AltGr's, never a key with itself: " . Every)
 }
 Test("key chord writers: a copy plans one row per chord that changes", _KCHW_PlansTheCopy)
 
@@ -137,7 +139,7 @@ _KCHW_CopiesTheTapsBody() {
 	Doors := _KCHW_Doors(Map("ConfigCommitBuilt", Commit, "KeyCombinationChordCopyRows", (*) => Rows))
 	Asked := "ConfigCommitBuilt('" . ConfigurationFile . "', 'the copy of the key combination taps into their chords', <function>) KeyCombinationChordCopyRows("
 	Told := KCX_Play(Doors, KeyCombinationCopyTapsToChords)
-	AssertEqual(1, InStr(Told, "1 | " . Asked), "an absent file is read as an empty one: " . Told)
+	AssertEqual(1, InStr(Told, "1 | " . Asked . KCX_Told(ConfigTomlDecodeSnapshot("")) . ", 0)"), "an absent file is read as an empty one: " . Told)
 	AssertEqual(" KeyCombinationSyncHotkeys() LoggerInfo('KeyCombinations', '{1} chord slot(s) copied from their tap, live.', 3) MenuFollowLiveChange('KeyCombinations', 0)",
 		SubStr(Told, InStr(Told, " KeyCombinationSyncHotkeys()")), "the copy is live, then shown")
 	AssertEqual("{caps_lock_then_tab: 'copy', tab_then_enter: 'undo'}", KCX_Told(KeyCombinationChords), "the other chords stay")

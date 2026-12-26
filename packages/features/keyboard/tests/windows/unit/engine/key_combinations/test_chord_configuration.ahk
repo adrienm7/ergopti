@@ -10,6 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/core/report_child.ahk
 
 _KCCF_Settings() {
 	AssertEqual("{combo_symmetric: 1, simultaneous_threshold_ms: 87}", KCX_Told(KeyCombinationChordSettings(87, 1)))
@@ -53,13 +54,14 @@ _KCCF_PolicyChooses() {
 		KCX_Told(Shared.Choose("b", "a", 100)), "under symmetry the earlier order answers for both, up to the delay")
 	AssertEqual("a_b a_b a_c", Shared.CanonicalPair("a_b") . " " . Shared.CanonicalPair("b_a") . " " . Shared.CanonicalPair("a_c"))
 	AssertEqual("", Shared.CanonicalPair("c_a"), "an unknown pair has no owner")
-	for Row in [["a", "b", 101], ["a", "b", -1], ["a", "b", "5"], ["a", "b", Map()], ["a", "c", 5], ["c", "a", 5], ["a", 5, 5], [5, "b", 5]]
+	AssertEqual("{action: 'copy', first: 'a', id: 'a_b', second: 'b'}", KCX_Told(Shared.Canonical["b_a"]), "the owner's row names its own keys")
+	for Row in [["a", "b", 101], ["a", "b", -1], ["a", "b", "5"], ["a", "b", Map()], ["a", "c", 5], ["c", "a", 5], ["a", 5, 5], [5, "b", 5], [Map(), "b", 5], ["a", Map(), 5]]
 		AssertEqual(0, Shared.Choose(Row*), KCX_Told(Row) . " selects no chord")
 }
 Test("key chord configuration: a chord is chosen by its order, its delay and the symmetry", _KCCF_PolicyChooses)
 
 _KCCF_PrivateSwitch() {
-	for Text, On in Map("enabled = false", 0, "enabled = true", 1, "enabled = 0", 0, "enabled = 1", 1, "enabled = 0 # off", 0,
+	for Text, On in Map("enabled = false", 0, "enabled = true", 1, "enabled = 0", 0, "enabled = 1", 1, "enabled = 0 # off", 0, "enabled = 1 # on", 1,
 			"enabled = 2", 1, "enabled = 0x0", 1, "enabled = 0.0", 1, 'enabled = "false"', 1, "symmetric = false", 1, "", 1)
 		AssertEqual(On, _KeyCombinationChordBootEnabled(ConfigTomlDecodeSnapshot("[other]`nenabled = false`n[mod_combos]`n" . Text . "`n")),
 			"« " . Text . " »")
@@ -181,3 +183,14 @@ _KCCF_Allows(PairId, Expected, Fake, *) {
 	AssertEqual(Expected, KeyCombinationChordPairIsAllowed(PairId), PairId . (Fake ? " where AltGr adds a LCtrl" : " elsewhere"))
 }
 Test("key chord configuration: AltGr is never part of a chord, nor LCtrl where AltGr adds one", _KCCF_AllowedPairs)
+
+; A child process reads the file alone: what it holds before config.toml is
+; read, and the timers of the wait over a stand-in of SetTimer.
+_KCCF_Alone() {
+	AssertChildReport(["slots", "[] [] [] 0", "chords", "[] 0 0 [] 1", "wait", "'' 0 [] [] 0 '' 0 0", "pace", "5 1", "refused", "[one_shot_shift=1]",
+		"typing keys", "[SC001=1,SC00E=1,SC00F=1,SC01C=1,SC039=1,SC153=1]", "typing chords", "[^,!,^!,+,^+,!+,^!+,#,^#,!#,^!#,+#,^+#,!+#,^!+#]",
+		"timers", "KeyCombinationChordTick 5,KeyCombinationChordTick 5,KeyCombinationChordTick 0,KeyCombinationChordDrain -1",
+		"doors", "arm_drain arm_poll is_held run_action send tick", "first key", "", "action", "LAlt up, copy for combination__tab_then_space"],
+		TestReportOfChild("fixtures\keyboard\combinations_alone_body.ahk"))
+}
+Test("key chord configuration: before config.toml is read no pair, chord or wait exists", _KCCF_Alone)
