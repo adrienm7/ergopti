@@ -449,6 +449,7 @@ local MODULES = {
 	"tests.unit.keyboard.tap_hold.test_engine_pairs_and_time",
 	"tests.unit.keyboard.tap_hold.test_engine_roll_origins",
 	"tests.unit.keyboard.tap_hold.test_loader",
+	"tests.unit.keyboard.tap_hold.test_loader_reports",
 	"tests.unit.keyboard.tap_hold.test_capability",
 	"tests.unit.keyboard.tap_hold.test_capability_fix",
 	"tests.unit.keyboard.tap_hold.test_obsolete_shapes",
