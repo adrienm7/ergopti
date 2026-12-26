@@ -1488,6 +1488,7 @@ _LogBootProgress("loading menu_llm/persist")
 #Include unit/ai/menu/test_off_variant_snapshot_key.ahk
 #Include unit/ai/menu/test_off_variant_selection.ahk
 #Include unit/ai/menu/test_off_variant_menus.ahk
+#Include unit/ai/menu/test_off_variant_native_states.ahk
 #Include unit/ai/menu/test_off_variant_edges.ahk
 #Include unit/ai/menu/test_ai_graph_off.ahk
 #Include unit/ai/menu/test_ai_graph_start.ahk
