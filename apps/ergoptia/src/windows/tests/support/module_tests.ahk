@@ -1551,6 +1551,10 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/test_speech_selection_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_case_vectors.ahk"] := true
 		Names["unit/shortcuts/engine/test_text_target.ahk"] := true
+		Names["unit/shortcuts/engine/test_user_action_values_outcomes.ahk"] := true
+		Names["unit/shortcuts/engine/test_user_command_report_outcomes.ahk"] := true
+		Names["unit/shortcuts/engine/test_user_command_start_outcomes.ahk"] := true
+		Names["unit/shortcuts/engine/test_user_command_stop_outcomes.ahk"] := true
 		Names["unit/shortcuts/engine/test_win_keepawake_session.ahk"] := true
 		Names["unit/shortcuts/engine/test_win_keepawake_session_keys.ahk"] := true
 		Names["unit/shortcuts/engine/test_win_path_tools.ahk"] := true
@@ -1564,6 +1568,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_editor_host.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_performer.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_ports.ahk"] := true
+		Names["unit/shortcuts/engine/workflows/test_effects_shell.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_interpreter.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_model.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_runner.ahk"] := true
@@ -3229,6 +3234,10 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_speech_selection_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_case_vectors.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_text_target.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_action_values_outcomes.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_report_outcomes.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_start_outcomes.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_user_command_stop_outcomes.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_keepawake_session.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_keepawake_session_keys.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_win_path_tools.ahk
@@ -3242,6 +3251,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_performer.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_ports.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_shell.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_interpreter.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner.ahk

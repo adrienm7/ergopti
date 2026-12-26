@@ -10,6 +10,14 @@
 
 #Requires AutoHotkey v2.0
 
+; The voice as the driver loads it, before any test replaces it.
+global _A4SpeechAtLoad := _SpeechActionVoice
+
+_A4SpeechStartsSilent() {
+	AssertTrue(_A4SpeechAtLoad == 0, "no voice exists before the first reading")
+}
+Test("speak_selection creates no voice until it reads (speech-outcomes)", _A4SpeechStartsSilent)
+
 class _A4Voice {
 	__New(State := 1) {
 		this.State := State
@@ -119,6 +127,9 @@ _A4SpeechRefused(Records) {
 	_A4Speak(Broken, "lu", Notices)
 	AssertFalse(IsObject(_SpeechActionVoice), "a voice that cannot speak is dropped")
 	AssertContains(_A4LogText(Records), "error gestures speak_selection: Windows could not speak: no engine")
+	Fresh := _A4Voice()
+	_A4Speak(Fresh, "encore", Notices)
+	AssertEqual("encore", Fresh.Calls[1][1], "the next reading makes a new voice")
 }
 Test("speak_selection reports a voice that cannot speak (speech-outcomes)",
 	_A4SpeechCase.Bind(_A4SpeechRefused))
