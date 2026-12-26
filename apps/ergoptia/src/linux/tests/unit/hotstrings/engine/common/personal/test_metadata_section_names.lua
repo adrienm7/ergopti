@@ -105,6 +105,15 @@ helpers.describe("personal metadata: a section the editor named", function()
 		helpers.assert_nil((Metadata.prepare(content, "words", "delay", 2)))
 	end)
 
+	helpers.it("reads headers followed by a note and adds no second one", function()
+		local content = '[_meta] # note\ndelay = 1\n\n[[words]] # note\n"a" = { output = "b" }\n'
+		helpers.assert_eq(Reader.parse_text(content).sections_order[1], "words")
+		local plan = assert(Metadata.prepare(content, nil, "delay", 2))
+		local _, headers = plan.content:gsub("%[_meta%]", "")
+		helpers.assert_eq(headers, 1)
+		helpers.assert_eq(Reader.parse_text(plan.content).meta.delay, 2)
+	end)
+
 	helpers.it("offers no control for bytes it was not given", function()
 		for field, unavailable in pairs(Metadata.readonly_fields(nil, "words")) do
 			helpers.assert_eq(unavailable, true, field)
