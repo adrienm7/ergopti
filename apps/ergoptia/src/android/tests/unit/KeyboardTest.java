@@ -588,6 +588,40 @@ public class KeyboardTest {
 		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().matches("bonjour j.étais "));
 	}
 
+	/** The line around a key is lighter on a dark theme and darker on a light one, unless the settings say otherwise. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void edges() throws Exception {
+		start(1170);
+		shot(fr, "edge_dark");
+		for (String theme : new String[] { "dark", "light" }) {
+			Store.prefs(k).edit().remove(Palette.EDGE).commit();
+			Palette p = Palette.of(k, theme);
+			boolean dark = theme.equals("dark");
+			Assert.assertEquals(Palette.EDGE_USUAL, p.edge);
+			Assert.assertEquals(dark, Palette.luminance(p.edge(p.key)) > Palette.luminance(p.key));
+			Store.prefs(k)
+				.edit()
+				.putString(Palette.EDGE, dark ? "darker" : "lighter")
+				.commit();
+			p = Palette.of(k, theme);
+			Assert.assertEquals(dark, Palette.luminance(p.edge(p.special)) < Palette.luminance(p.special));
+			Assert.assertEquals(90, p.edge(Palette.clear(p.key, 90)) >>> 24);
+			Store.prefs(k).edit().putString(Palette.EDGE, "none").commit();
+			Assert.assertEquals(0, Palette.of(k, theme).edge);
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void edgesByDay() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putString("theme", "light").commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "edge_light");
+	}
+
 	android.graphics.RectF tipBox(int i) throws Exception {
 		return (android.graphics.RectF) ((java.util.List<?>) g("tipBoxes")).get(i);
 	}

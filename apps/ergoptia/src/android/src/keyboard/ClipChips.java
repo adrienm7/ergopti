@@ -118,7 +118,7 @@ final class ClipChips extends HorizontalScrollView {
 		t.setEllipsize(android.text.TextUtils.TruncateAt.END);
 		t.setGravity(Gravity.CENTER);
 		t.setTextColor(Palette.readable(on ? colors.accentInk : colors.ink, fill, Palette.TEXT));
-		t.setBackground(new InsetDrawable(Ui.shape(fill, 18 * dp), apart / 2, apart, apart / 2, apart));
+		t.setBackground(new InsetDrawable(colors.edged(fill, 18 * dp, dp), apart / 2, apart, apart / 2, apart));
 		t.setPadding(side, 0, side, 0);
 		t.setMinWidth((int) (Page.TOUCH * dp));
 		t.setCompoundDrawablePadding((int) (6 * dp));

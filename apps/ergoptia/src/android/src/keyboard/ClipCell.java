@@ -88,7 +88,7 @@ final class ClipCell extends LinearLayout {
 		this.style = style;
 		dp = getResources().getDisplayMetrics().density;
 		soft = Palette.readable(colors.dim, colors.key, Palette.TEXT);
-		setBackground(Ui.shape(colors.key, 10 * dp));
+		setBackground(colors.edged(colors.key, 10 * dp, dp));
 		setMinimumHeight((int) (HEIGHTS[style] * dp));
 		int side = (int) (10 * dp),
 			top = (int) (6 * dp);

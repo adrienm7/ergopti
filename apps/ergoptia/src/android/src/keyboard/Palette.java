@@ -94,6 +94,17 @@ final class Palette {
 
 	/** How far the keys that write nothing stand from the letters: under 0 to a shade below the background, else to the text. */
 	static final String COMMANDS = "commands";
+	/** The thin line around keys, suggestions and cards: a shade of what it surrounds. */
+	static final String EDGE = "edge",
+		EDGE_WIDTH = "edgeWidth";
+	static final String[] EDGES = { "auto", "lighter", "darker", "none" },
+		EDGE_NAMES = { "Automatique : claire en sombre, foncée en clair", "Plus claire", "Plus foncée", "Aucune" };
+	static final int EDGE_USUAL = 1;
+	private static final float EDGE_LIGHTER = .12f,
+		EDGE_DARKER = .18f;
+	/** The width of the line in dp, 0 for none, and whether it is lighter than what it surrounds. */
+	int edge;
+	private boolean lighter;
 	static final int DARKER = -75;
 	/** How dark that shade is, on a dark background and on a light one. */
 	private static final float BELOW_DARK = .55f,
@@ -197,6 +208,9 @@ final class Palette {
 		p.enterInk = readable(p.ink, p.enter, TEXT);
 		p.dim = readable(mix(p.ink, p.key, .4f), p.key, SIGN);
 		p.mark = readable(accent, p.key, SIGN);
+		String edge = s.getString(EDGE, EDGES[0]);
+		p.edge = edge.equals(EDGES[3]) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
+		p.lighter = edge.equals(EDGES[1]) || (edge.equals(EDGES[0]) && luminance(p.back) <= .18);
 		p.pressed = mix(p.key, p.ink, .3f);
 		p.shadow = mix(p.back, BLACK, luminance(p.back) > .18 ? .28f : .55f);
 		return p;
@@ -211,6 +225,18 @@ final class Palette {
 		tint = mix(card, accent, .16f);
 		strong = readable(accent, tint, TEXT);
 		strongInk = ink(strong);
+	}
+
+	/** The line around this fill, as see-through as it is. */
+	int edge(int fill) {
+		return clear(mix(fill, lighter ? WHITE : BLACK, lighter ? EDGE_LIGHTER : EDGE_DARKER), fill >>> 24);
+	}
+
+	/** A rounded shape with its line. */
+	android.graphics.drawable.GradientDrawable edged(int fill, float round, float dp) {
+		android.graphics.drawable.GradientDrawable g = Ui.shape(fill, round);
+		if (edge > 0) g.setStroke(Math.round(edge * dp), edge(fill));
+		return g;
 	}
 
 	/** What reads best straight on the background. */

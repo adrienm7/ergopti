@@ -647,6 +647,20 @@ final class KeyboardView extends View {
 		}
 		p.setColor(fill);
 		c.drawRoundRect(r, x, x, p);
+		edge(c, r, fill, x);
+	}
+
+	/** The line inside the edge of what was just drawn. */
+	private void edge(Canvas c, RectF r, int fill, float corner) {
+		if (colors.edge == 0) return;
+		float w = colors.edge * dp,
+			in = w / 2,
+			round = Math.max(0, corner - in);
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeWidth(w);
+		p.setColor(colors.edge(fill));
+		c.drawRoundRect(new RectF(r.left + in, r.top + in, r.right - in, r.bottom - in), round, round, p);
+		p.setStyle(Paint.Style.FILL);
 	}
 
 	private String cut(String s, float max) {
@@ -926,6 +940,7 @@ final class KeyboardView extends View {
 			nameBox.set(left, top, left + nw, bottom);
 			p.setColor(see(colors.special));
 			c.drawRoundRect(nameBox, round, round, p);
+			edge(c, nameBox, see(colors.special), round);
 			text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.ink, true);
 		}
 		float x = named && all ? nameBox.right + 6 * dp : left;
@@ -960,6 +975,7 @@ final class KeyboardView extends View {
 			float pill = Math.min(corner, r.height() / 2);
 			p.setColor(magic || e.sure ? back : see(back));
 			c.drawRoundRect(r, pill, pill, p);
+			edge(c, r, magic || e.sure ? back : see(back), pill);
 			if (e.picture != null) c.drawBitmap(
 				e.picture,
 				null,

@@ -1052,6 +1052,16 @@ public final class Reglages
 		ui.card("Touches");
 		ui.choice("Style", "", "look", KeyboardView.LOOKS, KeyboardView.LOOK_NAMES, KeyboardView.LOOKS[0], null);
 		ui.slider("Arrondi", "", "round", KeyboardView.ROUND, 0, 30, 1);
+		ui.choice(
+			"Bordure",
+			"Des touches, des suggestions et des textes copiés",
+			Palette.EDGE,
+			Palette.EDGES,
+			Palette.EDGE_NAMES,
+			Palette.EDGES[0],
+			null
+		);
+		ui.slider("Épaisseur de la bordure", "", Palette.EDGE_WIDTH, Palette.EDGE_USUAL, 1, 4, 1);
 		ui.slider("Espace entre les touches", "", "space", KeyboardView.SPACE, 0, 16, 1);
 		ui.slider("Espace entre les lignes", "", "lines", KeyboardView.LINES, 0, 20, 1);
 		ui.card("Lettres");

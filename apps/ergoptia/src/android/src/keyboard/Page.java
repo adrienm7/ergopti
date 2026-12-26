@@ -63,7 +63,7 @@ abstract class Page extends LinearLayout {
 		t.setTextSize(16);
 		t.setGravity(Gravity.CENTER);
 		t.setTextColor(Palette.readable(colors.ink, colors.special, Palette.TEXT));
-		t.setBackground(Ui.shape(colors.special, ROUND * dp));
+		t.setBackground(colors.edged(colors.special, ROUND * dp, dp));
 		t.setContentDescription(description);
 		t.setMinWidth((int) (WIDE * dp));
 		t.setPadding((int) (12 * dp), 0, (int) (12 * dp), 0);
@@ -125,6 +125,14 @@ abstract class Page extends LinearLayout {
 			int color = on ? colors.accent : isPressed() ? colors.pressed : behind;
 			fill.setColor(color);
 			c.drawRoundRect(side, side, getWidth() - side, getHeight() - side, ROUND * dp, ROUND * dp, fill);
+			if (colors.edge > 0 && !tab) {
+				float in = (colors.edge * dp) / 2;
+				fill.setStyle(Paint.Style.STROKE);
+				fill.setStrokeWidth(colors.edge * dp);
+				fill.setColor(colors.edge(color));
+				c.drawRoundRect(in, in, getWidth() - in, getHeight() - in, ROUND * dp - in, ROUND * dp - in, fill);
+				fill.setStyle(Paint.Style.FILL);
+			}
 			int ink = on ? colors.accentInk : Palette.readable(colors.ink, color, Palette.TEXT);
 			Icons.draw(c, icon, getWidth() / 2f, getHeight() / 2f, 24 * dp, ink, false);
 		}
@@ -152,7 +160,7 @@ abstract class Page extends LinearLayout {
 			this.hint = hint;
 			this.icon = icon;
 			setTextSize(16);
-			setBackground(Ui.shape(colors.key, ROUND * dp));
+			setBackground(colors.edged(colors.key, ROUND * dp, dp));
 			int side = (int) (12 * dp);
 			if (icon == null) {
 				setGravity(Gravity.TOP);
