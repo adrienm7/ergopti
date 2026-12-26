@@ -8,6 +8,7 @@
 
 return {
 	"tests.unit.metrics.engine.aggregation.test_aggregate_walker_ports",
+	"tests.unit.metrics.engine.aggregation.test_phase_stats_interval",
 	"tests.unit.metrics.engine.core.test_calendar_clocks",
 	"tests.unit.metrics.engine.core.test_collector_session",
 	"tests.unit.metrics.engine.core.test_keystats_holds_media_sessions",
@@ -19,6 +20,7 @@ return {
 	"tests.unit.metrics.engine.core.test_keystats_time_accounting",
 	"tests.unit.metrics.engine.core.test_keystats_typed_counts",
 	"tests.unit.metrics.engine.core.test_keystats_word_habits",
+	"tests.unit.metrics.engine.core.test_withheld_summary",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_destinations",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_edges",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_join",
@@ -33,6 +35,7 @@ return {
 	"tests.unit.metrics.engine.privacy.test_keystats_user_settings",
 	"tests.unit.metrics.engine.privacy.test_keystats_vault_and_verdicts",
 	"tests.unit.metrics.engine.privacy.test_left_files",
+	"tests.unit.metrics.engine.privacy.test_left_files_refusals",
 	"tests.unit.metrics.engine.privacy.test_metrics_off_writes_nothing",
 	"tests.unit.metrics.engine.privacy.test_purge_imported",
 	"tests.unit.metrics.engine.privacy.test_purge_remains",
@@ -67,5 +70,6 @@ return {
 	"tests.unit.metrics.engine.storage.test_ledger_rebuild_rows",
 	"tests.unit.metrics.engine.storage.test_ledger_refused_write",
 	"tests.unit.metrics.engine.storage.test_open_rows",
+	"tests.unit.metrics.engine.storage.test_studio_snapshot_refusals",
 	"tests.unit.metrics.ui.test_purge_page",
 }
