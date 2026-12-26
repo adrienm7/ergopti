@@ -235,6 +235,12 @@ ShortcutSequencesUnderPartner(KeyId) => KeyMeet("partner(" . KeyKnown(KeyId) . "
 ; The log: errors only, since they are what a user can report.
 
 LoggerIsDebugEnabled() => KeyListed("on", "debug")
-LoggerDebug(Tag, Message, Args*) => LoggerIsDebugEnabled() ? KeyTrace("debug[" . Format(Message, Args*) . "]") : ""
+; A line with values is prepared on the key's own thread, so none is when debug is off.
+LoggerDebug(Tag, Message, Args*) {
+	if LoggerIsDebugEnabled()
+		KeyTrace("debug[" . Format(Message, Args*) . "]")
+	else if (Args.Length > 0)
+		KeyTrace("needless_debug")
+}
 LoggerError(Tag, Message, Args*) => KeyTrace("logged_error")
 LoggerWarn(Tag, Message, Args*) => KeyTrace("logged_warning")

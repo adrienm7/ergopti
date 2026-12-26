@@ -56,6 +56,8 @@ _KLA_AltTab() => KeyFileExpect("_LAltDispatch", [
 ], "key_world_left_alt.ahk")
 Test("left alt key: the Alt+Tab tap never leaves Alt down (keyboard-windows)", _KLA_AltTab)
 
+; « press SC000 » is planned on a read of the key that must not happen: that press,
+; which no hotkey takes, would leave « native » in the trace.
 _KLA_Backspace() => KeyFileExpect("_LAltDispatch", [
 	["a short press", "tap.left_alt=backspace", "SC038", "backspace_logic tapkey(BackSpace) sleep(400)"],
 	["held, it repeats until the release", "tap.left_alt=backspace;down=SC038:2", "SC038", "backspace_logic tapkey(BackSpace) sleep(400) tapkey(BackSpace) sleep(30) tapkey(BackSpace) sleep(30)"],

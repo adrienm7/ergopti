@@ -36,6 +36,8 @@ _KRC_Backspace() => KeyFileExpect("_RCtrlDispatch", [
 ], "key_world_right_ctrl.ahk")
 Test("right ctrl key: Backspace repeats while held and minds the held Shift (keyboard-windows)", _KRC_Backspace)
 
+; « press SC000 » is planned on a read of the key that must not happen: that press,
+; which no hotkey takes, would leave « native » in the trace.
 _KRC_Stops() => KeyFileExpect("_RCtrlDispatch", [
 	["paused at is_down(LShift)", "tap.right_ctrl=backspace;down=LShift;at=is_down(LShift)#1>suspend", "SC11D", "nothing"],
 	["cleaned up at is_down(LShift)", "tap.right_ctrl=backspace;down=LShift;at=is_down(LShift)#1>retire", "SC11D", "nothing"],
