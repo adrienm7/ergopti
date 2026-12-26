@@ -103,6 +103,51 @@ end)
 
 
 
+--- Layers the driver's own compiler never builds.
+local function foreign_layers()
+	local function chord() return { mods = {}, keys = { 102 } } end
+	local inside_row, inside_list, inside_chord, inside_codes = {}, {}, chord(), chord()
+	inside_row.chords = inside_row
+	inside_list[1] = inside_list
+	inside_chord.mods = inside_chord
+	inside_codes.keys[1] = inside_codes.keys
+	local inside_map = {}
+	inside_map[KEY_J] = inside_map
+	return {
+		["a layer inside itself"] = inside_map, ["a row inside itself"] = { [KEY_J] = inside_row },
+		["a chord list inside itself"] = { [KEY_J] = { chords = inside_list } },
+		["a chord inside itself"] = { [KEY_J] = { chords = { inside_chord } } }, ["a code list inside itself"] = { [KEY_J] = inside_codes },
+		["a layer that refuses to be listed"] = setmetatable({}, { __pairs = function() error("PRIVATE LISTING") end }),
+		["a row with a metatable"] = { [KEY_J] = setmetatable(chord(), { __pairs = function() error("PRIVATE LISTING") end }) },
+		["a named key"] = { KeyJ = chord() }, ["a number as a row"] = { [KEY_J] = 5 }, ["text as a row"] = { [KEY_J] = "none" },
+		["a number as a chord list"] = { [KEY_J] = { chords = 5 } }, ["a named chord"] = { [KEY_J] = { chords = { first = chord() } } },
+		["a number as a chord"] = { [KEY_J] = { chords = { 5 } } }, ["a number as a code list"] = { [KEY_J] = { mods = 5, keys = {} } },
+		["a named code"] = { [KEY_J] = { mods = { ctrl = 29 }, keys = {} } }, ["a textual code"] = { [KEY_J] = { mods = {}, keys = { "102" } } },
+		["a table as a code"] = { [KEY_J] = { mods = {}, keys = { {} } } }, ["a textual count"] = { [KEY_J] = { repeat_count = "3" } },
+		["a count beside chords"] = { [KEY_J] = { repeat_count = 3, chords = { chord() } } },
+		["a textual flag"] = { [KEY_J] = { chords = { chord() }, counted = "yes" } }, ["a layer that is a number"] = 5,
+		["an empty row"] = { [KEY_J] = {} }, ["an unknown field"] = { [KEY_J] = { speed = {} } },
+		["an empty chord list"] = { [KEY_J] = { chords = {} } }, ["a hole"] = { [KEY_J] = { mods = {}, keys = { [3] = 102 } } },
+	}
+end
+
+helpers.describe("navigation layer built by a replaced compiler", function()
+	helpers.it("is handed over whatever its shape, and nothing vouches for it", function()
+		for label, built in pairs(foreign_layers()) do
+			Sources.with_folder(nil, function(source)
+				source.bind(BINDINGS)
+				source.nav.compile = function() return built end
+				local map, observation = source.load()
+				helpers.assert_true(rawequal(map, built), label .. ": the load still answers")
+				helpers.assert_eq(observation, nil, label .. ": nothing vouches for it")
+			end)
+		end
+	end)
+end)
+
+
+
+
 --- Loads once while `swap` replaces the JSON decoder and `restore` puts it back.
 local function load_with_a_visit(prepare)
 	local doubles = private_modules()
