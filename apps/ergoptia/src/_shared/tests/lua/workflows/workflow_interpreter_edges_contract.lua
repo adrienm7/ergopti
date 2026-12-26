@@ -94,6 +94,10 @@ local function register_conditions(helpers, catalogue)
 		helpers.assert_eq(run.variables.v, "7")
 	end)
 
+end
+
+--- Registers the branch and repeat checks.
+local function register_branches(helpers, catalogue)
 	helpers.it("workflows: only a true answer of a probe takes the first branch", function()
 		for _, row in ipairs({ { value = true, text = "then" }, { value = "yes", text = "else" },
 			{ value = false, text = "else" } }) do
@@ -287,6 +291,7 @@ function M.register(helpers, shared_path)
 	local catalogue = assert(Json.decode(assert(file:read("*a")))); assert(file:close())
 	helpers.describe("workflows: interpreter edges", function()
 		register_conditions(helpers, catalogue)
+		register_branches(helpers, catalogue)
 		register_effects(helpers, catalogue)
 		register_guards(helpers, catalogue)
 	end)

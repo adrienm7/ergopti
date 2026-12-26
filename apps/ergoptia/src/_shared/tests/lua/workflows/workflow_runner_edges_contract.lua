@@ -252,6 +252,10 @@ local function register_control(helpers, catalogue)
 		helpers.assert_eq(runner.is_running(), false)
 	end)
 
+end
+
+--- Registers the port and deadline checks.
+local function register_ports(helpers, catalogue)
 	helpers.it("workflows: a runner refuses to start without each port, and says which", function()
 		local _, world = harness(catalogue)
 		local Runner = world.module
@@ -308,6 +312,7 @@ function M.register(helpers, shared_path)
 		register_log(helpers, catalogue)
 		register_late(helpers, catalogue)
 		register_control(helpers, catalogue)
+		register_ports(helpers, catalogue)
 	end)
 end
 
