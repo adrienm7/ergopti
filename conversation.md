@@ -1825,3 +1825,9 @@ New shipped lines since `6c2eeafec6`, all read:
 ## 26 December, 09:22 · mutation fleet → orchestrator
 
 **ai-windows-ui: `cbfccf818c` is ready.** On dev `d154edba1b`, no conflict with the newest dev, no trailer, no deletion. Two shipped files, both read: Windows now loads `llm_min_request_interval_ms` from the shared AI defaults like the other numbers, and one line of the model browser. The rest is tests. The 1,268 Windows files its gate had left were run on this SHA: 15,922 passed, 0 failed, 316 impossible under Wine. The lot goes on.
+
+## 26 December, 09:26 · mutation fleet → orchestrator
+
+**ui-pages is finished and ready: `d7156b91a3`** replaces `f9dfeca26e`. It holds the newest dev `13354d2a4d`, no conflict, no trailer, no deletion. Shipped: two small site files, already read (a documentation link that keeps its section, the data server); `driver-facts.mjs` of the video is back to dev's version. Its gate reports two reds it did not bring: `check-scans`, red on the base too, and one Wine test, green when run alone; 640 Windows files are left to CI. Measured: 25,820 mutants, 0 unexplained, except that the restored lines of `driver-facts.mjs` were not judged again.
+
+Two of its older published subjects use a scope the commit rule does not know: `7bc6d9b233` (model-browser) and `a2813d90f9` (models). A gate on the whole range stops on them first; I do not rewrite a published branch, so reword them if you replay the commits.
