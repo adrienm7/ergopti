@@ -1082,8 +1082,11 @@ final class KeyboardView extends View {
 				false
 			);
 			if (wordSign.equals("letters")) text(c, "ab", x + (left ? 1.5f : -1.5f) * dp, y, 11 * dp, w, ink, true);
-		} else if (Modifiers.label(k.kind) != null) text(c, Modifiers.label(k.kind), x, y, 14 * dp, w, ink, false);
-		else Icons.draw(
+		} else if (Modifiers.label(k.kind) != null) {
+			p.setTypeface(face);
+			float room = r.width() - 2 * Modifiers.MARGIN * dp;
+			text(c, Modifiers.label(k.kind), x, y, Modifiers.size(p, 14 * dp * scale, room), room, ink, false);
+		} else Icons.draw(
 			c,
 			k.kind == Board.ALT ? thirdIcon() : kind < 0 ? Layers.icon(other) : icon(kind),
 			x,

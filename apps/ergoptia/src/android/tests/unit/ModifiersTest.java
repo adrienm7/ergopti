@@ -259,6 +259,65 @@ public class ModifiersTest {
 		return b.getPixel((int) r.centerX(), (int) (r.top + r.height() * .15f));
 	}
 
+	/** The three texts keep a margin inside their keys, on every shape, screen, place and text size, and share one size. */
+	private void fits(int width) throws Exception {
+		start(width);
+		float d = t.v.getResources().getDisplayMetrics().density;
+		for (String shape : Store.SHAPES)
+			for (int text : new int[] { 60, 100, 160 })
+				for (String font : KeyboardView.FONTS) {
+					set(
+						Store.prefs(t.k)
+							.edit()
+							.putString("shapeFold", shape)
+							.putString("font", font)
+							.putBoolean("heavy", true)
+							.putInt("text", text)
+							.putString("theme", "dark")
+							.putString("edge", "none")
+							.putString("look", "flat")
+					);
+					android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(
+						t.v.getWidth(),
+						t.v.getHeight(),
+						android.graphics.Bitmap.Config.ARGB_8888
+					);
+					b.eraseColor(t.v.colors.back);
+					t.v.draw(new android.graphics.Canvas(b));
+					String where = width + " " + shape + " " + text + " " + font;
+					for (int i : new int[] { 0, 2, 3 }) {
+						RectF key = row().get(i);
+						int middle = (int) key.centerY(),
+							first = -1,
+							last = -1,
+							fill = b.getPixel((int) key.centerX(), (int) (key.top + 2 * d));
+						for (int x = (int) key.left + 2; x < key.right - 2; x++)
+							for (int y = middle - (int) (5 * d); y < middle + 5 * d; y++)
+								if (Palette.contrast(fill, b.getPixel(x, y)) > 2) {
+									if (first < 0) first = x;
+									last = x;
+								}
+						Assert.assertTrue(where, first > 0);
+						Assert.assertTrue(where + " " + i + " left " + (first - key.left) / d, first - key.left >= 3.5f * d);
+						Assert.assertTrue(where + " " + i + " right " + (key.right - last) / d, key.right - last >= 3.5f * d);
+					}
+				}
+	}
+
+	@Test
+	@Config(qualifiers = PHONE)
+	public void textsFitFolded() throws Exception {
+		fits(1170);
+		t.shot(t.fr, "terminal_fit");
+	}
+
+	@Test
+	@Config(qualifiers = "w264dp-h860dp-night-480dpi")
+	public void textsFitTheNarrowestWindow() throws Exception {
+		fits(Stand.LEAST * 3);
+		t.shot(t.fr, "terminal_fit_least");
+	}
+
 	private List<RectF> row() throws Exception {
 		java.lang.reflect.Method box = KeyboardView.class.getDeclaredMethod("box", Board.Key.class, RectF.class);
 		box.setAccessible(true);
