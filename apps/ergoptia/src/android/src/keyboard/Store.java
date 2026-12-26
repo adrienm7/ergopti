@@ -333,6 +333,7 @@ final class Store {
 				);
 			}
 		}
+		h.ready();
 		return h;
 	}
 
