@@ -620,7 +620,6 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			local function activate()
 				if keystats_generation ~= _keystats_start_generation then return end
 				if scheduling then fired = true; return end
-				if type(kl.start) ~= "function" then return end
 				-- The delay and the UUID read leave room for another owner: a
 				-- menu toggle may have switched Metrics OFF or started it.
 				if not state.keystats_enabled or keystats_running() ~= false then
@@ -629,6 +628,8 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				end
 				if not prepare(activate) then return end
 				local _t_kl = hs.timer.secondsSinceEpoch()
+				-- try() answers true and nothing for a missing start: a refusal
+				-- like any other, so the pending flag always settles here.
 				local start_ok, started = try("metrics", "keystats.start", kl.start, _shortcuts_ref)
 				if start_ok and started ~= true then
 					record_failure("metrics", "keystats.start", started)
@@ -810,7 +811,9 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 	if core_mods.shortcuts_mod and type(saved) == "table" and type(saved.shortcut_keys) == "table" then
 		local shortcuts = core_mods.shortcuts_mod
 		for id, enabled in pairs(saved.shortcut_keys) do
-			local apply = enabled and shortcuts.enable or shortcuts.disable
+			-- Never "a and b or c": a missing enable would run disable.
+			local apply
+			if enabled then apply = shortcuts.enable else apply = shortcuts.disable end
 			local label = (enabled and "shortcuts.enable " or "shortcuts.disable ") .. id
 			if not try_exact("shortcuts", label, apply, id) then
 				local query_ok, actual = pcall(shortcuts.is_enabled, id)
