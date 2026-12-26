@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4098,
-		"total": 17743,
-		"complex_function": 3052,
-		"dead_export": 529,
-		"long_function": 4884,
+		"total": 17735,
+		"complex_function": 3051,
+		"dead_export": 524,
+		"long_function": 4883,
 		"duplicate_block": 3317,
-		"long_file": 5649,
+		"long_file": 5648,
 		"import_cycle": 312
 	},
 	"files": {
@@ -11317,18 +11317,17 @@
 			"long_file": 3
 		},
 		"packages/features/hotstrings/src/macos/adapters/template_desktop.lua": {
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/action_runner.lua": {
 			"import_cycle": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/config.lua": {
-			"complex_function": 15,
+			"complex_function": 14,
 			"duplicate_block": 2,
 			"import_cycle": 1,
-			"long_file": 13,
-			"long_function": 2
+			"long_file": 12,
+			"long_function": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/catalogue/extension_live.lua": {
 			"complex_function": 1
@@ -11373,14 +11372,13 @@
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/init.lua": {
 			"complex_function": 9,
-			"dead_export": 4,
+			"dead_export": 3,
 			"import_cycle": 1,
 			"long_file": 30,
 			"long_function": 6
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/registry.lua": {
 			"complex_function": 5,
-			"dead_export": 2,
 			"import_cycle": 1,
 			"long_file": 8,
 			"long_function": 2
@@ -11402,7 +11400,7 @@
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/tap_copy.lua": {
 			"complex_function": 2,
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/terminator_replay.lua": {
 			"complex_function": 2,
