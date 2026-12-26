@@ -42,6 +42,7 @@ return {
 	"tests.unit.metrics.engine.privacy.test_keystats_excluded_producers",
 	"tests.unit.metrics.engine.privacy.test_keystats_exclusion_edges",
 	"tests.unit.metrics.engine.privacy.test_keystats_generated_output",
+	"tests.unit.metrics.engine.privacy.test_keystats_gesture_end",
 	"tests.unit.metrics.engine.privacy.test_keystats_pointer_gate",
 	"tests.unit.metrics.engine.privacy.test_keystats_purge_and_lock_defects",
 	"tests.unit.metrics.engine.privacy.test_keystats_user_settings",
