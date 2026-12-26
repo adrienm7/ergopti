@@ -1842,6 +1842,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-parity-census.cjs"],
 			"repro": "npm run test:parity-census"
+		},
+		{
+			"id": "mutation-shell",
+			"ordinal": 1134,
+			"name": "the shell mutation lane keeps a mutated installer off the machine and counts only the checks that run it",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-mutation-shell.cjs"],
+			"repro": "npm run test:mutation-shell"
 		}
 	]
 }

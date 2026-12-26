@@ -1,0 +1,17 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "shell",
+			"mutate": ["{ergoptia.linux}/install/*.sh", "{ergoptia.linux}/install/startup/*.sh"],
+			"tests": [
+				"{tools.test}/test-linux-*.cjs",
+				"{tools.test}/test-linux-*.py",
+				"{tools.test}/test-opensuse-ci-origin.cjs",
+				"{ergoptia.linux}/tests/hardware/core/test_session_lock.py",
+				"{ergoptia.linux}/tests/hardware/core/test_startup_desktop.py"
+			]
+		}
+	],
+	"equivalents": []
+}
