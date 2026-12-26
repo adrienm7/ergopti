@@ -111,9 +111,10 @@ function M.interrupted_run(ports, results, files, decode)
 			break
 		end
 	end
-	-- A cause that names a step of the run wins; "none" or no name is no step
-	for position, id in ipairs(accepted.steps) do
-		if id == cause.step then index, step = position, id end
+	if type(cause.step) == "string" and cause.step ~= "none" then
+		for position, id in ipairs(accepted.steps) do
+			if id == cause.step then index, step = position, id end
+		end
 	end
 	return { request_id = latest, dir = dir, index = index, step = step, total = #accepted.steps,
 		kind = cause.kind or M.LOST_CAUSE.kind, reason = cause.reason or M.LOST_CAUSE.reason, done = done }
@@ -150,7 +151,7 @@ end
 function M.take_interrupted(session, json, logger, log)
 	local ports, spec = session.ports, session.spec
 	local function decode(text)
-		-- An absent file reads nil, which the protected decode refuses
+		if type(text) ~= "string" then return nil end
 		local ok, value = pcall(json.decode, text)
 		return ok and value or nil
 	end

@@ -115,7 +115,51 @@ local function describe_sharing_edges()
 	end)
 end
 
+--- @return table rules The shipped redaction rules.
+local function shipped_rules()
+	local Json = require("core.text.engine.json")
+	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/diagnostics/data/redaction.json", "rb"))
+	local rules = assert(Json.decode(handle:read("*a")))
+	handle:close()
+	return rules
+end
+
+local function describe_redaction_edges()
+	helpers.describe("redaction: values that run to the end of the text", function()
+		local Redact = require("diagnostics.engine.reports.redact")
+		local rules = shipped_rules()
+		local hidden = rules.secret_placeholder
+		local function redacted(text) return Redact.apply(text, rules, {}) end
+
+		helpers.it("hides a URL credential whose @ is the last byte", function()
+			helpers.assert_eq(redacted("see https://user:pw@"), "see https://" .. hidden .. "@")
+		end)
+
+		helpers.it("hides an unclosed quoted value up to its last byte", function()
+			helpers.assert_eq(redacted('password="abcdef'), 'password="' .. hidden)
+		end)
+
+		helpers.it("keeps an escaped quote inside the value", function()
+			helpers.assert_eq(redacted('password="ab\\"cd" tail'), 'password="' .. hidden .. '" tail')
+		end)
+
+		helpers.it("keeps an escaped quote at the end of a line inside the value", function()
+			helpers.assert_eq(redacted('password="abcdef\\"\nnext line'), 'password="' .. hidden .. '\nnext line')
+		end)
+
+		helpers.it("never lets a trailing backslash escape the end of its line", function()
+			helpers.assert_eq(redacted('password="abcdef\\\nnext line'), 'password="' .. hidden .. '\nnext line')
+		end)
+
+		helpers.it("names a refused line without a source position", function()
+			local ok, err = pcall(Redact.each_line, "a line", function() return nil end)
+			helpers.assert_eq({ ok, err }, { false, "the log redactor refused a line" })
+		end)
+	end)
+end
+
 return function(context)
 	helpers = context
 	describe_sharing_edges()
+	describe_redaction_edges()
 end

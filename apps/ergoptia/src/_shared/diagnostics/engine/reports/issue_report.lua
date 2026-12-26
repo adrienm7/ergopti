@@ -141,7 +141,7 @@ end
 local function fence_for(text)
 	local longest = 0
 	for run in text:gmatch("`+") do
-		longest = math.max(longest, #run)
+		if #run > longest then longest = #run end
 	end
 	return string.rep("`", math.max(3, longest + 1))
 end

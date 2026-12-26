@@ -2454,6 +2454,20 @@
 			"original": "\"unknown\"",
 			"replacement": "nil",
 			"reason": "The only consumer is H.read_permission, which turns a nil reader answer into 'unknown' with its `or \"unknown\"`."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/reports/redact.lua",
+			"source": "local escapes = byte_is(source, i, \"\\\\\") and i < #source and not byte_is(source, i + 1, \"[\\r\\n]\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A backslash at the last byte then counts as an escape, ending the value one past the text: every use clamps there, so the output is the same."
+		},
+		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/snapshot.lua",
+			"source": "if #issues <= max_lines then",
+			"original": "#issues <= max_lines",
+			"replacement": "false",
+			"reason": "The trim loop then copies the same entries (indices below 1 are nil and append nothing) from a list only this function holds."
 		}
 	]
 }

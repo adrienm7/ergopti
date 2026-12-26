@@ -40,6 +40,8 @@
 local M = {}
 
 local Logger = require("core.logger.engine.logger")
+local TableUtil = require("core.text.engine.table_util")
+local Cleanup = require("diagnostics.engine.healthcheck.cleanup")
 
 local LOG = "healthcheck.probes"
 
@@ -92,11 +94,9 @@ local function start_probe(run, id, timeout_ms, body)
 	local function finish(result, sections)
 		if settled then return end
 		settled = true
-		-- The body keeps its own table: what is added below is the run's
-		local published = {}
-		for key, value in pairs(result) do published[key] = value end
-		result = published
+		result = TableUtil.shallow_copy(result) -- the body keeps its own, what follows is the run's
 		if timer and require("core.events.timer_scheduler").cancel(timer) == true then
+			timer = nil
 			run.watchdogs[id] = nil
 		end
 		result.ms = math.floor(now_ms() - started + 0.5)
@@ -125,17 +125,10 @@ local function start_probe(run, id, timeout_ms, body)
 	end
 	run.finishers[#run.finishers + 1] = function()
 		if not settled then finish({ state = "cancelled" }) return end
-		-- A settled business result can still retain exact native cleanup debt.
-		-- Retry its capabilities without calling finish or publishing again.
-		if actor and type(actor.cancel) == "function" then
-			local ok, err = pcall(actor.cancel)
-			if not ok then Logger.error(LOG, "Probe '%s' could not be stopped: %s.", id, tostring(err)) end
-		end
-		local retained = run.watchdogs[id]
-		if retained then
-			local ok, acknowledged = pcall(require("core.events.timer_scheduler").cancel, retained)
-			if ok and acknowledged == true then run.watchdogs[id] = nil end
-		end
+		local released = Cleanup.retry(run, id, actor, require("core.events.timer_scheduler").cancel, function(err)
+			Logger.error(LOG, "Probe '%s' could not be stopped: %s.", id, tostring(err))
+		end)
+		if timer == released then timer = nil end
 	end
 	Logger.trace(LOG, "Probe '%s' started (timeout %d ms)…", id, timeout_ms)
 	local handle, committed = require("core.events.timer_scheduler").after(timeout_ms / 1000, function()
@@ -144,7 +137,7 @@ local function start_probe(run, id, timeout_ms, body)
 	if id == "appleevent_transport" and handle then
 		run.watchdogs[id] = handle
 		if require("core.events.timer_scheduler").onSettled(handle, function()
-			run.watchdogs[id] = nil
+			if run.watchdogs[id] == handle then run.watchdogs[id] = nil end
 		end) ~= true then
 			timer = handle
 			finish({ state = "error", detail = "watchdog_observer_refused", cleanup = "pending" })
@@ -159,17 +152,18 @@ local function start_probe(run, id, timeout_ms, body)
 	timer = handle
 	local ok, err = xpcall(function()
 		actor = body(finish, function(cancel) cancellers[#cancellers + 1] = cancel end, started)
-		run.actors[id] = actor
+		if actor then run.actors[id] = actor end
 	end, debug.traceback)
 	if not ok then finish({ state = "error", detail = tostring(err):match("^[^\n]*") }) end
 end
 
---- Decodes a JSON body, nil when it is not JSON. Callers check the shape.
+--- Decodes a JSON body, nil when it is not JSON.
 --- @param body string|nil
---- @return any
+--- @return table|nil
 local function decode(body)
+	if type(body) ~= "string" or body == "" then return nil end
 	local ok, data = pcall(require("core.fs.adapters.json_codec").decode, body)
-	return ok and data or nil
+	return (ok and type(data) == "table") and data or nil
 end
 
 
@@ -343,7 +337,7 @@ local function cpu_load(config)
 		local cores, process_share = nil, nil
 		local pending, failures = 2, {}
 		local function step(detail)
-			failures[#failures + 1] = detail
+			if detail then failures[#failures + 1] = detail end
 			pending = pending - 1
 			if pending > 0 then return end
 			-- ps counts one core as 100 %; the page shows a share of the whole machine
@@ -498,7 +492,7 @@ local function local_state(slice_ms, snapshot)
 			done({ state = "error", detail = "the first slice could not be armed" })
 			return
 		end
-		on_cancel(function() Timers.cancel(handle) end)
+		on_cancel(function() if handle then Timers.cancel(handle) end end)
 	end
 end
 

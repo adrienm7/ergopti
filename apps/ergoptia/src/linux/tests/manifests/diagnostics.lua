@@ -87,6 +87,7 @@ return {
 	"tests.unit.diagnostics.ui.test_error_dialog_mutants",
 	"tests.unit.diagnostics.ui.test_log_export_mutants",
 	"tests.unit.diagnostics.ui.test_log_export_privacy",
+	"tests.unit.diagnostics.ui.test_log_export_refusal_reason",
 	"tests.unit.diagnostics.ui.test_log_openers_mutants",
 	"tests.unit.diagnostics.ui.test_menu_debug_mutants",
 	"tests.unit.diagnostics.ui.test_report_shortcut_mutants",
