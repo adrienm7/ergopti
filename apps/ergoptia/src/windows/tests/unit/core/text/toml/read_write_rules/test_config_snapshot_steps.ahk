@@ -140,6 +140,7 @@ _ConfigSnapshot_Boot() {
 		"served after another cache", "00 | cached text | " . P.Whole . " " . P.Whole,
 		"served after no cache", "00 | text | " . P.Whole . " " . P.Whole,
 		"served after no memory", "11 | kept cached text | config.snapshot_read still(20,1)",
+		"release of a file nobody reads", "00 | kept cached text | config.snapshot_read still(20,1)",
 		"release of a file lost", "1 | kept cached text | config.snapshot_read still(20,1)"]
 }
 

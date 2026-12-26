@@ -169,6 +169,8 @@ Long(Letter, Bytes, Given*) {
 	return Text . Format("{:" . Bytes - StrPut(Text, "UTF-8") + 1 . "}", "")
 }
 Both(First, Second) => (Rest := First.Clone(), Rest.Push(Second*), Rest)
+for Name, Given in Map("no schema", ["schema", ""], "another schema", ["schema", "2"], "a schema in words", ["schema", '"1"'], "a true schema", ["schema", "true"], "more", ["more", "1"], "no name", ["request_id", ""], "a bad name", ["request_id", '"a b"'])
+	Run("owed for anyone, " . Name, Owed.Bind(Left(Both(Null, Given)*)))
 for Name, Given in Map("another successor", ["successor_pid", "6"], "another driver", ["driver_pid", "6"], "a driver in words", ["driver_pid", '"5"'], "no driver", ["driver_pid", ""], "no deadline", ["deadline", ""], "a successor in words", ["successor_pid", '"5"'], "half a deadline", ["deadline", "100.5"])
 	Run("owed claimed, " . Name, Owed.Bind(Left(Both(Mine, Given)*)))
 
@@ -223,7 +225,7 @@ for Name, Answer in Map("true as a word", "1", "two", 2)
 	Run("ask, started " . Name, Ask, Map("pending1", 0, "reload1", Answer)), Run("ask, observed " . Name, Ask, Map("pending1", 0, "observe1", Answer))
 for Name, Answer in Map("no successor", Map(), "a word for successor", Map("successor", 5), "a successor without pid", Map("successor", Map()), "a pid in words", Map("successor", Map("pid", "66")), "a pid of nothing", Map("successor", Map("pid", 0)), "a pid of one", Map("successor", Map("pid", 1)))
 	Run("ask, " . Name, Ask, Map("pending1", 0, "pending2", Answer)), Run("ask during " . Name, Ask, Map("pending1", Answer))
-Run("stop", () => (Quietly(Start), Session.Stop()), , true), Run("stop unknown", () => New().Stop()), Run("stop, another session written", () => (Quietly(Start), Disk.Files["s.json"] := StrReplace(Disk.Files["s.json"], "0", "1"), Session.Stop())), Run("stop, a session that only names the token", () => (Quietly(Start), Disk.Files["s.json"] := '{"former":"' . Token . '"}', Session.Stop())), Run("stop, a session written in capitals", () => (Quietly(Start), Disk.Files["s.json"] := StrUpper(Disk.Files["s.json"]), Session.Stop())), Run("stop, its file gone", () => (Quietly(Start), Disk.Files.Delete("s.json"), Session.Stop()))
+Run("stop", () => (Quietly(Start), Session.Stop()), , true), Run("stop unknown", () => New().Stop()), Run("stop, another session written", () => (Quietly(Start), Disk.Files["s.json"] := StrReplace(Disk.Files["s.json"], "0", "1"), Session.Stop())), Run("stop, a session that only names the token", () => (Quietly(Start), Disk.Files["s.json"] := '{"former":"' . Token . '"}', Session.Stop())), Run("stop, a session whose token goes on", () => (Quietly(Start), Disk.Files["s.json"] := '{"token":"' . Token . '0"}', Session.Stop())), Run("stop, a session written in capitals", () => (Quietly(Start), Disk.Files["s.json"] := StrUpper(Disk.Files["s.json"]), Session.Stop())), Run("stop, its file gone", () => (Quietly(Start), Disk.Files.Delete("s.json"), Session.Stop()))
 Run("path", () => New().Path("request")), Run("clock", () => DriverControl_Now() > 1700000000)
 
 ; The control of the driver.
@@ -237,7 +239,7 @@ Began() {
 	catch as Err
 		return "raised " . Err.Message . (Err.HasOwnProp("ControlRetirementError") ? " then " . Err.ControlRetirementError.Message : "") . (IsObject(_DriverControl) ? " owned" : " free")
 }
-Run("control", Began, , true), Run("control twice", () => (Begin(), DriverControl_Start())), Run("control of a trial", () => (Set("_DriverStartupSmokeDir", "F:\trial"), Began())), Run("control, nothing let go", Began, Map("listen1", Error("no ear"), "deaf1", Error("no end"))), Run("control asked", () => (Begin(), Disk.Files["r.txt"] := StrReplace(Asked(), Token, Session.Token), Session.Endpoint.Handler.Call()), Alone)
+Run("control", Began, , true), Run("control twice", () => (Begin(), DriverControl_Start())), Run("control of a trial", () => (Set("_DriverStartupSmokeDir", "F:\trial"), Began())), Run("control, nothing let go", Began, Map("listen1", Error("no ear"), "deaf1", Error("no end"))), Run("control, the second end refused", Began, Map("listen1", Error("no ear"), "deaf2", Error("no second end"))), Run("control asked", () => (Begin(), Disk.Files["r.txt"] := StrReplace(Asked(), Token, Session.Token), Session.Endpoint.Handler.Call()), Alone)
 Run("control retired", () => (Quietly(Begin), DriverControl_Stop(), IsObject(_DriverControl))), Run("control retired twice", () => (Quietly(Begin), DriverControl_Stop(), DriverControl_Stop())), Run("control that stays", () => (Quietly(Begin), Shown(DriverControl_Stop())), Map("deaf1", Error("no end")))
 Set(Name, Value) {
 	global
