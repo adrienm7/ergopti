@@ -609,6 +609,20 @@
 			"original": "8",
 			"replacement": "9",
 			"reason": "a ninth turn reads two bytes already halved to zero and adds nothing"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_custody.lua",
+			"source": "if text ~= nil then",
+			"original": "text ~= nil",
+			"replacement": "true",
+			"reason": "parsing an absent file answers \"malformed\", which falls through to the copy exactly as skipping the parse does"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_keeper.lua",
+			"source": "if noted == nil then noted = ports.read_mark() or \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the stand-in for no mark is only compared with a 16-digit key id, which neither text can equal"
 		}
 	]
 }
