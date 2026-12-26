@@ -420,6 +420,27 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "A replaced check keeps its own generation, and the only thing left after this line is finish, which ignores a replaced check."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"source": "local HANDS = { left = \"left\", right = \"right\" }",
+			"original": "\"left\"",
+			"replacement": "\"\"",
+			"reason": "The hands are read as the keys of this table; its values are only tested to be there."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"source": "local HANDS = { left = \"left\", right = \"right\" }",
+			"original": "\"right\"",
+			"replacement": "\"\"",
+			"reason": "The hands are read as the keys of this table; its values are only tested to be there."
+		},
+		{
+			"file": "packages/features/tap-hold/src/common/engine/home_row_settings.lua",
+			"source": "keys[code] = nil",
+			"original": "keys[code] = nil",
+			"replacement": "do end",
+			"reason": "The table is new and each key of the user's is met once, so there is nothing to remove."
 		}
 	]
 }

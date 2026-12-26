@@ -237,6 +237,35 @@ local function settings_cases(helpers, board)
 		helpers.assert_eq(pcall(Settings.preset_keys, board, "abcd"), false)
 	end)
 
+	helpers.it("applies the user's hands, keys and switches over the board", function()
+		local settings, reported = read(board, { hands = { KeyA = "right" }, opposite_hand = false, layer_one_shots = true,
+			keys = { KeyA = "", KeyS = "ctrl" } })
+		helpers.assert_eq({ settings.hands.KeyA, settings.hands.KeyS, settings.hands.KeyJ, reported }, { "right", "left", "right", {} })
+		helpers.assert_eq({ settings.opposite_hand, settings.layer_one_shots }, { false, true })
+		helpers.assert_eq({ settings.keys, settings.preset }, { { KeyS = "ctrl" }, nil })
+		for _, hand in ipairs({ "left", "right" }) do
+			helpers.assert_eq(read(board, { one_shot_hand = hand }).one_shot_hand, hand)
+		end
+		local shaped = read(board, { keys = 3, hands = 3 })
+		helpers.assert_eq({ shaped.preset, shaped.hands.KeyA, shaped.keys.KeyA ~= nil }, { "gacs", "left", true })
+	end)
+end
+
+local function machine_cases(helpers, board)
+	helpers.it("names what it is asked for and does not know", function()
+		local ok, err = pcall(Settings.preset_keys, board, "abcd")
+		helpers.assert_true(not ok and tostring(err):find("no home row preset is named abcd", 1, true) ~= nil, tostring(err))
+		ok, err = pcall(Settings.read, {}, board, "plan9", is_table, function() end)
+		helpers.assert_true(not ok and tostring(err):find("no home row order for the system plan9", 1, true) ~= nil, tostring(err))
+	end)
+
+	helpers.it("counts the keys under a hand and Space as typing, and arms one hand's one-shots", function()
+		local machine = Settings.machine(read(board, { enabled = true, layer_one_shots = true, one_shot_hand = "right" }),
+			board, function(code) return code end, 500)
+		helpers.assert_eq({ machine.flow.KeyT, machine.flow.Space, machine.flow.Tab, machine.flow.CapsLock }, { true, true })
+		helpers.assert_eq({ machine.one_shot.KeyJ, machine.one_shot.KeyA }, { true })
+	end)
+
 	helpers.it("makes no machine when nothing is on or no key holds", function()
 		local function machine(stored)
 			return Settings.machine(read(board, stored), board, function(code) return code end, 500)
@@ -260,10 +289,16 @@ function M.register(helpers, driver)
 	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/" .. Settings.DATA_PATH, "r"))
 	local board = require("core.text.engine.toml_codec").decode(handle:read("*a"))
 	handle:close()
+	local Json, Codec = require("core.text.engine.json"), require("core.text.engine.toml_codec")
+	local cases = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/home_row/settings.json", "r"))
+	local corpus = assert(Json.decode(cases:read("*a")))
+	cases:close()
+	require("tests.lua.keyboard.home_row_settings_contract").run(helpers, corpus, board, Codec.decode)
 	helpers.describe("home row window and settings: edges (" .. driver .. ") (home-row-edges)", function()
 		window_cases(helpers, board)
 		test_field_cases(helpers, board)
 		settings_cases(helpers, board)
+		machine_cases(helpers, board)
 	end)
 end
 
