@@ -344,3 +344,35 @@ test('Escape clears the search, then cancels; a composition keeps its own', () =
 	page.document.fire('keydown', { key: 'Escape' });
 	assert.deepEqual(page.messages, ['ready', { action: 'cancel', session: SESSION }]);
 });
+
+test('every row says whether it is selected, and the list holds the rows only', () => {
+	const page = open();
+	assert.deepEqual(
+		rows(page).map((row) => row.getAttribute('aria-selected')),
+		['false', 'true', 'false', 'false']
+	);
+	const list = page.el('choices');
+	assert.equal(list.textContent, list.children.map((row) => row.textContent).join(''));
+});
+
+test('a catalogue without a layout in force starts on its first row', () => {
+	const choices = [
+		{ id: 'x', label: 'X' },
+		{ id: 'y', label: 'Y' }
+	];
+	assert.deepEqual(selected(open({ choices })), ['x']);
+});
+
+test('a shorter catalogue moves the active row to the new last one', () => {
+	const page = open();
+	key(page, 'choices', 'End');
+	page.send({ choices: CHOICES.slice(0, 3) });
+	assert.deepEqual(selected(page), ['charlie']);
+});
+
+test('Enter with nothing matching posts nothing', () => {
+	const page = open();
+	search(page, 'zzz');
+	key(page, 'search', 'Enter');
+	assert.deepEqual(page.messages, ['ready']);
+});
