@@ -20,7 +20,9 @@ unmeasured.
 - `fs`, `lifecycle`: treated after their only run and **not re-run**. The
   mutants their new tests target were applied by hand against those tests; the
   equivalences were judged by reading the code.
-- `ui`: see its rows in the table for which run they come from.
+- `ui`: re-run over all 3966 mutants (3808 killed, 151 equivalent, 5 timeout,
+  no unlisted survivor): the only 2 left alive were one mis-escaped entry, fixed
+  afterwards and not run again.
 
 `core-shared.survivors.tsv` lists every recorded equivalence
 (`equivalent-recorded`, proof in the configuration), the mutants of a run older
@@ -132,23 +134,23 @@ since killed or recorded.
 | `timing/engine/owned_timer_slots.lua`             | 280     | 259    | 21         | 0             | 0       | full re-run                                   |
 | `timing/engine/timings_core.lua`                  | 70      | 70     | 0          | 0             | 0       | full re-run                                   |
 | `timing/host_zone.lua`                            | 4       | 4      | 0          | 0             | 0       | full re-run                                   |
-| `ui/engine/color_hex.lua`                         | 56      | 55     | 0          | 1             | 0       | first run, before the later tests and entries |
-| `ui/engine/cursor_window_policy.lua`              | 536     | 473    | 0          | 63            | 0       | first run, before the later tests and entries |
-| `ui/engine/editor_session.lua`                    | 77      | 52     | 0          | 25            | 0       | first run, before the later tests and entries |
-| `ui/engine/error_dialog_core.lua`                 | 146     | 146    | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/native_app_switcher_owner.lua`         | 509     | 488    | 0          | 21            | 0       | first run, before the later tests and entries |
-| `ui/engine/native_theme_data.lua`                 | 47      | 47     | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/tooltip/caret.lua`                     | 164     | 164    | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/tooltip/constant_keys.lua`             | 37      | 37     | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/tooltip/draw_throttle.lua`             | 10      | 10     | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/tooltip/layout.lua`                    | 62      | 62     | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/tooltip/llm_line.lua`                  | 210     | 206    | 0          | 4             | 0       | first run, before the later tests and entries |
-| `ui/engine/tooltip/tint.lua`                      | 120     | 115    | 0          | 5             | 0       | first run, before the later tests and entries |
-| `ui/engine/webview/document_csp.lua`              | 85      | 77     | 0          | 3             | 5       | first run, before the later tests and entries |
-| `ui/engine/webview/document_lease.lua`            | 469     | 457    | 0          | 12            | 0       | first run, before the later tests and entries |
-| `ui/engine/webview/i18n_seed.lua`                 | 46      | 46     | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/webview/presentation.lua`              | 952     | 913    | 0          | 39            | 0       | first run, before the later tests and entries |
-| `ui/engine/webview/reading_font.lua`              | 1       | 1      | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/webview/reading_preferences.lua`       | 192     | 187    | 0          | 5             | 0       | first run, before the later tests and entries |
-| `ui/engine/webview/reading_spacing.lua`           | 1       | 1      | 0          | 0             | 0       | first run, before the later tests and entries |
-| `ui/engine/window_titles.lua`                     | 246     | 240    | 0          | 6             | 0       | first run, before the later tests and entries |
+| `ui/engine/color_hex.lua`                         | 56      | 55     | 1          | 0             | 0       | full re-run                                   |
+| `ui/engine/cursor_window_policy.lua`              | 536     | 474    | 62         | 0             | 0       | full re-run                                   |
+| `ui/engine/editor_session.lua`                    | 77      | 77     | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/error_dialog_core.lua`                 | 146     | 146    | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/native_app_switcher_owner.lua`         | 509     | 488    | 21         | 0             | 0       | full re-run                                   |
+| `ui/engine/native_theme_data.lua`                 | 47      | 47     | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/tooltip/caret.lua`                     | 164     | 164    | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/tooltip/constant_keys.lua`             | 37      | 37     | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/tooltip/draw_throttle.lua`             | 10      | 10     | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/tooltip/layout.lua`                    | 62      | 62     | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/tooltip/llm_line.lua`                  | 210     | 206    | 4          | 0             | 0       | full re-run                                   |
+| `ui/engine/tooltip/tint.lua`                      | 120     | 115    | 5          | 0             | 0       | full re-run                                   |
+| `ui/engine/webview/document_csp.lua`              | 85      | 77     | 3          | 0             | 5       | full re-run                                   |
+| `ui/engine/webview/document_lease.lua`            | 469     | 459    | 10         | 0             | 0       | full re-run                                   |
+| `ui/engine/webview/i18n_seed.lua`                 | 46      | 46     | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/webview/presentation.lua`              | 952     | 916    | 36         | 0             | 0       | full re-run                                   |
+| `ui/engine/webview/reading_font.lua`              | 1       | 1      | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/webview/reading_preferences.lua`       | 192     | 187    | 3          | 2             | 0       | full re-run                                   |
+| `ui/engine/webview/reading_spacing.lua`           | 1       | 1      | 0          | 0             | 0       | full re-run                                   |
+| `ui/engine/window_titles.lua`                     | 246     | 240    | 6          | 0             | 0       | full re-run                                   |

@@ -2111,14 +2111,14 @@
 		{
 			"file": "{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua",
 			"source": "return \"url('')\"",
-			"original": "\"url(\\'\\')\"",
+			"original": "\"url('')\"",
 			"replacement": "\"\"",
 			"reason": "A missing face makes the whole style refused, so the replacement text is always discarded."
 		},
 		{
 			"file": "{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua",
 			"source": "return \"url('')\"",
-			"original": "\"url(\\'\\')\"",
+			"original": "\"url('')\"",
 			"replacement": "nil",
 			"reason": "A missing face makes the whole style refused, so the replacement text is always discarded."
 		},

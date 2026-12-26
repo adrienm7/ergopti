@@ -372,31 +372,6 @@ file	line	state	operator	original	replacement
 {ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	125	equivalent-recorded	-	0	1
 {ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	132	equivalent-recorded	-	"unexpected tail"	""
 {ergoptia.shared}/core/ui/engine/cursor_window_policy.lua	132	equivalent-recorded	-	0	1
-{ergoptia.shared}/core/ui/engine/editor_session.lua	26	killed-by-later-test	assignment	self.busy = true	do end
-{ergoptia.shared}/core/ui/engine/editor_session.lua	26	killed-by-later-test	boolean	true	false
-{ergoptia.shared}/core/ui/engine/editor_session.lua	30	killed-by-later-test	condition	not ok	false
-{ergoptia.shared}/core/ui/engine/editor_session.lua	30	killed-by-later-test	statement	error(result, 0)	do end
-{ergoptia.shared}/core/ui/engine/editor_session.lua	30	killed-by-later-test	number	0	1
-{ergoptia.shared}/core/ui/engine/editor_session.lua	39	killed-by-later-test	boolean	false	true
-{ergoptia.shared}/core/ui/engine/editor_session.lua	44	killed-by-later-test	condition	type(payload) ~= "table"	false
-{ergoptia.shared}/core/ui/engine/editor_session.lua	44	killed-by-later-test	return	nil, false	nil
-{ergoptia.shared}/core/ui/engine/editor_session.lua	44	killed-by-later-test	boolean	false	true
-{ergoptia.shared}/core/ui/engine/editor_session.lua	46	killed-by-later-test	comparison	==	~=
-{ergoptia.shared}/core/ui/engine/editor_session.lua	46	killed-by-later-test	string	""	"mutated"
-{ergoptia.shared}/core/ui/engine/editor_session.lua	51	killed-by-later-test	return	nil, false	nil
-{ergoptia.shared}/core/ui/engine/editor_session.lua	51	killed-by-later-test	boolean	false	true
-{ergoptia.shared}/core/ui/engine/editor_session.lua	62	killed-by-later-test	condition	type(opts) ~= "table" or type(opts[text]) ~= "string"	false
-{ergoptia.shared}/core/ui/engine/editor_session.lua	62	killed-by-later-test	logic	or	and
-{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	statement	error("The " .. what .. " needs its " .. text .. " and its ports.", 3)	do end
-{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	string	"The "	""
-{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	string	" needs its "	""
-{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	string	" and its ports."	""
-{ergoptia.shared}/core/ui/engine/editor_session.lua	63	killed-by-later-test	number	3	4
-{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	statement	error("The " .. what .. " needs its " .. name .. " port.", 3)	do end
-{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	string	"The "	""
-{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	string	" needs its "	""
-{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	string	" port."	""
-{ergoptia.shared}/core/ui/engine/editor_session.lua	66	killed-by-later-test	number	3	4
 {ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	29	equivalent-recorded	-	<=	<
 {ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	57	equivalent-recorded	-	and	or
 {ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua	57	equivalent-recorded	-	true	false
@@ -426,8 +401,6 @@ file	line	state	operator	original	replacement
 {ergoptia.shared}/core/ui/engine/webview/document_csp.lua	86	equivalent-recorded	-	copied == 1	false
 {ergoptia.shared}/core/ui/engine/webview/document_csp.lua	86	equivalent-recorded	-	1	2
 {ergoptia.shared}/core/ui/engine/webview/document_lease.lua	73	equivalent-recorded	-	true	false
-{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	77	killed-by-later-test	assignment	debts[work] = record	do end
-{ergoptia.shared}/core/ui/engine/webview/document_lease.lua	87	killed-by-later-test	condition	record.retired	false
 {ergoptia.shared}/core/ui/engine/webview/document_lease.lua	89	equivalent-recorded	-	active == record	true
 {ergoptia.shared}/core/ui/engine/webview/document_lease.lua	99	equivalent-recorded	-	private_current(record)	true
 {ergoptia.shared}/core/ui/engine/webview/document_lease.lua	110	equivalent-recorded	-	private_current(record)	true
@@ -448,10 +421,8 @@ file	line	state	operator	original	replacement
 {ergoptia.shared}/core/ui/engine/webview/presentation.lua	185	equivalent-recorded	-	key ~= "title_key" and key ~= "kind" and key ~= "platforms"	false
 {ergoptia.shared}/core/ui/engine/webview/presentation.lua	245	equivalent-recorded	-	true	false
 {ergoptia.shared}/core/ui/engine/webview/presentation.lua	246	equivalent-recorded	-	true	false
-{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	equivalent-recorded	-	"url(\\'\\')"	""
-{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	equivalent-recorded	-	"url(\\'\\')"	nil
-{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	killed-by-later-test	return	"url('')"	nil
-{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	killed-by-later-test	string	"url('')"	""
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	equivalent-recorded	-	"url('')"	""
+{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	178	equivalent-recorded	-	"url('')"	nil
 {ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	183	equivalent-recorded	-	1	2
 {ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	183	equivalent-recorded	-	true	false
 {ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua	213	equivalent-recorded	-	nil, nil	nil
