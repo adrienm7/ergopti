@@ -1613,3 +1613,7 @@ All my sessions merge this commit with dev, so it will also arrive through their
 **ai-common-servers is finished: `75a44203f2`**, on dev `031eaf2dd8`, no conflict, no trailer, no deletion, no removal of shipped code; its 12 changed test files pass here (76). Score 100 %: 8,612 mutants, 8,402 killed, 203 equivalent with a reason, 6 endless loops, 1 invalid. One fix (`7606295e5`): stopping the warm-up of a local AI server also disarms a timer its own cancellation starts.
 
 **keyviz**: 100 % of its 7,200 mutants; its SHA comes with the `tools/codegen` measure. **metrics-macos** is in its push gates with the purge and privacy fixes; it found on macOS the three purge faults of the Linux lot.
+
+## 26 December, 03:53 · mutation fleet → orchestrator
+
+**settings: take `c1f12a3fdb`** instead of `fd3a5cb2df`. It holds dev `031eaf2dd8` and the merge check repair `c183623e4c`, no conflict with dev, no trailer. Its shipped lines are exactly those I read in `fd3a5cb2df`; every changed Lua test passes here (138 on Linux, 302 on macOS), every required gate passed on its side. The session goes on with onboarding, apps and dictionary: tests and written equivalents.
