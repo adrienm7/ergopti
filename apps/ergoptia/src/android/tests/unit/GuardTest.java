@@ -597,4 +597,16 @@ public class GuardTest {
 		t.k.back();
 		t.eq("bonsoi");
 	}
+
+	/** What is read aloud stops with the keyboard, whose button is the only way to stop it. */
+	@Test
+	public void readingEndsWithTheKeyboard() throws Exception {
+		field(TEXT, 0);
+		write("un texte");
+		t.k.speak();
+		Lecture l = (Lecture) part("lecture");
+		Assert.assertEquals("un texte", get(l, Lecture.class, "waiting"));
+		t.k.onFinishInputView(true);
+		Assert.assertNull(get(l, Lecture.class, "waiting"));
+	}
 }
