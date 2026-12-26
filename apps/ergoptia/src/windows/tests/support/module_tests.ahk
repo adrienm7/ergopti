@@ -978,6 +978,9 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/altgr/test_family_foreground_hook.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_family_switch_steps.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_hold_leaves_no_lctrl.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_input_hook_character.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_input_hook_custom_modifier.ahk"] := true
+		Names["unit/keyboard/engine/altgr/test_input_hook_owner.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_kana_altgr_ctrl_chords.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_kana_altgr_lift_respects_owner.ahk"] := true
 		Names["unit/keyboard/engine/altgr/test_kana_altgr_readers.ahk"] := true
@@ -2701,6 +2704,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_family_foreground_hook.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_family_switch_steps.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_hold_leaves_no_lctrl.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_input_hook_character.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_input_hook_custom_modifier.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_input_hook_owner.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_kana_altgr_ctrl_chords.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_kana_altgr_lift_respects_owner.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/altgr/test_kana_altgr_readers.ahk
