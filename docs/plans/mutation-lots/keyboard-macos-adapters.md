@@ -4,7 +4,119 @@ Karabiner files, key remapping and its runtime. Branch `mutation/keyboard-macos-
 
 ## Work to do
 
-Not measured yet: the measuring session of this lot fills this section.
+Measured in a non-root copy, with the test folders of the configuration (those whose tests name a
+keyboard adapter or engine module), not the whole suite: before writing a test for a survivor, check
+that no test elsewhere already kills it. « sample » is one mutant in eight (`--shard=1/8`): its
+survivor count is about an eighth of the file's. « full » is every mutant of the file. No mutant of
+the sample is out of the tests' reach: the lines run, the assertions are missing. The survivors are
+in [keyboard-macos-adapters.survivors.tsv](keyboard-macos-adapters.survivors.tsv).
+
+| File                                       | Run    | Judged | Score | Survivors | No test reaches |
+| ------------------------------------------ | ------ | -----: | ----: | --------: | --------------: |
+| `karabiner/lease_controller.lua`           | sample |    329 |  62 % |       125 |               0 |
+| `karabiner/ke_variables.lua`               | sample |    119 |  47 % |        63 |               0 |
+| `runtime/managed_rule_removal.lua`         | sample |     90 |  58 % |        38 |               0 |
+| `karabiner/ke_lifecycle.lua`               | sample |     53 |  43 % |        30 |               0 |
+| `runtime/owner.lua`                        | sample |     78 |  73 % |        21 |               0 |
+| `system_switcher_sampler.lua`              | sample |     50 |  60 % |        20 |               0 |
+| `runtime/artifact_fetch.lua`               | sample |     50 |  64 % |        18 |               0 |
+| `runtime/launcher_identity_diagnostic.lua` | sample |     36 |  58 % |        15 |               0 |
+| `system_switcher_input.lua`                | sample |     71 |  80 % |        14 |               0 |
+| `karabiner/lease_helper.lua`               | sample |     27 |  52 % |        13 |               0 |
+| `runtime/vhid_update.lua`                  | sample |     41 |  71 % |        12 |               0 |
+| `runtime/install.lua`                      | sample |     52 |  83 % |         9 |               0 |
+| `runtime/activation.lua`                   | sample |     27 |  67 % |         9 |               0 |
+| `runtime/custody_diagnostic.lua`           | sample |     32 |  75 % |         8 |               0 |
+| `system_switcher_runtime.lua`              | sample |      7 |   0 % |         7 |               0 |
+| `capsword_touch.lua`                       | sample |     15 |  53 % |         7 |               0 |
+| `one_shot_shift.lua`                       | sample |     21 |  71 % |         6 |               0 |
+| `event_tap_gate.lua`                       | sample |     22 |  73 % |         6 |               0 |
+| `capsword_keys.lua`                        | sample |     14 |  57 % |         6 |               0 |
+| `runtime/vhid.lua`                         | sample |     16 |  69 % |         5 |               0 |
+| `connected_keyboards.lua`                  | sample |      8 |  50 % |         4 |               0 |
+| `runtime/owner_ports.lua`                  | sample |      7 |  57 % |         3 |               0 |
+| `runtime/approval_watch.lua`               | sample |     12 |  75 % |         3 |               0 |
+| `karabiner/lease_contract.lua`             | sample |     28 |  89 % |         3 |               0 |
+| `runtime/manifest.lua`                     | sample |     23 |  91 % |         2 |               0 |
+| `runtime/guardian_notice.lua`              | sample |     12 |  83 % |         2 |               0 |
+| `runtime/deploy_pacing.lua`                | sample |      4 |  50 % |         2 |               0 |
+| `karabiner/ke_paths.lua`                   | sample |      8 |  75 % |         2 |               0 |
+| `karabiner/coexistence.lua`                | sample |     16 |  88 % |         2 |               0 |
+| `runtime/token_reuse.lua`                  | sample |      3 |  67 % |         1 |               0 |
+| `karabiner/lease_memory_snapshot.lua`      | sample |      5 |  80 % |         1 |               0 |
+
+Total: 1276 judged, score 64.2 %, 457 survivors, 0 no test reaches, 0 not run.
+
+Across files, three kinds of survivor recur: a removed or blanked log line (assert the variant and
+the message's facts through the logger port), a dropped or emptied refusal reason (assert the second
+return value), and an `or` turned `and` in a chain of guards (one refused input per operand).
+
+### Tasks, one agent each
+
+Paths of sources are under `{keyboard.package}/src/macos/adapters/`, of tests under `{ergoptia.macos}/tests/unit/`.
+Each agent writes new test files only.
+
+**1. Lease controller** — `karabiner/lease_controller.lua`; new `keyboard/engine/lease_controller/test_controller_*.lua`;
+imitate `keyboard/engine/lease/test_controller_activation.lua`.
+
+- Generation timers (heartbeat, fallback retry): armed, released and refused when the timer port answers a non-table, or fires before it is armed.
+- Heartbeat transport failures are counted and end the generation at their limit.
+- Queued and merged commands call every callback once, with success and reason, and leave no queued command.
+- Settling a stopping generation refuses with « generation-stopping ».
+- A raw task handle without `isSettled`/`onSettled`, or already settled, is refused or settled at once.
+- Refusals to allocate a token or find the helper, and a detached fallback's nonzero exit, are logged and end the lease.
+
+**2. Karabiner variables and lease data** — `karabiner/ke_variables.lua`, `lease_contract.lua`, `lease_helper.lua`, `lease_memory_snapshot.lua`, `ke_paths.lua`;
+new `keyboard/engine/ke_lifecycle/test_ke_variables_*.lua` and `keyboard/engine/lease/test_helper_*.lua`;
+imitate `keyboard/engine/ke_lifecycle/test_ke_variables_serialized_batches.lua`, `keyboard/engine/lease/test_contract.lua`, `test_memory_snapshot.lua`.
+
+- Invalid names, values and tokens are refused one operand at a time.
+- Writer fence: timers canceled, poisoned settlements released with their reason, a late writer changes nothing.
+- A refused child start answers its reason and leaves no active or pending batch.
+- Batches coalesce only for the same token; logical revisions start at zero.
+- Helper path: each refusal answers its own message (developer runtime, bundle, exported path and identity, numbers above the exact float range).
+
+**3. Lifecycle and rule removal** — `karabiner/ke_lifecycle.lua`, `karabiner/coexistence.lua`, `runtime/managed_rule_removal.lua`;
+new `keyboard/engine/ke_lifecycle/test_lifecycle_*.lua`, `keyboard/engine/lifecycle/test_rule_removal_*.lua`;
+imitate `keyboard/engine/lifecycle/test_managed_rule_removal.lua`, `keyboard/test_karabiner_coexistence.lua`.
+
+- Ready notification: pending while cooling down, sent once, for the expected token only, with its retry and timers cleared.
+- Lease status errors are logged once; snapshots without phase or token give nothing.
+- Every character the process pattern must escape.
+- `karabiner.json` parsing: each malformed shape (escapes, surrogates, control bytes, profile or rule not an object) names its position and leaves the file untouched.
+- « unchanged » removes zero rules; each backup gets its own name; an unreadable status refuses before writing.
+
+**4. Owned runtime owner** — `runtime/owner.lua`, `owner_ports.lua`, `activation.lua`, `approval_watch.lua`, `guardian_notice.lua`, `vhid.lua`, `token_reuse.lua`, `manifest.lua`;
+new `keyboard/engine/runtime_owner/test_owner_*.lua`;
+imitate `keyboard/engine/runtime_owner/test_lifecycle.lua`, `keyboard/engine/test_runtime_activation.lua`, `test_runtime_manifest.lua`.
+
+- State table: second initialization, release, start, stop and capture refused in each wrong state, with the value returned.
+- Callbacks that raise (start, ready, stop observer) are logged and do not stop the owner.
+- Each missing port is named; a late close of another owner is ignored.
+- Driver report parsing: absent, unreadable, wrong team, too old, each with its explanation.
+- Manifest revision and « and N more » wording at one and two missing entries.
+
+**5. Fetch, install and diagnostics** — `runtime/artifact_fetch.lua`, `vhid_update.lua`, `install.lua`, `deploy_pacing.lua`, `launcher_identity_diagnostic.lua`, `custody_diagnostic.lua`;
+new `keyboard/engine/runtime_artifact_fetch/test_fetch_*.lua`, `keyboard/engine/runtime_install/test_install_*.lua`, `keyboard/test_*_diagnostic_*.lua`;
+imitate `keyboard/engine/runtime_artifact_fetch/test_runtime_artifact_fetch.lua`, `keyboard/engine/test_runtime_vhid_update.lua`, `keyboard/test_custody_diagnostic.lua`.
+
+- The exact argument vector of every system command (rm, curl, stat, shasum, osascript) as the process port receives it.
+- Each failure answers its reason and a detail naming the command, exit code and trimmed stderr.
+- Archive listing refusals: absolute path, `..`, outside the helper, count mismatch.
+- Timeouts and quiet delays at their boundary.
+- Launcher place and custody verdicts (translocated, home, ACL, writable by group or others), and the diagnostic runs once.
+
+**6. Input adapters** — `system_switcher_input.lua`, `system_switcher_runtime.lua`, `system_switcher_sampler.lua`, `capsword_keys.lua`, `capsword_touch.lua`, `one_shot_shift.lua`, `event_tap_gate.lua`, `connected_keyboards.lua`, `system_layout.lua`;
+new `platform/input/synthetic_input/test_system_switcher_*.lua`, `platform/input/keyboard/test_capsword_*.lua`, `test_connected_keyboards_*.lua`;
+imitate `platform/input/synthetic_input/test_system_switcher_input.lua`, `test_one_shot_shift.lua`, `platform/input/keyboard/test_event_tap_gate.lua`, `{ergoptia.macos}/tests/support/capsword_watcher_harness.lua`.
+
+- `system_switcher_runtime.lua` has no assertion at all: path from the launcher variable, bundle layout, regular file, 65 bytes of lower-case hex with its newline.
+- Sampler: each malformed frame or receipt field, held keys, executable identity and size limit.
+- Switcher: refused while active or checking, lease or tap lost mid-gesture.
+- CapsWord: ignored function keys and sentinels, Option against AltGr, watchers released when start or scheduling fails.
+- One-shot Shift: deleting keys, shortcuts and non-text keys end it; the gate's order and disabled native taps.
+
+No bug is confirmed by the measurement.
 
 ## Files and number of mutants
 
