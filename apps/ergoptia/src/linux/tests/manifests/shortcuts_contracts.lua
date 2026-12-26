@@ -14,5 +14,6 @@ return {
 	"tests.unit.shortcuts.manager.test_one_shot_actions",
 	"tests.unit.shortcuts.manager.test_send_actions",
 	"tests.unit.shortcuts.manager.test_text_destination",
+	"tests.unit.shortcuts.sequences.test_sequence_config",
 	"tests.unit.shortcuts.sequences.test_sequences_adapter_keys",
 }
