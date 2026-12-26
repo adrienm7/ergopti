@@ -714,8 +714,9 @@ KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit, Work := 0, Evi
 ; key), a dead-key sequence, a hotstring expansion or prefix watcher holding
 ; suppression, a suppressing input hook (_EmitReachedScreen), or an exit that left the
 ; hooks out and is asked again in a moment. Every name is
-; guarded: the headless harness loads a subset of the driver.
-_KeyboardHookGuardInputBusy() {
+; guarded: the headless harness loads a subset of the driver. ScreenFn is the
+; test seam for _EmitReachedScreen, which that subset does not load.
+_KeyboardHookGuardInputBusy(ScreenFn := 0) {
 	if _KeyboardHookGuardLedgersBusy()
 		return true
 	if IsSet(ExitKeysAreOut) && ExitKeysAreOut()
@@ -730,7 +731,7 @@ _KeyboardHookGuardInputBusy() {
 		return true
 	; A driver that cannot say whether a suppressing capture is live is not
 	; proven idle: the guard waits for the next tick rather than reinstalling.
-	try return !_EmitReachedScreen()
+	try return !(ScreenFn ? ScreenFn.Call() : _EmitReachedScreen())
 	catch as Err {
 		try LoggerDebug("KeyboardHookGuard", "The capture state could not be read ({1}); the guard treats the driver as busy.", Err.Message)
 		return true

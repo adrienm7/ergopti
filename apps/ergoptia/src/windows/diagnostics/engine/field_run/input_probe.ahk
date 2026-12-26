@@ -158,9 +158,14 @@ InputProbe_ClassifyText(Expected, Actual, Rival := "") {
 			return Result
 		}
 	}
-	if (StrLen(Cleaned) < StrLen(Expected)) {
+	Missing := StrLen(Expected) - StrLen(Cleaned)
+	; A rival key that never arrived is a key the user lost, unless the text is
+	; also longer than it should be, which is no clean loss
+	if (Missing >= 0 && Rival != "" && !InStr(Actual, Rival))
+		Missing += StrLen(Rival)
+	if (Missing > 0) {
 		Result["kind"] := "lost"
-		Result["lost"] := StrLen(Expected) - StrLen(Cleaned)
+		Result["lost"] := Missing
 		return Result
 	}
 	Result["kind"] := "garbled"

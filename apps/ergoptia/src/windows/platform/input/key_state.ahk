@@ -189,11 +189,13 @@ global KS_WAIT_RELEASED_POLL_MS := 10
 ; synthetic hold of the same key (_TH_SyntheticHeldKeys) is no such press, or
 ; a physical press released before its thread ran would wait for that hold.
 ; @param KeyName {String} Platform key identifier.
+; @param PhysicalFn {Func|0} Test seam answering whether the key is physically
+;        down; GetKeyState's "P" mode by default.
 ; @return {Boolean}
-KS_ForeignPressHeld(KeyName) {
+KS_ForeignPressHeld(KeyName, PhysicalFn := 0) {
 	global _TH_SyntheticHeldKeys
 	try {
-		if GetKeyState(KeyName, "P")
+		if PhysicalFn ? PhysicalFn.Call(KeyName) : GetKeyState(KeyName, "P")
 			return false
 		Vk := GetKeyVK(KeyName)
 		if !(Vk > 0) || !(DllCall("GetAsyncKeyState", "Int", Vk, "Short") & 0x8000)
@@ -426,15 +428,18 @@ KS_IsContextResetKey(VK) {
 ; Resolves the active HKL via a 3-step cascade: the foreground window's layout,
 ; then the AHK thread's own layout, then the system default input language. At
 ; tray-only startup there may be no foreground window, hence the fallbacks.
+; @param ForegroundFn {Func|0} Test seam for the foreground window's layout.
+; @param ThreadFn {Func|0} Test seam for this thread's layout.
 ; @return {Integer} The resolved HKL, or 0 when none could be obtained.
-KS_ResolveKeyboardLayout() {
+KS_ResolveKeyboardLayout(ForegroundFn := 0, ThreadFn := 0) {
 	; Same fail-safe contract as KS_IsDown/KS_IsUp above: an unguarded DllCall
 	; failure at boot must degrade to the documented "could not resolve" return
 	; (0), not propagate uncaught and abort the boot sequence.
 	try {
-		local hkl := GetForegroundKeyboardLayout()
+		local hkl := ForegroundFn ? ForegroundFn.Call() : GetForegroundKeyboardLayout()
 		if hkl = 0
-			hkl := DllCall("GetKeyboardLayout", "UInt", DllCall("GetCurrentThreadId", "UInt"), "Ptr")
+			hkl := ThreadFn ? ThreadFn.Call()
+				: DllCall("GetKeyboardLayout", "UInt", DllCall("GetCurrentThreadId", "UInt"), "Ptr")
 		if hkl = 0 {
 			; SPI_GETDEFAULTINPUTLANG = 0x0059; pvParam receives an HKL.
 			local buf := Buffer(A_PtrSize, 0)
@@ -662,7 +667,8 @@ KS_KeyScanForChar(Hkl, Char) {
 KS_DirectScanCodeForChar(Hkl, Char) {
 	try {
 		local result := DllCall("VkKeyScanExW", "UShort", Ord(Char), "Ptr", Hkl, "Short")
-		if result == -1 || ((result >> 8) & 0xFF) != 0
+		; -1 (no such key) also carries a non-zero shift state.
+		if ((result >> 8) & 0xFF) != 0
 			return 0
 		; MAPVK_VK_TO_VSC = 0.
 		return DllCall("MapVirtualKeyExW", "UInt", result & 0xFF, "UInt", 0, "Ptr", Hkl, "UInt")
