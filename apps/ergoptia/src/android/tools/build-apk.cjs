@@ -28,6 +28,8 @@ const { manifest } = require('#products');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
+/** The word engine of the dictionary module, that the application compiles with its own sources. */
+const ENGINE = repoPaths.abs('dictionary.package', 'src/android/engine');
 const PLATFORM = process.env.ANDROID_JAR || '/usr/lib/android-sdk/platforms/android-23/android.jar';
 const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));
 
@@ -150,9 +152,9 @@ function main() {
 		...['--custom-package', 'keyboard', '-S', 'out/res', '-A', 'out/assets'],
 		...['-I', PLATFORM, '-F', 'out/raw.apk', '-0', 'arsc']
 	]);
-	const sources = fs
-		.readdirSync(path.join(ANDROID, SOURCES))
-		.map((file) => path.join(SOURCES, file));
+	const sources = [path.join(ANDROID, SOURCES), ENGINE].flatMap((folder) =>
+		fs.readdirSync(folder).map((file) => path.join(folder, file))
+	);
 	run('javac', [
 		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
