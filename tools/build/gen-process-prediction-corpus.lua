@@ -172,6 +172,30 @@ local VECTORS = {
 		block = "TAIL_CORRECTED: je l'envoie\nNEXT_WORDS: demain", min_words = 1, max_words = 15,
 	},
 	{
+		id = "advanced_typed_apostrophe_kept",
+		description = "A typed straight apostrophe is the same word as the typographic one of the answer: nothing is erased.",
+		full_text = "c'est bien", tail_text = "c'est bien",
+		block = "TAIL_CORRECTED: c'est bien\nNEXT_WORDS: d'accord", min_words = 1, max_words = 15,
+	},
+	{
+		id = "advanced_typed_apostrophe_correction",
+		description = "A correction after a typed straight apostrophe erases the wrong word only.",
+		full_text = "j'ai vu l'eua", tail_text = "j'ai vu l'eua",
+		block = "TAIL_CORRECTED: j'ai vu l'eau\nNEXT_WORDS: couler", min_words = 1, max_words = 15,
+	},
+	{
+		id = "advanced_word_limit_spares_typed_words",
+		description = "The word limit cuts the added words, never the typed words the answer repeats.",
+		full_text = "je vois le chat noir", tail_text = "je vois le chat noir",
+		block = "TAIL_CORRECTED: je vois le chat noir\nNEXT_WORDS: qui dort ici", min_words = 1, max_words = 2,
+	},
+	{
+		id = "advanced_guillemets_spacing",
+		description = "The spaces inside French quotation marks are no-break ones.",
+		full_text = "il dit", tail_text = "il dit",
+		block = "TAIL_CORRECTED: il dit\nNEXT_WORDS: « oui » demain", min_words = 1, max_words = 15,
+	},
+	{
 		id = "advanced_multi_word_change",
 		description = "A whole word is replaced (beau -> froid) then new words.",
 		full_text = "il fait beau", tail_text = "il fait beau",
