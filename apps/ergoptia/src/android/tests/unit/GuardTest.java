@@ -509,6 +509,7 @@ public class GuardTest {
 			java.lang.reflect.Method take = Clavier.class.getDeclaredMethod("capture", boolean.class);
 			take.setAccessible(true);
 			take.invoke(t.k, false);
+			settle();
 			Assert.assertEquals("Capture illisible", part("notice"));
 		}
 	}
@@ -561,5 +562,26 @@ public class GuardTest {
 		Assert.assertTrue("the last one stays", clips().all.get(0).text.endsWith("39"));
 		Assert.assertTrue("so does the pinned one", clips().all.get(clips().all.size() - 1).pinned);
 		Assert.assertEquals(clips().all.size(), new Clips(t.k, t.k).all.size());
+	}
+
+	/** The copy of a screenshot takes a while: it is written in the field it was asked for, or nowhere. */
+	@Test
+	public void screenshotsKeepToTheirField() throws Exception {
+		Captures c = (Captures) part("captures");
+		android.net.Uri u = android.net.Uri.parse("content://media/external/images/media/90");
+		Shadows.shadowOf(t.k.getContentResolver()).registerInputStreamSupplier(u, () -> new ByteArrayInputStream(png()));
+		java.lang.reflect.Method take = Clavier.class.getDeclaredMethod("capture", boolean.class);
+		take.setAccessible(true);
+		t.k.i.contentMimeTypes = new String[] { "image/*" };
+		for (boolean leaves : new boolean[] { true, false }) {
+			field(TEXT, 0);
+			c.uri = u;
+			c.mime = "image/png";
+			KeyboardTest.sent = null;
+			take.invoke(t.k, true);
+			if (leaves) field(TEXT, 0);
+			settle();
+			Assert.assertEquals(leaves, KeyboardTest.sent == null);
+		}
 	}
 }

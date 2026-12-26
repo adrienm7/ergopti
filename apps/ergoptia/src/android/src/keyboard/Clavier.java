@@ -263,6 +263,7 @@ public class Clavier
 			dirty |= PerApp.set(p, from) || PerApp.set(p, app);
 			if ((a.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0) PerApp.see(p, app);
 		}
+		visit++;
 		remember();
 		last = null;
 		mails = Store.prefs(this).getBoolean(Mails.ON, true);
@@ -1363,18 +1364,27 @@ public class Clavier
 		return false;
 	}
 
-	private void capture(boolean direct) {
-		try {
-			java.io.File f = captures.copy();
-			String mime = captures.mime;
-			captures.done();
-			clips.add(f, mime);
-			give(f, mime, direct, "Capture d’écran", "Capture copiée : colle-la dans le champ");
-		} catch (java.io.IOException e) {
-			captures.done();
-			said("Capture illisible");
-		}
+	/** Counts the fields entered: what takes a while must not end in another one. */
+	private int visit;
+
+	/** Gives the screenshot offered, once it is copied by the thread of the photos. */
+	private void capture(final boolean direct) {
+		final int here = visit;
+		captures.take(
+			clips,
+			new Captures.Given() {
+				public void got(java.io.File f, String mime) {
+					if (here == visit) give(f, mime, direct, "Capture d’écran", "Capture copiée : colle-la dans le champ");
+				}
+
+				public void lost() {
+					if (here == visit) said("Capture illisible");
+				}
+			}
+		);
+		done();
 	}
+
 
 	/** Puts a screenshot in the field when the application takes it there, else in the clipboard. */
 	private void give(java.io.File f, String mime, boolean direct, String name, String copied) {
@@ -1438,6 +1448,7 @@ public class Clavier
 		super.onFinishInput();
 		// What is copied from now on comes from no field.
 		app = "";
+		visit++;
 		secret = false;
 		learns = true;
 	}
