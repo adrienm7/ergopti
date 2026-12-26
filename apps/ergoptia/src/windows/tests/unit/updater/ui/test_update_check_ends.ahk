@@ -137,3 +137,20 @@ _UUE_ActionOutcomes(State, Browser) {
 	_UUC_AssertClosed(Browser)
 }
 _UUE_Test("each action says what it did", _UUE_ActionOutcomes)
+
+; The user closed the window, or asked again, while an answer was being written.
+_UUE_LateAnswer(State, Browser) {
+	global _UC_State, _UC_Gui
+	Late := Map("state", "available", "channel", "main", "current", "1.0.0", "latest", "2.0.0", "others", [])
+	Present() => AssertEqual(false, _UpdateCheck_Present(Late, false, () => false), "a late answer is not shown")
+	_UUC_Open(Browser)
+	Shown := _UC_State, Sent := Browser.Page.Scripts.Length
+	Present()
+	AssertEqual(ObjPtr(Shown), ObjPtr(_UC_State), "the new check keeps its own state")
+	AssertEqual(Sent, Browser.Page.Scripts.Length, "its page is told nothing")
+	AssertTrue(_UpdateCheck_CloseWindow())
+	Present()
+	AssertEqual(0, _UC_State)
+	_UUC_AssertClosed(Browser, "a closed window stays closed")
+}
+_UUE_Test("an answer that comes too late changes nothing", _UUE_LateAnswer)

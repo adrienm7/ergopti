@@ -480,7 +480,13 @@ _UpdateCheck_NewWindow() {
 ; @returns {Boolean} shown
 _UpdateCheck_Present(State, Reopen := false, Current := 0) {
 	global _UC_State, _UC_ResetDone, _UC_PresentFn, _UC_Gui
-	_UC_State := State
+	PreviousCritical := Critical("On")
+	try {
+		; The window may have closed, or a new check begun, since its caller looked.
+		if IsObject(Current) && !Current.Call()
+			return false
+		_UC_State := State
+	} finally Critical(PreviousCritical)
 	if HasMethod(_UC_PresentFn, "Call") {
 		Accepted := _UC_PresentFn.Call(State) ? true : false
 		return Accepted && (!IsObject(Current) || Current.Call())
