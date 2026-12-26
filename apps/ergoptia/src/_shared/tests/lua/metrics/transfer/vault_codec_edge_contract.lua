@@ -33,9 +33,8 @@ end
 
 local function other_character(c) return c == "0" and "1" or "0" end
 
---- Registers the contract cases.
---- @param helpers table The driver's test helpers.
-function M.register(helpers)
+--- How the codec reads and derives what it is given.
+local function reading_cases(helpers)
 	helpers.describe("metrics.engine.privacy.vault_codec: edges", function()
 		helpers.it("reads bytes only from whole hex", function()
 			helpers.assert_eq(Codec.from_hex("6869"), "hi")
@@ -73,7 +72,12 @@ function M.register(helpers)
 				refused(helpers, "a secret is 20 bytes", Codec.recovery_code, secret, digest)
 			end
 		end)
+	end)
+end
 
+--- How the codec refuses what was altered.
+local function refusal_cases(helpers)
+	helpers.describe("metrics.engine.privacy.vault_codec: edges", function()
 		helpers.it("takes the four fields only of a whole envelope", function()
 			local envelope = Codec.wrap(KEY_ID, IV, "AAAA", MAC_KEY, digest)
 			local mac = envelope:sub(-64)
@@ -116,6 +120,13 @@ function M.register(helpers)
 			helpers.assert_eq({ Codec.parse_recovery_code(altered, digest) }, { nil, "check-mismatch" })
 		end)
 	end)
+end
+
+--- Registers the contract cases.
+--- @param helpers table The driver's test helpers.
+function M.register(helpers)
+	reading_cases(helpers)
+	refusal_cases(helpers)
 end
 
 return M

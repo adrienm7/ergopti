@@ -109,7 +109,11 @@ local function receipt_cases(helpers)
 				helpers.assert_eq({ w.last().complete, w.last().source }, { false, "unknown_event" })
 			end
 		end)
+	end)
+end
 
+local function receipt_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_lifecycle_observation: the receipts", function()
 		helpers.it("completes a pause or a resume only once it settled as asked", function()
 			local function completed(source, over, result)
 				local w = world("pause")
@@ -193,7 +197,11 @@ local function binding_cases(helpers)
 			helpers.assert_eq(again.scope.detach(again.owner, again.token), true)
 			helpers.assert_true(again.bind(64, nil, {}) ~= nil, "a detached actor can be bound again")
 		end)
+	end)
+end
 
+local function binding_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_lifecycle_observation: the subscription", function()
 		helpers.it("gives a capability back when the first receipts are refused, and stays free", function()
 			for _, setup in ipairs({ { receive = false }, { capacity = 1, snapshot = true } }) do
 				local w = world()
@@ -292,7 +300,11 @@ local function writer_cases(helpers)
 					{ "binding", "Lifecycle bootstrap refused", { "Lifecycle writer reentered publication" } }, port)
 			end
 		end)
+	end)
+end
 
+local function writer_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_lifecycle_observation: a writer's stack", function()
 		helpers.it("completes a bridged event only through its own child writer", function()
 			local event = Observation.system_event(CONSTANTS, 6)
 			local function bridged(child, result)
@@ -441,8 +453,11 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	receipt_cases(helpers)
+	receipt_more_cases(helpers)
 	binding_cases(helpers)
+	binding_more_cases(helpers)
 	writer_cases(helpers)
+	writer_more_cases(helpers)
 	asynchronous_cases(helpers)
 end
 

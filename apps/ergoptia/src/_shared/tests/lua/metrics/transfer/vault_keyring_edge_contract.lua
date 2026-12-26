@@ -120,7 +120,11 @@ local function command_cases(helpers)
 				{ override("write_file", fails("disk full")), "disk full" },
 			})
 		end)
+	end)
+end
 
+local function command_more_cases(helpers)
+	helpers.describe("metrics.engine.privacy.vault_keyring: refused commands", function()
 		helpers.it("says why the code opens nothing here, and writes nothing", function()
 			local shared, code = {}, nil
 			local function second()
@@ -298,7 +302,11 @@ local function load_cases(helpers)
 			d.restart()
 			helpers.assert_eq(d.warnings[1], "This device's copy of the vault file is unusable (locked copy).")
 		end)
+	end)
+end
 
+local function load_more_cases(helpers)
+	helpers.describe("metrics.engine.privacy.vault_keyring: loading", function()
 		helpers.it("names a former key it cannot open, and opens without it", function()
 			local d = created("a")
 			local file = File.parse(d.shared.text)
@@ -350,8 +358,10 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	command_cases(helpers)
+	command_more_cases(helpers)
 	passing_failure_cases(helpers)
 	load_cases(helpers)
+	load_more_cases(helpers)
 end
 
 return M

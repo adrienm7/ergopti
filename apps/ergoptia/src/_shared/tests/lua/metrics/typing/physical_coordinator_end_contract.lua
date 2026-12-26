@@ -64,7 +64,11 @@ local function construction_cases(helpers)
 				failed("Missing history writer binder: " .. name, {}, 8, bad)
 			end
 		end)
+	end)
+end
 
+local function construction_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_history_coordinator: construction", function()
 		helpers.it("is left refused by a writer it cannot bind", function()
 			for _, name in ipairs(World.SOURCES) do
 				for index, answer in ipairs({ raise, function() return nil end, function() return {} end,
@@ -106,15 +110,15 @@ local OWNERS = { "projection.detach", "projection.retired", "engine.detach", "en
 	"system.retired", "configuration.detach", "configuration.retired", "context.detach", "context.retired",
 	"pause.detach", "pause.retired", "clock.detach", "clock.retired", "capture.settled" }
 
+local function stopped()
+	local w = World.new()
+	w.grant()
+	w.coordinator.stop()
+	return w
+end
+
 --- Letting go.
 local function retirement_cases(helpers)
-	local function stopped()
-		local w = World.new()
-		w.grant()
-		w.coordinator.stop()
-		return w
-	end
-
 	helpers.describe("metrics.engine.capture.physical_history_coordinator: retirement", function()
 		helpers.it("is retired only once stopped and every owner acknowledged", function()
 			local w = World.new()
@@ -150,7 +154,11 @@ local function retirement_cases(helpers)
 				helpers.assert_eq(w.coordinator.retired(), true, key)
 			end
 		end)
+	end)
+end
 
+local function retirement_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_history_coordinator: retirement", function()
 		helpers.it("waits for a receipt still being delivered", function()
 			local w = World.new()
 			w.grant()
@@ -208,7 +216,9 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	construction_cases(helpers)
+	construction_more_cases(helpers)
 	retirement_cases(helpers)
+	retirement_more_cases(helpers)
 end
 
 return M

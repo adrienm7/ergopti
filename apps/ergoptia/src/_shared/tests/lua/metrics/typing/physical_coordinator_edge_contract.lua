@@ -61,7 +61,11 @@ local function building_cases(helpers)
 				end
 			end
 		end)
+	end)
+end
 
+local function building_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_history_coordinator: while it is built", function()
 		helpers.it("ends on a receipt delivered after the last writer is bound", function()
 			local receive, token, calls, inner = nil, nil, 0, nil
 			local w = World.new({ edit = function(d)
@@ -192,6 +196,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	building_cases(helpers)
+	building_more_cases(helpers)
 	running_cases(helpers)
 	retirement_cases(helpers)
 end

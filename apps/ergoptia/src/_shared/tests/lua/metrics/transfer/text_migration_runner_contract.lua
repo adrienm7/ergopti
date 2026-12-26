@@ -245,7 +245,11 @@ local function stop_cases(helpers)
 				helpers.assert_eq(w.runner.get_progress().completed, false)
 			end
 		end)
+	end)
+end
 
+local function stop_more_cases(helpers)
+	helpers.describe("metrics.engine.privacy.text_migration_runner: stopping", function()
 		helpers.it("answers false, not nothing, where it stops", function()
 			local w = world()
 			w.runner.start("dev")
@@ -296,6 +300,7 @@ function M.register(helpers)
 	resume_cases(helpers)
 	progress_cases(helpers)
 	stop_cases(helpers)
+	stop_more_cases(helpers)
 end
 
 return M

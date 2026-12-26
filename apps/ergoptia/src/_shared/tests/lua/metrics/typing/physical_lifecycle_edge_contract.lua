@@ -95,9 +95,9 @@ local function clock_cases(helpers)
 	end)
 end
 
-local function writer_cases(helpers)
-	local function returns(...) return ... end
+local function returns(...) return ... end
 
+local function writer_cases(helpers)
 	helpers.describe("metrics.engine.capture.physical_lifecycle_observation: what a writer keeps", function()
 		helpers.it("hands a writer its arguments when it reenters", function()
 			local w = world()
@@ -143,7 +143,11 @@ local function writer_cases(helpers)
 			w.bind(1, w.snapshot())
 			helpers.assert_eq(w.refusals, { "Lifecycle receipt budget exhausted" })
 		end)
+	end)
+end
 
+local function writer_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_lifecycle_observation: what a writer keeps", function()
 		helpers.it("takes a writer of the same source for a reentry unless the event is bridged", function()
 			local w = world()
 			w.bind()
@@ -214,6 +218,7 @@ end
 function M.register(helpers)
 	clock_cases(helpers)
 	writer_cases(helpers)
+	writer_more_cases(helpers)
 end
 
 return M

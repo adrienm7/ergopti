@@ -63,7 +63,11 @@ local function permission_cases(helpers)
 			w.writer("system", "unlock")
 			helpers.assert_eq(w.decide().allowed, true)
 		end)
+	end)
+end
 
+local function permission_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_history_coordinator: the permission", function()
 		helpers.it("takes a settled starting observation for a writer that has not run", function()
 			local w = World.new()
 			w.lifecycle("system", "initial_snapshot", "observed")
@@ -164,7 +168,11 @@ local function receipt_cases(helpers)
 			helpers.assert_eq(World.new({ capacity = 3 }).reason(), "History permission composition refused",
 				"all three are held, and the history then fills up")
 		end)
+	end)
+end
 
+local function receipt_more_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_history_coordinator: refused receipts", function()
 		helpers.it("ends on a receipt from a writer that is not the one being bound", function()
 			local earlier
 			local w = World.new({ port = {
@@ -362,7 +370,9 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	permission_cases(helpers)
+	permission_more_cases(helpers)
 	receipt_cases(helpers)
+	receipt_more_cases(helpers)
 	authority_cases(helpers)
 	admission_cases(helpers)
 	require("tests.lua.metrics.typing.physical_coordinator_end_contract").register(helpers)
