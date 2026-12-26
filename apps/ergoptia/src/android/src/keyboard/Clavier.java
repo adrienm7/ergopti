@@ -156,6 +156,8 @@ public class Clavier
 					v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
 			(c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 		if (view != null) view.dead = null;
+		hearing = false;
+		if (!restarting || secret) history.clear();
 	}
 
 	@Override
@@ -229,9 +231,25 @@ public class Clavier
 		return t.substring(t.lastIndexOf('\n') + 1);
 	}
 
+	/** What Undo goes back to; see `remember(int)`. */
+	private final History history = new History();
+
+	/** Keeps the text as it is now, before a change of this kind. */
+	private void remember(int kind) {
+		InputConnection c = getCurrentInputConnection();
+		if (c != null && !secret) history.before(c, kind, SystemClock.uptimeMillis());
+	}
+
+	private static int kind(int remove, String text) {
+		if (text.isEmpty()) return History.DELETE;
+		if (text.codePointCount(0, text.length()) > 1 || remove > 0) return History.OTHER;
+		return Character.isLetterOrDigit(text.codePointAt(0)) || "'’-".contains(text) ? History.LETTER : History.SPACE;
+	}
+
 	private void put(int remove, String text) {
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
+		remember(kind(remove, text));
 		c.beginBatchEdit();
 		if (remove > 0) c.deleteSurroundingText(remove, 0);
 		c.commitText(text, 1);
@@ -356,6 +374,8 @@ public class Clavier
 		) c.performEditorAction(act);
 		else if (multi) put(0, "\n");
 		else sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
+		// Most of these fields send or search, and what was sent must not come back.
+		if (!multi || !no) history.clear();
 		done();
 	}
 
@@ -373,6 +393,7 @@ public class Clavier
 		} else {
 			last = null;
 			words.erase();
+			remember(History.DELETE);
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
 		}
 		done();
@@ -386,6 +407,7 @@ public class Clavier
 		String b = before();
 		int i = b.length();
 		if ((sel != null && sel.length() > 0) || i == 0) {
+			remember(History.DELETE);
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
 			done();
 			return;
@@ -404,6 +426,7 @@ public class Clavier
 	@Override
 	public void move(int by) {
 		last = null;
+		history.cut();
 		for (int i = 0; i < Math.abs(by); i++) sendDownUpKeyEvents(
 			by < 0 ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT
 		);
@@ -419,10 +442,21 @@ public class Clavier
 		else if (i == 4) clips();
 		else if (i == 5) speak();
 		else if (i == 6) voice();
-		else c.performContextMenuAction(
-			new int[] { android.R.id.undo, android.R.id.selectAll, android.R.id.copy, android.R.id.paste }[i]
-		);
+		else if (i == 0) {
+			words.lift();
+			// Nothing remembered: the application may know more.
+			if (!history.undo(c)) {
+				c.performContextMenuAction(android.R.id.undo);
+				go(KeyEvent.KEYCODE_Z, CONTROL);
+			}
+			done();
+		} else {
+			if (i == 3) remember(History.OTHER);
+			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, android.R.id.paste }[i]);
+		}
 	}
+
+	private static final int CONTROL = KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
 
 	private static final int SHIFTED = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
 
@@ -455,6 +489,7 @@ public class Clavier
 			(Mode.now(p, true) == Mode.WHOLE ? Mode.SPLIT : Mode.WHOLE).use(p);
 		} else if (a.equals("delete")) {
 			last = null;
+			remember(History.DELETE);
 			sendDownUpKeyEvents(KeyEvent.KEYCODE_FORWARD_DEL);
 			done();
 		} else if (a.equals("deleteword")) after();
@@ -463,6 +498,7 @@ public class Clavier
 			sendDownUpKeyEvents(a.equals("lineup") ? KeyEvent.KEYCODE_DPAD_UP : KeyEvent.KEYCODE_DPAD_DOWN);
 		} else if (a.equals("newline")) {
 			last = null;
+			remember(History.SPACE);
 			c.commitText("\n", 1);
 			done();
 		} else if (a.equals("backtab")) go(KeyEvent.KEYCODE_TAB, SHIFTED);
@@ -472,9 +508,15 @@ public class Clavier
 		else if (a.equals("selectdown")) go(KeyEvent.KEYCODE_DPAD_DOWN, SHIFTED);
 		else if (a.equals("redo")) {
 			last = null;
-			c.performContextMenuAction(android.R.id.redo);
+			words.lift();
+			if (!history.redo(c)) {
+				c.performContextMenuAction(android.R.id.redo);
+				go(KeyEvent.KEYCODE_Z, CONTROL | SHIFTED);
+			}
+			done();
 		} else if (a.equals("cut")) {
 			last = null;
+			remember(History.OTHER);
 			c.performContextMenuAction(android.R.id.cut);
 		} else if (a.equals("wordleft")) go(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
 		else if (a.equals("wordright")) go(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON);
@@ -505,7 +547,10 @@ public class Clavier
 		int from = i;
 		while (i < s.length() && Character.isLetterOrDigit(s.codePointAt(i))) i += Character.charCount(s.codePointAt(i));
 		if (i == from && i < s.length()) i += Character.charCount(s.codePointAt(i));
-		if (i > 0) c.deleteSurroundingText(0, i);
+		if (i > 0) {
+			remember(History.DELETE);
+			c.deleteSurroundingText(0, i);
+		}
 		done();
 	}
 
@@ -523,6 +568,7 @@ public class Clavier
 	@Override
 	public void tab() {
 		last = null;
+		remember(History.SPACE);
 		sendDownUpKeyEvents(KeyEvent.KEYCODE_TAB);
 		done();
 	}
@@ -590,6 +636,7 @@ public class Clavier
 				}
 			);
 		if (mailField || (mails && w.indexOf('@') > 0)) return;
+		int start = l.size();
 		for (Hotstrings.Entry e : hot.suggest(w, most)) {
 			final String text = Hotstrings.cased(e, w);
 			l.add(
@@ -601,7 +648,7 @@ public class Clavier
 			);
 		}
 		for (final String s : learned.suggest(Learned.last(w), most))
-			l.add(
+			if (!words.lacksAccents(s)) l.add(
 				new Tip("", s, null) {
 					public void run() {
 						take(Learned.last(w).length(), s);
@@ -630,14 +677,11 @@ public class Clavier
 					}
 				);
 		}
-		// The word that Space will write is always in sight, after the likeliest end of the one being typed.
+		// The word that Space will write comes first.
 		List<Tip> fixed = new ArrayList<Tip>();
 		corrections(fixed);
-		for (Tip x : l)
-			for (int i = fixed.size() - 1; i >= 0; i--) if (fixed.get(i).label.equals(x.label)) x.sure |= fixed
-				.remove(i)
-				.sure;
-		l.addAll(Math.min(l.size(), first + 1), fixed);
+		for (Tip x : fixed) for (int i = l.size() - 1; i >= start; i--) if (l.get(i).label.equals(x.label)) l.remove(i);
+		l.addAll(!fixed.isEmpty() && fixed.get(0).sure ? start : Math.min(l.size(), first), fixed);
 	}
 
 	private static boolean offered(List<Tip> l, String s) {
@@ -661,7 +705,9 @@ public class Clavier
 	/** The end of the text that may be corrected, or an empty word. */
 	private String doubtful(String before) {
 		String w = words.word(before);
-		if (!knownWords || !plain || w.isEmpty() || refused.contains(w) || learned.owns(w)) return "";
+		if (!knownWords || !plain || w.isEmpty() || refused.contains(w)) return "";
+		// Typed often, but only because its accents were never given back.
+		if (learned.owns(w) && !words.lacksAccents(w)) return "";
 		int at = before.length() - w.length();
 		// Part of a code, of an address or of a path: not a word.
 		if (
@@ -706,7 +752,7 @@ public class Clavier
 	private void refuse(String w) {
 		refused.add(w);
 		if (!learns) return;
-		learned.typed(w);
+		learned.keep(w);
 		words.keep(w);
 	}
 
@@ -853,11 +899,16 @@ public class Clavier
 		view.invalidate();
 	}
 
+	/** Whether a dictated sentence is being written, which is one step. */
+	private boolean hearing;
+
 	@Override
 	public void heard(String t, boolean end) {
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		last = null;
+		if (!hearing) remember(History.OTHER);
+		hearing = !end;
 		if (!end) {
 			c.setComposingText(lead(t), 1);
 			return;

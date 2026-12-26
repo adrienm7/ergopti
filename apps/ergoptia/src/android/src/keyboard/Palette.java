@@ -92,9 +92,12 @@ final class Palette {
 		return THEMES.length - (Build.VERSION.SDK_INT >= 31 ? 0 : 1);
 	}
 
-	/** How far the keys that write nothing stand from the letters: to the background under 0, to the text above it. */
+	/** How far the keys that write nothing stand from the letters: under 0 to a shade below the background, else to the text. */
 	static final String COMMANDS = "commands";
-	static final int DARKER = -60;
+	static final int DARKER = -75;
+	/** How dark that shade is, on a dark background and on a light one. */
+	private static final float BELOW_DARK = .55f,
+		BELOW_LIGHT = .16f;
 	private static final float LIGHTEST = .35f;
 	/** How much of the accent the Enter key takes, in percent. */
 	static final int VIVID = 100,
@@ -176,7 +179,8 @@ final class Palette {
 			p.ink = neutral;
 		}
 		int shade = s.getInt(COMMANDS, DARKER);
-		if (!own) p.special = shade < 0 ? mix(p.key, p.back, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
+		int below = mix(p.back, BLACK, luminance(p.back) > .18 ? BELOW_LIGHT : BELOW_DARK);
+		if (!own) p.special = shade < 0 ? mix(p.key, below, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
 		p.accent = accent;
 		p.accentInk = ink(accent);
 		p.deep = readable(accent, WHITE, DEEP);

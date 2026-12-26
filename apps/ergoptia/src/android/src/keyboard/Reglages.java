@@ -412,6 +412,19 @@ public final class Reglages
 			);
 		}
 		if (!wide) tryOut();
+		if (prefs.getBoolean("captures", true) && !Captures.allowed(this)) {
+			ui.menu("À autoriser");
+			ui.link(
+				"Proposer les captures d’écran",
+				"Une capture récente s’insère alors d’un appui. Dans la fenêtre d’Android, choisir « Toujours tout autoriser »",
+				"",
+				new Act() {
+					void run() {
+						requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS);
+					}
+				}
+			);
+		}
 		ui.menu("Clavier");
 		entry(LAYOUTS, Store.layout(this).name);
 		entry(
@@ -1235,9 +1248,12 @@ public final class Reglages
 	}
 
 	private void suggestions() {
+		ui.card(
+			"Langues que j’écris",
+			"La langue de la phrase est reconnue pendant la frappe : les mots proposés et les corrections la suivent."
+		);
+		for (String[] g : Predictor.LANGUAGES) ui.toggle(g[2], "", Predictor.LANGUAGE + g[0], Predictor.usual(this, g[0]));
 		ui.card("Mots et hotstrings");
-		ui.toggle("Mots français", "", "words_fr", true);
-		ui.toggle("Mots anglais", "", "words_en", false);
 		ui.numbers(
 			"Nombre de suggestions",
 			"De chaque sorte",
@@ -1657,7 +1673,7 @@ public final class Reglages
 			"Proposer la dernière capture",
 			"Pendant 3 minutes, un appui l’insère. Android demande l’accès aux photos : choisir « Toujours autoriser »",
 			"captures",
-			false,
+			Captures.allowed(this),
 			new Act() {
 				void run() {
 					if (prefs.getBoolean("captures", false)) requestPermissions(new String[] { Captures.PERMISSION }, PHOTOS);
@@ -1883,6 +1899,7 @@ public final class Reglages
 			if (captures != null) captures.setChecked(false);
 			ui.say("Sans l’accès à toutes les photos, la capture ne peut pas être proposée");
 		}
+		if (q == PHOTOS) show(page);
 		if (q == MICRO) {
 			ui.say(ok ? "Micro autorisé" : "Micro refusé : la dictée ne marchera pas");
 			show(page);

@@ -17,6 +17,8 @@ import java.util.TreeMap;
  */
 public final class UserWords {
 	private static final char SEPARATOR = ' ';
+	/** Marks, at the end of a saved line, a word whose correction was taken back. */
+	private static final String KEPT = "kept";
 	private static final int DOUBLING_GAIN = 2;
 	private static final int MAX_DOUBLINGS = 5;
 	/** Sorts after every letter, to end a search by prefix. */
@@ -25,6 +27,8 @@ public final class UserWords {
 	private static final class Use {
 		int times;
 		long last;
+		/** Its correction was taken back. */
+		boolean kept;
 	}
 
 	private final Map<String, Use> words = new HashMap<String, Use>();
@@ -102,7 +106,16 @@ public final class UserWords {
 	/** The user took back the correction of a word: it is a word from now on. */
 	public synchronized void keep(String word) {
 		String lower = letters.toLower(word);
-		if (isWord(lower)) use(wordUse(lower), minTimes);
+		if (!isWord(lower)) return;
+		Use use = wordUse(lower);
+		use(use, minTimes);
+		use.kept = true;
+	}
+
+	/** Whether the user took back the correction of this very spelling. */
+	public synchronized boolean isKept(String lower) {
+		Use use = words.get(lower);
+		return use != null && use.kept;
 	}
 
 	private static boolean less(Use a, Use b) {
@@ -213,10 +226,12 @@ public final class UserWords {
 	}
 
 	private static void write(StringBuilder out, Use use, String key) {
-		out.append(use.times).append('\t').append(use.last).append('\t').append(key).append('\n');
+		out.append(use.times).append('\t').append(use.last).append('\t').append(key);
+		if (use.kept) out.append('\t').append(KEPT);
+		out.append('\n');
 	}
 
-	/** The memory as text, one word or pair per line: times, last use, words. */
+	/** The memory as text, one word or pair per line: times, last use, words, and whether its correction was taken back. */
 	public synchronized String save() {
 		StringBuilder out = new StringBuilder();
 		for (String word : words()) write(out, words.get(word), word);
@@ -235,12 +250,14 @@ public final class UserWords {
 		for (String line : saved.split("\n")) {
 			if (line.isEmpty()) continue;
 			String[] fields = line.split("\t");
-			if (fields.length != 3) throw new IllegalArgumentException("learned words: malformed line");
+			boolean kept = fields.length == 4 && fields[3].equals(KEPT);
+			if (fields.length != 3 && !kept) throw new IllegalArgumentException("learned words: malformed line");
 			int space = fields[2].indexOf(SEPARATOR);
 			Use use = space < 0 ? wordUse(fields[2])
 				: pairUse(fields[2].substring(0, space), fields[2].substring(space + 1));
 			use.times = Integer.parseInt(fields[0]);
 			use.last = Long.parseLong(fields[1]);
+			use.kept = kept;
 			clock = Math.max(clock, use.last);
 		}
 	}

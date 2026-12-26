@@ -432,6 +432,64 @@
 			"languages": ["fr"],
 			"keyboard": "azerty",
 			"strength": "normal",
+			"before": "Ma regle",
+			"answer": ["accent", "règle"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il a concu",
+			"answer": ["accent", "conçu"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "voila",
+			"answer": ["accent", "voilà"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il parle",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"typed": ["en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "le cafe",
+			"answer": ["accent", "café"]
+		},
+		{
+			"languages": ["fr"],
+			"typed": ["en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "the",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je vais au cafe",
+			"answer": ["accent", "café"]
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "I went to the cafe",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
 			"before": "mdr",
 			"answer": []
 		},

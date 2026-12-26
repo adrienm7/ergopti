@@ -7,6 +7,14 @@
 # What a word loses each time the longer context says nothing about it.
 fallback_cost = 4
 
+[detection]
+# Several languages: the last words typed tell which one this text is in. The
+# words of another one then lose what separates the two, up to this. A word a
+# language lacks counts as one this frequent.
+words = 6
+max_cost = 30
+unknown = 15
+
 [suggestion]
 # How many suggestions a bar shows.
 count = 3
@@ -23,6 +31,17 @@ min_word_length = 3
 min_score = 15
 # How far the best correction must be ahead of the second, by strength.
 margin = { quiet = 10, normal = 6, eager = 3 }
+# A word written without its accents (« regle », « concu ») is given them, from
+# this many letters. The best accented word has to be this far ahead only when
+# the letters typed are a word themselves (« marche », « marché »), by strength.
+min_length_accent = 3
+accent_margin = { quiet = 28, normal = 20, eager = 9 }
+# Half of that is enough when the bare word is this much rarer (« voila »).
+accent_seldom = 13
+# When they are a word of another language, the accented word only has to be as
+# likely in the text; when that language is off, less likely by this at most
+# (« cafe » is « café », « the » is not « thé »).
+accent_foreign = 5
 # What each mistake costs: a letter of a key beside, a letter typed twice or
 # once instead of twice, two letters swapped, a missing letter, another letter.
 cost_neighbour = 4

@@ -518,9 +518,55 @@ final class KeyboardView extends View {
 		p.setTextSize(size);
 		p.setColor(color);
 		p.setTextAlign(Paint.Align.CENTER);
-		float w = p.measureText(s);
-		if (w > max) p.setTextSize((size * max) / w);
-		c.drawText(s, x, y - (p.descent() + p.ascent()) / 2, p);
+		boolean spaced = s.length() > 1 && s.charAt(0) == Layout.NO_BREAK;
+		String said = spaced ? s.substring(1) : s;
+		float w = p.measureText(said) + (spaced ? size * NO_BREAK_WIDTH : 0);
+		if (w > max) {
+			size *= max / w;
+			w = max;
+			p.setTextSize(size);
+		}
+		float mark = spaced ? size * NO_BREAK_WIDTH : 0,
+			line = y - (p.descent() + p.ascent()) / 2;
+		c.drawText(said, x + mark / 2, line, p);
+		if (spaced) noBreak(c, x - w / 2, line, size);
+	}
+
+	/** The room a space that no line breaks at takes before a sign, for each unit of its size. */
+	private static final float NO_BREAK_WIDTH = .5f;
+
+	/** That space: an open box under the line, drawn since few fonts have it, paler than the sign it comes with. */
+	private void noBreak(Canvas c, float left, float line, float size) {
+		int color = p.getColor();
+		float wide = size * .34f,
+			high = size * .16f;
+		p.setColor(Palette.clear(color, 150));
+		p.setStyle(Paint.Style.STROKE);
+		p.setStrokeWidth(Math.max(1.2f * dp, size * .06f));
+		c.drawLines(
+			new float[] {
+				left,
+				line - high,
+				left,
+				line,
+				left,
+				line,
+				left + wide,
+				line,
+				left + wide,
+				line,
+				left + wide,
+				line - high,
+			},
+			p
+		);
+		p.setStyle(Paint.Style.FILL);
+		p.setColor(color);
+	}
+
+	/** A sign too small for its space to be seen. */
+	private static String bare(String s) {
+		return s.length() > 1 && s.charAt(0) == Layout.NO_BREAK ? s.substring(1) : s;
 	}
 
 	/** What is written straight on the background, and whether that is a plain color. */
@@ -602,14 +648,18 @@ final class KeyboardView extends View {
 				boolean fades = dead != null && then == null && !on;
 				if (then != null) isDead = Layout.isDead(then);
 				String s = k.label != null && !k.label.isEmpty() ? k.label : layout.show(then == null ? v : then),
-					a = cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR ? layout.show(layout.at(k.code, 2)) : "",
-					both = cornerBoth && dead == null && lv < 3 && k.kind == Board.CHAR ? layout.show(layout.at(k.code, 3)) : "",
+					a =
+						cornerAlt && dead == null && alt == 0 && k.kind == Board.CHAR
+							? bare(layout.show(layout.at(k.code, 2)))
+							: "",
+					both =
+						cornerBoth && dead == null && lv < 3 && k.kind == Board.CHAR ? bare(layout.show(layout.at(k.code, 3))) : "",
 					u = "";
 				String b0 = layout.at(k.code == null ? "" : k.code, 0),
 					b1 = k.kind == Board.CHAR ? layout.at(k.code, 1) : null;
 				if (
 					cornerShift && dead == null && lv == 0 && b1 != null && !Layout.letter(b0) && !layout.show(b1).equals(s)
-				) u = layout.show(b1);
+				) u = bare(layout.show(b1));
 				if (a.equals(s)) a = "";
 				if (both.equals(s) || both.equals(a)) both = "";
 				boolean small = r.width() < 30 * dp;

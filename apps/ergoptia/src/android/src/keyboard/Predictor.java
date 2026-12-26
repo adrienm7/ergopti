@@ -27,10 +27,25 @@ final class Predictor {
 	static final String BOLD = "wordsBold";
 	static final String[] BOLDS = { "quiet", "normal", "eager" },
 		BOLD_NAMES = { "Prudent : seulement les évidences", "Normal", "Audacieux : corrige et propose plus" };
-	private static final String[][] LANGUAGES = {
-		{ "fr", "french", "1" },
-		{ "en", "english", "" },
+	/** The languages with a dictionary: code, folder, name. */
+	static final String[][] LANGUAGES = {
+		{ "fr", "french", "Français" },
+		{ "en", "english", "Anglais" },
 	};
+	static final String LANGUAGE = "words_";
+
+	/** Whether a language is used until the user chooses: those of the phone, and English, which everyone types. */
+	static boolean usual(Context c, String code) {
+		if (code.equals("en")) return true;
+		android.os.LocaleList l = c.getResources().getConfiguration().getLocales();
+		for (int i = 0; i < l.size(); i++) if (l.get(i).getLanguage().equals(code)) return true;
+		return false;
+	}
+
+	static boolean uses(Context c, String code) {
+		return Store.prefs(c).getBoolean(LANGUAGE + code, usual(c, code));
+	}
+
 	private static final int LONGEST = 40;
 
 	private final Context c;
@@ -80,7 +95,7 @@ final class Predictor {
 				l
 			);
 			every.add(v);
-			if (!Store.prefs(c).getBoolean("words_" + g[0], !g[2].isEmpty())) continue;
+			if (!uses(c, g[0])) continue;
 			offered.add(v);
 			Collections.addAll(cut, r.elisions(g[0]));
 		}
@@ -90,7 +105,7 @@ final class Predictor {
 			rules = r;
 			user = u;
 			elisions = cut;
-			french = Store.prefs(c).getBoolean("words_fr", true);
+			french = uses(c, "fr");
 			engine = new WordEngine(l, r, offered, every, keys, u);
 		}
 	}
@@ -136,6 +151,12 @@ final class Predictor {
 	boolean knows(String word) {
 		String l = engine == null ? null : letters.toLower(word);
 		return l != null && engine.knows(l);
+	}
+
+	/** Whether a word is one of the user's languages without its accents: « regle ». */
+	boolean lacksAccents(String word) {
+		String l = engine == null ? null : letters.toLower(word);
+		return l != null && engine.lacksAccents(l);
 	}
 
 	/** The likeliest words: the next one after a space, else the ends of the one being typed. */

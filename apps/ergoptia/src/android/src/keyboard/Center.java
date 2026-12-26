@@ -16,7 +16,7 @@ final class Center {
 		{
 			"Effacer et se déplacer",
 			"À gauche vers la gauche, à droite vers la droite ; ce qui sert le plus est en bas",
-			"all:3/left:1,updown:1,right:1/wordleft:1.5,wordright:1.5/word:1.5,deleteword:1.5/back:1.5,delete:1.5",
+			"undo:1,all:1,redo:1/left:1,updown:1,right:1/wordleft:1.5,wordright:1.5/word:1.5,deleteword:1.5/back:1.5,delete:1.5",
 		},
 		{
 			"Flèches et suppressions",

@@ -64,6 +64,9 @@ public final class WordEngine {
 	private volatile KeyNeighbours neighbours;
 
 	private final int step;
+	private final int detected;
+	private final int maxForeign;
+	private final int unknown;
 	private final int offered;
 	private final int minLengthMistake;
 	private final int gain;
@@ -81,6 +84,9 @@ public final class WordEngine {
 	private final int minPartLength;
 	private final int minPartScore;
 	private final int minWordLength;
+	private final int minLengthAccent;
+	private final int foreignAccent;
+	private final int seldomBare;
 	private final int minScore;
 
 	/**
@@ -100,6 +106,9 @@ public final class WordEngine {
 		}
 		for (int i = 0; i < likelihood.length; i++) likelihood[i] = Math.pow(10, (i - CERTAIN_SCORE) / 10.0);
 		step = rules.number("ranking.fallback_cost");
+		detected = rules.number("detection.words");
+		maxForeign = rules.number("detection.max_cost");
+		unknown = rules.number("detection.unknown");
 		offered = rules.number("suggestion.count");
 		minLengthMistake = rules.number("suggestion.min_length_mistake");
 		gain = rules.number("learning.gain");
@@ -117,6 +126,9 @@ public final class WordEngine {
 		minPartLength = rules.number("correction.min_part_length");
 		minPartScore = rules.number("correction.min_part_score");
 		minWordLength = rules.number("correction.min_word_length");
+		minLengthAccent = rules.number("correction.min_length_accent");
+		foreignAccent = rules.number("correction.accent_foreign");
+		seldomBare = rules.number("correction.accent_seldom");
 		minScore = rules.number("correction.min_score");
 	}
 
@@ -135,6 +147,8 @@ public final class WordEngine {
 		final Map<String, Integer> learnedAfter;
 		/** What a word loses for not being named by the longer contexts. */
 		final int lost;
+		/** What a word loses when the text is in another language. */
+		final int foreign;
 
 		Place(Vocabulary vocabulary, Context context, Map<String, Integer> learnedAfter) {
 			this.vocabulary = vocabulary;
@@ -142,20 +156,38 @@ public final class WordEngine {
 			pair = vocabulary.after(context.second);
 			triple = vocabulary.after(context.first, context.second);
 			lost = triple == null ? 0 : step;
+			foreign = languages.size() < 2 ? 0 : behind(vocabulary, context);
 		}
 
 		int withoutContext(int alone) {
-			return alone - step - lost;
+			return alone - step - lost - foreign;
 		}
 
 		int score(int place) {
 			int best = withoutContext(vocabulary.alone(place));
-			if (triple != null) best = Math.max(best, triple.scoreOf(place));
-			if (pair != null) best = Math.max(best, pair.scoreOf(place) - lost);
+			if (triple != null) best = Math.max(best, triple.scoreOf(place) - foreign);
+			if (pair != null) best = Math.max(best, pair.scoreOf(place) - lost - foreign);
 			String word = vocabulary.word(place);
 			int extra = user.extraOf(word);
 			return withPair(learnedAfter.get(word), extra < 0 ? best : best + gain + extra);
 		}
+	}
+
+	/** How much less the last words look like this language than like the likeliest one. */
+	private int behind(Vocabulary vocabulary, Context context) {
+		int best = NEVER;
+		int own = 0;
+		for (Vocabulary other : languages) {
+			int total = 0;
+			List<String> words = context.earlier;
+			for (String word : words.subList(Math.max(0, words.size() - detected), words.size())) {
+				int place = other.placeOf(word);
+				total += place >= 0 ? Math.max(unknown, other.alone(place)) : unknown;
+			}
+			best = Math.max(best, total);
+			if (other == vocabulary) own = total;
+		}
+		return Math.min(maxForeign, best - own);
 	}
 
 	/** A pair the user types often is likely, whatever the word data say. */
@@ -506,27 +538,23 @@ public final class WordEngine {
 	public Correction correct(Context context, Rules.Strength strength, float[] touches) {
 		String typed = letters.toLower(context.typed);
 		Letters.Shape shape = letters.shape(context.typed);
-		if (typed == null || typed.length() < minWordLength) return null;
+		if (typed == null || typed.length() < minLengthAccent) return null;
 		if (touches != null && touches.length != 2 * typed.length()) {
 			throw new IllegalArgumentException(touches.length / 2 + " touches for " + typed.length() + " letters");
 		}
 		// A capital inside a sentence is a name.
 		if (shape == Letters.Shape.MIXED || (shape == Letters.Shape.TITLE && !context.startsSentence())) return null;
-		if (typed.indexOf(Letters.APOSTROPHE) >= 0 || isRight(typed, shape)) return null;
+		if (typed.indexOf(Letters.APOSTROPHE) >= 0) return null;
+		Map<String, Integer> learnedAfter = user.after(context.second);
+		String accented = withAccents(context, typed, learnedAfter, rules.number("correction.accent_margin", strength));
+		if (accented != null) return new Correction(letters.write(accented, shape), Kind.ACCENT);
+		if (typed.length() < minWordLength || isRight(typed, shape)) return null;
 
 		Contest contest = new Contest();
 		String plain = letters.fold(typed);
-		for (Vocabulary vocabulary : languages) {
-			String accented = vocabulary.accented(plain);
-			if (accented == null) continue;
-			int place = vocabulary.placeOf(accented);
-			contest.add(accented, accented, Kind.ACCENT, place < 0 ? 0 : vocabulary.alone(place));
-		}
-		if (contest.word != null) return new Correction(letters.write(contest.shown, shape), contest.kind);
 		// Short capitals are initials more often than a mistake.
 		if (shape == Letters.Shape.UPPER) return null;
 
-		Map<String, Integer> learnedAfter = user.after(context.second);
 		for (Vocabulary vocabulary : languages) {
 			Place place = new Place(vocabulary, context, learnedAfter);
 			compareSameLetters(place, plain, contest);
@@ -538,6 +566,61 @@ public final class WordEngine {
 		boolean close = contest.second != NEVER
 			&& contest.score - contest.second < rules.number("correction.margin", strength);
 		return close ? null : new Correction(letters.write(contest.shown, shape), contest.kind);
+	}
+
+	/**
+	 * The word typed without its accents, as it is shown, or null. What the user took back is left as typed,
+	 * and so is a word that is right without them: in its own language unless the accented one is much
+	 * likelier here, in another one unless it is as likely.
+	 */
+	private String withAccents(Context context, String typed, Map<String, Integer> learnedAfter, int margin) {
+		if (names.contains(typed) || user.isKept(typed)) return null;
+		String plain = letters.fold(typed);
+		Contest contest = new Contest();
+		for (Vocabulary vocabulary : languages) compareAccents(new Place(vocabulary, context, learnedAfter), typed, plain, contest);
+		if (contest.word == null) return null;
+		int common = NEVER;
+		for (Vocabulary vocabulary : languages) common = Math.max(common, aloneOf(vocabulary, contest.word));
+		for (Vocabulary vocabulary : guards) {
+			if (!vocabulary.knows(typed)) continue;
+			if (!languages.contains(vocabulary)) {
+				if (common < aloneOf(vocabulary, typed) - foreignAccent) return null;
+				continue;
+			}
+			int itself = vocabulary.placeOf(typed);
+			// A rare word with no known frequency (« anticipe ») cannot be weighed: it is left alone.
+			if (itself < 0) return null;
+			int own = new Place(vocabulary, context, learnedAfter).score(itself);
+			// « voila » is written now and then; « voilà » is what is meant nearly every time.
+			boolean seldom = typed.equals(plain) && common - vocabulary.alone(itself) >= seldomBare;
+			if (contest.score - own < (!vocabulary.knows(contest.word) ? 0 : seldom ? margin / 2 : margin)) return null;
+		}
+		return contest.shown;
+	}
+
+	private static int aloneOf(Vocabulary vocabulary, String word) {
+		int place = vocabulary.placeOf(word);
+		return place < 0 ? 0 : vocabulary.alone(place);
+	}
+
+	/** The words that differ from the typed one by the accents left out. */
+	private void compareAccents(Place place, String typed, String plain, Contest contest) {
+		Vocabulary vocabulary = place.vocabulary;
+		byte[] plainBytes = Vocabulary.bytes(plain);
+		for (int i = vocabulary.firstFold(plainBytes); vocabulary.foldIs(i, plainBytes); i++) {
+			int word = vocabulary.placeAtFold(i);
+			String accented = vocabulary.word(word);
+			boolean isAccent = accented.length() == typed.length() && !accented.equals(typed) && keepsAccents(typed, accented);
+			if (isAccent) contest.add(accented, vocabulary.shown(word), Kind.ACCENT, place.score(word));
+		}
+		String listed = vocabulary.accented(plain);
+		if (listed == null || listed.equals(typed) || vocabulary.placeOf(listed) >= 0 || !keepsAccents(typed, listed)) return;
+		contest.add(listed, listed, Kind.ACCENT, 0);
+	}
+
+	/** Whether a spelling is a word without its accents, and no word by itself in a language the user writes. */
+	public boolean lacksAccents(String lower) {
+		return withAccents(new Context("", Context.BREAK, ""), lower, new HashMap<String, Integer>(), CERTAIN_SCORE) != null;
 	}
 
 	/** The words that differ by accents or an apostrophe alone. */

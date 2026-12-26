@@ -32,6 +32,22 @@ public class KeyboardTest {
 			return e;
 		}
 
+		public android.view.inputmethod.ExtractedText getExtractedText(
+			android.view.inputmethod.ExtractedTextRequest q,
+			int f
+		) {
+			if (mute) return null;
+			android.view.inputmethod.ExtractedText t = new android.view.inputmethod.ExtractedText();
+			t.text = e.toString();
+			t.partialStartOffset = t.partialEndOffset = -1;
+			t.selectionStart = Selection.getSelectionStart(e);
+			t.selectionEnd = Selection.getSelectionEnd(e);
+			return t;
+		}
+
+		/** A field that tells nothing of its text. */
+		boolean mute;
+
 		public boolean commitContent(android.view.inputmethod.InputContentInfo x, int f, Bundle o) {
 			sent = x.getContentUri();
 			return true;
@@ -88,6 +104,12 @@ public class KeyboardTest {
 	KeyboardView v;
 	FrameLayout fr;
 	int W;
+
+	/** A phone in French: its languages are those the keyboard starts with. */
+	@org.junit.Before
+	public void french() {
+		org.robolectric.RuntimeEnvironment.setQualifiers("+fr");
+	}
 
 	void start(int w) {
 		W = w;
@@ -1661,6 +1683,119 @@ public class KeyboardTest {
 		Assert.assertTrue(n.besideSpace('b'));
 	}
 
+	/** A word typed without its accents gets them from Space, in the language of the sentence. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void accents() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		ready();
+		for (String[] g : new String[][] {
+			{ "Ma regle ", "Ma règle " },
+			{ "il a concu ", "il a conçu " },
+			{ "voila ", "voilà " },
+			{ "je vais au cafe ", "je vais au café " },
+			{ "la meme ", "la même " },
+			{ "I went to the cafe ", "I went to the cafe " },
+			{ "see you tomorow ", "see you tomorrow " },
+			{ "il parle ", "il parle " },
+		})
+			Assert.assertEquals(g[1], after(g[0]));
+		after("Ma regle");
+		Assert.assertEquals("règle", v.tips.get(0).label);
+		Assert.assertTrue(v.tips.get(0).sure);
+		// Learned bare while nothing corrected it: still a word without its accents, until the user takes it back.
+		Store.prefs(k).edit().putString(Clavier.CORRECT, "offer").commit();
+		for (int i = 0; i < 3; i++) after("Ma regle ");
+		Store.prefs(k).edit().remove(Clavier.CORRECT).commit();
+		Assert.assertEquals("Ma règle ", after("Ma regle "));
+		k.back();
+		eq("Ma regle ");
+		k.onStartInput(k.i, false);
+		Assert.assertEquals("Ma regle ", after("Ma regle "));
+	}
+
+	/** Undo goes back word by word, whatever changed the text, and redo goes forth again. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void undo() throws Exception {
+		start(1170);
+		Store.prefs(k)
+			.edit()
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.putBoolean("caps", false)
+			.commit();
+		after("un deux trois");
+		k.word();
+		k.word();
+		eq("un ");
+		k.tool(0);
+		eq("un deux trois");
+		k.tool(0);
+		eq("un deux ");
+		k.tool(0);
+		eq("un ");
+		k.act("redo");
+		k.act("redo");
+		eq("un deux trois");
+		k.act("redo");
+		eq("un ");
+		k.act("redo");
+		eq("un ");
+		k.tool(0);
+		eq("un deux trois");
+		// A change after an undo leaves nothing to redo.
+		k.value("x");
+		k.act("redo");
+		eq("un deux troisx");
+		// Only what differs is written again, and the cursor is where it was.
+		Selection.setSelection(k.f.e, 3);
+		k.move(0);
+		k.value("y");
+		eq("un ydeux troisx");
+		k.tool(0);
+		eq("un deux troisx");
+		Assert.assertEquals(3, Selection.getSelectionEnd(k.f.e));
+		// Another field, or one that tells nothing.
+		k.onStartInput(k.i, false);
+		k.tool(0);
+		eq("un deux troisx");
+		k.f.mute = true;
+		k.value("z");
+		k.tool(0);
+		eq("un zdeux troisx");
+	}
+
+	/** « ⍽? » : the space that no line breaks at is written with its sign. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void noBreakSpace() throws Exception {
+		start(1170);
+		Layout l = (Layout) g("layout");
+		Assert.assertEquals(Layout.NO_BREAK + "?", l.show("\u202f?"));
+		Assert.assertEquals(Layout.NO_BREAK + "!", l.show("\u00a0!"));
+		Assert.assertEquals(String.valueOf(Layout.NO_BREAK), l.show("\u00a0"));
+		Assert.assertEquals("a", l.show("a"));
+		tap(2, null);
+		shot(fr, "shift_layer");
+	}
+
+	/** The languages of the phone and English, until the user chooses. */
+	@Test
+	public void languages() throws Exception {
+		start(1170);
+		Assert.assertTrue(Predictor.uses(k, "fr") && Predictor.uses(k, "en"));
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Predictor.LANGUAGE + "fr", false)
+			.commit();
+		Assert.assertFalse(Predictor.uses(k, "fr"));
+		org.robolectric.RuntimeEnvironment.setQualifiers("+de");
+		Assert.assertFalse(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "fr"));
+		Assert.assertTrue(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "en"));
+	}
+
 	/** The settings show a picture of the keyboard, except while the real one is open. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
@@ -1760,7 +1895,7 @@ public class KeyboardTest {
 		float undo = -1,
 			last = -1;
 		for (Board.Key q : b.keys) {
-			if (q.kind == Board.UNDO && q.y == 0) undo = q.x;
+			if (q.kind == Board.UNDO && q.y == 0) undo = Math.max(undo, q.x);
 			if (q.kind == Board.TEXT && q.code.matches("[0-9]")) {
 				Assert.assertEquals(w + q.code, 1, q.w, .001f);
 				if (q.code.equals("0")) last = q.x;

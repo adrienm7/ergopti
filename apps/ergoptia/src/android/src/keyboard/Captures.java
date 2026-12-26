@@ -50,7 +50,7 @@ final class Captures {
 
 	static boolean allowed(Context c) {
 		return (
-			Store.prefs(c).getBoolean("captures", false) &&
+			Store.prefs(c).getBoolean("captures", true) &&
 			c.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
 		);
 	}
