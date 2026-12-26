@@ -109,7 +109,6 @@ local function new_index(ports)
 		pending = token
 		ports.defer(function()
 			if pending ~= token then return end
-			pending = nil
 			build(reason)
 		end)
 	end

@@ -72,11 +72,11 @@ const SETTLE: Record<
 	apostrophe: ({ data }, _held, char) => isIn(data.code.after_apostrophe, char),
 	ellipsis: ({ data }, held, char) =>
 		isIn(data.code.after_ellipsis, char) ||
-		(isDigit(held.detail) && isDigit(char)) ||
-		(isIn(data.code.spread_openers, held.detail) && isLetter(data, char)),
+		(isDigit(held.detail!) && isDigit(char)) ||
+		(isIn(data.code.spread_openers, held.detail!) && isLetter(data, char)),
 	sign(state, held, char) {
 		if (isIn(` \t${LINE_BREAKS}${state.data.no_break}`, char)) return false;
-		if (!isIn(state.data.after_sign[held.detail] as string, char)) return true;
+		if (!isIn(state.data.after_sign[held.detail!] as string, char)) return true;
 		// « ?! », « ?) »: still a sentence, still provisional.
 		state.provisional = { ...held, tail: held.tail + char, original: held.original + char };
 		return false;
@@ -107,22 +107,23 @@ const apostrophe: TypographyRule = (state, text, startKnown) => {
 	const { data } = state;
 	const prev = text.slice(-1);
 	if (opensWord(state, prev, startKnown) || prev === '[') {
-		state.provisional = { kind: 'leading', tail: "'", original: "'", detail: '' };
+		// Stryker disable next-line StringLiteral: a leading apostrophe is completed or confirmed, never given back, so its `original` is not read.
+		state.provisional = { kind: 'leading', tail: "'", original: "'" };
 		return null;
 	}
 	if (!isLetter(data, prev) || isStringPrefix(state, text)) return null;
 	if (isCodeWord(data, wordBefore(data, text)) || closesStraightQuote(state, text)) return null;
-	state.provisional = { kind: 'apostrophe', tail: data.apostrophe, original: "'", detail: '' };
+	state.provisional = { kind: 'apostrophe', tail: data.apostrophe, original: "'" };
 	return edit('apostrophe', "'", data.apostrophe);
 };
 
 /**
- * Whether `"` after this opener belongs to code: a call `name("`, or the value
- * of a command's option, « -m "message" ».
+ * Whether `"` after this opener belongs to the value of a command's option,
+ * « -m "message" ». A call's `name("` is already a line of code (`isCode`).
  */
 function opensCode({ data }: TypographyState, text: string): boolean {
-	if (text.endsWith('(')) return endsName(data, text.slice(-2, -1));
-	return text.endsWith(' ') && /^-+[a-z]/i.test(wordBefore(data, text.slice(0, -1)));
+	// A shell takes any number of spaces between an option and its value.
+	return text.endsWith(' ') && /^-+[a-z]/i.test(wordBefore(data, text.replace(/ +$/, '')));
 }
 
 /** `"` where a word can start. */
@@ -141,7 +142,7 @@ function openingQuote(
 	if (open.outerOnLine && inner_open !== '')
 		return open.inner > 0 ? null : edit('quotes', '"', inner_open);
 	const insert = quote_open + quote_space;
-	state.provisional = { kind: 'quote', tail: insert, original: '"', detail: '' };
+	state.provisional = { kind: 'quote', tail: insert, original: '"' };
 	return edit('quotes', '"', insert);
 }
 
@@ -149,7 +150,7 @@ function openingQuote(
 function closingQuote(state: TypographyState, erase: string): TypographyEdit {
 	const insert = state.profile.quote_space + state.profile.quote_close;
 	if (state.profile.quote_in_word)
-		state.provisional = { kind: 'closing', tail: insert, original: erase, detail: '' };
+		state.provisional = { kind: 'closing', tail: insert, original: erase };
 	return edit('quotes', erase, insert);
 }
 
@@ -164,7 +165,8 @@ const quote: TypographyRule = (state, text, startKnown) => {
 	// « 'word'" »: single quotes left straight end inside the quotation.
 	const closes = closesAfter(state, prev) || (prev === "'" && open.outerOnLine);
 	if (!closes) return null;
-	if (inner_close !== '' && open.inner > 0) return edit('quotes', '"', inner_close);
+	// A language without inner quotes never counts one.
+	if (open.inner > 0) return edit('quotes', '"', inner_close);
 	return open.outer ? closingQuote(state, '"') : null;
 };
 
@@ -230,7 +232,9 @@ const dots: TypographyRule = (state, text) => {
 	if (!text.endsWith('..')) return null;
 	const { data } = state;
 	const prev = text.slice(-3, -2);
-	const word = wordBefore(data, text.slice(0, -2)).replace(/^\[/, '');
+	// The two dots typed before this one change nothing to what makes a word code.
+	// Stryker disable next-line StringLiteral: what replaces the `[` of « [...a » only has to hold no code character.
+	const word = wordBefore(data, text).replace(/^\[/, '');
 	if (prev === '.' || isCodeWord(data, word)) return null;
 	// « [...a, ...b] »: what a comma separates counts as following it.
 	const detail = prev === ' ' && text.slice(-4, -3) === ',' ? ',' : prev;

@@ -1,0 +1,2638 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": [
+				"{hotstrings}/src/common/**/*.lua",
+				"{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua"
+			],
+			"tests": ["{ergoptia.linux}/tests/unit/hotstrings/**"]
+		},
+		{
+			"lane": "macos",
+			"mutate": [
+				"{hotstrings}/src/common/**/*.lua",
+				"{ergoptia.shared}/hotstrings/engine/catalogue/personal_files.lua"
+			],
+			"tests": ["{ergoptia.macos}/tests/unit/hotstrings/**"]
+		},
+		{
+			"lane": "node",
+			"mutate": ["{hotstrings}/src/web/**/*.js"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{hotstrings}/src/common/matcher/cascade.lua",
+			"source": "local LOG = \"shared.hotstring_engine.cascade\"",
+			"original": "\"shared.hotstring_engine.cascade\"",
+			"replacement": "\"\"",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/cascade.lua",
+			"source": "Logger.debug(LOG, \"Cascade stopped at step %d: the same spec would fire again.\", steps)",
+			"original": "Logger.debug(LOG, \"Cascade stopped at step %d: the same spec would fire again.\", steps)",
+			"replacement": "do end",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/cascade.lua",
+			"source": "Logger.debug(LOG, \"Cascade stopped at step %d: the step's gate refused it.\", steps)",
+			"original": "Logger.debug(LOG, \"Cascade stopped at step %d: the step's gate refused it.\", steps)",
+			"replacement": "do end",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/cascade.lua",
+			"source": "Logger.debug(LOG, \"Cascade step %d fired (trigger of %d char(s)).\", steps - 1, step.trigger_length or 0)",
+			"original": "Logger.debug(LOG, \"Cascade step %d fired (trigger of %d char(s)).\", steps - 1, step.trigger_length or 0)",
+			"replacement": "do end",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/cascade.lua",
+			"source": "Logger.debug(LOG, \"Cascade step %d fired (trigger of %d char(s)).\", steps - 1, step.trigger_length or 0)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/cascade.lua",
+			"source": "Logger.debug(LOG, \"Cascade step %d fired (trigger of %d char(s)).\", steps - 1, step.trigger_length or 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/cascade.lua",
+			"source": "Logger.debug(LOG, \"Cascade step %d fired (trigger of %d char(s)).\", steps - 1, step.trigger_length or 0)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/cascade.lua",
+			"source": "Logger.debug(LOG, \"Cascade step %d fired (trigger of %d char(s)).\", steps - 1, step.trigger_length or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/collisions.lua",
+			"source": "if a.priority ~= b.priority then return a.priority > b.priority end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The values are known to differ there, so the strict and the loose comparison agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/collisions.lua",
+			"source": "return a.order < b.order",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Registration ranks are unique, so two entries never compare equal."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/collisions.lua",
+			"source": "if a.trigger ~= b.trigger then return a.trigger < b.trigger end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Equal keys are excluded by the test before, or cannot occur: one winner per key."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/collisions.lua",
+			"source": "return (a.winner or a.label) < (b.winner or b.label)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Equal keys are excluded by the test before, or cannot occur: one winner per key."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if size == 1 then return true end",
+			"original": "size == 1",
+			"replacement": "false",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if size == 1 then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "local first = s:byte(1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if first < 0xC0 then return false end",
+			"original": "first < 0xC0",
+			"replacement": "true",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if first < 0xC0 then return false end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if first < 0xC0 then return false end",
+			"original": "0xC0",
+			"replacement": "193",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)",
+			"original": "size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)",
+			"replacement": "nil",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)",
+			"original": "0xE0",
+			"replacement": "225",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return size <= (first < 0xE0 and 2 or first < 0xF0 and 3 or 4)",
+			"original": "0xF0",
+			"replacement": "241",
+			"reason": "Only picks the fast path for one character; the split path appends the same codepoints."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if not eff then return nil, false end",
+			"original": "not eff",
+			"replacement": "false",
+			"reason": "A nil result falls through to the same « nil, false » return."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "local prev_char = body_len > tlen and buf_cps[body_len - tlen] or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Index 0 of the buffer is nil, the value the other branch gives."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if type(body_len) ~= \"number\" or body_len < 1 then return nil end",
+			"original": "type(body_len) ~= \"number\" or body_len < 1",
+			"replacement": "false",
+			"reason": "A missing or zero length finds no bucket and answers nil anyway."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if n == 0 then return end",
+			"original": "n == 0",
+			"replacement": "false",
+			"reason": "A trigger reaching there is not empty, so it has at least one codepoint."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "seq          = registered + 1,",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The sequence number is only compared, and stays strictly increasing."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "seq          = registered + 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sequence number is only compared, and stays strictly increasing."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if not starts_with_space and trigger:find(\" \", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A space has no pattern magic, and a leading space is excluded before."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if not starts_with_space and trigger:find(\" \", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A space has no pattern magic, and a leading space is excluded before."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if #variants ~= 1 then return false end",
+			"original": "#variants ~= 1",
+			"replacement": "false",
+			"reason": "Every shipped entry with several case variants also fails the length check that follows."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "auto_map, auto_len, auto_repl, auto_noop = nil, nil, nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing reads it on that path: the map it describes is nil there."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "local end_map, end_len, end_repl, nbsp_stripped, end_noop = nil, nil, nil, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The initial value is always reassigned before anything reads it."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if not end_map then nbsp_stripped = false end",
+			"original": "not end_map",
+			"replacement": "false",
+			"reason": "Nothing reads it on that path: the map it describes is nil there."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if not end_map then nbsp_stripped = false end",
+			"original": "nbsp_stripped = false",
+			"replacement": "do end",
+			"reason": "Nothing reads it on that path: the map it describes is nil there."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if not end_map then nbsp_stripped = false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing reads it on that path: the map it describes is nil there."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if auto_map then",
+			"original": "auto_map",
+			"replacement": "true",
+			"reason": "A nil automatic map returns nils that the caller reads the same way."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return auto_map, auto_len, auto_repl, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing reads it on that path: the map it describes is nil there."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return text_utils.trig_lower(mapping.trigger or \"\") .. \"\\0\" .. (mapping.auto_expand and \"auto\" or \"end\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The kind suffix keeps keys distinct without these parts, and a mapping always has a trigger."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return text_utils.trig_lower(mapping.trigger or \"\") .. \"\\0\" .. (mapping.auto_expand and \"auto\" or \"end\")",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "The kind suffix keeps keys distinct without these parts, and a mapping always has a trigger."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return text_utils.trig_lower(mapping.trigger or \"\") .. \"\\0\" .. (mapping.auto_expand and \"auto\" or \"end\")",
+			"original": "\"auto\"",
+			"replacement": "\"\"",
+			"reason": "The kind suffix keeps keys distinct without these parts, and a mapping always has a trigger."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "return text_utils.trig_lower(mapping.trigger or \"\") .. \"\\0\" .. (mapping.auto_expand and \"auto\" or \"end\")",
+			"original": "\"end\"",
+			"replacement": "\"\"",
+			"reason": "The kind suffix keeps keys distinct without these parts, and a mapping always has a trigger."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "local typed_at_ms         = tonumber(options.typed_at_ms) or false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only a number is read as a time; false and true are both no time."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if is_single_codepoint(ch) then",
+			"original": "is_single_codepoint(ch)",
+			"replacement": "false",
+			"reason": "The split path yields the same codepoints as the one-character shortcut."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "_final_noop_pending = false",
+			"original": "_final_noop_pending = false",
+			"replacement": "do end",
+			"reason": "Overwritten by the match that follows before anything reads it."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "_final_noop_pending = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Overwritten by the match that follows before anything reads it."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if not mapping then return nil, appended, masked or 0, mask end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Waiting and raw coverage are at least two codepoints, so zero and one behave alike."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "nbsp_stripped = nbsp_stripped == true, output = replacement or \"\", erase_trigger = mapping.erase_trigger,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A replacement is never nil here: a mask returned earlier."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "local replacement_time = _buf_times[#_buf_times] or false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only a number is read as a time; false and true are both no time."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if _raw.shown < #shown + #tail then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At equality the branch adds zero to both counts."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "if #_buf_cps == 0 then break end",
+			"original": "#_buf_cps == 0",
+			"replacement": "false",
+			"reason": "Removing from an empty table does nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "_start_is_line_start = false",
+			"original": "_start_is_line_start = false",
+			"replacement": "do end",
+			"reason": "The flag is already false on that path."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/init.lua",
+			"source": "table.remove(_buf_times, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The restored times are all identical, so removing either slot leaves the same list."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/insertion_policy.lua",
+			"source": "return select(2, text:gsub(\"[^\\128-\\191]\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of gsub matches is used, not the replacement text."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/insertion_policy.lua",
+			"source": "if #run > 0 then append_run(steps, rule, table.concat(run), typable) end",
+			"original": "#run > 0",
+			"replacement": "true",
+			"reason": "Appending an empty run adds no step."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/insertion_policy.lua",
+			"source": "if #run > 0 then append_run(steps, rule, table.concat(run), typable) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Appending an empty run adds no step."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/insertion_policy.lua",
+			"source": "local soft = rule.line_breaks == \"soft\" and rule or setmetatable({ line_breaks = \"soft\" }, { __index = rule })",
+			"original": "\"soft\"",
+			"replacement": "\"\"",
+			"reason": "A soft rule then gets an identical soft copy of itself."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/longer_match.lua",
+			"source": "if found then return found end",
+			"original": "found",
+			"replacement": "false",
+			"reason": "Only the cache of the longer triggers: it is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/longer_match.lua",
+			"source": "index.found[trigger] = found",
+			"original": "index.found[trigger] = found",
+			"replacement": "do end",
+			"reason": "Only the cache of the longer triggers: it is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/longer_match.lua",
+			"source": "if is_immediate(longer) then return false, #cps end",
+			"original": "false, #cps",
+			"replacement": "nil",
+			"reason": "The second value is unread when the first is false."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/longer_match.lua",
+			"source": "return typed_len == longer.tlen + 1 and NO_BREAK_SPACES[cps[#cps]] == true, #cps - 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "typed_len is over the trigger length there, so only one more codepoint can ever match."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/longer_match.lua",
+			"source": "if a.tlen ~= b.tlen then return a.tlen > b.tlen end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The values are known to differ there, so the strict and the loose comparison agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/longer_match.lua",
+			"source": "if a.priority ~= b.priority then return a.priority > b.priority end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The values are known to differ there, so the strict and the loose comparison agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "if candidate.priority ~= holder.priority then return candidate.priority > holder.priority end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The values are known to differ there, so the strict and the loose comparison agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "return candidate.seq < holder.seq",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Registration ranks are unique, so two entries never compare equal."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "if output == \"\" or output:find(\"[\\r\\n\\t]\") or output:find(\"^%s\") then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty output already fails the minimum saving, so the empty test never decides."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "local by_output, longest, size = {}, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With an empty index no lookup succeeds whatever the longest length is."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "if a.tlen ~= b.tlen then return a.tlen < b.tlen end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The values are known to differ there, so the strict and the loose comparison agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "if a.entry.priority ~= b.entry.priority then return a.entry.priority > b.entry.priority end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The values are known to differ there, so the strict and the loose comparison agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "while start > 1 and text:byte(start) >= 0x80 and text:byte(start) < 0xC0 do start = start - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "0xC0 is never a lead byte in UTF-8, and both readings give the same characters."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "while start > 1 and text:byte(start) >= 0x80 and text:byte(start) < 0xC0 do start = start - 1 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "0xC0 is never a lead byte in UTF-8, and both readings give the same characters."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "while start > 1 and text:byte(start) >= 0x80 and text:byte(start) < 0xC0 do start = start - 1 end",
+			"original": "0xC0",
+			"replacement": "193",
+			"reason": "0xC0 is never a lead byte in UTF-8, and both readings give the same characters."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "for start = math.max(window.first, stop - index.longest + 1), stop do",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A window longer than the longest output never matches anything."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "if index.size == 0 or hand_typed < 2 then return nil end",
+			"original": "index.size == 0 or hand_typed < 2",
+			"replacement": "false",
+			"reason": "An empty index, or fewer than two typed characters, finds nothing further down anyway."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "if index.size == 0 or hand_typed < 2 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An empty index, or fewer than two typed characters, finds nothing further down anyway."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/opportunity.lua",
+			"source": "local wanted = math.min(hand_typed, index.longest + index.max_closing + 1) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No text with its closing marks can fill the extra slot."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "local LOG = \"shared.hotstring_reminder\"",
+			"original": "\"shared.hotstring_reminder\"",
+			"replacement": "\"\"",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "Logger.info(LOG, \"Reminder index ready: %d hotstring(s) in %d ms (%s).\",",
+			"original": "Logger.info(LOG, \"Reminder index ready: %d hotstring(s) in %d ms (%s).\",\n\t\t\tindex.size, math.floor(ports.now_ms() - started), reason)",
+			"replacement": "do end",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "index.size, math.floor(ports.now_ms() - started), reason)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "if value == mode then return end",
+			"original": "value == mode",
+			"replacement": "false",
+			"reason": "Setting the same mode again would only repeat a debug line."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "Logger.debug(LOG, \"Reminder mode: %s.\", mode)",
+			"original": "Logger.debug(LOG, \"Reminder mode: %s.\", mode)",
+			"replacement": "do end",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "elseif was_off then index.schedule(\"mode\") end",
+			"original": "\"mode\"",
+			"replacement": "\"\"",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "if index.is_stale() then index.schedule(\"catalogue\") end",
+			"original": "\"catalogue\"",
+			"replacement": "\"\"",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "Logger.debug(LOG, \"Missed hotstring: %s, %d char(s) typed.\", found.action, found.erase)",
+			"original": "Logger.debug(LOG, \"Missed hotstring: %s, %d char(s) typed.\", found.action, found.erase)",
+			"replacement": "do end",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/reminder.lua",
+			"source": "Logger.info(LOG, \"Erase undone: this trigger stays silent for a while.\")",
+			"original": "Logger.info(LOG, \"Erase undone: this trigger stays silent for a while.\")",
+			"replacement": "do end",
+			"reason": "Changes only the channel or the text of a diagnostic log line, no behavior of the module."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "local FOLD_MEMO_MAX = 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "local _fold_memo, _fold_memo_size = {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "while first > 1 and byte >= 0x80 and byte < 0xC0 do",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "0xC0 is never a lead byte in UTF-8, and both readings give the same characters."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "while first > 1 and byte >= 0x80 and byte < 0xC0 do",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "0xC0 is never a lead byte in UTF-8, and both readings give the same characters."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "while first > 1 and byte >= 0x80 and byte < 0xC0 do",
+			"original": "0xC0",
+			"replacement": "193",
+			"reason": "0xC0 is never a lead byte in UTF-8, and both readings give the same characters."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if folded then return folded end",
+			"original": "folded",
+			"replacement": "false",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if _fold_memo_size >= FOLD_MEMO_MAX then _fold_memo, _fold_memo_size = {}, 0 end",
+			"original": "_fold_memo_size >= FOLD_MEMO_MAX",
+			"replacement": "true",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if _fold_memo_size >= FOLD_MEMO_MAX then _fold_memo, _fold_memo_size = {}, 0 end",
+			"original": "_fold_memo_size >= FOLD_MEMO_MAX",
+			"replacement": "false",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if _fold_memo_size >= FOLD_MEMO_MAX then _fold_memo, _fold_memo_size = {}, 0 end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if _fold_memo_size >= FOLD_MEMO_MAX then _fold_memo, _fold_memo_size = {}, 0 end",
+			"original": ">=",
+			"replacement": "<",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if _fold_memo_size >= FOLD_MEMO_MAX then _fold_memo, _fold_memo_size = {}, 0 end",
+			"original": "_fold_memo, _fold_memo_size = {}, 0",
+			"replacement": "do end",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if _fold_memo_size >= FOLD_MEMO_MAX then _fold_memo, _fold_memo_size = {}, 0 end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "_fold_memo[character], _fold_memo_size = folded, _fold_memo_size + 1",
+			"original": "_fold_memo[character], _fold_memo_size = folded, _fold_memo_size + 1",
+			"replacement": "do end",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "_fold_memo[character], _fold_memo_size = folded, _fold_memo_size + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "_fold_memo[character], _fold_memo_size = folded, _fold_memo_size + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the memo of case folds: a fold that is not kept is computed again, identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "local found, sources = nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter only skips sorting a list that one source already gave in order."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "found, sources = found or {}, sources + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter only skips sorting a list that one source already gave in order."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if sources > 1 then table.sort(found) end",
+			"original": "sources > 1",
+			"replacement": "true",
+			"reason": "The counter only skips sorting a list that one source already gave in order."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/suffix_index.lua",
+			"source": "if sources > 1 then table.sort(found) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The counter only skips sorting a list that one source already gave in order."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/core.lua",
+			"source": "local utf8_lib = (type(utf8) == \"table\" and utf8.len)",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "On well-formed UTF-8 the built-in utf8 library and the shim answer the same; only a stray continuation byte in the buffer, which no keyboard types, tells them apart under Lua 5.4."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/core.lua",
+			"source": "while i <= #spaced do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Stopping one byte early still returns the whole text: the loop's fallback answers what the last iteration would have."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/core.lua",
+			"source": "elseif TextUtils.utf8_len(phone) >= 2 then",
+			"original": "TextUtils.utf8_len(phone) >= 2",
+			"replacement": "true",
+			"reason": "Only the ten-digit example number reaches this branch, so its length test always passes and decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/core.lua",
+			"source": "elseif TextUtils.utf8_len(phone) >= 2 then",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Only the ten-digit example number reaches this branch, so its length test always passes and decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/core.lua",
+			"source": "elseif TextUtils.utf8_len(phone) >= 2 then",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Only the ten-digit example number reaches this branch, so its length test always passes and decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/core.lua",
+			"source": "if #suf > 0 and at >= 1 and buffer:find(suf, at, true) == at",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "add_rule refuses an empty suffix, so no registered rule has a length of zero."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/core.lua",
+			"source": "if type(buffer) ~= \"string\" then return nil end",
+			"original": "type(buffer) ~= \"string\"",
+			"replacement": "false",
+			"reason": "match_buffer, called on the next line, already answers nil for a buffer that is no string."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/code.lua",
+			"source": "local calls, depth = {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The extra depth holds no call mark and only shifts every later index, so the loop finds the same calls."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/code.lua",
+			"source": "calls[depth] = index > first and Text.ends_name(self, chars[index - 1])",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At the line start the previous character is a line break or nothing, which never ends a name."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/code.lua",
+			"source": "local _, stop = text:find(FENCE, from, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The fence holds no pattern character, so the plain flag changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/code.lua",
+			"source": "fences, from = fences + 1, stop + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Counting down instead of up keeps the parity, the only thing read from the number of fences."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/code.lua",
+			"source": "return count - Text.letters_start(self, chars, count) + 1 > 1 or chars[count - 1] ~= \" \"",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A run of two or more letters never has a space as its second to last character, so this length test decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/code.lua",
+			"source": "return count - Text.letters_start(self, chars, count) + 1 > 1 or chars[count - 1] ~= \" \"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A run of two or more letters never has a space as its second to last character, so this length test decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/init.lua",
+			"source": "found, from = start, start + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No undoable edit leaves a needle that can overlap itself one byte further on in a way the kept test can see."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/init.lua",
+			"source": "return #before < found - 1 + #kept.before + #kept.erase and #full > found - 1 + #kept.before",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The place was found with a non-empty erased text after it, so the second half of the condition is always true."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/init.lua",
+			"source": "return #before < found - 1 + #kept.before + #kept.erase and #full > found - 1 + #kept.before",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The place was found with a non-empty erased text after it, so the second half of the condition is always true."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/init.lua",
+			"source": "return #before < found - 1 + #kept.before + #kept.erase and #full > found - 1 + #kept.before",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The place was found with a non-empty erased text after it, so the second half of the condition is always true."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/init.lua",
+			"source": "self.quote_open, self.quote_open_on_line = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "quote_open_on_line is only read together with quote_open, which the same statement already cleared."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/init.lua",
+			"source": "if self.held == \"\" then return buffer end",
+			"original": "self.held == \"\"",
+			"replacement": "false",
+			"reason": "Prefixing an empty held text returns the buffer itself, so the shortcut decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/init.lua",
+			"source": "if self.held == \"\" then return buffer end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The empty-value shortcut decides nothing, the general path answers the same for an empty text; only the mutation tool's own literal could tell them apart."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/init.lua",
+			"source": "if #edit.erase > #buffer + #char then self.held = remaining end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "When the erased text equals the buffer plus the character, the remaining text already is the held text."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/layer.lua",
+			"source": "_engine = nil",
+			"original": "_engine = nil",
+			"replacement": "do end",
+			"reason": "The engine was set to nil before the protected call and is assigned only by its last statement."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "self.provisional = { kind = \"leading\", tail = \"'\", original = \"'\", detail = \"\" }",
+			"original": "\"'\"",
+			"replacement": "\"\"",
+			"reason": "The original text of a leading apostrophe is never read: its verdict is an edit or false, never a plain restore."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "self.provisional = { kind = \"leading\", tail = \"'\", original = \"'\", detail = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The detail field is only read for sign and ellipsis conversions, not for this kind."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "self.provisional = { kind = \"apostrophe\", tail = mark, original = \"'\", detail = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The detail field is only read for sign and ellipsis conversions, not for this kind."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "if chars[count] == \"(\" then return Text.ends_name(self, chars[count - 1]) end",
+			"original": "chars[count] == \"(\"",
+			"replacement": "false",
+			"reason": "A quote after name( is already refused as code by the open-call test of the line, so this branch decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "if chars[count] == \"(\" then return Text.ends_name(self, chars[count - 1]) end",
+			"original": "\"(\"",
+			"replacement": "\"\"",
+			"reason": "A quote after name( is already refused as code by the open-call test of the line, so this branch decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "if chars[count] == \"(\" then return Text.ends_name(self, chars[count - 1]) end",
+			"original": "Text.ends_name(self, chars[count - 1])",
+			"replacement": "nil",
+			"reason": "A quote after name( is already refused as code by the open-call test of the line, so this branch decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "if chars[count] == \"(\" then return Text.ends_name(self, chars[count - 1]) end",
+			"original": "-",
+			"replacement": "+",
+			"reason": "A quote after name( is already refused as code by the open-call test of the line, so this branch decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "self.provisional = { kind = \"closing\", tail = insert, original = erase, detail = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The detail field is only read for sign and ellipsis conversions, not for this kind."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "local ends_sentence = self.rules.sentence_ends[chars[count - 1] or \"\"] == true",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The detail field is only read for sign and ellipsis conversions, not for this kind."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "self.provisional = { kind = \"quote\", tail = insert, original = '\"', detail = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The detail field is only read for sign and ellipsis conversions, not for this kind."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "if profile.inner_close ~= \"\" and open.inner > 0 then return edit_of(\"quotes\", '\"', profile.inner_close) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A language without an inner closing quote has no inner opening one either, so no inner quotation is ever counted."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "return is_letter(self, char) or is_digit(char) or set[char or \"\"] == true",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No set of characters holds either the empty text or the replacement word."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "return not word:find(\"^%a$\") and not word:find(\":\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A colon is not a pattern character, so the plain flag changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "detail = is_after_comma and \",\" or prev or \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing previous character and this text are both neither a digit nor a spread opener."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/rules.lua",
+			"source": "if prev == nil then return nil end",
+			"original": "prev == nil",
+			"replacement": "false",
+			"reason": "Without a previous character every later test indexes a table with nil and the rule still answers nil."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/text.lua",
+			"source": "if lead < 0x80 then return lead end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "0x80 is a continuation byte and never leads a character, so the boundary value cannot be reached."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/text.lua",
+			"source": "if lead < 0x80 then return lead end",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "0x80 is a continuation byte and never leads a character, so the boundary value cannot be reached."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/text.lua",
+			"source": "if known ~= nil then return known end",
+			"original": "known ~= nil",
+			"replacement": "false",
+			"reason": "The letter cache only saves a second lookup of the same code point; the answer is the same without it."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/text.lua",
+			"source": "cache[char] = found",
+			"original": "cache[char] = found",
+			"replacement": "do end",
+			"reason": "The letter cache only saves a second lookup of the same code point; the answer is the same without it."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/text.lua",
+			"source": "while first > 1 and M.is_letter(self, chars[first - 1]) do first = first - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The character before the first one of a word is a separator or nothing, which never ends a name."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/typography/text.lua",
+			"source": "local first = last + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One past the end of the text holds no line break, so the walk steps back to the same line start."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if not plain(rule) or not text(rule.id, true) or not rule.id:match(\"^[a-z][a-z0-9_]*$\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "An empty rule id is already refused by the identifier pattern."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "local generation, enabled, stopped, ready = 0, false, false, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality, so its start value and step direction do not matter."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "return ok and ack == true",
+			"original": "ok and ack == true",
+			"replacement": "nil",
+			"reason": "No caller reads what the owner's local report function returns."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "return ok and ack == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "No caller reads what the owner's local report function returns."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "return ok and ack == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "No caller reads what the owner's local report function returns."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "return ok and ack == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what the owner's local report function returns."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if publications[record.publication] == record then publications[record.publication] = nil end",
+			"original": "publications[record.publication] == record",
+			"replacement": "true",
+			"reason": "Clearing a key that no longer maps to this record leaves the table as it was."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "publication.closed = true",
+			"original": "publication.closed = true",
+			"replacement": "do end",
+			"reason": "Every path that reaches this line has already closed the publication or moved the generation, so it can never be current again."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if publication_settled(record) then finish_publication(record) end",
+			"original": "publication_settled(record)",
+			"replacement": "true",
+			"reason": "finish_publication asks is_settled itself and does nothing unless it answers true."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if cancel(record.operation) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what this retirement or cancellation function returns on this path."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what this retirement or cancellation function returns on this path."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The generation is only compared for equality, so its start value and step direction do not matter."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The generation is only compared for equality, so its start value and step direction do not matter."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if active[ticket] ~= ticket or ticket.generation ~= generation or not enabled or stopped or not ready then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An invalidation removes the ticket and moves the generation together and every refusal of the posture follows it, so only the first of these conjunctions is observable."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if ticket.retired then return true end",
+			"original": "ticket.retired",
+			"replacement": "false",
+			"reason": "A retired ticket's retirement operation answers true without calling the native port again."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if ticket.retired then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what this retirement or cancellation function returns on this path."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if ports.retire == nil then ticket.retired = true; return true end",
+			"original": "ticket.retired = true",
+			"replacement": "do end",
+			"reason": "Without a retire port every later call takes the same early success, so the flag is never needed."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if ports.retire == nil then ticket.retired = true; return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what this retirement or cancellation function returns on this path."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if cancel(ticket.retirement_operation) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what this retirement or cancellation function returns on this path."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "if ticket.generation ~= generation or not enabled or stopped or not ready then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The posture flags only turn off inside a call that also moves the generation, so these two groupings cannot differ."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "publication.closed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every path that reaches this line has already closed the publication or moved the generation, so it can never be current again."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_core.lua",
+			"source": "active[ticket] = nil",
+			"original": "active[ticket] = nil",
+			"replacement": "do end",
+			"reason": "The invalidation that made the ticket stale already replaced the whole active table."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_driver.lua",
+			"source": "_lifecycle_dirty = _owner.refuse_source() ~= true",
+			"original": "_lifecycle_dirty = _owner.refuse_source() ~= true",
+			"replacement": "do end",
+			"reason": "A first refusal of the source succeeded just above and no ticket can be created while the feature is closed, so the second one changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_driver.lua",
+			"source": "if not _scope.current(token) then return false end",
+			"original": "not _scope.current(token)",
+			"replacement": "false",
+			"reason": "A publication that succeeds calls no port after the earlier refusal canceled everything, so no other operation can supersede it here."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_driver.lua",
+			"source": "if not _scope.current(token) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A publication that succeeds calls no port after the earlier refusal canceled everything, so no other operation can supersede it here."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_driver.lua",
+			"source": "_scope.begin()",
+			"original": "_scope.begin()",
+			"replacement": "do end",
+			"reason": "Without an owner no scope can hold a revision of this generation, so starting a new one is unobservable."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_code_driver.lua",
+			"source": "_path = module.source_path()",
+			"original": "_path = module.source_path()",
+			"replacement": "do end",
+			"reason": "Every successful load sets the path again before any capture can be checked against it."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_scope.lua",
+			"source": "snapshot.policy.ready, snapshot.policy.enabled = false, false",
+			"original": "snapshot.policy.ready, snapshot.policy.enabled = false, false",
+			"replacement": "do end",
+			"reason": "The branch is only reached when both policy flags are already false."
+		},
+		{
+			"file": "{hotstrings}/src/common/dynamic/user_source.lua",
+			"source": "if not ok then return nil, \"source-read\" end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "A reader that raises gives no status, so the next test refuses it with the same answer."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/mask.lua",
+			"source": "if type(value) ~= \"string\" or value == \"\" then return value end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The empty-value shortcut decides nothing, the general path answers the same for an empty text; only the mutation tool's own literal could tell them apart."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/mask.lua",
+			"source": "if type(value) ~= \"string\" or value == \"\" then return value end",
+			"original": "type(value) ~= \"string\" or value == \"\"",
+			"replacement": "false",
+			"reason": "A value that is no text or is empty comes back unchanged from the masking path as well."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/mask.lua",
+			"source": "if type(value) ~= \"string\" or value == \"\" then return value end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A value that is no text or is empty comes back unchanged from the masking path as well."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/tags.lua",
+			"source": "if type(letter) ~= \"string\" or letter == \"\" then return false end",
+			"original": "type(letter) ~= \"string\" or letter == \"\"",
+			"replacement": "false",
+			"reason": "A missing, empty or non-text tag already answers the same through the case mapping, which never raises."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/tags.lua",
+			"source": "if type(letter) ~= \"string\" or letter == \"\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A missing, empty or non-text tag already answers the same through the case mapping, which never raises."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/tags.lua",
+			"source": "if type(letter) ~= \"string\" or letter == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing, empty or non-text tag already answers the same through the case mapping, which never raises."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/tags.lua",
+			"source": "if type(tag) ~= \"string\" or tag == \"\" then return nil end",
+			"original": "type(tag) ~= \"string\" or tag == \"\"",
+			"replacement": "false",
+			"reason": "A missing, empty or non-text tag already answers the same through the case mapping, which never raises."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/tags.lua",
+			"source": "if type(tag) ~= \"string\" or tag == \"\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A missing, empty or non-text tag already answers the same through the case mapping, which never raises."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/tags.lua",
+			"source": "if type(tag) ~= \"string\" or tag == \"\" then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing, empty or non-text tag already answers the same through the case mapping, which never raises."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/tags.lua",
+			"source": "if not ok or type(lower) ~= \"string\" then return nil end",
+			"original": "not ok or type(lower) ~= \"string\"",
+			"replacement": "false",
+			"reason": "The case mapping answers a string for every input and never raises."
+		},
+		{
+			"file": "{hotstrings}/src/common/personal_info/tags.lua",
+			"source": "if not ok or type(lower) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The case mapping answers a string for every input and never raises."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/caret_word.lua",
+			"source": "while first > 1 and belongs(first - 1) do first = first - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Reading one character past either end of the list gives nil, which belongs to no word, so the loop stops at the same place."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/caret_word.lua",
+			"source": "while last < #characters and belongs(last + 1) do last = last + 1 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Reading one character past either end of the list gives nil, which belongs to no word, so the loop stops at the same place."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/choice_session.lua",
+			"source": "local _serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The session token is opaque and only has to differ between lists, which it still does from any start, step, sign or without its prefix."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/choice_session.lua",
+			"source": "_serial = _serial + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The session token is opaque and only has to differ between lists, which it still does from any start, step, sign or without its prefix."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/choice_session.lua",
+			"source": "_serial = _serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The session token is opaque and only has to differ between lists, which it still does from any start, step, sign or without its prefix."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/choice_session.lua",
+			"source": "return setmetatable({ token = \"hotstring-choice-\" .. _serial, ports = opts, closed = false }, Session)",
+			"original": "\"hotstring-choice-\"",
+			"replacement": "\"\"",
+			"reason": "The session token is opaque and only has to differ between lists, which it still does from any start, step, sign or without its prefix."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "if type(operations) ~= \"table\" then return { outcome = \"failed\", detail = \"operations must be an array\" } end",
+			"original": "type(operations) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Engine.plan_operations refuses a non-array with the same outcome and detail, so skipping this earlier check answers identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "if not ok or type(document) ~= \"table\" then",
+			"original": "not ok or type(document) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "if not ok or type(document) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "return { outcome = \"failed\", detail = \"the override source is not valid TOML\" }",
+			"original": "{ outcome = \"failed\", detail = \"the override source is not valid TOML\" }",
+			"replacement": "nil",
+			"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "return { outcome = \"failed\", detail = \"the override source is not valid TOML\" }",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "return { outcome = \"failed\", detail = \"the override source is not valid TOML\" }",
+			"original": "\"the override source is not valid TOML\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "if not model then return { outcome = \"failed\", detail = detail } end",
+			"original": "not model",
+			"replacement": "false",
+			"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "if not model then return { outcome = \"failed\", detail = detail } end",
+			"original": "{ outcome = \"failed\", detail = detail }",
+			"replacement": "nil",
+			"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "if not model then return { outcome = \"failed\", detail = detail } end",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: Engine.plan_operations already decoded and modeled this exact source and returned a failed plan when it could not."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/common_autocorrection_migration.lua",
+			"source": "if status ~= \"ok\" then return { status = \"failed\", detail = detail or \"override source is unreadable\" } end",
+			"original": "\"override source is unreadable\"",
+			"replacement": "\"\"",
+			"reason": "Writer.read_classified always gives a detail with a status that is neither ok nor absent, so the fallback sentence is never used."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/files.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither an empty path nor the literal 'mutated' ends in .toml, so both are refused as categories with or without this test."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/palette_session.lua",
+			"source": "local _serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The session token is opaque and only has to differ between windows, which it still does from any start, step, sign or without its prefix."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/palette_session.lua",
+			"source": "_serial = _serial + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The session token is opaque and only has to differ between windows, which it still does from any start, step, sign or without its prefix."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/palette_session.lua",
+			"source": "_serial = _serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The session token is opaque and only has to differ between windows, which it still does from any start, step, sign or without its prefix."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/palette_session.lua",
+			"source": "return setmetatable({ token = \"hotstring-palette-\" .. _serial, ports = opts, closed = false, busy = false,",
+			"original": "\"hotstring-palette-\"",
+			"replacement": "\"\"",
+			"reason": "The session token is opaque and only has to differ between windows, which it still does from any start, step, sign or without its prefix."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_adoption.lua",
+			"source": "local candidate, replaced = {}, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Unreachable: the admitted binding names one record of the inventory, so the loop always finds it before this value is read."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_adoption.lua",
+			"source": "if not target then return false end",
+			"original": "not target",
+			"replacement": "false",
+			"reason": "Unreachable: the admitted binding names one record of the inventory, so the loop always finds it before this value is read."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_adoption.lua",
+			"source": "if not target then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Unreachable: the admitted binding names one record of the inventory, so the loop always finds it before this value is read."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "return type(value) == \"number\" and value == value and value > -math.huge and value < math.huge",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Both callers also require a value of zero or more, which rejects minus infinity whether or not this bound admits it."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "return table.concat(parts, \"\\0\")",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "Each part starts with its length and a colon, so parts stay unambiguous without the separator."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "headers[folded][KeyPath.render(header.segments)] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are read, so the value stored for a spelling never matters."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "local owner = section and KeyPath.parse(section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Scanner sections are rendered with colons quoted, so the colon-tolerant parse never differs for them."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "if #rows == 0 then return true end",
+			"original": "#rows == 0",
+			"replacement": "false",
+			"reason": "With no rows the loop that follows does nothing and the function returns true all the same."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "if type(document) ~= \"table\" or type(shapes) ~= \"table\" then return false end",
+			"original": "type(document) ~= \"table\" or type(shapes) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Without a decoded document the walk below meets a non-table first node and returns false anyway, and shapes are never missing alone."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "if type(document) ~= \"table\" or type(shapes) ~= \"table\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Without a decoded document the walk below meets a non-table first node and returns false anyway, and shapes are never missing alone."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "local path = assert(KeyPath.parse(row.section, true)); path[#path + 1] = row.key",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The row section was produced by KeyPath.render, which quotes colons, so both parse modes read it identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "if valid ~= true or type(checked) ~= \"table\" then return nil end",
+			"original": "valid ~= true or type(checked) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Unreachable: the writer returns success only for a candidate that the same reader accepts."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_metadata.lua",
+			"source": "if valid ~= true or type(checked) ~= \"table\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Unreachable: the writer returns success only for a candidate that the same reader accepts."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "local depth, quote, offset = 0, nil, nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Scanner.advance finds the comment offset whatever the starting nesting depth, which is the only value used here."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if entry.priority ~= nil then result.priority = entry.priority end",
+			"original": "entry.priority ~= nil",
+			"replacement": "true",
+			"reason": "Assigning a nil priority to the new table is the same as not assigning it."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(name) ~= \"string\" or name == \"\" or requested[name] or type(model.sections[name]) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A name that is empty or not a string is also refused by Keys.parse on the next line with the same reason."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "local _, _, offset = Scanner.advance(text, 0, nil)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Scanner.advance finds the comment offset whatever the starting nesting depth, which is the only value used here."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "header.raw_name = header.array and text:match(\"^%s*%[%[(.-)%]%]%s*$\") or text:match(\"^%s*%[(.-)%]%s*$\")",
+			"original": "\"^%s*%[(.-)%]%s*$\"",
+			"replacement": "\"\"",
+			"reason": "Only array headers can name a section: a plain table sharing a section's name makes the file invalid before this line."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "local key = record.key_text and Keys.parse(record.key_text, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A key with a bare colon makes the whole source fail to decode, so no scanned record ever depends on the colon-tolerant mode."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(value) ~= \"string\" and type(value) ~= \"table\" then return nil, \"unaddressable-personal-row\" end",
+			"original": "type(value) ~= \"string\" and type(value) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Only inline-table rows are projected and owned, and duplicates make the source malformed, so this decoded value is always a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(value) ~= \"string\" and type(value) ~= \"table\" then return nil, \"unaddressable-personal-row\" end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "Only inline-table rows are projected and owned, and duplicates make the source malformed, so this decoded value is always a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(value) ~= \"string\" and type(value) ~= \"table\" then return nil, \"unaddressable-personal-row\" end",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "Only inline-table rows are projected and owned, and duplicates make the source malformed, so this decoded value is always a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(value) ~= \"string\" and type(value) ~= \"table\" then return nil, \"unaddressable-personal-row\" end",
+			"original": "nil, \"unaddressable-personal-row\"",
+			"replacement": "nil",
+			"reason": "Only inline-table rows are projected and owned, and duplicates make the source malformed, so this decoded value is always a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(value) ~= \"string\" and type(value) ~= \"table\" then return nil, \"unaddressable-personal-row\" end",
+			"original": "\"unaddressable-personal-row\"",
+			"replacement": "\"\"",
+			"reason": "Only inline-table rows are projected and owned, and duplicates make the source malformed, so this decoded value is always a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(origin) ~= \"table\" or type(origin.section) ~= \"string\" or type(origin.trigger) ~= \"string\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A non-string origin section or trigger finds no owned record on the next lines and is refused with the same reason."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(entry) ~= \"table\" or type(entry.trigger) ~= \"string\" or entry.trigger == \"\"",
+			"original": "type(entry) ~= \"table\" or type(entry.trigger) ~= \"string\" or entry.trigger == \"\"\n\t\t\t\tor type(entry.output) ~= \"string\" or desired[entry.trigger]",
+			"replacement": "false",
+			"reason": "Unreachable: the first pass over the same requested rows already refused every row these conditions reject."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(entry) ~= \"table\" or type(entry.trigger) ~= \"string\" or entry.trigger == \"\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Unreachable: the first pass over the same requested rows already refused every row these conditions reject."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "or type(entry.output) ~= \"string\" or desired[entry.trigger] then return nil, \"invalid-personal-row\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Unreachable: the first pass over the same requested rows already refused every row these conditions reject."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "or type(entry.output) ~= \"string\" or desired[entry.trigger] then return nil, \"invalid-personal-row\" end",
+			"original": "nil, \"invalid-personal-row\"",
+			"replacement": "nil",
+			"reason": "Unreachable: the first pass over the same requested rows already refused every row these conditions reject."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "or type(entry.output) ~= \"string\" or desired[entry.trigger] then return nil, \"invalid-personal-row\" end",
+			"original": "\"invalid-personal-row\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: the first pass over the same requested rows already refused every row these conditions reject."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "local stop = #scan.lines + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An insertion past the last line is appended by the trailing loop whether its index is one or two past the end."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "local _, _, offset = Scanner.advance(line.text, 0, nil)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Scanner.advance finds a header's comment offset whatever the starting nesting depth."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(entry.trigger) ~= \"string\" or type(entry.output) ~= \"string\" then return nil, \"invalid-personal-row\" end",
+			"original": "type(entry.trigger) ~= \"string\" or type(entry.output) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Unreachable: every requested row was already checked for a string trigger and output before the source was read."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(entry.trigger) ~= \"string\" or type(entry.output) ~= \"string\" then return nil, \"invalid-personal-row\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Unreachable: every requested row was already checked for a string trigger and output before the source was read."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(entry.trigger) ~= \"string\" or type(entry.output) ~= \"string\" then return nil, \"invalid-personal-row\" end",
+			"original": "nil, \"invalid-personal-row\"",
+			"replacement": "nil",
+			"reason": "Unreachable: every requested row was already checked for a string trigger and output before the source was read."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if type(entry.trigger) ~= \"string\" or type(entry.output) ~= \"string\" then return nil, \"invalid-personal-row\" end",
+			"original": "\"invalid-personal-row\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: every requested row was already checked for a string trigger and output before the source was read."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "local target = Keys.parse(row.section, true); target[#target + 1] = row.key",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Update sections are literals or KeyPath.render output, which has no bare colon, so both parse modes agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if not Metadata.exact_rows_available(body, updates) then return nil, \"ambiguous-personal-metadata\" end",
+			"original": "not Metadata.exact_rows_available(body, updates)",
+			"replacement": "false",
+			"reason": "Every alias the scanner indexes is also a decoded key that the walk just above refuses first."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if not Metadata.exact_rows_available(body, updates) then return nil, \"ambiguous-personal-metadata\" end",
+			"original": "nil, \"ambiguous-personal-metadata\"",
+			"replacement": "nil",
+			"reason": "Every alias the scanner indexes is also a decoded key that the walk just above refuses first."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if not Metadata.exact_rows_available(body, updates) then return nil, \"ambiguous-personal-metadata\" end",
+			"original": "\"ambiguous-personal-metadata\"",
+			"replacement": "\"\"",
+			"reason": "Every alias the scanner indexes is also a decoded key that the walk just above refuses first."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if valid ~= true or not Codec.decode(candidate) then return nil, \"invalid-personal-candidate\" end",
+			"original": "valid ~= true or not Codec.decode(candidate)",
+			"replacement": "false",
+			"reason": "Unreachable: the writer refuses an unreadable or unparsable body itself and only returns a candidate that parses."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if valid ~= true or not Codec.decode(candidate) then return nil, \"invalid-personal-candidate\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Unreachable: the writer refuses an unreadable or unparsable body itself and only returns a candidate that parses."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if valid ~= true or not Codec.decode(candidate) then return nil, \"invalid-personal-candidate\" end",
+			"original": "nil, \"invalid-personal-candidate\"",
+			"replacement": "nil",
+			"reason": "Unreachable: the writer refuses an unreadable or unparsable body itself and only returns a candidate that parses."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if valid ~= true or not Codec.decode(candidate) then return nil, \"invalid-personal-candidate\" end",
+			"original": "\"invalid-personal-candidate\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable: the writer refuses an unreadable or unparsable body itself and only returns a candidate that parses."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, \"personal-projection-mismatch\" end",
+			"original": "not actual or #actual.entries ~= #(requested[name].entries or {})",
+			"replacement": "false",
+			"reason": "Unreachable in practice: the reader reads back every section and row the writer encodes, as a sweep of punctuation and control characters confirmed."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, \"personal-projection-mismatch\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Unreachable in practice: the reader reads back every section and row the writer encodes, as a sweep of punctuation and control characters confirmed."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, \"personal-projection-mismatch\" end",
+			"original": "nil, \"personal-projection-mismatch\"",
+			"replacement": "nil",
+			"reason": "Unreachable in practice: the reader reads back every section and row the writer encodes, as a sweep of punctuation and control characters confirmed."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/personal_model.lua",
+			"source": "if not actual or #actual.entries ~= #(requested[name].entries or {}) then return nil, \"personal-projection-mismatch\" end",
+			"original": "\"personal-projection-mismatch\"",
+			"replacement": "\"\"",
+			"reason": "Unreachable in practice: the reader reads back every section and row the writer encodes, as a sweep of punctuation and control characters confirmed."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/typed_word.lua",
+			"source": "if not self.kept then return end",
+			"original": "not self.kept",
+			"replacement": "false",
+			"reason": "With no word set aside the caret value is never used to decide anything, so updating it changes no answer."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/typed_word.lua",
+			"source": "elseif self.caret == \"here\" and (caret == \"unsure\" or text ~= \"\" or cut) then self.caret = \"unsure\" end",
+			"original": "\"unsure\"",
+			"replacement": "\"\"",
+			"reason": "The stored caret is only compared with here and elsewhere, so an empty string behaves exactly like unsure."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/typed_word.lua",
+			"source": "if CaretWord.last(self.kept, false) then return end",
+			"original": "CaretWord.last(self.kept, false)",
+			"replacement": "true",
+			"reason": "A word backspaced to nothing is kept as an empty string, which no search ever returns and which joins to the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/catalogue/typed_word.lua",
+			"source": "typed_ms = text ~= \"\" and typed_ms or self.typed_ms",
+			"original": "typed_ms = text ~= \"\" and typed_ms or self.typed_ms",
+			"replacement": "do end",
+			"reason": "The two timestamps differ only for an empty buffer, where no word precedes the deleted one and leave never reads the timestamp."
+		},
+		{
+			"file": "{hotstrings}/src/common/backspace_restore.lua",
+			"source": "if type(magic_key) == \"string\" and magic_key ~= \"\" and #text >= #magic_key",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty magic key strips nothing either way, and the replacement only differs for a magic key spelled mutated, never a single character."
+		},
+		{
+			"file": "{hotstrings}/src/common/bulk_scope.lua",
+			"source": "leaves[key] = true",
+			"original": "leaves[key] = true",
+			"replacement": "do end",
+			"reason": "bound_seen already refuses a repeated bound leaf, so the mark written here is never read again."
+		},
+		{
+			"file": "{hotstrings}/src/common/bulk_scope.lua",
+			"source": "leaves[key] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "bound_seen already refuses a repeated bound leaf, so the mark written here is never read again."
+		},
+		{
+			"file": "{hotstrings}/src/common/category_glyph.lua",
+			"source": "if byte < 0x80 then size, value = 1, byte",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Byte or code point 0 and 0x80 are refused anyway as control characters; 5.2 million byte strings give the same answers."
+		},
+		{
+			"file": "{hotstrings}/src/common/category_glyph.lua",
+			"source": "if byte < 0x80 then size, value = 1, byte",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "Byte or code point 0 and 0x80 are refused anyway as control characters; 5.2 million byte strings give the same answers."
+		},
+		{
+			"file": "{hotstrings}/src/common/category_glyph.lua",
+			"source": "elseif byte >= 0xF0 and byte <= 0xF4 then size, value = 4, byte - 0xF0",
+			"original": "byte >= 0xF0 and byte <= 0xF4",
+			"replacement": "true",
+			"reason": "Any other lead byte decodes to a value the minimum and 0x10FFFF bounds refuse; 5.2 million byte strings give the same answers."
+		},
+		{
+			"file": "{hotstrings}/src/common/category_glyph.lua",
+			"source": "elseif byte >= 0xF0 and byte <= 0xF4 then size, value = 4, byte - 0xF0",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Any other lead byte decodes to a value the minimum and 0x10FFFF bounds refuse; 5.2 million byte strings give the same answers."
+		},
+		{
+			"file": "{hotstrings}/src/common/category_glyph.lua",
+			"source": "elseif byte >= 0xF0 and byte <= 0xF4 then size, value = 4, byte - 0xF0",
+			"original": "0xF4",
+			"replacement": "245",
+			"reason": "Any other lead byte decodes to a value the minimum and 0x10FFFF bounds refuse; 5.2 million byte strings give the same answers."
+		},
+		{
+			"file": "{hotstrings}/src/common/category_glyph.lua",
+			"source": "local minimum = ({ 0, 0x80, 0x800, 0x10000 })[size]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Byte or code point 0 and 0x80 are refused anyway as control characters; 5.2 million byte strings give the same answers."
+		},
+		{
+			"file": "{hotstrings}/src/common/category_glyph.lua",
+			"source": "local minimum = ({ 0, 0x80, 0x800, 0x10000 })[size]",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "Byte or code point 0 and 0x80 are refused anyway as control characters; 5.2 million byte strings give the same answers."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #sections",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A decoded TOML array has only integer indexes from 1 to its length, so the index conditions never hold."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "if count ~= #sections then error(\"Invalid extension section selection (content withheld)\", 0) end",
+			"original": "count ~= #sections",
+			"replacement": "false",
+			"reason": "A decoded TOML array has no holes, so after the per-item checks the count always equals the length."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "if count ~= #sections then error(\"Invalid extension section selection (content withheld)\", 0) end",
+			"original": "error(\"Invalid extension section selection (content withheld)\", 0)",
+			"replacement": "do end",
+			"reason": "A decoded TOML array has no holes, so after the per-item checks the count always equals the length."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "if count ~= #sections then error(\"Invalid extension section selection (content withheld)\", 0) end",
+			"original": "\"Invalid extension section selection (content withheld)\"",
+			"replacement": "\"\"",
+			"reason": "A decoded TOML array has no holes, so after the per-item checks the count always equals the length."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "if count ~= #sections then error(\"Invalid extension section selection (content withheld)\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A decoded TOML array has no holes, so after the per-item checks the count always equals the length."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "local stem = (NativePath.basename(path) or \"\"):match(\"^(.+)%.toml$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback text never ends in .toml, so the stem is nil with either fallback."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller reads the result as dirs or {}, so nil and an empty list are the same."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "if section == nil then return false end",
+			"original": "section == nil",
+			"replacement": "false",
+			"reason": "Without the early return the loop compares each section name with nil, matches none and answers false too."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "local rank, count = {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Ranks are only compared with each other and with infinity, so their starting value changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "count = count + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Ranks are only compared with each other, so a step of two keeps the same order."
+		},
+		{
+			"file": "{hotstrings}/src/common/extensions.lua",
+			"source": "if rank_a ~= rank_b then return rank_a < rank_b end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The comparison runs only when the two ranks differ, where < and <= agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/language_conflicts.lua",
+			"source": "if type(group) ~= \"string\" or group == \"\" or group:find(SEP, 1, true) then error(\"A disabled entry needs a group id.\") end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The separator / has no pattern meaning, so a plain find and a pattern find agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/language_conflicts.lua",
+			"source": "if type(section) ~= \"string\" or section == \"\" or section:find(SEP, 1, true) then error(\"A disabled entry needs a section id.\") end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The separator / has no pattern meaning, so a plain find and a pattern find agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/language_conflicts.lua",
+			"source": "if platform == \"macos\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "stored_entry is local and both callers assign its results to locals, which are nil either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/language_conflicts.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "stored_entry is local and both callers assign its results to locals, which are nil either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/language_conflicts.lua",
+			"source": "if key ~= nil then",
+			"original": "key ~= nil",
+			"replacement": "true",
+			"reason": "With a nil key stored_entry reads apps[nil] and matches no lowercased name, returning nothing as before."
+		},
+		{
+			"file": "{hotstrings}/src/common/language_conflicts.lua",
+			"source": "if next(settings.disabled_set) == nil then return false end",
+			"original": "next(settings.disabled_set) == nil",
+			"replacement": "false",
+			"reason": "For the string ids its one caller passes, an empty set answers false without the fast path."
+		},
+		{
+			"file": "{hotstrings}/src/common/magic_key_rules.lua",
+			"source": "assert(type(data.display_format) == \"string\" and data.display_format:find(PLACEHOLDER, 1, true),",
+			"original": "true",
+			"replacement": "false",
+			"reason": "{char} holds no Lua pattern magic, so a plain find and a pattern find return the same position."
+		},
+		{
+			"file": "{hotstrings}/src/common/magic_key_rules.lua",
+			"source": "local start = self.display_format:find(PLACEHOLDER, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "{char} holds no Lua pattern magic, so a plain find and a pattern find return the same position."
+		},
+		{
+			"file": "{hotstrings}/src/common/magic_key_rules.lua",
+			"source": "if shown == self.marker then return text end",
+			"original": "shown == self.marker",
+			"replacement": "false",
+			"reason": "Replacing each marker by itself returns a string equal to the input."
+		},
+		{
+			"file": "{hotstrings}/src/common/priority.lua",
+			"source": "local c = type(category) == \"string\" and category:lower() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback for a non-string category matches no tier test, whether empty or mutated."
+		},
+		{
+			"file": "{hotstrings}/src/common/publication_recovery.lua",
+			"source": "if not current(record.attempt) then return false end",
+			"original": "not current(record.attempt)",
+			"replacement": "false",
+			"reason": "Both callers checked the same admission just before with nothing in between; only an admission flipping between two asks could tell."
+		},
+		{
+			"file": "{hotstrings}/src/common/publication_recovery.lua",
+			"source": "if not current(record.attempt) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both callers checked the same admission just before with nothing in between; only an admission flipping between two asks could tell."
+		},
+		{
+			"file": "{hotstrings}/src/common/publication_recovery.lua",
+			"source": "if not forward then return false end",
+			"original": "not forward",
+			"replacement": "false",
+			"reason": "Indexing a nil lease raises inside the pcall of retry, which answers false with the debt kept, as the return did."
+		},
+		{
+			"file": "{hotstrings}/src/common/publication_recovery.lua",
+			"source": "if not view then return false end",
+			"original": "not view",
+			"replacement": "false",
+			"reason": "Indexing a nil view raises inside the pcall of retry, which answers false with the debt kept, as the return did."
+		},
+		{
+			"file": "{hotstrings}/src/common/publication_recovery.lua",
+			"source": "if not forward.matches_source() or not current(record.attempt) then return false end",
+			"original": "not forward.matches_source() or not current(record.attempt)",
+			"replacement": "false",
+			"reason": "Repeats the source and admission checks settle() just passed, with one receipt read between; only a double answering by call count tells."
+		},
+		{
+			"file": "{hotstrings}/src/common/scope_overrides.lua",
+			"source": "if section then segments[#segments + 1] = section end",
+			"original": "section",
+			"replacement": "true",
+			"reason": "Appending a nil section to the segment array adds nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/scope_overrides.lua",
+			"source": "if change.section ~= nil then segments[#segments + 1] = change.section end",
+			"original": "change.section ~= nil",
+			"replacement": "true",
+			"reason": "Appending a nil section to the segment array adds nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/studio_hotstrings.lua",
+			"source": "error({ code = M.CODES.unreadable, detail = \"a personal hotstrings file could not be read\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "error() adds no position to a table value, so its level changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/studio_hotstrings.lua",
+			"source": "error({ code = M.CODES.unreadable, detail = \"the end character \" .. def.key .. \" has no character\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "error() adds no position to a table value, so its level changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/studio_hotstrings.lua",
+			"source": "error({ code = M.CODES.unreadable, detail = \"the cascade bound is not a whole number\" }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "error() adds no position to a table value, so its level changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/arguments.lua",
+			"source": "error({ refusal = { ok = false, reason = reason, pos = position, name = name } }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lua ignores the error level when the raised value is a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/arguments.lua",
+			"source": "if not DURATION_UNITS[unit] or (unit == \"ms\" and number:find(\".\", 1, true)) then M.fail(\"bad_duration\", position) end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The dot is never at position 1: a number precedes the unit."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "local DECIMALS = 10",
+			"original": "10",
+			"replacement": "11",
+			"reason": "An eleventh decimal is either zero or cut by the fifteen-digit cap."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "return { t = \"number\", value = tonumber(number) + 0.0 }",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Subtracting 0.0 converts to a float exactly as adding it does."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "return { t = \"binary\", op = \"^\", left = base, right = exponent }",
+			"original": "\"binary\"",
+			"replacement": "\"\"",
+			"reason": "Binary is the evaluator's fall-through kind, so its name is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "left = { t = \"binary\", op = op, left = left, right = right }",
+			"original": "\"binary\"",
+			"replacement": "\"\"",
+			"reason": "Binary is the evaluator's fall-through kind, so its name is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"round\" then return math.floor(values[1] + 0.5) + 0.0 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Subtracting 0.0 converts to a float exactly as adding it does."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"floor\" then return math.floor(values[1]) + 0.0 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Subtracting 0.0 converts to a float exactly as adding it does."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"ceil\" then return math.ceil(values[1]) + 0.0 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Subtracting 0.0 converts to a float exactly as adding it does."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"min\" and values[position] < best then best = values[position] end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Equal values: swapping one for the other prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if name == \"max\" and values[position] > best then best = values[position] end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Equal values: swapping one for the other prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if rounded == 0 then return \"0\" end",
+			"original": "rounded == 0",
+			"replacement": "false",
+			"reason": "A shortcut for zero and integers: the general formatting prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then",
+			"original": "rounded == math.floor(rounded) and math.abs(rounded) < integer_max",
+			"replacement": "false",
+			"reason": "A shortcut for zero and integers: the general formatting prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A shortcut for zero and integers: the general formatting prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/calc.lua",
+			"source": "if rounded == math.floor(rounded) and math.abs(rounded) < integer_max then",
+			"original": "<",
+			"replacement": ">=",
+			"reason": "A shortcut for zero and integers: the general formatting prints the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/casing.lua",
+			"source": "if registry.fold then return registry.fold end",
+			"original": "registry.fold",
+			"replacement": "false",
+			"reason": "Only the cache of the fold table: it is rebuilt identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/casing.lua",
+			"source": "registry.fold = fold",
+			"original": "registry.fold = fold",
+			"replacement": "do end",
+			"reason": "Only the cache of the fold table: it is rebuilt identically."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/casing.lua",
+			"source": "local out, at_start, pending = {}, true, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The start-of-sentence flag is already true until the first letter."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/datetime.lua",
+			"source": "local DAYS_IN_MONTH = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }",
+			"original": "31",
+			"replacement": "32",
+			"reason": "A day never exceeds 31, so clamping to 31 or 32 gives the same day."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/datetime.lua",
+			"source": "local distance = ((wanted - weekday_of(days_from_civil(now.year, now.month, now.day))) * direction) % 7",
+			"original": "*",
+			"replacement": "/",
+			"reason": "The direction is one or minus one, so multiplying and dividing agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/datetime.lua",
+			"source": "local rest = table.concat(characters, \"\", index, math.min(#characters, index + 3))",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Tokens are at most four characters long."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/draws.lua",
+			"source": "for _, name in ipairs({ entry.category, entry.category_label, records[entry.id].section or \"\" }) do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only a value literally spelled as the mutation's marker could differ."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "for index = start + 1, #html do",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The character after « < » is a letter, a slash or a mark, never a quote or a bracket."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "if run:find(PARAGRAPH_MARK, 1, true) then return \"\\n\\n\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the number of gsub matches, or a plain mark without magic, decides the result."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "local _, count = run:gsub(BREAK_MARK, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of gsub matches, or a plain mark without magic, decides the result."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/encodings.lua",
+			"source": "return code < 32 and string.format(\"\\\\u%04x\", code) or character",
+			"original": "32",
+			"replacement": "33",
+			"reason": "Codes 32 and 33 never match the control and quote class."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/filters.lua",
+			"source": "if #characters == 0 then return value end",
+			"original": "#characters == 0",
+			"replacement": "false",
+			"reason": "Upper-casing nothing leaves the list empty, the same answer."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/filters.lua",
+			"source": "local _, count = value:gsub(WORD_PATTERN, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the number of gsub matches, or a plain mark without magic, decides the result."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/filters.lua",
+			"source": "if #characters <= filter.n then return value end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Truncating a text at its exact length returns the same text."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/generators.lua",
+			"source": "local source = #classes > 1 and classes[index] or all",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With one class, that class equals the whole alphabet."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/line_tools.lua",
+			"source": "if a ~= b then return a < b end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two bytes differ there, so strict and loose comparison agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/number_words.lua",
+			"source": "if unit == 1 and ten > 1 then return name .. \" \" .. words[\"and\"] .. \" \" .. french_tens(words, rest, ends) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Eleven, the only other case, was answered earlier from the unit table."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/number_words.lua",
+			"source": "local parts, scale_ends = {}, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every non-zero digit group overwrites the flag, and zero returns earlier."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/numbers.lua",
+			"source": "for index = 2, last - 1 do if #runs[index] ~= width then return false end end",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The second run is compared with itself."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/numbers.lua",
+			"source": "return last > 2 or width == GROUP_DIGITS",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With two runs the width is already three, so the other side holds."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "elseif kind == \"name\" then",
+			"original": "kind == \"name\"",
+			"replacement": "true",
+			"reason": "Every other filter kind has an earlier branch."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "state.locals[node.name_arg] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this table are read, never the values."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "if not variable or not name:match(\"^[a-z_]+$\") then fail(\"unknown_variable\", position, name) end",
+			"original": "\"^[a-z_]+$\"",
+			"replacement": "\"\"",
+			"reason": "Every identifier of the shipped registry matches, so the pattern refuses nothing more."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "if argument ~= nil and kind ~= \"none\" then",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "A variable of that kind given an argument has already failed."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "node.min = integer(low, 0, 2147483647, position)",
+			"original": "2147483647",
+			"replacement": "2147483648",
+			"reason": "Unreachable bound: an integer of more than nine digits is refused first."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "node.max = integer(high, node.min, 2147483647, position)",
+			"original": "2147483647",
+			"replacement": "2147483648",
+			"reason": "Unreachable bound: an integer of more than nine digits is refused first."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "if not (FILTERABLE_FAMILY[variable.family] or name == \"get\") or name == \"choose\" then",
+			"original": "\"choose\"",
+			"replacement": "\"\"",
+			"reason": "A filtered choice already fails with a missing argument."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "local stack = { { kind = \"root\", list = root } }",
+			"original": "\"root\"",
+			"replacement": "\"\"",
+			"reason": "The kind of the root frame is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/parser.lua",
+			"source": "local stop = template:find(\"[{}]\", index) or (size + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both values are past the end: the same substring, and the loop ends."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "local CONTROL = { n = \"\\n\", t = \"\\t\", r = \"\\r\" }",
+			"original": "\"\\r\"",
+			"replacement": "\"\"",
+			"reason": "A carriage return class falls back to the same character."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if index == first then return nil, index end",
+			"original": "index == first",
+			"replacement": "false",
+			"reason": "Both answer nil for that input."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if not low then return nil end",
+			"original": "not low",
+			"replacement": "false",
+			"reason": "Both answer nil for that input."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if not in_class and SHORTHAND[letter:lower()] and letter:match(\"^%u$\") then",
+			"original": "\"^%u$\"",
+			"replacement": "\"\"",
+			"reason": "Lower-case shorthands were returned before this test."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "local node = chars[index + 1] and escape_node(chars[index + 1], true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The input is refused by the next parse step either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if chars[index] == \"-\" and chars[index + 1] and chars[index + 1] ~= \"]\" then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The input is refused by the next parse step either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "local node = chars[index + 2] and escape_node(chars[index + 2], true)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The input is refused by the next parse step either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "local node = chars[index + 2] and escape_node(chars[index + 2], true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The input is refused by the next parse step either way."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if not node then return nil end",
+			"original": "not node",
+			"replacement": "false",
+			"reason": "A nil result propagates to the same refusal."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "return { t = \"rep\", min = low, max = high, node = atom }",
+			"original": "\"rep\"",
+			"replacement": "\"\"",
+			"reason": "The repetition is the matcher's fall-through node, so its name is never compared."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if failed then return nil end",
+			"original": "failed",
+			"replacement": "false",
+			"reason": "A nil result propagates to the same refusal."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/regex.lua",
+			"source": "if not root or failed or index <= #chars then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A failed parse leaves no root, so both readings refuse it."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "error({ refusal = { ok = false, reason = reason, name = name } }, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lua ignores the error level when the raised value is a table."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "if result == nil then refuse(reason or \"provider_unavailable\", node.name) end",
+			"original": "\"provider_unavailable\"",
+			"replacement": "\"\"",
+			"reason": "Every filter that returns no result also returns a reason."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "return condition.value == \"\" or value:find(condition.value, 1, true) ~= nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Finding an empty text already succeeds."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "local key = name .. \":\" .. (argument or \"\")",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "No two variable and argument pairs can collide without the separator."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/renderer.lua",
+			"source": "local key = name .. \":\" .. (argument or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No two variable and argument pairs can collide without the separator."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/typography.lua",
+			"source": "while start <= #characters do",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A last line of one character can never hold a pair of quotes."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/typography.lua",
+			"source": "while kept > 0 and SPACES[out[kept]] do kept = kept - 1 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Index zero is nil, so the loop stops anyway."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/typography.lua",
+			"source": "elseif UNITS[character] and SPACES[out[#out]] and (out[#out - 1] or \"\"):match(\"^%d$\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty string nor the marker matches a digit."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "if first < 128 then return first end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Differs only on bytes that valid UTF-8 never puts there."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "if first < 128 then return first end",
+			"original": "128",
+			"replacement": "129",
+			"reason": "Differs only on bytes that valid UTF-8 never puts there."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "if byte < 128 or byte >= 192 then count = count + 1 end",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Differs only on bytes that valid UTF-8 never puts there."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "if byte < 128 or byte >= 192 then count = count + 1 end",
+			"original": "192",
+			"replacement": "193",
+			"reason": "Differs only on bytes that valid UTF-8 never puts there."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "return (text:match(\"^\" .. WHITESPACE .. \"*(.-)\" .. WHITESPACE .. \"*$\"))",
+			"original": "\"^\"",
+			"replacement": "\"\"",
+			"reason": "The match starts at the first position with or without the anchor."
+		},
+		{
+			"file": "{hotstrings}/src/common/template/util.lua",
+			"source": "local stop = normal:find(\"\\n\", start, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line break has no pattern characters, so plain and pattern search agree."
+		},
+		{
+			"file": "{hotstrings}/src/common/matcher/longer_match.lua",
+			"source": "local SEPARATOR = \"\\0\"",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "A match across two joined triggers starts too late to be a candidate that can still be typed."
+		}
+	]
+}
