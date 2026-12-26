@@ -169,6 +169,26 @@ _THWR_StepFailures(Target, Owner) {
 Test("tap-hold stage: a failed step says which one, removes its stage and publishes nothing",
 	() => _THWR_Persisting(_THWR_StepFailures))
 
+; The caller of a key delay asked for a receipt, and the key is no table once live.
+_THWR_ReceiptCannotBeTaken(Target, Owner) {
+	global TapHold
+	State := TapHold
+	Asked := Map()
+	Persist() {
+		TapHold := State
+		Given := _THWR_Transaction(Target, Owner)
+		Given.data := Map("keys", Map("caps_lock", 5))
+		Given.content := _THWR_Say.Bind(
+			_TH_CaptureDurationContext(_THWR_Witness(Target, "receipt_target", Asked), "caps_lock"))
+		return _THWR_Persist(Given)
+	}
+	_THWR_Refuses("a receipt that cannot be taken", "Tap-hold state became durable at '" . Target
+		. "', but live publication failed: The exact published duration owner could not be captured.. Reload is required.", Persist)
+	Assert(!Asked.Has("published_context"), "the caller is given no receipt")
+}
+Test("tap-hold stage: a delay whose receipt cannot be taken asks for a reload",
+	() => _THWR_Persisting(_THWR_ReceiptCannotBeTaken))
+
 _THWR_SourceChangedWhileStaging(Target, Owner) {
 	Foreign := "# another program's file`n"
 	Write(Given, Stages) {

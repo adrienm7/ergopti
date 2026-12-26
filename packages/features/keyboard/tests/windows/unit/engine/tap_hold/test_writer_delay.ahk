@@ -40,9 +40,14 @@ _THWR_Gated(Desired, Body) {
 }
 
 _THWR_CaptureRefusals(Target) {
-	global TapHold
-	for Value in [5, "", Map()]
-		_THWR_Strict("a key of " . Type(Value), 0, _TH_DurationKeyKnown(Value))
+	global TapHold, _TH_KeyDefs
+	Shipped := _TH_KeyDefs
+	try {
+		_TH_KeyDefs := [Map("id", "5")]
+		_THWR_Strict("a known key", 1, _TH_DurationKeyKnown("5"))
+		for Value in [5, "", Map()]
+			_THWR_Strict("a key of " . Type(Value), 0, _TH_DurationKeyKnown(Value))
+	} finally _TH_KeyDefs := Shipped
 	_THWR_WriteInvalidUtf8(Target)
 	_THWR_Strict("a file that is not UTF-8", 0, _TH_CaptureDurationSource(Target))
 	Capture := (KeyId := "caps_lock") => _TH_CaptureDurationContext(Map("path", Target), KeyId)
