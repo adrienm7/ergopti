@@ -2012,6 +2012,14 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-ci-windows-test-replay-refusals.cjs"],
 			"repro": "npm run test:ci-windows-test-replay-refusals"
+		},
+		{
+			"id": "tools-ci-ci-change-impact-limits",
+			"ordinal": 1157,
+			"name": "Change impact boundaries of folders, named tools and site reads",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-ci-change-impact-limits.cjs"],
+			"repro": "npm run test:ci-change-impact-limits"
 		}
 	]
 }
