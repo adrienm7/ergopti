@@ -113,6 +113,9 @@ helpers.describe("linux do not disturb, desktop by desktop (desktop-state-answer
 		end)
 	end)
 
+end)
+
+helpers.describe("linux do not disturb daemons and action (desktop-state-answers)", function()
 	helpers.it("creates the Xfce switch the first time it is used", function()
 		with_state(function(State)
 			local command = State.do_not_disturb_command("XFCE", has("xfconf-query"))
