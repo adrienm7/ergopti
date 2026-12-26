@@ -106,7 +106,9 @@ helpers.describe("a remap edit that waits for a later deploy", function()
 			helpers.assert_eq(desk.remap.settings_pending(), false)
 		end)
 	end)
+end)
 
+helpers.describe("a remap edit that waits for the remap helper", function()
 	helpers.it("says so when the remap helper is not approved", function()
 		with_guardian({ initial_phase = "idle", guardian_status = "requires_approval",
 			guardian_probe_default_status = "requires_approval" }, function(remap, calls)

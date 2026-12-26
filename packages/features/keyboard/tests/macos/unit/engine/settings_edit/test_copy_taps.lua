@@ -35,17 +35,22 @@ local function plan(changes)
 end
 
 --- Chooses what the copy ports answer and records what they receive.
+local function use_copy(desk, prepare, publish)
+	desk.published = {}
+	desk.config.prepare_copy_taps_to_chords = function(...)
+		desk.prepared = { ... }
+		return prepare(desk)
+	end
+	desk.config.publish_copy_taps_to_chords = function(...)
+		desk.published[#desk.published + 1] = { ... }
+		return publish(desk, ...)
+	end
+end
+
+--- Runs a body over a desk with these copy ports.
 local function with_copy(prepare, publish, body)
 	Fixture.with_desk(function(desk)
-		desk.published = {}
-		desk.config.prepare_copy_taps_to_chords = function(...)
-			desk.prepared = { ... }
-			return prepare(desk)
-		end
-		desk.config.publish_copy_taps_to_chords = function(...)
-			desk.published[#desk.published + 1] = { ... }
-			return publish(desk, ...)
-		end
+		use_copy(desk, prepare, publish)
 		body(desk)
 	end)
 end
@@ -105,16 +110,15 @@ helpers.describe("copying the taps to the chords", function()
 			stopping = function(desk) desk.force("_shutdown_requested", true); return plan() end,
 			taken_over = function(desk) desk.force("_bulk_settings_transaction", nil); return plan() end,
 		}
-		for name, source in pairs(sources) do
-			with_copy(source, accepts, function(desk)
-				local accepted, received = copy(desk)
-				helpers.assert_eq(accepted, false, name)
-				Fixture.assert_outcome(received, { false, "copy-source-refused", 0 }, name)
-				helpers.assert_eq(#desk.published, 0, name)
-				helpers.assert_eq(desk.remap.settings_pending(), false, name)
-				helpers.assert_eq(desk.regenerations, 0, name)
-			end)
-		end
+		Fixture.each(sources, function(desk, name, source)
+			use_copy(desk, source, accepts)
+			local accepted, received = copy(desk)
+			helpers.assert_eq(accepted, false, name)
+			Fixture.assert_outcome(received, { false, "copy-source-refused", 0 }, name)
+			helpers.assert_eq(#desk.published, 0, name)
+			helpers.assert_eq(desk.remap.settings_pending(), false, name)
+			helpers.assert_eq(desk.regenerations, 0, name)
+		end)
 	end)
 
 	helpers.it("leaves another owner that took over while the file was read", function()
@@ -125,7 +129,9 @@ helpers.describe("copying the taps to the chords", function()
 			helpers.assert_eq(desk.remap.settings_pending(), true)
 		end)
 	end)
+end)
 
+helpers.describe("a copy of the taps that fails", function()
 	helpers.it("is refused when its changes cannot be counted", function()
 		with_copy(function()
 			local prepared = plan()
@@ -147,16 +153,15 @@ helpers.describe("copying the taps to the chords", function()
 			raised = function() error("no volume") end,
 			undone = function(desk) return table.unpack(Fixture.published(desk, false)(), 1, 3) end,
 		}
-		for name, publish in pairs(writes) do
-			with_copy(function() return plan() end, publish, function(desk)
-				local accepted, received = copy(desk)
-				helpers.assert_eq(accepted, false, name)
-				Fixture.assert_outcome(received, { false, "candidate-persistence-failed", 4 }, name)
-				helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
-				helpers.assert_eq(desk.files[Fixture.SETTINGS], Fixture.SOURCE, name)
-				helpers.assert_eq(desk.regenerations, 0, name)
-			end)
-		end
+		Fixture.each(writes, function(desk, name, publish)
+			use_copy(desk, function() return plan() end, publish)
+			local accepted, received = copy(desk)
+			helpers.assert_eq(accepted, false, name)
+			Fixture.assert_outcome(received, { false, "candidate-persistence-failed", 4 }, name)
+			helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
+			helpers.assert_eq(desk.files[Fixture.SETTINGS], Fixture.SOURCE, name)
+			helpers.assert_eq(desk.regenerations, 0, name)
+		end)
 	end)
 
 	helpers.it("gives the exact file back when its deploy fails", function()
@@ -171,7 +176,9 @@ helpers.describe("copying the taps to the chords", function()
 			helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings())
 		end)
 	end)
+end)
 
+helpers.describe("the writer of the copied chords", function()
 	helpers.it("lets its writer publish only while nothing moved", function()
 		local moved = {
 			{ "_running", false }, { "_shutdown_requested", true }, { "_enabled_preflight", {} },

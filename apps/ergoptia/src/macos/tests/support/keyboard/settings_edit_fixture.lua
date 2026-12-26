@@ -249,6 +249,36 @@ function M.with_desk(body, options)
 	end)
 end
 
+--- Whether a desk can serve another case: the bridge runs and owes nothing.
+--- It then gets its settings, files and lease back.
+--- @param desk table
+--- @return boolean ready
+local function reset(desk)
+	if not desk.remap.is_running() or desk.remap.has_pending_settings_save() then return false end
+	desk.calls.lease_phase, desk.calls.activation_blocked = "active", false
+	desk.calls.set_paused(false)
+	desk.files, desk.reads, desk.writes = { [M.SETTINGS] = M.SOURCE }, {}, {}
+	desk.seed()
+	return true
+end
+
+--- Runs a body once per case, on one desk for as long as it is left settled:
+--- loading a remap costs more than most cases.
+--- @param cases table Name or index -> case.
+--- @param body function Receives the desk, the name and the case.
+function M.each(cases, body)
+	local names, index = {}, 1
+	for name in pairs(cases) do names[#names + 1] = name end
+	while index <= #names do
+		M.with_desk(function(desk)
+			repeat
+				body(desk, tostring(names[index]), cases[names[index]])
+				index = index + 1
+			until index > #names or not reset(desk)
+		end)
+	end
+end
+
 --- Asserts one public callback was called once with exactly these values.
 --- @param received table List of desk.outcomes().
 --- @param expected table Expected arguments.

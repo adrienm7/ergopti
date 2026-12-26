@@ -27,32 +27,42 @@ local function loses_worker(on_done)
 	return true
 end
 
---- Runs a body with a layer participant whose answers the test chooses.
---- @param body function Receives the desk and the participant.
+--- Gives the desk a layer participant whose answers the test chooses.
+--- @param desk table
+--- @return table layer
+local function use_layer(desk)
+	local layer = { steps = {}, settled = {}, prepare_answer = { true }, restore_answer = { true }, imports = 0 }
+	local function step(name)
+		return function()
+			layer.steps[#layer.steps + 1] = name
+			local answer = layer[name .. "_answer"]
+			if type(answer) == "function" then return answer() end
+			return answer[1], answer[2]
+		end
+	end
+	local participant = { prepare = step("prepare"), restore = step("restore"),
+		settled = function(ok) layer.settled[#layer.settled + 1] = ok end, receipt = function() return layer.receipt end }
+	package.loaded[SCOPE_LAYER] = {
+		import = function() layer.imports = layer.imports + 1; return participant end,
+		inverse = function(token) if token == RECEIPT then return participant end; return nil, "unknown receipt" end,
+	}
+	desk.plain = desk.plain or { save = desk.config.save_user_config, regenerate = desk.remap.regenerate }
+	desk.config.save_user_config = function(...) layer.steps[#layer.steps + 1] = "save"; return desk.plain.save(...) end
+	desk.remap.regenerate = function(...) layer.steps[#layer.steps + 1] = "deploy"; return desk.plain.regenerate(...) end
+	return layer
+end
+
+--- Runs a body over a desk with such a layer.
 local function with_layer(body)
 	helpers.with_stub_scope({ SCOPE_LAYER }, function()
-		local layer = { steps = {}, settled = {}, prepare_answer = { true }, restore_answer = { true }, imports = 0 }
-		local function step(name)
-			return function()
-				layer.steps[#layer.steps + 1] = name
-				local answer = layer[name .. "_answer"]
-				if type(answer) == "function" then return answer() end
-				return answer[1], answer[2]
-			end
-		end
-		local participant = { prepare = step("prepare"), restore = step("restore"),
-			settled = function(ok) layer.settled[#layer.settled + 1] = ok end, receipt = function() return layer.receipt end }
-		package.loaded[SCOPE_LAYER] = {
-			import = function() layer.imports = layer.imports + 1; return participant end,
-			inverse = function(token) if token == RECEIPT then return participant end; return nil, "unknown receipt" end,
-		}
-		Fixture.with_desk(function(desk)
-			local save = desk.config.save_user_config
-			desk.config.save_user_config = function(...) layer.steps[#layer.steps + 1] = "save"; return save(...) end
-			local regenerate = desk.remap.regenerate
-			desk.remap.regenerate = function(...) layer.steps[#layer.steps + 1] = "deploy"; return regenerate(...) end
-			body(desk, layer)
-		end)
+		Fixture.with_desk(function(desk) body(desk, use_layer(desk)) end)
+	end)
+end
+
+--- Runs a body once per case, each with a layer of its own.
+local function each_layer(cases, body)
+	helpers.with_stub_scope({ SCOPE_LAYER }, function()
+		Fixture.each(cases, function(desk, name, case) body(desk, use_layer(desk), name, case) end)
 	end)
 end
 
@@ -106,17 +116,15 @@ helpers.describe("the navigation layer beside a remap edit", function()
 			truthy = { { 1 }, "nav-layer-import-failed" },
 			raised = { function() error("no preset") end, "nav-layer-import-failed" },
 		}
-		for name, case in pairs(answers) do
-			with_layer(function(desk, layer)
-				layer.prepare_answer = case[1]
-				local accepted, received = restore_keys(desk)
-				helpers.assert_eq(accepted, false, name)
-				Fixture.assert_outcome(received, { false, case[2], 2 }, name)
-				helpers.assert_eq(layer.steps, { "prepare", "restore" }, name)
-				helpers.assert_eq(desk.remap.settings_pending(), false, name)
-				helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
-			end)
-		end
+		each_layer(answers, function(desk, layer, name, case)
+			layer.prepare_answer = case[1]
+			local accepted, received = restore_keys(desk)
+			helpers.assert_eq(accepted, false, name)
+			Fixture.assert_outcome(received, { false, case[2], 2 }, name)
+			helpers.assert_eq(layer.steps, { "prepare", "restore" }, name)
+			helpers.assert_eq(desk.remap.settings_pending(), false, name)
+			helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
+		end)
 	end)
 
 	helpers.it("is taken back without a deploy when the save is refused", function()
@@ -129,7 +137,9 @@ helpers.describe("the navigation layer beside a remap edit", function()
 			helpers.assert_eq(desk.remap.settings_pending(), false)
 		end)
 	end)
+end)
 
+helpers.describe("a navigation layer still owed by a remap edit", function()
 	helpers.it("stays owed while it cannot be taken back, at each step", function()
 		local refusals = { ["layer in use"] = { false, "layer in use" }, ["no such volume"] = function() error("no such volume") end,
 			["remains pending: 1"] = { 1 } }
@@ -142,23 +152,21 @@ helpers.describe("the navigation layer beside a remap edit", function()
 			end, reason = "script-paused", deploys = 1 },
 		}
 		for fact, refusal in pairs(refusals) do
-			for name, start in pairs(starts) do
-				with_layer(function(desk, layer)
-					layer.restore_answer = refusal
-					start.set(desk, layer)
-					local _, received = restore_keys(desk)
-					Fixture.assert_outcome(received, { false, start.reason, 2 }, name)
-					helpers.assert_eq(desk.remap.settings_pending(), true, name)
-					helpers.assert_eq(desk.logged("error", "Remap scope", "navigation-layer inverse", fact), 1, name)
-					helpers.assert_eq(desk.remap.retry_settings_recovery(), false, name)
-					layer.restore_answer = { true }
-					helpers.assert_eq(desk.remap.retry_settings_recovery(), true, name)
-					helpers.assert_eq(desk.regenerations, start.deploys, name)
-					helpers.assert_eq(#received, 1, name)
-					helpers.assert_eq(layer.settled, { false }, name)
-					helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
-				end)
-			end
+			each_layer(starts, function(desk, layer, name, start)
+				layer.restore_answer = refusal
+				start.set(desk, layer)
+				local _, received = restore_keys(desk)
+				Fixture.assert_outcome(received, { false, start.reason, 2 }, name)
+				helpers.assert_eq(desk.remap.settings_pending(), true, name)
+				helpers.assert_eq(desk.logged("error", "Remap scope", "navigation-layer inverse", fact), 1, name)
+				helpers.assert_eq(desk.remap.retry_settings_recovery(), false, name)
+				layer.restore_answer = { true }
+				helpers.assert_eq(desk.remap.retry_settings_recovery(), true, name)
+				helpers.assert_eq(desk.regenerations, start.deploys, name)
+				helpers.assert_eq(#received, 1, name)
+				helpers.assert_eq(layer.settled, { false }, name)
+				helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
+			end)
 		end
 	end)
 
@@ -197,7 +205,9 @@ helpers.describe("the navigation layer beside a remap edit", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("the navigation layer of a captured snapshot", function()
 	helpers.it("goes with a captured snapshot when its receipt does", function()
 		with_layer(function(desk, layer)
 			desk.regenerate_answers = { deploys }

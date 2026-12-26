@@ -140,7 +140,9 @@ helpers.describe("no navigation inventory is given", function()
 			variable_meta = action(function(rows) return meta(rows[2].karabiner_to[2].set_variable) end),
 		})
 	end)
+end)
 
+helpers.describe("no navigation inventory is given either", function()
 	helpers.it("for a settings file that is not the one in force", function()
 		local function loaded(answer)
 			return function(desk)

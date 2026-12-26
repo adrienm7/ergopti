@@ -111,7 +111,9 @@ helpers.describe("the settings a failed edit still owes", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("the settings a failed edit still owes, in special states,", function()
 	helpers.it("wait for Resume when the script is paused", function()
 		Fixture.with_desk(function(desk)
 			local received = fail_at(desk, "deploy")

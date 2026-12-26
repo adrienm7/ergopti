@@ -46,22 +46,20 @@ helpers.describe("the backup taken before a remap scope is replaced", function()
 			{ rows = ROWS_SOURCE },
 			{},
 		}
-		for index, case in ipairs(cases) do
-			Fixture.with_desk(function(desk)
-				desk.files = { [SETTINGS] = case.settings, [ROWS] = case.rows }
-				local at_save
-				desk.save_answers = { function()
-					at_save = { settings = desk.files[BACKUP], rows = desk.files[ROWS_BACKUP] }
-					return { true }
-				end }
-				helpers.assert_eq(clear_keys(desk), true, tostring(index))
-				helpers.assert_eq(at_save, case, "both backups exist before the save")
-				local source = { status = case.settings and "ok" or "absent", content = case.settings,
-					config = { status = case.rows and "ok" or "absent", content = case.rows } }
-				helpers.assert_eq(desk.saves[1].expected, source, tostring(index))
-				helpers.assert_nil(desk.saves[1].overwrite)
-			end)
-		end
+		Fixture.each(cases, function(desk, index, case)
+			desk.files = { [SETTINGS] = case.settings, [ROWS] = case.rows }
+			local at_save
+			desk.save_answers = { function()
+				at_save = { settings = desk.files[BACKUP], rows = desk.files[ROWS_BACKUP] }
+				return { true }
+			end }
+			helpers.assert_eq(clear_keys(desk), true, tostring(index))
+			helpers.assert_eq(at_save, case, "both backups exist before the save")
+			local source = { status = case.settings and "ok" or "absent", content = case.settings,
+				config = { status = case.rows and "ok" or "absent", content = case.rows } }
+			helpers.assert_eq(desk.saves[1].expected, source, tostring(index))
+			helpers.assert_nil(desk.saves[1].overwrite)
+		end)
 	end)
 
 	helpers.it("refuses the scope when a file cannot be read", function()
@@ -71,17 +69,15 @@ helpers.describe("the backup taken before a remap scope is replaced", function()
 			{ path = SETTINGS, content = SOURCE, status = "error", detail = "remap source is unreadable" },
 			{ path = ROWS, content = ROWS_SOURCE, status = "error", detail = "config.toml is unreadable" },
 		}
-		for _, case in ipairs(cases) do
-			Fixture.with_desk(function(desk)
-				desk.reads[case.path] = function() return case.content, case.status end
-				local accepted, received = clear_keys(desk)
-				helpers.assert_eq(accepted, false)
-				assert_untouched(desk, received, case.detail)
-				helpers.assert_eq(desk.logged("error", "Remap scope refused before any settings write", case.detail), 1)
-				helpers.assert_eq(desk.remap.settings_pending(), false)
-				helpers.assert_nil(desk.files[BACKUP])
-			end)
-		end
+		Fixture.each(cases, function(desk, _, case)
+			desk.reads[case.path] = function() return case.content, case.status end
+			local accepted, received = clear_keys(desk)
+			helpers.assert_eq(accepted, false)
+			assert_untouched(desk, received, case.detail)
+			helpers.assert_eq(desk.logged("error", "Remap scope refused before any settings write", case.detail), 1)
+			helpers.assert_eq(desk.remap.settings_pending(), false)
+			helpers.assert_nil(desk.files[BACKUP])
+		end)
 	end)
 
 	helpers.it("refuses the scope when either backup is refused or cannot be read back", function()
@@ -97,20 +93,20 @@ helpers.describe("the backup taken before a remap scope is replaced", function()
 			end,
 		}
 		for detail, refuse in pairs(ports) do
-			for _, path in ipairs({ BACKUP, ROWS_BACKUP }) do
-				Fixture.with_desk(function(desk)
-					desk.files[ROWS] = ROWS_SOURCE
-					refuse(desk, path)
-					local accepted, received = clear_keys(desk)
-					helpers.assert_eq(accepted, false)
-					assert_untouched(desk, received, detail .. " " .. path)
-					helpers.assert_eq(desk.logged("error", "Remap scope refused before any settings write", detail), 1)
-					helpers.assert_eq(desk.remap.settings_pending(), false)
-				end)
-			end
+			Fixture.each({ BACKUP, ROWS_BACKUP }, function(desk, _, path)
+				desk.files[ROWS] = ROWS_SOURCE
+				refuse(desk, path)
+				local accepted, received = clear_keys(desk)
+				helpers.assert_eq(accepted, false)
+				assert_untouched(desk, received, detail .. " " .. path)
+				helpers.assert_eq(desk.logged("error", "Remap scope refused before any settings write", detail), 1)
+				helpers.assert_eq(desk.remap.settings_pending(), false)
+			end)
 		end
 	end)
+end)
 
+helpers.describe("a refused backup of a remap scope", function()
 	helpers.it("refuses a backup whose reading back fails, whatever it returned", function()
 		Fixture.with_desk(function(desk)
 			local reads = 0

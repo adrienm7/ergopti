@@ -122,7 +122,9 @@ helpers.describe("a navigation inventory stops standing", function()
 		end)
 		Fixture.assert_each_retires(cases)
 	end)
+end)
 
+helpers.describe("a navigation inventory compiled by other modules stops standing", function()
 	helpers.it("while a module it read through is not the one it was compiled with", function()
 		local modules = {
 			["keyboard.engine"] = function(desk) return desk.remap, { "capture_configured_navigation_inventory" } end,

@@ -43,20 +43,18 @@ end
 helpers.describe("a remap edit whose save fails", function()
 	helpers.it("leaves the settings in force and deploys nothing", function()
 		local answers = { refused = { false }, silent = { nil }, unclear = { 1 }, raised = "raise" }
-		for name, answer in pairs(answers) do
-			Fixture.with_desk(function(desk)
-				desk.save_answers = { answer }
-				local accepted, received = clear(desk)
-				helpers.assert_eq(accepted, false, name)
-				Fixture.assert_outcome(received, { false, "candidate-persistence-failed", BOUND }, name)
-				helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
-				helpers.assert_eq(#desk.saves, 1, name)
-				helpers.assert_eq(desk.regenerations, 0, name)
-				helpers.assert_eq(desk.remap.settings_pending(), false, name)
-				helpers.assert_eq(desk.logged("error", LABEL .. " did not persist"), 1, name)
-				if answer == "raise" then helpers.assert_eq(desk.logged("error", "the disk went away"), 1) end
-			end)
-		end
+		Fixture.each(answers, function(desk, name, answer)
+			desk.save_answers = { answer }
+			local accepted, received = clear(desk)
+			helpers.assert_eq(accepted, false, name)
+			Fixture.assert_outcome(received, { false, "candidate-persistence-failed", BOUND }, name)
+			helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
+			helpers.assert_eq(#desk.saves, 1, name)
+			helpers.assert_eq(desk.regenerations, 0, name)
+			helpers.assert_eq(desk.remap.settings_pending(), false, name)
+			helpers.assert_eq(desk.logged("error", LABEL .. " did not persist"), 1, name)
+			if answer == "raise" then helpers.assert_eq(desk.logged("error", "the disk went away"), 1) end
+		end)
 	end)
 
 	helpers.it("puts back the file when the refused save had written it", function()
@@ -115,18 +113,16 @@ helpers.describe("a remap edit whose deploy fails", function()
 			raised_after_refusal = { function(on_done) on_done(false, "script-paused"); error("no generator") end, false,
 				"regeneration-request-raised" },
 		}
-		for name, case in pairs(answers) do
-			Fixture.with_desk(function(desk)
-				desk.regenerate_answers = { case[1], deploys }
-				local _, received = clear(desk)
-				Fixture.assert_outcome(received, { case[2], case[3], BOUND }, name)
-				helpers.assert_eq(desk.remap.settings_pending(), false, name)
-				if case[2] then return helpers.assert_eq(desk.regenerations, 1, name) end
-				assert_restored(desk, name)
-				helpers.assert_eq(desk.regenerations, 2, name .. ": the user's rules are deployed again")
-				helpers.assert_eq(desk.logged("error", LABEL .. " failed after settings commit"), 1, name)
-			end)
-		end
+		Fixture.each(answers, function(desk, name, case)
+			desk.regenerate_answers = { case[1], deploys }
+			local _, received = clear(desk)
+			Fixture.assert_outcome(received, { case[2], case[3], BOUND }, name)
+			helpers.assert_eq(desk.remap.settings_pending(), false, name)
+			if case[2] then return helpers.assert_eq(desk.regenerations, 1, name) end
+			assert_restored(desk, name)
+			helpers.assert_eq(desk.regenerations, 2, name .. ": the user's rules are deployed again")
+			helpers.assert_eq(desk.logged("error", LABEL .. " failed after settings commit"), 1, name)
+		end)
 	end)
 
 	helpers.it("names the refusal or the error in the log", function()
@@ -134,31 +130,27 @@ helpers.describe("a remap edit whose deploy fails", function()
 			["no-room"] = function(on_done) on_done(false, "no-room"); return false end,
 			["no generator"] = function() error("no generator") end,
 		}
-		for fact, answer in pairs(cases) do
-			Fixture.with_desk(function(desk)
-				desk.regenerate_answers = { answer, deploys }
-				local accepted = clear(desk)
-				helpers.assert_eq(accepted, false)
-				helpers.assert_eq(desk.logged("error", LABEL .. " regeneration failed", fact), 1)
-			end)
-		end
+		Fixture.each(cases, function(desk, fact, answer)
+			desk.regenerate_answers = { answer, deploys }
+			local accepted = clear(desk)
+			helpers.assert_eq(accepted, false)
+			helpers.assert_eq(desk.logged("error", LABEL .. " regeneration failed", fact), 1)
+		end)
 	end)
 
 	helpers.it("deploys nothing more when the refusal came before any deploy", function()
 		local before_deploy = { "script-paused", "lease-transition-in-progress", "pause-intent-pending",
 			"token-unavailable", "layout-refresh-exhausted", "owned-runtime-not-admitted" }
-		for _, reason in ipairs(before_deploy) do
-			Fixture.with_desk(function(desk)
-				desk.regenerate_answers = { function(on_done) on_done(false, reason); return false end }
-				local _, received = clear(desk)
-				Fixture.assert_outcome(received, { false, reason, BOUND }, reason)
-				assert_restored(desk, reason)
-				helpers.assert_eq(#desk.saves, 2, reason)
-				helpers.assert_eq(desk.regenerations, 1, reason)
-				helpers.assert_eq(desk.remap.settings_pending(), false, reason)
-				helpers.assert_eq(desk.logged("info", LABEL, "never deployed", reason), 1, reason)
-			end)
-		end
+		Fixture.each(before_deploy, function(desk, _, reason)
+			desk.regenerate_answers = { function(on_done) on_done(false, reason); return false end }
+			local _, received = clear(desk)
+			Fixture.assert_outcome(received, { false, reason, BOUND }, reason)
+			assert_restored(desk, reason)
+			helpers.assert_eq(#desk.saves, 2, reason)
+			helpers.assert_eq(desk.regenerations, 1, reason)
+			helpers.assert_eq(desk.remap.settings_pending(), false, reason)
+			helpers.assert_eq(desk.logged("info", LABEL, "never deployed", reason), 1, reason)
+		end)
 	end)
 
 	helpers.it("ignores terminals that come late or twice", function()
@@ -177,7 +169,9 @@ helpers.describe("a remap edit whose deploy fails", function()
 			helpers.assert_eq(desk.logged("info", LABEL, "restored successfully"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("the file of a remap edit whose deploy fails", function()
 	helpers.it("puts back the exact file the edit replaced", function()
 		Fixture.with_desk(function(desk)
 			desk.save_answers = { Fixture.published(desk, true) }

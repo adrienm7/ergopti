@@ -97,16 +97,16 @@ helpers.describe("the commands that edit several remap settings", function()
 	end)
 
 	helpers.it("are named in the log when their caller fails, and settle all the same", function()
-		for _, command in ipairs(COMMANDS) do
-			Fixture.with_desk(function(desk)
-				desk.regenerate_answers = { function(on_done) on_done(true, "ready"); return true end }
-				helpers.assert_true(command[3](desk.remap, function() error("the window closed") end), command[1])
-				helpers.assert_eq(desk.logged("error", command[1], "the window closed"), 1)
-				helpers.assert_eq(desk.remap.settings_pending(), false, command[1])
-			end)
-		end
+		Fixture.each(COMMANDS, function(desk, _, command)
+			desk.regenerate_answers = { function(on_done) on_done(true, "ready"); return true end }
+			helpers.assert_true(command[3](desk.remap, function() error("the window closed") end), command[1])
+			helpers.assert_eq(desk.logged("error", command[1], "the window closed"), 1)
+			helpers.assert_eq(desk.remap.settings_pending(), false, command[1])
+		end)
 	end)
+end)
 
+helpers.describe("the remap edits nothing can deploy yet", function()
 	helpers.it("are saved for later while Ergopti does not use Karabiner", function()
 		Fixture.with_desk(function(desk)
 			desk.seed({ enabled = false })

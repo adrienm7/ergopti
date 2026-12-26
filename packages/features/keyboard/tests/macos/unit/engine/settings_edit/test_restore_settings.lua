@@ -100,7 +100,9 @@ helpers.describe("restoring captured remap settings", function()
 			helpers.assert_eq(desk.logged("error", LABEL, "the window closed"), 1, "the failure names the operation")
 		end)
 	end)
+end)
 
+helpers.describe("restoring remap settings at the wrong moment", function()
 	helpers.it("refuses a snapshot taken with the integration switched the other way", function()
 		for _, on in ipairs({ true, false }) do
 			Fixture.with_desk(function(desk)

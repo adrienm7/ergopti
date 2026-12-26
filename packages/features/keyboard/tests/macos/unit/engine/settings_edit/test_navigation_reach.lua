@@ -172,7 +172,9 @@ helpers.describe("switching Karabiner on", function()
 			helpers.assert_nil(desk.ports.begin_enable_save(nil))
 		end)
 	end)
+end)
 
+helpers.describe("the save that switches Karabiner on", function()
 	helpers.it("takes only the exact acknowledged save", function()
 		local function argument(index, value)
 			return { saved = function(_, call) call[index] = value end }
@@ -245,7 +247,9 @@ helpers.describe("switching Karabiner on", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("a change while Karabiner is switched on", function()
 	helpers.it("refuses a change seen by one read of the saved file", function()
 		Fixture.with_inventory(function(desk)
 			local function glimpse(make)

@@ -52,15 +52,13 @@ helpers.describe("one remap setting", function()
 	end)
 
 	helpers.it("is not in force when its save fails", function()
-		for name, answer in pairs({ refused = { false }, truthy = { 1 }, raised = "raise" }) do
-			Fixture.with_desk(function(desk)
-				desk.save_answers = { answer }
-				helpers.assert_eq(set_delay(desk), false, name)
-				helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
-				helpers.assert_eq(desk.logged("error", LABEL .. " did not persist"), 1, name)
-				helpers.assert_eq(desk.remap.settings_pending(), false, name)
-			end)
-		end
+		Fixture.each({ refused = { false }, truthy = { 1 }, raised = "raise" }, function(desk, name, answer)
+			desk.save_answers = { answer }
+			helpers.assert_eq(set_delay(desk), false, name)
+			helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings(), name)
+			helpers.assert_eq(desk.logged("error", LABEL .. " did not persist"), 1, name)
+			helpers.assert_eq(desk.remap.settings_pending(), false, name)
+		end)
 	end)
 
 	helpers.it("owes nothing when its save succeeded with a receipt", function()
@@ -104,7 +102,9 @@ helpers.describe("one remap setting", function()
 			helpers.assert_eq(desk.remap.snapshot_settings(), Fixture.user_settings())
 		end)
 	end)
+end)
 
+helpers.describe("one remap setting that cannot be built", function()
 	helpers.it("is refused when it cannot be worked out", function()
 		Fixture.with_desk(function(desk)
 			local Binding = require("keyboard.engine.runtime.key_binding")
@@ -121,12 +121,10 @@ end)
 
 helpers.describe("one remap setting is refused, unsaved,", function()
 	helpers.it("while the lease changes, and taken in every settled phase", function()
-		for _, phase in ipairs({ "pausing", "resuming", "recovering", "fencing", "stopping" }) do
-			Fixture.with_desk(function(desk)
-				desk.calls.lease_phase = phase
-				assert_refused(desk, phase, "'" .. phase .. "'")
-			end)
-		end
+		Fixture.each({ "pausing", "resuming", "recovering", "fencing", "stopping" }, function(desk, _, phase)
+			desk.calls.lease_phase = phase
+			assert_refused(desk, phase, "'" .. phase .. "'")
+		end)
 		Fixture.with_desk(function(desk)
 			desk.calls.activation_blocked = true
 			assert_refused(desk, "a pause is asked for", "'active'")
@@ -145,12 +143,13 @@ helpers.describe("one remap setting is refused, unsaved,", function()
 			no_snapshot = function() return "active", nil end,
 			unclear_block = function() return "active", {} end,
 		}
-		for name, status in pairs(answers) do
-			Fixture.with_desk(function(desk)
-				package.loaded["keyboard.adapters.karabiner.lease_controller"].status = status
-				assert_refused(desk, name, "lease status is unavailable")
-			end)
-		end
+		Fixture.each(answers, function(desk, name, answer)
+			local controller = package.loaded["keyboard.adapters.karabiner.lease_controller"]
+			local status = controller.status
+			controller.status = answer
+			assert_refused(desk, name, "lease status is unavailable")
+			controller.status = status
+		end)
 	end)
 
 	helpers.it("while the pause cannot be read; a paused or switched-off remap takes it", function()
@@ -191,7 +190,9 @@ helpers.describe("one remap setting is refused, unsaved,", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("one remap setting is refused at both ends of the bridge,", function()
 	helpers.it("while switching off waits for the installer, and while the bridge starts", function()
 		local installer = { run_first_run_wizard = function() return true end, stop = function() return true end }
 		Fixture.with_desk(function(desk)
