@@ -148,6 +148,7 @@ helpers.describe("running: pages, applications and searches", function()
 			world.M.execute_action("open_app", BINDING)
 			helpers.assert_eq(world.executed[2], "/usr/bin/gtk-launch -- 'org.example.Editor' 2>/dev/null &")
 			helpers.assert_eq(World.count(world, "info", "Opening the application 'org.example.Editor'."), 1)
+			helpers.assert_eq(World.count(world, "error", ""), 0, "a shell answering 0 started it")
 		end)
 	end)
 
@@ -179,12 +180,13 @@ helpers.describe("running: pages, applications and searches", function()
 	end)
 
 	helpers.it("logs a shell that refuses to start the command", function()
-		for _, result in ipairs({ 256, false }) do
+		for _, result in ipairs({ 1, 256, false }) do
 			with_actions({}, function(world)
 				store(world, "open_url")
 				world.execute_result = result
 				world.M.execute_action("open_url", BINDING)
-				helpers.assert_eq(World.count(world, "error", "The shell refused to start a background action"), 1)
+				helpers.assert_eq(World.count(world, "error", "The shell refused to start a background action command ("
+					.. tostring(result) .. ")."), 1)
 			end)
 		end
 		with_actions({}, function(world)
