@@ -57,7 +57,7 @@ struct HomeView: View {
 /// The keyboard as the settings make it, drawn by the code of the real one.
 struct PreviewView: UIViewRepresentable {
 	/// Takes the keys of the preview, which writes nowhere.
-	private final class Nowhere: TextTarget {
+	fileprivate final class Nowhere: TextTarget {
 		let before = " "
 		let after = ""
 		func insert(_ text: String) {}
