@@ -239,7 +239,7 @@ _HandoffStory_Cancelled() {
 		"cancelled without authorize1", "prepare=0 cancel=0 state=" . P.None . " | no record armed 0 owned 00 | / / /",
 		"cancelled without abort1", "prepare=record cancel=0 state=" . P.None . " | cancel_failed,launch_tick=0 armed 0 owned 00 | reopened! / /",
 		"cancelled without reopened1", "prepare=record cancel=0 state=" . P.None . " | cancel_failed,launch_tick=0 armed 0 owned 10 | / /",
-		"cancelled without authorize1 raising", "prepare=raised no authorize1 cancel=0 state=" . P.None . " | no record armed 0 owned 00 | / / /",
+		"canceled without authorize1 raising", "prepare=raised no authorize1 cancel=0 state=" . P.None . " | no record armed 0 owned 00 | / / /",
 		"canceled without abort1 raising", "prepare=record cancel=0 state=" . P.None . " | cancel_failed,launch_tick=0 armed 0 owned 00 | E<Reload terminal abort failed: no abort1.> reopened! / /",
 		"canceled without reopened1 raising", "prepare=record cancel=raised no reopened1 state=" . P.Held . " | canceling,launch_tick=0 armed 0 owned 10 | / /"]
 }

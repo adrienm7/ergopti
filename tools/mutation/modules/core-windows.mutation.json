@@ -23,23 +23,6 @@
 			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
 			"original": "0",
 			"replacement": "1",
-			"occurrence": 1,
-			"reason": "Windows writes this value before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
-			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "Windows writes this value before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
-			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
 			"reason": "Windows writes this value before anything reads it."
 		},
 		{
@@ -170,14 +153,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
-			"source": "return Buffer(0, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "An empty buffer has no byte to fill. The other zero, its size, is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
 			"source": "result := 0",
 			"original": "0",
 			"replacement": "1",
@@ -238,30 +213,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
-			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
-		},
-		{
-			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
-			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
-		},
-		{
-			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
-			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
 		},
 		{
 			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
@@ -1321,6 +1272,27 @@
 			"reason": "The next call refuses a missing database by itself, with the same answer."
 		},
 		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "module := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "module := 0",
+			"original": "module := 0",
+			"replacement": "",
+			"reason": "The loader of the library sets it before anything can fail."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "pstmt := 0, ptail := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
 			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
 			"original": "0",
@@ -1749,10 +1721,24 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Folder := (Spec[\"folders\"] is Map) ? Spec[\"folders\"].Get(\"windows\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that there is no folder and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "Id := DriverControl_ParseRequest(this.Spec, (Text is String) ? Text : \"\", this.Token, &Reason, &Echoed)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Neither text is JSON: a file that could not be read is refused with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Names[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1781,6 +1767,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Neither text is null nor an integer, the only two values the next lines look for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !(Folder is Map) || !(Folder.Get(\"base\", \"\") is String) || Folder.Get(\"base\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first empty text only stands for a missing base whose type is asked for: both are texts. The two other ones of the line, spelled the same, are killed."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1861,6 +1854,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "|| !(Folder.Get(\"segments\", 0) is Array) || Folder[\"segments\"].Length == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number is an Array: missing segments are refused either way. The other 0 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "|| !(Result.Get(\"successor_pid\", \"\") is Integer) || Result[\"successor_pid\"] != OwnPid",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1896,10 +1896,38 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "&& Entry.Get(\"type\", \"\") == \"string\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
 			"source": "Node := 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The number stands for a missing section and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if (Entry is Map) && Entry.Get(\"type\", \"\") == \"boolean\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if (Entry is Map) && SubStr(Path, 1, 10) == \"shortcuts.\" && Entry.Get(\"family\", \"\") == \"feature\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if Prefix == \"shortcuts.personal\" && (Value is Integer) && (Value == 0 || Value == 1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The branch writes « false », which is the number 0 the value already is."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
@@ -1914,6 +1942,27 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The text is only compared once a decoded root is kept beside it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "First := false",
+			"original": "First := false",
+			"replacement": "",
+			"reason": "The function returns before it reads the value, or writes it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "First := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The function returns before it reads the value, or writes it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/handover.ahk",
@@ -1939,6 +1988,13 @@
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/successor.ahk",
 			"source": "ProcessId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Run writes its output variable itself, or raises before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/successor.ahk",
+			"source": "ProcessId := 0",
 			"original": "ProcessId := 0",
 			"replacement": "",
 			"reason": "Run writes its output variable itself, or raises before anything reads it."
@@ -1951,11 +2007,60 @@
 			"reason": "Calling what cannot be called raises, and the catch gives the same refusal."
 		},
 		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "if HasMethod(FailureFn, \"Call\")",
+			"original": "HasMethod(FailureFn, \"Call\")",
+			"replacement": "(true)",
+			"reason": "The next line runs in a try, which hides that a missing callback cannot be called."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"compensation_ok\", false, \"resume_exit\", 0, \"resume_armed\", false,",
+			"original": "\"compensation_ok\"",
+			"replacement": "\"\"",
+			"reason": "Each of the two is written before the only line that reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"compensation_ok\", false, \"resume_exit\", 0, \"resume_armed\", false,",
+			"original": "\"resume_exit\"",
+			"replacement": "\"\"",
+			"reason": "Each of the two is written before the only line that reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"port\", 0, \"successor\", 0, \"launch_tick\", 0,",
+			"original": "\"port\"",
+			"replacement": "\"\"",
+			"reason": "A record is claimed, stopped or closed only once it is launched, and the launch gives it its port first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"retry_started\", 0, \"retry_deferred\", false, \"retry_armed\", false)",
+			"original": "\"retry_started\"",
+			"replacement": "\"\"",
+			"reason": "The time is read once a retry was put off, and that step writes it first."
+		},
+		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousOwnershipCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"close_acknowledged\"] := false",
+			"original": "\"close_acknowledged\"",
+			"replacement": "\"\"",
+			"reason": "The field is false since the record was made, and the handle is closed once only."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
@@ -1969,6 +2074,13 @@
 			"source": "Record[\"stop_request_ok\"] := false",
 			"original": "\"stop_request_ok\"",
 			"replacement": "\"\"",
+			"reason": "The field is false since the record was made, and the successor is told to end once only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"stop_request_ok\"] := false",
+			"original": "Record[\"stop_request_ok\"] := false",
+			"replacement": "",
 			"reason": "The field is false since the record was made, and the successor is told to end once only."
 		},
 		{
@@ -1998,6 +2110,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "What _ReloadTerminalHandoffCompleteStop answers is read by nobody: its only caller answers true whatever it says. Every other « return true » of the file, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "} else if (State != \"committed\")",
+			"original": "(State != \"committed\")",
+			"replacement": "(false)",
+			"reason": "The next section asks the same question again before it changes anything, and refuses with the same answer."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
@@ -2033,6 +2152,13 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Info := Owner.Get(\"ProcessInfo\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only « is Buffer » is asked of it: neither number is one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
@@ -2091,6 +2217,13 @@
 			"reason": "The other side of the comparison is an object, which no number equals: with 0 as with 1 the answer is that it is not there."
 		},
 		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "Code := Ord(SubStr(Text, Index, 2))",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Ord reads the first character only, whatever length SubStr returns."
+		},
+		{
 			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
 			"source": "Creation := Buffer(8, 0)",
 			"original": "0",
@@ -2117,118 +2250,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Both callers only ask whether the answer is below zero."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "global _BOOT_PROFILE_LAST  := 0  ; A_TickCount captured at the previous mark",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Read only after BootProfile_Begin or the first mark has written it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "_BOOT_PROFILE_LAST  := 0",
-			"original": "_BOOT_PROFILE_LAST  := 0",
-			"replacement": "",
-			"reason": "The line above resets the start, and a start of 0 makes the next mark or Begin write this value before reading it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "_BootProfileStampStore(Op, PhaseName := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Only a caller that drains leaves the name out, and draining reads no name."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "Stamps := _BootProfileStampStore(\"drain\")",
-			"original": "\"drain\"",
-			"replacement": "\"\"",
-			"reason": "Every word but \"push\" drains."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "BootProfile_CompletedBootMs(Completed := -1) {",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Every negative number asks for the recorded total, and is not kept."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "return _BootProfileCompletedStore(Completed >= 0 ? \"record\" : \"read\", Completed)",
-			"original": "\"read\"",
-			"replacement": "\"\"",
-			"reason": "Every word but \"record\" and \"reset\" only reads."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "_BootProfileCompletedStore(Op, Completed := -1) {",
-			"original": "-",
-			"replacement": "",
-			"reason": "Only \"record\" reads this argument, and it is always given with it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "_BootProfileCompletedStore(Op, Completed := -1) {",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only \"record\" reads this argument, and it is always given with it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "Creation := Buffer(8, 0)",
-			"original": "8",
-			"replacement": "9",
-			"reason": "A buffer longer than what is written and read changes nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "ExitT    := Buffer(8, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes every byte of this buffer before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "KernelT  := Buffer(8, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes every byte of this buffer before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "UserT    := Buffer(8, 0)",
-			"original": "8",
-			"replacement": "9",
-			"reason": "A buffer longer than what is written and read changes nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "UserT    := Buffer(8, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes every byte of this buffer before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "NowFt := Buffer(8, 0)",
-			"original": "8",
-			"replacement": "9",
-			"reason": "A buffer longer than what is written and read changes nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "NowFt := Buffer(8, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes every byte of this buffer before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
-			"source": "StartedMs := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Read only while a menu waits, and entering it has written this value."
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
@@ -2341,6 +2362,1868 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Without a sink the variable is 0, and calling a number raises inside the \"try\" of the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither value is a canonical key."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither value is a canonical key."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Claimed := Report.Get(\"kind\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Definition := Contract.Policy[\"causes\"].Get(Cause, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Policy := JsonParse(FileRead(_SharedDir . \"\\core\\network\\data\\managed_network.json\", \"UTF-8\"))",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The words of the policy are plain letters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Presentation := Policy is Map ? _ManagedNetwork_Get(Policy, \"presentation\") : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "The section keeps a timer from coming between two assignments on adjacent lines, where no test can place one; the variable holds the same state since the start of the function."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Value := Report.Get(Name, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Action is Map) || !(Action.Get(\"id\", 0) is String) || !(Action.Get(\"label_key\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Report is Map)",
+			"original": "!(Report is Map)",
+			"replacement": "(false)",
+			"reason": "The next line raises into the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Report is Map) || !(Report.Get(\"actions\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if Definition is Map && Report.Get(\"message_key\", \"\") == Definition[\"message_key\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither value is a canonical key."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if Receipt.Count == 0 && Http.Status > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No HTTP status is 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Key := \"\"",
+			"original": "Key := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Policy := JsonParse(FSReadStrict(_SharedDir . \"\\core\\network\\data\\proxy_policy.json\")).Get(\"loopback\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A field that is missing is refused by the next test, whichever of the two values stands for it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Req.SetManagedRouting(0, () => _HTTP_REQUEST_GENERATION == MyGeneration && _HTTP_ACTIVE_REQUEST == Req)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks whether the value is an object, a Map or a function: no number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "Resolved.Get(\"_proxy_config_identity\", \"\"))))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A field that is missing is refused by the next test, whichever of the two values stands for it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "_HTTP_REQUEST_GENERATION += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the difference between two of these numbers is ever read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "for Side in [Head, 0, Tail] {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The item is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if Groups != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A key is never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if Groups != \"\"",
+			"original": "Groups != \"\"",
+			"replacement": "(true)",
+			"reason": "A key is never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if _HTTP_ACTIVE_REQUEST != 0 {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The try drops what a call on a number raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if _HTTP_ACTIVE_REQUEST != 0 {",
+			"original": "_HTTP_ACTIVE_REQUEST != 0",
+			"replacement": "(true)",
+			"reason": "The try drops what a call on a number raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "while !Request.WaitForResponse(0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The function does not read this argument."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "cbData    := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "cbData    := 0",
+			"original": "cbData    := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "flags := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is written over before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "guid := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "hClient          := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "hClient          := 0",
+			"original": "hClient          := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "if (NI_WLAN_CACHE_AT != 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It matters only in the first two seconds after Windows started."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "if (signal_pct > 100)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Both read 100 once rounded."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pData     := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pData     := 0",
+			"original": "pData     := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pIfaceList       := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pIfaceList       := 0",
+			"original": "pIfaceList       := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pdwNeg := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "pdwNeg := 0",
+			"original": "pdwNeg := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "signal_pct := info.Get(\"signal_pct\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text is no Number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "valueType := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
+			"source": "valueType := 0",
+			"original": "valueType := 0",
+			"replacement": "",
+			"reason": "Windows writes the value, or its result code keeps it from being read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "&& StrCompare(Stored, _ProxyOverrideStored, true) == 0",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The question guards against a publication in between, and is the same one otherwise."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "&& StrCompare(Stored, _ProxyOverrideStored, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The question guards against a publication in between, and is the same one otherwise."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "BootSource := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "ExactContent := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Neither value is of the kind asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "Path := IsSet(ConfigurationFile) ? ConfigurationFile : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The path is not read without a snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if !(Data is Map) || Data.Get(\"schema_version\", 0) != 1 || Data.Get(\"default\", 0) !== \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A declaration without « default » is refused either way: no number is the empty text. The other 0 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if !ProxyOverride_IsSealed(Stored)",
+			"original": "!ProxyOverride_IsSealed(Stored)",
+			"replacement": "(false)",
+			"reason": "The decryption gives back a text without its mark as it is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "if ExactContent is String {",
+			"original": "ExactContent is String",
+			"replacement": "(true)",
+			"reason": "Neither names a configuration file."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The encryption gives an envelope or nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The encryption gives an envelope or nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "|| !(Data.Get(\"storage_key\", 0) is String) || !(Data.Get(\"direct\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value stands for a missing member and only its type is asked for: 0 and 1 are both numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/wifi_probe.ahk",
+			"source": "_NI_NewWifiProbeSample() => Buffer(NI_WIFI_PROBE_SSID_OFFSET + NI_WLAN_MAX_SSID_LEN + 4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The buffer is read only once Windows filled it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/proxy_override.ahk",
+			"source": "&& StrCompare(Path, Source.Path, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The two paths hold the same value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/proxy_override.ahk",
+			"source": "if !(Stored is String)",
+			"original": "!(Stored is String)",
+			"replacement": "(false)",
+			"reason": "The value is refused as unusable right after."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"element\", \"\\G()\" . Ws . Scalar . Ws . \"([,\\]])\")",
+			"original": "\"element\"",
+			"replacement": "\"\"",
+			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"member\", \"\\G\" . Key . Scalar . Ws . \"([,}])\",",
+			"original": "\"member\"",
+			"replacement": "\"\"",
+			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\[(?:\" . Item . \"(?:,\" . Item . \")*+|\" . Ws . \")\\])\"",
+			"original": "\"|\\[(?:\"",
+			"replacement": "\"\"",
+			"reason": "Without it the pattern does not compile, and the try around each use gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Excluded .= (Excluded == \"\" ? \"\" : \"|\") . \"\\Q\" . Key . \"\\E\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The empty alternative it adds only leaves an empty key to the exact walk."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Excluded := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "One more key kept out of the run is read by the exact walk, which gives the same members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Guard := Excluded == \"\" ? \"\" : '(?!(?:' . Excluded . ')\")'",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The guard only says which members the run may skip. Without a key to look for, a stricter one leaves them to the exact walk, which skips them as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Ws := \"[ \\t\\r\\n]*+\"",
+			"original": "\"[ \\t\\r\\n]*+\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast := 0, Lossless := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every call where that value is read gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonSkipValue(&text, &pos, depth, WellFormed := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every call where that value is read gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !RegExMatch(text, '[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]')",
+			"original": "'[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]'",
+			"replacement": "\"\"",
+			"reason": "The shortcut only saves time: a text with nothing to escape goes through the escapes unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !Sets.Has(WellFormed) {",
+			"original": "!Sets.Has(WellFormed)",
+			"replacement": "(true)",
+			"reason": "The patterns kept would be built again the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (SubStr(text, pos, 1) == \"-\")",
+			"original": "\"-\"",
+			"replacement": "\"\"",
+			"reason": "The run measured below takes the sign too."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09) {",
+			"original": "(code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09)",
+			"replacement": "(true)",
+			"reason": "The span of whitespace is empty where there is none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (found && match.Len > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty match moves nothing and closes nothing, so the exact walk follows as without a match."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"original": "(pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"replacement": "(false)",
+			"reason": "The loop meets the same character next and refuses it with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if InStr(Key, \"\\E\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A key refused by the run alone is found by the exact walk."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if found",
+			"original": "found",
+			"replacement": "(false)",
+			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if found {",
+			"original": "found",
+			"replacement": "(false)",
+			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, \"`t\", \"\\t\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched holds no letter, so its case cannot matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(text, \"\\\", \"\\\\\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched holds no letter, so its case cannot matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "return _JsonMemberSpanTreeAt(&text, &position, wellFormed, [], 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The list of parts is empty, so either number is past its end."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "useRun := selective && selection.Run != \"\" && depth + 3 <= JSON_MAX_NESTING_DEPTH",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "One level below the limit the run is not tried, and the exact walk reads the members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "val := _JsonParseValue(&text, &pos, 0, 0, true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second number says that there are no fast patterns. With the other one each search for them raises in its try, and the exact walk reads the value as it does without them. The depth, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "wanted[key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Mod(Bytes.Size - 2, 2)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Two more or two less bytes leave the size as odd or as even as it was."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "return Units ? StrGet(Bytes.Ptr + 2, -Units, \"UTF-16\") : \"\"",
+			"original": "-",
+			"replacement": "",
+			"reason": "The line above has refused every zero unit, so reading at most that many units and reading exactly that many give the same text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "&MigratedOverrides := 0, &OutdatedEntries := 0, &AdmittedSnapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Applied += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The callers only ask whether something was applied: any count but zero is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Applied += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The callers only ask whether something was applied: any count but zero is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Keys.CaseSense := \"On\"",
+			"original": "Keys.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Parts.Push(Key), Parts.Push(\"_\")",
+			"original": "\"_\"",
+			"replacement": "\"\"",
+			"reason": "The last part is cut off by the callee, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Reported[FilePath][Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "SkippedSections[CurrentSection] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "TomlConfigUnknownKind(Features, SectionPath, Key, &ForeignOwner := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "and SubStr(Trimmed, StrLen(Trimmed), 1) == \"]\") {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only one character is left from the last one on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if !(Entry is Map) || Entry.Get(\"type\", \"\") != \"feature\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any other word than « feature » gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
+			"original": "2",
+			"replacement": "3",
+			"reason": "An empty text is read the same way by the reader of plain values."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Two quotes alone hold an empty text, which the base reader of the next lines gives as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Namespaces[Section] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "RightFields.CaseSense := \"On\"",
+			"original": "RightFields.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_ConfigTomlBootReadMemo := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject of it: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_TomlReadFailures[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if !IsSet(ConfigurationFile) || ConfigurationFile == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No file is kept under an empty name, so the next test ends the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
+			"original": "DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot\n\t\t\t|| CompareOwner != _ConfigTomlSnapshotEqual",
+			"replacement": "(false)",
+			"reason": "The name of a function cannot be assigned: both sides are always the same object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if IsObject(Value) {",
+			"original": "IsObject(Value)",
+			"replacement": "(true)",
+			"reason": "A shortcut: the same function compares two plain values the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if Right.CaseSense != \"On\" {",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "The copy it then makes of a Map that tells cases apart holds the same members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if Value is Map && ((Canonical != \"\" && Namespaces.Has(Canonical))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No namespace has an empty name."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "|| CompareOwner != _ConfigTomlSnapshotEqual",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function cannot be assigned: both sides are always the same object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Descendants := false",
+			"original": "Descendants := false",
+			"replacement": "",
+			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Descendants := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "HeaderSource .= \"`n\"",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Headers := [], RecordIndex := 0, HeaderSource := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A line that assigns nothing changes no answer about the headers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "KeyParts := TOML_ParseKeyPath(KeyText, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The same key was read strictly with the document."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Owners[_TOML_ConfigPathName(Parts)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Parts := TOML_ParseKeyPath(Prefix, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Parts := TOML_ParseKeyPath(Update.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "PrefixParts := TOML_ParseKeyPath(ParentPrefix, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Raw := Trim(SubStr(Record, SplitPosition), \" \" . Chr(9) . Chr(13) . Chr(10))",
+			"original": "10",
+			"replacement": "11",
+			"reason": "A record is trimmed before it is cut, and a line break cannot stand between its « = » and its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Sealed[Value] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SeenMembers.CaseSense := \"On\"",
+			"original": "SeenMembers.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SeenMembers[MemberRoot] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Seen[Current] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Segments := TOML_ParseKeyPath(_TOML_DocumentToken(Member, &Position, \"=\"), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The member comes from a document whose keys were read strictly, and the two readings only differ on a key this reader refuses."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 1",
+			"original": "SpanEnd := Position + 1",
+			"replacement": "",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 2",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 2",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "TOML_ParseDocumentShared(Source, &Records := 0, &Physical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "UpdateParts := TOML_ParseKeyPath(ParentUpdate.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "_TOML_DocumentToken(RecordText, &InlinePosition, Chr(0), , , , true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The character only says where to stop, and a document that was read holds neither of the two: both are control characters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "_TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, Canonical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array counts as records already read: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "else if !(Segment == Segments[Index])",
+			"original": "!(Segment == Segments[Index])",
+			"replacement": "(false)",
+			"reason": "The two paths were found equal over that length a few lines above."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "global _TOML_DocumentSlowSteps := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only how much the count grows is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"original": "!Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"original": "!Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || Original[\"blocked\"] || Desired[\"blocked\"]",
+			"original": "!Original[\"found\"] || Original[\"blocked\"] || Desired[\"blocked\"]",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !TOML_SameValue(TOML_ParseDocument(Candidate), Expected)",
+			"original": "!TOML_SameValue(TOML_ParseDocument(Candidate), Expected)",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Content != \"\" && Separator != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A record of the user stands there before any new section, and adding an empty text adds nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if HeaderSource != \"\" && !TOML_EndsWithLineBreak(HeaderSource)",
+			"original": "!=",
+			"replacement": "=",
+			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if MemberToken == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An inline table with an empty member was refused when the document was read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if OtherIndex == ArrayCandidateIndex",
+			"original": "OtherIndex == ArrayCandidateIndex",
+			"replacement": "(false)",
+			"reason": "A path compared with itself is neither shorter nor earlier."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Path.Length <= Segments.Length",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A path that is no longer than the member it is under leaves nothing to insert, and the call for an empty path answers false whatever the member holds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Path.Length <= Segments.Length",
+			"original": "Path.Length <= Segments.Length",
+			"replacement": "(false)",
+			"reason": "A path that is no longer than the member it is under leaves nothing to insert, and the call for an empty path answers false whatever the member holds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if PhysicalRecord.Kind != \"header\" || SubStr(Trim(PhysicalRecord.Text), 1, 2) == \"[[\"",
+			"original": "\"[[\"",
+			"replacement": "\"\"",
+			"reason": "The name of a table array never holds a table, so owning it keeps nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Raw == \"true\" || Raw == \"false\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A shortcut: TOML_CoerceValue below reads the two words the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if StrLen(Raw) >= 2 && SubStr(Raw, 1, 1) == Chr(34) && SubStr(Raw, -1) == Chr(34)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A shortcut: TOML_CoerceValue below decodes such a text the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Delimiter, 1, 1) == Chr(39)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The delimiter is the same quote three times, so its second character is its first. The other 1 of the line, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Raw, SpanStart, 1) != \"{\" || SubStr(Raw, SpanEnd, 1) != \"}\"",
+			"original": "SubStr(Raw, SpanStart, 1) != \"{\" || SubStr(Raw, SpanEnd, 1) != \"}\"",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Trim(PhysicalRecord.Text), 1, 2) != \"[[\"",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The question asked next answers the same for the header of a table array."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Trim(SubStr(Body, Position), \" \" . Chr(9) . Chr(13) . Chr(10)) != \"\"",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "An empty token that no comma ends stands at the end of the text: nothing is left to trim."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Type(Position) == \"Integer\" && Position > 0",
+			"original": "\"Integer\"",
+			"replacement": "\"\"",
+			"reason": "Without the native search the loop below takes the same characters one by one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "The caller asks only whether a place was found."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Of the « return false » of the file, the one after « Segment == Segments[Index] » cannot run: a path under a member starts with all its segments, which the lines above have just compared. The others, spelled the same, are killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The canonical TOML candidate changed a foreign table array\")",
+			"original": "\"The canonical TOML candidate changed a foreign table array\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The canonical TOML candidate differs outside its retained table arrays\")",
+			"original": "\"The canonical TOML candidate differs outside its retained table arrays\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The physical TOML candidate differs from the requested model\")",
+			"original": "\"The physical TOML candidate differs from the requested model\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "while InStr(\" \" . Chr(9), SubStr(Body, Next, 1)) && Next <= StrLen(Body)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only a blank that ends the text tells them apart, and neither it nor the empty text after it is the line feed the next line looks for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "while InlinePosition <= StrLen(RecordText) && InStr(\" \" . Chr(9), SubStr(RecordText, InlinePosition, 1))",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only a blank that ends the text tells them apart, and neither it nor the empty text after it is the brace the next line requires."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "Content := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The next try writes it, or the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "Content := \"\"",
+			"original": "Content := \"\"",
+			"replacement": "",
+			"reason": "The next try writes it, or the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingEscaped := false",
+			"original": "PendingEscaped := false",
+			"replacement": "",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingQuote := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingVal  := \"\"   ; accumulated raw characters of the multi-line value",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingVal := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreserveBooleanLiterals := false, &DiscardedArrays := 0, SectionFilter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is set before it is read, and only an object is a filter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if !Sections.Has(Section)",
+			"original": "!Sections.Has(Section)",
+			"replacement": "(false)",
+			"reason": "The header of the section made it already."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if (Line = \"\" || SubStr(Line, 1, 1) = \"#\")",
+			"original": "(Line = \"\" || SubStr(Line, 1, 1) = \"#\")",
+			"replacement": "(false)",
+			"reason": "A shortcut: an empty line and a comment hold no assignment, which the next test finds too."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if (Value == true or Value == 1)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "AutoHotkey writes « true » as the number 1: both comparisons are the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "try FSEnsureDirectoryStrict(SubStr(FilePath, 1, InStr(FilePath, \"\\\", , -1) - 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path of the file never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, are killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "HS_EntryActionFields(Entry, &Refusal := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "Value := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that no table was read and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "Value := Delimiter ? _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1))) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that no table was read and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "and SubStr(Trimmed, StrLen(Trimmed), 1) == Q) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only one character is left from the last one on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if !Delimiter",
+			"original": "!Delimiter",
+			"replacement": "(false)",
+			"reason": "A line without an assignment is then read as a value, which is no table: the answer is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"reason": "The comment is cut a few lines below, and nothing that is read there begins with « # »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"reason": "The comment is cut a few lines below, and nothing that is read there begins with « # »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The comment is cut a few lines below, and no line of the metadata holds « # » there before its cut."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if Reads.Get(Owner.key, 0) == Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner is an object: no number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "AfterJoiner := false",
+			"original": "AfterJoiner := false",
+			"replacement": "",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "AfterJoiner := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\")",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The number only bounds what may be written, and the buffer is sized for the whole text, so neither bound is ever reached. The other « - » of the line, where there is one, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "ByteLen += StrPut(Ch, Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\") - 1",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The character written here is always « % », the same byte in every encoding of the system."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "ByteLen += StrPut(Ch, Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\") - 1",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The number only bounds what may be written, and the buffer is sized for the whole text, so neither bound is ever reached. The other « - » of the line, where there is one, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Joins := Previous >= 0 && (_TextExtendsCluster(Code) || AfterJoiner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A text holds no character zero, so what came before is negative or at least one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Joins := Previous >= 0 && (_TextExtendsCluster(Code) || AfterJoiner",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A text holds no character zero, so what came before is negative or at least one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "LiteralLength := NextEscape ? NextEscape - Pos : Len - Pos + 1",
+			"original": "-",
+			"replacement": "+",
+			"reason": "After the last « % » the length may be any number that reaches the end: SubStr stops there and the loop ends. The « - » before it, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "LiteralLength := NextEscape ? NextEscape - Pos : Len - Pos + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "After the last « % » the length may be any number that reaches the end: SubStr stops there and the loop ends. The « - » before it, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "NextEscape := InStr(s, \"%\", false, Pos + 1)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The searched « % » has no case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Previous := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative number means that no character came before: the first test of it is « Previous >= 0 »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "RegionalOpen := false",
+			"original": "RegionalOpen := false",
+			"replacement": "",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "RegionalOpen := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if (Ch == \"%\" and Pos + 2 <= Len) {",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A « % » followed by fewer than two characters is no pair of hexadecimal digits: the next lines copy it as it is, as the other branch does."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if End > 0 && _TextCodepointStart(Text, End + 1) == End",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no unit allowed the second condition compares 1 with 0 and refuses it as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if StrLen(Text) <= MaxUnits",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The shortcut only saves time: the first MaxUnits units of a text that fits are the whole text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if StrLen(Text) <= MaxUnits",
+			"original": "StrLen(Text) <= MaxUnits",
+			"replacement": "(false)",
+			"reason": "The shortcut only saves time: the first MaxUnits units of a text that fits are the whole text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
+			"source": "global _UiStyleAppliedKey := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No system state is written with either word, so the first one is always applied."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
+			"source": "if (w > sharedW)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A width equal to the widest one leaves it as it is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "MsgSub     := unset",
+			"original": "MsgSub     := unset",
+			"replacement": "",
+			"reason": "A property set to no value is a property never set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "_RunScript(Js, OnResult := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every call gives the value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if (Ev is Map && Ev.Has(\"host\") && Ev.Has(\"path\"))",
+			"original": "(Ev is Map && Ev.Has(\"host\") && Ev.Has(\"path\"))",
+			"replacement": "(true)",
+			"reason": "What is no such page raises inside the try on the next line, which does nothing then."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "if this.CloseRequested",
+			"original": "this.CloseRequested",
+			"replacement": "(false)",
+			"reason": "Nothing is done before the same question is asked again a few lines below; where something is, the change is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The callers of this step do not read its answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ModifyLink(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ModifyMagicKey(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "PromptHotstringsBackspaceRestoreWindowMs(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "SetHotstringsCascadeMaxArrows(Arrows, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsBackspaceRestore(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsClickResetsWord(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "ToggleHotstringsWordResetFlag(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_EditorReloadAfterCommit(ReloadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_MagicKeyEditorGui := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only asked whether it is a window."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_MagicKeyEditorStopDebt := false",
+			"original": "_MagicKeyEditorStopDebt := false",
+			"replacement": "",
+			"reason": "Only a capture still held leaves a debt, and none is held where the line stands."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
+			"source": "_PersonalInfoReportSaveFailure(NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "ClearDequeue := false, ExpectedRequestSerial := -1,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Each of the three callers gives this argument."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "CommitError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Cy := 0",
+			"original": "Cy := 0",
+			"replacement": "",
+			"reason": "AutoHotkey sets the four or the two values, or raises: then none is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "G := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "LifecyclePlan := 0, CommitFn := 0, &Breakdown := unset, PositionContext := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "NavSwapCommitted := true",
+			"original": "NavSwapCommitted := true",
+			"replacement": "",
+			"reason": "The surface was marked as swapped just before, which already keeps the fence from being given up."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Nb := 0",
+			"original": "Nb := 0",
+			"replacement": "",
+			"reason": "Every branch below sets the three colors, and what one sets to 0 already held 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Ng := 0.0",
+			"original": "Ng := 0.0",
+			"replacement": "",
+			"reason": "Every branch below sets the three colors, and what one sets to 0 already held 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Nr := 0",
+			"original": "Nr := 0",
+			"replacement": "",
+			"reason": "Every branch below sets the three colors, and what one sets to 0 already held 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "NumPut(\"UInt\", 0, BmpInfo, 16)   ; biCompression = BI_RGB",
+			"original": "NumPut(\"UInt\", 0, BmpInfo, 16)",
+			"replacement": "",
+			"reason": "The header was made of zeros."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Parts := StrSplit(Result.Get(\"Text\", \"\"), \"`n\", \"`r\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "One line is no more four coordinates than none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Reuse.Border := 0",
+			"original": "Reuse.Border := 0",
+			"replacement": "",
+			"reason": "For a parked window nobody else holds this record, which ends with the call. For a visible one, whose record is given back, the same removal is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "UiaSkippedForIdle := (A_TimeIdlePhysical < TOOLTIP_UIA_IDLE_REQUIRED_MS)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The idle time is read from the clock on this line: no test can hold it at the exact limit, where one millisecond decides."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "Ww := 0",
+			"original": "Ww := 0",
+			"replacement": "",
+			"reason": "AutoHotkey sets the four or the two values, or raises: then none is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipAnnouncePresented(Items, Surface, ScreenReaderFn := 0, AnnounceFn := 0, SwitchFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipBuildBorder(X, Y, W, H, Target := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "_TooltipUiaProbePending := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every reader asks IsObject first, and true is no more an object than false is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !IsObject(Border)",
+			"original": "!IsObject(Border)",
+			"replacement": "(false)",
+			"reason": "What follows does nothing with a number, or raises inside a \"try\" whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !IsObject(Parked)",
+			"original": "!IsObject(Parked)",
+			"replacement": "(false)",
+			"reason": "What follows does nothing with a number, or raises inside a \"try\" whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !PositionCurrent",
+			"original": "!PositionCurrent",
+			"replacement": "(false)",
+			"reason": "Nothing reads the choice it changes any more: the publication below asks the position itself."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if !PositionCurrent",
+			"original": "!PositionCurrent",
+			"replacement": "(true)",
+			"reason": "Nothing reads the choice it changes any more: the publication below asks the position itself."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (D > 0 and (EffectiveDur == 0 or D < EffectiveDur))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two equal durations give the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (PoolKey = \"\" || !_TooltipBorderPool.Has(PoolKey))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No border is kept under an empty key, so the second condition gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
+			"source": "if (Remaining > Bounds.LatestMs)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two equal times give the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "Discarded := 0, ObjectLength := 0, DigestLength := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Windows writes this value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "return Buffer(0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "An empty buffer has no byte to fill. The other zero, its size, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "global _BOOT_PROFILE_LAST  := 0  ; A_TickCount captured at the previous mark",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only after BootProfile_Begin or the first mark has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "_BOOT_PROFILE_LAST  := 0",
+			"original": "_BOOT_PROFILE_LAST  := 0",
+			"replacement": "",
+			"reason": "The line above resets the start, and a start of 0 makes the next mark or Begin write this value before reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "_BootProfileStampStore(Op, PhaseName := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only a caller that drains leaves the name out, and draining reads no name."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "Stamps := _BootProfileStampStore(\"drain\")",
+			"original": "\"drain\"",
+			"replacement": "\"\"",
+			"reason": "Every word but \"push\" drains."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "BootProfile_CompletedBootMs(Completed := -1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every negative number asks for the recorded total, and is not kept."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "return _BootProfileCompletedStore(Completed >= 0 ? \"record\" : \"read\", Completed)",
+			"original": "\"read\"",
+			"replacement": "\"\"",
+			"reason": "Every word but \"record\" and \"reset\" only reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "_BootProfileCompletedStore(Op, Completed := -1) {",
+			"original": "-",
+			"replacement": "",
+			"reason": "Only \"record\" reads this argument, and it is always given with it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "_BootProfileCompletedStore(Op, Completed := -1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only \"record\" reads this argument, and it is always given with it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "Creation := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "ExitT    := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "KernelT  := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "UserT    := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "UserT    := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "NowFt := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "NowFt := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte of this buffer before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
+			"source": "StartedMs := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only while a menu waits, and entering it has written this value."
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
@@ -2903,1497 +4786,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "With no streak there is nothing to close."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "Cause := Report.Get(\"cause\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Neither value is a canonical key."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Neither value is a canonical key."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "Claimed := Report.Get(\"kind\", 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Neither value is of the kind asked for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "Definition := Contract.Policy[\"causes\"].Get(Cause, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Neither value is of the kind asked for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "Policy := JsonParse(FileRead(_SharedDir . \"\\core\\network\\data\\managed_network.json\", \"UTF-8\"))",
-			"original": "\"UTF-8\"",
-			"replacement": "\"\"",
-			"reason": "The words of the policy are plain letters."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "Presentation := Policy is Map ? _ManagedNetwork_Get(Policy, \"presentation\") : 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Neither value is of the kind asked for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical turns on with an empty argument as it does with \"On\"."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
-			"reason": "The section keeps a timer from coming between two assignments on adjacent lines, where no test can place one; the variable holds the same state since the start of the function."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "Value := Report.Get(Name, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Neither value is of the kind asked for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "if !(Action is Map) || !(Action.Get(\"id\", 0) is String) || !(Action.Get(\"label_key\", 0) is String)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Neither value is of the kind asked for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "if !(Report is Map)",
-			"original": "!(Report is Map)",
-			"replacement": "(false)",
-			"reason": "The next line raises into the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "if !(Report is Map) || !(Report.Get(\"actions\", 0) is Array)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Neither value is of the kind asked for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "if Definition is Map && Report.Get(\"message_key\", \"\") == Definition[\"message_key\"]",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Neither value is a canonical key."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
-			"source": "if Receipt.Count == 0 && Http.Status > 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "No HTTP status is 1."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "Key := \"\"",
-			"original": "Key := \"\"",
-			"replacement": "",
-			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "Policy := JsonParse(FSReadStrict(_SharedDir . \"\\core\\network\\data\\proxy_policy.json\")).Get(\"loopback\", 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A field that is missing is refused by the next test, whichever of the two values stands for it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "Req.SetManagedRouting(0, () => _HTTP_REQUEST_GENERATION == MyGeneration && _HTTP_ACTIVE_REQUEST == Req)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every reader asks whether the value is an object, a Map or a function: no number is one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "Resolved.Get(\"_proxy_config_identity\", \"\"))))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A field that is missing is refused by the next test, whichever of the two values stands for it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "_HTTP_REQUEST_GENERATION += 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only the difference between two of these numbers is ever read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "for Side in [Head, 0, Tail] {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The item is no object."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "if Groups != \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A key is never empty."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "if Groups != \"\"",
-			"original": "Groups != \"\"",
-			"replacement": "(true)",
-			"reason": "A key is never empty."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "if _HTTP_ACTIVE_REQUEST != 0 {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The try drops what a call on a number raises."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "if _HTTP_ACTIVE_REQUEST != 0 {",
-			"original": "_HTTP_ACTIVE_REQUEST != 0",
-			"replacement": "(true)",
-			"reason": "The try drops what a call on a number raises."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
-			"source": "while !Request.WaitForResponse(0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The function does not read this argument."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "cbData    := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "cbData    := 0",
-			"original": "cbData    := 0",
-			"replacement": "",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "flags := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "guid := Buffer(16, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The value is written over before it is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "guid := Buffer(16, 0)",
-			"original": "16",
-			"replacement": "17",
-			"reason": "A buffer longer than what is written and read changes nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "hClient          := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "hClient          := 0",
-			"original": "hClient          := 0",
-			"replacement": "",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "if (NI_WLAN_CACHE_AT != 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "It matters only in the first two seconds after Windows started."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "if (signal_pct > 100)",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Both read 100 once rounded."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "pData     := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "pData     := 0",
-			"original": "pData     := 0",
-			"replacement": "",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "pIfaceList       := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "pIfaceList       := 0",
-			"original": "pIfaceList       := 0",
-			"replacement": "",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "pdwNeg := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "pdwNeg := 0",
-			"original": "pdwNeg := 0",
-			"replacement": "",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "signal_pct := info.Get(\"signal_pct\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A text is no Number."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "valueType := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/info.ahk",
-			"source": "valueType := 0",
-			"original": "valueType := 0",
-			"replacement": "",
-			"reason": "Windows writes the value, or its result code keeps it from being read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "&& StrCompare(Stored, _ProxyOverrideStored, true) == 0",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The question guards against a publication in between, and is the same one otherwise."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "&& StrCompare(Stored, _ProxyOverrideStored, true) == 0",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The question guards against a publication in between, and is the same one otherwise."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "BootSource := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Neither value is of the kind asked for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "ExactContent := false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Neither value is of the kind asked for."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "Path := IsSet(ConfigurationFile) ? ConfigurationFile : \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The path is not read without a snapshot."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical turns on with an empty argument as it does with \"On\"."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "if !(Data is Map) || Data.Get(\"schema_version\", 0) != 1 || Data.Get(\"default\", 0) !== \"\"",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A declaration without « default » is refused either way: no number is the empty text. The other 0 of the line, spelled the same, is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "if !ProxyOverride_IsSealed(Stored)",
-			"original": "!ProxyOverride_IsSealed(Stored)",
-			"replacement": "(false)",
-			"reason": "The decryption gives back a text without its mark as it is."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "if ExactContent is String {",
-			"original": "ExactContent is String",
-			"replacement": "(true)",
-			"reason": "Neither names a configuration file."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The encryption gives an envelope or nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "The encryption gives an envelope or nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
-			"source": "|| !(Data.Get(\"storage_key\", 0) is String) || !(Data.Get(\"direct\", 0) is String)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The value stands for a missing member and only its type is asked for: 0 and 1 are both numbers."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/adapters/wifi_probe.ahk",
-			"source": "_NI_NewWifiProbeSample() => Buffer(NI_WIFI_PROBE_SSID_OFFSET + NI_WLAN_MAX_SSID_LEN + 4, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The buffer is read only once Windows filled it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/proxy_override.ahk",
-			"source": "&& StrCompare(Path, Source.Path, true) == 0",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The two paths hold the same value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/network/proxy_override.ahk",
-			"source": "if !(Stored is String)",
-			"original": "!(Stored is String)",
-			"replacement": "(false)",
-			"reason": "The value is refused as unusable right after."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "\"element\", \"\\G()\" . Ws . Scalar . Ws . \"([,\\]])\")",
-			"original": "\"element\"",
-			"replacement": "\"\"",
-			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "\"member\", \"\\G\" . Key . Scalar . Ws . \"([,}])\",",
-			"original": "\"member\"",
-			"replacement": "\"\"",
-			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": ". \"|\\[(?:\" . Item . \"(?:,\" . Item . \")*+|\" . Ws . \")\\])\"",
-			"original": "\"|\\[(?:\"",
-			"replacement": "\"\"",
-			"reason": "Without it the pattern does not compile, and the try around each use gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "Excluded .= (Excluded == \"\" ? \"\" : \"|\") . \"\\Q\" . Key . \"\\E\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The empty alternative it adds only leaves an empty key to the exact walk."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "Ws := \"[ \\t\\r\\n]*+\"",
-			"original": "\"[ \\t\\r\\n]*+\"",
-			"replacement": "\"\"",
-			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "_JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast := 0, Lossless := false) {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every call where that value is read gives it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "_JsonSkipValue(&text, &pos, depth, WellFormed := false) {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every call where that value is read gives it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if !RegExMatch(text, '[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]')",
-			"original": "'[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]'",
-			"replacement": "\"\"",
-			"reason": "The shortcut only saves time: a text with nothing to escape goes through the escapes unchanged."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if !Sets.Has(WellFormed) {",
-			"original": "!Sets.Has(WellFormed)",
-			"replacement": "(true)",
-			"reason": "The patterns kept would be built again the same."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if (SubStr(text, pos, 1) == \"-\")",
-			"original": "\"-\"",
-			"replacement": "\"\"",
-			"reason": "The run measured below takes the sign too."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if (code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09) {",
-			"original": "(code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09)",
-			"replacement": "(true)",
-			"reason": "The span of whitespace is empty where there is none."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if (found && match.Len > 0) {",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "An empty match moves nothing and closes nothing, so the exact walk follows as without a match."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
-			"original": "(pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
-			"replacement": "(false)",
-			"reason": "The loop meets the same character next and refuses it with the same words."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if InStr(Key, \"\\E\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A key refused by the run alone is found by the exact walk."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if found",
-			"original": "found",
-			"replacement": "(false)",
-			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if found {",
-			"original": "found",
-			"replacement": "(false)",
-			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "out := StrReplace(out, \"`t\", \"\\t\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The text searched holds no letter, so its case cannot matter."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "out := StrReplace(text, \"\\\", \"\\\\\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The text searched holds no letter, so its case cannot matter."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "useRun := selective && selection.Run != \"\" && depth + 3 <= JSON_MAX_NESTING_DEPTH",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "One level below the limit the run is not tried, and the exact walk reads the members."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "wanted[key] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the presence of the key is asked for, never its value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "&MigratedOverrides := 0, &OutdatedEntries := 0, &AdmittedSnapshot := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The callee writes this variable before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "Parts.Push(Key), Parts.Push(\"_\")",
-			"original": "\"_\"",
-			"replacement": "\"\"",
-			"reason": "The last part is cut off by the callee, whatever it says."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "SkippedSections[CurrentSection] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the presence of the key is asked for, never its value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "TomlConfigUnknownKind(Features, SectionPath, Key, &ForeignOwner := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The callee writes this variable before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "and SubStr(Trimmed, StrLen(Trimmed), 1) == \"]\") {",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only one character is left from the last one on."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "if !(Entry is Map) || Entry.Get(\"type\", \"\") != \"feature\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Any other word than « feature » gives the same refusal."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
-			"original": "2",
-			"replacement": "3",
-			"reason": "An empty text is read the same way by the reader of plain values."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
-			"original": ">=",
-			"replacement": ">",
-			"reason": "Two quotes alone hold an empty text, which the base reader of the next lines gives as well."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "Namespaces[Section] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the presence of the key is asked for, never its value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "RightFields.CaseSense := \"On\"",
-			"original": "RightFields.CaseSense := \"On\"",
-			"replacement": "",
-			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "_ConfigTomlBootReadMemo := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every reader asks IsObject of it: neither number is an object."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "_TomlReadFailures[Path] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the presence of the key is asked for, never its value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if !IsSet(ConfigurationFile) || ConfigurationFile == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "No file is kept under an empty name, so the next test ends the same way."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
-			"original": "DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot\n\t\t\t|| CompareOwner != _ConfigTomlSnapshotEqual",
-			"replacement": "(false)",
-			"reason": "The name of a function cannot be assigned: both sides are always the same object."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if IsObject(Value) {",
-			"original": "IsObject(Value)",
-			"replacement": "(true)",
-			"reason": "A shortcut: the same function compares two plain values the same way."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if Right.CaseSense != \"On\" {",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "The copy it then makes of a Map that tells cases apart holds the same members."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if Value is Map && ((Canonical != \"\" && Namespaces.Has(Canonical))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "No namespace has an empty name."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "|| CompareOwner != _ConfigTomlSnapshotEqual",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The name of a function cannot be assigned: both sides are always the same object."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "Descendants := false",
-			"original": "Descendants := false",
-			"replacement": "",
-			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "Descendants := false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "HeaderSource .= \"`n\"",
-			"original": "\"`n\"",
-			"replacement": "\"\"",
-			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "Headers := [], RecordIndex := 0, HeaderSource := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A line that assigns nothing changes no answer about the headers."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "KeyParts := TOML_ParseKeyPath(KeyText, true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The same key was read strictly with the document."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "Owners[_TOML_ConfigPathName(Parts)] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the presence of the key is asked for, never its value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "Parts := TOML_ParseKeyPath(Prefix, true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "PrefixParts := TOML_ParseKeyPath(ParentPrefix, true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "Raw := Trim(SubStr(Record, SplitPosition), \" \" . Chr(9) . Chr(13) . Chr(10))",
-			"original": "10",
-			"replacement": "11",
-			"reason": "A record is trimmed before it is cut, and a line break cannot stand between its « = » and its value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "Sealed[Value] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the presence of the key is asked for, never its value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "Seen[Current] := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the presence of the key is asked for, never its value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "SpanEnd := Position + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "SpanEnd := Position + 1",
-			"original": "SpanEnd := Position + 1",
-			"replacement": "",
-			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "SpanEnd := Position + 2",
-			"original": "+",
-			"replacement": "-",
-			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "SpanEnd := Position + 2",
-			"original": "2",
-			"replacement": "3",
-			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The callee writes this variable before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "TOML_ParseDocumentShared(Source, &Records := 0, &Physical := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The callee writes this variable before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "UpdateParts := TOML_ParseKeyPath(ParentUpdate.Section, true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "_TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, Canonical := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Only an Array counts as records already read: neither number is one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "else if !(Segment == Segments[Index])",
-			"original": "!(Segment == Segments[Index])",
-			"replacement": "(false)",
-			"reason": "The two paths were found equal over that length a few lines above."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "global _TOML_DocumentSlowSteps := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Only how much the count grows is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if !Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if !Original[\"found\"] || !(Original[\"value\"] is Array)",
-			"original": "!Original[\"found\"] || !(Original[\"value\"] is Array)",
-			"replacement": "(false)",
-			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if !Original[\"found\"] || Original[\"blocked\"] || Desired[\"blocked\"]",
-			"original": "!Original[\"found\"] || Original[\"blocked\"] || Desired[\"blocked\"]",
-			"replacement": "(false)",
-			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if !TOML_SameValue(TOML_ParseDocument(Candidate), Expected)",
-			"original": "!TOML_SameValue(TOML_ParseDocument(Candidate), Expected)",
-			"replacement": "(false)",
-			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if Content != \"\" && Separator != \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A record of the user stands there before any new section, and adding an empty text adds nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if HeaderSource != \"\" && !TOML_EndsWithLineBreak(HeaderSource)",
-			"original": "!=",
-			"replacement": "=",
-			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if MemberToken == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An inline table with an empty member was refused when the document was read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if OtherIndex == ArrayCandidateIndex",
-			"original": "OtherIndex == ArrayCandidateIndex",
-			"replacement": "(false)",
-			"reason": "A path compared with itself is neither shorter nor earlier."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if PhysicalRecord.Kind != \"header\" || SubStr(Trim(PhysicalRecord.Text), 1, 2) == \"[[\"",
-			"original": "\"[[\"",
-			"replacement": "\"\"",
-			"reason": "The name of a table array never holds a table, so owning it keeps nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if Raw == \"true\" || Raw == \"false\"",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A shortcut: TOML_CoerceValue below reads the two words the same way."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if StrLen(Raw) >= 2 && SubStr(Raw, 1, 1) == Chr(34) && SubStr(Raw, -1) == Chr(34)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A shortcut: TOML_CoerceValue below decodes such a text the same way."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if SubStr(Raw, SpanStart, 1) != \"{\" || SubStr(Raw, SpanEnd, 1) != \"}\"",
-			"original": "SubStr(Raw, SpanStart, 1) != \"{\" || SubStr(Raw, SpanEnd, 1) != \"}\"",
-			"replacement": "(false)",
-			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if SubStr(Trim(PhysicalRecord.Text), 1, 2) != \"[[\"",
-			"original": "2",
-			"replacement": "3",
-			"reason": "The question asked next answers the same for the header of a table array."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if Trim(SubStr(Body, Position), \" \" . Chr(9) . Chr(13) . Chr(10)) != \"\"",
-			"original": "\" \"",
-			"replacement": "\"\"",
-			"reason": "An empty token that no comma ends stands at the end of the text: nothing is left to trim."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if Type(Position) == \"Integer\" && Position > 0",
-			"original": "\"Integer\"",
-			"replacement": "\"\"",
-			"reason": "Without the native search the loop below takes the same characters one by one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "return 0",
-			"original": "0",
-			"replacement": "\"\"",
-			"reason": "The caller asks only whether a place was found."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "throw ValueError(\"The physical TOML candidate differs from the requested model\")",
-			"original": "\"The physical TOML candidate differs from the requested model\"",
-			"replacement": "\"\"",
-			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "PendingEscaped := false",
-			"original": "PendingEscaped := false",
-			"replacement": "",
-			"reason": "The line that opens the next list sets it again before it is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "PendingQuote := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The line that opens the next list sets it again before it is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "PendingVal  := \"\"   ; accumulated raw characters of the multi-line value",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The line that opens the next list sets it again before it is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "PendingVal := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The line that opens the next list sets it again before it is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "PreserveBooleanLiterals := false, &DiscardedArrays := 0, SectionFilter := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The count is set before it is read, and only an object is a filter."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical turns on with an empty argument as it does with \"On\"."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "if !Sections.Has(Section)",
-			"original": "!Sections.Has(Section)",
-			"replacement": "(false)",
-			"reason": "The header of the section made it already."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "if (Line = \"\" || SubStr(Line, 1, 1) = \"#\")",
-			"original": "(Line = \"\" || SubStr(Line, 1, 1) = \"#\")",
-			"replacement": "(false)",
-			"reason": "A shortcut: an empty line and a comment hold no assignment, which the next test finds too."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "if (Value == true or Value == 1)",
-			"original": "or",
-			"replacement": "and",
-			"reason": "AutoHotkey writes « true » as the number 1: both comparisons are the same one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "HS_EntryActionFields(Entry, &Refusal := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The callee writes this variable before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical turns on with an empty argument as it does with \"On\"."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "Value := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The number means that no table was read and only « is Map » is asked of it: neither number is one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "Value := Delimiter ? _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1))) : 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The number means that no table was read and only « is Map » is asked of it: neither number is one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "and SubStr(Trimmed, StrLen(Trimmed), 1) == Q) {",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only one character is left from the last one on."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if !Delimiter",
-			"original": "!Delimiter",
-			"replacement": "(false)",
-			"reason": "A line without an assignment is then read as a value, which is no table: the answer is the same."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
-			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
-			"replacement": "(false)",
-			"reason": "The comment is cut a few lines below, and nothing that is read there begins with « # »."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
-			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
-			"replacement": "(false)",
-			"reason": "The comment is cut a few lines below, and nothing that is read there begins with « # »."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The comment is cut a few lines below, and no line of the metadata holds « # » there before its cut."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if Reads.Get(Owner.key, 0) == Owner",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The owner is an object: no number is one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "AfterJoiner := false",
-			"original": "AfterJoiner := false",
-			"replacement": "",
-			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "AfterJoiner := false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\")",
-			"original": "-",
-			"replacement": "+",
-			"reason": "The number only bounds what may be written, and the buffer is sized for the whole text, so neither bound is ever reached. The other « - » of the line, where there is one, is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "ByteLen += StrPut(Ch, Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\") - 1",
-			"original": "\"UTF-8\"",
-			"replacement": "\"\"",
-			"reason": "The character written here is always « % », the same byte in every encoding of the system."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "ByteLen += StrPut(Ch, Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\") - 1",
-			"original": "-",
-			"replacement": "+",
-			"reason": "The number only bounds what may be written, and the buffer is sized for the whole text, so neither bound is ever reached. The other « - » of the line, where there is one, is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "Joins := Previous >= 0 && (_TextExtendsCluster(Code) || AfterJoiner",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A text holds no character zero, so what came before is negative or at least one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "Joins := Previous >= 0 && (_TextExtendsCluster(Code) || AfterJoiner",
-			"original": ">=",
-			"replacement": ">",
-			"reason": "A text holds no character zero, so what came before is negative or at least one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "LiteralLength := NextEscape ? NextEscape - Pos : Len - Pos + 1",
-			"original": "-",
-			"replacement": "+",
-			"reason": "After the last « % » the length may be any number that reaches the end: SubStr stops there and the loop ends. The « - » before it, spelled the same, is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "LiteralLength := NextEscape ? NextEscape - Pos : Len - Pos + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "After the last « % » the length may be any number that reaches the end: SubStr stops there and the loop ends. The « - » before it, spelled the same, is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "NextEscape := InStr(s, \"%\", false, Pos + 1)",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The searched « % » has no case."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "Previous := -1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Any negative number means that no character came before: the first test of it is « Previous >= 0 »."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "RegionalOpen := false",
-			"original": "RegionalOpen := false",
-			"replacement": "",
-			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "RegionalOpen := false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "if (Ch == \"%\" and Pos + 2 <= Len) {",
-			"original": "+",
-			"replacement": "-",
-			"reason": "A « % » followed by fewer than two characters is no pair of hexadecimal digits: the next lines copy it as it is, as the other branch does."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "if End > 0 && _TextCodepointStart(Text, End + 1) == End",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "With no unit allowed the second condition compares 1 with 0 and refuses it as well."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "if StrLen(Text) <= MaxUnits",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "The shortcut only saves time: the first MaxUnits units of a text that fits are the whole text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
-			"source": "if StrLen(Text) <= MaxUnits",
-			"original": "StrLen(Text) <= MaxUnits",
-			"replacement": "(false)",
-			"reason": "The shortcut only saves time: the first MaxUnits units of a text that fits are the whole text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
-			"source": "global _UiStyleAppliedKey := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "No system state is written with either word, so the first one is always applied."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/engine/style.ahk",
-			"source": "if (w > sharedW)",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "A width equal to the widest one leaves it as it is."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
-			"source": "MsgSub     := unset",
-			"original": "MsgSub     := unset",
-			"replacement": "",
-			"reason": "A property set to no value is a property never set."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
-			"source": "_RunScript(Js, OnResult := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every call gives the value."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
-			"source": "if (Ev is Map && Ev.Has(\"host\") && Ev.Has(\"path\"))",
-			"original": "(Ev is Map && Ev.Has(\"host\") && Ev.Has(\"path\"))",
-			"replacement": "(true)",
-			"reason": "What is no such page raises inside the try on the next line, which does nothing then."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
-			"source": "if this.CloseRequested",
-			"original": "this.CloseRequested",
-			"replacement": "(false)",
-			"reason": "Nothing is done before the same question is asked again a few lines below; where something is, the change is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The callers of this step do not read its answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "ModifyLink(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "ModifyMagicKey(gui, NewValue, WriterFn := 0, NotifyFn := 0, ReloadFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "PromptHotstringsBackspaceRestoreWindowMs(PromptFn := 0, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "SetHotstringsCascadeMaxArrows(Arrows, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "ToggleHotstringsBackspaceRestore(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "ToggleHotstringsClickResetsWord(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "ToggleHotstringsWordResetFlag(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "_EditorReloadAfterCommit(ReloadFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "_MagicKeyEditorGui := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The value is only asked whether it is a window."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "_MagicKeyEditorStopDebt := false",
-			"original": "_MagicKeyEditorStopDebt := false",
-			"replacement": "",
-			"reason": "Only a capture still held leaves a debt, and none is held where the line stands."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/editors.ahk",
-			"source": "_PersonalInfoReportSaveFailure(NotifyFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "ClearDequeue := false, ExpectedRequestSerial := -1,",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Each of the three callers gives this argument."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "CommitError := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "Cy := 0",
-			"original": "Cy := 0",
-			"replacement": "",
-			"reason": "AutoHotkey sets the four or the two values, or raises: then none is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "G := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "LifecyclePlan := 0, CommitFn := 0, &Breakdown := unset, PositionContext := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "NavSwapCommitted := true",
-			"original": "NavSwapCommitted := true",
-			"replacement": "",
-			"reason": "The surface was marked as swapped just before, which already keeps the fence from being given up."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "Nb := 0",
-			"original": "Nb := 0",
-			"replacement": "",
-			"reason": "Every branch below sets the three colors, and what one sets to 0 already held 0."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "Ng := 0.0",
-			"original": "Ng := 0.0",
-			"replacement": "",
-			"reason": "Every branch below sets the three colors, and what one sets to 0 already held 0."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "Nr := 0",
-			"original": "Nr := 0",
-			"replacement": "",
-			"reason": "Every branch below sets the three colors, and what one sets to 0 already held 0."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "NumPut(\"UInt\", 0, BmpInfo, 16)   ; biCompression = BI_RGB",
-			"original": "NumPut(\"UInt\", 0, BmpInfo, 16)",
-			"replacement": "",
-			"reason": "The header was made of zeros."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "Parts := StrSplit(Result.Get(\"Text\", \"\"), \"`n\", \"`r\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "One line is no more four coordinates than none."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "Critical turns on with an empty argument as it does with \"On\"."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "Reuse.Border := 0",
-			"original": "Reuse.Border := 0",
-			"replacement": "",
-			"reason": "For a parked window nobody else holds this record, which ends with the call. For a visible one, whose record is given back, the same removal is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "UiaSkippedForIdle := (A_TimeIdlePhysical < TOOLTIP_UIA_IDLE_REQUIRED_MS)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The idle time is read from the clock on this line: no test can hold it at the exact limit, where one millisecond decides."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "Ww := 0",
-			"original": "Ww := 0",
-			"replacement": "",
-			"reason": "AutoHotkey sets the four or the two values, or raises: then none is read."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "_TooltipAnnouncePresented(Items, Surface, ScreenReaderFn := 0, AnnounceFn := 0, SwitchFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "_TooltipBuildBorder(X, Y, W, H, Target := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "IsObject and HasMethod refuse any number: 0 and 1 both mean that nothing is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "_TooltipUiaProbePending := false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every reader asks IsObject first, and true is no more an object than false is."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "if !IsObject(Border)",
-			"original": "!IsObject(Border)",
-			"replacement": "(false)",
-			"reason": "What follows does nothing with a number, or raises inside a \"try\" whose catch gives the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "if !IsObject(Parked)",
-			"original": "!IsObject(Parked)",
-			"replacement": "(false)",
-			"reason": "What follows does nothing with a number, or raises inside a \"try\" whose catch gives the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "if !PositionCurrent",
-			"original": "!PositionCurrent",
-			"replacement": "(false)",
-			"reason": "Nothing reads the choice it changes any more: the publication below asks the position itself."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "if !PositionCurrent",
-			"original": "!PositionCurrent",
-			"replacement": "(true)",
-			"reason": "Nothing reads the choice it changes any more: the publication below asks the position itself."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "if (D > 0 and (EffectiveDur == 0 or D < EffectiveDur))",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Two equal durations give the same one."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "if (PoolKey = \"\" || !_TooltipBorderPool.Has(PoolKey))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "No border is kept under an empty key, so the second condition gives the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/ui/ui/tooltip/helpers.ahk",
-			"source": "if (Remaining > Bounds.LatestMs)",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Two equal times give the same one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/timing/engine/config.ahk",

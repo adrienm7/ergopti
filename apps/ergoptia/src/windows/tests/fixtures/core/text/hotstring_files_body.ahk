@@ -154,7 +154,7 @@ Levels.Clear(), BoundSections["cat"] := Map("two", 1), Tell("category with bound
 Ext(Path, Rest*) => LoadExtTomlFile(Path, "label", Rest*)
 Tell("file", () => Ext("V:\shared\cat.toml")), Tell("file with a source", () => Ext("V:\shared\cat.toml", , Page("source"))), Tell("file selected", () => Ext("V:\shared\cat.toml", "one")), Tell("file selected, its source told", () => Ext("V:\shared\cat.toml", "two", Page("source")))
 Tell("file missing", () => Ext("C:\missing.toml")), Tell("file missing, selected", () => Ext("C:\missing.toml", "one")), Tell("file locked", () => Ext("C:\locked.toml")), Tell("file locked, selected", () => Ext("C:\locked.toml", "one")), Tell("file without the section", () => Ext("V:\shared\cat.toml", "none"))
-Tell("file selecting its metadata", () => Ext("V:\shared\cat.toml", "_meta")), Tell("file with a wrong source", () => Ext("V:\shared\cat.toml", , 5)), Tell("file of repeats", () => Ext("C:\MagicKey.toml"))
+Tell("file selecting its metadata", () => Ext("V:\shared\cat.toml", "_meta")), Tell("file with a wrong source", () => Ext("V:\shared\cat.toml", , 5)), Tell("file of repeats", () => Ext("C:\MagicKey.toml")), Disk["C:\plain.toml"] := '[one]`n"m★" = "★n"', Tell("file of plain entries", () => Ext("C:\plain.toml"))
 Own := PersonalFileAdoptedOwner("owned", Body)
 Tell("file adopted", () => Ext("C:\own.toml", , Page("source"), Own)), Tell("file adopted, selected", () => Ext("C:\own.toml", "two", Page("source"), Own)), Tell("file adopted without a source", () => Ext("C:\own.toml", , , Own)), Tell("file adopted by another", () => Ext("C:\own.toml", , Page("source"), 5)), Tell("file adoption refused", () => Ext("C:\own.toml", , Page("source"), Own), Map("authorize1", 0))
 

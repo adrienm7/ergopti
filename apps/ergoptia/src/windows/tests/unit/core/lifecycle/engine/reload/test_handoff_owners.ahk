@@ -101,7 +101,12 @@ _HandoffOwner_Between() {
 		"invoke odd next", "invoke=1 odd=1 next=0 | odd armed 0 owned 10 | authorize launch now" . P.Wait . " / / /",
 		"invoke claim defer odd next next", "invoke=1 claim=record defer=1 odd=1 next=0 next=0 | odd,retry_deferred=1,retry_started=5000 armed 0 owned 10 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / now! reopened! authorize! arm(300) / / / /",
 		"launched as 0, odd meanwhile", "invoke=0 state=" . P.Held . " | odd,launch_tick=0 armed 0 owned 10 | authorize launch E<Reload successor launch failed: the launcher returned no successor process.> / /",
-		"launched as 77, odd meanwhile", "invoke=1 state=" . P.Held . " | refusal_ready" . P.Undone . ",delivery_armed=1,launch_tick=0,stop_acknowledged=1,stop_mode=refuse,stop_origin=pending,stop_reason=the reload record changed while its successor launched" . P.Requested . " armed 1 owned 11 | authorize launch" . P.Killed . P.Stopped . " abort" . P.Refused . "the reload record changed while its successor launched.> arm(1) / /"]
+		"launched as 77, odd meanwhile", "invoke=1 state=" . P.Held . " | refusal_ready" . P.Undone . ",delivery_armed=1,launch_tick=0,stop_acknowledged=1,stop_mode=refuse,stop_origin=pending,stop_reason=the reload record changed while its successor launched" . P.Requested . " armed 1 owned 11 | authorize launch" . P.Killed . P.Stopped . " abort" . P.Refused . "the reload record changed while its successor launched.> arm(1) / /",
+		"finished with nothing to tear down", "invoke=1 claim=record commit=1 end=1 | finished armed 1 owned 00 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / commit / success /",
+		"a reason in another case", "invoke=1 claim=record lowercase=0 | claimed armed 1 owned 10 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / /",
+		"an exit asked again before the successor ended", "invoke=1 prepareexit=0 prepareexit=0 | stopping,stop_deferred=1,stop_mode=abandon,stop_origin=pending,stop_reason=Menu" . P.Requested . ",stop_watch_armed=1 armed 2 owned 10 | authorize launch now" . P.Wait . " /" . P.Killed . " arm(500) / alive /",
+		"an exit whose successor is no longer proved ended", "invoke=1 watch=1 abandon=0 | abandon_ready" . P.Undone . ",stop_mode=abandon,stop_origin=pending,stop_reason=Menu" . P.Requested . " armed 1 owned 10 | authorize launch now" . P.Wait . " / / <stopping>! <busy 1>!" . P.Killed . P.Stopped . " abort <abandon_ready> <busy 0>! /",
+		"a bundle that is no object", "numbered=0 | no record armed 0 owned 00 | /"]
 }
 
 ; What happens while a callback runs.
@@ -147,7 +152,13 @@ _HandoffOwner_Refusals() {
 		"a retired record close_failed under another id", "0 | authorize launch now" . P.Wait . " / /",
 		"a retired record released after a drop", "nobody 0 | authorize launch now" . P.Wait . " /" . P.Killed . P.Stopped . " abort" . P.Refused . "asked.> arm(1) /",
 		"a retired record released after a swap", "9 0 | authorize launch now" . P.Wait . " /" . P.Killed . P.Stopped . " abort" . P.Refused . "asked.> arm(1) /",
-		"a retired record released after a twin", "1 0 | authorize launch now" . P.Wait . " /" . P.Killed . P.Stopped . " abort" . P.Refused . "asked.> arm(1) /"]
+		"a retired record released after a twin", "1 0 | authorize launch now" . P.Wait . " /" . P.Killed . P.Stopped . " abort" . P.Refused . "asked.> arm(1) /",
+		"the end of a successor nobody knows", "invoke=1 refuse=1 next=0 lost=1 next=0 next=0 | stopping,stop_deferred=1,stop_mode=refuse,stop_origin=pending,stop_probe_reported=1,stop_reason=asked" . P.Requested . ",stop_watch_armed=1 armed 1 owned 10 | authorize launch now" . P.Wait . " /" . P.Killed . " arm(500) / / / E<Reload successor native retirement remains owned: A stopping reload must retain its exact successor descriptor..> arm(500) / arm(500) /",
+		"the refusal that cannot be armed, dropped", "invoke=1 refuse=1 drop=1 next=0 next=0 | refusal_ready" . P.Undone . ",stop_acknowledged=1,stop_mode=refuse,stop_origin=pending,stop_reason=asked" . P.Requested . " armed 0 owned 00 | authorize launch now" . P.Wait . " /" . P.Killed . P.Stopped . " abort" . P.Refused . "asked.> arm(1) E<Reload refusal delivery could not be deferred: no timer; its bundle remains owned.> arm(500) / / / /",
+		"the commit refused after a drop", "invoke=1 claim=record commit=0 | committing armed 1 owned 00 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / commit /",
+		"the commit refused after a swap", "invoke=1 claim=record commit=0 | committing armed 1 owned 10 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / commit /",
+		"the commit refused after a twin", "invoke=1 claim=record commit=0 | committing armed 1 owned 10 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / commit /",
+		"the commit refused after a odd", "invoke=1 claim=record commit=0 | commit_failed armed 1 owned 10 | authorize launch now" . P.Wait . " / claimed! now" . P.Asked . " / commit /"]
 }
 
 _HandoffOwner_All() {

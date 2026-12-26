@@ -25,12 +25,13 @@ Elsewhere(Change) {
 		case "odd": Reload.Record["state"] := "odd"
 		case "unended": Reload.Record["stop_acknowledged"] := false
 		case "told": Reload.Record["delivery_done"] := true
+		case "lost": Reload.Record["successor"] := 0
 	}
 	return 1
 }
-for Change in ["drop", "swap", "twin", "odd", "unended", "told"]
+for Change in ["drop", "swap", "twin", "odd", "unended", "told", "lost"]
 	Play.DefineProp(Change, {call: ((Name, *) => Elsewhere(Name)).Bind(Change)})
-Play.DefineProp("bare", {call: (*) => ReloadTerminalInvoke(Reload.Bundle, 0, Launch, ReloadPort())}), Play.DefineProp("watch", {call: Watched}), Play.DefineProp("release", {call: (*) => _ReloadTerminalHandoffReleaseOwner(Reload.Record)}), Play.DefineProp("close", {call: (*) => _ReloadTerminalHandoffCloseSuccessor(Reload.Record)}), Play.DefineProp("notice", {call: (*) => ReloadRefusedNotify()}), Play.DefineProp("rearm", {call: (*) => _ReloadTerminalHandoffStopWatch(Reload.Record)})
+Play.DefineProp("bare", {call: (*) => ReloadTerminalInvoke(Reload.Bundle, 0, Launch, ReloadPort())}), Play.DefineProp("end", {call: (*) => ReloadTerminalHandoffFinish(Reload.Record)}), Play.DefineProp("lowercase", {call: (*) => ReloadTerminalHandoffDeferClaim("reload", {Settled: () => 0, Run: () => 1, BudgetMs: 900, PollMs: 300})}), Play.DefineProp("watch", {call: Watched}), Play.DefineProp("release", {call: (*) => _ReloadTerminalHandoffReleaseOwner(Reload.Record)}), Play.DefineProp("close", {call: (*) => _ReloadTerminalHandoffCloseSuccessor(Reload.Record)}), Play.DefineProp("notice", {call: (*) => ReloadRefusedNotify()}), Play.DefineProp("rearm", {call: (*) => _ReloadTerminalHandoffStopWatch(Reload.Record)})
 Watched(*) {
 	Reload.Record := _ReloadTerminalHandoff, Reload.Record.DefineProp("__Item", {get: (Self, Name) => Map.Prototype.GetOwnPropDesc("__Item").get.Call(Self, Name),
 		set: (Self, Value, Name) => (Map.Prototype.GetOwnPropDesc("__Item").set.Call(Self, Value, Name), Name == "state" ? Story.Ask("<" . Value . ">", 0) : Name == "stop_busy" ? Story.Say("<busy " . Value . ">") : 0)})
@@ -63,4 +64,11 @@ for State in ["stopping", "close_failed"]
 	Story.One("a retired record " . State, Owing.Bind(State, 1)), Story.One("a retired record " . State . " under another id", Owing.Bind(State, 2))
 for Change in ["drop", "swap", "twin"]
 	Story.One("a retired record released after a " . Change, Retired.Bind(Change))
+Story.One("finished with nothing to tear down", Steps.Bind("invoke claim commit end")), Story.One("a reason in another case", Steps.Bind("invoke claim lowercase")), Story.One("the end of a successor nobody knows", Steps.Bind("invoke refuse next lost next next"), Map("alive2", 1, "alive3", 1))
+Story.One("an exit asked again before the successor ended", Steps.Bind("invoke prepareexit prepareexit"), Map("alive2", 1, "alive3", 1)), Story.One("an exit whose successor is no longer proved ended", Steps.Bind("invoke watch abandon"), Said("<abandon_ready>1", "unended")), Story.One("the refusal that cannot be armed, dropped", Steps.Bind("invoke refuse drop next next"), Map("arm2", Error("no timer")))
+Numbered(*) => (Reload.Bundle := 5, Play.prepare())
+Play.DefineProp("numbered", {call: Numbered}), Story.One("a bundle that is no object", Steps.Bind("numbered"))
+Refused(Change, *) => (Elsewhere(Change), 0)
+for Change in ["drop", "swap", "twin", "odd"]
+	Story.One("the commit refused after a " . Change, Steps.Bind("invoke claim commit"), Map("commit1", Refused.Bind(Change)))
 ExitApp(0)
