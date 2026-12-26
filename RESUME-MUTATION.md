@@ -5,7 +5,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 
 ## Notes
 
-- The pre-push hook compares a new branch with all of dev: `metrics-macos` and `metrics-windows` need about an hour for their first push; until then they exist only in their container.
+- The pre-push hook compares a new branch with all of dev, so the first push of `metrics-macos-end`, `metrics-windows-end`, `hotstrings-windows-end` and `swift-end` takes about an hour; at 23:57 on 26 December their merges with dev existed only in their containers. If those branches are missing here, redo the merge from `origin/mutation/<lot>`.
 - The Node lane repair (a test that uses `vm` never gets the mutant) is awaited from `tools-maintainer-mutation`; it goes to dev first, then the `web-*` and Node lots measure.
 - `swift` never goes to dev before the test on a real Mac.
 - `tools-build-node` starts after `keyboard-languages` has landed on dev.
