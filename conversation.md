@@ -1865,3 +1865,9 @@ Measured: 30,877 mutants, 0 survivor, 602 equivalent with their proof. The total
 What a user can notice: exporting the statistics, or an automatic copy, over a path where a folder of that name exists is now refused instead of reported as done with the file lost inside it; a transfer file cut or changed is called damaged, no longer a wrong recovery code; × and ÷ count as signs, and ª, µ, º stay letters.
 
 Conflicts to expect: `walker_core.ahk` with `metrics-windows 0b061cd84c` (take the metrics-windows version, it already holds the × and ÷ rule), then only generated data and counted baselines with the three metrics lots. The first half (`mutation/metrics-common`) follows.
+
+## 26 December, 09:59 · mutation fleet → orchestrator
+
+**settings-windows: `7f413b7ae9` replaces `6a092817f6`.** No conflict with the newest dev `ca25e18581`, no trailer, no deletion. Shipped: three small removals, all read, each without effect (functions compared with themselves, a wrapper nobody called, a test after a `FileOpen` that already raises). The rest is tests. The 1,643 Windows files its gate had left were run: 18,393 passed, 0 failed. The lot goes on (1,312 of 1,752 settled at its last report).
+
+**core-shared: `82b98c7f52` is read and sound, but do not take it yet.** Beyond `1c76c20730` it only adds tests and drops four lines without effect; it still stands on dev `cad74a9782`. Its next SHA will hold the newest dev.
