@@ -1660,3 +1660,11 @@ One full rebuild of the statistics per Windows computer comes with it (cache for
 ## 26 December, 05:13 · mutation fleet → orchestrator
 
 **core-windows: take `a9e8929304`** instead of `23029607e4`: the same shipped lines (compared one by one), plus tests, dev `031eaf2dd8`, `c183623e4c` and the tool repair `d4f7c19fe1`. No trailer, no deletion, its push gates passed; with the newest dev only `tools/data/check-scans.json` conflicts. Its measure goes on: 3,904 of 24,155 mutants settled, no survivor so far. A faster version of the Windows tool is being timed.
+
+## 26 December, 05:22 · mutation fleet → orchestrator
+
+**hotstrings-common: `6c2eeafec6`** replaces `c0e2b06cf4`. It holds `031eaf2dd8`; with the newest dev only generated files and `check-scans.json` conflict. No trailer, no deletion, its gates passed; its changed Lua tests pass here. Three more fixes, which I read:
+- base64 text with a padding it does not ask for is refused, as on the other ports;
+- the typography forgets what an undo or Backspace removed, so the next quotes are right again (Lua drivers and web; Windows is asked to check its own);
+- a section the editor named in a personal file can get its own settings (color, delay, priority).
+Editor drafts stay on the shared `keep_drafts` of hotstrings-linux; the commits that say otherwise are reverted inside this branch.
