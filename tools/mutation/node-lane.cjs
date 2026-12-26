@@ -114,7 +114,8 @@ class NodeLane {
 
 	/** Runs one check under coverage; null when it is red. */
 	async cover(check, worker) {
-		const folder = path.join(this.base, `coverage-${worker}`);
+		// Named apart from the Lua lane's coverage file, in the same folder.
+		const folder = path.join(this.base, `node-coverage-${worker}`);
 		const log = path.join(this.base, `loaded-${worker}`);
 		for (const old of [folder, log]) fs.rmSync(old, { recursive: true, force: true });
 		const extra = { NODE_V8_COVERAGE: folder, ERGOPTI_MUTATION_LOADED: log };
