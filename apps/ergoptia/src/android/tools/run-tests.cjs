@@ -162,6 +162,7 @@ function main() {
 		...['-classpath', classpath(needed, api, CLASSES)],
 		...suites.map((file) => path.join('tests', 'unit', file))
 	]);
+	// Both packages of the app are counted, so both are watched.
 	// Robolectric loads the app's classes from bytes, which JaCoCo leaves out unless told otherwise.
 	const watch = `-javaagent:${agent}=destfile=${record},includes=keyboard.*:ergopti.dictionary.*,inclnolocationclasses=true`;
 	run('java', [
