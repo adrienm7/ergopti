@@ -208,10 +208,13 @@ function openPage(options = {}) {
 	const win = globals(doc, time, host, options);
 	win.window = win;
 	context = vm.createContext(win);
-	doc.view = win;
+	// The page sees its global proxy as `window`, not the sandbox object.
+	const self = vm.runInContext('globalThis', context);
+	doc.view = self;
 	win.listeners = [];
 	for (const name of ['addEventListener', 'removeEventListener'])
 		win[name] = Element.prototype[name];
+	win.dispatchEvent = (event) => doc.dispatch(self, event);
 	doc.appendChild(doc.documentElement);
 	parseInto(doc.documentElement, html.slice(html.indexOf('<head>'), html.indexOf('</html>')));
 	doc.documentElement.setAttribute('lang', 'en');
