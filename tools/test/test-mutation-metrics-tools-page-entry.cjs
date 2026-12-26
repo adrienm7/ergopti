@@ -112,6 +112,14 @@ function box(title, { block = true } = {}) {
 	});
 }
 
+/** The theme tokens of the page: named colors, and who hears an appearance change. */
+function themeStub(state) {
+	return {
+		color: (name) => `color of ${name}`,
+		onAppearanceChange: (callback) => (state.appearance = callback)
+	};
+}
+
 /** A browser observer of one kind, which records what it watches. */
 function observerStub(kind, observers) {
 	return class {
@@ -153,10 +161,7 @@ function load({ ids = {}, boxes = [], chart = true } = {}) {
 		app_state: {},
 		typing_answer: { id: 'answer' },
 		getComputedStyle: (node) => ({ fontFamily: node === document.body ? 'PageFont' : '' }),
-		ThemeTokens: {
-			color: (name) => `color of ${name}`,
-			onAppearanceChange: (callback) => (state.appearance = callback)
-		},
+		ThemeTokens: themeStub(state),
 		AnswerPage: {
 			wire(options) {
 				state.wired = options;
