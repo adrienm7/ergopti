@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:00 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 00:03 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -13,7 +13,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Bugs under way: modifier tap after a pause (`shortcuts-lua`, `shortcuts-macos`, `shortcuts-windows`); keyboard settings not restored or locked on macOS (`keyboard-macos-engine`).
 - Fixed on `web-hotstring-editor-tests`, not on dev: six bugs of the hotstring editor.
 - After every lot: sort `tools/build` and `tools/diagnostics` (`TODO.md`, branch `reorg/tools-build-diagnostics`).
-- Bug under way: a sequence scoped to one app never fires when a longer one with the same prefix exists for another app (`shortcuts-lua` fixes Lua; `shortcuts-windows` checks `engine.ahk`, about lines 475 and 614).
+- Bug under way: a sequence scoped to one app never fires when a longer one with the same prefix exists for another app. Lua: commit 4cdb8512 of `shortcuts-lua`; page `shortcut_sequences_engine.js`: `web-dialogs`; Windows `engine.ahk`, about lines 475 and 614: `shortcuts-windows`. The three must behave alike.
 - Fixed in the container of `tools-build-python-b`: `tools/compact_data_sql.py` lost four kinds of statistics for good on a second run.
 
 ## Branches
@@ -27,6 +27,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/keyboard-linux-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/shortcuts-lua-tests` | 26/12 23:04 | 1 | `34fd39cd65` | test(mutation): read every shortcut test folder for the shared and Linux rules |
 | `mutation/tap-hold-windows-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
+| `mutation/tools-diagnostics-python-tests` | 26/12 23:31 | 1 | `91ae4c43a8` | chore(diagnostics): delete the diagnostic scripts nothing uses |
 | `mutation/web-dialogs-tests` | 26/12 23:29 | 22 | `7f5eae9e57` | test(ui): register the dialog page tests |
 | `mutation/web-hotstring-editor-tests` | 26/12 23:54 | 47 | `40869015c0` | docs(repo): record the state of the hotstring editor mutation lot |
 | `mutation/web-imports-palette-tests` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
