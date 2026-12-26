@@ -1260,6 +1260,771 @@
 			"original": "callback",
 			"replacement": "true",
 			"reason": "The callback is set whenever a host watches, and is taken only once: the host forgets its watch before it calls."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(Features.default_for==original_default and Features.find_entry_by_path==original_find,\"chord declaration getter changed\")",
+			"original": "\"chord declaration getter changed\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: every caller runs this check under pcall and only reads whether it passed."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "local captured=assert(declarations[path],\"incomplete Linux chord declaration\")",
+			"original": "\"incomplete Linux chord declaration\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: every caller runs this check under pcall and only reads whether it passed."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(entry==captured.entry and entry.type==captured.type and entry.default==captured.default,\"chord declaration changed\")",
+			"original": "\"chord declaration changed\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: every caller runs this check under pcall and only reads whether it passed."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(values[path]==captured.default,\"chord default getter disagrees with declaration\")",
+			"original": "\"chord default getter disagrees with declaration\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: every caller runs this check under pcall and only reads whether it passed."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "and declarations[ConfigKeys.KEY.MOD_COMBOS_SYMMETRIC].type==\"boolean\",\"typed Linux chord declaration required\")",
+			"original": "\"typed Linux chord declaration required\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: every caller runs this check under pcall and only reads whether it passed."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(Features.default_for==original_default and Features.find_entry_by_path==original_find,\"chord declaration getter changed during read\")",
+			"original": "\"chord declaration getter changed during read\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: every caller runs this check under pcall and only reads whether it passed."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "local owner, state, lease, generation, busy = {}, nil, nil, 0, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality, so any start gives distinct values."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(shortcuts == nil or type(shortcuts) == \"table\", \"shortcut config shape refused\")",
+			"original": "assert(shortcuts == nil or type(shortcuts) == \"table\", \"shortcut config shape refused\")",
+			"replacement": "do end",
+			"reason": "namespace() has already refused anything but a table and answers a table for nil, so this check cannot fail nor change the value."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(shortcuts == nil or type(shortcuts) == \"table\", \"shortcut config shape refused\")",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "namespace() has already refused anything but a table and answers a table for nil, so this check cannot fail nor change the value.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(shortcuts == nil or type(shortcuts) == \"table\", \"shortcut config shape refused\")",
+			"original": "\"shortcut config shape refused\"",
+			"replacement": "\"\"",
+			"reason": "namespace() has already refused anything but a table and answers a table for nil, so this check cannot fail nor change the value."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "shortcuts = shortcuts or {}",
+			"original": "shortcuts = shortcuts or {}",
+			"replacement": "do end",
+			"reason": "namespace() has already refused anything but a table and answers a table for nil, so this check cannot fail nor change the value."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if defaults then combos=namespace(combos) else assert(type(combos)==\"table\") end",
+			"original": "defaults",
+			"replacement": "true",
+			"reason": "Without the declaration an absent or empty section still has no delay, no symmetry and no config, and is refused a few lines later by the same protected call."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if defaults then combos=namespace(combos) else assert(type(combos)==\"table\") end",
+			"original": "assert(type(combos)==\"table\")",
+			"replacement": "do end",
+			"reason": "Without the declaration a section that is no table has no config either, and the same protected call refuses it on the config line."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(not strict,\"chord switch must be an exact boolean\")",
+			"original": "\"chord switch must be an exact boolean\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: every caller runs this check under pcall and only reads whether it passed."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "chords_on=nil",
+			"original": "chords_on=nil",
+			"replacement": "do end",
+			"reason": "The switch is then only compared with false, and any value that is not a boolean differs from false as nil does."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(type(configured)==\"table\")",
+			"original": "assert(type(configured)==\"table\")",
+			"replacement": "do end",
+			"reason": "A config that is no table gives no row for any pair, or raises on the index: the same protected call refuses it either way."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(not strict or valid,\"invalid known chord slot\")",
+			"original": "\"invalid known chord slot\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: every caller runs this check under pcall and only reads whether it passed."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if normalized then",
+			"original": "normalized",
+			"replacement": "true",
+			"reason": "A refused reading is an error text, whose fields are all nil: the four fields stay nil either way."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "and (left.chord_defaults==nil and right.chord_defaults==nil or left.chord_defaults~=nil and right.chord_defaults~=nil and equal(left.chord_defaults,right.chord_defaults))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The declared defaults are captured once at load: two readings both have them, equal, or neither has them.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "and (left.chord_defaults==nil and right.chord_defaults==nil or left.chord_defaults~=nil and right.chord_defaults~=nil and equal(left.chord_defaults,right.chord_defaults))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The declared defaults are captured once at load: two readings both have them, equal, or neither has them.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "and (left.chord_defaults==nil and right.chord_defaults==nil or left.chord_defaults~=nil and right.chord_defaults~=nil and equal(left.chord_defaults,right.chord_defaults))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The declared defaults are captured once at load: two readings both have them, equal, or neither has them.",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(type(path) == \"string\" and path:sub(1,1) == \"/\" and not path:find(\"\\0\",1,true), \"pair canonical route refused\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An absolute path starts with a slash, checked just before, so a NUL is never its first character.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(type(path) == \"string\" and path:sub(1,1) == \"/\" and not path:find(\"\\0\",1,true), \"pair canonical route refused\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A NUL is no pattern character, so the plain search and the pattern search find the same."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(type(path) == \"string\" and path:sub(1,1) == \"/\" and not path:find(\"\\0\",1,true), \"pair canonical route refused\")",
+			"original": "\"pair canonical route refused\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: the read runs under pcall and only its refusal is logged."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "assert(status == \"ok\" or status == \"absent\", \"pair source unreadable\")",
+			"original": "\"pair source unreadable\"",
+			"replacement": "\"\"",
+			"reason": "The message never leaves the owner: the read runs under pcall and only its refusal is logged."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "state = safe_read() or candidate({}, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An empty document has no slot, no unknown pair and no chord section, so the strict and the lenient reading answer the same."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or not permitted() or state ~= captured or generation ~= revision then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or not permitted() or state ~= captured or generation ~= revision then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or not permitted() or state ~= captured or generation ~= revision then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if state~=captured or generation~=revision or busy or lease or delivery_fence or getmetatable(issued)~=nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if state~=captured or generation~=revision or busy or lease or delivery_fence or getmetatable(issued)~=nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or delivery_fence or state ~= captured or generation ~= revision or options.is_paused() ~= false or not same_route(path) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or delivery_fence or state ~= captured or generation ~= revision or options.is_paused() ~= false or not same_route(path) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or delivery_fence or state ~= captured or generation ~= revision or options.is_paused() ~= false or not same_route(path) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or delivery_fence or state ~= captured or generation ~= revision or not state.enabled",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or delivery_fence or state ~= captured or generation ~= revision or not state.enabled",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if busy or lease or delivery_fence or state ~= captured or generation ~= revision or not state.enabled",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "return state == captured and generation == revision and not busy and lease == nil and delivery_fence == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "guard() has just proved the same state, generation, lease and fence after its last callback, and the chord was checked when the receipt was taken from that same state: every clause holds here.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "return state == captured and generation == revision and not busy and lease == nil and delivery_fence == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "guard() has just proved the same state, generation, lease and fence after its last callback, and the chord was checked when the receipt was taken from that same state: every clause holds here.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "return state == captured and generation == revision and not busy and lease == nil and delivery_fence == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "guard() has just proved the same state, generation, lease and fence after its last callback, and the chord was checked when the receipt was taken from that same state: every clause holds here.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "return state == captured and generation == revision and not busy and lease == nil and delivery_fence == nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "guard() has just proved the same state, generation, lease and fence after its last callback, and the chord was checked when the receipt was taken from that same state: every clause holds here.",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "and state.enabled and state.chord_enabled and state.chords[pair] == action",
+			"original": "and",
+			"replacement": "or",
+			"reason": "guard() has just proved the same state, generation, lease and fence after its last callback, and the chord was checked when the receipt was taken from that same state: every clause holds here.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "and state.enabled and state.chord_enabled and state.chords[pair] == action",
+			"original": "and",
+			"replacement": "or",
+			"reason": "guard() has just proved the same state, generation, lease and fence after its last callback, and the chord was checked when the receipt was taken from that same state: every clause holds here.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "and state.enabled and state.chord_enabled and state.chords[pair] == action",
+			"original": "and",
+			"replacement": "or",
+			"reason": "guard() has just proved the same state, generation, lease and fence after its last callback, and the chord was checked when the receipt was taken from that same state: every clause holds here.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "or token ~= lease or busy or state ~= captured or generation ~= revision",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease or a delivery fence is only taken by a change that also moves the generation, and the busy flag never outlives its callback, so the generation clause of the same test refuses every such state.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
+			"source": "if type(index) ~= \"number\" or index < 1 or index % 1 ~= 0 or type(key) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An entry at zero or below, or between two whole numbers, still adds to the count, so the dense walk that follows meets a gap and refuses the list.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua",
+			"source": "for _,choice in ipairs(holds) do if (choice.kind==\"none\" and value==Shared.NONE) or choice.id==value then return choice end end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The no-hold option is then not found, and the caller falls back to the very same label and picker row."
+		},
+		{
+			"file": "{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua",
+			"source": "if value==nil or not checked or exact~=true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A nil value is refused by validate_slot in the same condition, and the receipt's answer is checked by the clause that follows.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua",
+			"source": "local sub=renderer.build(\"key_combination_pair_menu\",\"KeyCombinations\",nil,nil,{",
+			"original": "\"KeyCombinations\"",
+			"replacement": "\"\"",
+			"reason": "The renderer's build ignores its category argument."
+		},
+		{
+			"file": "{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua",
+			"source": "if not settings then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The renderer draws a list only from a non-empty table, so nil and an empty table both draw no row."
+		},
+		{
+			"file": "{ergoptia.linux}/keyboard/ui/menu_key_combinations.lua",
+			"source": "return renderer.build(\"key_combinations_group\",\"KeyCombinations\",nil,nil,render,{",
+			"original": "\"KeyCombinations\"",
+			"replacement": "\"\"",
+			"reason": "The renderer's build ignores its category argument."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
+			"original": "type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value]",
+			"replacement": "false",
+			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "active[value] = true",
+			"original": "active[value] = true",
+			"replacement": "do end",
+			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "active[value] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"row\" and (row_chords and key == \"counted\" or row_count and key == \"repeat_count\") then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A row that sets a count holds that one field, and no other row has a field of that name.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "and item >= 1 and item % 1 == 0 and item ~= math.huge) then active[value] = nil; return nil, false end",
+			"original": "active[value] = nil",
+			"replacement": "do end",
+			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "and item >= 1 and item % 1 == 0 and item ~= math.huge) then active[value] = nil; return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if type(key) ~= \"number\" or key ~= key or math.abs(key) == math.huge",
+			"original": "or",
+			"replacement": "and",
+			"reason": "compile() only writes keys that are numbers, and Lua refuses NaN as a key.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if type(key) ~= \"number\" or key ~= key or math.abs(key) == math.huge",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An infinite key is refused by the test for a whole number that follows, and Lua refuses NaN as a key.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "or key % 1 ~= 0 or key < (shape == \"map\" and 0 or 1) then active[value] = nil; return nil, false end",
+			"original": "active[value] = nil",
+			"replacement": "do end",
+			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "or key % 1 ~= 0 or key < (shape == \"map\" and 0 or 1) then active[value] = nil; return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "elseif shape == \"row\" and row_chords and key == \"chords\" then child = \"chords\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Only a row with chords has a field of that name, and compile() fills it with a dense list from 1, which both shapes accept alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "elseif shape == \"row\" and row_chords and key == \"chords\" then child = \"chords\"",
+			"original": "child = \"chords\"",
+			"replacement": "do end",
+			"reason": "Only a row with chords has a field of that name, and compile() fills it with a dense list from 1, which both shapes accept alike."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "elseif (shape == \"row\" and not row_chords or shape == \"chord\") and (key == \"mods\" or key == \"keys\") then",
+			"original": "(shape == \"row\" and not row_chords or shape == \"chord\") and (key == \"mods\" or key == \"keys\")",
+			"replacement": "true",
+			"reason": "compile() writes no other field than mods and keys in a chord or a plain row, so the refusal below is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "elseif (shape == \"row\" and not row_chords or shape == \"chord\") and (key == \"mods\" or key == \"keys\") then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "compile() writes no other field than mods and keys in a chord or a plain row, so the refusal below is never reached.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "elseif (shape == \"row\" and not row_chords or shape == \"chord\") and (key == \"mods\" or key == \"keys\") then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "compile() writes no other field than mods and keys in a chord or a plain row, so the refusal below is never reached.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "else active[value] = nil; return nil, false end",
+			"original": "active[value] = nil",
+			"replacement": "do end",
+			"reason": "compile() writes no field beyond the ones listed above, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "else active[value] = nil; return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "compile() writes no field beyond the ones listed above, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "else active[value] = nil; return nil, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "compile() writes no field beyond the ones listed above, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if type(item) ~= \"number\" or item ~= item or math.abs(item) == math.huge",
+			"original": "or",
+			"replacement": "and",
+			"reason": "NaN and infinity are both refused by the test for a whole number that follows.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "or item % 1 ~= 0 or item < 0 then active[value] = nil; return nil, false end",
+			"original": "active[value] = nil",
+			"replacement": "do end",
+			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of active tables is not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "or item % 1 ~= 0 or item < 0 then active[value] = nil; return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of active tables is not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "or item % 1 ~= 0 or item < 0 then active[value] = nil; return nil, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of active tables is not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if not valid then active[value] = nil; return nil, false end",
+			"original": "active[value] = nil",
+			"replacement": "do end",
+			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if not valid then active[value] = nil; return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "active[value] = nil",
+			"original": "active[value] = nil",
+			"replacement": "do end",
+			"reason": "compile() never puts the same table twice in a layer, so the set only matters for a table that contains itself, which it never builds."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"numbers\" or shape == \"chords\" then",
+			"original": "shape == \"numbers\" or shape == \"chords\"",
+			"replacement": "false",
+			"reason": "compile() appends its lists one by one, so they are dense, and it refuses an empty list of chords itself."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"numbers\" or shape == \"chords\" then",
+			"original": "\"numbers\"",
+			"replacement": "\"\"",
+			"reason": "compile() appends its lists one by one, so they are dense, and it refuses an empty list of chords itself."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"numbers\" or shape == \"chords\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "compile() appends its lists one by one, so they are dense, and it refuses an empty list of chords itself."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"numbers\" or shape == \"chords\" then",
+			"original": "\"chords\"",
+			"replacement": "\"\"",
+			"reason": "compile() appends its lists one by one, so they are dense, and it refuses an empty list of chords itself."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "for index = 1, count do if rawget(copy, index) == nil then return nil, false end end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "compile() appends its lists one by one, so none has a hole and this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "for index = 1, count do if rawget(copy, index) == nil then return nil, false end end",
+			"original": "rawget(copy, index) == nil",
+			"replacement": "false",
+			"reason": "compile() appends its lists one by one, so none has a hole and this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "for index = 1, count do if rawget(copy, index) == nil then return nil, false end end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "compile() appends its lists one by one, so none has a hole and this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "for index = 1, count do if rawget(copy, index) == nil then return nil, false end end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "compile() appends its lists one by one, so none has a hole and this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"chords\" and count == 0 then return nil, false end",
+			"original": "shape == \"chords\" and count == 0",
+			"replacement": "false",
+			"reason": "compile() refuses an empty list of chords itself, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"chords\" and count == 0 then return nil, false end",
+			"original": "\"chords\"",
+			"replacement": "\"\"",
+			"reason": "compile() refuses an empty list of chords itself, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"chords\" and count == 0 then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "compile() refuses an empty list of chords itself, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if shape == \"chords\" and count == 0 then return nil, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "compile() refuses an empty list of chords itself, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= 1 then return nil, false end",
+			"original": "count ~= 1",
+			"replacement": "false",
+			"reason": "compile() writes a count alone in its row, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= 1 then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "compile() writes a count alone in its row, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= 1 then return nil, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "compile() writes a count alone in its row, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= (rawget(copy, \"counted\") and 2 or 1) then return nil, false end",
+			"original": "count ~= (rawget(copy, \"counted\") and 2 or 1)",
+			"replacement": "false",
+			"reason": "compile() writes the chords with the counted flag or nothing, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= (rawget(copy, \"counted\") and 2 or 1) then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "compile() writes the chords with the counted flag or nothing, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= (rawget(copy, \"counted\") and 2 or 1) then return nil, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "compile() writes the chords with the counted flag or nothing, so this refusal is never reached."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "elseif shape == \"row\" or shape == \"chord\" then",
+			"original": "\"chord\"",
+			"replacement": "\"\"",
+			"reason": "compile() always writes both lists of a chord, so the check changes nothing for a chord."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= 2 or rawget(copy, \"mods\") == nil or rawget(copy, \"keys\") == nil then return nil, false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The caller only tests the second answer, which nil and false refuse alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= 2 or rawget(copy, \"mods\") == nil or rawget(copy, \"keys\") == nil then return nil, false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The caller only tests the second answer, which nil and false refuse alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if count ~= 2 or rawget(copy, \"mods\") == nil or rawget(copy, \"keys\") == nil then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "The caller only tests the second answer, which nil and false refuse alike."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if remember then remember(path, content, status) end",
+			"original": "remember",
+			"replacement": "true",
+			"reason": "Both callers always pass the function that remembers the source."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
+			"source": "if item[field] ~= nil then segments[#segments + 1] = item[field] end",
+			"original": "item[field] ~= nil",
+			"replacement": "true",
+			"reason": "Appending nil to a list leaves it unchanged."
 		}
 	]
 }
