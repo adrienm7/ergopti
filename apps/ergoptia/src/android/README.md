@@ -21,9 +21,9 @@ the Internet (`Web`): it is off until the user turns it on, and sends nothing be
 - `ClipPage`: the page of copied texts, with `ClipRows` and `ClipCell` (its three styles), `ClipChips` and
   `ClipFilter` (days, hours, applications, words), `ClipKind` (links, addresses, colors, codes) and `Clips` (what is kept).
 - `Page`: what both pages share; `PageInput` is where the keys write during a search or an edit.
-- `data/emoji-list.txt`, `data/emoji-words.txt`: every emoji of Unicode with its French name and skin tones, and
-  its names and keywords in seven languages. `tools/make-emoji.mjs` writes both; run it with the new
-  versions when Unicode or CLDR publishes one.
+- What the keyboard of iOS needs too lives in the touch-keyboard package: every emoji of Unicode, and its names
+  and keywords in seven languages. `tools/make-emoji.mjs` writes both files; run it with the new versions when
+  Unicode or CLDR publishes one.
 - `data/families.json`: the hotstring families offered, and which are on at first.
 - `tools/make-assets.mjs` writes the layouts and hotstrings from the shared data;
   `tools/build-apk.cjs` builds and signs the APK.

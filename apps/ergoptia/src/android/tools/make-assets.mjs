@@ -214,6 +214,10 @@ words('fr', 'french');
 words('en', 'english');
 rules();
 scores();
-for (const file of ['emoji-list.txt', 'emoji-words.txt', 'emoji-license.txt', 'families.json'])
-	fs.copyFileSync(path.join(ANDROID, 'data', file), path.join(ASSETS, file));
+for (const name of ['list', 'words', 'license'])
+	fs.copyFileSync(
+		feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`),
+		path.join(ASSETS, `emoji-${name}.txt`)
+	);
+fs.copyFileSync(path.join(ANDROID, 'data', 'families.json'), path.join(ASSETS, 'families.json'));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

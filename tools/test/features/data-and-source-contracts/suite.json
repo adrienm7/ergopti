@@ -1447,6 +1447,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-split-folder.cjs"],
 			"repro": "npm run test:split-folder"
+		},
+		{
+			"id": "touch-keyboard-data",
+			"ordinal": 1135,
+			"name": "the data the phone keyboards share agrees with itself and with the catalogs it names",
+			"cmd": "node",
+			"args": ["tools/test/test-touch-keyboard-data.cjs"],
+			"repro": "npm run test:touch-keyboard-data"
 		}
 	]
 }

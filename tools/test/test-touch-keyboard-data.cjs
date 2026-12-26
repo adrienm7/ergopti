@@ -1,0 +1,71 @@
+// tools/test/test-touch-keyboard-data.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Phone Keyboard Data Gate
+ * DESCRIPTION:
+ * Holds the data the phone keyboards share: each file to the others and to the
+ * catalogs it names. Android and iOS read it at build time, so a wrong line would
+ * otherwise show on a phone first.
+ *
+ * ROOT CAUSES:
+ * 1. The words of the emojis are found by line number: one line more or less in
+ *    either file gives every emoji after it the words of its neighbor.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const data = (...parts) =>
+	fs.readFileSync(
+		repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...parts),
+		'utf8'
+	);
+
+/**
+ * What is wrong with the emojis and their words.
+ * @param {string} list The content of list.txt.
+ * @param {string} words The content of words.txt.
+ * @returns {string[]} The problems, none when the files agree.
+ */
+function emojiProblems(list, words) {
+	const [versions, ...lines] = list.trimEnd().split('\n');
+	const emojis = lines.filter((line) => !line.startsWith('# ')).map((line) => line.split('\t'));
+	const found = words.trimEnd().split('\n');
+	const problems = [];
+	if (!/^# Unicode [\d.]+, CLDR [\d.]+$/.test(versions)) problems.push('no versions');
+	if (emojis.length !== found.length)
+		problems.push(`${emojis.length} emojis, ${found.length} lines of words`);
+	if (new Set(emojis.map(([emoji]) => emoji)).size !== emojis.length) problems.push('a twin');
+	emojis.forEach(([emoji, name], i) => {
+		// The French name comes first on both sides, so it ties the two lines together.
+		const plain = (name ?? '')
+			.toLowerCase()
+			.replaceAll('œ', 'oe')
+			.replaceAll('æ', 'ae')
+			.normalize('NFD')
+			.replace(/\p{M}/gu, '')
+			.split(/[^\p{L}\p{N}]+/u)
+			.filter(Boolean)
+			.join(' ');
+		if (!plain || found[i]?.split(/[;|]/)[0] !== plain) problems.push(`${emoji}: other words`);
+	});
+	return problems;
+}
+
+const list = data('emoji', 'list.txt');
+const words = data('emoji', 'words.txt');
+assert.deepEqual(emojiProblems(list, words), []);
+const shifted = words.split('\n').slice(1).join('\n');
+assert.match(emojiProblems(list, shifted)[0], /lines of words/, 'a line lost is seen');
+assert.ok(
+	emojiProblems(list, `${shifted.trimEnd()}\nx|\n`).length > 1000,
+	'words that slid by one line are seen'
+);
+assert.match(data('emoji', 'license.txt'), /UNICODE LICENSE V3/, 'the data keeps its license');
+
+console.log('[OK] the data of the phone keyboards agrees with itself.');
