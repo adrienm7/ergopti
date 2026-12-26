@@ -18,7 +18,7 @@ local Draws = require("hotstrings.engine.template.draws")
 local Generators = require("hotstrings.engine.template.generators")
 
 local REGISTRY_PATH = require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json")
-local engine = Entry.load_engine(REGISTRY_PATH)
+local engine = Entry.load_engine(REGISTRY_PATH, require("core.fs.engine.file_head").read)
 
 --- A fresh copy of the shipped registry data, free to be damaged.
 local function registry_data()
@@ -116,8 +116,8 @@ helpers.describe("template entry admission (hotstring-templates)", function()
 			return REGISTRY_PATH
 		end
 		local Fresh = helpers.fresh_module("hotstrings.engine.template.entry")
-		local first = Fresh.shared_engine(shared_path)
-		local second = Fresh.shared_engine(shared_path)
+		local first = Fresh.shared_engine(shared_path, require("core.fs.engine.file_head").read)
+		local second = Fresh.shared_engine(shared_path, require("core.fs.engine.file_head").read)
 		helpers.assert_true(rawequal(first, second), "one engine")
 		helpers.assert_eq(asked, { "hotstrings/data/template_variables.json" })
 	end)

@@ -242,7 +242,7 @@ helpers.describe("dynamic rules: the journal", function()
 
 	case("names the magic key the date rules were registered for", function()
 		for _, trigger in ipairs({ { nil, "'★'" }, { ";", "';'" } }) do
-			local lines = logged(function() Core.register_date_rules(trigger[1]) end)
+			local lines = logged(function() Core.register_date_rules(trigger[1], function() return os.date("*t") end) end)
 			helpers.assert_eq(lines[#lines].level, "info")
 			helpers.assert_contains(lines[#lines].text, trigger[2])
 		end

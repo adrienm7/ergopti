@@ -127,7 +127,7 @@ helpers.describe("the prediction window", function()
 
 	helpers.it("says whether the preview can draw", function()
 		with({ "preview" }, nil, function(world)
-			helpers.assert_true(world.logged("info", "Preview tooltip initialised (renderer available: false)."))
+			helpers.assert_true(world.logged("info", "Preview tooltip initialized (renderer available: false)."))
 		end)
 	end)
 end)

@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 local engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
+	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"), require("core.fs.engine.file_head").read)
 
 --- Asserts that templates compile.
 local function accepts(...)

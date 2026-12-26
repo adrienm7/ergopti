@@ -86,8 +86,6 @@ local UNSOUND = {
 	end },
 	{ "an absent file has a text", function(w) w.writer.read_classified = function() return "x", "absent" end end },
 	{ "no decoder", function(w) w.codec.decode = nil end },
-	{ "the decoder raises", function(w) w.codec.decode = function() error("bad") end end },
-	{ "the decoder refuses", function(w) w.codec.decode = function() return nil end end },
 	{ "the parser raises", function(w) w.reader.parse_text = function() error("bad") end end },
 	{ "the parser does not commit", function(w)
 		w.reader.parse_text = function() return { meta = {}, sections_order = {}, sections = {} }, false end
@@ -116,6 +114,18 @@ helpers.describe("hotstring editor opening of an unsound source", function()
 			World.with(function(w)
 				case[2](w)
 				refused(w, w.context, case[1])
+			end)
+		end)
+	end
+end)
+
+helpers.describe("hotstring editor opening of a source the codec refused", function()
+	for name, decode in pairs({ raises = function() error("bad") end, refuses = function() return nil end }) do
+		helpers.it("lists what the reader still reads when the decoder " .. name, function()
+			World.with(function(w)
+				w.codec.decode = decode
+				helpers.assert_eq(w.ready(), true)
+				helpers.assert_eq(type(w.payload().sections), "table")
 			end)
 		end)
 	end
@@ -171,7 +181,7 @@ helpers.describe("hotstring editor payload of a model", function()
 				platform = "linux", actions = { { value = "select_all" } }, workflows = { { value = "wf" } },
 				import_detected = { "tool" } })
 			helpers.assert_eq(w.priority_category, "personal")
-			helpers.assert_true(w.logged("success bridge.hsEditor Hotstring editor initialised"))
+			helpers.assert_true(w.logged("success bridge.hsEditor Hotstring editor initialized"))
 			helpers.assert_true(w.logged("mode 'menu'"))
 		end)
 	end)

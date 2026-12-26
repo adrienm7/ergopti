@@ -15,7 +15,7 @@ local Entry = require("hotstrings.engine.template.entry")
 local M = {}
 
 M.REGISTRY_PATH = require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json")
-M.engine = Entry.load_engine(M.REGISTRY_PATH)
+M.engine = Entry.load_engine(M.REGISTRY_PATH, require("core.fs.engine.file_head").read)
 
 --- An env whose clipboard holds a text; draws always take the highest value.
 --- @param clipboard string|nil

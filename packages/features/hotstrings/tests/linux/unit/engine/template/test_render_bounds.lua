@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 
 local engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
+	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"), require("core.fs.engine.file_head").read)
 
 --- Renders a template with the given env fields over a minimal env.
 local function render(template, fields)

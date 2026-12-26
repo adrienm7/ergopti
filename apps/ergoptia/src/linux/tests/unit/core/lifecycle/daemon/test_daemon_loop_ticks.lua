@@ -293,7 +293,7 @@ end)
 helpers.describe("an idle duty that raises", function()
 	local IDLE = {
 		["WPM surface pump"] = { {}, function() package.loaded["metrics.adapters.wpm_surface"].pump = raising end },
-		["metrics SQLite flush acknowledgement"] = { {},
+		["metrics SQLite flush acknowledgment"] = { {},
 			function() port("metrics.engine.keystats").pump_flush = raising end },
 		["gesture pump"] = { { "gestures" }, function() port("gestures.engine.manager").pump = raising end },
 		["tooltip caret follow"] = { {}, function(world) world.caret_moved = true end },

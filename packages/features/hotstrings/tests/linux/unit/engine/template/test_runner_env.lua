@@ -48,7 +48,7 @@ end
 
 --- A matcher result carrying the compiled template.
 local function result_for(output, alternatives)
-	local engine = TemplateEntry.shared_engine(Paths.shared)
+	local engine = TemplateEntry.shared_engine(Paths.shared, require("core.fs.engine.file_head").read)
 	local admitted = assert(TemplateEntry.admit(engine,
 		{ template = true, output = output, alternatives = alternatives }, { os = "linux", executor = true }))
 	return { template = admitted.template, backspace_count = 2 }

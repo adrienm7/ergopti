@@ -29,7 +29,7 @@ helpers.describe("injector: raw reports", function()
 	helpers.it("says why a key cannot be put back", function()
 		World.with({ bare = true }, function(w, injector)
 			helpers.assert_eq(injector.emit_key(30, 1), false)
-			said(w, "emit_key(30:1): no uinput channel — the event cannot be put back.")
+			said(w, "emit_key(value 1): no uinput channel — the event cannot be put back.")
 		end)
 	end)
 

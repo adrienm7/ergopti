@@ -1569,7 +1569,7 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		return #_mappings, false, "personal-source-pending"
 	end
 	if not _engine then
-		Logger.error(LOG, "load_all(): engine not initialised.")
+		Logger.error(LOG, "load_all(): engine not initialized.")
 		return 0, false, "engine-not-initialized"
 	end
 	local choices = _choices
@@ -1831,7 +1831,7 @@ local function commit_choices(changes, label)
 		return false, refusal
 	end
 	if not _engine then
-		Logger.error(LOG, "%s refused: engine not initialised.", label)
+		Logger.error(LOG, "%s refused: engine not initialized.", label)
 		return false, "engine-not-initialized"
 	end
 	for _, change in ipairs(changes) do

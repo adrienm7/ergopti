@@ -11,9 +11,16 @@ local function entry(fields)
 	return value
 end
 
+--- The driver's reader over the real shared tree.
+local function read_shared(relative)
+	local path = require("core.fs.engine.paths").shared(relative)
+	return require("core.fs.engine.file_head").read(path), path
+end
+
 --- Ports over one personal document.
 local function ports(document, overrides)
 	local value = {
+		read_shared = read_shared,
 		section_enabled = function(_, section) return section ~= "off" end,
 		personal_sources = function() return { { group = "personal", path = "p" } } end,
 		parse = function() return document or { sections = {}, sections_order = {} }, true end,

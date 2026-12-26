@@ -2992,7 +2992,7 @@ function M.agent_command()
 			_agent_command = nil
 			if _runtime_closed or _scope_owner then return end
 			if type(text) ~= "string" or not text:find("%S") then
-				Logger.info(LOG, "Agent command cancelled: nothing was typed.")
+				Logger.info(LOG, "Agent command canceled: nothing was typed.")
 				return
 			end
 			-- The pause, the AI menu and System 2 may have changed while the user typed.

@@ -136,7 +136,7 @@ class HsTplRun {
 		if this.Ended
 			return
 		if !this.Sink["current"].Call() {
-			LoggerWarn("HsTemplate", "A template was cancelled while waiting (operation {1}).", First - 1)
+			LoggerWarn("HsTemplate", "A template was canceled while waiting (operation {1}).", First - 1)
 			return this.End(false, "cancelled")
 		}
 		this.Step(First)

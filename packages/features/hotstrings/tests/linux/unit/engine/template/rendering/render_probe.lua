@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local M = {}
 
 M.engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
+	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"), require("core.fs.engine.file_head").read)
 
 -- Sunday 2026-03-01 14:05:09, local time.
 M.NOW = { year = 2026, month = 3, day = 1, hour = 14, min = 5, sec = 9 }

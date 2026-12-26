@@ -4,36 +4,39 @@
 --- MODULE: Studio Hotstrings Limits
 --- DESCRIPTION:
 --- The bound a Studio request is held to comes from one shared file: an
---- unreadable or nonsensical bound stops the answer, and the file is closed.
+--- unreadable or nonsensical bound stops the answer.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Studio = require("hotstrings.engine.studio_hotstrings")
 
-local PATHS = "core.fs.engine.paths"
+--- The driver's reader over the real shared tree.
+local function read_shared(relative)
+	local path = require("core.fs.engine.paths").shared(relative)
+	return require("core.fs.engine.file_head").read(path), path
+end
 
 --- Reads with the limits file replaced by `content`; nil makes it unreadable.
---- @return boolean called, any first, any second, table file What the file saw.
+--- @return boolean called, any first, any second, table asked The files asked for.
 local function read_with(content, candidates, ports)
 	local Json = require("core.text.engine.json")
-	local paths, open, decode = package.loaded[PATHS], io.open, Json.decode_shared
-	local file = { closed = 0 }
-	package.loaded[PATHS] = { shared = function() return "limits-double.json" end }
-	io.open = function(path, mode)
-		if path ~= "limits-double.json" then return open(path, mode) end
-		if content == nil then return nil, "no such file" end
-		return { read = function() return content end, close = function() file.closed = file.closed + 1 end }
+	local decode, asked = Json.decode_shared, {}
+	ports = ports or {}
+	ports.read_shared = function(relative)
+		asked[#asked + 1] = relative
+		return content, "limits-double.json"
 	end
 	Json.decode_shared = function(_, raw) return Json.decode(raw) end
-	local called, first, second = pcall(Studio.read, candidates, ports or {})
-	package.loaded[PATHS], io.open, Json.decode_shared = paths, open, decode
-	return called, first, second, file
+	local called, first, second = pcall(Studio.read, candidates, ports)
+	Json.decode_shared = decode
+	return called, first, second, asked
 end
 
 helpers.describe("common studio hotstrings: the request bound", function()
-	helpers.it("holds a request to the declared bound and closes the file", function()
-		local called, ok, code, file = read_with('{"max_sections":1}', { "a.b", "a.c" })
-		helpers.assert_eq({ called, ok, code, file.closed }, { true, false, "hotstrings_request_invalid", 1 })
+	helpers.it("holds a request to the bound the shared file declares", function()
+		local called, ok, code, asked = read_with('{"max_sections":1}', { "a.b", "a.c" })
+		helpers.assert_eq({ called, ok, code, asked },
+			{ true, false, "hotstrings_request_invalid", { "hotstrings/data/studio_hotstrings.json" } })
 		called, ok, code = read_with('{"max_sections":1}', { "a.b" }, {
 			section_enabled = function() return false end, personal_sources = function() return {} end,
 			cascade_max_arrows = function() return 0 end,
@@ -59,7 +62,7 @@ end)
 helpers.describe("common studio hotstrings: refusal details", function()
 	--- Ports with every collaborator answering emptily, one replaced.
 	local function ports(overrides)
-		local value = { section_enabled = function() return true end, personal_sources = function() return {} end,
+		local value = { read_shared = read_shared, section_enabled = function() return true end, personal_sources = function() return {} end,
 			cascade_max_arrows = function() return 0 end,
 			terminators = { defs = function() return {} end } }
 		for key, field in pairs(overrides) do value[key] = field end

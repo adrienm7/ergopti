@@ -62,12 +62,13 @@ helpers.describe("held terminator: what is replayed", function()
 
 	case("a failed replacement drops the held key and says why", function(w)
 		local held = w.hold()
-		w.finish(held, "cancelled")
+		local status = "cancelled"
+		w.finish(held, status)
 		helpers.assert_eq(#w.activated, 0)
 		helpers.assert_eq(held.reservation.cancels, 1)
 		helpers.assert_eq(w.replay.is_pending(), false)
 		helpers.assert_true(w.replay.is_settled())
-		helpers.assert_eq(w.logged("replacement ended with status 'canceled'"), 1)
+		helpers.assert_eq(w.logged("replacement ended with status '" .. status .. "'"), 1)
 	end)
 end)
 

@@ -12,6 +12,9 @@ local Core = require("hotstrings.engine.dynamic.core")
 
 local real_date = os.date
 
+--- The local day, as a driver reads it.
+local function local_day() return os.date("*t") end
+
 --- Runs `body` with the clock at noon of a given day.
 local function on(year, month, day, body)
 	local at = os.time({ year = year, month = month, day = day, hour = 12 })
@@ -24,7 +27,7 @@ end
 helpers.describe("dynamic date rules", function()
 	helpers.it("types the date in three forms at a word start", function()
 		Core.reset_rules()
-		Core.register_date_rules("★")
+		Core.register_date_rules("★", local_day)
 		on(2026, 3, 5, function()
 			local expected = { { "td", "date", "2026_03_05" }, { "dt", "datefr", "05/03/2026" },
 				{ "date", "datelongfr", "jeudi 5 mars 2026" } }
@@ -42,7 +45,7 @@ helpers.describe("dynamic date rules", function()
 
 	helpers.it("snapshots one day for the previews", function()
 		on(2026, 3, 5, function()
-			local today = Core.today_date_strings()
+			local today = Core.today_date_strings(local_day)
 			helpers.assert_eq(today.iso, "2026_03_05")
 			helpers.assert_eq(today.fr, "05/03/2026")
 			helpers.assert_eq(today.long_fr, "jeudi 5 mars 2026")
@@ -54,14 +57,14 @@ helpers.describe("dynamic date rules", function()
 		for index, day in ipairs(days) do
 			-- The first of March 2026 is a Sunday.
 			on(2026, 3, index, function()
-				helpers.assert_eq(Core.today_date_strings().long_fr, day .. " " .. index .. " mars 2026")
+				helpers.assert_eq(Core.today_date_strings(local_day).long_fr, day .. " " .. index .. " mars 2026")
 			end)
 		end
 		local months = { "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
 			"octobre", "novembre", "décembre" }
 		for index, month in ipairs(months) do
 			on(2026, index, 15, function()
-				helpers.assert_contains(Core.today_date_strings().long_fr, " 15 " .. month .. " 2026")
+				helpers.assert_contains(Core.today_date_strings(local_day).long_fr, " 15 " .. month .. " 2026")
 			end)
 		end
 	end)

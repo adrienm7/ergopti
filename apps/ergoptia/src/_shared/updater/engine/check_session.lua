@@ -98,7 +98,7 @@ function M.new(opts)
 		report_request = nil
 		if prior and prior.handle then
 			local ok, detail = pcall(prior.handle.cancel)
-			if not ok then opts.log("error", "The report request could not be cancelled: %s.", tostring(detail)) end
+			if not ok then opts.log("error", "The report request could not be canceled: %s.", tostring(detail)) end
 		end
 		return expected
 	end

@@ -125,7 +125,7 @@ helpers.describe("config window edits: refused values", function()
 
 	helpers.it("names a color it cannot store", function()
 		helpers.assert_true(refusal(message("set_color", { hex = "blue" })):find("color blue for 'rolls'", 1, true) ~= nil)
-		helpers.assert_true(refusal(message("set_color", { hex = 12 })):find("colour 12 for", 1, true) ~= nil)
+		helpers.assert_true(refusal(message("set_color", { hex = 12 })):find("color 12 for", 1, true) ~= nil)
 	end)
 
 	helpers.it("names a priority it cannot store, with its bounds", function()

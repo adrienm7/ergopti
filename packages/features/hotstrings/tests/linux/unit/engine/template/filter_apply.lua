@@ -12,7 +12,7 @@ local Filters = require("hotstrings.engine.template.filters")
 local M = {}
 
 M.engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
+	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"), require("core.fs.engine.file_head").read)
 
 --- Applies one filter node to a text.
 --- @param name string Filter name.

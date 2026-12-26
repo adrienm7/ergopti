@@ -40,7 +40,7 @@ helpers.describe("template entry admission (hotstring-templates)", function()
 			handle = real_open(...)
 			return handle
 		end
-		local ok, failure = pcall(Entry.load_engine, World.REGISTRY_PATH)
+		local ok, failure = pcall(Entry.load_engine, World.REGISTRY_PATH, require("core.fs.engine.file_head").read)
 		io.open = real_open
 		helpers.assert_true(ok, tostring(failure))
 		helpers.assert_eq(io.type(handle), "closed file")

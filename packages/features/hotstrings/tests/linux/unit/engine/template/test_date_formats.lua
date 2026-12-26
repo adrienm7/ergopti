@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Datetime = require("hotstrings.engine.template.datetime")
 
 local engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
+	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"), require("core.fs.engine.file_head").read)
 
 local MERIDIEM = engine.registry.data.locales.en.meridiem
 

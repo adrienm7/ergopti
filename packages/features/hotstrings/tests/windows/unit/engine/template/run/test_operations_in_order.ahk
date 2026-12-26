@@ -119,7 +119,7 @@ _TOO_Waits() {
 	AssertExact(5, StrSplit(Refused.Text.Call(), " / ").Length + 1, "a run ends once")
 	Gone := _TOO_Run([Map("wait", 5), Map("text", "b")], , Map("gone", true))
 	Gone.Resume.Call()
-	AssertExact("wait:5 / warn:HsTemplate|A template was cancelled while waiting (operation {1}).|1 / error:HsTemplate|Template operation {1} failed: {2}.|1|cancelled / end:0|cancelled|1", Gone.Text.Call())
+	AssertExact("wait:5 / warn:HsTemplate|A template was canceled while waiting (operation {1}).|1 / error:HsTemplate|Template operation {1} failed: {2}.|1|cancelled / end:0|cancelled|1", Gone.Text.Call())
 	Pasting := _TOO_Run([Map("text", "a"), Map("text", "b")], Map("paste_text", true, "tail", "."))
 	Pasting.Resume.Call(true), Pasting.Resume.Call(true)
 	AssertExact("paste:a / paste:b / type:. / end:1||2", Pasting.Text.Call(), "where a text must be pasted")

@@ -978,7 +978,7 @@ function M.save_info(values, receipt, admission)
 		return false
 	end
 	if type(_info_path) ~= "string" or _info_path == "" then
-		Logger.error(LOG, "Personal-info save refused before its source path was initialised.")
+		Logger.error(LOG, "Personal-info save refused before its source path was initialized.")
 		return false
 	end
 

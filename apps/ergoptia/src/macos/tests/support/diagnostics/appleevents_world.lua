@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local Identifiers = require("core.text.engine.identifiers")
 
 local MODULE = "diagnostics.ui.healthcheck.appleevents"
 local SCOPE = { MODULE, "core.process.adapters.shell_runner", "core.events.timer_scheduler", "core.logger.engine.logger" }
@@ -26,7 +27,7 @@ local function install_runtime(options, world)
 	}
 	hs = {
 		processInfo = { processID = 41, bundlePath = APP, bundleID = "owned.example",
-			executablePath = APP .. "/Contents/MacOS/Hammerspoon" },
+			executablePath = APP .. "/Contents/MacOS/" .. Identifiers.app.engine_executable },
 		host = { uuid = function()
 			if options.uuid ~= nil then return options.uuid end
 			return "01234567-89AB-CDEF-0123-456789ABCDEF"

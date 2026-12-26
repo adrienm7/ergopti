@@ -216,7 +216,7 @@ helpers.describe("the catalogue it loads", function()
 	helpers.it("starts the dynamic rules with the magic key, their prefixes read on each load", function()
 		noticed({}, function(world)
 			helpers.assert_eq(world.called("dynamic.init")[1][1], { trigger_char = "★" })
-			helpers.assert_true(world.logged("info", "Dynamic hotstrings initialised (3 rule(s))."))
+			helpers.assert_true(world.logged("info", "Dynamic hotstrings initialized (3 rule(s))."))
 			package.loaded["hotstrings.engine.dynamic.manager"].prefix_mappings = function() return "prefixes" end
 			helpers.assert_eq(world.extra_mappings(), "prefixes")
 		end, { "dynamic" })

@@ -22,7 +22,7 @@ local DESTINATION = { tag = "destination" }
 --- A matcher result carrying the compiled template.
 local function result_for(output, more)
 	more = more or {}
-	local engine = TemplateEntry.shared_engine(Paths.shared)
+	local engine = TemplateEntry.shared_engine(Paths.shared, require("core.fs.engine.file_head").read)
 	local admitted, refusal = TemplateEntry.admit(engine,
 		{ template = true, output = output, alternatives = more.alternatives, pick = more.pick },
 		{ os = "linux", executor = true })

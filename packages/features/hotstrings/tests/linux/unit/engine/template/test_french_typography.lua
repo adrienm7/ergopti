@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Filters = require("hotstrings.engine.template.filters")
 
 local engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
+	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"), require("core.fs.engine.file_head").read)
 
 local SPACES = engine.registry.data.french_spaces
 local HIGH, COLON, QUOTES, UNIT = SPACES.high, SPACES.colon, SPACES.quotes, SPACES.units

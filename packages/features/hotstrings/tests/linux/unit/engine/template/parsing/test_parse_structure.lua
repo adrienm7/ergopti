@@ -13,7 +13,7 @@ local Template = require("hotstrings.engine.template")
 local Entry = require("hotstrings.engine.template.entry")
 
 local REGISTRY_PATH = require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json")
-local engine = Entry.load_engine(REGISTRY_PATH)
+local engine = Entry.load_engine(REGISTRY_PATH, require("core.fs.engine.file_head").read)
 
 --- Types a template that needs no value and returns its text operations.
 local function typed(template)
@@ -112,7 +112,7 @@ end)
 helpers.describe("template structure: errors that are not refusals (hotstring-templates)", function()
 	--- An engine whose variable lookup fails with the given error.
 	local function broken(failure)
-		local damaged = Entry.load_engine(REGISTRY_PATH)
+		local damaged = Entry.load_engine(REGISTRY_PATH, require("core.fs.engine.file_head").read)
 		setmetatable(damaged.registry.var, { __index = function() error(failure, 0) end })
 		return damaged
 	end

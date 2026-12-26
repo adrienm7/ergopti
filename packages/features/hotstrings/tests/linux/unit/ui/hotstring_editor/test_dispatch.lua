@@ -69,7 +69,7 @@ helpers.describe("hotstring editor save already running", function()
 			w.on_write = function() return false, "conflict" end
 			helpers.assert_eq(w.save(), { saved = false })
 			helpers.assert_eq(w.page.scripts[#w.page.scripts].script,
-				'if(window.showAlert)showAlert("T:editor.hotstrings.save_error")')
+				'if(window.showAlert)showAlert("T:editor.hotstrings.save_error\\nT:editor.hotstrings.err_write")')
 			local closes = 0
 			local context = { app_name = "hotstring_editor", epoch = 51,
 				close_owned_window = function() closes = closes + 1; return true end }
@@ -89,7 +89,7 @@ helpers.describe("hotstring editor save already running", function()
 			World.with(function(w)
 				w.i18n.get = get or nil
 				w.save()
-				helpers.assert_eq(w.page.scripts[1].script, 'if(window.showAlert)showAlert("editor.hotstrings.save_error")')
+				helpers.assert_eq(w.page.scripts[1].script, 'if(window.showAlert)showAlert("editor.hotstrings.save_error\\neditor.hotstrings.err_write")')
 			end)
 		end
 	end)

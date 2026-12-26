@@ -12,7 +12,7 @@ local helpers = require("tests.helpers")
 local Calc = require("hotstrings.engine.template.calc")
 
 local engine = require("hotstrings.engine.template.entry")
-	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"))
+	.load_engine(require("core.fs.engine.paths").shared("hotstrings/data/template_variables.json"), require("core.fs.engine.file_head").read)
 
 local INTEGER_MAX = engine.limits.calc_integer_max
 
