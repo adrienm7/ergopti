@@ -207,31 +207,19 @@ final class OwnedVirtualHIDDaemonReportMainOperation {
 				cancelled = completion.error_code != 0 || !completion.leader_exited
 			}
 		}
-		var bytes = Data(), errorBytes = Data(), outputEOF = false, errorEOF = false
-		func drain(_ reader: OwnedVHDReportDescriptor, into bytes: inout Data, eof: inout Bool, maximum: Int) -> Bool {
-			if eof { return true }; guard reader.current() else { return false }
-			var buffer = [UInt8](repeating: 0, count: 128)
-			let count = Darwin.read(reader.number, &buffer, buffer.count), saved = errno
-			guard reader.current() else { return false }
-			if count == 0 { eof = true; return true }
-			if count < 0 { return saved == EAGAIN || saved == EWOULDBLOCK || saved == EINTR }
-			guard count <= maximum - bytes.count else { return false }
-			bytes.append(contentsOf: buffer.prefix(count)); return true
-		}
+		var answer = OwnedVHDReportCapture(output.0, maximum: 128), complaint = OwnedVHDReportCapture(errors.0, maximum: 0)
 		while let owned = queryOwner {
 			if !inputsCurrent() { cancelled = true }
-			if !drain(output.0, into: &bytes, eof: &outputEOF, maximum: 128)
-				|| !drain(errors.0, into: &errorBytes, eof: &errorEOF, maximum: 0) { cancelled = true }
+			if !answer.read() || !complaint.read() { cancelled = true }
 			if cancelled { _ = ergopti_owned_program_cancel(owned) }
 			let receipt = ergopti_owned_program_poll(owned)
 			if receipt.retired {
 				guard ergopti_owned_program_destroy(&queryOwner) else { return false }
 				queryNativeClosed = true
-				let captureOK = drain(output.0, into: &bytes, eof: &outputEOF, maximum: 128)
-					&& drain(errors.0, into: &errorBytes, eof: &errorEOF, maximum: 0) && outputEOF && errorEOF
+				let captureOK = answer.readToEnd() && complaint.readToEnd()
 				guard closeQueryDescriptors() else { return false }
 				return !cancelled && captureOK && receipt.error_code == 0 && receipt.status_valid && receipt.exit_status == 0
-					&& Self.acceptsPurposeReply(bytes, errors: errorBytes, status: receipt.exit_status) && inputsCurrent()
+					&& Self.acceptsPurposeReply(answer.bytes, errors: complaint.bytes, status: receipt.exit_status) && inputsCurrent()
 			}
 			guard system.report.remains(began) else {
 				_ = ergopti_owned_program_cancel(owned); return false // Retained native owner remains explicit cleanup debt.

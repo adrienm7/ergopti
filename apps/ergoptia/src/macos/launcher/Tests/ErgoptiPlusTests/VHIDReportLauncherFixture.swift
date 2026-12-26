@@ -74,7 +74,8 @@ final class VHIDReportLauncherFixture {
 	private(set) var scripts: [String] = [], written: [String] = [], logged: [String] = [], route = "", stage: URL?
 	let child: VHIDReportChild
 	private var passed: UInt64 = 0
-	private let lock = NSLock(), helperCode: SecCode, helperFile: SecStaticCode, parts: [String: SecStaticCode]
+	let helperCode: SecCode
+	private let lock = NSLock(), helperFile: SecStaticCode, parts: [String: SecStaticCode]
 
 	private static func file(_ code: SecCode) throws -> SecStaticCode {
 		var file: SecStaticCode?
