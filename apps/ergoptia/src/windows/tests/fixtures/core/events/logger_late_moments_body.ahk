@@ -90,4 +90,45 @@ Crowded() {
 Repeats("the oldest is one millisecond old", Crowded)
 ; The lines held back at once are told before the older repeat that ends, and once.
 Repeats("a repeat that ends while a line is held", () => (Say("a"), Wait(6000), Say("a"), Wait(590000), Say("b"), Say("b"), Wait(4000), _LoggerFlushRepeats(false), _LoggerFlushRepeats(true), AllHeard()))
+
+; A summary that is due goes with the next flush, with no other line to call it.
+Repeats("a repeat that ends in silence", () => (Say("a"), Wait(6000), Say("a"), Wait(594000), _LoggerFlush(), AllHeard()))
+
+; A start whose settings cannot be read keeps the usual level, not the one before.
+Failed() {
+	Story.Said := Map("known1", Error("unreadable"))
+	try LoggerInit()
+	return LOGGER_MIN_LEVEL
+}
+Tell("level of a start that failed", Failed)
+
+Tell("append of no record", () => _LoggerAppendComplete("L:\x.log", "", false, 0, 0, 0, 0, []))
+Unruled() {
+	global _SharedDir := ""
+	State := _LoggerPrivacyState(), Kept := State["config"], State["config"] := 0
+	try return Told(_LoggerAppendComplete("L:\x.log", "text")) . " " . _LOGGER_LAST_APPEND_FAILURE
+	finally {
+		global _SharedDir := "V:\shared"
+		State["config"] := Kept
+	}
+}
+Tell("append before the privacy rules", Unruled)
+; The write is refused, then what should cut it back raises: the file is still owed.
+Owed() {
+	Story.Said := Map("write1", 0)
+	return _LoggerAppendComplete("L:\x.log", "text", false, 0, 0, (*) => [][1]) . " debts " . _LOGGER_APPEND_DEBTS.Count
+}
+Tell("append whose repair raises", Owed)
+Tell("usual size, just full", () => Bounded("12345", 0, 1048568))
+Tell("usual size, one byte too many", () => Bounded("12345", 0, 1048569))
+
+Silenced() {
+	global _LOGGER_ERROR_ENABLED := false
+	LoggerSetTestSink(Hear), LoggerError("t", "unheard")
+	Text := AllHeard() . "dropped " . _LOGGER_VOLUME["dropped"]
+	_LoggerRefreshFastFlags()
+	return Text . ", then errors " . _LOGGER_ERROR_ENABLED
+}
+Tell("errors turned off", Silenced)
+Tell("a text without values", () => (LoggerSetTestSink(Hear), Say("a {1} b"), AllHeard()))
 ExitApp(0)

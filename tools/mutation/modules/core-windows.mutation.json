@@ -2559,6 +2559,7 @@
 			"source": "if !DirExist(LogDir) {",
 			"original": "!DirExist(LogDir)",
 			"replacement": "(false)",
+			"occurrence": 2,
 			"reason": "A folder that does not exist gives no file to look at."
 		},
 		{
@@ -2582,6 +2583,326 @@
 			"original": "\"\\Q\"",
 			"replacement": "\"\"",
 			"reason": "The former prefixes hold letters and underscores only: they mean themselves."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LastErrTime := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only for a line equal to the one before, which has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "global _LOGGER_REPEAT_USE := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only orders the streaks: where it starts changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "static State := Map(\"config\", 0, \"root\", \"\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a Map is an admitted policy: both numbers mean none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "static State := Map(\"config\", 0, \"root\", \"\")",
+			"original": "\"root\"",
+			"replacement": "\"\"",
+			"reason": "Read only once a policy is admitted, which has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "static State := Map(\"config\", 0, \"root\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Read only once a policy is admitted, which has written it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if Context[\"home\"] == \"\" || Context[\"user\"] == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Windows runs no script without a user, and the name is a variable no test can change."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LoggerPrivacyBlob(Blob, Config, Records := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array is a list of records: both numbers mean none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if Value is String {",
+			"original": "Value is String",
+			"replacement": "(true)",
+			"reason": "No level equals a value that is no text, so the loop finds none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Claim < 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A claim is 0, 1 or -1: 0 has left above, and 1 is under neither number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number has a Call method: both leave the usual door."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Boundary := 0",
+			"original": "Boundary := 0",
+			"replacement": "",
+			"reason": "Read only once the file is open, and its position is then read before anything is written."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Boundary := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only once the file is open, and its position is then read before anything is written."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Stage := \"owner\"",
+			"original": "Stage := \"owner\"",
+			"replacement": "",
+			"reason": "Written again before anything reads it: each step of the append names itself first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Stage := \"owner\"",
+			"original": "\"owner\"",
+			"replacement": "\"\"",
+			"reason": "Written again before anything reads it: each step of the append names itself first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FileObject := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only tells that no file is open: no number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FileObject := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Only tells that no file is open: no number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_REPEAT_DATE := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With no streak left, the next line writes the date before comparing it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_APPEND_OWNERS[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the path is asked, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "throw Error(\"logger native append was incomplete\")",
+			"original": "\"logger native append was incomplete\"",
+			"replacement": "\"\"",
+			"reason": "The catch below keeps the name of the step and never reads the message."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "throw Error(\"logger stable flush failed\")",
+			"original": "\"logger stable flush failed\"",
+			"replacement": "\"\"",
+			"reason": "The catch below keeps the name of the step and never reads the message."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if IsObject(FileObject)",
+			"original": "IsObject(FileObject)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "Closing a number raises, and the try drops it: nothing is closed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "ReplayForced := false",
+			"original": "ReplayForced := false",
+			"replacement": "",
+			"reason": "Written again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "ReplayForced := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Written again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "LoggerPrepareShutdown(&Refusal := 0, FlushFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The first line writes the refusal again before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "LoggerPrepareShutdown(&Refusal := 0, FlushFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "No number has a Call method: both leave the usual door."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LoggerFlushOwned(ForceFlush := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Its only caller always gives the value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "local _crit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "local _crit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "SlashAt := InStr(BasePath, \"\\\", false, -1)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A backslash has no upper and lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "SlashAt := InStr(BasePath, \"\\\", false, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path ends with the extension of the logs, so its last character is no backslash."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Path != \"\" && _LoggerAppendComplete(Path, Blob, ForceFlush && !IsDeferred, 0, 0, 0, 0, DatedLines)) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The append refuses an empty path by itself, and writes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Path != \"\" && _LoggerAppendComplete(Path, Blob, ForceFlush && !IsDeferred, 0, 0, 0, 0, DatedLines)) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "No number has a Call method: both leave the usual door."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Path != \"\" && _LoggerAppendComplete(Path, Blob, ForceFlush && !IsDeferred, 0, 0, 0, 0, DatedLines)) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "No number has a Call method: both leave the usual door."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Path != \"\" && _LoggerAppendComplete(Path, Blob, ForceFlush && !IsDeferred, 0, 0, 0, 0, DatedLines)) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "No number has a Call method: both leave the usual door."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_UNSTABLE_PATHS[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the path is asked, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (Excess <= 0)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "With no excess the two lines below remove no line and count none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_DEBUG_ENABLED := (_LOGGER_MIN_SEVERITY <= 10)",
+			"original": "10",
+			"replacement": "11",
+			"reason": "The levels are 10, 20, 30 and 40: none stands between the two numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_INFO_ENABLED := (_LOGGER_MIN_SEVERITY <= 20)",
+			"original": "20",
+			"replacement": "21",
+			"reason": "The levels are 10, 20, 30 and 40: none stands between the two numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_WARN_ENABLED := (_LOGGER_MIN_SEVERITY <= 30)",
+			"original": "30",
+			"replacement": "31",
+			"reason": "The levels are 10, 20, 30 and 40: none stands between the two numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_ERROR_ENABLED := (_LOGGER_MIN_SEVERITY <= 40)",
+			"original": "40",
+			"replacement": "41",
+			"reason": "The levels are 10, 20, 30 and 40: none stands between the two numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_REPEAT_ENABLED",
+			"original": "_LOGGER_REPEAT_ENABLED",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Without repeats no streak is held, and turning them on forgets the date this would keep."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LOGGER_REPEAT_DATE := \"\"",
+			"original": "_LOGGER_REPEAT_DATE := \"\"",
+			"replacement": "",
+			"reason": "With no streak left, the next line writes the date before comparing it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (_LOGGER_REPEAT_ENABLED and _LOGGER_REPEAT_STREAKS.Count > 0)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "With no streak there is nothing to close, and none is held while repeats are off."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if (_LOGGER_REPEAT_ENABLED and _LOGGER_REPEAT_STREAKS.Count > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no streak there is nothing to close."
 		},
 		{
 			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",

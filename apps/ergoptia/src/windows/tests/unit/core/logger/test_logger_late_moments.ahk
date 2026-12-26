@@ -24,15 +24,25 @@ _LogLate_Moments() {
 		"a line repeated after midnight", "[INFO] [t] a, [INFO] [t] b",
 		"the oldest once an older one is closed", "7000",
 		"the oldest is one millisecond old", "7000",
-		"a repeat that ends while a line is held", '[INFO] [t] a, [INFO] [t] b, [INFO] [logger] again 1 identical line suppressed, [INFO] [t] again "a" repeated 1 more time'
+		"a repeat that ends while a line is held", '[INFO] [t] a, [INFO] [t] b, [INFO] [logger] again 1 identical line suppressed, [INFO] [t] again "a" repeated 1 more time',
+		"a repeat that ends in silence", '[INFO] [t] a, [INFO] [t] again "a" repeated 1 more time',
+		"level of a start that failed", "INFO",
+		"append of no record", "1",
+		"append before the privacy rules", "0 privacy_config",
+		"append whose repair raises", "0 debts 1",
+		"usual size, just full", "1",
+		"usual size, one byte too many", "1 moved",
+		"errors turned off", "dropped 1, then errors 1",
+		"a text without values", "[INFO] [t] a {1} b"
 	], TestReportOfChild("fixtures\core\events\logger_late_moments_body.ahk"))
 }
 Test("logger late moments: a second rule never undoes the first (logger-late-moments)", _LogLate_Moments)
 
 _LogLate_Alone() {
-	AssertChildReport(["leave without the statistics", "0"], TestReportOfChild("fixtures\core\events\logger_alone_body.ahk"))
+	AssertChildReport(["writes put off at first", "0", "warning without a health check", "1", "error without a health check", "2",
+		"leave without the statistics", "0"], TestReportOfChild("fixtures\core\events\logger_alone_body.ahk"))
 }
-Test("logger late moments: a script without the typing statistics ends its log (logger-late-moments)", _LogLate_Alone)
+Test("logger late moments: a script with the logger alone writes and ends its log (logger-late-moments)", _LogLate_Alone)
 
 _LogLate_NamesReadToTheirEnd() {
 	Folder := A_Temp . "\logger_names_" . ProcessExist() . "_" . A_TickCount . "\"
@@ -51,3 +61,17 @@ _LogLate_NamesReadToTheirEnd() {
 		DirDelete(Folder, true)
 }
 Test("logger late moments: the sweep keeps a file whose name goes on after a daily one (logger-late-moments)", _LogLate_NamesReadToTheirEnd)
+
+; The row of a reader is found by its address, and checked by the reader itself.
+_LogLate_AnotherReader() {
+	Path := A_Temp . "\logger_late_reader.txt", Token := FileReadActivityEnter(Path)
+	Row := _FileReadActivityState().owners[ObjPtr(Token)], Row.token := {}
+	try {
+		AssertFalse(FileReadActivityLeave(Token), "the row is another reader's")
+		AssertTrue(FileReadActivityBusy(Path), "and stays")
+	} finally
+		Row.token := Token, Left := FileReadActivityLeave(Token)
+	AssertTrue(Left)
+	AssertFalse(FileReadActivityBusy(Path))
+}
+Test("file read activity: a reader never ends the row of another (logger-late-moments)", _LogLate_AnotherReader)
