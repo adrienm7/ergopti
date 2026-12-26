@@ -27,6 +27,13 @@
 
 'use strict';
 
+// The collector and this test each read the date: away from midnight they read the same
+// one, however long the run. Windows takes its zone from the system alone.
+if (process.platform !== 'win32') {
+	const behind = new Date().getUTCHours() - 12;
+	process.env.TZ = `Etc/GMT${behind < 0 ? '' : '+'}${behind}`;
+}
+
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
