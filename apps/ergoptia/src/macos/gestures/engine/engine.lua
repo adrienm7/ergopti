@@ -1201,6 +1201,8 @@ function M.process_frame(touches, frame_stamp)
 					rejectCandidate("frames held", "%d -> %d held %d frame(s), %.0f ms < %.0f ms",
 						gs.maxFingers, gs.candidateFingers, gs.candidateFrames,
 						(now - (gs.candidateSince or now)) * 1000, PAIR_JOIN_CONFIRM_SEC * 1000)
+					-- The refused contact armed the scroll blocker: the pair scrolls on.
+					if n == 2 and not gs.hadLiveFire then stopScrollBlock() end
 				end
 				gs.candidateFingers = nil
 				gs.candidateSince   = nil
@@ -1271,6 +1273,8 @@ function M.process_frame(touches, frame_stamp)
 				local reason, detail = Geometry.joinRefusal(touches)
 				rejectCandidate("finger geometry", "%s, %s (%d -> %d), contacts %s", reason, detail,
 					gs.maxFingers, n, Geometry.describeContacts(touches))
+				-- Armed for three contacts above: a refused one must not stop the pair.
+				if gs.maxFingers == 2 and not gs.hadLiveFire then stopScrollBlock() end
 				gs.candidateFingers = nil
 				gs.candidateSince   = nil
 				gs.candidateFrames  = 0
