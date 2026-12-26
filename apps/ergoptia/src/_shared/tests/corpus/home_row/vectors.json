@@ -873,6 +873,34 @@
 				["up KeyD", 140, "-KeyD"],
 				["up KeyF", 160, "-KeyF"]
 			]
+		},
+		{
+			"id": "a_modifier_let_go_first_modifies_the_key_that_waits_left",
+			"description": "Without the opposite hand rule, a modifier held past its delay and let go before the key of its hand still makes the shortcut (left hand).",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 20, ""],
+				["tick", 320, "+ctrl"],
+				["down KeyD", 340, ""],
+				["up KeyF", 360, ""],
+				["up KeyD", 380, "KeyD -ctrl -KeyD"]
+			]
+		},
+		{
+			"id": "a_modifier_let_go_first_modifies_the_key_that_waits_right",
+			"description": "Without the opposite hand rule, a modifier held past its delay and let go before the key of its hand still makes the shortcut (right hand).",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyJ", 20, ""],
+				["tick", 320, "+ctrl"],
+				["down KeyK", 340, ""],
+				["up KeyJ", 360, ""],
+				["up KeyK", 380, "KeyK -ctrl -KeyK"]
+			]
 		}
 	]
 }

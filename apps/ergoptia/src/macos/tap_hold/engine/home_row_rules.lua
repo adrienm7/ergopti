@@ -55,6 +55,20 @@ local ORDERED_LETTERS = 3
 -- no modifier pressed; `held` whether a real modifier is down. A letter's `rank`
 -- is its place among those neither typed nor used, `count` the last one given,
 -- and `down` whether its key is down as a modifier or waits to be.
+--
+-- Without the opposite hand rule, `held` is PENDING while one letter of the hand
+-- waits under its modifier and nothing else was struck: the modifier let go first
+-- still modifies it.
+local PENDING = 2
+
+--- Conditions on every home row key: none of them holds a modifier.
+local function none_holds(ctx)
+	local conditions = {}
+	for _, hand in ipairs({ "left", "right" }) do
+		for _, letter in ipairs(ctx.home[hand]) do conditions[#conditions + 1] = is("held_by_" .. letter.code, 0) end
+	end
+	return conditions
+end
 
 --- Types the letters of a hand not typed yet, in the order they were struck.
 local function type_waiting(keys, ...)
@@ -111,6 +125,23 @@ local function letters_over(ctx, key)
 	return letters
 end
 
+--- A key struck while a letter waits under a modifier: the letter is no longer
+--- pending. When that modifier is already let go, the letters are typing, and go
+--- out with this key.
+local function end_pending(ctx, key, events)
+	for _, hand in ipairs({ "left", "right" }) do
+		for _, letter in ipairs(ctx.home[hand]) do
+			events[#events + 1] = when(set("held", 1), is("held", PENDING), is("held_by_" .. letter.code, 1))
+		end
+	end
+	local let_go = { is("held", PENDING), table.unpack(none_holds(ctx)) }
+	local keys = letters_over(ctx, key)
+	extend(events, type_waiting(keys), table.unpack(let_go))
+	extend(events, decided(keys, true), table.unpack(let_go))
+	extend(events, { set("under", 0), set("chord", 0), set("alone", 0), set_instant("typing_until", ctx.prior_idle_ms),
+		set("held", 0), set("real", 0), { key_code = key.code } }, table.unpack(let_go))
+end
+
 --- A key struck while a letter of the other hand waits: it waits too. Released
 --- first, or past the delay, it is a shortcut; another key-down makes it typing.
 ---
@@ -121,6 +152,7 @@ local function withheld(ctx, key)
 	local manipulator = basic(key.code, { optional = { "any" } },
 		{ any_of("waiting"), is("under", 0), not_its_hand(ctx, key) })
 	manipulator.to = { set("under", key.index), copy_of("chord", "wanted", "nested", base), copy_of("alone", "wanted", "nested") }
+	if not ctx.opposite_hand then end_pending(ctx, key, manipulator.to) end
 	local function shortcut()
 		local events = chords(key.code, "chord", base)
 		events[#events + 1] = when({ key_code = key.code }, own, is("chord", 0))
@@ -210,7 +242,7 @@ local function shortcut_of_the_held(key)
 				for _, modifier in ipairs(Events.MODIFIERS) do
 					if has(real, modifier.bit) and not has(modifiers, modifier.bit) then modifiers = modifiers + modifier.bit end
 				end
-				local conditions = { is("held", 1), is("real", real), is("wanted", wanted), is_not("rank_" .. key.code, 0) }
+				local conditions = { is_not("held", 0), is("real", real), is("wanted", wanted), is_not("rank_" .. key.code, 0) }
 				-- The oldest of several letters released first is a roll, typed as before.
 				if wanted ~= key.bit then conditions[#conditions + 1] = is_not("rank_" .. key.code, 1) end
 				events[#events + 1] = when({ key_code = key.code, modifiers = names_of(modifiers) },
@@ -219,6 +251,15 @@ local function shortcut_of_the_held(key)
 		end
 	end
 	return events
+end
+
+--- Adds the events of a key's release that decide its letters. The release of a
+--- modifier whose letter is pending decides nothing: the letter's own does.
+local function decides(ctx, key, events, added, ...)
+	if ctx.opposite_hand then return extend(events, added, ...) end
+	local other = TableUtil.deep_copy(added)
+	extend(events, added, is_not("held", PENDING), ...)
+	return extend(events, other, is("held", PENDING), is("held_by_" .. key.code, 0), ...)
 end
 
 --- What a home row key's release does, whatever became of it.
@@ -233,12 +274,12 @@ local function released(ctx, key)
 		extend(events, shortcut_of_the_hand(key), undecided[2])
 		extend(events, shortcut_of_the_held(key), undecided[2])
 		undecided[3] = Events.compare("rank_" .. key.code, "<=", 1)
-		extend(events, type_waiting(keys), undecided[1], undecided[2], undecided[3], is_not("held", 1))
+		extend(events, type_waiting(keys), undecided[1], undecided[2], undecided[3], is("held", 0))
 		extend(events, type_waiting(keys), undecided[1], undecided[2], undecided[3], is("held", 1),
 			is_not("wanted", key.bit))
 	end
 	-- The key struck under it is typed too, by its own rule (withheld).
-	extend(events, { set("chord", 0), set("alone", 0), set_instant("typing_until", ctx.prior_idle_ms) },
+	decides(ctx, key, events, { set("chord", 0), set("alone", 0), set_instant("typing_until", ctx.prior_idle_ms) },
 		undecided[1], undecided[2], undecided[3])
 	-- The modifiers the other keys of the hand still are stay, as a number.
 	local holds = any_of("nested", "held_by_" .. key.code)
@@ -249,17 +290,33 @@ local function released(ctx, key)
 				is("held_by_" .. other.code, 0), is("waiting", 0))
 		end
 	end
-	extend(events, decided(keys, ctx.opposite_hand), undecided[1], undecided[2])
+	decides(ctx, key, events, decided(keys, ctx.opposite_hand), undecided[1], undecided[2])
 	-- An older key of the hand that pressed its own modifier has it back.
 	local pressed = is("held_by_" .. key.code, 1)
-	extend(events, { set("held", 0), set("real", 0) }, pressed)
+	local settled = not ctx.opposite_hand and is_not("held", PENDING) or nil
+	extend(events, { set("held", 0), set("real", 0) }, pressed, settled)
 	for _, other in ipairs(keys) do
 		if other ~= key then
 			extend(events, { set("held", 1), set("real", other.bit) }, pressed,
-				is("held_by_" .. other.code, 1))
+				is("held_by_" .. other.code, 1), settled)
 		end
 	end
-	extend(events, { set("held_by_" .. key.code, 0), set("down_" .. key.code, 0), set("rank_" .. key.code, 0) })
+	-- The pending letter has been decided: what still holds, holds; else nothing does.
+	if not ctx.opposite_hand then
+		local own = { is("held", PENDING), is("held_by_" .. key.code, 0) }
+		for _, other in ipairs(keys) do
+			if other ~= key then
+				events[#events + 1] = when(set("held", 1), own[1], own[2], is("held_by_" .. other.code, 1))
+			end
+		end
+		local nothing = none_holds(ctx)
+		nothing[#nothing + 1] = own[1]
+		extend(events, { set("held", 0), set("real", 0) }, table.unpack(nothing))
+	end
+	extend(events, { set("held_by_" .. key.code, 0), set("down_" .. key.code, 0) })
+	-- A modifier let go before its pending letter keeps its place: held past the
+	-- delay, that letter brings the modifier's own letter out before it.
+	decides(ctx, key, events, { set("rank_" .. key.code, 0) })
 	return events
 end
 
@@ -278,6 +335,10 @@ local function waiting(ctx, key, joins)
 	manipulator.to = { add("count", 1), add("waiting", 1), add("wanted", key.bit),
 		copy_of("rank_" .. key.code, "count"), set("down_" .. key.code, 1),
 		copy_of("alone", "wanted", "nested", "real") }
+	if joins and not ctx.opposite_hand then
+		table.insert(manipulator.to, when(set("held", PENDING), is("held", 1), is("waiting", 0)))
+		table.insert(manipulator.to, when(set("held", 1), is("held", PENDING), is_not("waiting", 0)))
+	end
 	local parameters = { ["basic.to_if_held_down_threshold_milliseconds"] = ctx.hold_ms,
 		["basic.to_if_alone_timeout_milliseconds"] = math.max(ctx.lone_tap_ms, ctx.hold_ms) }
 	if not joins then

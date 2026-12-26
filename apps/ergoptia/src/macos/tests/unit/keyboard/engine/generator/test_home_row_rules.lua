@@ -179,6 +179,6 @@ helpers.describe("home row corpus through the Karabiner rules", function()
 	end)
 
 	helpers.it("replays every case a key event decides", function()
-		helpers.assert_eq(replayed, 45, "the corpus changed: count its cases without a host-only step again")
+		helpers.assert_eq(replayed, 47, "the corpus changed: count its cases without a host-only step again")
 	end)
 end)
