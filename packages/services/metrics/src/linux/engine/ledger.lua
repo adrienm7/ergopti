@@ -88,11 +88,12 @@ M.META = {
 	size = "linux_ledger_size",
 	-- How many purge rows the store held when data.sql was last regenerated
 	purges = "linux_ledger_purges",
+	-- No meta row: the name meta_query answers the store's purge row count under
+	purge_rows = "linux_ledger_purge_rows",
 }
 
--- The purge rows of every device, and the name meta_query answers their count under
+-- The purge rows of every device
 local PURGE_ROWS = "events_system WHERE action='metrics_purge'"
-local PURGE_ROWS_KEY = "linux_ledger_purge_rows"
 
 --- The one query that reads every ledger meta key: one line per stored key,
 --- its key and value JSON-quoted around a tab, so a value holding a NUL or a
@@ -104,7 +105,7 @@ function M.meta_query()
 	for _, meta_key in pairs(M.META) do keys[#keys + 1] = "'" .. SqliteCommand.escape_literal(meta_key) .. "'" end
 	table.sort(keys)
 	return "SELECT json_quote(key) || char(9) || json_quote(value) FROM meta WHERE key IN ("
-		.. table.concat(keys, ", ") .. ") UNION ALL SELECT json_quote('" .. PURGE_ROWS_KEY
+		.. table.concat(keys, ", ") .. ") UNION ALL SELECT json_quote('" .. M.META.purge_rows
 		.. "') || char(9) || json_quote(CAST(count(*) AS TEXT)) FROM " .. PURGE_ROWS .. ";"
 end
 
@@ -118,7 +119,6 @@ function M.decode_meta(lines)
 	if lines ~= nil and type(lines) ~= "table" then return {}, 1 end
 	local field_of, recorded, malformed = {}, {}, 0
 	for field, meta_key in pairs(M.META) do field_of[meta_key] = field end
-	field_of[PURGE_ROWS_KEY] = "purge_rows"
 	for _, line in ipairs(lines or {}) do
 		local quoted_key, quoted_value = line:match("^(\"[^\t]*\")\t(\".*\")$")
 		local ok_key, key = pcall(Json.decode, quoted_key or "")
