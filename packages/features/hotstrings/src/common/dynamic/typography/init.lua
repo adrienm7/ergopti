@@ -148,7 +148,6 @@ function Engine:erased(char)
 	if char == nil then
 		local chars, count = Text.split(self.held)
 		char = chars[count]
-		if char == nil then return end
 		self.held = table.concat(chars, "", 1, count - 1)
 	end
 	if char == self.profile.quote_open and char ~= self.profile.quote_close then

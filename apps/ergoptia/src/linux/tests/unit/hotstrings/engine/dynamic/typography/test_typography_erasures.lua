@@ -18,8 +18,8 @@ handle:close()
 
 local fr = rules.data.languages.fr
 
-local function engine()
-	return Typography.new(rules, { language = "fr", apostrophe = true, quotes = true,
+local function engine(language)
+	return Typography.new(rules, { language = language or "fr", apostrophe = true, quotes = true,
 		spaces = true, ellipsis = true, dashes = true })
 end
 
@@ -83,5 +83,60 @@ helpers.describe("typography: a Backspace into the text the layer keeps", functi
 		local long = string.rep("a", rules.data.context_chars + 1) .. " "
 		local edit = typed(self, '"', long)
 		helpers.assert_eq(edit and edit.insert, "«" .. fr.quote_space)
+	end)
+end)
+
+helpers.describe("typography: what a Backspace keeps", function()
+	local long = string.rep("a", rules.data.context_chars + 1) .. " "
+	local OPENING = "«" .. fr.quote_space
+
+	helpers.it("opens a new quotation after the undo of the opening one", function()
+		local self, edit = opened()
+		self:undone(edit.erase)
+		local after = typed(self, '"', long)
+		helpers.assert_eq(after and after.insert, OPENING)
+	end)
+
+	helpers.it("keeps the outer quotation after the undo of an inner one", function()
+		local self = opened()
+		local inner = typed(self, '"', long)
+		self:undone(inner.erase)
+		-- Elsewhere: the place of the undone edit itself is left alone.
+		local again = typed(self, '"', "b" .. long:sub(2, -3) .. "c ")
+		helpers.assert_eq(again and again.insert, inner.insert)
+	end)
+
+	helpers.it("keeps the quotation when another character is erased", function()
+		local self = opened()
+		self:erased("x")
+		local after = typed(self, '"', long)
+		helpers.assert_true(after ~= nil and after.insert ~= OPENING)
+	end)
+
+	helpers.it("restores nothing typed before the Backspace", function()
+		local self = engine()
+		typed(self, "'", "l")
+		self:erased("’")
+		helpers.assert_nil(typed(self, "a", "l"))
+	end)
+
+	helpers.it("leaves no place alone for an undo after a Backspace", function()
+		local self = engine()
+		local edit = typed(self, "?", "mot")
+		self:erased("x")
+		self:undone(edit.erase)
+		local again = typed(self, "?", "mot")
+		helpers.assert_eq(again and again.insert, edit.insert)
+	end)
+
+	-- Hebrew writes one mark at both ends: erasing it says nothing of which
+	-- end it was, and only an open quotation makes the key write behind a letter.
+	helpers.it("keeps a quotation whose two marks are the same when one is erased", function()
+		local self = engine("he")
+		local he = rules.data.languages.he
+		typed(self, '"', "")
+		self:erased(he.quote_close)
+		local after = typed(self, '"', long:sub(1, -2))
+		helpers.assert_eq(after and after.insert, he.quote_close)
 	end)
 end)
