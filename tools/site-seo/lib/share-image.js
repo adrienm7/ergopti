@@ -15,11 +15,19 @@
  * 2. The card is an SVG template rasterised by sharp (already a site
  *    dependency through enhanced-img), so no browser runs during the build.
  * 3. Text is wrapped by an estimated glyph width and cut with an ellipsis, so a
- *    long title never runs off the card.
+ *    long title never runs off the card, nor a description over the address.
  * ==============================================================================
  */
 
 import { escapeHtml } from './html.js';
+
+/** The lines of text a card holds above its address, title and description together. */
+const TEXT_LINES = 5;
+const DESCRIPTION_LINES = 3;
+/** A title stays inside the card even in DejaVu Sans Bold, the widest of its fonts, which a build machine may use. */
+const TITLE = Object.freeze({ characters: 26, lines: 3, size: 56 });
+/** A card has flat colors: sixteen shades keep its letters smooth for a third of the bytes. */
+const PNG = Object.freeze({ palette: true, colours: 16, dither: 0, compressionLevel: 9 });
 
 /**
  * Wraps text into lines of an estimated width.
@@ -60,8 +68,9 @@ export function wrapText(text, maxChars, maxLines) {
  */
 export function shareCardSvg(config, card) {
 	const { width, height, background, accent, foreground } = config.share_image;
-	const titleLines = wrapText(card.title, 30, 3);
-	const descriptionLines = wrapText(card.description, 62, 3);
+	const titleLines = wrapText(card.title, TITLE.characters, TITLE.lines);
+	const room = Math.min(DESCRIPTION_LINES, TEXT_LINES - titleLines.length);
+	const descriptionLines = wrapText(card.description, 62, room);
 	const font = "'Noto Sans', 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
 	const titleY = 200;
 	const descriptionY = titleY + titleLines.length * 76 + 30;
@@ -72,7 +81,7 @@ export function shareCardSvg(config, card) {
 		`<text x="80" y="110" font-family="${font}" font-size="34" font-weight="700" fill="${accent}">${escapeHtml(config.site_name)}</text>`,
 		...titleLines.map(
 			(line, index) =>
-				`<text x="80" y="${titleY + index * 76}" font-family="${font}" font-size="64" font-weight="800" fill="${foreground}">${escapeHtml(line)}</text>`
+				`<text x="80" y="${titleY + index * 76}" font-family="${font}" font-size="${TITLE.size}" font-weight="800" fill="${foreground}">${escapeHtml(line)}</text>`
 		),
 		...descriptionLines.map(
 			(line, index) =>
@@ -125,6 +134,6 @@ export function missingShareCards(config, pages, files) {
 export async function renderShareCard(config, card) {
 	const { default: sharp } = await import('sharp');
 	return sharp(Buffer.from(shareCardSvg(config, card)))
-		.png({ compressionLevel: 9 })
+		.png(PNG)
 		.toBuffer();
 }

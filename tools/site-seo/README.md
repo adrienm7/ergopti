@@ -98,8 +98,7 @@ Builders in `jsonld.js`:
 
 ```sh
 npm run build
-node tools/site-seo/cli.js generate build            # production (ergopti.fr/)
-node tools/site-seo/cli.js generate build --base=/dev # the dev build (ergopti.fr/dev/)
+node tools/site-seo/cli.js generate build            # by hand; `npm run build` already ends with it
 node tools/site-seo/cli.js gate build
 ```
 
@@ -114,8 +113,10 @@ Optional flags of `generate`:
   - Test the pages in a browser before you turn it on. Use the browser console to find any
     blocked source and add it to `seo.config.json` → `csp`.
 
-`generate` must run before the build is hashed and tested. The deploy publishes exactly the
-bytes CI tested.
+`build-site-seo.cjs`, the last step of `npm run build`, runs it on the site itself, before the
+build is hashed and tested: the deploy publishes exactly the bytes CI tested. A copy under a
+base path (`BASE_PATH=/dev`) gets none of these files, and all its pages say `noindex`. CI
+checks both with `build-site-seo.cjs --check <site>`.
 
 The gate reads only the build output, and every finding names the page, the rule and the
 fix:
