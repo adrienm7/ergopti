@@ -4,13 +4,31 @@ Runtime builders. Branch `mutation/tools-build-python-a`. Tests: python. Rules: 
 
 ## Progress
 
-On branch `mutation/tools-build-python-a-tests`, 27 December, about 00:00 (Paris).
+On branch `mutation/tools-build-python-a-tests`, 27 December, about 00:55 (Paris).
 
-- **Under way**, one agent each: authentication transport, namespace patch, Ollama catalogue and inputs,
-  source and product build, network runtime and artifact, publish/Mach-O/transport/build.
-- **Measuring**: `remap_runtime_build.py` with the tests of `dev`.
-- **Left**: merge `dev`, the final run with `--check-equivalents`, the equivalents of the configuration.
-- **Bugs**: none confirmed so far.
+| File (`tools/build/`)                     | Score now | What is left                                  |
+| ----------------------------------------- | --------: | --------------------------------------------- |
+| `remap_runtime_auth_transport.py`         |   99.47 % | 5 equivalents                                 |
+| `remap_runtime_patch.py`                  |   99.11 % | 7 equivalents, 1 untyped refusal (below)      |
+| `stage-macos-managed-ollama-catalogue.py` |   98.98 % | 11 equivalents                                |
+| `stage-macos-managed-ollama-inputs.py`    |   99.02 % | 1 equivalent                                  |
+| `remap_runtime_publish.py`                |   98.57 % | 4 equivalents                                 |
+| `remap_runtime_macho.py`                  |   97.85 % | 17 equivalents                                |
+| `remap_runtime_vhd_transport.py`          |   99.39 % | 4 equivalents                                 |
+| `owned_runtime_helper_compile_check.py`   |   98.57 % | 1 equivalent                                  |
+| `remap_runtime_producer.py`               |   99.67 % | 1 equivalent                                  |
+| `remap_runtime_source.py`                 |  unscored | listed survivors killed or equivalent; rerun  |
+| `owned_runtime_product_build.py`          |  unscored | listed survivors killed or equivalent; rerun  |
+| `remap_runtime_build.py`                  |   33.31 % | score with the tests of `dev`; agents working |
+
+- **Under way**: two agents on `remap_runtime_build.py` (signing code, the rest) and one on
+  `stage-linux-network-runtime.py` and `remap_runtime_artifact.py`.
+- **Left**: merge `dev`, list the equivalents in the configuration, the final run with `--check-equivalents`.
+- **Found, not fixed**: `_inventory` in `remap_runtime_patch.py` raises `FileNotFoundError` instead of
+  `PatchRefusal` for a folder Git was told to overlook. Its bytes are pinned by digest in the source and
+  build providers, themselves pinned: the fix (commit `2b42d46123`, reverted) has to reseal that chain.
+- **Found, maintainer's call**: `--export-owned` of `remap_runtime_build.py` always refuses, as
+  `tools/build/remap_runtime_distribution.py` was never committed.
 - **To resume**, as a normal user after `npm ci`:
   `node tools/mutation/run.cjs tools/mutation/modules/tools-build-python-a.mutation.json --file=<source> --report=<file outside the checkout>`
 
