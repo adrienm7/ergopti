@@ -29,7 +29,10 @@ local function in_world(case)
 			return world.arms
 		end }
 		local logger = helpers.make_logger_stub()
-		logger.error = function(_, format, ...) world.errors[#world.errors + 1] = string.format(format, ...) end
+		logger.error = function(tag, format, ...)
+			world.tag = tag
+			world.errors[#world.errors + 1] = string.format(format, ...)
+		end
 		local ok, err = pcall(function()
 			world.runner = helpers.load_module_with_dependency("gestures.engine.background_commands",
 				"core.logger.engine.shim", logger)
@@ -51,6 +54,12 @@ local function run_timer(world)
 	local timer = table.remove(world.timers, 1)
 	timer.callback()
 	uv.sleep(20)
+end
+
+--- @param world table
+--- @return string The private folder of the results.
+local function actions_folder(world)
+	return world.root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/actions"
 end
 
 --- @param world table
@@ -147,8 +156,7 @@ helpers.describe("Background command results", function()
 		helpers.assert_eq(world.errors, {
 			"The background command of 'long' failed (exit 2): " .. string.rep("e", 296) .. ".",
 		})
-		local folder = world.root .. "/" .. require("core.fs.engine.app_dirs").linux.folder_name .. "/actions"
-		local scan = require("luv").fs_scandir(folder)
+		local scan = require("luv").fs_scandir(actions_folder(world))
 		helpers.assert_eq(require("luv").fs_scandir_next(scan), nil, "no receipt is left behind")
 	end))
 
@@ -161,5 +169,58 @@ helpers.describe("Background command results", function()
 			"The background command of 'quiet' failed (exit 5).",
 			"The background command of 'private' failed (exit 6) (stderr withheld, 3 byte(s)).",
 		})
+	end))
+end)
+
+helpers.describe("Background command receipts", function()
+	helpers.it("names the module in the log", in_world(function(world)
+		world.arms = false
+		world.runner.run("true", "mute")
+		helpers.assert_eq(world.tag, "gestures.engine.background_commands")
+		drain(world)
+	end))
+
+	helpers.it("keeps the receipts of a running command in the private folder", in_world(function(world)
+		world.runner.run("/bin/sleep 0.3; exit 1", "slow")
+		local uv = require("luv")
+		local deadline, name = uv.hrtime() + 10e9, nil
+		while not name and uv.hrtime() < deadline do
+			name = uv.fs_scandir_next(uv.fs_scandir(actions_folder(world)))
+			if not name then uv.sleep(10) end
+		end
+		helpers.assert_contains(tostring(name), ".err")
+		drain(world)
+	end))
+
+	helpers.it("keeps the folder of its first command for the whole session", in_world(function(world)
+		helpers.assert_eq(world.runner.run("true", "one"), true)
+		require("luv").os_setenv("XDG_RUNTIME_DIR", world.root .. "/missing/deeper")
+		helpers.assert_eq(world.runner.run("true", "two"), true)
+		drain(world)
+		helpers.assert_eq(#world.errors, 0)
+	end))
+
+	helpers.it("reports a failure whose error file is gone without inventing a detail", in_world(function(world)
+		world.runner.run("/bin/rm -f '" .. actions_folder(world) .. "'/*.err; exit 1", "gone")
+		drain(world)
+		helpers.assert_eq(world.errors, { "The background command of 'gone' failed (exit 1)." })
+	end))
+
+	helpers.it("closes every receipt it reads", in_world(function(world)
+		local function open_files()
+			local scan, count = require("luv").fs_scandir("/proc/self/fd"), 0
+			while require("luv").fs_scandir_next(scan) do count = count + 1 end
+			return count
+		end
+		for _ = 1, 5 do world.runner.run("exit 1", "many") end
+		require("luv").sleep(200)
+		collectgarbage("collect")
+		collectgarbage("stop")
+		local before = open_files()
+		local ok, err = pcall(drain, world)
+		local after = open_files()
+		collectgarbage("restart")
+		helpers.assert_true(ok, tostring(err))
+		helpers.assert_eq(after, before)
 	end))
 end)
