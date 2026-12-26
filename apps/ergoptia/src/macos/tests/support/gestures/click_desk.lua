@@ -220,14 +220,14 @@ local function add_reads(desk, Click)
 		end
 		return indexes
 	end
-	--- The last tap that watches one event type.
+	--- The last running tap that watches one event type.
 	function desk.tap_for(event_type)
 		for index = #desk.taps, 1, -1 do
 			for _, watched in ipairs(desk.taps[index].types) do
-				if watched == event_type then return desk.taps[index] end
+				if watched == event_type and desk.taps[index].running then return desk.taps[index] end
 			end
 		end
-		error("no tap watches event type " .. tostring(event_type))
+		error("no running tap watches event type " .. tostring(event_type))
 	end
 	--- Presses a key: the watcher sees it, and Quartz receives what it returns.
 	function desk.press_key(tap)
