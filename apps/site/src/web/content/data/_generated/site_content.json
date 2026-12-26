@@ -3956,6 +3956,10 @@
 					"available": true,
 					"reason": null
 				},
+				"ios": {
+					"available": true,
+					"reason": null
+				},
 				"web": {
 					"available": false,
 					"reason": "The site has no typing engine that corrects words; its hotstring pages show the catalog only."
@@ -3995,6 +3999,10 @@
 				{
 					"task": "Change how words are predicted and corrected in context (Android)",
 					"path": "src/android/engine"
+				},
+				{
+					"task": "Change the same on iOS, whose answers must stay those of Android",
+					"path": "src/ios/engine"
 				},
 				{
 					"task": "Add a case every driver replays",

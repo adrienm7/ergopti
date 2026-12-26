@@ -25,6 +25,7 @@
 		"ergoptia.macos": "{ergoptia}/src/macos",
 		"ergoptia.linux": "{ergoptia}/src/linux",
 		"ergoptia.android": "{ergoptia}/src/android",
+		"ergoptia.ios": "{ergoptia}/src/ios",
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.extensions": "{ergoptia}/src/extensions",
 		"layouts.kalamine": "{layouts}/docs/history/kalamine",

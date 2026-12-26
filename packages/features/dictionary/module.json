@@ -10,6 +10,7 @@
 		"macos": true,
 		"linux": true,
 		"android": true,
+		"ios": true,
 		"web": "The site has no typing engine that corrects words; its hotstring pages show the catalog only."
 	},
 	"where": [
@@ -44,6 +45,10 @@
 		{
 			"task": "Change how words are predicted and corrected in context (Android)",
 			"path": "src/android/engine"
+		},
+		{
+			"task": "Change the same on iOS, whose answers must stay those of Android",
+			"path": "src/ios/engine"
 		},
 		{
 			"task": "Add a case every driver replays",

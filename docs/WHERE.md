@@ -117,6 +117,7 @@ Corrects a finished word that no typed language knows and completes the word bei
 - Tune how words are ranked from the words before them: [`packages/features/dictionary/catalog/languages/context.toml`](../packages/features/dictionary/catalog/languages/context.toml)
 - Keep a word from ever being offered: [`packages/features/dictionary/catalog/languages`](../packages/features/dictionary/catalog/languages)
 - Change how words are predicted and corrected in context (Android): [`packages/features/dictionary/src/android/engine`](../packages/features/dictionary/src/android/engine)
+- Change the same on iOS, whose answers must stay those of Android: [`packages/features/dictionary/src/ios/engine`](../packages/features/dictionary/src/ios/engine)
 - Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
 
 ### editor

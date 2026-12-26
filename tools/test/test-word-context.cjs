@@ -10,7 +10,8 @@
  *    no word that must never be offered;
  * 2. the Java engine, compiled for the oldest Java the Android app accepts,
  *    gives the answer of every case (they become common cases once the
- *    desktop engines replay them too);
+ *    desktop engines replay them too), and so does the Swift engine of iOS
+ *    where a Swift toolchain is installed;
  * 3. on sentences the data never learned from, the quality stays at least at
  *    the recorded floors (context_quality.json), which only rise.
  *
@@ -36,6 +37,7 @@ const CATALOG = path.join(PACKAGE, 'catalog');
 const LANGUAGES = path.join(CATALOG, 'languages');
 const TESTS = path.join(PACKAGE, 'tests', 'android');
 const JAVA_RELEASE = '8';
+const SWIFT_BUILD = path.join(repoPaths.REPO_ROOT, 'node_modules', '.cache', 'swift-dictionary');
 
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 const sources = JSON.parse(read(LANGUAGES, 'context_sources.json')).languages;
@@ -182,6 +184,38 @@ async function checkData() {
 	}
 }
 
+/**
+ * Replays the lines with the Swift engine and compares every answer with Java's, recorded or not.
+ * @param {{line: string, where: string}[]} lines The lines.
+ * @param {string[]} names The languages, as ReplayContextCases takes them.
+ * @param {string[]} answers The answers of the Java engine.
+ */
+function replaySwift(lines, names, answers) {
+	if (spawnSync('swift', ['--version']).error) {
+		console.log(
+			'word context: no Swift toolchain here, the iOS engine is replayed by the iOS job.'
+		);
+		return;
+	}
+	const build = [
+		'build',
+		'-c',
+		'release',
+		'--package-path',
+		PACKAGE,
+		'--scratch-path',
+		SWIFT_BUILD
+	];
+	run('swift', build);
+	const program = path.join(
+		run('swift', [...build, '--show-bin-path']).trim(),
+		'ReplayContextCases'
+	);
+	const input = `${lines.map(({ line }) => line).join('\n')}\n`;
+	const swift = run(program, [CATALOG, ...names], input).split('\n');
+	lines.forEach(({ where }, i) => assert.equal(swift[i], answers[i], `Swift: ${where}`));
+}
+
 /** Compiles the engine and checks the cases and the quality. */
 async function main() {
 	await checkData();
@@ -225,6 +259,7 @@ async function main() {
 		lines.forEach(({ where, expected }, i) => {
 			if (expected !== undefined) assert.equal(answers[i], expected, where);
 		});
+		replaySwift(lines, names, answers);
 		assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
 
 		const texts = sources.flatMap((source) => [

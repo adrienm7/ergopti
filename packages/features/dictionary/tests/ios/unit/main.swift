@@ -1,0 +1,105 @@
+// packages/features/dictionary/tests/ios/unit/main.swift
+
+import ErgoptiDictionary
+import Foundation
+
+// Answers the shared cases (context.cases.json) with the Swift engine, line by
+// line as ReplayContextCases.java does: « operation TAB arguments ». The check
+// that starts both (test-word-context.cjs) compares their answers.
+// ReplayContextCases <catalog folder> fr=french…
+
+/// The likelihood from which a letter counts as expected.
+let expectedShare: Float = 0.05
+
+final class Replay {
+	private let letters: Letters
+	private let rules: Rules
+	private var languages: [String: Vocabulary] = [:]
+	private var keyboards: [String: KeyNeighbours] = [:]
+	private var user: UserWords
+
+	init(catalog: URL, sources: [String]) throws {
+		func text(_ path: String) throws -> String {
+			try String(contentsOf: catalog.appendingPathComponent(path), encoding: .utf8)
+		}
+		func bytes(_ path: String) throws -> [UInt8] {
+			[UInt8](try Data(contentsOf: catalog.appendingPathComponent(path)))
+		}
+		letters = try Letters(text("common/charset.txt"))
+		rules = try Rules(text("languages/context.toml"))
+		user = try UserWords(letters, rules)
+		for source in sources {
+			let sides = source.split(separator: "=").map(String.init)
+			let image = try VocabularyImage.build(
+				dictionary: bytes("common/dictionaries/\(sides[0]).txt"),
+				context: bytes("languages/\(sides[1])/context.txt"), letters: letters
+			)
+			languages[sides[0]] = try Vocabulary(WordFile(image))
+		}
+	}
+
+	private static func units(_ text: String) -> [UInt16] { Array(text.utf16) }
+
+	private static func numbers(_ text: some StringProtocol) -> [Float] { text.split(separator: ",").map { Float($0)! } }
+
+	/// Reads « letter,left,top,width,height;… ».
+	private static func keyboard(_ text: String) -> KeyNeighbours {
+		KeyNeighbours(text.split(separator: ";").map { key in
+			let n = numbers(key.dropFirst(2))
+			return KeyNeighbours.Key(letter: key.utf16.first!, left: n[0], top: n[1], width: n[2], height: n[3])
+		})
+	}
+
+	private func named(_ list: String) -> [Vocabulary] { list.split(separator: ",").map { languages[String($0)]! } }
+
+	private func ask(_ f: [String]) throws -> String {
+		let engine = try WordEngine(
+			letters: letters, rules: rules, languages: named(f[1]), guards: named(f[2]), neighbours: keyboards[f[3]]!,
+			user: user
+		)
+		let first = String(f[1].split(separator: ",")[0])
+		let context = Context(before: f[5], elisions: try rules.elisions(first), letters: letters)
+		let strength = Strength(rawValue: f[4])!
+		switch f[0] {
+		case "correct":
+			let n = Replay.numbers(f[6])
+			let touches = n.isEmpty ? nil : stride(from: 0, to: n.count, by: 2).map { WordEngine.Touch(x: n[$0], y: n[$0 + 1]) }
+			return engine.correct(context, strength, touches: touches).map { "\($0.kind.rawValue)|\($0.text)" } ?? ""
+		case "next-letters":
+			let shares = engine.nextLetters(context).filter { $0.value >= expectedShare }
+			let order = shares.keys.sorted { shares[$0] == shares[$1] ? $0 < $1 : shares[$0]! > shares[$1]! }
+			return String(decoding: order, as: UTF16.self)
+		default:
+			return engine.suggest(context, strength, count: Int(f[7])).map(\.text).joined(separator: "|")
+		}
+	}
+
+	func answer(_ f: [String]) throws -> String {
+		switch f[0] {
+		case "keyboard": keyboards[f[1]] = Replay.keyboard(f[2])
+		case "forget-all": user = try UserWords(letters, rules)
+		case "learn":
+			user.learn(Context(before: f[2], elisions: try rules.elisions(f[1]), letters: letters), Replay.units(f[3]))
+		case "keep": user.keep(Replay.units(f[1]))
+		case "forget": user.forget(Replay.units(f[1]))
+		case "reload":
+			let saved = user.save()
+			user = try UserWords(letters, rules)
+			try user.load(saved)
+		case "words": return user.all().joined(separator: "|")
+		case "context":
+			let read = Context(before: f[2], elisions: try rules.elisions(f[1]), letters: letters)
+			return [read.first, read.second, read.typed].map { String(decoding: $0, as: UTF16.self) }.joined(separator: "|")
+		case "min-times": user.setMinTimes(Int(f[1])!)
+		case "suggest", "correct", "next-letters": return try ask(f)
+		default: fatalError("unknown operation \(f[0])")
+		}
+		return ""
+	}
+}
+
+let arguments = CommandLine.arguments
+let replay = try Replay(catalog: URL(fileURLWithPath: arguments[1]), sources: Array(arguments.dropFirst(2)))
+while let line = readLine() {
+	print(try replay.answer(line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)))
+}
