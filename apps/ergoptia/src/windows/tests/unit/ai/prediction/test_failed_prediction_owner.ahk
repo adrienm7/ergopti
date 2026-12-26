@@ -880,7 +880,7 @@ _LDP_Native(Mode, Calls, Lines) {
         while (!FileExist(AppReady) || !FileExist(PeerReady)) && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
             Sleep(10)
         AssertTrue(FileExist(AppReady) && FileExist(PeerReady))
-        AppRecord := FileRead(AppReady, "UTF-8-RAW")
+        AppRecord := TestReadPublished(AppReady, "UTF-8-RAW")
         AssertTrue(RegExMatch(AppRecord, "^([0-9]+)\|([0-9]+)\|([0-9]+)\|" . Nonce . "`n\z", &Match))
         AssertEqual(AppPid, Integer(Match[1]))
         BHwnd := Integer(Match[2]), BControl := Integer(Match[3])
@@ -888,7 +888,7 @@ _LDP_Native(Mode, Calls, Lines) {
         AssertTrue(DllCall("User32\GetWindowThreadProcessId", "Ptr", BHwnd, "UInt*", &ActualPid, "UInt") > 0)
         AssertEqual(AppPid, ActualPid)
         AssertTrue(DllCall("User32\IsChild", "Ptr", BHwnd, "Ptr", BControl, "Int"))
-        PortRecord := FileRead(PeerReady, "UTF-8-RAW")
+        PortRecord := TestReadPublished(PeerReady, "UTF-8-RAW")
         AssertTrue(RegExMatch(PortRecord, "^[0-9]{1,5}`n\z"))
         Port := Integer(SubStr(PortRecord, 1, -1))
         AssertTrue(Port > 0 && Port <= 65535)

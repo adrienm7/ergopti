@@ -12,6 +12,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -112,10 +113,10 @@ public final class ReplayContextCases {
 			case "next-letters":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
-				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase());
+				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
 				if (f[0].equals("correct")) {
 					WordEngine.Correction made = engine.correct(context, strength, touches(f));
-					return made == null ? "" : made.kind.toString().toLowerCase() + "|" + made.text;
+					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
 				List<String> texts = new ArrayList<>();

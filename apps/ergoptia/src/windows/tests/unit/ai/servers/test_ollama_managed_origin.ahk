@@ -201,7 +201,7 @@ _G4B_NativeListenerIdentity() {
 			Sleep(10)
 		AssertTrue(FileExist(Root . "\ready.json"), "The real process must publish its listener identity"
 			. " (exited: " . (Observed["terminal"] ? Observed["exit"] : "no") . ", stderr: " . Observed["stderr"] . ").")
-		Native := JsonParse(FileRead(Root . "\ready.json", "UTF-8"))
+		Native := JsonParse(TestReadPublished(Root . "\ready.json", "UTF-8"))
 		Receipt := Map("child_pid", Native["pid"], "child_created_filetime", Native["created_filetime"])
 		Target := Map("port", Native["port"], "origin", "http://127.0.0.1:" . Native["port"], "executable", PowerShell)
 		AssertTrue(OllamaNativeIdentityReady(Receipt, Target), "PID, birth time, executable and actual listener must agree.")
