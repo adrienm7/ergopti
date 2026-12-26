@@ -30,6 +30,7 @@ const readline = require('node:readline');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { applyMutant } = require('./mutants.cjs');
+const { removeTree } = require('./sandbox.cjs');
 
 const TEST_NAME = /^(?:test[_-].*|.*_test)\.(?:py|cjs|sh)$/;
 // What a test can execute or load: a change there can move a covered line.
@@ -262,7 +263,7 @@ class PythonLane {
 	dispose() {
 		process.off('exit', this.end);
 		for (const { child } of this.servers.values()) child.kill('SIGTERM');
-		fs.rmSync(this.temporary, { recursive: true, force: true });
+		removeTree(this.temporary);
 	}
 }
 

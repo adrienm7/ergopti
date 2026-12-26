@@ -28,6 +28,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
 const { run } = require('./lua-lane.cjs');
+const { removeTree } = require('./sandbox.cjs');
 
 const LISTER = path.join(__dirname, 'go');
 const MODULE_FILE = 'go.mod';
@@ -274,7 +275,7 @@ class GoLane {
 	}
 
 	dispose() {
-		fs.rmSync(this.base, { recursive: true, force: true });
+		removeTree(this.base);
 	}
 }
 
