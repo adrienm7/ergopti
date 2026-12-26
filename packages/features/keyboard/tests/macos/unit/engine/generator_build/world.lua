@@ -221,7 +221,7 @@ end
 --- Events, joined.
 --- @param events table
 --- @return string
-function M.events_line(events)
+local function events_line(events)
 	local parts = {}
 	for index, event in ipairs(events) do parts[index] = event_line(event) end
 	return table.concat(parts, ", ")
@@ -244,7 +244,7 @@ local function from_line(from)
 	if options then
 		text = text .. " " .. tostring(options.key_down_order) .. (options.key_up_when and "/" .. options.key_up_when or "")
 			.. rest(options, { key_down_order = true, key_up_when = true, to_after_key_up = true })
-			.. " after: " .. M.events_line(options.to_after_key_up or {})
+			.. " after: " .. events_line(options.to_after_key_up or {})
 	end
 	return text .. rest(from, { key_code = true, simultaneous = true, simultaneous_options = true, modifiers = true })
 end
@@ -272,7 +272,7 @@ local function held_line(events, mode)
 	for index, event in ipairs(events) do
 		local bare = {}
 		for field, value in pairs(event) do bare[field] = field ~= "conditions" and value or nil end
-		parts[index] = M.events_line({ bare }) .. own_conditions(event.conditions, mode)
+		parts[index] = events_line({ bare }) .. own_conditions(event.conditions, mode)
 	end
 	return table.concat(parts, ", ")
 end
@@ -281,15 +281,15 @@ end
 --- @param manipulator table
 --- @param mode number|nil Its lease mode.
 --- @return string
-function M.manipulator_line(manipulator, mode)
+local function manipulator_line(manipulator, mode)
 	local text = from_line(manipulator.from) .. own_conditions(manipulator.conditions, mode)
-		.. " -> " .. M.events_line(manipulator.to or {})
-	if manipulator.to_if_alone then text = text .. " | alone: " .. M.events_line(manipulator.to_if_alone) end
-	if manipulator.to_after_key_up then text = text .. " | up: " .. M.events_line(manipulator.to_after_key_up) end
+		.. " -> " .. events_line(manipulator.to or {})
+	if manipulator.to_if_alone then text = text .. " | alone: " .. events_line(manipulator.to_if_alone) end
+	if manipulator.to_after_key_up then text = text .. " | up: " .. events_line(manipulator.to_after_key_up) end
 	local delayed = manipulator.to_delayed_action
 	if delayed then
-		if delayed.to_if_invoked then text = text .. " | later: " .. M.events_line(delayed.to_if_invoked) end
-		if delayed.to_if_canceled then text = text .. " | interrupted: " .. M.events_line(delayed.to_if_canceled) end
+		if delayed.to_if_invoked then text = text .. " | later: " .. events_line(delayed.to_if_invoked) end
+		if delayed.to_if_canceled then text = text .. " | interrupted: " .. events_line(delayed.to_if_canceled) end
 		text = text .. rest(delayed, { to_if_invoked = true, to_if_canceled = true })
 	end
 	if manipulator.to_if_held_down then text = text .. " | held: " .. held_line(manipulator.to_if_held_down, mode) end
@@ -316,14 +316,15 @@ end
 --- @return string
 function M.rule_lines(rule, raw_graph)
 	local _, mode = LeaseContract.parse_managed_description(rule.description)
-	local description = rule.description:gsub("^%[ErgoptiPlus managed:" .. M.TOKEN .. ":%a+%] ", "")
+	local description = rule.description
+	if mode then description = description:sub(#LeaseContract.managed_description_prefix(M.TOKEN, mode) + 1) end
 	if not raw_graph and mode == nil then description = "UNTAGGED " .. description end
 	if mode == "pause" then description = "paused / " .. description end
 	local gate = nil
 	if not raw_graph then gate = mode == "pause" and 2 or 1 end
 	local lines = { description .. rest(rule, { description = true, manipulators = true }) }
 	for _, manipulator in ipairs(rule.manipulators) do
-		lines[#lines + 1] = "  " .. M.manipulator_line(manipulator, gate)
+		lines[#lines + 1] = "  " .. manipulator_line(manipulator, gate)
 	end
 	return table.concat(lines, "\n")
 end

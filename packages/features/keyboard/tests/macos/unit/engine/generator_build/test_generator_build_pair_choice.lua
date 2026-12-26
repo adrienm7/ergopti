@@ -68,7 +68,9 @@ helpers.describe("the pairs that deploy a rule", function()
 			World.expect(logs, {})
 		end
 	end)
+end)
 
+helpers.describe("the pairs that deploy only some of their rules", function()
 	helpers.it("leave alone a pair Hammerspoon runs itself, and go on with the next", function()
 		local names, logs = pair_built(ALL_SLOTS, function(options)
 			options.pairs[1].menu_hidden = true

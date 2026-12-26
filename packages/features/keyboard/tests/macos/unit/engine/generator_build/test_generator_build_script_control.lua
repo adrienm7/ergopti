@@ -65,7 +65,9 @@ helpers.describe("the script chords", function()
 			})
 		end)
 	end)
+end)
 
+helpers.describe("the script chords while paused", function()
 	helpers.it("answer the real Option key while paused", function()
 		World.expect(World.built({ state = World.state({ script_chords = RETURN_PAUSED }) }), {
 			"paused / Paused script control: option + return_or_enter → f13",

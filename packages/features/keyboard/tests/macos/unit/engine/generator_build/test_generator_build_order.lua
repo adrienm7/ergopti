@@ -119,7 +119,9 @@ helpers.describe("the keys of one keyboard", function()
 			"  tab+caps_lock [any?] strict_inverse after: @caps_lock=0, layer_active=0 -> @caps_lock=1, layer_active=1, tab | together=100",
 		})
 	end)
+end)
 
+helpers.describe("the chords of one keyboard", function()
 	helpers.it("put a chord that ends with a tap-hold key before all", function()
 		local function chord(name, key_id)
 			return { name = name, key_id = key_id, tap = "escape", mods = { ctrl = true }, from = { key_code = "tab" } }
@@ -147,7 +149,9 @@ helpers.describe("the keys of one keyboard", function()
 				"Unknown chord action 'gone' for key 'Ctrl+Tab' — falling back to none.")
 		end)
 	end)
+end)
 
+helpers.describe("the delays of keys on several keyboards", function()
 	helpers.it("report the longest delay either keyboard gives a key", function()
 		for _, case in ipairs({ { nil, 350, 350 }, { 400, 350, 400 }, { 400, nil, 400 } }) do
 			local timeouts, waits = reported(options({ tab = { tap = "escape", hold = "layer", timeout_ms = case[1] } },

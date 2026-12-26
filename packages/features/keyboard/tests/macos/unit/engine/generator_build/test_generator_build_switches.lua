@@ -95,7 +95,9 @@ helpers.describe("the Tap-Holds and key-combinations switches", function()
 			"info karabiner: Switched off (tap-holds off, key combinations on): 1 feature rule(s) not generated.",
 		})
 	end)
+end)
 
+helpers.describe("the switches that leave rules out", function()
 	helpers.it("drop the pairs and keep the keys with the combinations off", function()
 		World.expect(World.built(options({ key_combinations_enabled = false })), {
 			"Command: Escape (tap) / Layer (hold)",
@@ -137,7 +139,9 @@ helpers.describe("the Tap-Holds and key-combinations switches", function()
 			"Right Option: Tab (tap) / AltGr (hold)",
 		})
 	end)
+end)
 
+helpers.describe("the pairs of keys that are native again", function()
 	helpers.it("rebuild a symmetric pair in both orders for native keys", function()
 		local asked = options({ tap_holds_enabled = false, combo_symmetric = true })
 		asked.pairs = { PAIRS[2] }
