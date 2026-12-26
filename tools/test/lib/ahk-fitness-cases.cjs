@@ -25,9 +25,36 @@ const named = (test, ms = 1) => ({ file: `s/${test}.ahk`, test, ms });
 function keeper(kept = new Map()) {
 	return {
 		cache: { get: (key) => kept.get(key), set: (key, value) => kept.set(key, value) },
-		hashes: { get: (file) => `state of ${file}` }
+		hashes: { get: (file) => `state of ${file}` },
+		killStates: (file) => `state of ${file}`
 	};
 }
+
+/** What a batch judge of one copy needs, whose mutants all meet the tests given. */
+const parts = (tests, suite = 's') => ({
+	roots: ['copy'],
+	suite,
+	...keeper(),
+	reaching: () => [tests, []],
+	each: async (list, work) => {
+		for (const item of list) await work(item, 0);
+	}
+});
+
+/** What a process that ends by itself gives, but for what a case changes. */
+const ended = (changed) => ({
+	states: new Map(),
+	killers: new Map(),
+	capped: new Map(),
+	stopped: null,
+	ready: true,
+	trying: null,
+	suspect: null,
+	unusable: new Map(),
+	refusedLine: null,
+	output: '',
+	...changed
+});
 
 /** Runs some work and gives the lines about one source it logged. */
 async function logged(source, work) {
@@ -105,7 +132,7 @@ async function checkOnce() {
 	let near = [good, once];
 	lane.reaching = () => [near, []];
 	const ran = [];
-	batches.launch = async (_worker, _mutant, _text, listed, plan) => {
+	batches.launch = async (_worker, _mutant, _text, listed, plan, learn) => {
 		const names = listed.map(({ test, tries }) => `${test} ${tries}`);
 		ran.push(`${plan.length}: ${names}`);
 		const unusable = new Map();
@@ -113,20 +140,14 @@ async function checkOnce() {
 			if (plan.length > 0 && test === 'once')
 				unusable.set(index, { kind: 'second', why: 'again', early: true });
 			if (test === 'broken') unusable.set(index, { kind: 'first', why: 'gone', early: true });
+			if (test === 'good' && plan.length > 0) learn(index, '1-9');
 		});
-		return {
+		return ended({
 			states: new Map(plan.map(({ number }) => [number, 'survived'])),
-			stopped: null,
-			ready: true,
-			trying: null,
-			tried: listed.map((_, index) => index).filter((index) => !unusable.has(index)),
 			unusable,
-			capped: new Map(),
-			refusedLine: null,
-			output: '',
 			// It only reaches the first of the two values returned.
 			places: plan.length === 0 ? [0, plan.length + 2] : null
-		};
+		});
 	};
 	const judge = () =>
 		batches.settle(
@@ -144,7 +165,7 @@ async function checkOnce() {
 
 	near = [good, once, broken];
 	const said = await logged('fit.ahk', judge);
-	assert.deepEqual(ran.slice(2), ['2: good 1,broken 2'], 'nothing known is tried again');
+	assert.deepEqual(ran.slice(2), ['2: good 0,broken 2'], 'nothing known is tried again');
 	assert.equal(said.length, 1);
 	assert.match(said[0], /« broken » .* fails its first run: gone/);
 	assert.deepEqual(
@@ -171,18 +192,16 @@ async function checkBudget() {
 		}
 	});
 	lane.reaching = () => [[quick, slow], [beside]];
+	let runs = 0;
 	lane.batches.launch = async (_worker, _mutant, _text, listed, plan) => {
 		const state = listed.length > 1 ? 'capped' : 'survived';
-		return {
+		runs += 1;
+		// Its time goes on trying the tests, until they are known.
+		const cap = { left: 1, tried: runs === 2 ? 5000 : 0 };
+		return ended({
 			states: new Map(plan.map(({ number }) => [number, state])),
-			capped: new Map(state === 'capped' ? plan.map(({ number }) => [number, 1]) : []),
-			stopped: null,
-			trying: null,
-			tried: [],
-			unusable: new Map(),
-			refusedLine: null,
-			output: ''
-		};
+			capped: new Map(state === 'capped' ? plan.map(({ number }) => [number, cap]) : [])
+		});
 	};
 	const [mutant] = listMutants(SOURCE, 'ahk');
 	const told = [];
@@ -191,6 +210,7 @@ async function checkBudget() {
 		(_job, state, left) => told.push(`${state} ${left}`),
 		null
 	);
+	assert.equal(runs, 3, 'judged again, once, after it spent its time on tries');
 	assert.deepEqual(told, ['not judged 2'], 'the slow test, and the one that only loads beside');
 }
 
@@ -202,4 +222,4 @@ async function checkFitness() {
 	await checkBudget();
 }
 
-module.exports = { checkFitness, keeper };
+module.exports = { checkFitness, ended, keeper, parts };
