@@ -1351,6 +1351,832 @@
 			"original": "slots[slot] == owner",
 			"replacement": "true",
 			"reason": "The record was just read from this slot with nothing run in between."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/color_hex.lua",
+			"source": "hex = hex:sub(1, 1):rep(2) .. hex:sub(2, 2):rep(2) .. hex:sub(3, 3):rep(2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Only the first two digits of the third doubled group are read, so a longer repeat of the blue digit changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if type(value) ~= \"string\" then return nil end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Every caller runs inside pcall, so matching on a nil value raises and still yields nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if #lines == 0 or text:sub(-1) ~= \"\\n\" then return nil end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A packet with no lines never ends in a newline, so the second test already refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if expected and line ~= expected then error(\"invalid snapshot\", 0) end",
+			"original": "\"invalid snapshot\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if expected and line ~= expected then error(\"invalid snapshot\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not key or not allowed[key] or values[key] ~= nil then error(\"invalid fields\", 0) end",
+			"original": "\"invalid fields\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not key or not allowed[key] or values[key] ~= nil then error(\"invalid fields\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "root = window_id((take() or \"\"):match(\"^ROOT=(%d+)$\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement text does not match the ROOT pattern either, so a missing line still refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not root then error(\"invalid native root\", 0) end",
+			"original": "\"invalid native root\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not root then error(\"invalid native root\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not x or not y or not screen or screen < 0 then error(\"invalid pointer\", 0) end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A missing value that passes this check raises later in pcall; error text is discarded too."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not x or not y or not screen or screen < 0 then error(\"invalid pointer\", 0) end",
+			"original": "\"invalid pointer\"",
+			"replacement": "\"\"",
+			"reason": "A missing value that passes this check raises later in pcall; error text is discarded too."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not x or not y or not screen or screen < 0 then error(\"invalid pointer\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing value that passes this check raises later in pcall; error text is discarded too."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "local count = integer((take() or \"\"):match(\"^Monitors: (%d+)$\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement text does not match the monitor count pattern, so it is still refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not count or count < 1 or count > #lines then error(\"invalid monitors\", 0) end",
+			"original": "not count or count < 1 or count > #lines",
+			"replacement": "false",
+			"reason": "A bad monitor count still fails later: no row matches or no display is selected; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not count or count < 1 or count > #lines then error(\"invalid monitors\", 0) end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A bad monitor count still fails later: no row matches or no display is selected; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not count or count < 1 or count > #lines then error(\"invalid monitors\", 0) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A bad monitor count still fails later: no row matches or no display is selected; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not count or count < 1 or count > #lines then error(\"invalid monitors\", 0) end",
+			"original": "error(\"invalid monitors\", 0)",
+			"replacement": "do end",
+			"reason": "A bad monitor count still fails later: no row matches or no display is selected; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not count or count < 1 or count > #lines then error(\"invalid monitors\", 0) end",
+			"original": "\"invalid monitors\"",
+			"replacement": "\"\"",
+			"reason": "A bad monitor count still fails later: no row matches or no display is selected; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not count or count < 1 or count > #lines then error(\"invalid monitors\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A bad monitor count still fails later: no row matches or no display is selected; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "local line = take() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement text does not match the monitor row pattern, so a missing row still refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not outputs or outputs:find(\"[^%w_.:%- ]\") then error(\"invalid monitor outputs\", 0) end",
+			"original": "\"invalid monitor outputs\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not outputs or outputs:find(\"[^%w_.:%- ]\") then error(\"invalid monitor outputs\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if id ~= tostring(row - 1) or not width or not height or not left or not top or width < 1 or height < 1 or monitors[id] then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A nil dimension or offset that passes this test raises on the next comparison inside pcall."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "error(\"invalid monitor\", 0)",
+			"original": "\"invalid monitor\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "error(\"invalid monitor\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "monitors[id] = monitor",
+			"original": "monitors[id] = monitor",
+			"replacement": "do end",
+			"reason": "The id must equal the row number, so the duplicate lookup can never find an earlier monitor."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if selected then error(\"ambiguous pointer display\", 0) end",
+			"original": "\"ambiguous pointer display\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if selected then error(\"ambiguous pointer display\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not selected then error(\"pointer outside displays\", 0) end",
+			"original": "\"pointer outside displays\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not selected then error(\"pointer outside displays\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not id or seen[id] or #focus_chain >= 65 then error(\"invalid native focus ancestry\", 0) end",
+			"original": "\"invalid native focus ancestry\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not id or seen[id] or #focus_chain >= 65 then error(\"invalid native focus ancestry\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not root or #focus_chain == 0 or focus_chain[#focus_chain] ~= root then error(\"unowned native focus root\", 0) end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A missing root or empty chain still fails the last-element comparison; error text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not root or #focus_chain == 0 or focus_chain[#focus_chain] ~= root then error(\"unowned native focus root\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing root or empty chain still fails the last-element comparison; error text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not root or #focus_chain == 0 or focus_chain[#focus_chain] ~= root then error(\"unowned native focus root\", 0) end",
+			"original": "\"unowned native focus root\"",
+			"replacement": "\"\"",
+			"reason": "A missing root or empty chain still fails the last-element comparison; error text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not active or not desktop or desktop < 0 then error(\"invalid desktop\", 0) end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A nil active window is refused by the stacking check, a nil desktop raises; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not active or not desktop or desktop < 0 then error(\"invalid desktop\", 0) end",
+			"original": "\"invalid desktop\"",
+			"replacement": "\"\"",
+			"reason": "A nil active window is refused by the stacking check, a nil desktop raises; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not active or not desktop or desktop < 0 then error(\"invalid desktop\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A nil active window is refused by the stacking check, a nil desktop raises; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "local raw = take() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement text is not a window id, so a missing stacking line is still refused."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if raw:match(\"^%s*,\") or raw:match(\",%s*$\") or raw:match(\",%s*,\") then error(\"invalid stacking separators\", 0) end",
+			"original": "\"invalid stacking separators\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if raw:match(\"^%s*,\") or raw:match(\",%s*$\") or raw:match(\",%s*,\") then error(\"invalid stacking separators\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not id or known[id] then error(\"invalid stacking\", 0) end",
+			"original": "\"invalid stacking\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if not id or known[id] then error(\"invalid stacking\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if #order == 0 or not known[active] then error(\"incomplete stacking\", 0) end",
+			"original": "\"incomplete stacking\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if #order == 0 or not known[active] then error(\"incomplete stacking\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if window_id((take() or \"\"):match(\"^window (.+)$\")) ~= id then error(\"invalid window\", 0) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The replacement text does not match the window header pattern; error text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if window_id((take() or \"\"):match(\"^window (.+)$\")) ~= id then error(\"invalid window\", 0) end",
+			"original": "\"invalid window\"",
+			"replacement": "\"\"",
+			"reason": "The replacement text does not match the window header pattern; error text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if window_id((take() or \"\"):match(\"^window (.+)$\")) ~= id then error(\"invalid window\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The replacement text does not match the window header pattern; error text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if values.UNAVAILABLE ~= \"1\" then error(\"invalid unavailable window\", 0) end",
+			"original": "values.UNAVAILABLE ~= \"1\"",
+			"replacement": "false",
+			"reason": "A marker other than 1 is still refused by the mixed-key or geometry check; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if values.UNAVAILABLE ~= \"1\" then error(\"invalid unavailable window\", 0) end",
+			"original": "error(\"invalid unavailable window\", 0)",
+			"replacement": "do end",
+			"reason": "A marker other than 1 is still refused by the mixed-key or geometry check; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if values.UNAVAILABLE ~= \"1\" then error(\"invalid unavailable window\", 0) end",
+			"original": "\"invalid unavailable window\"",
+			"replacement": "\"\"",
+			"reason": "A marker other than 1 is still refused by the mixed-key or geometry check; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if values.UNAVAILABLE ~= \"1\" then error(\"invalid unavailable window\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A marker other than 1 is still refused by the mixed-key or geometry check; text is discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if key ~= \"UNAVAILABLE\" then error(\"mixed unavailable window\", 0) end",
+			"original": "\"mixed unavailable window\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if key ~= \"UNAVAILABLE\" then error(\"mixed unavailable window\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if window_id(values.WINDOW) ~= id or not wx or not wy or not width or not height",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A nil width or height that passes this test raises on the size comparison inside pcall."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "error(\"invalid geometry\", 0)",
+			"original": "\"invalid geometry\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "error(\"invalid geometry\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if index ~= #lines + 1 then error(\"unexpected tail\", 0) end",
+			"original": "\"unexpected tail\"",
+			"replacement": "\"\"",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/cursor_window_policy.lua",
+			"source": "if index ~= #lines + 1 then error(\"unexpected tail\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error text and level are raised inside pcall, which discards them and returns nil."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "or not finite(policy.deadline_sec) or policy.deadline_sec <= 0",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A zero deadline is still refused because the poll interval must be positive and no greater than the deadline."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "return rawequal(active, entry) and entry.finished ~= true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The active entry is never finished and a finished entry is never active, so both sides always agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "return rawequal(active, entry) and entry.finished ~= true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The active entry is never finished and a finished entry is never active, so both sides always agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "if entry.timer_unknown then entry.retiring = false; return false end",
+			"original": "entry.retiring = false",
+			"replacement": "do end",
+			"reason": "An unknown timer keeps the operation pending forever, and the retiring flag only guards steps that are already done."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "if entry.timer_unknown then entry.retiring = false; return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An unknown timer keeps the operation pending forever, and the retiring flag only guards steps that are already done."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "if not owned(entry) then entry.retiring = false; return false end",
+			"original": "not owned(entry)",
+			"replacement": "false",
+			"reason": "Reentrant finish calls are blocked by the retiring flag, so ownership cannot be lost inside this function."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "if not owned(entry) then entry.retiring = false; return false end",
+			"original": "entry.retiring = false",
+			"replacement": "do end",
+			"reason": "Reentrant finish calls are blocked by the retiring flag, so ownership cannot be lost inside this function."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "if not owned(entry) then entry.retiring = false; return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Reentrant finish calls are blocked by the retiring flag, so ownership cannot be lost inside this function."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "entry.retiring = false",
+			"original": "entry.retiring = false",
+			"replacement": "do end",
+			"reason": "The entry stops being active on the next lines with no call between, so these flags are never read again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "entry.retiring = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The entry stops being active on the next lines with no call between, so these flags are never read again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "entry.finished = true",
+			"original": "entry.finished = true",
+			"replacement": "do end",
+			"reason": "The entry stops being active on the next lines with no call between, so these flags are never read again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "entry.finished = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The entry stops being active on the next lines with no call between, so these flags are never read again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "if complete then pcall(complete, entry.cap, entry.result) end",
+			"original": "complete",
+			"replacement": "true",
+			"reason": "A protected call on a missing completion only returns false, which nothing reads."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "if not owned(entry) then return false end",
+			"original": "not owned(entry)",
+			"replacement": "false",
+			"reason": "A finished entry has already published its status, and finish refuses it again with the same false answer."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "entry.received = false",
+			"original": "entry.received = false",
+			"replacement": "do end",
+			"reason": "The received flag is only tested for truth, and it is already nil when this assignment runs."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/native_app_switcher_owner.lua",
+			"source": "acquiring = true, next_edge = 1, result = \"refused\",",
+			"original": "\"refused\"",
+			"replacement": "\"\"",
+			"reason": "Every path to publication overwrites the initial result through cancel or a switched observation first."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/llm_line.lua",
+			"source": "if line_count >= 2 and level > 0 then selected = string.rep(\" \", level) .. mark end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Level zero repeats no space, so the selected prefix is the bare mark either way."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/llm_line.lua",
+			"source": "if level < 0 and level > ALIGNED_FROM then",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The level is a whole number and zero repeats no space, so the unselected prefix is identical."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/llm_line.lua",
+			"source": "if level < 0 and level > ALIGNED_FROM then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The level is a whole number and zero repeats no space, so the unselected prefix is identical."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/llm_line.lua",
+			"source": "if not leading_dropped and text ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only a typed word spelled 'mutated' would differ; every other word behaves alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/tint.lua",
+			"source": "if h6 < 1 then nr, ng, nb = c, x, 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Adjacent hue sectors give identical channels exactly on their shared boundary."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/tint.lua",
+			"source": "elseif h6 < 2 then nr, ng, nb = x, c, 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Adjacent hue sectors give identical channels exactly on their shared boundary."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/tint.lua",
+			"source": "elseif h6 < 3 then nr, ng, nb = 0, c, x",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Adjacent hue sectors give identical channels exactly on their shared boundary."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/tint.lua",
+			"source": "elseif h6 < 4 then nr, ng, nb = 0, x, c",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Adjacent hue sectors give identical channels exactly on their shared boundary."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/tooltip/tint.lua",
+			"source": "elseif h6 < 5 then nr, ng, nb = x, 0, c",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Adjacent hue sectors give identical channels exactly on their shared boundary."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_csp.lua",
+			"source": "local at = html:find(opening, from, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both searched openings hold no pattern magic character, so plain and pattern search find the same tags."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_csp.lua",
+			"source": "if copied == 1 then return html end",
+			"original": "copied == 1",
+			"replacement": "false",
+			"reason": "With nothing rewritten the concatenation rebuilds the same string, so this return only saves a copy."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_csp.lua",
+			"source": "if copied == 1 then return html end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "With nothing rewritten the concatenation rebuilds the same string, so this return only saves a copy."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "if not work then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only caller that reads the result has already checked that the work handle exists."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "if active == record then active = nil end",
+			"original": "active == record",
+			"replacement": "true",
+			"reason": "Every record that is not retired is the active one, or close already cleared the active slot."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "if private_current(record) then retire(record, \"deadline\") end",
+			"original": "private_current(record)",
+			"replacement": "true",
+			"reason": "A record that is no longer private is already retired, and retire returns at once for it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "if private_current(record) then retire(record, \"confirmation\") end",
+			"original": "private_current(record)",
+			"replacement": "true",
+			"reason": "A record that is no longer private is already retired, and retire returns at once for it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "local record = { generation = next_generation, state = \"allocating\", retired = false }",
+			"original": "\"allocating\"",
+			"replacement": "\"\"",
+			"reason": "No code compares the allocating state, and the record is not handed out before it changes."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "if private_current(record) then retire(record, \"timer\") end",
+			"original": "private_current(record)",
+			"replacement": "true",
+			"reason": "A record that is no longer private is already retired, and retire returns at once for it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "if not ok or handed ~= true then if private_current(record) then retire(record, \"challenge\") end end",
+			"original": "private_current(record)",
+			"replacement": "true",
+			"reason": "A record that is no longer private is already retired, and retire returns at once for it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "if not called or accepted ~= true then if private_current(record) then retire(record, \"nonce_read\") end; return false end",
+			"original": "private_current(record)",
+			"replacement": "true",
+			"reason": "A record that is no longer private is already retired, and retire returns at once for it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/document_lease.lua",
+			"source": "active = nil",
+			"original": "active = nil",
+			"replacement": "do end",
+			"reason": "Retiring the captured record on the next lines clears the same active slot anyway."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if key ~= \"title_key\" and key ~= \"label_key\" and key ~= \"platforms\" then return nil end",
+			"original": "key ~= \"title_key\" and key ~= \"label_key\" and key ~= \"platforms\"",
+			"replacement": "false",
+			"reason": "All three required keys are already validated, so the key filter and the field count each refuse extras alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if fields ~= 3 then return nil end",
+			"original": "fields ~= 3",
+			"replacement": "false",
+			"reason": "All three required keys are already validated, so the key filter and the field count each refuse extras alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > 3",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The later contiguity loop refuses any out of range or fractional platform index before any owner is called."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > 3",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The later contiguity loop refuses any out of range or fractional platform index before any owner is called."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if key ~= \"title_key\" and key ~= \"label_key\" and key ~= \"platforms\" then return false end",
+			"original": "key ~= \"title_key\" and key ~= \"label_key\" and key ~= \"platforms\"",
+			"replacement": "false",
+			"reason": "The required keys are checked first, so the key filter and the field count each refuse an extra field alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if count ~= 3 then return false end",
+			"original": "count ~= 3",
+			"replacement": "false",
+			"reason": "The required keys are checked first, so the key filter and the field count each refuse an extra field alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if count ~= 3 then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The required keys are checked first, so the key filter and the field count each refuse an extra field alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if key ~= \"title_key\" and key ~= \"kind\" and key ~= \"platforms\" then return nil end",
+			"original": "key ~= \"title_key\" and key ~= \"kind\" and key ~= \"platforms\"",
+			"replacement": "false",
+			"reason": "All three required keys are already validated, so the key filter and the field count each refuse extras alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if key ~= \"title_key\" and key ~= \"kind\" and key ~= \"platforms\" then return false end",
+			"original": "key ~= \"title_key\" and key ~= \"kind\" and key ~= \"platforms\"",
+			"replacement": "false",
+			"reason": "The required keys are checked first, so the key filter and the field count each refuse an extra field alone."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "or #suffix > 1024 or suffix:find(\"[%c]\") or suffix:find(\" \", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched separator holds no pattern magic character, so plain and pattern search match alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "or suffix:find(\" \", 1, true) or utf8_lib.len(suffix) == nil then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched separator holds no pattern magic character, so plain and pattern search match alike."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/presentation.lua",
+			"source": "if not live() then return nil end",
+			"original": "not live()",
+			"replacement": "false",
+			"reason": "The composer read repeats the same liveness check immediately, with no native call between the two."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua",
+			"source": "return \"url('')\"",
+			"original": "\"url(\\'\\')\"",
+			"replacement": "\"\"",
+			"reason": "A missing face makes the whole style refused, so the replacement text is always discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua",
+			"source": "return \"url('')\"",
+			"original": "\"url(\\'\\')\"",
+			"replacement": "nil",
+			"reason": "A missing face makes the whole style refused, so the replacement text is always discarded."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua",
+			"source": "if not inlined:find(\"data:font/woff2\", 1, true) then return nil, base .. \"font.css names no font file\" end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A rewritten stylesheet holds its data address inside url(), never at the first byte, and the text has no magic character."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua",
+			"source": "if not inlined:find(\"data:font/woff2\", 1, true) then return nil, base .. \"font.css names no font file\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A rewritten stylesheet holds its data address inside url(), never at the first byte, and the text has no magic character."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/webview/reading_preferences.lua",
+			"source": "if font == nil or font == \"default\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "One nil and two nils read the same to every caller of the menu face."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"source": "if type(app_id) ~= \"string\" or type(presentation_id) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
+			"original": "type(app_id) ~= \"string\" or type(presentation_id) ~= \"string\" or type(platform) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A non-string identity or platform matches no declaration, so the later lookups answer nil anyway."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"source": "if type(app_id) ~= \"string\" or type(presentation_id) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A non-string identity or platform matches no declaration, so the later lookups answer nil anyway."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"source": "if type(presentation_id) ~= \"string\" or type(kind) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
+			"original": "type(presentation_id) ~= \"string\" or type(kind) ~= \"string\" or type(platform) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A non-string identity or platform matches no declaration, so the later lookups answer nil anyway."
+		},
+		{
+			"file": "{ergoptia.shared}/core/ui/engine/window_titles.lua",
+			"source": "if type(presentation_id) ~= \"string\" or type(kind) ~= \"string\" or type(platform) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A non-string identity or platform matches no declaration, so the later lookups answer nil anyway."
 		}
 	]
 }

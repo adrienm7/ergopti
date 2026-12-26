@@ -65,6 +65,7 @@ return {
 	"tests.unit.core.ui.webview.document.test_document_lease_boundaries",
 	"tests.unit.core.ui.webview.document.test_document_lease_guards",
 	"tests.unit.core.ui.webview.document.test_document_lease_revocation",
+	"tests.unit.core.ui.webview.document.test_webview_custody_contract",
 	"tests.unit.core.ui.webview.test_error_dialog_ports",
 	"tests.unit.core.ui.webview.test_i18n_seed_statement",
 	"tests.unit.core.ui.webview.test_presentation_custody",
