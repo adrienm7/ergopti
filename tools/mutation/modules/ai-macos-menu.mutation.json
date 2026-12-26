@@ -33,6 +33,7 @@
 				"{ergoptia.macos}/tests/unit/diagnostics/adapters/test_runtime_owner_ports.lua",
 				"{ergoptia.macos}/tests/unit/diagnostics/engine/field_run/test_field_run.lua",
 				"{ergoptia.macos}/tests/unit/gestures/engine/parameters/test_llm_prompt_parameter_vectors.lua",
+				"{ergoptia.macos}/tests/unit/keyboard/engine/runtime_install/test_component_update.lua",
 				"{ergoptia.macos}/tests/unit/keyboard/engine/runtime_install/test_install_progress.lua",
 				"{ergoptia.macos}/tests/unit/keyboard/engine/runtime_install/test_runtime_install.lua",
 				"{ergoptia.macos}/tests/unit/keyboard/engine/runtime_install/test_runtime_service_repair.lua",
@@ -248,13 +249,6 @@
 			"original": "false, nil",
 			"replacement": "nil",
 			"reason": "The single value nil unpacks to the same two falsy results as false, nil."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/settings_manager.lua",
-			"source": "if new_val >= 0 then new_val = new_val / 1000 end",
-			"original": ">=",
-			"replacement": ">",
-			"reason": "Zero divided by a thousand is zero, so admitting it or not changes nothing."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/settings_manager.lua",
@@ -577,6 +571,97 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Readers only compare the depth with zero, nested boundaries add and remove one each, and the transaction writes zero once its xpcall returns, so any positive opening value behaves the same."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "if not my_add_gen then return false end",
+			"original": "not my_add_gen",
+			"replacement": "false",
+			"reason": "Both sites admit the add command first, which proves no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "if not my_add_gen then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both sites admit the add command first, which proves no other mutation owns the entries, so the generation is always granted. The guard stays because it protects the saved API entries."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "if _mutation_owner ~= nil then return false end",
+			"original": "_mutation_owner ~= nil",
+			"replacement": "false",
+			"reason": "The command row resolves disabled_when at click time, and that predicate already requires no mutation owner. The guard stays because it protects the saved API entries."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/panels/api_panel.lua",
+			"source": "if _mutation_owner ~= nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The command row resolves disabled_when at click time, and that predicate already requires no mutation owner. The guard stays because it protects the saved API entries."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "if restored ~= true then",
+			"original": "restored ~= true",
+			"replacement": "false",
+			"reason": "restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "Logger.error(LOG, \"%s refused because the prior registry could not be restored in place.\",",
+			"original": "Logger.error(LOG, \"%s refused because the prior registry could not be restored in place.\",\n\t\t\t\ttostring(label))",
+			"replacement": "do end",
+			"reason": "restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "if post_restore ~= true then",
+			"original": "post_restore ~= true",
+			"replacement": "false",
+			"reason": "restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "Logger.error(LOG, \"%s mutated the prior registry beyond in-place recovery.\",",
+			"original": "Logger.error(LOG, \"%s mutated the prior registry beyond in-place recovery.\",\n\t\t\t\ttostring(label))",
+			"replacement": "do end",
+			"reason": "restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "Logger.error(LOG, \"%s could not restore the prior registry in place.\", label)",
+			"original": "Logger.error(LOG, \"%s could not restore the prior registry in place.\", label)",
+			"replacement": "do end",
+			"reason": "restore_table refuses only a non-table target or snapshot, and the retained debt always holds two tables. The refusal stays because it protects the saved profiles."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
+			"source": "if type(original) ~= \"table\" or type(updated) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both callers refuse a non-table edit first and pass a stored profile, so the operands are never mixed this way. The check stays because it protects the saved profiles."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/scope_runtime.lua",
+			"source": "if not callback then return false end",
+			"original": "not callback",
+			"replacement": "false",
+			"reason": "Every setter is looked for before the first write, so a write never finds its setter missing."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/scope_runtime.lua",
+			"source": "if not callback then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every setter is looked for before the first write, so a write never finds its setter missing."
 		}
 	]
 }
