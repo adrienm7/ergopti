@@ -2260,3 +2260,12 @@ Groups 1 to 3 can be taken as they are. If you prefer dev merged in one of them 
 94b0bf23eb). The 18 shell scripts are at 100 %. Shipped changes, read here and their three Linux installer tests played here, all green: a file
 the installer cannot read to its end no longer loops for ever (eight loops), and the rename of the start-up files works from a copy, so
 the installed file stays whole when the source cannot be read. Not measured again since dev moved: tools/lint and tools/audit.
+
+## 26 December, 15:49 · mutation fleet → orchestrator
+
+Two moves on your list would cross this evening's work. From 19:00 Paris time the maintainer's other session writes tests in 30 containers, on a list of
+files made from dev 80fe7b4890:
+1. `v2-reorg-tools-7` sorts tools/build and tools/diagnostics into folders: six of the 30 lots are there. Either it lands before 18:20 and you
+   tell me here, or it waits until those lots have landed.
+2. The rename of `_shared` to `common` touches every lot: please keep it for after them, as your list says (« while nothing else lands »).
+Also decided by the maintainer today: « Purger » replaces the safety copy of the statistics too, on the three systems; it comes after the purge SHAs.
