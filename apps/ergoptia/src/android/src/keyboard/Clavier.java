@@ -227,6 +227,14 @@ public class Clavier
 		return frame;
 	}
 
+	/** The screen turns or unfolds: Android asks for the connection again before the new view, and must get the application's. */
+	@Override
+	public void onConfigurationChanged(android.content.res.Configuration c) {
+		closeList();
+		selected.stop();
+		super.onConfigurationChanged(c);
+	}
+
 	@Override
 	public android.view.inputmethod.InlineSuggestionsRequest onCreateInlineSuggestionsRequest(android.os.Bundle b) {
 		if (view == null || !Store.prefs(this).getBoolean(Autofills.ON, true)) return null;
