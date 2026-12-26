@@ -622,3 +622,6 @@ require("tests.lua.core.text_migration_durability").register(helpers, {
 	logger = function() return require("core.logger.engine.shim") end,
 	log_tag = "metrics.engine.privacy.text_migration", device = DEVICE,
 })
+require("tests.lua.metrics.transfer.text_migration_plan_contract").register(helpers)
+require("tests.lua.metrics.transfer.text_migration_surface_contract").register(helpers)
+require("tests.lua.metrics.transfer.text_migration_runner_contract").register(helpers)

@@ -3596,7 +3596,7 @@ function _maintenance.purged_elsewhere()
 	if _flush_state or not SqliteWriter.upsert_open_walk(_device_id, "[]") then return false end
 	_maintenance.purges, _persisted_open_walk = _maintenance.purges + 1, "[]"
 	_walker_contexts, _recovered_walks = {}, nil
-	Roi.state, Roi.pending = Roi.owner.new(Monotonic.now_ms(), Roi.state.text_enabled), {}
+	Roi.owner.forget(Roi.state); Roi.pending = {}
 	return M.clear_cache() and _maintenance.sweep()
 end
 
@@ -3665,7 +3665,7 @@ function _maintenance.advance()
 			end
 			if _last_flush_committed ~= true then return _maintenance.finish(request, false) end
 			-- Repeated words, last uses, a return estimate and queued rows quote what was typed before.
-			Roi.state, Roi.pending = Roi.owner.new(Monotonic.now_ms(), Roi.state.text_enabled), {}
+			Roi.owner.forget(Roi.state); Roi.pending = {}
 			if not require("metrics.engine.studio_snapshot").retire(_sqlite_path) then
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
 				return _maintenance.finish(request, false, nil, true)

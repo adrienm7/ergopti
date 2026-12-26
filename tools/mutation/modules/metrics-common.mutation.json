@@ -1,0 +1,1811 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "linux",
+			"mutate": ["{metrics}/src/common/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{metrics}/src/common/**/*.lua"]
+		},
+		{
+			"lane": "node",
+			"mutate": ["{metrics}/src/web/**/*.js"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
+			"source": "and value < math.huge and value % 1 == 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "math.huge % 1 is NaN, never 0, so the integer test refuses an infinity that the bound lets through."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
+			"source": "assert(frame, \"Accepted context lost source-frame ownership\")",
+			"original": "assert(frame, \"Accepted context lost source-frame ownership\")",
+			"replacement": "do end",
+			"reason": "The permission check just above saw the subscription attached and calls nothing in between, so enter() cannot return nil."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
+			"source": "assert(frame, \"Accepted context lost source-frame ownership\")",
+			"original": "\"Accepted context lost source-frame ownership\"",
+			"replacement": "\"\"",
+			"reason": "The permission check just above saw the subscription attached and calls nothing in between, so enter() cannot return nil."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
+			"source": "assert(lifetime.leave(frame), \"Accepted context frame already released\")",
+			"original": "\"Accepted context frame already released\"",
+			"replacement": "\"\"",
+			"reason": "The frame is a local of this call and left once, so this assertion message cannot be raised."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "return type(value) == \"number\" and value > -math.huge and value < math.huge and value % 1 == 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "math.huge % 1 is NaN, never 0, so the integer test refuses an infinity that the bound lets through."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "return type(value) == \"number\" and value > -math.huge and value < math.huge and value % 1 == 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "math.huge % 1 is NaN, never 0, so the integer test refuses an infinity that the bound lets through."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "if not ok then publishing = false; return refuse(tostring(record)) end",
+			"original": "publishing = false",
+			"replacement": "do end",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "if not ok then publishing = false; return refuse(tostring(record)) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "if not active then publishing = false; return false, \"Physical configuration subscription was revoked\" end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "dispatching = false; return channel.refuse(\"Invalid or unordered native context clock\")",
+			"original": "dispatching = false",
+			"replacement": "do end",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "dispatching = false; return channel.refuse(\"Invalid or unordered native context clock\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "if not active then dispatching = false; return false, \"Physical context subscription was revoked\" end",
+			"original": "dispatching = false",
+			"replacement": "do end",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "if not active then dispatching = false; return false, \"Physical context subscription was revoked\" end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "if not active then return nil end",
+			"original": "not active",
+			"replacement": "false",
+			"reason": "On a closed channel the publication below refuses and no ticket is returned; owns, mark and finish refuse a closed channel, so the ticket kept inside is never read."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "app_pid = integral(pid) and pid > 0 and pid or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A process id of 0 would be kept, but completion also needs the state's id above 0 and equal to it, so it never correlates."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "window_pid = integral(pid) and pid > 0 and pid or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A process id of 0 would be kept, but completion also needs the state's id above 0 and equal to it, so it never correlates."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
+			"source": "if rawequal(pending, ticket) then pending = nil end",
+			"original": "rawequal(pending, ticket)",
+			"replacement": "true",
+			"reason": "No writer can replace the pending ticket during a publication: begin refuses while dispatching, so pending is this ticket or already nil."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_release.lua",
+			"source": "M.MAX_HOLD_MS = math.floor((2 ^ 63 - 1) / 1000000)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "2^63 is a double, and adding or subtracting 1 or 2 rounds back to it, so the bound is the same number."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_release.lua",
+			"source": "M.MAX_HOLD_MS = math.floor((2 ^ 63 - 1) / 1000000)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "2^63 is a double, and subtracting 2 rounds back to it, so the bound is the same number."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_subscription_lifetime.lua",
+			"source": "active, detached = false, true",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Admission is read as active and not detached, and this line sets detached, so the value of active is never read again."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_subscription_lifetime.lua",
+			"source": "assert(lifetime.leave(frame), \"Subscription hint frame was already released\")",
+			"original": "\"Subscription hint frame was already released\"",
+			"replacement": "\"\"",
+			"reason": "The frame is a local of this call and left once, so this assertion message cannot be raised."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_subscription_lifetime.lua",
+			"source": "assert(lifetime.leave(frame), \"Subscription source frame was already released\")",
+			"original": "\"Subscription source frame was already released\"",
+			"replacement": "\"\"",
+			"reason": "The frame is a local of this call and left once, so this assertion message cannot be raised."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
+			"source": "if not active then publishing = false; return false, \"Physical configuration subscription was revoked\" end",
+			"original": "publishing = false",
+			"replacement": "do end",
+			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_check.lua",
+			"source": "local more = from < limit and read(from, math.min(block, limit - from)) or nil",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At from == limit the read asks for zero bytes, which every port answers with an empty string or nil, and both end the peek the same way."
+		},
+		{
+			"file": "{metrics}/src/common/journal/row_format.lua",
+			"source": "if open > 0 and (key.context ~= context",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no open key, close() records nothing and only resets the count that is already 0."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/network_name.lua",
+			"source": "if not text:find(QUOTED_FIELD, 1, true) then return nil end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The quoted field holds no Lua pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/network_name.lua",
+			"source": "if not sql:find(QUOTED_FIELD, 1, true) then return sql, 0, 0 end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The quoted field holds no Lua pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/network_name.lua",
+			"source": "if not sql:find(QUOTED_FIELD, 1, true) then return sql, 0, 0 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only a statement starting with the quoted field differs, and replace_value returns any text that is no INSERT untouched."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "count_total = 0, max_cpm = 0, max_chars = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every recorded burst has at least one character, so a longest burst starting at 1 ends at the same value."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "if burst_cursor.char_count > r.max_chars then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At equality the assignment stores the value already there."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "if cpm > r.max_cpm then r.max_cpm = cpm end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At equality the assignment stores the value already there."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "if session_cursor.total_ms   > r.longest_ms    then r.longest_ms    = session_cursor.total_ms   end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At equality the assignment stores the value already there."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "if session_cursor.char_count > r.longest_chars then r.longest_chars = session_cursor.char_count end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "At equality the assignment stores the value already there."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "local has_separator = app:find(\"\\1\", 1, true) ~= nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The separator byte is no Lua pattern character, so a plain search and a pattern search find the same place."
+		},
+		{
+			"file": "{metrics}/src/common/aggregator/helpers.lua",
+			"source": "count_total = 0, longest_ms = 0, longest_chars = 0, total_active_ms = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every recorded session has at least one character, so a longest character count starting at 1 ends at the same value."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "if not M.is_encrypted(value) then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "unwrap documents both results as nil and every caller binds them to names, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "if not sep then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "unwrap documents both results as nil and every caller binds them to names, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "if not M.is_hex(iv_hex, M.IV_HEX_LENGTH) then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "unwrap documents both results as nil and every caller binds them to names, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "local sep  = rest:find(M.SEPARATOR, 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a separator at the first byte means an empty IV, refused either way: searched from the second byte, the found IV would hold that separator and fail the hex check"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "local sep  = rest:find(M.SEPARATOR, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the separator is a colon, which a pattern search and a plain search find alike"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_crypto.lua",
+			"source": "if program ~= nil and (type(program) ~= \"string\" or program == \"\" or program:find(\"\\0\", 1, true)) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a lone NUL byte has no pattern meaning on either runtime, so the pattern search finds what the plain one does"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(value) ~= \"string\" then value = tostring(value == nil and \"\" or value) end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "true",
+			"reason": "tostring returns a string unchanged and a string is not nil, so converting a string too gives the same literal"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "math.floor(tonumber(after_id) or 0), math.floor(tonumber(limit) or M.DEFAULT_BATCH_SIZE))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "after_id was already refused unless exact_id gave a number, so tonumber never falls back"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "table_name or M.TABLE, table.concat(sets, \", \"), M.sql_quote(device_id), math.floor(tonumber(row_id) or 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "exact_id already accepted row_id, so tonumber never falls back"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(hex) ~= \"string\" or hex == \"\" then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the comparison only: an empty string falls to the next line, which refuses it for holding no hex digit (the returned value is pinned by a test)"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(line) ~= \"string\" or line == \"\" then return nil, nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the comparison only: an empty line has no id and is refused after being split"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(line) ~= \"string\" or line == \"\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "both results are documented as nil and bound to names by every caller, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if not row_id or #fields ~= #columns + 1 then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "both results are documented as nil and bound to names by every caller, where a missing second value reads as nil"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_driver.lua",
+			"source": "_slice = nil",
+			"original": "_slice = nil",
+			"replacement": "do end",
+			"reason": "arm() has two callers and both leave no armed slice behind first: start() through cancel(), run_slice() on its first line"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "local position = 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "start() assigns this before anything can read it: nothing outside a started pass reads it"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "local last_logged = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "start() assigns this before anything can read it: nothing outside a started pass reads it"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "if not iv_event_id then return nil, true end",
+			"original": "not iv_event_id",
+			"replacement": "false",
+			"reason": "the column comes from the sealed tables and the id was already accepted by exact_id, so iv_event_id never answers nil here"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "if not iv_event_id then return nil, true end",
+			"original": "nil, true",
+			"replacement": "nil",
+			"reason": "the column comes from the sealed tables and the id was already accepted by exact_id, so iv_event_id never answers nil here"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "if not iv_event_id then return nil, true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the column comes from the sealed tables and the id was already accepted by exact_id, so iv_event_id never answers nil here"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "read_up_to, position = {}, 1",
+			"original": "read_up_to, position = {}, 1",
+			"replacement": "do end",
+			"reason": "the pass is aborted on the next line, and the next start() reads both again"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
+			"source": "read_up_to, position = {}, 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the pass is aborted on the next line, and the next start() reads both again"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if type(char) ~= \"string\" or not char:find(\"[\", 1, true) then return char end",
+			"original": "\"[\"",
+			"replacement": "\"\"",
+			"reason": "without the bracket test a text holding none matches no marker or alias and has nothing to escape: it comes back the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "local closing = key:find(\"]\", position, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a closing bracket alone has no pattern meaning, so a pattern search finds what a plain one does"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if not closing then return nil end",
+			"original": "not closing",
+			"replacement": "false",
+			"reason": "without a closing bracket the rest of the key is compared, and every marker and alias ends with one"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "local width = byte < 0x80 and 1 or byte < 0xE0 and 2 or byte < 0xF0 and 3 or 4",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "only a byte of value 0x80 is read differently, a continuation byte no UTF-8 character starts with: keys are glued from whole characters"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "local width = byte < 0x80 and 1 or byte < 0xE0 and 2 or byte < 0xF0 and 3 or 4",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "only a byte of value 0x80 is read differently, a continuation byte no UTF-8 character starts with: keys are glued from whole characters"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if not key:find(\"[\", 1, true) then return key end",
+			"original": "not key:find(\"[\", 1, true)",
+			"replacement": "false",
+			"reason": "a key with no bracket is rebuilt byte for byte by the reading, or left as it is by the fallback: the same key either way"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if not key:find(\"[\", 1, true) then return key end",
+			"original": "\"[\"",
+			"replacement": "\"\"",
+			"reason": "a key with no bracket is rebuilt byte for byte by the reading, or left as it is by the fallback: the same key either way"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/token_encoding.lua",
+			"source": "if left == 0 then return nil end",
+			"original": "left == 0",
+			"replacement": "false",
+			"reason": "once below zero the count never returns to zero, so the reading still ends in nil: only the time it takes differs"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "for _ = 1, 8 do",
+			"original": "8",
+			"replacement": "9",
+			"reason": "a ninth turn reads two bytes already halved to zero and adds nothing"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
+			"original": "type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b",
+			"replacement": "false",
+			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if a:byte(index) ~= b:byte(index) then differs = differs + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the count is only compared with zero, and a negative count is not zero either"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if a:byte(index) ~= b:byte(index) then differs = differs + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the count is only compared with zero"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "while bits >= 5 do",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "five bits left in the buffer are emitted as the same character by the next turn or by the tail below"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "while bits >= 5 do",
+			"original": "5",
+			"replacement": "6",
+			"reason": "five bits left in the buffer are emitted as the same character by the next turn or by the tail below"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if bits > 0 then",
+			"original": "bits > 0",
+			"replacement": "false",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if bits > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "local value = buffer * 2 ^ (5 - bits)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "local value = buffer * 2 ^ (5 - bits)",
+			"original": "5",
+			"replacement": "6",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "local value = buffer * 2 ^ (5 - bits)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"original": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"replacement": "do end",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if #out ~= length or buffer ~= 0 then return nil end",
+			"original": "#out ~= length or buffer ~= 0",
+			"replacement": "false",
+			"reason": "32 characters carry exactly 160 bits, so twenty bytes come out and no bit is left"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if #out ~= length or buffer ~= 0 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "32 characters carry exactly 160 bits, so twenty bytes come out and no bit is left"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "return base32(digest(RECOVERY.check_context .. secret):sub(1, 3)):sub(1, 4)",
+			"original": "3",
+			"replacement": "4",
+			"reason": "the first four characters are the first 20 bits, which a fourth byte does not change"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "if not same(check_group(secret, digest), text:sub(33, 36)) then return nil, \"check-mismatch\" end",
+			"original": "36",
+			"replacement": "37",
+			"reason": "the text was just checked to be 36 characters long, so there is no 37th"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_wrap.lua",
+			"source": "for _ = 1, 8 do",
+			"original": "8",
+			"replacement": "9",
+			"reason": "a ninth turn reads two bytes already halved to zero and adds nothing"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_custody.lua",
+			"source": "if text ~= nil then",
+			"original": "text ~= nil",
+			"replacement": "true",
+			"reason": "parsing an absent file answers \"malformed\", which falls through to the copy exactly as skipping the parse does"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_keeper.lua",
+			"source": "if noted == nil then noted = ports.read_mark() or \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the stand-in for no mark is only compared with a 16-digit key id, which neither text can equal"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_wrap.lua",
+			"source": "local inner, outer = xor_bytes(key, string.rep(\"\\54\", 64)), xor_bytes(key, string.rep(\"\\92\", 64))",
+			"original": "64",
+			"replacement": "65",
+			"reason": "xor_bytes reads as many bytes as the 64-byte key has, so a 65th pad byte is never used (either pad)"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "local quote = sql:find(\"'\", from, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is one quote, which means the same searched as text or as a pattern"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if sql:byte(quote + 1) ~= 39 then return quote + 1 end",
+			"original": "sql:byte(quote + 1) ~= 39",
+			"replacement": "true",
+			"reason": "a doubled quote then ends one literal and opens the next, so both callers reach the same position"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "elseif sql:byte(found + 1) == 45 then",
+			"original": "+",
+			"replacement": "-",
+			"reason": "two dashes in a row are still found, at the second one, and the same line is skipped from it"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "local line = sql:find(\"\\n\", found, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is one newline, which means the same searched as text or as a pattern"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if not at then return #sql + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a position past the end either way: the head read from it is empty, so no table is named"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "local line = sql:find(\"\\n\", at, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the needle is one newline, which means the same searched as text or as a pattern"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if not line then return #sql + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a position past the end either way: the head read from it is empty, so no table is named"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if not open then return nil, \"unreadable row\" end",
+			"original": "nil, \"unreadable row\"",
+			"replacement": "nil",
+			"reason": "only a staged statement can lack a list here (convert and replace_value matched the \"(\"), and holds ignores the reason"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if not open then return nil, \"unreadable row\" end",
+			"original": "\"unreadable row\"",
+			"replacement": "\"\"",
+			"reason": "only a staged statement can lack a list here (convert and replace_value matched the \"(\"), and holds ignores the reason"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if changed == 0 then return sql, 0, kept end",
+			"original": "changed == 0",
+			"replacement": "false",
+			"reason": "splicing nothing returns the statement itself, with the same counts"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
+			"source": "if type(value) ~= \"string\" then value = tostring(value == nil and \"\" or value) end",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "converting a text to text gives the same text, so only the other types change either way"
+		},
+		{
+			"file": "{metrics}/src/common/journal/ledger_rewrite.lua",
+			"source": "if name and Plan.SEALED_TABLES[name] then return Plan.SEALED_TABLES[name] end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a named table that is not sealed reaches nil either way: the words before its \"(\" are INSERT OR IGNORE INTO and that name"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "local retirement_reentered = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "retired() assigns the flag before it reads it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "if active then active = false; pcall(on_refused, reason) end",
+			"original": "active",
+			"replacement": "true",
+			"reason": "every caller of refuse() has just checked that the history is active"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "assert(current_authority(), \"Physical capture authority was revoked before publication\")",
+			"original": "\"Physical capture authority was revoked before publication\"",
+			"replacement": "\"\"",
+			"reason": "the authority check refuses or finds the history stopped first, so this assert message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "assert(current_authority(), \"Physical capture authority was revoked after publication\")",
+			"original": "\"Physical capture authority was revoked after publication\"",
+			"replacement": "\"\"",
+			"reason": "the authority check refuses or finds the history stopped first, so this assert message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "local resume_requested = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "suspend() clears the flag before the only state that reads it can be reached"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "if not rawequal(candidate_owner, owner) or not rawequal(candidate_token, token) then return false end",
+			"original": "not rawequal(candidate_owner, owner) or not rawequal(candidate_token, token)",
+			"replacement": "false",
+			"reason": "the subscription checks both identities before it calls the detach operation"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "if not rawequal(candidate_owner, owner) or not rawequal(candidate_token, token) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the subscription checks both identities before it calls the detach operation"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "if not rawequal(candidate_owner, owner) or not rawequal(candidate_token, token) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the subscription checks both identities before it calls the detach operation, so this answer is never given"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "return actual_current(owner, token) and state ~= \"terminal\" and state ~= \"stopped\"",
+			"original": "\"terminal\"",
+			"replacement": "\"\"",
+			"reason": "the three lifecycle flags agree: a live subscription means the state is neither terminal nor stopped"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "return actual_current(owner, token) and state ~= \"terminal\" and state ~= \"stopped\"",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"reason": "the three lifecycle flags agree: a live subscription means the state is neither terminal nor stopped"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "resume_requested = false",
+			"original": "resume_requested = false",
+			"replacement": "do end",
+			"reason": "suspend() clears the flag before the only state that reads it can be reached"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "resume_requested = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "suspend() clears the flag before the only state that reads it can be reached"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "local _, astral = text:gsub(\"[\\240-\\244]\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the number of replacements is read, not the text"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "word = {}, word_units = 0, overflow = false, generation = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every read of the word in progress comes after observe(), whose first context discards and resets it"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "word = {}, word_units = 0, overflow = false, generation = 0,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every read of the word in progress comes after observe(), whose first context discards and resets it"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "state.generation = state.generation + 1",
+			"original": "state.generation = state.generation + 1",
+			"replacement": "do end",
+			"reason": "discard() also drops the context, so the context comparison already refuses the word"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "state.generation = state.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "discard() also drops the context, so the context comparison already refuses the word"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "state.generation = state.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "discard() also drops the context, so the context comparison already refuses the word"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "cp = cp - 0x10000",
+			"original": "cp = cp - 0x10000",
+			"replacement": "do end",
+			"reason": "every surrogate shifts alike and stays between U+D7FF and U+E000, so the order of the sort keys is the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "cp = cp - 0x10000",
+			"original": "-",
+			"replacement": "+",
+			"reason": "every surrogate shifts alike and stays between U+D7FF and U+E000, so the order of the sort keys is the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "append(0xD800 + math.floor(cp / 0x400))",
+			"original": "0xD800",
+			"replacement": "55297",
+			"reason": "every surrogate shifts alike and stays between U+D7FF and U+E000, so the order of the sort keys is the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "append(0xDC00 + cp % 0x400)",
+			"original": "0xDC00",
+			"replacement": "56321",
+			"reason": "every surrogate shifts alike and stays between U+D7FF and U+E000, so the order of the sort keys is the same"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "return a.count > b.count",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "equal counts have already returned on the line above"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "state.word, state.word_units, state.overflow = {}, 0, true",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an overflowed word takes no character and no Backspace, and completing it resets the units"
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "or type(now_ms) ~= \"number\" or now_ms ~= now_ms or now_ms == math.huge or now_ms < state.last_check_ms",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "an instant equal to the last check is refused by the hourly interval on the next line anyway"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
+			"source": "if not current_authority() then busy = false; return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the history is ended at this point, and the receipt is refused all the same by the check before publication"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
+			"source": "return actual_current(owner, token) and state ~= \"terminal\" and state ~= \"stopped\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a live subscription means the state is neither terminal nor stopped, so this operand never decides"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "local active, busy, retired, retirement_reentered = true, false, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "retired() and detach() assign the reentry flag before they read it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "assert(name:find(\"generation\", 1, true) and integer(value)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no field name starts with \"generation\", so searching from the second byte finds the same ones"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "assert(name:find(\"generation\", 1, true) and integer(value)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"generation\" holds no pattern character, so both searches agree"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "or not name:find(\"generation\", 1, true) and type(value) == \"boolean\", \"Invalid lifecycle writer field\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no field name starts with \"generation\", so searching from the second byte finds the same ones"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "or not name:find(\"generation\", 1, true) and type(value) == \"boolean\", \"Invalid lifecycle writer field\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"generation\" holds no pattern character, so both searches agree"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "for _, name in ipairs({ \"source\", \"event\", \"component\", \"value\" }) do",
+			"original": "\"component\"",
+			"replacement": "\"\"",
+			"reason": "the source is equal by now, and the notification check above fixes the component for each source"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "for _, name in ipairs({ \"source\", \"event\", \"component\", \"value\" }) do",
+			"original": "\"value\"",
+			"replacement": "\"\"",
+			"reason": "the source is equal by now, and the notification check above fixes the value for each source"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "if source.source == \"binding\" or source.source == \"initial_snapshot\" or source.source == \"initialization\" or source.source == \"hardware_start\"",
+			"original": "\"binding\"",
+			"replacement": "\"\"",
+			"reason": "a binding is the first receipt of its domain, when no system posture was ever set"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "if source.source == \"binding\" or source.source == \"initial_snapshot\" or source.source == \"initialization\" or source.source == \"hardware_start\"",
+			"original": "\"initial_snapshot\"",
+			"replacement": "\"\"",
+			"reason": "the initial observation follows the binding directly, when no system posture was ever set"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "if source.source == \"binding\" or source.source == \"initial_snapshot\" or source.source == \"initialization\" or source.source == \"hardware_start\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the two sources that can arrive before any posture was set are affected"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "assert(current(), \"Lifecycle authority changed before facts publication\")",
+			"original": "\"Lifecycle authority changed before facts publication\"",
+			"replacement": "\"\"",
+			"reason": "current() tells its own reason before this assert can"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "assert(current(), \"Lifecycle authority changed after facts publication\")",
+			"original": "\"Lifecycle authority changed after facts publication\"",
+			"replacement": "\"\"",
+			"reason": "current() tells its own reason before this assert can"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.on_refused then",
+			"original": "candidate.on_refused",
+			"replacement": "true",
+			"reason": "calling an absent listener inside pcall does nothing"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not current(candidate) then return nil end",
+			"original": "not current(candidate)",
+			"replacement": "false",
+			"reason": "every caller asks current() again before it uses the instant"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not current(candidate) then return false end",
+			"original": "not current(candidate)",
+			"replacement": "false",
+			"reason": "every caller has just found the subscription current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not current(candidate) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller has just found the subscription current, so this answer is never given"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then return refuse(candidate, \"Lifecycle publication reentered\") end",
+			"original": "candidate.dispatching",
+			"replacement": "false",
+			"reason": "every path to publish() already refused a dispatching subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then return refuse(candidate, \"Lifecycle publication reentered\") end",
+			"original": "refuse(candidate, \"Lifecycle publication reentered\")",
+			"replacement": "nil",
+			"reason": "every path to publish() already refused a dispatching subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then return refuse(candidate, \"Lifecycle publication reentered\") end",
+			"original": "\"Lifecycle publication reentered\"",
+			"replacement": "\"\"",
+			"reason": "every path to publish() already refused a dispatching subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if at == nil or not current(candidate) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "there is no instant only when the subscription is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if at ~= nil and current(candidate) and rawequal(frame, ticket) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an instant is returned only to a current subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, ticket) then",
+			"original": "current(candidate) and rawequal(frame, ticket)",
+			"replacement": "true",
+			"reason": "publish() refuses a subscription that is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, ticket) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "publish() refuses a subscription that is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "delivered = publish(candidate, { source = \"initial_snapshot\" }, fields, false, at, true)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "an initial observation is never complete, whatever this flag says"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "candidate.active = false; candidate.lifetime.detach()",
+			"original": "candidate.active = false",
+			"replacement": "do end",
+			"reason": "the subscription is no longer the bound one, which current() requires"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "candidate.active = false; candidate.lifetime.detach()",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the subscription is no longer the bound one, which current() requires"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "binding.active = false; binding.lifetime.detach(); binding = nil",
+			"original": "binding.active = false",
+			"replacement": "do end",
+			"reason": "the subscription is no longer the bound one, which current() requires"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "binding.active = false; binding.lifetime.detach(); binding = nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the subscription is no longer the bound one, which current() requires"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if rawequal(frame, ticket) then frame = nil end",
+			"original": "rawequal(frame, ticket)",
+			"replacement": "true",
+			"reason": "nothing can replace this frame while it is held: every other writer is refused"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not pending or pending.manual ~= true or ticket == nil or not rawequal(pending.token, ticket) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a frame without a ticket of its own cannot equal the ticket given, so the last test refuses the same calls"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then refuse(candidate, \"Lifecycle asynchronous completion reentered\")",
+			"original": "candidate.dispatching",
+			"replacement": "false",
+			"reason": "a ticket exists only once begin() returned, and only finish() publishes after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then refuse(candidate, \"Lifecycle asynchronous completion reentered\")",
+			"original": "refuse(candidate, \"Lifecycle asynchronous completion reentered\")",
+			"replacement": "do end",
+			"reason": "a ticket exists only once begin() returned, and only finish() publishes after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if candidate.dispatching then refuse(candidate, \"Lifecycle asynchronous completion reentered\")",
+			"original": "\"Lifecycle asynchronous completion reentered\"",
+			"replacement": "\"\"",
+			"reason": "a ticket exists only once begin() returned, and only finish() publishes after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if at ~= nil and current(candidate) and rawequal(frame, pending) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an instant is returned only to a current subscription"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, pending) then",
+			"original": "current(candidate) and rawequal(frame, pending)",
+			"replacement": "true",
+			"reason": "publish() refuses a subscription that is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, pending) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "publish() refuses a subscription that is no longer current"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if rawequal(frame, pending) then frame = nil end",
+			"original": "rawequal(frame, pending)",
+			"replacement": "true",
+			"reason": "nothing can replace this frame while it is held: every other writer is refused"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "assert(candidate.lifetime.leave(pending.subscription_frame), \"Async subscription frame was already retired\")",
+			"original": "\"Async subscription frame was already retired\"",
+			"replacement": "\"\"",
+			"reason": "the frame entered by begin() is left here only, once"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "return execute(source, writer, snapshot, false, ...)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "with no subscription the writer is called directly, bridged or not"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "return execute(source, writer, snapshot, true, ...)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "with no subscription the writer is called directly, bridged or not"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(depth <= 4, \"History bootstrap nesting exhausted\")",
+			"original": "\"History bootstrap nesting exhausted\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(value) == \"number\" or type(value) == \"boolean\" or type(value) == \"string\", \"Invalid history receipt scalar\")",
+			"original": "\"Invalid history receipt scalar\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if type(value) == \"string\" then assert(#value <= History.MAX_TEXT_BYTES, \"History bootstrap text exhausted\") end",
+			"original": "\"History bootstrap text exhausted\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(value), \"Invalid history bootstrap alias\")",
+			"original": "\"Invalid history bootstrap alias\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(budget.remaining >= 0 and (type(key) == \"string\" and #key <= History.MAX_TEXT_BYTES or integer(key)), \"History bootstrap copy exhausted\")",
+			"original": "\"History bootstrap copy exhausted\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "life.bind_detach(function() life.detach(); return true end)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "nothing reads this answer: the coordinator detaches its own subscription and then asks whether it is retired"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local active, building, busy, finished = true, true, false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the flag is assigned before its first read"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local retirement_reentered, hint_registered = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the flag is assigned before its first read"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "life.revoke()",
+			"original": "life.revoke()",
+			"replacement": "do end",
+			"reason": "current() tests the coordinator own flag first, and its subscription is detached before it can retire"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if conjunction then conjunction.stop() end",
+			"original": "conjunction",
+			"replacement": "false",
+			"reason": "an ended coordinator passes no receipt on, and conjunction.detach() stops it before retirement"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if conjunction then conjunction.stop() end",
+			"original": "conjunction.stop()",
+			"replacement": "do end",
+			"reason": "an ended coordinator passes no receipt on, and conjunction.detach() stops it before retirement"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if not active or not own_current(owner, life_token) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the subscription is revoked with the flag, and every caller of current() also tests the flag or fails on its own"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if not active or not own_current(owner, life_token) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the subscription is revoked with the flag, and every caller of current() also tests the flag or fails on its own"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History clock owner unavailable\")",
+			"original": "assert(current(), \"History clock owner unavailable\")",
+			"replacement": "do end",
+			"reason": "both callers have just checked current(), with no foreign code in between"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History clock owner unavailable\")",
+			"original": "\"History clock owner unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and integer(at) and current(), reason or \"History observation clock unavailable\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and integer(at) and current(), reason or \"History observation clock unavailable\")",
+			"original": "\"History observation clock unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "and state.observation_complete == true and state.qualification == \"observed\" and state.settled == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the conjunction validated that a report is observed exactly when its fields are complete and settled"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = lifecycle_at, complete = known and engine_ready and system_ready,",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the history reads \"complete\" only for an allowed record, which already implies it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "\"Invalid actual pause writer receipt\")",
+			"original": "\"Invalid actual pause writer receipt\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(record.complete) == \"boolean\" and type(record.fields_complete) == \"boolean\", \"Unknown pause writer completion\")",
+			"original": "\"Unknown pause writer completion\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local allowed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "an incomplete record denies whatever this says"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "and type(record.settled) == \"boolean\" and integer(record.transition_generation), \"Invalid actual pause release fields\")",
+			"original": "\"Invalid actual pause release fields\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(source and rawequal(source.token, token), \"History source receipt identity changed\")",
+			"original": "\"History source receipt identity changed\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History source owner unavailable before receipt\")",
+			"original": "\"History source owner unavailable before receipt\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "every refused receipt has revoked the coordinator already, so the answer is false either way"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
+			"original": "\"History source refused or revoked receipt\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(token), \"Missing source-minted history token\")",
+			"original": "\"Missing source-minted history token\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(binding_name == name and #queue < capacity, \"History bootstrap reentry or exhaustion\")",
+			"original": "\"History bootstrap reentry or exhaustion\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(not busy, \"History coordinator reentered\")",
+			"original": "\"History coordinator reentered\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if not building then busy = false end",
+			"original": "not building",
+			"replacement": "true",
+			"reason": "nothing that reads the flag can be reached while the coordinator is being built"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "return active and ok and result == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "while the coordinator is active the operation succeeded and answered true, and an ended one raised"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "\"engine\"",
+			"replacement": "\"\"",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "\"system\"",
+			"replacement": "\"\"",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "\"lifecycle\"",
+			"replacement": "\"\"",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local expected = component == \"lifecycle\" and lifecycle_observer or bindings[name].token",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local expected = component == \"lifecycle\" and lifecycle_observer or bindings[name].token",
+			"original": "\"lifecycle\"",
+			"replacement": "\"\"",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local expected = component == \"lifecycle\" and lifecycle_observer or bindings[name].token",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local expected = component == \"lifecycle\" and lifecycle_observer or bindings[name].token",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if scope == nil then return end",
+			"original": "scope == nil",
+			"replacement": "false",
+			"reason": "a binder without a scope fails the initialisation either way, with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(ports.token) and rawequal(ports.identity(owner), ports.token), \"History binding identity changed\")",
+			"original": "\"History binding identity changed\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
+			"original": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
+			"replacement": "do end",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
+			"original": "\"History borrowed identities unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History revoked before source acquisition\")",
+			"original": "assert(current(), \"History revoked before source acquisition\")",
+			"replacement": "do end",
+			"reason": "the check after the previous binding, or before the first, already covered this"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History revoked before source acquisition\")",
+			"original": "\"History revoked before source acquisition\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and plain(token) and bindings[name] and current(), reason or \"History source acquisition failed\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and plain(token) and bindings[name] and current(), reason or \"History source acquisition failed\")",
+			"original": "\"History source acquisition failed\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = first, complete = false, allowed = false }), \"Initial capture denial refused\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "one of the two flags alone still denies: the history needs both"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = first, complete = false, allowed = false }), \"Initial capture denial refused\")",
+			"original": "\"Initial capture denial refused\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "building, busy = false, true",
+			"original": "building, busy = false, true",
+			"replacement": "do end",
+			"reason": "a receipt then fails the bootstrap test instead of the reentry test, with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "building, busy = false, true",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a receipt then fails the bootstrap test instead of the reentry test, with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "queue = {}",
+			"original": "queue = {}",
+			"replacement": "do end",
+			"reason": "the queue is only read while building, which is over"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History revoked before context projection\")",
+			"original": "assert(current(), \"History revoked before context projection\")",
+			"replacement": "do end",
+			"reason": "the last dispatch or observation just checked current(), with no foreign code in between"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History revoked before context projection\")",
+			"original": "\"History revoked before context projection\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"original": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"replacement": "do end",
+			"reason": "an ended coordinator or a missing context fails the lines below with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "an ended coordinator or a missing context fails the lines below with the same reason"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and candidate, reason or \"History accepted context unavailable\")",
+			"original": "\"History accepted context unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(capture.admitted) == \"function\", \"Missing actual baseline admission adapter\")",
+			"original": "assert(type(capture.admitted) == \"function\", \"Missing actual baseline admission adapter\")",
+			"replacement": "do end",
+			"reason": "calling a missing adapter raises in the same pcall"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(capture.admitted) == \"function\", \"Missing actual baseline admission adapter\")",
+			"original": "\"Missing actual baseline admission adapter\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and current(), \"History capture changed during admission observation\")",
+			"original": "assert(active and current(), \"History capture changed during admission observation\")",
+			"replacement": "do end",
+			"reason": "sample() below asks current() again before any other foreign answer is used"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and current(), \"History capture changed during admission observation\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "sample() below asks current() again before any other foreign answer is used"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and current(), \"History capture changed during admission observation\")",
+			"original": "\"History capture changed during admission observation\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(observed ~= nil, \"Actual baseline admission is incomplete\")",
+			"original": "assert(observed ~= nil, \"Actual baseline admission is incomplete\")",
+			"replacement": "do end",
+			"reason": "a missing admission is not a text, which the next line refuses"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(observed ~= nil, \"Actual baseline admission is incomplete\")",
+			"original": "\"Actual baseline admission is incomplete\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(type(observed) == \"string\" and #observed > 0, \"Invalid actual capture admission\")",
+			"original": "\"Invalid actual capture admission\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(admission == nil, \"Actual baseline admission replayed\")",
+			"original": "\"Actual baseline admission replayed\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(capture.admitted(capture_token) == observed and active and current(), \"History baseline changed during observation\")",
+			"original": "\"History baseline changed during observation\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = at, complete = true, allowed = true }), \"Observed capture admission refused\")",
+			"original": "\"Observed capture admission refused\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History context owner unavailable\")",
+			"original": "\"History context owner unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(decision) and current(), \"History projection refused or revoked\")",
+			"original": "\"History projection refused or revoked\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if not active or not ok then return { allowed = false } end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a read that ends the coordinator also fails its own current() check, so both hold together"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History baseline owner unavailable\")",
+			"original": "\"History baseline owner unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "return active and ok and accepted == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "while the coordinator is active the operation succeeded and answered true, and an ended one raised"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "if type(operation) ~= \"function\" then return false end",
+			"original": "type(operation) ~= \"function\"",
+			"replacement": "false",
+			"reason": "pcall of something that is no function answers false, as this test does"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "busy = true",
+			"original": "busy = true",
+			"replacement": "do end",
+			"reason": "nothing that reads the flag can be reached before line 257 sets it again"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "busy = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "nothing that reads the flag can be reached before line 257 sets it again"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(current(), \"History source owner unavailable before receipt\")",
+			"original": "assert(current(), \"History source owner unavailable before receipt\")",
+			"replacement": "do end",
+			"reason": "the history asks current() itself for every record, so a lost owner revokes all the same"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "elseif event then",
+			"original": "event",
+			"replacement": "true",
+			"reason": "every system source without an event is in the reset list of the branch above"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
+			"source": "return active and ok",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a delivery that succeeded left the conjunction active, and a failed one stopped it"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
+			"original": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
+			"replacement": "do end",
+			"reason": "every refused receipt has revoked the coordinator already, so the answer is false either way"
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "assert(plain(projection_scope.token) and current(), \"History projection identity unavailable\")",
+			"original": "\"History projection identity unavailable\"",
+			"replacement": "\"\"",
+			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
+		}
+	]
+}
