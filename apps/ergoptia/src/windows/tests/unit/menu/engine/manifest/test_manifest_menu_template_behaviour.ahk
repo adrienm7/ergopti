@@ -439,3 +439,18 @@ _MMTP_FreeNumber() {
 		AssertEqual(Case_[2], _MR_FormatFreeNumber(Case_[1]))
 }
 Test("manifest templates: a free number is captioned without trailing zeros or dot", _MMTP_FreeNumber)
+
+class _MMTP_RowList extends Array {
+}
+
+class _MMTP_RowRecord extends Map {
+}
+
+; A container that can answer for itself could show one row and hand out another.
+_MMTP_PlainContainersOnly() {
+	Row := Map("label", "a")
+	AssertTrue(_MR_AppendTemplateRowsAdmitted([Row], 1, Map()))
+	AssertFalse(_MR_AppendTemplateRowsAdmitted(_MMTP_RowList(Row), 1, Map()), "rows in a derived array")
+	AssertFalse(_MR_AppendTemplateRowsAdmitted([_MMTP_RowRecord("label", "a")], 1, Map()), "a derived row")
+}
+Test("manifest templates: only plain arrays and maps are admitted as rows", _MMTP_PlainContainersOnly)
