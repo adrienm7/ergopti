@@ -951,8 +951,14 @@ KL_Hook_OnChar(ih, c, FilterFn := unset, NowTick := unset, ErgoFn := unset) {
 	}
 }
 
+; Whether an event is the driver's own mask. A real key can carry the same code (a key
+; of the user's layout, Fn on some laptops), and it always has a place on the keyboard.
+_KL_Hook_IsNoKey(vk, sc) {
+	return vk = KLHOOK_VK_NONE && !sc
+}
+
 KL_Hook_OnKeyDown(ih, vk, sc, FilterFn := unset, NowTick := unset, ShortcutFn := unset, ErgoFn := unset) {
-	if KL_CaptureHeld() || vk = KLHOOK_VK_NONE
+	if KL_CaptureHeld() || _KL_Hook_IsNoKey(vk, sc)
 		return
 	Intent := false
 	PotentialFocusMove := vk = 0x09
@@ -997,7 +1003,7 @@ KL_Hook_OnKeyDown(ih, vk, sc, FilterFn := unset, NowTick := unset, ShortcutFn :=
 
 ; A released key cannot authorize dropping a later standalone LF/Tab payload.
 KL_Hook_OnKeyUp(ih, vk, sc) {
-	if vk = KLHOOK_VK_NONE
+	if _KL_Hook_IsNoKey(vk, sc)
 		return
 	; A modifier tapped alone ends the speed widget's typing burst (TWD-2).
 	try WPMWidget_ObserveKeyUp(sc)

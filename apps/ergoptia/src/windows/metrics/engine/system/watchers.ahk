@@ -103,8 +103,8 @@ global KLHOOK_MODIFIER_VKS := Map(
 ; pressed, so never the payload of a shortcut.
 global KLHOOK_VK_PACKET := 0xE7
 
-; The code of no key: the mask the driver taps before it releases a lone Alt or Win
-; (A_MenuMaskKey), and what some laptops send for Fn. Nobody typed it.
+; The code of no key, sent without a place on the keyboard: the mask the driver taps
+; before it releases a lone Alt or Win (A_MenuMaskKey). Nobody typed it.
 global KLHOOK_VK_NONE := 0xFF
 
 

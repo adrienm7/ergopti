@@ -76,6 +76,8 @@ Case_NoKey() {
 	Same("", Calls(), "nobody is told")
 	Char("b", 1080)
 	Same("a 41 kc65 sk30, b 39 kc65 sk30, <ab>", Shown(), "the next character is not given its code")
+	Key(0xFF, 1090, 0x7D), Up(0xFF, 0x7D)
+	Same("255 125", KLHook.last_vk . " " . KLHook.last_sc, "a key of the user's own that has this code counts")
 }
 
 Case_NamedKeys() {
