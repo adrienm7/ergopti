@@ -135,24 +135,81 @@ public final class WordEngine {
 
 	// ======= Ranking =======
 
-	/** The words before, in one language, looked up once per question. */
+	/** What one language says of the words before, which are the same for every letter of a word. */
+	private final class Before {
+		final Vocabulary.Followers pair;
+		final Vocabulary.Followers triple;
+		/** What a word loses when the text is in another language. */
+		final int foreign;
+		private Named named;
+
+		Before(Vocabulary vocabulary, Context context) {
+			pair = vocabulary.after(context.second);
+			triple = vocabulary.after(context.first, context.second);
+			foreign = languages.size() < 2 ? 0 : behind(vocabulary, context);
+		}
+
+		synchronized Named named(Vocabulary vocabulary) {
+			if (named == null) named = new Named(vocabulary, pair, triple);
+			return named;
+		}
+	}
+
+	/** The answers of every language about the words before one context, kept for the next letters of the word. */
+	private final class Kept {
+		final Context context;
+		final Before[] languages;
+
+		Kept(Context context) {
+			this.context = context;
+			languages = new Before[WordEngine.this.languages.size()];
+			for (int i = 0; i < languages.length; i++) languages[i] = new Before(WordEngine.this.languages.get(i), context);
+		}
+
+		boolean answers(Context asked) {
+			return context.first.equals(asked.first) && context.second.equals(asked.second)
+				&& context.earlier.equals(asked.earlier);
+		}
+	}
+
+	private volatile Kept typing;
+	/** The same for a word alone, which lacksAccents() asks about between two letters of the text. */
+	private volatile Kept alone;
+
+	private Before before(Vocabulary vocabulary, Context context) {
+		boolean isAlone = context.second.equals(Context.BREAK) && context.earlier.isEmpty();
+		Kept kept = isAlone ? alone : typing;
+		if (kept == null || !kept.answers(context)) {
+			kept = new Kept(context);
+			if (isAlone) alone = kept;
+			else typing = kept;
+		}
+		return kept.languages[languages.indexOf(vocabulary)];
+	}
+
+	/** The words before, in one language, with what the user's own typing adds. */
 	private final class Place {
 		final Vocabulary vocabulary;
+		final Before before;
 		final Vocabulary.Followers pair;
 		final Vocabulary.Followers triple;
 		final Map<String, Integer> learnedAfter;
 		/** What a word loses for not being named by the longer contexts. */
 		final int lost;
-		/** What a word loses when the text is in another language. */
 		final int foreign;
 
 		Place(Vocabulary vocabulary, Context context, Map<String, Integer> learnedAfter) {
+			this(vocabulary, before(vocabulary, context), learnedAfter);
+		}
+
+		Place(Vocabulary vocabulary, Before before, Map<String, Integer> learnedAfter) {
 			this.vocabulary = vocabulary;
+			this.before = before;
 			this.learnedAfter = learnedAfter;
-			pair = vocabulary.after(context.second);
-			triple = vocabulary.after(context.first, context.second);
+			pair = before.pair;
+			triple = before.triple;
 			lost = triple == null ? 0 : step;
-			foreign = languages.size() < 2 ? 0 : behind(vocabulary, context);
+			foreign = before.foreign;
 		}
 
 		int withoutContext(int alone) {
@@ -256,6 +313,13 @@ public final class WordEngine {
 		offers.add(vocabulary.word(word), vocabulary.shown(word), place.score(word) - cost);
 	}
 
+	/** Offers each word found, at its least cost. */
+	private void offerAll(Place place, Costs found, Offers offers) {
+		for (int slot = 0; slot < found.slots(); slot++) {
+			if (found.placeAt(slot) >= 0) offer(place, found.placeAt(slot), found.costAt(slot), offers);
+		}
+	}
+
 	private void offerNext(Place place, Offers offers) {
 		if (place.triple != null) for (int word : place.triple.words) offer(place, word, 0, offers);
 		if (place.pair != null) for (int word : place.pair.words) offer(place, word, 0, offers);
@@ -263,20 +327,60 @@ public final class WordEngine {
 		for (int word = 0; word < top; word++) offer(place, word, 0, offers);
 	}
 
-	/** The words the context names, with their folded spelling. */
+	/** The words the context names, with their folded spelling, and their order by it. */
 	private final class Named {
 		final int[] words;
-		final String[] folds;
+		private final byte[][] folds;
+		private final int[] order;
 
-		Named(Place place) {
-			int pairs = place.pair == null ? 0 : place.pair.words.length;
-			int triples = place.triple == null ? 0 : place.triple.words.length;
+		Named(Vocabulary vocabulary, Vocabulary.Followers pair, Vocabulary.Followers triple) {
+			int pairs = pair == null ? 0 : pair.words.length;
+			int triples = triple == null ? 0 : triple.words.length;
 			words = new int[pairs + triples];
-			folds = new String[words.length];
+			folds = new byte[words.length][];
+			Integer[] sorted = new Integer[words.length];
 			for (int i = 0; i < words.length; i++) {
-				words[i] = i < pairs ? place.pair.words[i] : place.triple.words[i - pairs];
-				folds[i] = letters.fold(place.vocabulary.word(words[i]));
+				words[i] = i < pairs ? pair.words[i] : triple.words[i - pairs];
+				folds[i] = Vocabulary.bytes(letters.fold(vocabulary.word(words[i])));
+				sorted[i] = i;
 			}
+			Arrays.sort(sorted, new Comparator<Integer>() {
+				@Override
+				public int compare(Integer a, Integer b) {
+					return Named.this.compare(folds[a], folds[b], folds[b].length);
+				}
+			});
+			order = new int[sorted.length];
+			for (int i = 0; i < order.length; i++) order[i] = sorted[i];
+		}
+
+		/** The order of a text and of the first letters of another. */
+		private int compare(byte[] text, byte[] other, int length) {
+			int shared = Math.min(text.length, length);
+			for (int i = 0; i < shared; i++) if (text[i] != other[i]) return text[i] - other[i];
+			return text.length - length;
+		}
+
+		boolean starts(int i, byte[] prefix) {
+			return startsWith(folds[i], prefix, prefix.length);
+		}
+
+		private boolean startsWith(byte[] text, byte[] prefix, int length) {
+			if (text.length < length) return false;
+			for (int i = 0; i < length; i++) if (text[i] != prefix[i]) return false;
+			return true;
+		}
+
+		/** Keeps the cost of every word that starts with these letters. */
+		void keep(byte[] prefix, int length, int cost, Costs found) {
+			int low = 0;
+			int high = order.length;
+			while (low < high) {
+				int middle = (low + high) >>> 1;
+				if (compare(folds[order[middle]], prefix, length) < 0) low = middle + 1;
+				else high = middle;
+			}
+			for (; low < order.length && startsWith(folds[order[low]], prefix, length); low++) found.keep(words[order[low]], cost);
 		}
 	}
 
@@ -284,62 +388,75 @@ public final class WordEngine {
 		String plain = letters.fold(typed);
 		if (plain.isEmpty()) return;
 		Vocabulary vocabulary = place.vocabulary;
-		Named named = new Named(place);
+		Named named = place.before.named(vocabulary);
+		boolean asksAccents = letters.hasAccent(typed);
+		byte[] plainBytes = Vocabulary.bytes(plain);
+		Costs starting = new Costs();
 		for (int i = 0; i < named.words.length; i++) {
 			int word = named.words[i];
-			if (named.folds[i].startsWith(plain) && keepsAccents(typed, vocabulary.word(word))) offer(place, word, 0, offers);
+			if (named.starts(i, plainBytes) && (!asksAccents || keepsAccents(typed, vocabulary.word(word)))) starting.keep(word, 0);
 		}
 		// One more than wanted: the typed word itself is not offered.
 		int[] best = new int[count + 1];
-		byte[] plainBytes = Vocabulary.bytes(plain);
 		int found = 0;
-		for (int i = vocabulary.firstFold(plainBytes); vocabulary.foldStarts(i, plainBytes); i++) {
+		int first = vocabulary.firstFold(plainBytes);
+		int end = vocabulary.endOfFolds(first, plainBytes, plainBytes.length);
+		for (int i = first; i < end; i++) {
+			if (found == best.length) {
+				i = vocabulary.nextReaching(i, vocabulary.alone(best[found - 1]));
+				if (i >= end) break;
+			}
 			int alone = vocabulary.aloneAtFold(i);
 			int word = vocabulary.placeAtFold(i);
 			if (found == best.length && !comesBefore(vocabulary, alone, word, best[found - 1])) continue;
-			if (!keepsAccents(typed, vocabulary.word(word))) continue;
+			if (asksAccents && !keepsAccents(typed, vocabulary.word(word))) continue;
 			if (found < best.length) found++;
 			int at = found - 1;
 			for (; at > 0 && comesBefore(vocabulary, alone, word, best[at - 1]); at--) best[at] = best[at - 1];
 			best[at] = word;
 		}
-		for (int i = 0; i < found; i++) offer(place, best[i], 0, offers);
-		if (typed.length() >= minLengthMistake) offerMistaken(place, named, plain, offers);
+		for (int i = 0; i < found; i++) starting.keep(best[i], 0);
+		if (typed.length() >= minLengthMistake) keepMistaken(vocabulary, named, plain, starting);
+		offerAll(place, starting, offers);
 	}
 
 	private static boolean comesBefore(Vocabulary vocabulary, int alone, int word, int other) {
 		int against = vocabulary.alone(other);
-		return alone > against || (alone == against && vocabulary.word(word).compareTo(vocabulary.word(other)) < 0);
+		return alone > against || (alone == against && vocabulary.compareWords(word, other) < 0);
 	}
 
 	/** For each spelling a mistake away, the one word most likely to start so. */
-	private void offerMistaken(final Place place, final Named named, final String plain, final Offers offers) {
-		final Map<String, Integer> variants = new HashMap<String, Integer>();
+	private void keepMistaken(final Vocabulary vocabulary, final Named named, final String plain, final Costs found) {
+		final byte[] prefix = new byte[plain.length() + 1];
 		collectEdits(plain, BASE_LETTERS, null, new Edit() {
 			@Override
-			public void found(String word, int cost) {
-				Integer known = variants.get(word);
-				if (known == null || cost < known) variants.put(word, cost);
+			public void found(char[] word, int length, int cost) {
+				if (length == 0 || isPlain(word, length)) return;
+				for (int i = 0; i < length; i++) prefix[i] = (byte) word[i];
+				int best = likeliest(vocabulary, prefix, length);
+				if (best >= 0) found.keep(best, cost);
+				named.keep(prefix, length, cost, found);
+			}
+
+			private boolean isPlain(char[] word, int length) {
+				if (length != plain.length()) return false;
+				for (int i = 0; i < length; i++) if (word[i] != plain.charAt(i)) return false;
+				return true;
 			}
 		});
-		variants.remove(plain);
-		Vocabulary vocabulary = place.vocabulary;
-		for (Map.Entry<String, Integer> variant : variants.entrySet()) {
-			String prefix = variant.getKey();
-			if (prefix.isEmpty()) continue;
-			int best = -1;
-			int highest = NEVER;
-			byte[] prefixBytes = Vocabulary.bytes(prefix);
-			for (int i = vocabulary.firstFold(prefixBytes); vocabulary.foldStarts(i, prefixBytes); i++) {
-				if (vocabulary.aloneAtFold(i) <= highest) continue;
-				highest = vocabulary.aloneAtFold(i);
-				best = vocabulary.placeAtFold(i);
-			}
-			if (best >= 0) offer(place, best, variant.getValue(), offers);
-			for (int i = 0; i < named.words.length; i++) {
-				if (named.folds[i].startsWith(prefix)) offer(place, named.words[i], variant.getValue(), offers);
-			}
+	}
+
+	/** The first of the most frequent words that start with these letters, or -1. */
+	private static int likeliest(Vocabulary vocabulary, byte[] prefix, int length) {
+		int first = vocabulary.firstFold(prefix, length);
+		if (!vocabulary.foldStarts(first, prefix, length)) return -1;
+		int end = vocabulary.endOfFolds(first, prefix, length);
+		int best = first;
+		for (int i = vocabulary.nextReaching(first + 1, vocabulary.aloneAtFold(best) + 1); i < end;
+			i = vocabulary.nextReaching(i + 1, vocabulary.aloneAtFold(best) + 1)) {
+			if (vocabulary.aloneAtFold(i) > vocabulary.aloneAtFold(best)) best = i;
 		}
+		return vocabulary.placeAtFold(best);
 	}
 
 	/** An accent typed on purpose is kept; one left out is forgiven. */
@@ -388,17 +505,19 @@ public final class WordEngine {
 		if (typed == null) return shares;
 		String plain = letters.fold(typed);
 		String all = letters.all();
+		byte[] plainBytes = Vocabulary.bytes(plain);
+		boolean asksAccents = letters.hasAccent(typed);
 		double[] byLetter = new double[all.length()];
 		Map<String, Integer> learnedAfter = user.after(context.second);
 		for (Vocabulary vocabulary : languages) {
 			Place place = new Place(vocabulary, context, learnedAfter);
-			double[] anywhere = lettersAfter(vocabulary, typed, plain);
+			double[] anywhere = lettersAfter(vocabulary, typed, plainBytes, asksAccents);
 			double lost = likelihoodOf(CERTAIN_SCORE + place.withoutContext(0));
 			for (int i = 0; i < byLetter.length; i++) byLetter[i] += anywhere[i] * lost;
-			Named named = new Named(place);
+			Named named = place.before.named(vocabulary);
 			for (int i = 0; i < named.words.length; i++) {
-				if (!named.folds[i].startsWith(plain)) continue;
-				addNext(byLetter, vocabulary.word(named.words[i]), typed, place.score(named.words[i]));
+				if (!named.starts(i, plainBytes)) continue;
+				addNext(byLetter, vocabulary, named.words[i], typed, asksAccents, place.score(named.words[i]));
 			}
 		}
 		double total = 0;
@@ -410,23 +529,25 @@ public final class WordEngine {
 	}
 
 	/** The letters that follow a start, whatever stands before; kept for the short starts, which thousands of words share. */
-	private double[] lettersAfter(Vocabulary vocabulary, String typed, String plain) {
+	private double[] lettersAfter(Vocabulary vocabulary, String typed, byte[] plain, boolean asksAccents) {
 		boolean kept = typed.length() <= KEPT_START;
 		String key = vocabulary.language + typed;
 		double[] known = kept ? afterStart.get(key) : null;
 		if (known != null) return known;
 		double[] byLetter = new double[letters.all().length()];
-		byte[] plainBytes = Vocabulary.bytes(plain);
-		for (int i = vocabulary.firstFold(plainBytes); vocabulary.foldStarts(i, plainBytes); i++) {
-			addNext(byLetter, vocabulary.word(vocabulary.placeAtFold(i)), typed, vocabulary.aloneAtFold(i));
+		int first = vocabulary.firstFold(plain);
+		int end = vocabulary.endOfFolds(first, plain, plain.length);
+		for (int i = first; i < end; i++) {
+			addNext(byLetter, vocabulary, vocabulary.placeAtFold(i), typed, asksAccents, vocabulary.aloneAtFold(i));
 		}
 		if (kept) afterStart.put(key, byLetter);
 		return byLetter;
 	}
 
-	private void addNext(double[] byLetter, String word, String typed, int score) {
-		if (word.length() <= typed.length() || !keepsAccents(typed, word)) return;
-		int letter = letters.all().indexOf(word.charAt(typed.length()));
+	private void addNext(double[] byLetter, Vocabulary vocabulary, int word, String typed, boolean asksAccents, int score) {
+		char next = vocabulary.letter(word, typed.length());
+		if (next == 0 || (asksAccents && !keepsAccents(typed, vocabulary.word(word)))) return;
+		int letter = letters.indexOf(next);
 		if (letter >= 0) byLetter[letter] += likelihoodOf(score);
 	}
 
@@ -437,7 +558,8 @@ public final class WordEngine {
 	// ======= Correction =======
 
 	private interface Edit {
-		void found(String word, int cost);
+		/** The spelling is the first letters of an array that the next one overwrites. */
+		void found(char[] word, int length, int cost);
 	}
 
 	/** What typing one letter for another costs, from where the finger fell when it is known. */
@@ -457,28 +579,39 @@ public final class WordEngine {
 	private void collectEdits(String word, String alphabet, float[] touches, Edit edit) {
 		KeyNeighbours near = neighbours;
 		int n = word.length();
+		char[] typed = word.toCharArray();
+		char[] tried = new char[n + 1];
 		for (int i = 0; i < n; i++) {
-			char c = word.charAt(i);
-			char before = i > 0 ? word.charAt(i - 1) : 0;
-			char after = i + 1 < n ? word.charAt(i + 1) : 0;
-			String head = word.substring(0, i);
-			String tail = word.substring(i + 1);
+			char c = typed[i];
+			char before = i > 0 ? typed[i - 1] : 0;
+			char after = i + 1 < n ? typed[i + 1] : 0;
 			boolean slipped = near.touching(c, before) || near.touching(c, after);
-			edit.found(head + tail, c == before || c == after ? costDoubled : slipped ? costNeighbour : costOther);
-			if (after != 0 && c != after) edit.found(head + after + c + word.substring(i + 2), costSwapped);
+			System.arraycopy(typed, 0, tried, 0, i);
+			System.arraycopy(typed, i + 1, tried, i, n - i - 1);
+			edit.found(tried, n - 1, c == before || c == after ? costDoubled : slipped ? costNeighbour : costOther);
+			System.arraycopy(typed, 0, tried, 0, n);
+			if (after != 0 && c != after) {
+				tried[i] = after;
+				tried[i + 1] = c;
+				edit.found(tried, n, costSwapped);
+				tried[i + 1] = after;
+			}
 			for (int k = 0; k < alphabet.length(); k++) {
 				char letter = alphabet.charAt(k);
-				if (letter != c) edit.found(head + letter + tail, costOf(near, c, letter, touches, i));
+				if (letter == c) continue;
+				tried[i] = letter;
+				edit.found(tried, n, costOf(near, c, letter, touches, i));
 			}
 		}
 		for (int i = 0; i <= n; i++) {
-			char before = i > 0 ? word.charAt(i - 1) : 0;
-			char after = i < n ? word.charAt(i) : 0;
-			String head = word.substring(0, i);
-			String tail = word.substring(i);
+			char before = i > 0 ? typed[i - 1] : 0;
+			char after = i < n ? typed[i] : 0;
+			System.arraycopy(typed, 0, tried, 0, i);
+			System.arraycopy(typed, i, tried, i + 1, n - i);
 			for (int k = 0; k < alphabet.length(); k++) {
 				char letter = alphabet.charAt(k);
-				edit.found(head + letter + tail, letter == before || letter == after ? costDoubled : costMissing);
+				tried[i] = letter;
+				edit.found(tried, n + 1, letter == before || letter == after ? costDoubled : costMissing);
 			}
 		}
 	}
@@ -514,7 +647,11 @@ public final class WordEngine {
 
 		void add(String candidate, String display, Kind reason, int value) {
 			if (candidate.equals(word)) {
-				score = Math.max(score, value);
+				if (value <= score) return;
+				// Two languages may write it otherwise (« Cloud », « cloud »): the likelier one says how.
+				shown = display;
+				kind = reason;
+				score = value;
 			} else if (value > score || (value == score && candidate.compareTo(word) < 0)) {
 				second = score;
 				word = candidate;
@@ -685,9 +822,10 @@ public final class WordEngine {
 		Vocabulary vocabulary = place.vocabulary;
 		byte[] start = Vocabulary.bytes(letters.fold(typed));
 		int at = vocabulary.firstFold(start);
+		int end = vocabulary.endOfFolds(at, start, start.length);
 		while (vocabulary.foldIs(at, start)) at++;
 		int best = -1;
-		for (; vocabulary.foldStarts(at, start); at++) {
+		for (; at < end; at = vocabulary.nextReaching(at + 1, vocabulary.alone(best) + 1)) {
 			if (best < 0 || vocabulary.aloneAtFold(at) > vocabulary.alone(best)) best = vocabulary.placeAtFold(at);
 		}
 		if (best >= 0) contest.add(typed, typed, null, place.score(best) - costUnfinished);
@@ -695,21 +833,20 @@ public final class WordEngine {
 
 	private void compareEdits(Place place, String typed, boolean capital, float[] touches, Contest contest) {
 		final Vocabulary vocabulary = place.vocabulary;
-		final Map<Integer, Integer> found = new HashMap<Integer, Integer>();
+		final Costs costs = new Costs();
 		collectEdits(typed, vocabulary.alphabet(), touches, new Edit() {
 			@Override
-			public void found(String word, int cost) {
-				int known = vocabulary.placeOf(word);
-				if (known < 0) return;
-				Integer before = found.get(known);
-				if (before == null || cost < before) found.put(known, cost);
+			public void found(char[] word, int length, int cost) {
+				int known = vocabulary.placeOf(word, length);
+				if (known >= 0) costs.keep(known, cost);
 			}
 		});
-		for (Map.Entry<Integer, Integer> entry : found.entrySet()) {
-			int word = entry.getKey();
+		for (int slot = 0; slot < costs.slots(); slot++) {
+			int word = costs.placeAt(slot);
+			if (word < 0) continue;
 			// A name is written with its capital: a word without one is no mistake for it.
 			if (!capital && vocabulary.isOnlyName(vocabulary.word(word))) continue;
-			contest.add(vocabulary.word(word), vocabulary.shown(word), Kind.EDIT, place.score(word) - entry.getValue());
+			contest.add(vocabulary.word(word), vocabulary.shown(word), Kind.EDIT, place.score(word) - costs.costAt(slot));
 		}
 	}
 
@@ -740,7 +877,7 @@ public final class WordEngine {
 		boolean spaced = !between.isEmpty();
 		String group = glued ? "languages." + vocabulary.language + ".glued" : "correction";
 		if (spaced && Math.min(vocabulary.alone(first), vocabulary.alone(second)) < rules.number(group + ".min_part_score")) return;
-		int after = new Place(vocabulary, new Context(context.second, head, ""), user.after(head)).score(second);
+		int after = new Place(vocabulary, new Before(vocabulary, new Context(context.second, head, "")), user.after(head)).score(second);
 		// Both scores are per billion: together they count that twice.
 		int score = place.score(first) + after - CERTAIN_SCORE - (spaced ? rules.number(group + ".cost_space") : costApostrophe);
 		contest.add(head + between + tail, vocabulary.shown(first) + between + vocabulary.shown(second), Kind.SPLIT, score);
