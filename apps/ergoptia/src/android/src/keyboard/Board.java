@@ -320,12 +320,13 @@ final class Board {
 	 * five columns on the left, the rest on the right.
 	 */
 	static Board compact(Layout l, float gap, boolean digits, String bottom, String last, String middle) {
-		return compact(l, gap, digits, bottom, last, middle, "", "");
+		return compact(l, gap, digits, bottom, last, middle, "", "", "");
 	}
 
 	/**
 	 * The same, with a column of keys before the letters: `side`, a row of Bottom read from top to bottom. The keys of
 	 * `zero` fill what the digits leave at their right, so that each digit is one key wide; none, and the digits widen.
+	 * `beyond` is one more column, past the last letters.
 	 */
 	static Board compact(
 		Layout l,
@@ -335,11 +336,13 @@ final class Board {
 		String last,
 		String middle,
 		String side,
-		String zero
+		String zero,
+		String beyond
 	) {
 		Board b = new Board();
 		List<Bottom.Cell> before = Bottom.parse(side);
-		float edge = before.isEmpty() ? 0 : 1;
+		float edge = side.equals(AS_KEYBOARD) || !before.isEmpty() ? 1 : 0,
+			far = beyond.isEmpty() ? 0 : 1;
 		b.shifted = edge;
 		List<String> r1 = wanted(l, R1, 0, 10, 11),
 			r2 = wanted(l, R2, 0, 10, 11),
@@ -362,10 +365,13 @@ final class Board {
 			boolean signs = l.rows.containsKey(own) && l.at(own, 0) != null;
 			List<Bottom.Cell> then = Bottom.parse(own.isEmpty() ? zero : "");
 			int spare = shift > 0 ? 0 : Math.min(cols - 10, signs ? 1 : then.size());
-			float u = split ? 1 : (float) (cols - spare) / 10,
-				v = split ? (cols - spare - HAND) / 5f : u;
-			if (signs && spare > 0) b.put(CHAR, own, cols - 1 + gap, 1);
-			else for (int i = 0; i < spare; i++) b
+			float u = split || (signs && spare > 0) ? 1 : (float) (cols - spare) / 10,
+				v = split && !(signs && spare > 0) ? (cols - spare - HAND) / 5f : u;
+			if (signs && spare > 0) {
+				// The digits stay over their letters; the next key of the row fills a second column.
+				b.put(CHAR, own, 10 + gap, 1);
+				if (cols > 11 && l.rows.containsKey(R0[12]) && l.at(R0[12], 0) != null) b.put(CHAR, R0[12], 11 + gap, 1);
+			} else for (int i = 0; i < spare; i++) b
 				.put(Bottom.kind(then.get(i).id), then.get(i).text, cols - spare + i + gap, 1)
 				.label = then.get(i).label;
 			for (int i = 0; i < 10; i++) b.put(TEXT, SYM[0][i], i < 5 ? i * u : 5 * u + gap + (i - 5) * v, i < 5 ? u : v);
@@ -423,24 +429,49 @@ final class Board {
 			k.label = c.label;
 			k.y = height - 1 - i;
 		}
-		b.width = cols + gap + edge;
+		if (side.equals(AS_KEYBOARD)) b.column(l, digits, R0[0], new int[] { TAB, CAPS, SHIFT }, 0);
+		float outside = cols + gap + edge;
+		if (beyond.equals(AS_KEYBOARD)) b.column(
+			l,
+			digits,
+			cols > 11 || !digits ? null : R0[12],
+			new int[] { BACK, ENTER, DELETE },
+			outside
+		);
+		else {
+			List<Bottom.Cell> after = Bottom.parse(beyond);
+			for (int i = 0; i < Math.min(height, after.size()); i++) {
+				Bottom.Cell c = after.get(after.size() - 1 - i);
+				b.put(Bottom.kind(c.id), c.text, outside, 1).y = height - 1 - i;
+			}
+		}
+		b.width = cols + gap + edge + far;
 		b.rows++;
-		b.extra(l, cols + gap + edge, false);
+		b.extra(l, b.width, false);
 		List<Bottom.Cell> thumbs = b.last(bottom, l, digits);
 		int cut = -1;
 		for (int i = 0; i < thumbs.size(); i++) if (thumbs.get(i).id.equals("|")) cut = i;
 		if (split && cut > 0 && cut < thumbs.size() - 1) {
 			List<Bottom.Cell> one = thumbs.subList(0, cut),
 				two = thumbs.subList(cut + 1, thumbs.size());
-			b.even(bottom, Arrays.asList(one, two), HAND + edge, cols - HAND);
+			b.even(bottom, Arrays.asList(one, two), HAND + edge, cols - HAND + far);
 			b.bottom(one, 0, HAND + edge);
-			b.bottom(two, HAND + edge + gap, cols - HAND);
+			b.bottom(two, HAND + edge + gap, cols - HAND + far);
 		} else {
-			b.even(bottom, Arrays.asList(thumbs), cols + gap + edge);
-			b.bottom(thumbs, 0, cols + gap + edge);
+			b.even(bottom, Arrays.asList(thumbs), b.width);
+			b.bottom(thumbs, 0, b.width);
 		}
 		b.rows++;
 		return b;
+	}
+
+	/** A side column with the keys a real keyboard has there. */
+	static final String AS_KEYBOARD = "keyboard";
+
+	/** One key of the layout beside the digits when it types something, then these three beside the letters. */
+	private void column(Layout l, boolean digits, String code, int[] kinds, float x) {
+		if (digits && code != null && l.rows.containsKey(code) && l.at(code, 0) != null) put(CHAR, code, x, 1).y = 0;
+		for (int i = 0; i < kinds.length; i++) put(kinds[i], null, x, 1).y = i + (digits ? 1 : 0);
 	}
 
 	/** The columns of the left hand on a compact keyboard cut in two. */

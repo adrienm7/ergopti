@@ -24,6 +24,43 @@ enum Mode {
 		this.row = row;
 	}
 
+	/** A setting of a wide screen that follows the narrow one. */
+	static final String AS_NARROW = "as-narrow";
+
+	/** A setting of the shape: a wide screen has the choice of the narrow one until it makes its own. */
+	private String read(SharedPreferences p, String name, String usual) {
+		String own = p.getString(name + key, this == NARROW ? usual : AS_NARROW);
+		return own.equals(AS_NARROW) ? NARROW.read(p, name, usual) : own;
+	}
+
+	/** Whether the row of digits is shown; a wide screen follows the narrow one until the user chooses. */
+	boolean digits(SharedPreferences p) {
+		return p.getBoolean("digits" + key, this == NARROW || NARROW.digits(p));
+	}
+
+	String middle(SharedPreferences p) {
+		return read(p, "middle", Board.MIDDLE[0]);
+	}
+
+	/** The column past the last letters: nothing, or one of BEYONDS. */
+	String beyond(SharedPreferences p) {
+		return read(p, "beyond", BEYONDS[0]);
+	}
+
+	static final String[] BEYONDS = { "", Board.AS_KEYBOARD, "undo,back,word,delete", "undo,up,down,delete" },
+		BEYOND_NAMES = {
+			"Aucune",
+			"Comme sur un clavier : la touche suivante, Effacer, Entrée, Supprimer",
+			"Annuler et effacer : caractère, mot, à droite",
+			"Annuler, flèches et Supprimer",
+		};
+	static final String[] EDGES = { "", Board.AS_KEYBOARD, Bottom.SIDE },
+		EDGE_NAMES = {
+			"Aucune",
+			"Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj",
+			"Presse-papiers, couper, copier, coller",
+		};
+
 	/** The one a screen shows. */
 	static Mode now(SharedPreferences p, boolean wide) {
 		return !wide ? NARROW : p.getBoolean("whole", false) ? WHOLE : SPLIT;
@@ -38,9 +75,7 @@ enum Mode {
 
 	/** The keys between the hands, and those of the left edge. */
 	String center(SharedPreferences p) {
-		return this == WHOLE
-			? ""
-			: p.getString("center" + key, this == SPLIT ? Center.usual(p.getBoolean("digits" + key, true)) : "");
+		return this == WHOLE ? "" : p.getString("center" + key, this == SPLIT ? Center.usual(digits(p)) : "");
 	}
 
 	/** The last row; until the user changes it, it leaves Backspace to the keys between the hands when they have it. */
@@ -49,17 +84,12 @@ enum Mode {
 	}
 
 	String edge(SharedPreferences p) {
-		return p.getString("edge" + key, this == SPLIT ? Bottom.SIDE : "");
+		return this == SPLIT && !p.contains("edge" + key) ? Bottom.SIDE : read(p, "edge", "");
 	}
 
-	/** The keys at the right of 0 (Bottom), and the choices for them; between two halves, one keeps the digits in their columns. */
+	/** The keys at the right of 0 (Bottom), and the choices for them; the one of the layout keeps the digits in their columns. */
 	String zero(SharedPreferences p) {
-		return p.getString("zero" + key, zero());
-	}
-
-	/** What stands there until the user chooses. */
-	String zero() {
-		return this == SPLIT ? ZEROS[1] : ZEROS[0];
+		return read(p, "zero", ZEROS[1]);
 	}
 
 	static final String[] ZEROS = {
@@ -73,7 +103,7 @@ enum Mode {
 		},
 		ZERO_NAMES = {
 			"Rien, les chiffres s’élargissent",
-			"La touche de la disposition à droite du 0",
+			"La touche de la disposition à droite du 0, colonnes alignées",
 			"La touche de la disposition à gauche du 1",
 			"Sélectionner le mot, puis la phrase",
 			"Annuler",
@@ -82,12 +112,15 @@ enum Mode {
 		};
 
 	String shape(SharedPreferences p) {
-		return p.getString("shape" + key, shape);
+		return read(p, "shape", shape);
 	}
 
 	/** Where the rightmost column goes (Board.LAST): a letters-only keyboard starts without it. */
 	String last(SharedPreferences p) {
-		return p.getString("last" + key, !p.getBoolean("dead" + key, true) || compact(p) ? "hide" : "show");
+		String own = p.getString("last" + key, AS_NARROW);
+		if (!own.equals(AS_NARROW)) return own;
+		if (this != NARROW && p.contains("last" + NARROW.key)) return NARROW.last(p);
+		return !p.getBoolean("dead" + key, true) || compact(p) ? "hide" : "show";
 	}
 
 	boolean compact(SharedPreferences p) {

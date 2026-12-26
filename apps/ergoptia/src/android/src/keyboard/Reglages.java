@@ -601,46 +601,95 @@ public final class Reglages
 			shape = mode.shape(prefs);
 		boolean compact = shape.equals("compact");
 		ui.card("Format");
-		ui.choice(
-			"Géométrie",
-			"ISO, ANSI, colonnes, ErgoDox…",
-			"shape" + e,
-			Store.SHAPES,
-			Store.SHAPE_NAMES,
-			mode.shape,
-			again
+		if (mode != Mode.NARROW) ui.note(
+			"Chaque réglage suit celui de l’écran étroit tant qu’il n’est pas changé ici ; « Comme l’écran étroit » y revient."
 		);
-		ui.toggle("Rangée des chiffres", "Masquée, les chiffres restent sur la touche ?⁠123", "digits" + e, true);
-		if (compact) ui.choice(
+		follow("Géométrie", "ISO, ANSI, colonnes, ErgoDox…", "shape", Store.SHAPES, Store.SHAPE_NAMES, mode.shape, again);
+		ui.toggle(
+			"Rangée des chiffres",
+			"Masquée, les chiffres restent sur la touche ?⁠123",
+			"digits" + e,
+			mode.digits(prefs)
+		);
+		if (compact) follow(
 			"À droite du 0",
 			"Chaque chiffre garde alors la largeur d’une touche",
-			"zero" + e,
+			"zero",
 			Mode.ZEROS,
 			Mode.ZERO_NAMES,
-			mode.zero(),
+			Mode.ZEROS[1],
 			null
 		);
 		String[] ids = compact ? Board.LAST : new String[] { "show", "hide" },
 			names = compact ? Board.lastNames(Store.layout(this)) : new String[] { "Affichée", "Masquée" };
-		ui.choice(
+		follow(
 			"Dernière colonne à droite",
 			"L’auriculaire droit : ^ et ¨ sur Ergopti",
-			"last" + e,
+			"last",
 			ids,
 			names,
 			mode.last(prefs),
 			null
 		);
-		if (compact) ui.choice(
-			"Touche du milieu",
-			"Entre les deux mains, K sur Ergopti",
-			"middle" + e,
-			Board.MIDDLE,
-			Board.MIDDLE_NAMES,
-			"right",
-			null
+		if (compact) {
+			follow(
+				"Une colonne de plus à droite",
+				"Après les dernières lettres",
+				"beyond",
+				Mode.BEYONDS,
+				Mode.BEYOND_NAMES,
+				"",
+				null
+			);
+			boolean own = !Arrays.asList(Mode.EDGES).contains(mode.edge(prefs));
+			follow(
+				"Une colonne à gauche",
+				"Avant les premières lettres ; ses touches se choisissent aussi une à une, page « Au milieu et à gauche »",
+				"edge",
+				own ? with(Mode.EDGES, mode.edge(prefs)) : Mode.EDGES,
+				own ? with(Mode.EDGE_NAMES, "Personnalisée") : Mode.EDGE_NAMES,
+				mode.edge(prefs),
+				null
+			);
+			follow(
+				"Touche du milieu",
+				"Entre les deux mains, K sur Ergopti",
+				"middle",
+				Board.MIDDLE,
+				Board.MIDDLE_NAMES,
+				Board.MIDDLE[0],
+				null
+			);
+		}
+		reset("shape", "digits", "zero", "last", "dead", "middle", "beyond", "edge");
+	}
+
+	private static String[] with(String[] all, String more) {
+		String[] r = Arrays.copyOf(all, all.length + 1);
+		r[all.length] = more;
+		return r;
+	}
+
+	/** A choice of the shape; on a wide screen, the first answer is to follow the narrow one. */
+	private void follow(String name, String help, String key, String[] ids, String[] names, String usual, Act then) {
+		if (mode == Mode.NARROW) {
+			ui.choice(name, help, key + mode.key, ids, names, usual, then);
+			return;
+		}
+		List<String> i = new ArrayList<String>(Arrays.asList(ids)),
+			n = new ArrayList<String>(Arrays.asList(names));
+		i.add(0, Mode.AS_NARROW);
+		n.add(0, "Comme l’écran étroit");
+		boolean apart = mode == Mode.SPLIT && key.equals("edge");
+		ui.choice(
+			name,
+			help,
+			key + mode.key,
+			i.toArray(new String[0]),
+			n.toArray(new String[0]),
+			apart ? usual : Mode.AS_NARROW,
+			then
 		);
-		reset("shape", "digits", "zero", "last", "dead", "middle");
 	}
 
 	/** Forgets these settings for the state shown. */
@@ -869,7 +918,7 @@ public final class Reglages
 				}
 			}
 		);
-		if (now.isEmpty()) return;
+		if (now.isEmpty() || now.equals(Board.AS_KEYBOARD)) return;
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		ui.put(l);

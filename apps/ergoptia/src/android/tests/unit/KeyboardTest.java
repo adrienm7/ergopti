@@ -2060,12 +2060,10 @@ public class KeyboardTest {
 			end = Math.max(end, q.x + q.w);
 			if ("0".equals(q.code)) zero = q.x + q.w;
 		}
-		if (w.equals("open")) {
-			v.shift = 0;
-			tap(Board.CHAR, "Minus");
-			eq("%");
-			Assert.assertEquals(w, end - 1, zero, .001f);
-		} else Assert.assertEquals(w, end, zero, .001f);
+		v.shift = 0;
+		tap(Board.CHAR, "Minus");
+		eq("%");
+		Assert.assertEquals(w, end - 1, zero, .001f);
 		shot(fr, "digits_wide_" + w);
 		Store.prefs(k)
 			.edit()
@@ -2085,6 +2083,75 @@ public class KeyboardTest {
 		}
 		Assert.assertEquals(w, last + 1, undo, .001f);
 		shot(fr, "digits_" + w);
+	}
+
+	private Board.Key at(String code) throws Exception {
+		for (Board.Key q : ((Board) g("board")).keys) if (code.equals(q.code)) return q;
+		return null;
+	}
+
+	private void set(String... pairs) {
+		android.content.SharedPreferences.Editor e = Store.prefs(k).edit();
+		for (int i = 0; i < pairs.length; i += 2) e.putString(pairs[i], pairs[i + 1]);
+		e.commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+	}
+
+	/** Whatever columns are added, each digit stays right over its letter. */
+	private void columns(String key, String name) throws Exception {
+		for (String last : new String[] { "hide", "show" })
+			for (String beyond : Mode.BEYONDS)
+				for (String edge : Mode.EDGES) {
+					set("last" + key, last, "beyond" + key, beyond, "edge" + key, edge);
+					String what = last + "/" + beyond + "/" + edge;
+					Assert.assertEquals(what, at("KeyQ").x, at("1").x, .001f);
+					Assert.assertEquals(what, at("KeyP").x, at("0").x, .001f);
+					Assert.assertEquals(what, at("BracketLeft").x, at("Minus").x, .001f);
+					Board b = (Board) g("board");
+					for (Board.Key p : b.keys) {
+						Assert.assertTrue(what, p.x >= 0 && p.x + p.w <= b.width + .001f);
+						for (Board.Key q : b.keys)
+							Assert.assertFalse(
+								what + " " + p.code + "/" + q.code + " " + p.kind + "/" + q.kind,
+								p != q && p.y == q.y && p.x < q.x + q.w - .001f && q.x < p.x + p.w - .001f
+							);
+					}
+				}
+		set("last" + key, "show", "beyond" + key, Board.AS_KEYBOARD, "edge" + key, Board.AS_KEYBOARD);
+		shot(fr, name);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void columnsFolded() throws Exception {
+		start(1170);
+		shot(fr, "columns_usual");
+		columns("Fold", "columns_folded");
+	}
+
+	/** A wide screen follows the narrow one until it makes its own choice. */
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void columnsOpen() throws Exception {
+		start(1838);
+		android.content.SharedPreferences p = Store.prefs(k);
+		set("zeroFold", "undo,redo", "beyondFold", Board.AS_KEYBOARD, "middleFold", "hide");
+		Assert.assertEquals("undo,redo", Mode.SPLIT.zero(p));
+		Assert.assertEquals(Board.AS_KEYBOARD, Mode.WHOLE.beyond(p));
+		Assert.assertEquals("hide", Mode.SPLIT.middle(p));
+		set("zeroOpen", Mode.ZEROS[1], "beyondOpen", "");
+		Assert.assertEquals(Mode.ZEROS[1], Mode.SPLIT.zero(p));
+		Assert.assertEquals("", Mode.SPLIT.beyond(p));
+		Assert.assertEquals("undo,redo", Mode.WHOLE.zero(p));
+		set("zeroOpen", Mode.AS_NARROW);
+		Assert.assertEquals("undo,redo", Mode.SPLIT.zero(p));
+		p.edit().putBoolean("digitsFold", false).commit();
+		Assert.assertFalse(Mode.SPLIT.digits(p));
+		p.edit().putBoolean("digitsOpen", true).commit();
+		Assert.assertTrue(Mode.SPLIT.digits(p));
+		p.edit().clear().commit();
+		columns("Open", "columns_open");
 	}
 
 	@Test

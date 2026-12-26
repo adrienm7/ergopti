@@ -476,7 +476,7 @@ final class KeyboardView extends View {
 			shape = mode.shape(s);
 		compact = shape.equals("compact");
 		bubble = s.getBoolean("bubble", true);
-		boolean digits = s.getBoolean("digits" + e, true);
+		boolean digits = mode.digits(s);
 		String last = mode.last(s);
 		boolean hidden = last.equals("hide");
 		side = s.getInt("side" + e, mode.side) * dp;
@@ -497,9 +497,10 @@ final class KeyboardView extends View {
 						digits,
 						row,
 						last,
-						s.getString("middle" + e, "right"),
+						mode.middle(s),
 						mode.edge(s),
-						mode.zero(s)
+						mode.zero(s),
+						mode.beyond(s)
 					)
 				: shape.equals("iso") || shape.equals("ansi")
 					? Board.iso(layout, gap, digits, row, shape.equals("ansi"), hidden)
