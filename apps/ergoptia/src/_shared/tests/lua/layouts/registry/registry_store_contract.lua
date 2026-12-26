@@ -96,12 +96,14 @@ local function port_cases(helpers)
 	helpers.it("refuses to build without each of its ports", function()
 		with_store(function(env)
 			local good = env.ports
-			for _, case in ipairs({ { "logger", "x" }, { "logger", false }, { "log", 3 }, { "shipped_noun", false },
-				{ "prepare_parent", "x" } }) do
+			for _, case in ipairs({ { "logger", "x", "logger" }, { "logger", false, "logger" }, { "log", 3, "log namespace" },
+				{ "shipped_noun", false, "log namespace" }, { "prepare_parent", "x", "log namespace" } }) do
 				local ports = {}
 				for key, value in pairs(good) do ports[key] = value end
 				ports[case[1]] = case[2] or nil
-				helpers.assert_eq(pcall(env.Store.new, ports), false, case[1])
+				local built, reason = pcall(env.Store.new, ports)
+				helpers.assert_eq(built, false, case[1])
+				helpers.assert_contains(tostring(reason), "needs a " .. case[3])
 			end
 			helpers.assert_eq(pcall(env.Store.new, "x"), false)
 			helpers.assert_eq(pcall(env.Store.new, good), true)
@@ -148,6 +150,17 @@ local function index_cases(helpers)
 			helpers.assert_eq(levels(env), "error")
 			helpers.assert_eq(env.logs[1].tag, "store.tag")
 			helpers.assert_true(env.logs[1].text:find("bad index", 1, true) ~= nil)
+		end)
+	end)
+
+	helpers.it("forgets the shipped index on a reset, even without a folder to read again", function()
+		with_store(function(env)
+			env.deps.bundled_dir, env.index = "/pkg/", { name = "index" }
+			helpers.assert_true(env.store.bundled_index(env.deps) == env.index)
+			env.store.reset()
+			env.deps.bundled_dir = nil
+			helpers.assert_nil(env.store.bundled_index(env.deps))
+			helpers.assert_nil(env.store.bundled_index(env.deps), "the second read answers no index of before")
 		end)
 	end)
 

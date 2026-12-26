@@ -3,22 +3,17 @@
 /**
  * ==============================================================================
  * MODULE: Swift XCTest Judge Refusal Tests
- * DESCRIPTION: Transcripts, summaries and arguments the archive outcomes and
- * the verdict of swift_xctest_evidence.cjs must not take for a passing run.
+ * DESCRIPTION: Transcripts and summaries the archive outcomes and the verdict
+ * of swift_xctest_evidence.cjs must not take for a passing run.
  * ==============================================================================
  */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const h = require('./lib/harness.cjs');
-const { EXPIRY, SOURCE, STABLE_ID, fakeQualification } = require('./lib/fake-qualification.cjs');
-
-const FAKE = require.resolve('./lib/fake-qualification.cjs');
-fakeQualification({ owned: null });
 const swift = h.fresh('swift_xctest_evidence.cjs');
 
 const BREW = `-[${h.MODULE}Tests.HomebrewArchiveAcceptanceTests testRealBrewZIPInstallXZUpgradeAndRefusalsPreserveInstalledState]`;
@@ -97,36 +92,4 @@ test('a verdict needs every started case to end, and keeps an unnamed error', ()
 	const failed = root(BOTH, count(2));
 	failed[5] = "Test Suite 'All tests' failed at x after Test Suite 'All tests' passed at y";
 	assert.equal(judge(failed).complete, false);
-});
-
-const admitted = (mode, methods = { P: ['testP'], Q: ['testQ'] }) => ({
-	mode,
-	profile_id: STABLE_ID,
-	expires_at: EXPIRY,
-	artifact: { methods, path: 'x/B.swift', name: 'testB' }
-});
-
-test('a deferred PAC receipt separates the classes it skips', () => {
-	const receipt = { ...admitted('deferred'), profile_id: 'auto', artifact: {} };
-	const info = swift.pacQualification(receipt, { GITHUB_SHA: SOURCE }, new Date(0));
-	const pattern = swift.pacSkipPattern(info, null);
-	assert.match(pattern, /\[\.\]\(\?:\(\?:\w+(\|\w+)+\)\//);
-});
-
-test('the command line reads a receipt given alone, and only in its own shapes', (t) => {
-	const directory = h.tmp(t);
-	h.patch(t, process.env, { GITHUB_SHA: SOURCE });
-	const pacFile = h.write(directory, 'pac', JSON.stringify(admitted('deferred')));
-	const log = h.write(directory, 'log', h.text(root(BOTH, count(2))));
-	const output = directory + '/v.json';
-	swift.main([log, '0', '0', output, '--pac-qualification-receipt', pacFile], () => {});
-	assert.equal(JSON.parse(fs.readFileSync(output, 'utf8')).qualification.status, 'deferred');
-	const extra = h.cli(
-		'swift_xctest_evidence.cjs',
-		['--pac-skip-pattern', pacFile, '--brew-qualification-receipt'],
-		{ preload: [FAKE], env: { DIAG_FAKE_QUALIFICATION: '{"owned":null}', GITHUB_SHA: SOURCE } }
-	);
-	assert.notEqual(extra.status, 0);
-	// It is judged as a verdict call of the wrong shape, not answered with a pattern.
-	assert.match(extra.stdout, /could not be judged/);
 });

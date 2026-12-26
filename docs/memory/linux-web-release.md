@@ -1540,24 +1540,17 @@ When a cross-platform drift tool fails on Windows path/process semantics, use
 the repository's supported wrapper and preserve the failure as a test fixture;
 do not silently skip the guard.
 
-### project-ci-deferrals-are-dated-exceptions
+### project-ci-every-scope-is-required
 
-Every release-qualification deferral is a closed, dated, source-bound exception
-file in `.github/ci/` (for example
-`stable_v103_macos_native_qualification_exception.json` with
-`STABLE_V103_SCOPE_IDS` in `tools/ci/dev-release-qualification.cjs`). A deferred
-scope shows DEFERRED with `qualified: false` and never counts as a pass; expired
-exceptions are not renewed without the maintainer. A deferred suite envelope
-stands in only for the matrix rows that `deferrable_shards` of
-`.github/linux-ci-coverage.json` lists, and only for that row's own
-`shard_subjects`: the distribution rows of the Unit stage (every module group
-but `integration`) and of the Integration stage (that group alone), which share
-one container, one runner (`run-linux-distro-unit.sh <distro> unit|integration`)
-and one log diagnostic (`tools/test/linux_distro_suite_diagnostic.py`), have no
-receipt to defer them (and their containers have no Node): they always run and
-record their own count, so a missing, duplicate or deferred distribution receipt
-fails `linux-ok`. `linux-install-matrix.cjs` refuses a coverage manifest whose
-Unit or Integration rows miss an archive distribution or defer one. Unsigned stable Windows
+No check can be deferred: the dated profiles that let a release skip one (dev
+prerelease of 9 October, v1.0.0, v1.0.2, v1.0.3) expired and were removed with
+their receipts, and a release needs every scope. A missing, duplicate or empty
+record of any matrix row fails `linux-ok`; the distribution rows of the Unit
+stage (every module group but `integration`) and of the Integration stage (that
+group alone) share one container, one runner (`run-linux-distro-unit.sh <distro>
+unit|integration`) and one log diagnostic
+(`tools/test/linux_distro_suite_diagnostic.py`), and `linux-install-matrix.cjs`
+refuses a coverage manifest whose rows miss an archive distribution. Unsigned stable Windows
 releases are a standing authorisation (`stable_windows_signing_exception.json`)
 until SignPath signing is integrated.
 

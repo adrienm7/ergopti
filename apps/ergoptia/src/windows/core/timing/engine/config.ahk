@@ -92,7 +92,7 @@ TimingsGetNumber(Section, Key) {
 		if !(Val is Number) {
 				throw Error(Format("_shared/core/timing/data/constants.toml — missing or non-numeric key [{1}] {2}", Section, Key))
 		}
-		return Val + 0
+		return Val
 }
 
 ; Same lookup as TimingsGet but converted to seconds, for the APIs that take a

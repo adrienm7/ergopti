@@ -54,11 +54,6 @@
 					"if": "${{ !cancelled() }}"
 				},
 				{
-					"name": "Retain source-bound test-hs qualification receipts",
-					"uses": "actions/upload-artifact@v4",
-					"if": "always()"
-				},
-				{
 					"name": "Record actual stage role outcome",
 					"if": "always()"
 				},
@@ -264,11 +259,6 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}",
 					"timeout-minutes": 5,
 					"working-directory": "apps/ergoptia/src/macos"
-				},
-				{
-					"name": "Retain source-bound e2e-hs qualification receipts",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' && (always()) }}"
 				},
 				{
 					"uses": "actions/setup-node@v4",
@@ -483,11 +473,6 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always()) }}"
 				},
 				{
-					"name": "Retain source-bound managed-ollama-native qualification receipts",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (always()) }}"
-				},
-				{
 					"name": "Observe installed Shortcuts Events metadata without launch",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'managed-ollama-native' && (github.event_name == 'workflow_dispatch' && !inputs.release && !cancelled() && env.MACOS_STAGE_SCENARIO != 'xctest') }}",
 					"timeout-minutes": 2,
@@ -626,18 +611,8 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 				},
 				{
-					"name": "Prepare scoped native qualification profile",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}",
-					"shell": "bash"
-				},
-				{
 					"name": "Run portable Brew ownership and refusal controls",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
-				},
-				{
-					"name": "Verify scoped Swift test target exclusion",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}",
-					"shell": "bash"
 				},
 				{
 					"name": "Install the Sparkle tool for the native archive fixture",
@@ -654,11 +629,6 @@
 					"id": "swift-launcher-tests",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}",
 					"timeout-minutes": 15
-				},
-				{
-					"name": "Retain scoped native Brew qualification receipt",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
 				},
 				{
 					"name": "Upload Swift launcher failure transcript",
@@ -726,11 +696,6 @@
 					"name": "Retain the generated layout bundle receipt",
 					"uses": "actions/upload-artifact@v4",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' && (always()) }}"
-				},
-				{
-					"name": "Hand the source-bound native qualification receipts to the verdict",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launcher-native' }}"
 				},
 				{
 					"name": "Self-test the launch verdict",
@@ -1034,11 +999,6 @@
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (inputs.release && always()) }}"
 				},
 				{
-					"name": "Retain source-bound AppleEvent launch qualification receipt",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (contains(format('__{0}__', env.MACOS_STAGE_SCENARIO), '__clean__') || contains(format('__{0}__', env.MACOS_STAGE_SCENARIO), '__karabiner_config__')) }}"
-				},
-				{
 					"name": "Retain launch evidence",
 					"uses": "actions/upload-artifact@v4",
 					"if": "${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (always()) }}"
@@ -1309,26 +1269,6 @@
 				{
 					"name": "Judge every Apple silicon cell",
 					"id": "judge"
-				},
-				{
-					"name": "Receive the source-bound native qualification receipts",
-					"uses": "actions/download-artifact@v4",
-					"if": "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
-				},
-				{
-					"name": "Admit the received native qualification receipts",
-					"if": "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}",
-					"shell": "bash"
-				},
-				{
-					"name": "Retain source-bound package native qualification receipt",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
-				},
-				{
-					"name": "Retain source-bound Shortcuts native qualification receipt",
-					"uses": "actions/upload-artifact@v4",
-					"if": "${{ inputs.release && steps.judge.outputs.receipts == 'true' }}"
 				}
 			]
 		},

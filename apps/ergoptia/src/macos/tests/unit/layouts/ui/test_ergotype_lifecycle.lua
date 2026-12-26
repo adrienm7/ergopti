@@ -78,6 +78,8 @@ local function with_world(run)
 		local world = { views = {}, channels = {}, deferred = {}, errors = 0, focus_result = true, seen = {},
 			assets = "/shared/ui/ergotype" }
 		local logger = helpers.make_logger_stub()
+		world.lines = { start = 0, success = 0, info = 0, warn = 0 }
+		for level in pairs(world.lines) do logger[level] = function() world.lines[level] = world.lines[level] + 1 end end
 		logger.error = function() world.errors = world.errors + 1 end
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.fs.engine.paths"] = { shared = function(relative)
@@ -332,6 +334,36 @@ helpers.describe("typing trainer window (macOS): corpus answers and refused push
 			world.status = { active = true }
 			world.send("ready")
 			helpers.assert_contains(world.scripts()[1], '"layout":""')
+		end)
+	end)
+end)
+
+helpers.describe("typing trainer window (macOS): what the log says", function()
+	helpers.it("pairs each opening and reports each close once, by the app or by the user", function()
+		with_world(function(window, world)
+			window.close()
+			helpers.assert_eq(world.lines, { start = 0, success = 0, info = 0, warn = 0 }, "nothing was open")
+			window.open()
+			helpers.assert_eq(world.lines, { start = 1, success = 1, info = 0, warn = 0 })
+			window.close()
+			window.close()
+			helpers.assert_eq(world.lines.info, 1)
+			window.open()
+			world.opts.on_close()
+			world.opts.on_close()
+			helpers.assert_eq(world.lines, { start = 2, success = 2, info = 2, warn = 0 })
+		end)
+	end)
+
+	helpers.it("refuses an unknown message once, and none of a closed window's", function()
+		with_world(function(window, world)
+			window.open()
+			local late = world.channels[1].callback
+			for _, body in ipairs({ { action = "studio_save" }, "studio_corpus", {} }) do world.send(body) end
+			helpers.assert_eq({ world.lines.warn, #world.scripts() }, { 3, 0 })
+			window.close()
+			late({ body = { action = "studio_save" } })
+			helpers.assert_eq(world.lines.warn, 3)
 		end)
 	end)
 end)
