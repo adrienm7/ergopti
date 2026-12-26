@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "导出失败：未写入任何内容。请确认该文件夹可写入且有剩余空间，然后重试。",
 	"ui_typing.maintenance_purge_done": "已在每台设备上清除指标。",
 	"ui_typing.maintenance_purge_failed": "清除失败：指标未更改。",
+	"ui_typing.maintenance_purge_held": "已在每台设备上清除指标。一个临时副本仍在使用中，释放后会立即删除。",
+	"ui_typing.maintenance_purge_recorded": "清除已记录但尚未生效：将尽快生效，最迟在下次启动时生效。",
 	"ui_typing.maintenance_timeout": "指标写入程序尚未响应。",
 	"ui_typing.btn_restore_zoom": "重置缩放",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: 将 hotstring 字符纳入统计。关闭: 仅统计手动击键。",

@@ -99,16 +99,11 @@ KLW_StringToLogicalCharacters(Text) {
 		Position := 1
 		TextLength := StrLen(Text)
 		while (Position <= TextLength) {
-				Width := 1
-				FirstUnit := Ord(SubStr(Text, Position, 1))
-				if (FirstUnit >= 0xD800 && FirstUnit <= 0xDBFF
-						&& Position < TextLength) {
-						SecondUnit := Ord(SubStr(Text, Position + 1, 1))
-						if (SecondUnit >= 0xDC00 && SecondUnit <= 0xDFFF)
-								Width := 2
-				}
-				Characters.Push(SubStr(Text, Position, Width))
-				Position += Width
+				; Ord joins the two halves of a pair into one code point above 0xFFFF.
+				Pair := SubStr(Text, Position, 2)
+				Character := Ord(Pair) > 0xFFFF ? Pair : SubStr(Pair, 1, 1)
+				Characters.Push(Character)
+				Position += StrLen(Character)
 		}
 		return Characters
 }
@@ -215,7 +210,7 @@ KLW_BucketAdd(target_map, delay, value) {
 		for _, bucketMs in KLWConst.UI_PAUSE_BUCKETS_MS {
 				if (delay <= bucketMs) {
 						k := String(bucketMs)
-						target_map[k] := (target_map.Has(k) ? target_map[k] : 0) + value
+						target_map[k] := target_map.Get(k, 0) + value
 				}
 		}
 }
@@ -236,8 +231,6 @@ KLW_BurstLengthBucket(n) {
 
 ; UTF-8-aware character classifier — mirrors the Lua _char_class.
 KLW_CharClass(c) {
-		if (c = "" || StrLen(c) = 0)
-				return "other"
 		if (c = " " || c = "`t" || c = "`n"
 						|| c = Chr(0xA0)         ; nbsp
 						|| c = Chr(0x202F))      ; narrow nbsp
@@ -247,13 +240,16 @@ KLW_CharClass(c) {
 				return "digit"
 		if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122))
 				return "letter"
-		; Latin Extended (BMP) — feeds the breakdown chart, accuracy non-critical.
-		if (code >= 0xC0 && code <= 0x024F)
-				return "letter"
-		; Bracket markers like [BS], [TAB] from the keystats pipeline.
-		if (SubStr(c, 1, 1) = "[" && SubStr(c, -1) = "]")
+		; Accented Latin, Greek, Cyrillic, Armenian and Hebrew, as far as the shared Lua
+		; walker's two-byte range goes: a Russian text is typed in letters too.
+		; Outside or inside that range, a few characters differ from their neighbors:
+		; × and ÷ are signs, ª, µ and º are letters.
+		if (code = 0xD7 || code = 0xF7)
 				return "other"
-		; Punctuation — coarse but matches the Lua %p pattern semantics.
+		if ((code >= 0xC0 && code <= 0x05FF) || code = 0xAA || code = 0xB5 || code = 0xBA)
+				return "letter"
+		; Punctuation — coarse but matches the Lua %p pattern semantics. A marker such
+		; as [BS] is no single character, so it is "other".
 		if RegExMatch(c, "^[[:punct:]<>=+*/\\|\-]$")
 				return "punct"
 		return "other"
@@ -277,18 +273,14 @@ KLW_EventToken(char) {
 
 ; Pop the last UTF-16 code unit (AHK strings are UTF-16 internally).
 KLW_PopLast(s) {
-		if (s = "" || StrLen(s) = 0)
-				return ""
 		; AutoHotkey v2 strings are UTF-16 and StrLen counts CODE UNITS, so a non-BMP
 		; character — an emoji from Win+. — occupies two of them. Dropping one left a
 		; lone high surrogate in the in-progress word buffer: a broken string the
 		; shared Lua core never produces, because utf8.offset(s, -1) there removes a
 		; whole codepoint. Every BMP character behaves identically either way, which
 		; is the only reason this survived unnoticed.
-		Len  := StrLen(s)
-		Last := Ord(SubStr(s, Len, 1))
-		Drop := (Last >= 0xDC00 && Last <= 0xDFFF) ? 2 : 1
-		return SubStr(s, 1, Len - Drop)
+		Last := Ord(SubStr(s, -1))
+		return SubStr(s, 1, (Last >= 0xDC00 && Last <= 0xDFFF) ? -2 : -1)
 }
 
 ; Live contexts and private replay days share the same activity defaults.
@@ -346,26 +338,17 @@ KLW_GetMap(m, k, default_val := "") {
 
 ; Bump a metric in the n-gram batch dict. Mirrors `_add_ngram_metric` Lua.
 KLW_AddNgramMetric(table_name, key, delay, is_error, synth_type, Date, App, Token) {
-		if !KLW.batch["ngram"].Has(table_name)
-				return
 		tbl := KLW.batch["ngram"][table_name]
 		if !tbl.Has(key)
 				tbl[key] := Map("date", Date, "app", App, "token", Token,
 						"c", 0, "td", 0, "cd", 0, "e", 0, "esrc", Map())
 		item := tbl[key]
-		if is_error {
-				item["e"] += 1
-				if (synth_type != "" && synth_type != "none")
-						item["esrc"][synth_type] := (item["esrc"].Has(synth_type) ? item["esrc"][synth_type] : 0) + 1
-		} else {
-				item["c"] += 1
-				if (synth_type = "hotstring" || synth_type = "llm"
-								|| (synth_type != "" && synth_type != "none"))
-						item["esrc"][synth_type] := (item["esrc"].Has(synth_type) ? item["esrc"][synth_type] : 0) + 1
-				else if (delay > 0) {
-						item["td"] += delay
-						item["cd"] += 1
-				}
+		item[is_error ? "e" : "c"] += 1
+		if (synth_type != "" && synth_type != "none")
+				item["esrc"][synth_type] := item["esrc"].Get(synth_type, 0) + 1
+		else if (!is_error && delay > 0) {
+				item["td"] += delay
+				item["cd"] += 1
 		}
 }
 
@@ -380,7 +363,7 @@ KLW_BumpAppDay(date_str, app, field, value) {
 		if !KLW.batch["app_day"].Has(key)
 				KLW.batch["app_day"][key] := Map("date", date_str, "app", app)
 		row := KLW.batch["app_day"][key]
-		row[field] := (row.Has(field) ? row[field] : 0) + value
+		row[field] := row.Get(field, 0) + value
 }
 
 
@@ -400,26 +383,19 @@ KLW_FinalizeBurst(date_str, app, b) {
 		if !KLW.batch["bursts"].Has(key) {
 				KLW.batch["bursts"][key] := Map(
 						"date", date_str, "app", app,
-						"count_total", 0, "max_cpm", 0.0, "max_chars", 0,
+						"count_total", 0, "max_cpm", 0.0, "max_chars", b["char_count"],
 						"length_buckets", Map(),
 						"inter_count", 0, "inter_sum", 0, "inter_sumsq", 0
 				)
 		}
 		r := KLW.batch["bursts"][key]
 		r["count_total"] += 1
-		if (b["char_count"] > r["max_chars"])
-				r["max_chars"] := b["char_count"]
-		if (b["char_count"] >= KLWConst.MIN_BURST_FOR_CPM && b["sum_delays"] > 0) {
-				cpm := b["char_count"] * 60000 / b["sum_delays"]
-				if (cpm > r["max_cpm"])
-						r["max_cpm"] := cpm
-		}
+		r["max_chars"] := Max(r["max_chars"], b["char_count"])
+		if (b["char_count"] >= KLWConst.MIN_BURST_FOR_CPM && b["sum_delays"] > 0)
+				r["max_cpm"] := Max(r["max_cpm"], b["char_count"] * 60000 / b["sum_delays"])
 		bk := KLW_BurstLengthBucket(b["char_count"])
-		r["length_buckets"][bk] := (r["length_buckets"].Has(bk) ? r["length_buckets"][bk] : 0) + 1
-		delta := b["char_count"] - 1
-		if (delta < 0)
-				delta := 0
-		r["inter_count"] += delta
+		r["length_buckets"][bk] := r["length_buckets"].Get(bk, 0) + 1
+		r["inter_count"] += b["char_count"] - 1
 		r["inter_sum"]   += b["sum_delays"]
 		r["inter_sumsq"] += b["sum_delays_sq"]
 }
@@ -449,16 +425,14 @@ KLW_FinalizeSession(date_str, app, s) {
 		if !KLW.batch["sessions"].Has(key) {
 				KLW.batch["sessions"][key] := Map(
 						"date", date_str, "app", app,
-						"count_total", 0, "longest_ms", 0, "longest_chars", 0,
+						"count_total", 0, "longest_ms", 0, "longest_chars", s["char_count"],
 						"total_active_ms", 0, "durations", []
 				)
 		}
 		r := KLW.batch["sessions"][key]
 		r["count_total"] += 1
-		if (s["total_ms"] > r["longest_ms"])
-				r["longest_ms"] := s["total_ms"]
-		if (s["char_count"] > r["longest_chars"])
-				r["longest_chars"] := s["char_count"]
+		r["longest_ms"] := Max(r["longest_ms"], s["total_ms"])
+		r["longest_chars"] := Max(r["longest_chars"], s["char_count"])
 		r["total_active_ms"] += s["total_ms"]
 		if (r["durations"].Length < KLWConst.SESSION_DURATIONS_CAP)
 				r["durations"].Push(s["total_ms"])

@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "Export se nezdařil: nic nebylo zapsáno. Zkontrolujte, že do složky lze zapisovat a je v ní volné místo, a zkuste to znovu.",
 	"ui_typing.maintenance_purge_done": "Metriky vymazány na každém zařízení.",
 	"ui_typing.maintenance_purge_failed": "Vymazání se nezdařilo: metriky jsou beze změny.",
+	"ui_typing.maintenance_purge_held": "Metriky vymazány na každém zařízení. Dočasná kopie se stále používá: bude odstraněna, jakmile se uvolní.",
+	"ui_typing.maintenance_purge_recorded": "Vymazání je zaznamenáno, ale ještě neprovedeno: proběhne co nejdříve, nejpozději při příštím spuštění.",
 	"ui_typing.maintenance_timeout": "Zapisovač metrik zatím neodpověděl.",
 	"ui_typing.btn_restore_zoom": "Obnovit zoom",
 	"ui_typing.btn_toggle_hs_title": "Hotstrings: do statistik přidává znaky z hotstrings. Vypnuto: pouze ruční stisky kláves.",

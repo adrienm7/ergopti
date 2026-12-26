@@ -157,10 +157,13 @@ WPMWidget_EditStep(Direction, *) {
 	; The graph shares the pill's bottom-right: its anchor follows the new size.
 	AnchorX := Graph ? Round(SurfaceX + (WPMWidgetConst.GRAPH_W - WPMWidgetConst.W) * NewScale) : SurfaceX
 	AnchorY := Graph ? Round(SurfaceY + (WPMWidgetConst.GRAPH_H - WPMWidgetConst.H) * NewScale) : SurfaceY
-	if !WPMWidget_SavePosition(AnchorX, AnchorY)
+	if !_WPMWidget_StorePosition(AnchorX, AnchorY, , , &Placed)
 		return false
-	if !_WPMWidget_StoreScale(NewScale)
+	if !_WPMWidget_StoreScale(NewScale) {
+		; The place was computed for the size that was refused.
+		_WPMWidget_StorePosition(Placed.previousX, Placed.previousY, , , , Placed)
 		return false
+	}
 	WPMWidget.user_scale := NewScale
 	_WPMWidget_Resize(NewScale)
 	return true

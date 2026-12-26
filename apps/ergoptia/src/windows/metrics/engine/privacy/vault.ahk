@@ -820,8 +820,12 @@ KL_Vault_SealText(Text, &Reason := "") {
 ; @return {Map|String} file and key, or "" with a reason.
 KL_Vault_OpenTransfer(Text, Code, &Reason := "") {
 	VaultFile := KL_Vault_ParseFile(Text, &Reason)
-	if !(VaultFile is Map)
+	if !(VaultFile is Map) {
+		; "malformed" is kept for a mistyped code
+		if Reason == "malformed"
+			Reason := "damaged"
 		return ""
+	}
 	Key := _KL_Vault_Recover(VaultFile, Code, &Reason)
 	return (Key is Buffer) ? Map("file", VaultFile, "key", Key) : ""
 }

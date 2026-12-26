@@ -5534,6 +5534,8 @@
 	"ui_typing.maintenance_export_failed": "エクスポートに失敗しました。何も書き込まれていません。フォルダーに書き込みができ、空き容量があることを確認してから、もう一度お試しください。",
 	"ui_typing.maintenance_purge_done": "すべてのデバイスで指標を消去しました。",
 	"ui_typing.maintenance_purge_failed": "消去に失敗しました。指標は変更されていません。",
+	"ui_typing.maintenance_purge_held": "すべてのデバイスで指標を消去しました。一時コピーがまだ使用中です。解放され次第、削除されます。",
+	"ui_typing.maintenance_purge_recorded": "消去は記録されましたが、まだ適用されていません。できるだけ早く、遅くとも次回の起動時に適用されます。",
 	"ui_typing.maintenance_timeout": "指標の書き込み処理がまだ応答していません。",
 	"ui_typing.btn_restore_zoom": "ズームをリセット",
 	"ui_typing.btn_toggle_hs_title": "ホットストリング: ホットストリングの文字を統計に追加します。無効: 手動キー入力のみ。",

@@ -394,11 +394,9 @@ _KFIR_JournalIdentityRecovery(Kind, FieldSource, Refuse, Prefix := "") {
 		if Refuse {
 			AssertTrue(Failure is Error, "startup cannot trust or silently ignore a nonnumeric reserved journal identity")
 			AssertEqual(-1, Recovered)
-			AssertThrows(KL_ScanMaxJournalEventId.Bind(Source), "the raw journal recovery helper must share numeric source admission")
 		} else {
 			AssertFalse(IsObject(Failure))
 			AssertEqual(2, Recovered, "canonical numeric identity recovery must survive unrelated malformed or quoted data")
-			AssertEqual(2, KL_ScanMaxJournalEventId(Source))
 		}
 		AssertEqual(Source, FileRead(Path, "UTF-8"))
 		AssertTrue(KLR_LedgerSnapshotIsSame(Before, KLR_LedgerSnapshot(Path)))

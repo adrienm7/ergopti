@@ -291,7 +291,9 @@ _KLF_IdleDuringClassification() {
 
 _KLF_PendingIdle() {
 	global _Stub_AppendLogRows
-	KL_Hook_OnChar(0, "a", _KLF_IdleDuringClassification, 35100)
+	; The rows counted here are the idle timer's: the strain tracker would add the
+	; 35 s hesitation this keystroke is.
+	KL_Hook_OnChar(0, "a", _KLF_IdleDuringClassification, 35100, (*) => 0)
 	AssertEqual(1, Keystats.buffer_events.Length)
 	AssertEqual(35000, Keystats.buffer_events[1][2])
 	AssertFalse(KL_Hook_HasPendingInput(), "completion makes later timer checks eligible")

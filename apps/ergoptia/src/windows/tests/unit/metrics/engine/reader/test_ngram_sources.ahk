@@ -571,7 +571,7 @@ _KLRSource_StudioPurgeRetiresSavedRead() {
 	Body := _DriverFuncBody("KL_RunMetricsMaintenance")
 	Assert(Body != "", "KL_RunMetricsMaintenance must be found")
 	Tombstone := InStr(Body, "the tombstone is not in the replayed ledger")
-	Retire := InStr(Body, "KLR_StudioSnapshotRetire(MetricsDir)")
+	Retire := InStr(Body, "_KL_ForgetPurgedCopies(MetricsDir)")
 	Assert(Tombstone > 0 && Retire > Tombstone, "the purge retires the saved read once its tombstone is replayed")
 	First := InStr(Body, "KLMaintenance.purge_generation += 1")
 	Assert(First > 0 && First < Tombstone, "the purge bumps the generation before its tombstone")

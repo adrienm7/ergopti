@@ -143,7 +143,11 @@ _KJS_UnkeptRowHoldsCheckpoint() {
 		AssertTrue(_KJS_Handoff(Path, _KJS_Entry())["ok"])
 		_KL_Vault_Lock("store-corrupt")
 		DirCreate(Path . KL_SET_ASIDE_SUFFIX)
-		Read := _KL_ReadJournalEvents(Path, 0, 100)
+		Lines := []
+		LoggerSetTestSink((Line) => Lines.Push(Line))
+		try Read := _KL_ReadJournalEvents(Path, 0, 100)
+		finally LoggerClearTestSink()
+		AssertContains(Lines[Lines.Length], "Checkpoint unchanged.", "the reason is said")
 		AssertFalse(Read["ok"], "a sealed row that is kept nowhere must not be acknowledged")
 		AssertEqual(0, Read["offset"], "the checkpoint stays before the unreadable row")
 	} finally {
