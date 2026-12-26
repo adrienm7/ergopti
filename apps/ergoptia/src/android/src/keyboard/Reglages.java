@@ -1672,6 +1672,15 @@ public final class Reglages
 			Clips.NAMES,
 			Clips.MONTH
 		);
+		ui.choice(
+			"Présentation des copies",
+			"Se change aussi depuis la page du presse-papiers",
+			ClipPage.STYLE,
+			ClipPage.STYLES,
+			ClipPage.STYLE_NAMES,
+			ClipPage.STYLES[0],
+			null
+		);
 	}
 
 	private void voices() {

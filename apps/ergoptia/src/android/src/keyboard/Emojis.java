@@ -1,12 +1,8 @@
 package keyboard;
 
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.view.Gravity;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.AbsListView;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
@@ -20,16 +16,13 @@ import java.util.List;
  * The page of emojis: the most used ones, then every group of Unicode in one list. The search takes the place of the
  * bar of the keyboard, whose keys stay below to type in it.
  */
-final class Emojis extends LinearLayout implements EmojiTones.Host {
+final class Emojis extends Page implements EmojiTones.Host {
 
-	interface Host {
+	interface Host extends Page.Host {
 		/** Writes an emoji in the application. */
 		void emoji(String e);
-		void close();
 		/** Erases in the application, even while a search is open. */
 		void erase();
-		/** The keys write in the search, or in the application again when it is null. */
-		void search(EmojiSearch s);
 	}
 
 	/** How the groups of Unicode are called and drawn here, in its order. */
@@ -48,14 +41,9 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 	/** Rows of the most used emojis, and of the results above the keys. */
 	private static final int MOST_ROWS = 3,
 		FOUND_ROWS = 2;
-	/** The smallest side of a button, the height of the top row and that of the groups. */
-	private static final int TOUCH = 44,
-		TOP = 52;
 	private static final int REPEAT_MS = 60;
 
 	private final Host host;
-	private final Palette colors;
-	private final float dp;
 	private final Emoji.Catalog catalog;
 	private final EmojiUses uses;
 	private final boolean counts;
@@ -68,23 +56,18 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 	private final Picture clear;
 	private final HorizontalScrollView bar;
 	private final LinearLayout tabs;
-	private final EmojiSearch search;
+	private final PageInput search;
 	private List<Emoji> found = new ArrayList<Emoji>();
 	private boolean searching;
 	private int current = -1;
 
 	/** `counts` is false where the application asks to learn nothing. */
 	Emojis(Context c, final Host host, Palette colors, int width, boolean counts) {
-		super(c);
+		super(c, colors);
 		this.host = host;
-		this.colors = colors;
 		this.counts = counts;
-		dp = getResources().getDisplayMetrics().density;
 		catalog = Emoji.catalog(c);
 		uses = new EmojiUses(Store.prefs(c));
-		setOrientation(VERTICAL);
-		setBackgroundColor(colors.back);
-		setClickable(true);
 		rows = new EmojiRows(
 			c,
 			colors,
@@ -102,7 +85,7 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 			}
 		);
 		most = uses.most(catalog, MOST_ROWS * rows.columns);
-		search = new EmojiSearch(
+		search = new PageInput(
 			this,
 			new Runnable() {
 				public void run() {
@@ -111,28 +94,10 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 			}
 		);
 
-		LinearLayout top = new LinearLayout(c);
-		top.setGravity(Gravity.CENTER_VERTICAL);
+		LinearLayout top = row();
 		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
-		TextView letters = new TextView(c);
-		letters.setText("abc");
-		letters.setTextSize(16);
-		letters.setGravity(Gravity.CENTER);
-		letters.setTextColor(Palette.readable(colors.ink, colors.special, Palette.TEXT));
-		letters.setBackground(Ui.shape(colors.special, 10 * dp));
-		letters.setContentDescription("Retour aux lettres");
-		letters.setMinWidth((int) (52 * dp));
-		letters.setOnClickListener(
-			new OnClickListener() {
-				public void onClick(View v) {
-					host.close();
-				}
-			}
-		);
-		top.addView(letters, margins(new LayoutParams(-2, (int) (TOUCH * dp))));
-		FrameLayout around = new FrameLayout(c);
-		top.addView(around, margins(new LayoutParams(0, (int) (TOUCH * dp), 1)));
-		field = new Field(c);
+		top.addView(letters(host));
+		field = new Field(search, "Rechercher un emoji", Icons.SEARCH);
 		field.setOnClickListener(
 			new OnClickListener() {
 				public void onClick(View v) {
@@ -140,9 +105,7 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 				}
 			}
 		);
-		around.addView(field, new FrameLayout.LayoutParams(-1, -1));
-		clear = new Picture(c, Icons.CROSS, "Fermer la recherche", colors.key);
-		clear.setVisibility(GONE);
+		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
 		clear.setOnClickListener(
 			new OnClickListener() {
 				public void onClick(View v) {
@@ -150,9 +113,10 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 				}
 			}
 		);
-		around.addView(clear, new FrameLayout.LayoutParams((int) (TOUCH * dp), -1, Gravity.END));
-		Picture erase = new Picture(c, Icons.BACK, "Effacer dans le texte", colors.special);
-		erase.setOnClickListener(
+		top.addView(around(field, clear));
+		Picture erase = picture(
+			Icons.BACK,
+			"Effacer dans le texte",
 			new OnClickListener() {
 				public void onClick(View v) {
 					host.erase();
@@ -173,7 +137,7 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 				}
 			}
 		);
-		top.addView(erase, margins(new LayoutParams((int) (52 * dp), (int) (TOUCH * dp))));
+		top.addView(erase);
 
 		body = new FrameLayout(c);
 		addView(body, new LayoutParams(-1, 0, 1));
@@ -213,13 +177,8 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 		fill();
 	}
 
-	private LayoutParams margins(LayoutParams p) {
-		p.setMargins((int) (4 * dp), 0, (int) (4 * dp), 0);
-		return p;
-	}
-
 	private void tab(String title, String icon, int width) {
-		Picture t = new Picture(getContext(), icon, title, colors.back);
+		Picture t = new Picture(icon, title, colors.back);
 		t.tab = true;
 		final int section = tabs.getChildCount();
 		t.setOnClickListener(
@@ -235,13 +194,9 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 		tabs.addView(t, new LayoutParams((int) (width / fit), -1));
 	}
 
-	/** The height the search needs, its keys not counted. */
+	@Override
 	int height() {
 		return (int) ((TOP + FOUND_ROWS * EmojiRows.CELL) * dp);
-	}
-
-	boolean searching() {
-		return searching;
 	}
 
 	private void search() {
@@ -250,7 +205,8 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 		searching = true;
 		clear.setVisibility(VISIBLE);
 		bar.setVisibility(GONE);
-		host.search(search);
+		host.typing(search);
+		field.live(true);
 		fill();
 	}
 
@@ -258,14 +214,15 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 		searching = false;
 		clear.setVisibility(GONE);
 		bar.setVisibility(VISIBLE);
-		search.clear();
-		host.search(null);
+		field.live(false);
+		search.set("");
+		host.typing(null);
 	}
 
 	/** The list again: what the search finds, or everything. */
 	private void fill() {
-		String typed = search.getEditable().toString();
-		field.show(typed);
+		String typed = search.toString();
+		field.show();
 		rows.clear();
 		boolean asked = Emoji.split(typed).length > 0;
 		if (searching) {
@@ -303,8 +260,9 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 		bar.smoothScrollTo(t.getLeft() - (bar.getWidth() - t.getWidth()) / 2, 0);
 	}
 
-	/** Writes the first emoji found, what the Enter key does in a search. */
-	void first() {
+	/** Writes the first emoji found. */
+	@Override
+	void entered() {
 		if (!found.isEmpty()) write(found.get(0));
 	}
 
@@ -317,7 +275,7 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 		Emoji e = ((EmojiRows.Cell) cell).emoji;
 		List<String> l = catalog.tones(e);
 		if (l.isEmpty()) return false;
-		body.addView(new EmojiTones(getContext(), colors, e, l, cell, this), new FrameLayout.LayoutParams(-1, -1));
+		new EmojiTones(getContext(), colors, e, l, cell, this).over(this, body);
 		return true;
 	}
 
@@ -326,86 +284,5 @@ final class Emojis extends LinearLayout implements EmojiTones.Host {
 		uses.choose(e, written);
 		rows.notifyDataSetChanged();
 		write(e);
-	}
-
-	/** A button with a drawing. A chosen tab is filled, so that its color is not the only sign. */
-	private final class Picture extends View {
-
-		private final String icon;
-		private boolean tab;
-		private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-		private final int behind;
-
-		Picture(Context c, String icon, String name, int behind) {
-			super(c);
-			this.icon = icon;
-			this.behind = behind;
-			setContentDescription(name);
-			setFocusable(true);
-		}
-
-		@Override
-		protected void onDraw(Canvas c) {
-			float x = getWidth() / 2f,
-				y = getHeight() / 2f,
-				side = tab ? 4 * dp : 0;
-			boolean on = isSelected();
-			int color = on ? colors.accent : isPressed() ? colors.pressed : behind;
-			fill.setColor(color);
-			c.drawRoundRect(side, side, getWidth() - side, getHeight() - side, 10 * dp, 10 * dp, fill);
-			Icons.draw(
-				c,
-				icon,
-				x,
-				y,
-				24 * dp,
-				on ? colors.accentInk : Palette.readable(colors.ink, color, Palette.TEXT),
-				false
-			);
-		}
-
-		@Override
-		protected void drawableStateChanged() {
-			super.drawableStateChanged();
-			invalidate();
-		}
-	}
-
-	/** The search field: the keys write in it, so it only shows the text and the cursor. */
-	private final class Field extends TextView {
-
-		private final Paint line = new Paint();
-		private final int ink = Palette.readable(colors.ink, colors.key, Palette.TEXT);
-
-		Field(Context c) {
-			super(c);
-			setSingleLine();
-			setTextSize(16);
-			setGravity(Gravity.CENTER_VERTICAL);
-			setBackground(Ui.shape(colors.key, 10 * dp));
-			setPadding((int) (40 * dp), 0, (int) (TOUCH * dp), 0);
-			line.setColor(colors.mark);
-			line.setStrokeWidth(2 * dp);
-		}
-
-		void show(String typed) {
-			boolean hint = typed.isEmpty();
-			setText(hint ? "Rechercher un emoji" : typed);
-			setTextColor(hint ? Palette.readable(colors.dim, colors.key, Palette.TEXT) : ink);
-			setContentDescription(hint ? "Rechercher un emoji" : "Recherche d’emoji : " + typed);
-			invalidate();
-		}
-
-		@Override
-		protected void onDraw(Canvas c) {
-			super.onDraw(c);
-			Icons.draw(c, Icons.SEARCH, getScrollX() + 22 * dp, getHeight() / 2f, 20 * dp, ink, false);
-			if (!searching || getLayout() == null) return;
-			float x =
-					getPaddingLeft() +
-					(search.getEditable().length() == 0 ? 0 : getLayout().getPrimaryHorizontal(search.cursor())),
-				half = 11 * dp;
-			c.drawLine(x, getHeight() / 2f - half, x, getHeight() / 2f + half, line);
-		}
 	}
 }

@@ -7,13 +7,13 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.BaseInputConnection;
 
-/** The text of the emoji search: the keys write here as they would in an application. */
-final class EmojiSearch extends BaseInputConnection {
+/** The text of a page, such as a search: the keys write here as they would in an application. */
+final class PageInput extends BaseInputConnection {
 
 	private final Editable text = new SpannableStringBuilder();
 	private final Runnable changed;
 
-	EmojiSearch(View v, Runnable changed) {
+	PageInput(View v, Runnable changed) {
 		super(v, true);
 		this.changed = changed;
 		Selection.setSelection(text, 0);
@@ -29,9 +29,24 @@ final class EmojiSearch extends BaseInputConnection {
 		return Selection.getSelectionEnd(text);
 	}
 
-	void clear() {
-		text.clear();
+	int length() {
+		return text.length();
+	}
+
+	void move(int at) {
+		Selection.setSelection(text, at);
 		changed.run();
+	}
+
+	/** Replaces everything, with the cursor at the end. */
+	void set(String s) {
+		text.replace(0, text.length(), s);
+		move(text.length());
+	}
+
+	@Override
+	public String toString() {
+		return text.toString();
 	}
 
 	@Override
@@ -81,14 +96,14 @@ final class EmojiSearch extends BaseInputConnection {
 			case KeyEvent.KEYCODE_MOVE_END:
 				Selection.setSelection(text, n);
 				break;
-			default: // The other keys have nothing to do in one line of search.
+			default: // The other keys have nothing to do in a page.
 				return true;
 		}
 		changed.run();
 		return true;
 	}
 
-	/** A search has no sentence, so no capital by itself. */
+	/** A page has no sentence to begin, so no capital by itself. */
 	@Override
 	public int getCursorCapsMode(int modes) {
 		return 0;
