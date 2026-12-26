@@ -998,13 +998,23 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/key_combinations/test_slot_win_space.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_ai_action_gate.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_capsword_taphold_unlatch.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_copilot.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_home_row.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_pairs.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_simple.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_space.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_tab.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_tap_dance.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_key_win.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_tap_keys.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_tap_keys_kana_native.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_timings_config.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_user_lctrl_held.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_nav_layer_entry.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_helpers.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_save.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_table.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_one_shot_shift.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_activity_cancel.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_copilot_chord.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_duration_transaction.ahk"] := true
@@ -2670,13 +2680,23 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/key_combinations/test_slot_win_space.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_ai_action_gate.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_capsword_taphold_unlatch.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_copilot.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_home_row.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_pairs.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_simple.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_space.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_tab.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_tap_dance.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_win.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys_kana_native.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_timings_config.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_user_lctrl_held.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_entry.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_helpers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_save.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_table.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_one_shot_shift.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_activity_cancel.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_copilot_chord.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_duration_transaction.ahk
