@@ -271,9 +271,30 @@ final class Gifs extends Page {
 		work.shutdownNow();
 	}
 
-	private static Drawable read(Context c, byte[] b) throws IOException {
-		if (Build.VERSION.SDK_INT >= 28) return ImageDecoder.decodeDrawable(ImageDecoder.createSource(ByteBuffer.wrap(b)));
-		android.graphics.Bitmap still = BitmapFactory.decodeByteArray(b, 0, b.length);
+	/** The longest side drawn, in pixels: a site may answer with a picture of any size. */
+	private static final int SIDE_MOST = 1024;
+
+	/** How many times smaller a picture of this size is read. */
+	private static int smaller(int width, int height) {
+		return Math.max(1, (Math.max(width, height) + SIDE_MOST - 1) / SIDE_MOST);
+	}
+
+	static Drawable read(Context c, byte[] b) throws IOException {
+		if (Build.VERSION.SDK_INT >= 28) return ImageDecoder.decodeDrawable(
+			ImageDecoder.createSource(ByteBuffer.wrap(b)),
+			new ImageDecoder.OnHeaderDecodedListener() {
+				@Override
+				public void onHeaderDecoded(ImageDecoder d, ImageDecoder.ImageInfo i, ImageDecoder.Source s) {
+					d.setTargetSampleSize(smaller(i.getSize().getWidth(), i.getSize().getHeight()));
+				}
+			}
+		);
+		BitmapFactory.Options o = new BitmapFactory.Options();
+		o.inJustDecodeBounds = true;
+		BitmapFactory.decodeByteArray(b, 0, b.length, o);
+		o.inJustDecodeBounds = false;
+		o.inSampleSize = smaller(o.outWidth, o.outHeight);
+		android.graphics.Bitmap still = BitmapFactory.decodeByteArray(b, 0, b.length, o);
 		if (still == null) throw new IOException("no picture");
 		return new BitmapDrawable(c.getResources(), still);
 	}

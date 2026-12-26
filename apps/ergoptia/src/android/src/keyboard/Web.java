@@ -171,7 +171,7 @@ final class Web {
 	/** The pictures of an answer. Each site has its own form; all give a list of objects that hold addresses with a width. */
 	static List<Item> parse(String json) throws IOException {
 		try {
-			Object data = new JSONObject(json).get("data");
+			Object data = Store.json(json).get("data");
 			while (data instanceof JSONObject) {
 				JSONObject o = (JSONObject) data;
 				data = o.has("data") ? o.get("data") : o.get("memes");
