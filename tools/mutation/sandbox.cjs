@@ -21,8 +21,8 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { bashExecutable } = require('../lib/git-bash.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
 /** Every file of the working tree Git tracks or would track, present on disk. */

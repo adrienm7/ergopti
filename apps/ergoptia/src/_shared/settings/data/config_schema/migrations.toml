@@ -35,7 +35,7 @@
 # drawn from a CLOSED set, addressed by explicit section/key (a section is a
 # [header] path, a key is one bare segment inside it). The op lines below are
 # parsed, as written, into the Windows field table by
-# tools/codegen/codegen-config-migration-ops.cjs: ``field?`` is optional.
+# tools/codegen/settings/codegen-config-migration-ops.cjs: ``field?`` is optional.
 #   { op = "rename", section, key, to_section?, to_key? }
 #       Moves one value. Absent source: no-op. Existing target: the target
 #       keeps its value and the source is dropped.

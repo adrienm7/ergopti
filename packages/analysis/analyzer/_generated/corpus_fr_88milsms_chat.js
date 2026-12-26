@@ -8,7 +8,7 @@
 
 // The n-gram tables of one built-in corpus, and the most frequent words of
 // its text when it has one; the page loads this file when the corpus is chosen.
-// Licence of these tables: CC BY 4.0. Attribution: Panckhurst R., Détrie C., Lopez C., Moïse C., Roche M., Verine B. (2016). 88milSMS. A corpus of authentic text messages in French. In Chanier T. (ed) Banque de corpus CoMeRe. Ortolang : Nancy. [cmr-88milsms-tei-v1; https://hdl.handle.net/11403/comere/cmr-88milsms/cmr-88milsms-tei-v1] (CC BY 4.0).
+// License of these tables: CC BY 4.0. Attribution: Panckhurst R., Détrie C., Lopez C., Moïse C., Roche M., Verine B. (2016). 88milSMS. A corpus of authentic text messages in French. In Chanier T. (ed) Banque de corpus CoMeRe. Ortolang : Nancy. [cmr-88milsms-tei-v1; https://hdl.handle.net/11403/comere/cmr-88milsms/cmr-88milsms-tei-v1] (CC BY 4.0).
 
 /**
  * One table: token → count, in the order of the tokens.

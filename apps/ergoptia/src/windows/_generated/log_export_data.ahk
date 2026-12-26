@@ -9,7 +9,7 @@
 ; What « Export the logs (zip) » archives and the privacy rules each entry is
 ; copied through, read by diagnostics/engine/log_export.ahk.
 ;
-; A function rather than a global initialiser so include ORDER cannot matter.
+; A function rather than a global initializer so include ORDER cannot matter.
 ; ==============================================================================
 
 LogExportData() {

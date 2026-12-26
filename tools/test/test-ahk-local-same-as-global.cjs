@@ -38,7 +38,7 @@ const {
 	hitsAmong,
 	localSameAsGlobal
 } = require('./lib/ahk-local-same-as-global.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');

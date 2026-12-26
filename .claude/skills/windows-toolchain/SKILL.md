@@ -88,7 +88,7 @@ shell text-mangling on tracked files — they preserve encoding.
 ## Staging: name the paths
 
 `git add -A` sweeps whatever else the working tree happens to hold, and the JS
-gate regenerates `_generated/` artefacts as a side effect of running. Stage the
+gate regenerates `_generated/` artifacts as a side effect of running. Stage the
 files you actually changed, by name.
 
 `git commit --amend` after `git rm`/`git mv` pulls those staged operations into

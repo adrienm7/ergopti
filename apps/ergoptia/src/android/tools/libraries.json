@@ -1,0 +1,249 @@
+{
+	"_comment": "The libraries the Android keyboard is built and tested with, each at one version with its SHA-256; libraries.cjs downloads and checks them. None ships in the app. use: api holds the classes the code compiles against, sdk the Android Robolectric runs, test what KeyboardTest needs, coverage JaCoCo.",
+	"repositories": {
+		"central": "https://repo1.maven.org/maven2",
+		"google": "https://maven.google.com"
+	},
+	"libraries": [
+		{
+			"use": "api",
+			"repository": "central",
+			"path": "org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar",
+			"sha256": "6be2218c6a53fe3c57bc22ebdc723edcb7270a8a6f187545708aa5c0ed813977"
+		},
+		{
+			"use": "sdk",
+			"repository": "central",
+			"path": "org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar",
+			"sha256": "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701"
+		},
+		{
+			"use": "coverage",
+			"repository": "central",
+			"path": "org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar",
+			"sha256": "47e700ccb0fdb9e27c5241353f8161938f4e53c3561dd35e063c5fe88dc3349b"
+		},
+		{
+			"use": "coverage",
+			"repository": "central",
+			"path": "org/jacoco/org.jacoco.cli/0.8.13/org.jacoco.cli-0.8.13-nodeps.jar",
+			"sha256": "8f748683833d4dc4d72cea5d6b43f49344687b831e0582c97bcb9b984e3de0a3"
+		},
+		{
+			"use": "test",
+			"repository": "google",
+			"path": "androidx/test/espresso/espresso-idling-resource/3.7.0/espresso-idling-resource-3.7.0.aar",
+			"sha256": "5ff62326b49c308c1d060466ae3cf4aa0e3deaf9295f077a6886048dda3e9b14"
+		},
+		{
+			"use": "test",
+			"repository": "google",
+			"path": "androidx/test/monitor/1.8.0/monitor-1.8.0.aar",
+			"sha256": "56cb7496a06d9f2dca7d3ff76c50a8a30bd18e00a24a3b267d5a31437b278e67"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/almworks/sqlite4java/sqlite4java/1.0.392/sqlite4java-1.0.392.jar",
+			"sha256": "243a64470fda0e86a6fddeb0af4c7aa9426ce84e68cbfe18d75ee5da4b7e0b92"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/google/auto/value/auto-value-annotations/1.11.0/auto-value-annotations-1.11.0.jar",
+			"sha256": "5a055ce4255333b3346e1a8703da5bf8ff049532286fdcd31712d624abe111dd"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/google/errorprone/error_prone_annotation/2.41.0/error_prone_annotation-2.41.0.jar",
+			"sha256": "192e99ad3be8a0a44fe210cdc9b0265601dcb446e521ba922c793e50add413c3"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/google/errorprone/error_prone_annotations/2.36.0/error_prone_annotations-2.36.0.jar",
+			"sha256": "77440e270b0bc9a249903c5a076c36a722c4886ca4f42675f2903a1c53ed61a5"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
+			"sha256": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/google/guava/guava/33.4.8-jre/guava-33.4.8-jre.jar",
+			"sha256": "f3d7f57f67fd622f4d468dfdd692b3a5e3909246c28017ac3263405f0fe617ed"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+			"sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/google/j2objc/j2objc-annotations/3.0.0/j2objc-annotations-3.0.0.jar",
+			"sha256": "88241573467ddca44ffd4d74aa04c2bbfd11bf7c17e0c342c94c9de7a70a7c64"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/google/testparameterinjector/test-parameter-injector/1.18/test-parameter-injector-1.18.jar",
+			"sha256": "e5a7c649c54c412049908247ca5e25fe6921d746849c6017a84dc6044237a4b4"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "com/ibm/icu/icu4j/77.1/icu4j-77.1.jar",
+			"sha256": "b3640b9f416a4411fd33c59abbeea8fd57d024c23e1819bf9673220a97499fe3"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar",
+			"sha256": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "javax/inject/javax.inject/1/javax.inject-1.jar",
+			"sha256": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "junit/junit/4.13.2/junit-4.13.2.jar",
+			"sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/bouncycastle/bcprov-jdk18on/1.81/bcprov-jdk18on-1.81.jar",
+			"sha256": "249f396412b0c0ce67f25c8197da757b241b8be3ec4199386c00704a2457459b"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/conscrypt/conscrypt-openjdk-uber/2.5.2/conscrypt-openjdk-uber-2.5.2.jar",
+			"sha256": "eaf537d98e033d0f0451cd1b8cc74e02d7b55ec882da63c88060d806ba89c348"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+			"sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+			"sha256": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/ow2/asm/asm-commons/9.8/asm-commons-9.8.jar",
+			"sha256": "3301a1c1cb4c59fcc5292648dac1d7c5aed4c0f067dfbe88873b8cdfe77404f4"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/ow2/asm/asm-tree/9.8/asm-tree-9.8.jar",
+			"sha256": "14b7880cb7c85eed101e2710432fc3ffb83275532a6a894dc4c4095d49ad59f1"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/ow2/asm/asm/9.8/asm-9.8.jar",
+			"sha256": "876eab6a83daecad5ca67eb9fcabb063c97b5aeb8cf1fca7a989ecde17522051"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/annotations/4.16.1/annotations-4.16.1.jar",
+			"sha256": "65a55f0b3cbcfbfc675b0c9075a30edc3b95e6e772a911d874197cc528c9d7b1"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/junit/4.16.1/junit-4.16.1.jar",
+			"sha256": "c5b1a61599347ab9a5dc692104b457cd3c31375cd6eecf9b956749309091b5e8"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/nativeruntime-dist-compat/1.0.18/nativeruntime-dist-compat-1.0.18.jar",
+			"sha256": "a6c34d92c990754e5aee076032a36f8e38fcacb5eb878ebe0a324509f3864eef"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/nativeruntime/4.16.1/nativeruntime-4.16.1.jar",
+			"sha256": "55e339282dde0466dcfbce0fd861562bed59bc43f41012d21d750d07147c9e98"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/pluginapi/4.16.1/pluginapi-4.16.1.jar",
+			"sha256": "ba72852745647202c40f1937ddca813bfa1be7707f84e3f65beae2c49d592174"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/plugins-maven-dependency-resolver/4.16.1/plugins-maven-dependency-resolver-4.16.1.jar",
+			"sha256": "6643b0d9bfdf192a4b971f50e61aa93816b75b9a4334e693f0e2dcedc88b944a"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/resources/4.16.1/resources-4.16.1.jar",
+			"sha256": "fb16b2c000cc1b91c6f26b6f6c08459e5b1ee35d99cfb908f20a73a05f3f962c"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/robolectric/4.16.1/robolectric-4.16.1.jar",
+			"sha256": "ebfd48a0255689b0e58a3bbc6c794dc0c0d7b48ce31006fe2613cf7548cba229"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/sandbox/4.16.1/sandbox-4.16.1.jar",
+			"sha256": "14a9bd67d4765c5d6c4ff57ddf339cb447e63df4a46bac650c093a15e2209bdf"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/shadowapi/4.16.1/shadowapi-4.16.1.jar",
+			"sha256": "6f997b1c0d169a01a967dff2661a95f4c2c2b5b008e8b9e1fba0b2682d6f8c6d"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/shadows-framework/4.16.1/shadows-framework-4.16.1.jar",
+			"sha256": "a59802cffec783aa0e7df1489b0c2ce1126ef7cdedb940ffc378eb61e86958c8"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/utils-reflector/4.16.1/utils-reflector-4.16.1.jar",
+			"sha256": "f1c49f95cb3a94ec6fcebfdf1753dd12a879ce5703b3b851f63fb8b412210eb9"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/robolectric/utils/4.16.1/utils-4.16.1.jar",
+			"sha256": "8088e94dcaa5cd36251492b1e1155ea2b636756b2271dbbb2d325a012c8a30e2"
+		},
+		{
+			"use": "test",
+			"repository": "central",
+			"path": "org/yaml/snakeyaml/2.4/snakeyaml-2.4.jar",
+			"sha256": "ef779af5d29a9dde8cc70ce0341f5c6f7735e23edff9685ceaa9d35359b7bb7f"
+		}
+	]
+}

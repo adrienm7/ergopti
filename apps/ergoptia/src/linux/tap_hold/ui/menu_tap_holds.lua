@@ -299,7 +299,7 @@ local function _build_tap_holds(ctx)
 		["tap_hold_global_delay"] = function()
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
 			local rows = {}
-			-- While the capture cannot remap, the renderer greys this submenu
+			-- While the capture cannot remap, the renderer grays this submenu
 			-- (requires = ["remap_runtime"]); the tray's Reload stays as its way
 			-- out (tap_hold_runtime_reload_rows declares `fixes`).
 			if require("menu.engine.capabilities").read("remap_runtime") == false

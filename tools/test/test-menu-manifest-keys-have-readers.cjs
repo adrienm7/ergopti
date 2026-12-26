@@ -45,7 +45,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { delegatedMenuSources } = require('../lib/menu-shared-delegation.cjs');
+const { delegatedMenuSources } = require('../lib/menu/menu-shared-delegation.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -256,12 +256,15 @@ const includeConsumerAvailable = sources.some(({ src }) => {
 // Immutable recovery sections are read through their genuine compiler/include/native
 // publication route. The closed route rejects a missing or substituted owner;
 // section names alone, policy text and uninstalled generated declarations earn nothing.
-const { startupInputs, startupReaderSections } = require('../lib/menu-native-startup-binding.cjs');
+const {
+	startupInputs,
+	startupReaderSections
+} = require('../lib/menu/menu-native-startup-binding.cjs');
 const startup = startupInputs(ROOT, manifest);
 const startupSections = new Set(startupReaderSections(startup));
 // A recipe's dynamic result_frame is a reader only through its authenticated
 // native construction and real template receiver, never through declaration text.
-const { shortcutConstructionReaderEvidence } = require('../lib/menu-row-availability.cjs');
+const { shortcutConstructionReaderEvidence } = require('../lib/menu/menu-row-availability.cjs');
 const shortcutConstructionReaderSections = (...args) =>
 	shortcutConstructionReaderEvidence(...args)?.sections || [];
 const shortcutWindowsSource = sources.find(
@@ -738,7 +741,7 @@ for (const withdrawn of [
 // right for its user and the declaration was wrong, which nothing noticed.
 {
 	const { parse: parseToml } = require('smol-toml');
-	const { platformReadViolations } = require('../lib/feature-platform-reads.cjs');
+	const { platformReadViolations } = require('../lib/features/feature-platform-reads.cjs');
 	const featureManifest = parseToml(
 		fs
 			.readFileSync(appPath('_shared', 'settings', 'data', 'features', 'manifest.toml'), 'utf8')

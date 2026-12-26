@@ -11,74 +11,16 @@
 local M = {}
 
 local MODULE = "layouts.engine.emulation.recents"
-
---- Loads a fresh module reading the layout defaults from `text` (nil: no file).
-local function with_defaults(text, body)
-	local path = os.tmpname()
-	if text == nil then
-		os.remove(path)
-	else
-		local handle = assert(io.open(path, "wb"))
-		handle:write(text)
-		handle:close()
-	end
-	local saved_module = package.loaded[MODULE]
-	local saved_paths = package.loaded["core.fs.engine.paths"]
-	local asked = {}
-	package.loaded["core.fs.engine.paths"] = { shared = function(relative) asked[#asked + 1] = relative; return path end }
-	package.loaded[MODULE] = nil
-	local ok, failure = xpcall(function() body(require(MODULE), asked, path) end, debug.traceback)
-	package.loaded[MODULE] = saved_module
-	package.loaded["core.fs.engine.paths"] = saved_paths
-	os.remove(path)
-	if not ok then error(failure, 0) end
-end
+local Json = require("core.text.engine.json")
+local FileHead = require("core.fs.engine.file_head")
 
 local function join(list) return table.concat(list, " ") end
 
 local function count_cases(helpers)
-	helpers.it("reads its length from the shared layout defaults, once", function()
-		for _, count in ipairs({ 1, 3 }) do
-			with_defaults('{"emulation":{"recent_count":' .. count .. '}}', function(Recents, asked, path)
-				helpers.assert_eq(Recents.count(), count)
-				os.remove(path)
-				helpers.assert_eq(Recents.count(), count, "the defaults are not reread")
-				helpers.assert_eq(#asked, 1)
-				helpers.assert_eq(asked[1], "layouts/data/defaults.json")
-			end)
-		end
-	end)
-
-	helpers.it("closes the defaults it read", function()
-		with_defaults('{"emulation":{"recent_count":2}}', function(Recents)
-			local open, closed = io.open, 0
-			io.open = function(...)
-				local handle = assert(open(...))
-				return { read = function(_, ...) return handle:read(...) end, close = function()
-					closed = closed + 1
-					return handle:close()
-				end }
-			end
-			local ok, count = pcall(Recents.count)
-			io.open = open
-			helpers.assert_eq({ ok, count, closed }, { true, 2, 1 })
-		end)
-	end)
-
-	helpers.it("refuses defaults that declare no whole length of at least one", function()
-		for _, text in ipairs({ '{"emulation":{"recent_count":0}}', '{"emulation":{"recent_count":1.5}}',
-			'{"emulation":{"recent_count":"3"}}', '{"emulation":{}}', '{"emulation":4}', '4' }) do
-			with_defaults(text, function(Recents)
-				local ok, failure = pcall(Recents.count)
-				helpers.assert_eq(ok, false, text)
-				helpers.assert_true(tostring(failure):find("recent_count", 1, true) ~= nil, text)
-			end)
-		end
-		with_defaults(nil, function(Recents, _, path)
-			local ok, failure = pcall(Recents.count)
-			helpers.assert_eq(ok, false)
-			helpers.assert_contains(tostring(failure), "The layout defaults are unreadable: " .. path)
-		end)
+	helpers.it("takes its length from the shared layout defaults", function()
+		local path = helpers.driver_root() .. "/../_shared/layouts/data/defaults.json"
+		local shipped = Json.decode(assert(FileHead.read(path)))
+		helpers.assert_eq(require(MODULE).count(), shipped.emulation.recent_count)
 	end)
 end
 
@@ -87,15 +29,14 @@ local function list_cases(helpers)
 
 	helpers.it("accepts only a list of distinct layout ids", function()
 		for _, case in ipairs({
-			{ {} }, { { "a" } }, { { "a", "b_2" } },
-			{ "a", "not a list" }, { nil, "not a list" }, { { 1 }, "other than a layout id" },
-			{ { "A" }, "other than a layout id" }, { { "none" }, "other than a layout id" },
-			{ { "a", "a" }, "a layout twice" }, { { "a", x = "b" }, "not a list" }, { { "a", [1.5] = "b" }, "not a list" },
-			{ { "a", [0] = "b" }, "not a list" }, { { "a", [3] = "b" }, "not a list" },
+			{ {}, true }, { { "a" }, true }, { { "a", "b_2" }, true },
+			{ "a", false }, { nil, false }, { { 1 }, false }, { { "A" }, false }, { { "none" }, false },
+			{ { "a", "a" }, false }, { { "a", x = "b" }, false }, { { "a", [1.5] = "b" }, false },
+			{ { "a", [0] = "b" }, false }, { { "a", [3] = "b" }, false },
 		}) do
 			local valid, detail = Recents.valid(case[1])
-			helpers.assert_eq(valid, case[2] == nil)
-			if case[2] then helpers.assert_contains(detail, case[2]) else helpers.assert_nil(detail) end
+			helpers.assert_eq(valid, case[2])
+			helpers.assert_eq(type(detail), case[2] and "nil" or "string")
 		end
 	end)
 

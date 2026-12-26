@@ -69,7 +69,7 @@ local function run_action(mode, outcome, language)
 	local Paths = require("core.fs.engine.paths")
 	local JsonCodec = require("core.fs.adapters.json_codec")
 	local Locale = assert(loadfile(Paths.shared("core/i18n/engine/core.lua")))()
-	Locale.init({ json_decode = JsonCodec.decode,
+	Locale.init({ json_decode = JsonCodec.decode, read_file = require("core.fs.engine.file_head").read,
 		resolve_locale_path = function(code) return Paths.shared("core/i18n/data/locales/" .. code .. ".json") end })
 	Locale.set_locale(language or "en")
 	local magic_prefix = Locale.get("menu.hotstrings.magic_key_prefix")

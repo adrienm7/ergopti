@@ -17,7 +17,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const layers = require('../lib/keymap-layers.cjs');
+const layers = require('../lib/layouts/keymap-layers.cjs');
 
 const ctx = {
 	platforms: ['windows', 'macos', 'linux'],

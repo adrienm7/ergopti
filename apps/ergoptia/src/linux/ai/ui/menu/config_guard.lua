@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Binds the shared AI configuration guard (_shared/ai/engine/policy/config_guard.lua)
 --- to this driver's provider rows (`action`, `items`), its logger and its
---- config.toml path, and greys the rows that write the file with the cause.
+--- config.toml path, and grays the rows that write the file with the cause.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The profile parent and the inline model/API list write config.toml, so
@@ -40,7 +40,7 @@ function M.protect(rows)
 	Shared.protect(rows, M.reason, DIALECT)
 end
 
---- Greys the actionable rows of an inline list when the file refuses writes,
+--- Grays the actionable rows of an inline list when the file refuses writes,
 --- and puts one inert row naming the cause first. Separators and inert rows
 --- keep their shape.
 --- @param rows table Provider rows, edited in place.

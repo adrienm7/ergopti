@@ -71,7 +71,7 @@ function generate(options = {}, today, extra) {
 			'#paths': {
 				rel: (key) => ({ site_demo: 'demo', analyzer: 'an', 'ergoptia.shared': 'sh' })[key]
 			},
-			'../../lib/cli-option.cjs': {
+			'../../lib/host/cli-option.cjs': {
 				cliOption: (name, fallback) => {
 					asked.push(name);
 					return Object.hasOwn(options, name) ? options[name] : fallback;

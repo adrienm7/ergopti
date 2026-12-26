@@ -44,8 +44,8 @@ function M.load()
 		refusal = "proxy-auth-relay-unavailable"
 		return nil, refusal
 	end
-	local decoded, data = pcall(Json.decode, bytes)
-	if not decoded then refusal = "proxy-auth-relay-contract-invalid"; return nil, refusal end
+	-- Text that is no JSON leaves a reason, which is no contract either.
+	local _, data = pcall(Json.decode, bytes)
 	policy, refusal = SharedRelay.new(data)
 	return policy, refusal
 end

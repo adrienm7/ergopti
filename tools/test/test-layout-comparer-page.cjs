@@ -37,9 +37,9 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 const { SCRIPTS, comparerMarkup } = require('./lib/comparer-page-files.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
@@ -322,7 +322,7 @@ for (const file of locales) {
 // 4/ Corpora
 check(DATA.corpora.length > 0, 'no built-in corpus');
 // A word frequency list counts each word with a space on either side.
-const { wordListCounts } = require('../codegen/codegen-layout-analysis-data-js.cjs');
+const { wordListCounts } = require('../codegen/layouts/codegen-layout-analysis-data-js.cjs');
 const counted = wordListCounts('ab 3\nc 2\n', 'test');
 check(
 	JSON.stringify(counted) ===
@@ -344,7 +344,7 @@ check(refusedLine, 'word list counts: a line without a count must be refused');
 // at the token's first character (the Rust corpus word "completepowershell"
 // raised the exe bundle's powershell ceiling).
 {
-	const { corpusSource } = require('../codegen/codegen-layout-analysis-data-js.cjs');
+	const { corpusSource } = require('../codegen/layouts/codegen-layout-analysis-data-js.cjs');
 	const words = { completepowershell: 3, uac: 2, plain: 1 };
 	const source = corpusSource(
 		'scan_probe',

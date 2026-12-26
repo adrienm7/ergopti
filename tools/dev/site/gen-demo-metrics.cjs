@@ -45,7 +45,7 @@
 'use strict';
 
 const { rel: repoRel } = require('#paths');
-const { cliOption: option } = require('../../lib/cli-option.cjs');
+const { cliOption: option } = require('../../lib/host/cli-option.cjs');
 const { sequenceTotal } = require('../lib/demo-sequences.cjs');
 
 const fs = require('fs');

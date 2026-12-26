@@ -20,8 +20,21 @@ public final class Partage extends ContentProvider {
 
 	private File file(Uri u) throws FileNotFoundException {
 		String n = u.getLastPathSegment();
-		if (n == null || !n.matches("capture\\.(png|jpg|webp)")) throw new FileNotFoundException("unknown file");
-		return new File(getContext().getCacheDir(), n);
+		if (
+			n == null || !n.matches("capture(-\\d+)?\\.(png|jpg|webp)|web\\.(gif|png|jpeg|webp)")
+		) throw new FileNotFoundException("unknown file");
+		// The one just taken, or one kept with the copied texts.
+		return new File(n.indexOf('-') < 0 ? getContext().getCacheDir() : Clips.pictures(getContext()), n);
+	}
+
+	/** The address of a screenshot, that an application may read once it is given to it. */
+	static Uri uri(android.content.Context c, File f) {
+		return new Uri.Builder()
+			.scheme("content")
+			.authority(authority(c))
+			.appendPath(f.getName())
+			.appendQueryParameter("t", String.valueOf(f.lastModified()))
+			.build();
 	}
 
 	@Override
@@ -32,7 +45,13 @@ public final class Partage extends ContentProvider {
 	@Override
 	public String getType(Uri u) {
 		String n = String.valueOf(u.getLastPathSegment());
-		return n.endsWith("jpg") ? "image/jpeg" : n.endsWith("webp") ? "image/webp" : "image/png";
+		return n.endsWith("gif")
+			? "image/gif"
+			: n.endsWith("jpg") || n.endsWith("jpeg")
+				? "image/jpeg"
+				: n.endsWith("webp")
+					? "image/webp"
+					: "image/png";
 	}
 
 	@Override

@@ -40,7 +40,7 @@ async function measure(args, answer) {
 		fakes: {
 			fs,
 			'../../lib/repo-paths.cjs': { rel: (key) => (key === 'updater' ? 'up' : 'wrong') },
-			'../../lib/identifiers.cjs': { hosts: { github: 'gh.test' } }
+			'../../lib/product/identifiers.cjs': { hosts: { github: 'gh.test' } }
 		},
 		globals: {
 			AbortSignal: { timeout: (ms) => `signal ${ms}` },
@@ -214,7 +214,7 @@ async function exitProbe(options = {}) {
 					clock.now += ms;
 				}
 			},
-			'../../lib/identifiers.cjs': { app: { ahk: 'Main.ahk' } },
+			'../../lib/product/identifiers.cjs': { app: { ahk: 'Main.ahk' } },
 			'../../test/lib/ahk-startup-fixture.cjs': { STARTUP_SCRATCH_REMOVAL: 'REMOVAL' },
 			'./bench-ahk-keystroke.cjs': { DEFAULT_AHK: 'C:\\ahk.exe' },
 			'./bench-ahk-reload.cjs': {

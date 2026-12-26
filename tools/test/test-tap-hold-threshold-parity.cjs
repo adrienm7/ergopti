@@ -30,12 +30,12 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const APP = path.join(ROOT, 'apps', 'ergoptia', 'src');

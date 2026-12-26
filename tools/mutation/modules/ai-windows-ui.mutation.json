@@ -6,6 +6,7 @@
 			"mutate": ["{ergoptia.windows}/ai/ui/**/*.ahk"],
 			"tests": [
 				"{ergoptia.windows}/tests/unit/ai/**/*.ahk",
+				"{ai.package}/tests/windows/unit/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/menu/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/core/ui/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/settings/engine/**/*.ahk"

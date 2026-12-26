@@ -24,7 +24,7 @@ const { makeTree } = require('../helpers/script-tree-catalogue.cjs');
 // ==========================================
 // ==========================================
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-layout-editor-klc-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-layout-editor-klc-js.cjs`;
 const SOURCE = `${repoPath('{generator}')}/src/common/windows-keyboard-layout.cjs`;
 const HELPER = `${repoPath('{generator.kbd_dll}')}/shortcut-keys.cjs`;
 const OUTPUT = `${repoPath('{editor}')}/_generated/layout_editor/klc_generator.js`;

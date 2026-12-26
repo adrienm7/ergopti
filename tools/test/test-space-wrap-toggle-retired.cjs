@@ -33,13 +33,13 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const TOML = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
-const { filesUnder } = require('../lib/driver-files.cjs');
+const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');

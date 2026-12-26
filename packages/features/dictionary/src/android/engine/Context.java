@@ -1,7 +1,9 @@
 // packages/features/dictionary/src/android/engine/Context.java
 package ergopti.dictionary;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -21,10 +23,18 @@ public final class Context {
 	/** The letters of the word being typed, as typed; empty after a space. */
 	public final String typed;
 
+	/** The words of the text before, in lower case, the last one last: they tell the language. */
+	public final List<String> earlier;
+
 	public Context(String first, String second, String typed) {
+		this(first, second, typed, Collections.<String>emptyList());
+	}
+
+	private Context(String first, String second, String typed, List<String> earlier) {
 		this.first = first;
 		this.second = second;
 		this.typed = typed;
+		this.earlier = earlier;
 	}
 
 	/**
@@ -33,6 +43,7 @@ public final class Context {
 	 */
 	public static Context of(String before, String[] elisions, Letters letters) {
 		List<String> cut = Arrays.asList(elisions);
+		List<String> earlier = new ArrayList<String>();
 		String older = "";
 		String previous = START;
 		int i = 0;
@@ -48,13 +59,15 @@ public final class Context {
 					if (head == null || !cut.contains(head)) break;
 					older = previous;
 					previous = head + Letters.APOSTROPHE;
+					earlier.add(previous);
 					word = word.substring(mark + 1);
 				}
-				if (end == before.length()) return new Context(known(older, previous), previous, word);
+				if (end == before.length()) return new Context(known(older, previous), previous, word, earlier);
 				if (word.isEmpty()) continue;
 				String lower = letters.toLower(word);
 				older = previous;
 				previous = lower == null ? BREAK : lower;
+				if (lower != null) earlier.add(lower);
 				continue;
 			}
 			if (".!?…:;\n".indexOf(c) >= 0) {
@@ -66,7 +79,7 @@ public final class Context {
 			}
 			i++;
 		}
-		return new Context(known(older, previous), previous, "");
+		return new Context(known(older, previous), previous, "", earlier);
 	}
 
 	private static boolean isInWord(char c) {

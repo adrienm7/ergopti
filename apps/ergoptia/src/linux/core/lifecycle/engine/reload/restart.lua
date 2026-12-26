@@ -34,7 +34,7 @@ local LOG = "core.lifecycle.engine.reload.restart"
 ---   clear()); announce shows the « Rechargement… » notice once a restart started.
 --- @return function perform `perform(trigger)` -> started, why
 --- @return function in_flight `in_flight()` -> whether a restart was requested and owns the process
---- @return function abandon `abandon()` -> cancelled, detail: a Quit that wins over the reload
+--- @return function abandon `abandon()` -> canceled, detail: a Quit that wins over the reload
 function M.new(opts)
 	assert(type(opts) == "table" and type(opts.restart) == "function", "the reload owner needs its restart")
 	local timing = opts.timing or require("core.timing.engine.reload_timing")

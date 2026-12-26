@@ -42,7 +42,8 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
+const { fillCatalogue } = products;
 
 const fs = require('fs');
 const path = require('path');
@@ -59,7 +60,7 @@ const CORPUS = path.join(SHARED, 'tests', 'corpus', 'updater');
 // ci-release.yml and prerelease-fast.yml both run.
 const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'action.yml');
 const BODY_STEP = 'Write release body with platform sections';
-const signing = require('../ci/windows-stable-signing.cjs');
+const signing = require('../ci/release/windows-stable-signing.cjs');
 const { stageOf } = require('../lib/platform-stages.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
@@ -68,6 +69,8 @@ const EN = fillCatalogue(
 		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
+/** The one optional file of a release. */
+const ANDROID_APK = `${products.name('app', 'asset_stem')}-android.apk`;
 const CI_ENV = {
 	VERSION: '1.2.3',
 	TAG: 'v1.2.3',
@@ -255,7 +258,9 @@ function buildCiBody(
 			conditions.push(Boolean(env.NOTES));
 			continue;
 		}
-		if (trimmed === 'node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null') {
+		if (
+			trimmed === 'node tools/ci/release/windows-stable-signing.cjs --publication-admit >/dev/null'
+		) {
 			let notice = '';
 			if (signingFixture) {
 				signing.requireFreshUnsigned(env.ERGOPTI_WINDOWS_CREATE_RELEASE);
@@ -299,6 +304,11 @@ function buildCiBody(
 			continue;
 		}
 
+		// The APK of the release is there only when its job signed one.
+		if (trimmed === `if [ -s release-assets/${ANDROID_APK} ]; then`) {
+			conditions.push(env.ANDROID_APK === true);
+			continue;
+		}
 		// `[ -s file ]` is true for a non-empty changelog file only.
 		if (trimmed === 'if [ -s "$RUNNER_TEMP/changelog.md" ]; then') {
 			conditions.push(changelog !== '');
@@ -437,6 +447,22 @@ function checkCiBody(modules) {
 	expect(
 		bare.format === 'marked' && bare.changelog === '',
 		'an empty changelog must still split as marked'
+	);
+}
+
+/** The Android section is there with its APK alone, under the stage of its system. */
+function checkAndroidSection(modules) {
+	const heading = '#### Android — ';
+	const without = modules.splitReleaseBody(buildCiBody(CI_ENV, CHANGELOG_MD)).downloads;
+	expect(!without.includes(heading), 'a release without the APK must not link it');
+	const env = { ...CI_ENV, ANDROID_APK: true };
+	const { downloads } = modules.splitReleaseBody(buildCiBody(env, CHANGELOG_MD));
+	expect(
+		downloads.includes(`/releases/download/${CI_ENV.TAG}/${ANDROID_APK})`) &&
+			downloads.includes(
+				`${heading}${products.name('app', 'display')}\n\n${stageOf('android').notice}\n`
+			),
+		'the APK must come with its section and the stage of the app'
 	);
 }
 
@@ -954,7 +980,6 @@ function checkUnsignedQualificationBody(modules) {
 function checkFastBody(modules) {
 	// Asset names from the product manifest, never spelled here: the Windows
 	// and macOS assets still carry the former stem, the Linux ones the current.
-	const products = require('../lib/products.cjs');
 	const current = products.name('app', 'asset_stem');
 	const former = products.manifest.products.app.former[0].asset_stem;
 	const [exe, app, deb] = [`${former}.exe`, `${former}.app.zip`, `${current}-linux-amd64.deb`];
@@ -1008,6 +1033,7 @@ for (const [name, check] of [
 	['fast prerelease body', checkFastBody],
 	['CI body', checkCiBody],
 	['artifact-bound unsigned qualification body', checkUnsignedQualificationBody],
+	['Android section', checkAndroidSection],
 	['unmodelled statements', checkUnmodelledStatements],
 	['Atom bodies', checkAtomBodies],
 	['Versions page', checkVersionsPage],

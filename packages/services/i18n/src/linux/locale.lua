@@ -18,6 +18,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local FileHead = require("core.fs.engine.file_head")
 
 -- Always start from a clean locale.core — tests may have left mock state
 -- in the module cache (Core.init is idempotent and won't overwrite it).
@@ -26,8 +27,8 @@ local Core   = require("core.i18n.engine.core")
 
 -- Locale files are JSON data, never executable Lua. A missing decoder is a
 -- broken installation and must be reported before any locale file is read.
-local ok_json, json = pcall(require, "core.text.engine.json")
-assert(ok_json and type(json) == "table" and type(json.decode) == "function", "locale: JSON decoder unavailable")
+local _, json = pcall(require, "core.text.engine.json")
+assert(type(json) == "table" and type(json.decode) == "function", "locale: JSON decoder unavailable")
 
 -- Resolves _shared/core/i18n/data/locales/<code>.json through core/fs/engine/paths.lua, the one
 -- resolver that knows both shipped layouts. This used to cut three levels off
@@ -44,6 +45,7 @@ end
 
 -- Wire the shared module at require-time.
 Core.init({
+	read_file = FileHead.read,
 	json_decode = json.decode,
 	resolve_locale_path = resolve_locale_path,
 	log_debug = function(section, fmt, ...) Logger.debug(section, fmt, ...) end,

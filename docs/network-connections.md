@@ -43,6 +43,12 @@ recorded, the name `dns.msftncsi.com` is looked up to know whether the Internet
 is reachable. Only the name is asked for; nothing is sent to that host. The
 metrics themselves are not sent anywhere.
 
+**GIFs and memes in the phone keyboard** (off by default, Android). When you
+open the search, the last words you wrote (four at most) or those you type in it
+are sent to the site you chose, with your key: `api.klipy.com`,
+`api.giphy.com` or `api.imgflip.com`. The pictures then come from the storage
+servers these sites name. Nothing is sent before you open the search.
+
 **Remote AI** (off by default). A local model runs on your computer. If you add
 a remote provider, Ergoptia sends it your key, the model name and the request.
 Depending on the feature, the request holds:

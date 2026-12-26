@@ -29,9 +29,9 @@ This is a local window-control protocol, not an authentication boundary.
 
 A successful JSON response reports `request_accepted: true` and
 `window_opened: "UNVERIFIED"`. Verify the actual returned Diagnostics window
-separately; acknowledgement proves only that the request was queued. A transport
+separately; acknowledgment proves only that the request was queued. A transport
 timeout has an unknown outcome and must not trigger an automatic retry. A build
-without this endpoint refuses acknowledgement rather than pretending to open it.
+without this endpoint refuses acknowledgment rather than pretending to open it.
 
 The helper is Windows-only because its transport is Win32 and targets the AHK
 driver. It changes no shared Diagnostics actions or macOS/Linux driver behavior.

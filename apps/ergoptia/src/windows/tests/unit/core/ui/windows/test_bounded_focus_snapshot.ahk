@@ -980,5 +980,3 @@ _BFS_TransientFocusLossIsInfo() {
 }
 Test("metrics focus: an ordinary focus transition is logged at INFO (focus-transient-info)",
 	_BFS_TransientFocusLossIsInfo)
-
-#Include ../../../metrics/engine/test_switch_destination_privacy_owner.ahk

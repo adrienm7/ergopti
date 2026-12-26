@@ -102,7 +102,7 @@ local function load_policy()
 	end
 
 	if not policy or next(policy) == nil then
-		Logger.warn(LOG, "menu_manifest.json 'llm_menu' unreadable/empty — using built-in fallback greying policy.")
+		Logger.warn(LOG, "menu_manifest.json 'llm_menu' unreadable/empty — using built-in fallback graying policy.")
 		policy = {}
 		for id, v in pairs(FALLBACK_GREYS_WHEN_OFF) do policy[id] = v end
 	end

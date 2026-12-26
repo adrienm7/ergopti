@@ -71,7 +71,7 @@ function M.for_channel(writer)
 	return broker, binding_observers[writer]
 end
 
---- Drops a retired channel binding after native destroy/close acknowledgement.
+--- Drops a retired channel binding after native destroy/close acknowledgment.
 --- @param writer table Channel identity.
 function M.detach(writer) brokers[writer], binding_observers[writer] = nil, nil end
 

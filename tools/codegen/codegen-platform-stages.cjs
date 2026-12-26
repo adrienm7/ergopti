@@ -25,7 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const prettier = require('prettier');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
+const products = require('../lib/product/products.cjs');
 const { stageOf } = require('../lib/platform-stages.cjs');
 
 /** The files that hold marks: kept by hand, so npm run gen leaves them alone. */

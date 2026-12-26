@@ -28,6 +28,12 @@ on:
       HOMEBREW_TAP_TOKEN:
         description: Write token of the Homebrew tap; empty outside a push
         required: false
+      ANDROID_KEYSTORE_BASE64:
+        description: Signing key of the Android app; without it the release carries no APK
+        required: false
+      ANDROID_KEYSTORE_PASS:
+        description: Password of the Android signing key
+        required: false
       WINDOWS_SIGNING_CERTIFICATE_BASE64:
         description: Read only to tell whether Windows signing is configured
         required: false
@@ -78,7 +84,7 @@ jobs:
       - name: Summarize where the run's time went
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci/run-timing.cjs --step-summary
+        run: node tools/ci/verdicts/run-timing.cjs --step-summary
 
       - name: Download the original validated plan
         uses: actions/download-artifact@v4
@@ -91,7 +97,7 @@ jobs:
         env:
           CI_OS_SELECTION: ${{ inputs.os_lanes }}
           CI_JOB_RESULTS: ${{ inputs.lane_results }}
-        run: node tools/ci/publication-plan.cjs receive publication-plan/ci-publication-plan.json
+        run: node tools/ci/release/publication-plan.cjs receive publication-plan/ci-publication-plan.json
 
   # ============================================================
   # ============================================================
@@ -127,7 +133,7 @@ jobs:
         id: film
         run: |
           set -euo pipefail
-          echo "asset=$(node tools/ci/release-media.cjs asset promo_film)" >> "$GITHUB_OUTPUT"
+          echo "asset=$(node tools/ci/release/release-media.cjs asset promo_film)" >> "$GITHUB_OUTPUT"
           echo "remotion=$(node -p "require('./apps/video/package.json').dependencies.remotion")" >> "$GITHUB_OUTPUT"
 
       - name: Install the repository and the video app
@@ -155,6 +161,31 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # The signed APK, or a run that says why there is none: this job never fails the release.
+  android-apk:
+    name: 'Android APK'
+    needs: [publication-plan]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Test the Android keyboard and sign its APK
+        # The other systems of a release do not wait for this app to be right.
+        continue-on-error: true
+        timeout-minutes: 20
+        uses: ./.github/actions/build-android
+        with:
+          release: 'true'
+          keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+
   # An installed macOS copy updates with the code it already has, so only the
   # published applications show that they accept this source: they are updated
   # to it on a Mac, and Publish waits for the verdict.
@@ -178,7 +209,7 @@ jobs:
   # A missing plan fails preflight instead of silently skipping publication.
   release:
     name: 'Publish'
-    needs: [publication-plan, promo-film, macos-update]
+    needs: [publication-plan, promo-film, android-apk, macos-update]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:

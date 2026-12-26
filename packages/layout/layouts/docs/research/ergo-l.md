@@ -13,26 +13,26 @@ left, puts digits in direct access, reaches every French accent through a
 single dead key ★ ("1dk"), and keeps all letters within one key of home
 ("1DFH") so that it fits boards of 33 to 105 keys [5][6]. Drivers are built
 with Kalamine; the layout ships in xkeyboard-config as `fr(ergol)`; the
-licence is WTFPL [3][6][7]. Version 1.0.2 is the latest release vendored in
+license is WTFPL [3][6][7]. Version 1.0.2 is the latest release vendored in
 the Ergopti repository [8].
 
 ## Genesis
 
 - **Qwerty-Lafayette (2010).** Lafayette was "a simple adaptation of ANSI
-  QWERTY to French", not optimised, that introduced a multi-purpose dead key
+  QWERTY to French", not optimized, that introduced a multi-purpose dead key
   and an AltGr layer for programming symbols [9]. Its source file names its
   author as "Fabien Cazenave (:kazé)" and states the 1DFH rule: "all
   diacritics require a single dead key (1dk)" [10]. Its README calls it "a
   compact Qwerty layout for French-speaking users" [11].
 - **Tooling (2018 onward).** Kalamine was written to make Lafayette easy to
-  customise, then x-keyboard to test layouts without installing them; these
+  customize, then x-keyboard to test layouts without installing them; these
   tools became the base of Ergo-L's tooling [9]. Kalamine is published on
   PyPI by Fabien Cazenave, first release 0.1 on 27 March 2018, latest 0.40 on
   19 April 2026 [12].
 - **Ergo-L.** The site says Ergo-L was made by members of the Qwerty-Lafayette
   and bépo projects to fix the flaws of their respective layouts [1]; the FAQ
   says it began as a fork of Qwerty-Lafayette aiming at Colemak/Workman-style
-  optimisation [13]. The GitHub repository is a fork of
+  optimization [13]. The GitHub repository is a fork of
   `fabi1cazenave/qwerty-lafayette` [3].
 - **Versions.** Layout files exist for 0.1, 0.2, 0.4, 0.5 and 0.7.0 LTS [8];
   1.0.0 (23 May 2024) adjusted the symbol layer, moved characters to the
@@ -62,7 +62,7 @@ From the presentation page [6]:
   and English", while admitting English-only layouts are better at English
   [6].
 - **Method**: no single global score; "a layout is as good as its worst
-  metric"; iterate on the worst bigram or trigram, improve the analyser to
+  metric"; iterate on the worst bigram or trigram, improve the analyzer to
   measure it, change the layout, test by hand [14][15].
 
 ## Key decisions and their rationale
@@ -97,19 +97,19 @@ Base layer of Ergo-L 1.0.0 from the upstream `keymaps/fr/ergol.toml`
 AltGr-R/T give `+`/`-` for Vim [6].
 - **Rejected alternatives**: Colemak French Touch, tried by the authors, had a
   very low SFU (0.7%) but problems with finger load and the `OUI`
-  redirection [14]; distance travelled was rejected as an optimisation target
-  [14]; same-hand usage is no longer minimised [14]; direct accented keys
+  redirection [14]; distance traveled was rejected as an optimization target
+  [14]; same-hand usage is no longer minimized [14]; direct accented keys
   were rejected to respect 1DFH (implied by [6]; Ergopti's site makes the same
   reading [17]).
 
 ## Tools, corpus and metrics used to design it
 
-- **Analyser**: the site's own stats page (`/stats/`), written because
-  existing tools ignored dead keys, checked against existing analysers, and
+- **Analyzer**: the site's own stats page (`/stats/`), written because
+  existing tools ignored dead keys, checked against existing analyzers, and
   later integrated into Kalamine [14][18]. It reports finger load, SFU/SKU,
   heatmaps, lateral stretches (LSB), scissors and bad redirections, offers
   ANSI, 60% and 1DFH boards, and three corpora `en`, `fr`, `en+fr` [18].
-- **Other analysers discussed**: CarpalX, KLA/KLAnext, SteveP's KLA fork,
+- **Other analyzers discussed**: CarpalX, KLA/KLAnext, SteveP's KLA fork,
   Colemak-DH, and Oxeylyzer, which the authors rate highest [14].
 - **Metrics vocabulary** (glossary): SFU = rate of same-finger bigrams of two
   different keys; SKU = same-key bigrams, raised by dead-key use; LSB;
@@ -118,7 +118,7 @@ AltGr-R/T give `+`/`-` for Vim [6].
 - **Corpora**: `corpus/fr.txt` and `corpus/en.txt` in the repository, with a
   merge script and `chardict.py` to regenerate JSON statistics; the README
   jokes that users may "not write like translators of Miguel de Cervantes",
-  and the corpus `LICENSE` is the Project Gutenberg licence, so the corpora
+  and the corpus `LICENSE` is the Project Gutenberg license, so the corpora
   are Gutenberg translations of Don Quixote [3][20]. They are downloadable.
   The generated `fr.json` gives `e` 14.444%, `s` 7.255%, `a` 7.144% [21].
 - **Testing**: x-keyboard for in-browser trials, Kalamine `watch` for
@@ -128,17 +128,17 @@ AltGr-R/T give `+`/`-` for Vim [6].
 
 | Metric                                                                       | Value                              | Tool            | Corpus                       | Source |
 | ---------------------------------------------------------------------------- | ---------------------------------- | --------------- | ---------------------------- | ------ |
-| SFU, French: AZERTY / bépo / Ergo-L / Dvorak / QWERTY                        | 7.97 / 2.55 / 1.22 / 3.31 / 7.16%  | Ergo-L analyser | `fr` (not named on the page) | [6]    |
-| SFU, English: AZERTY / bépo / Ergo-L / Dvorak / QWERTY                       | 6.31 / 3.01 / 1.20 / 2.62 / 5.76%  | Ergo-L analyser | `en` (not named on the page) | [6]    |
-| SFU: Ergo-L / Qwerty-Flip / QFMLWY / Dvorak / Colemak / Colemak French Touch | 1.2 / 5.7 / 4.6 / 2.7 / 1.6 / 0.7% | Ergo-L analyser | unstated                     | [14]   |
-| SFU, Sturdy (English)                                                        | 0.9%                               | Ergo-L analyser | unstated (English)           | [14]   |
-| Right-pinky load, Ergo-L                                                     | 6.9%                               | Ergo-L analyser | unstated                     | [23]   |
+| SFU, French: AZERTY / bépo / Ergo-L / Dvorak / QWERTY                        | 7.97 / 2.55 / 1.22 / 3.31 / 7.16%  | Ergo-L analyzer | `fr` (not named on the page) | [6]    |
+| SFU, English: AZERTY / bépo / Ergo-L / Dvorak / QWERTY                       | 6.31 / 3.01 / 1.20 / 2.62 / 5.76%  | Ergo-L analyzer | `en` (not named on the page) | [6]    |
+| SFU: Ergo-L / Qwerty-Flip / QFMLWY / Dvorak / Colemak / Colemak French Touch | 1.2 / 5.7 / 4.6 / 2.7 / 1.6 / 0.7% | Ergo-L analyzer | unstated                     | [14]   |
+| SFU, Sturdy (English)                                                        | 0.9%                               | Ergo-L analyzer | unstated (English)           | [14]   |
+| Right-pinky load, Ergo-L                                                     | 6.9%                               | Ergo-L analyzer | unstated                     | [23]   |
 | Extra keystrokes from ★, French text                                         | 2.5% to 4.0%                       | unstated        | unstated                     | [6]    |
 | `e` frequency                                                                | 14.444%                            | `chardict.py`   | `corpus/fr.txt`              | [21]   |
 
 Notes: the stats page computes values in the browser; the static HTML has no
 numbers [18]. The presentation table does not say which Ergo-L version it
-measures. Ergopti's own analyser gives Ergo-L 1.0.2 an SFB of 0.978% on its
+measures. Ergopti's own analyzer gives Ergo-L 1.0.2 an SFB of 0.978% on its
 `fr_don_quichotte` corpus and 0.971% on `corpus_nemolivier`, and Ergo-L 0.7
 0.972% (`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`),
 lower than the published 1.22%; the gap may come from bigram definitions
@@ -162,9 +162,9 @@ investigated. The same file gives bépo 2.553%, matching the published 2.55%.
 
 Ergo-L is the strongest French counter-design to Ergopti: it trades direct
 accented letters for 1DFH, compact-board support and positional shortcuts,
-and it publishes a downloadable corpus and an open analyser that make its SFU
+and it publishes a downloadable corpus and an open analyzer that make its SFU
 figures reproducible. Its "worst metric decides" method and its finding that
-analysers miss real discomfort (the `if` case) match Ergopti's own warning
+analyzers miss real discomfort (the `if` case) match Ergopti's own warning
 that benchmarks are trends only [24].
 
 ## Sources
@@ -211,7 +211,7 @@ that benchmarks are trends only [24].
 19. Glossaire — Ergo-L — https://ergol.org/ressources/glossaire/ (accessed
     2026-12-21)
 20. Ergo-L corpus directory — https://github.com/Nuclear-Squid/ergol/tree/main/corpus
-    (accessed 2026-12-21); licence
+    (accessed 2026-12-21); license
     https://raw.githubusercontent.com/Nuclear-Squid/ergol/main/corpus/LICENSE
 21. Ergo-L French corpus statistics —
     https://raw.githubusercontent.com/Nuclear-Squid/ergol/main/corpus/fr.json

@@ -60,8 +60,9 @@ const ACTION = Object.freeze({
 	bandRadius: 0.06,
 	// The room the corner takes on each side of a centred sign.
 	cornerRoom: 0.2,
-	// Past the rim round the key's top (render.js, TOP_INSET), whose hue may be any.
-	padding: 0.07
+	// Past the rim round the key's top (render.js, TOP_INSET), whose hue may be any, with room for
+	// a font a little wider than the estimate (« Dupliquer » touched the rim).
+	padding: 0.085
 });
 
 // Scripts written without spaces, whose words break between any two characters.

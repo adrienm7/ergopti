@@ -17,9 +17,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { shared } = require('../lib/paths.cjs');
+const products = require('../lib/product/products.cjs');
 
 const SOURCE = shared('core', 'text', 'data', 'identifiers.json');
-const MODULE = require.resolve('../lib/identifiers.cjs');
+const MODULE = require.resolve('../lib/product/identifiers.cjs');
 const real = fs.readFileSync;
 const load = (planted) => {
 	delete require.cache[MODULE];
@@ -41,8 +42,13 @@ const good = {
 	other: { count: 5 },
 	nothing: null
 };
+// The product's name comes from the products manifest, whatever the declaration holds.
+const named = (declared) => ({
+	...declared,
+	app: { ...declared.app, display_name: products.name('app', 'display') }
+});
 const loaded = load(good);
-assert.deepEqual(loaded, good);
+assert.deepEqual(loaded, named(good));
 for (const value of [loaded, loaded.app, loaded.hosts, loaded.other])
 	assert.ok(Object.isFrozen(value));
 for (const group of ['app', 'bundle_ids', 'service_labels', 'hosts']) {
@@ -54,5 +60,7 @@ for (const group of ['app', 'bundle_ids', 'service_labels', 'hosts']) {
 			new RegExp(`${group}\\.k is not`)
 		);
 }
-assert.deepEqual(require(MODULE), JSON.parse(real(SOURCE, 'utf8')), 'the declaration as it stands');
+const declared = JSON.parse(real(SOURCE, 'utf8'));
+assert.equal(declared.app.display_name, undefined, 'the declaration stores a second display name');
+assert.deepEqual(require(MODULE), named(declared), 'the declaration as it stands, with its name');
 console.log('[OK] tooling identifiers: complete and frozen, or refused at load.');

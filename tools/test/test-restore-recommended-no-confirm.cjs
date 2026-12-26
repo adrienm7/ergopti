@@ -32,14 +32,14 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
-const { stripComments } = require('../lib/script-source.cjs');
-const { namesCommandConstant } = require('../lib/menu-command-constant.cjs');
+const { stripComments } = require('../lib/drivers/script-source.cjs');
+const { namesCommandConstant } = require('../lib/menu/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');

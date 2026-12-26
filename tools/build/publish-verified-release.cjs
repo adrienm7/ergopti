@@ -17,7 +17,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 // A 5xx on a release listing is transient; the shared reader repeats it.
-const { readWithServerRetry } = require('../ci/github-api-read.cjs');
+const { readWithServerRetry } = require('../ci/runner/github-api-read.cjs');
 
 // The newest releases the GraphQL fallback reads; the draft being published is
 // the newest one, so one page is enough.

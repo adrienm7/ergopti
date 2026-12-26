@@ -19,7 +19,12 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { REGISTER, actionable, judge, pinnedDependencies } = require('../ci/check-advisories.cjs');
+const {
+	REGISTER,
+	actionable,
+	judge,
+	pinnedDependencies
+} = require('../ci/security/check-advisories.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const CODE = /\.(?:py|lua|ahk|cjs|mjs|js|ts|sh|ps1|go|swift)$/;

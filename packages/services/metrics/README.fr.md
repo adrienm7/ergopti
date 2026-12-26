@@ -85,19 +85,19 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 
 ## Données
 
-<!-- translates: 5d9887d88fc0 -->
+<!-- translates: 88d4b56133a5 -->
 
 - `catalog/common/db/` : `schema.sql`, `media_schema.sql`, `purge_schema.sql`, `migrations/` et `queries.sql`, les
   requêtes keystats nommées que tous les pilotes exécutent.
 - `catalog/common/ledger_rows.json` : la règle des lignes du journal de frappe (quand une ligne se ferme, quelles
-  métadonnées elle garde pour chaque frappe). Le script `tools/codegen/codegen-ledger-rows.cjs` en génère
+  métadonnées elle garde pour chaque frappe). Le script `tools/codegen/metrics/codegen-ledger-rows.cjs` en génère
   `_generated/journal/row_format_data.lua` et le `_generated/ledger_rows.ahk` du pilote Windows, et
   `src/common/journal/row_format.lua` l’applique.
 - `catalog/common/vault.json` : les constantes du coffre chiffré, du fichier de transfert des statistiques et de la
-  copie des statistiques. `tools/codegen/codegen-metrics-vault.cjs` en génère `_generated/privacy/vault_data.lua` et
+  copie des statistiques. `tools/codegen/metrics/codegen-metrics-vault.cjs` en génère `_generated/privacy/vault_data.lua` et
   le `_generated/metrics_vault.ahk` du pilote Windows.
 - `catalog/common/hotstring_families.json` : les familles de hotstrings et le texte qui nomme chacune. À partir de ce
-  fichier et des packs de langue du catalogue livré, `tools/codegen/codegen-hotstring-families.cjs` génère
+  fichier et des packs de langue du catalogue livré, `tools/codegen/hotstrings/codegen-hotstring-families.cjs` génère
   `_generated/privacy/hotstring_family_data.lua`, `_generated/web/metrics_hotstring_families.js` et le
   `_generated/hotstring_families.ahk` du pilote Windows. Une catégorie livrée sans famille arrête la construction.
 - `catalog/common/keystats_tokens.json` et `keystats_roi_lowercase.json` : les marqueurs de n-grammes et la règle de

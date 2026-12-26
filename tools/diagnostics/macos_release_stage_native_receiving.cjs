@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { spawn } = require('node:child_process');
-const { pythonExecutable } = require('../lib/python.cjs');
+const { pythonExecutable } = require('../lib/host/python.cjs');
 const root = path.resolve(__dirname, '../..');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 // Fixed stimuli create two real inherited-PGID members. Only the original
@@ -63,7 +63,7 @@ async function receive() {
 	capture(ownerRelative);
 	capture(corpusRelative);
 	capture(stageRelative);
-	capture('tools/lib/python.cjs');
+	capture('tools/lib/host/python.cjs');
 	capture('tools/diagnostics/macos_release_stage_native_receiving.cjs');
 	const interpreter = pythonExecutable();
 	const sourceDirectory = path.join(output, 'source');

@@ -4,12 +4,12 @@
 
 Survey of 2026-12-25 for the Android and iOS keyboard. The work it leads to is
 listed in the section « Android and iOS keyboard » of [TODO.md](../../../../TODO.md);
-this note keeps the facts behind it: who does what, under which licence, and
+this note keeps the facts behind it: who does what, under which license, and
 which language data may be shipped. The open source keyboards were read in a
 checkout of the day (commit given); the closed ones through their help pages and
 published papers.
 
-## Licence rule
+## License rule
 
 Our code is MIT. From a GPL, AGPL, LGPL or source-available project we take
 **ideas only**: no line of code, no word list, no table of costs. Apache-2.0,
@@ -18,7 +18,7 @@ correction ») belongs to nobody.
 
 ## Open source keyboards
 
-| Keyboard                  | Read at | Licence              | Reuse | What it does best                                                                                                                   |
+| Keyboard                  | Read at | License              | Reuse | What it does best                                                                                                                   |
 | ------------------------- | ------- | -------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | AOSP LatinIME (LineageOS) | a765bfe | Apache-2.0           | yes   | The reference decoder: touch distance, omission, insertion, swap and missing space each have a cost; learned words fade when unused |
 | HeliBoard                 | 1063863 | GPL-3.0              | ideas | LatinIME made customizable: correction confidence, multilingual typing, blocked words, contact and app names, clipboard history     |
@@ -26,12 +26,12 @@ correction ») belongs to nobody.
 | LeanType                  | 9f0160d | GPL-3.0              | ideas | HeliBoard plus per-app profiles, a learning threshold, a sum computed at « = », one-time codes kept out of the clipboard history    |
 | FlorisBoard               | 9093de6 | Apache-2.0           | yes   | Theme engine, gesture choices, glide typing without machine learning; word suggestions still planned for 0.6                        |
 | AnySoftKeyboard           | 2ceab52 | Apache-2.0           | yes   | Next words learned from the user only, power saving mode, a gesture for every direction, a keyboard remembered per app              |
-| FUTO Keyboard             | 0e0389a | Source First 1.1     | ideas | A small transformer ranks the words, and can be fine-tuned on the phone; inline autofill; non-commercial licence                    |
+| FUTO Keyboard             | 0e0389a | Source First 1.1     | ideas | A small transformer ranks the words, and can be fine-tuned on the phone; inline autofill; non-commercial license                    |
 | CleverKeys                | d1b8ebf | GPL-3.0              | ideas | Swipe typing with a 2.9 MB model, and a benchmark that types the same words into five keyboards                                     |
 | Unexpected Keyboard       | b61b092 | GPL-3.0              | ideas | Eight more characters per key by swiping to a corner, compose key, circle gesture, dictionaries installed on demand                 |
 | Thumb-Key                 | 1a448f0 | AGPL-3.0             | ideas | Nine large keys and swipes, drag and return for the capital, cursor speed curves                                                    |
-| 8VIM                      | 03214b7 | Apache-2.0           | yes   | Letters drawn by circling around a centre                                                                                           |
-| Traditional T9            | 8f1d031 | Apache-2.0           | yes   | Words from nine keys, usable with a real keypad; each word list has a file with its source and licence                              |
+| 8VIM                      | 03214b7 | Apache-2.0           | yes   | Letters drawn by circling around a center                                                                                           |
+| Traditional T9            | 8f1d031 | Apache-2.0           | yes   | Words from nine keys, usable with a real keypad; each word list has a file with its source and license                              |
 | Fcitx5 for Android        | c190bae | LGPL-2.1             | ideas | One engine for the computer and the phone, input methods as plugins                                                                 |
 | Trime (Rime)              | 04fe9cf | GPL-3.0              | ideas | The whole keyboard described in a text file, with a diagnosis of the settings it cannot use                                         |
 | Hacker's Keyboard         | 9202d9d | Apache-2.0           | yes   | The five rows of a computer keyboard on a phone: Ctrl, Alt, Esc, Tab, arrows                                                        |
@@ -39,7 +39,7 @@ correction ») belongs to nobody.
 | Simple Keyboard           | 6d20056 | Apache-2.0           | yes   | Tiny, no permission; only a layout and a height                                                                                     |
 | KeyboardKit (iOS)         | 29865c8 | commercial, binary   | no    | Ready-made iOS keyboard; completion and correction are in the paid part                                                             |
 | Scribe (iOS, Android)     | 6b12363 | GPL-3.0              | ideas | Verb conjugation, plural and gender of the noun just typed, from Wikidata                                                           |
-| Hamster (iOS, Rime)       | 6fdc80b | MIT, older parts GPL | no    | A complete engine inside an iOS keyboard extension; the licence of each file has to be checked                                      |
+| Hamster (iOS, Rime)       | 6fdc80b | MIT, older parts GPL | no    | A complete engine inside an iOS keyboard extension; the license of each file has to be checked                                      |
 | giellakbd (iOS)           | 6f21395 | Apache-2.0 or MIT    | yes   | Layouts generated from one description for every system, close to our own way of working; split keyboard on tablets                 |
 | azooKey (iOS)             | e5c31f1 | MIT                  | yes   | Keys and tabs made by the user in the app; live conversion of the whole sentence                                                    |
 | SymSpell (library)        | 91fe939 | MIT                  | yes   | Finds every word two mistakes away with deletions only; costs memory                                                                |
@@ -63,7 +63,7 @@ Figures are those of the source.
 
 ### Where the finger lands
 
-- Key areas that follow the next letter must keep a protected centre, so that
+- Key areas that follow the next letter must keep a protected center, so that
   every key can always be typed (Gunawardana, Paek, Meek 2010,
   <https://doi.org/10.1145/1719970.1719986>; read in summary only).
 - Move the areas, never the drawing: typing got faster with adapted areas behind
@@ -135,16 +135,17 @@ size of the data.
 ## Language data
 
 « Yes » means it may be shipped in a free MIT application with its attribution.
-Share-alike data stays in a file of its own, under its own licence, as
+Share-alike data stays in a file of its own, under its own license, as
 `fr.txt` and `en.txt` already do.
 
-| Source                            | Licence, where read                                                                         | Use                        | What it is worth                                                                                                   |
+| Source                            | License, where read                                                                         | Use                        | What it is worth                                                                                                   |
 | --------------------------------- | ------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Tatoeba sentences                 | CC BY 2.0 FR, some CC0 (<https://tatoeba.org/en/downloads>)                                 | yes                        | Everyday sentences, French and English, by the hundred thousand                                                    |
 | 88milSMS (French)                 | CC BY 4.0 (corpus register, read on Ortolang)                                               | yes                        | 88,522 real text messages: the best register for a phone; accents are often missing, so never a source of spelling |
 | Taskmaster-1 (English)            | CC BY 4.0 (corpus register)                                                                 | yes                        | 7,708 typed dialogs                                                                                                |
 | Google Books n-grams, 2020        | CC BY 3.0 (<https://storage.googleapis.com/books/ngrams/books/datasetsv3.html>)             | yes                        | Pairs and triples of words in French and English; bookish, and very large to download                              |
 | Leipzig sentences                 | CC BY 4.0 (corpus register)                                                                 | yes, checked again if used | News and Wikipedia; the site refuses automated clients                                                             |
+| Global Voices                     | CC BY 3.0 (<https://globalvoices.org/about/global-voices-attribution-policy/>)              | yes, already used          | 467,000 sentences of French articles in a frozen release of OPUS                                                   |
 | Wikinews                          | CC BY 2.5, older texts in the public domain (<https://dumps.wikimedia.org/legal.html>)      | yes                        | News, small                                                                                                        |
 | Wikipedia, Wiktionary             | CC BY-SA 4.0 and GFDL (same page)                                                           | share-alike                | Encyclopaedic, far from what one types on a phone                                                                  |
 | Lexique 4                         | CC BY-SA 4.0 (<http://www.lexique.org/>)                                                    | share-alike, already used  | French words and frequencies of film subtitles                                                                     |
@@ -153,7 +154,7 @@ Share-alike data stays in a file of its own, under its own licence, as
 | AOSP word lists (LatinIME)        | Apache-2.0 for the repository, which holds the lists; nothing said on their origin          | avoid                      | 190,425 French words with frequencies, no pairs of words                                                           |
 | HeliBoard's dictionary repository | not read: its server refused our requests                                                   | no, until read             | Many languages, uneven quality                                                                                     |
 | Grammalecte                       | GPL-3.0 (<http://grammalecte.net/>)                                                         | no                         | French grammar                                                                                                     |
-| Common Corpus                     | free licences, stated per document (<https://huggingface.co/datasets/PleIAs/common_corpus>) | yes, with a filter         | Huge; mostly old books and official texts                                                                          |
+| Common Corpus                     | free licenses, stated per document (<https://huggingface.co/datasets/PleIAs/common_corpus>) | yes, with a filter         | Huge; mostly old books and official texts                                                                          |
 | FUTO swipe traces                 | MIT (<https://huggingface.co/datasets/futo-org/swipe.futo.org>)                             | yes                        | Real swipes on a QWERTY keyboard, in English: the way to measure swipe typing                                      |
 
 ## What follows for our engine
@@ -161,9 +162,11 @@ Share-alike data stays in a file of its own, under its own licence, as
 1. Counts of words and pairs of words come first. They fit in a few megabytes,
    run in every one of our languages and explain themselves; a neural model is a
    later, optional part.
-2. Build them from Tatoeba, in the frozen releases of OPUS, and take spelling from
-   the existing dictionaries only. 88milSMS comes next: its server refused our
-   connections on 2026-12-25. Taskmaster-1 stays aside to measure with.
+2. Build them from Tatoeba and, in French, Global Voices and the free
+   transcripts of Claire, in frozen releases, and take spelling from the existing
+   dictionaries only. 88milSMS gives the frequency of words alone: its server
+   refused our connections on 2026-12-25 and 26, so its pairs are missing.
+   Taskmaster-1 stays aside to measure with.
 3. Measure on sentences kept aside, with the present completion as the reference:
    first and third choice, keys saved, wrong corrections. The figures are in
    [words in context](../../../../packages/features/dictionary/docs/word-context.md).

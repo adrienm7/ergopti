@@ -358,7 +358,7 @@ _AiOffVariant_HasLiveRow(Child) {
 
 ; A greyed row never runs; the callback only satisfies Menu.Add.
 _AiOffVariant_Inert(*) {
-	throw Error("A greyed AI-off menu row was invoked.")
+	throw Error("A grayed AI-off menu row was invoked.")
 }
 
 /**

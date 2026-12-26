@@ -38,8 +38,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const products = require('../lib/products.cjs');
-const { gitPaths } = require('../lib/git-paths.cjs');
+const products = require('../lib/product/products.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 // {APP.x} below reads as the application's path id, derived so its name stays out.
@@ -180,10 +180,11 @@ const PATH_ONLY = {
 	[`${repoPaths.rel('tools.build')}/build-linux-driver.sh`]: 'copies the folder into a package',
 	[`${repoPaths.rel('tools.build')}/gen-metrics-category-aliases.cjs`]: 'reads keys, not texts',
 	[`${repoPaths.rel('tools.build')}/generators.cjs`]: 'declares the folder as a generator input',
-	[`${repoPaths.rel('tools.codegen')}/codegen-linux-menu-icons.cjs`]: 'reads the flags, not texts',
+	[`${repoPaths.rel('tools.codegen')}/menu/codegen-linux-menu-icons.cjs`]:
+		'reads the flags, not texts',
 	[`${repoPaths.rel('tools')}/diagnostics/macos_metrics_apps_page.py`]:
 		'hands the folder to the page',
-	[`${repoPaths.rel('tools.lib')}/menu-native-startup-binding.cjs`]:
+	[`${repoPaths.rel('tools.lib')}/menu/menu-native-startup-binding.cjs`]:
 		'checks the generator source; codegen-startup-tray fills',
 	[`${repoPaths.rel('tools.lib')}/paths.py`]: 'resolves the folder',
 	[`${repoPaths.rel('tools.lint')}/audit-gui-titles.cjs`]: 'checks keys, not shown texts',

@@ -94,7 +94,7 @@ assert(
 	`${path.relative(ROOT, WINDOWS_OWNER)} must end with ${AHK_CALL}`
 );
 
-const { parseSpec, render, TARGET } = require('../codegen/codegen-file-system-ports.cjs');
+const { parseSpec, render, TARGET } = require('../codegen/app/codegen-file-system-ports.cjs');
 const spec = parseSpec(
 	fs.readFileSync(
 		path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared', 'core', 'fs', 'engine', 'ports.lua'),

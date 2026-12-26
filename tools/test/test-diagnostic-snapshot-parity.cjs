@@ -21,7 +21,7 @@
 
 'use strict';
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');

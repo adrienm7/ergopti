@@ -180,9 +180,43 @@ _FSV_ReadGates() {
 		Map("layout", "yes"))), "a text switch")
 }
 
+; Stored engine settings are the ones the boot publishes, and an absent one is
+; the manifest default.
+_FSV_ScriptConfig() {
+	global HSE_CascadeMaxArrows, HSE_ArrowResetsWord, HSE_BackspaceRestoreWindowMs
+	ArrowDefault := ManifestDefaultFor("hotstrings.arrow_resets_word")
+	WindowDefault := ManifestDefaultFor(ConfigKey.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS)
+	Window := WindowDefault + 100
+	ReadScriptConfig(Map("hotstrings", Map("cascade_max_arrows", 4,
+		"arrow_resets_word", ArrowDefault ? 0 : 1, "backspace_restore_window_ms", Window)))
+	_FSV_Equal(4, HSE_CascadeMaxArrows, "stored cascade")
+	_FSV_Equal(ArrowDefault ? 0 : 1, HSE_ArrowResetsWord, "stored arrow reset")
+	_FSV_Equal(Window, HSE_BackspaceRestoreWindowMs, "stored undo window")
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try ReadScriptConfig(Map())
+	finally LoggerClearTestSink()
+	for Line in Lines
+		if InStr(Line, "is refused")
+			_FSV_Equal("", Line, "an absent setting is no refused value")
+	_FSV_Equal(ArrowDefault, HSE_ArrowResetsWord, "absent arrow reset")
+	_FSV_Equal(WindowDefault, HSE_BackspaceRestoreWindowMs, "absent undo window")
+}
+
+; Every script management chord has its caption and its physical key.
+_FSV_ScriptChords() {
+	ScanCodes := Map("script_altgr_enter", "SC01C", "script_altgr_backspace", "SC00E",
+		"script_altgr_delete", "SC153", "script_altgr_escape", "SC001")
+	for Slot, ScanCode in ScanCodes {
+		_FSV_Equal("sg_labels." . Slot, SCRIPT_SHORTCUT_LABELS.Get(Slot, "none"), "caption of " . Slot)
+		_FSV_Equal(ScanCode, SCRIPT_SHORTCUT_SCAN_CODES.Get(Slot, "none"), "key of " . Slot)
+	}
+}
+
 try {
 	for Check in [_FSV_Booleans, _FSV_TriggerChar, _FSV_ReminderAndCascade,
-		_FSV_Emulation, _FSV_IniAndDefaults, _FSV_GateAnswers, _FSV_ReadGates]
+		_FSV_Emulation, _FSV_IniAndDefaults, _FSV_GateAnswers, _FSV_ReadGates,
+		_FSV_ScriptConfig, _FSV_ScriptChords]
 		Check.Call()
 	FileAppend(_FSV_Failures == "" ? "ok" : _FSV_Failures, A_Args[1], "UTF-8-RAW")
 } catch as Err {

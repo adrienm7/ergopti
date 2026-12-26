@@ -19,7 +19,7 @@ const { plantedRepo } = require('../lib/planted-repo.cjs');
 const { APP_ROOT: APP } = require('../lib/change-features.cjs');
 
 const { rel } = repoPaths;
-const SCRIPT = path.join(__dirname, '..', '..', 'ci', 'change-impact.cjs');
+const SCRIPT = path.join(__dirname, '..', '..', 'ci', 'scope/change-impact.cjs');
 const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'change-impact-'));
 const LANES = ['windows', 'macos', 'linux'];
 const tool = (name) => `${rel('tools')}/${name}`;
@@ -29,7 +29,7 @@ const WEB = path.posix.dirname(rel('site'));
 
 const { git, write, commit } = plantedRepo(root);
 
-const SITE_JOBS = require('../../ci/change-impact.cjs').SITE_CHAIN_JOBS;
+const SITE_JOBS = require('../../ci/scope/change-impact.cjs').SITE_CHAIN_JOBS;
 
 const SCRIPTS = {
 	'pre:web': 'echo',

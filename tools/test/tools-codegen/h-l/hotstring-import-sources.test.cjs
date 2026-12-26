@@ -19,9 +19,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { REPO, sandbox } = require('../helpers/script-tree-lua.cjs');
-const products = require('../../../lib/products.cjs');
+const products = require('../../../lib/product/products.cjs');
 
-const SCRIPT = 'codegen-hotstring-import-sources.cjs';
+const SCRIPT = 'hotstrings/codegen-hotstring-import-sources.cjs';
 const SHARED = repoPath('{ergoptia.shared}');
 const SOURCE = `${repoPath('{hotstrings.catalog}')}/common/import_sources.json`;
 const OUT = `${SHARED}/ui/_generated`;

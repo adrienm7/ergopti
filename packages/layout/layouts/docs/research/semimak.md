@@ -91,7 +91,7 @@ graphical analyzer Keymui [5].
 
 ## Tools, corpus and metrics used to design it
 
-- **Genkey**, written in Go. It analyses and generates layouts, and supports
+- **Genkey**, written in Go. It analyzes and generates layouts, and supports
   custom weights, heatmaps and interactive analysis [5]. The 2021 article only
   says the layout was scored "largely with the weighted finger movement speed
   metric", plus a reward for rolls and a penalty for redirects [1].
@@ -160,7 +160,7 @@ From the final reflection [3]:
 - Quality is subjective. The layout was "closely modeled" on the author's own
   finger dexterity, so it may not suit most people. The tournament may have
   given the false impression that it was the "best layout". The author warns
-  that an analyzer will always favour a layout optimized for its own metrics:
+  that an analyzer will always favor a layout optimized for its own metrics:
   "What matters is not how well the layout fits the metrics, it's how well the
   metrics fit you."
 - The reflections disagree on the tournament date. The October 2021 post ties it

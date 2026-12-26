@@ -1,9 +1,9 @@
 <!-- packages/analysis/analyzer/docs/layout-analysers/report.md -->
 
-# Study of the public keyboard layout analysers
+# Study of the public keyboard layout analyzers
 
 Written on 2026-11-14 (Paris time) for the TODO section « Ergopti Studio inside
-Ergopti+ ». It reviews the public layout analysers and generators, compares
+Ergopti+ ». It reviews the public layout analyzers and generators, compares
 their metrics, corpora and interfaces, and derives the metrics, the default
 weights and the layout library of the shared engine
 (`static/ergopti_plus/_shared/ui/layout_analysis/`, specified in
@@ -26,7 +26,7 @@ Points that could not be confirmed in a primary source are marked
 | KLA                       | https://github.com/patorjk/keyboard-layout-analyzer                                     | 7ef2fe6 (2019-12)  |
 | KLA, SteveP fork          | https://github.com/stevep99/keyboard-layout-analyzer                                    | 945fe9f (2021-05)  |
 | KLAnext                   | screenshots in https://github.com/Nuclear-Squid/ergol                                   | closed source      |
-| Ergo-L analyser           | https://github.com/Nuclear-Squid/ergol, `code/layout-analyzer.js`                       | 03c6c7c (2026-09)  |
+| Ergo-L analyzer           | https://github.com/Nuclear-Squid/ergol, `code/layout-analyzer.js`                       | 03c6c7c (2026-09)  |
 | Kalamine                  | https://github.com/OneDeadKey/kalamine, PyPI 0.40                                       | a9724bf (2026-04)  |
 | x-keyboard                | https://github.com/OneDeadKey/x-keyboard                                                | 554fa34            |
 | genkey                    | https://github.com/semilin/genkey                                                       | f1f4173 (2024-07)  |
@@ -41,7 +41,7 @@ Points that could not be confirmed in a primary source are marked
 | Colemak Mod-DH            | https://github.com/ColemakMods/mod-dh, `gh-pages` branch                                | 1d23c82 (2026-10)  |
 | Keyboard Layouts Doc      | Markdown port https://github.com/aoi-buh/Keyboard-Layouts-Doc                           | aad1ded (2024-12)  |
 | bepo.fr tools             | https://bepo.fr/wiki/Outils                                                             | fetched 2026-11-14 |
-| Cyanophage optimiser      | https://github.com/cyanophage/cyanophage.github.io (no licence file)                    | b02780b (2026-06)  |
+| Cyanophage optimizer      | https://github.com/cyanophage/cyanophage.github.io (no license file)                    | b02780b (2026-06)  |
 
 ## 1. Keyboard Layout Analyzer (KLA)
 
@@ -54,7 +54,7 @@ Points that could not be confirmed in a primary source are marked
   the opposite hand, and moves fingers. No dead keys: an accented letter that
   needs one is dropped and listed as an error. ’ “ ” – fall back to ' " -.
 - **Metrics.**
-  - Distance: Euclidean distance between key centres, 50 px = 1.9 cm
+  - Distance: Euclidean distance between key centers, 50 px = 1.9 cm
     (`pixelsPerCm = 26.315789`). Before each character every unused finger goes
     back home and that trip counts.
   - Finger usage and row usage per key press, modifiers included.
@@ -72,8 +72,8 @@ Points that could not be confirmed in a primary source are marked
   one; ranking table, charts, heat maps; editable visual keyboard; ANSI, ISO and
   ErgoDox boards; 107 layout files shipped.
 - **Strengths.** Visual, comparative, any text, per-key fingering, Shift of the
-  opposite hand modelled.
-- **Weaknesses.** The score rewards the middle finger (weight 4) and penalises
+  opposite hand modeled.
+- **Weaknesses.** The score rewards the middle finger (weight 4) and penalizes
   every same-hand press, so rolls count against a layout; no SFB as a share of
   bigrams, no skipgrams, scissors, lateral stretches, rolls or redirects; no
   dead keys; English only; unmaintained.
@@ -91,7 +91,7 @@ Points that could not be confirmed in a primary source are marked
   `www/content/articles/analyse_et_optimisation/klanext_score.png`): « distance
   your fingers moved (40 %), Same Finger Bigrams (40 %) and hand alternation (20
   %) », lower is better; an « +Effort » column gives the gap to the best layout.
-  Finger usage is out of the score. The normalisation of each component is
+  Finger usage is out of the score. The normalization of each component is
   **unverified**.
 - **Corpora.** « Chained English Bigrams 7 (1MB) » and « KLA Introduction » seen
   in screenshots; full list **unverified**. Ergopti's site already ships the
@@ -100,18 +100,18 @@ Points that could not be confirmed in a primary source are marked
 - **Boards.** standard, european, ergodox, matrix; layout files named
   `name.lang.board`.
 - **Strengths.** Larger corpora than KLA, a single readable overall score.
-- **Weaknesses** (Ergo-L's critique, same article): the score penalises rolls,
+- **Weaknesses** (Ergo-L's critique, same article): the score penalizes rolls,
   ignores lateral stretches, scissors and finger load, and is more sensitive to
   the board than to the layout (Bépo on ErgoDox beats Sturdy on ANSI in
   English). Every selected layout re-processes the corpus, which is slow — the
   maintainer's main complaint (TODO « Instant analysis »).
 
-## 3. The Ergo-L site analyser (ergol.org/stats)
+## 3. The Ergo-L site analyzer (ergol.org/stats)
 
 - **Links.** https://ergol.org/stats/, source `code/layout-analyzer.js` in
   https://github.com/Nuclear-Squid/ergol; glossary
   `www/content/ressources/glossaire.md`; method article
-  `www/content/articles/analyse_et_optimisation/index.md`. The same analyser is
+  `www/content/articles/analyse_et_optimisation/index.md`. The same analyzer is
   in Kalamine (`kalamine/www/mjs/layout-analyzer.js`).
 - **Pipeline.**
   1. The corpus (`corpus/chardict.py`) is lower-cased; digits, space, tab and
@@ -142,7 +142,7 @@ Points that could not be confirmed in a primary source are marked
 - **UI.** x-keyboard emulator, selectors for layout (22 Kalamine layouts),
   layers, geometry and corpus, state in the URL; collapsible tables listing every
   offending n-gram with its frequency.
-- **Strengths.** The only public analyser with exact dead-key handling; lists
+- **Strengths.** The only public analyzer with exact dead-key handling; lists
   every bad n-gram; French corpora; no misleading single number.
 - **Weaknesses.** Fixed corpora, lower-cased with spaces and digits removed
   (capitals, Shift, digits and word boundaries are never measured); one ISO
@@ -172,8 +172,8 @@ Points that could not be confirmed in a primary source are marked
   Linux results can differ from Windows and macOS), web JSON and SVG for
   x-keyboard. `wkalamine` builds signed MSKLC installers; `xkalamine` installs
   on Linux (`~/.config/xkb` on Wayland, `/usr/share/X11/xkb` as root).
-  `kalamine watch` serves a live emulator and the analyser.
-- **Statistics.** The analyser described in section 3 (same code).
+  `kalamine watch` serves a live emulator and the analyzer.
+- **Statistics.** The analyzer described in section 3 (same code).
 - **Compared with Ergopti's layout source** (`docs/design/layout-source-format.md`):
   Ergopti's TOML is a structured record per physical key (KeyboardEvent.code)
   and per layer, with named modifiers, any number of layers, named dead keys with
@@ -183,7 +183,7 @@ Points that could not be confirmed in a primary source are marked
   generator, with a per-target report of what each target leaves out. Kalamine's
   picture-like source is quicker to read and edit by hand and gives seven outputs
   from one file, but it is capped at six levels, breaks on a misaligned column,
-  allows one custom dead key, and lets the Linux behaviour drift from the other
+  allows one custom dead key, and lets the Linux behavior drift from the other
   systems. Ergopti keeps its source; the Studio can import a Kalamine JSON later
   if the maintainer wants it (not in this scope).
 
@@ -242,11 +242,11 @@ r³·skip3)` with `r = 1/7`, times the distance scaled by `5.5/finger weight`;
 - **Corpora.** 19 (shai 436 M characters, french 106 M, monkeyracer…), chosen
   per user.
 - **Library.** 4 121 user-submitted JSON layouts (30-key centric, with the
-  Discord user id of the submitter); licence of the data unclear.
+  Discord user id of the submitter); license of the data unclear.
 - **Strengths / weaknesses.** Community reference for the vocabulary; Discord
   only, no layers, accents mostly absent.
 
-## 8. Other analysers and generators
+## 8. Other analyzers and generators
 
 - **Keysolve / Keysolve 2** (ClemenPine, GPL-3.0, web): SFB/SFS, LSB/LSS
   (adjacent fingers, two columns), HSB/FSB (one or two rows, the lower key typed
@@ -255,7 +255,7 @@ r³·skip3)` with `r = 1/7`, times the distance scaled by `5.5/finger weight`;
 - **trialyzer** (MIT, Python): weights each trigram by the user's own measured
   typing time, no chosen weights; finds 2-1 rolls faster than alternation and
   same-finger skipgrams faster than SFBs but « not twice as fast »; scissor =
-  neighbouring fingers ≥ 2u apart.
+  neighboring fingers ≥ 2u apart.
 - **keymui / keymeow / km_metrics** (GPL-3.0): metrics as data (sfb, sfs,
   sfb/sfs distance, lsb = adjacent fingers with x-distance ≥ 2, alt, inroll,
   outroll, same-row roll, redirect, onehand, skip-alternate…), several boards,
@@ -278,7 +278,7 @@ r³·skip3)` with `r = 1/7`, times the distance scaled by `5.5/finger weight`;
 (2·F_x)²)`, finger factors 1.0 / 1.1 / 1.3 / 1.6, bigram penalties (same
   finger 2.5 / 3.0 / 4.0 by row distance, pinky–ring 0.5 / 1.0 / 1.5); French
   among its frequency tables.
-- **Workman**: a key effort grid avoiding the centre columns.
+- **Workman**: a key effort grid avoiding the center columns.
 - **Keyboard Layouts Doc** (Ec0vid, Markdown port GPL-3.0): the community
   definitions this engine follows — SFB, SFS, LSB (adjacent fingers ≥ 2u),
   full and half scissors (« the finger that prefers being higher is not »),
@@ -286,7 +286,7 @@ r³·skip3)` with `r = 1/7`, times the distance scaled by `5.5/finger weight`;
 - **French tools** (https://bepo.fr/wiki/Outils): Klay, KeyboardEvaluator and
   Nicolas Brodu's comparator, mostly behind dead links; the bépo method is
   corpus → symbol and digram statistics → key accessibility costs → global
-  cost. xlamorlette/optimiseur-clavier only optimises the left/right split.
+  cost. xlamorlette/optimiseur-clavier only optimizes the left/right split.
 - **Not found:** « Pinelyzer », playground.colemak.com. a200 was found later
   (ClemenPine's final variant in https://github.com/Waterdragen/akl-ws,
   GPL-3.0) and is reproduced (packages/analysis/analyzer/docs/analyser-scores.md).
@@ -295,36 +295,36 @@ r³·skip3)` with `r = 1/7`, times the distance scaled by `5.5/finger weight`;
 
 A second search (GitHub API and repository metadata, crates.io, npm, web
 search; Reddit could not be searched from the session, so a tool known only
-there may be missing) found these. Licence is the repository's licence file;
+there may be missing) found these. License is the repository's license file;
 « none » means none is published (all rights reserved). Activity is the last
 push.
 
-| Tool                                                                                                     | Licence, language, activity     | What it measures                                                                                                                                                                                                                                                                                                                                                                            | Score                                                                                          |
+| Tool                                                                                                     | License, language, activity     | What it measures                                                                                                                                                                                                                                                                                                                                                                            | Score                                                                                          |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Cyanophage playground and optimiser**, https://cyanophage.github.io, `cyanophage/cyanophage.github.io` | none, JavaScript, 2026-06       | Playground: SFB and SFB of two rows, SFS, LSB, scissors, wide and pinky–ring scissors, pinky off home, finger, row and column use, travel distance, trigram classes (alternation, rolls, redirects, weak redirects), same-hand runs; word lists in 15 languages (French included). Optimiser: the eleven terms of its score.                                                                | Optimiser only: `Σ max(0, (metric − floor) · weight)`, lower is better. **Reproduced, exact.** |
-| **Alt Alpha Ranker**, altalpha.timvink.nl, `timvink/alt_alpha_ranker`                                    | none, 2026-11                   | Cyanophage's figures (SFB, SFS, LSB, scissors, inward rolls, alternation, redirects, pinky) of many layouts.                                                                                                                                                                                                                                                                                | Each metric normalised against QWERTY, `100 · Σ w·norm / Σ w`, presets.                        |
+| **Cyanophage playground and optimizer**, https://cyanophage.github.io, `cyanophage/cyanophage.github.io` | none, JavaScript, 2026-06       | Playground: SFB and SFB of two rows, SFS, LSB, scissors, wide and pinky–ring scissors, pinky off home, finger, row and column use, travel distance, trigram classes (alternation, rolls, redirects, weak redirects), same-hand runs; word lists in 15 languages (French included). Optimizer: the eleven terms of its score.                                                                | Optimizer only: `Σ max(0, (metric − floor) · weight)`, lower is better. **Reproduced, exact.** |
+| **Alt Alpha Ranker**, altalpha.timvink.nl, `timvink/alt_alpha_ranker`                                    | none, 2026-11                   | Cyanophage's figures (SFB, SFS, LSB, scissors, inward rolls, alternation, redirects, pinky) of many layouts.                                                                                                                                                                                                                                                                                | Each metric normalized against QWERTY, `100 · Σ w·norm / Σ w`, presets.                        |
 | **LayerBench**, https://layerbench.github.io, `rafaelromao/layerbench`                                   | MIT, TypeScript, 2026-11, web   | Simulates ZMK keymaps (layers, combos, adaptive and repeat keys, caps word); the Keyboard Layouts Doc metrics plus effort (cyanophage's key costs and thumbs).                                                                                                                                                                                                                              | Two numbers, effort and SFB.                                                                   |
 | **keycraft**, `rbscholtus/keycraft`                                                                      | BSD-3-Clause, Go, 2026-11       | 29 metrics after the Keyboard Layouts Doc; Shai, MonkeyRacer and AKL corpora.                                                                                                                                                                                                                                                                                                               | Weighted sum after robust scaling (median, interquartile range) over its own layout set.       |
-| **shirolyzer**, `akai-hana/shirolyzer`                                                                   | none, Rust, 2026-11, CLI        | Analyser and generator with context-dependent alternative fingering, YAML geometry, preference tiers for rolls, redirects and scissors; Shai and Douglas corpora.                                                                                                                                                                                                                           | A score with « primary sacrifice » limits.                                                     |
-| **GULAG**, `RusDoomer/GULAG` (and its Nim port **kblag**, `greenm01/kblag`, MIT)                         | GPL-3.0, C/OpenCL, 2026-10      | GPU analyse, compare, rank, generate; mono-, bi-, tri-, quad- and skipgrams.                                                                                                                                                                                                                                                                                                                | Weighted sum from a weights file.                                                              |
+| **shirolyzer**, `akai-hana/shirolyzer`                                                                   | none, Rust, 2026-11, CLI        | Analyzer and generator with context-dependent alternative fingering, YAML geometry, preference tiers for rolls, redirects and scissors; Shai and Douglas corpora.                                                                                                                                                                                                                           | A score with « primary sacrifice » limits.                                                     |
+| **GULAG**, `RusDoomer/GULAG` (and its Nim port **kblag**, `greenm01/kblag`, MIT)                         | GPL-3.0, C/OpenCL, 2026-10      | GPU analyze, compare, rank, generate; mono-, bi-, tri-, quad- and skipgrams.                                                                                                                                                                                                                                                                                                                | Weighted sum from a weights file.                                                              |
 | **Oxeylyzer 2**, https://o2.oxey.dev                                                                     | none, Rust/web, 2026-03         | The Oxeylyzer model on the web; its trigram weights are not used in its score yet. Oxeylyzer 1 now ships a Tauri desktop app (already reproduced).                                                                                                                                                                                                                                          | As Oxeylyzer.                                                                                  |
 | **perky**, `csmclaren/perky` (crates.io)                                                                 | MIT, Rust, 2025-09, CLI         | Exhaustive evaluation by permutation over n-gram tables; many metrics, sort and filter, JSON output.                                                                                                                                                                                                                                                                                        | None (multi-key sort).                                                                         |
-| **klayan**, `Lysquid/klayan`                                                                             | MIT, Rust, 2025-08, CLI         | A port of the Ergo-L analyser with nested dead keys, on Kalamine layouts and corpus files.                                                                                                                                                                                                                                                                                                  | None, as Ergo-L.                                                                               |
+| **klayan**, `Lysquid/klayan`                                                                             | MIT, Rust, 2025-08, CLI         | A port of the Ergo-L analyzer with nested dead keys, on Kalamine layouts and corpus files.                                                                                                                                                                                                                                                                                                  | None, as Ergo-L.                                                                               |
 | **keyboard-layout-battles**, `malfple/keyboard-layout-battles`                                           | MIT, Rust, 2025-11, web         | Human comparisons of two layouts.                                                                                                                                                                                                                                                                                                                                                           | Elo rating, not computed from metrics.                                                         |
-| **AdNW `opt`** (Andreas Wettstein), http://509.ch/opt.htm, mirror `christophkroeppl/opt`                 | BSD-2-Clause, C, mirror 2026-09 | The weighted-cost optimiser behind AdNW and KOY.                                                                                                                                                                                                                                                                                                                                            | Weighted cost.                                                                                 |
-| **evolve-keyboard-layout** (ArneBab), hg.sr.ht/~arnebab/evolve-keyboard-layout                           | **unverified**, Python          | Neo community optimiser, ancestor of Keyboard Layout Optimizer.                                                                                                                                                                                                                                                                                                                             | Weighted cost.                                                                                 |
+| **AdNW `opt`** (Andreas Wettstein), http://509.ch/opt.htm, mirror `christophkroeppl/opt`                 | BSD-2-Clause, C, mirror 2026-09 | The weighted-cost optimizer behind AdNW and KOY.                                                                                                                                                                                                                                                                                                                                            | Weighted cost.                                                                                 |
+| **evolve-keyboard-layout** (ArneBab), hg.sr.ht/~arnebab/evolve-keyboard-layout                           | **unverified**, Python          | Neo community optimizer, ancestor of Keyboard Layout Optimizer.                                                                                                                                                                                                                                                                                                                             | Weighted cost.                                                                                 |
 | **SteveP's keyboard-layout-analysis-tool**, `stevep99/keyboard-layout-analysis-tool`                     | none, Kotlin, 2024-01           | The engine of colemakmods.github.io/mod-dh/analyze.html: key effort against frequency, SFB and awkward-bigram penalties (section 8, « Colemak Mod-DH site »).                                                                                                                                                                                                                               | Effort.                                                                                        |
-| **chogalyzer**, `Lenchog/chogalyzer`                                                                     | none, Rust, 2026-06             | Analyser and generator with magic-key rules; no documentation.                                                                                                                                                                                                                                                                                                                              | **unverified**                                                                                 |
-| Smaller or dormant                                                                                       |                                 | keyboard-genetics (`kaievns`, the optimiser behind Halmak, 2016), yak-layout (`wincent`, MIT), keyrita-core (`kayoscode`), d3dat/keyboard-layout-analyzer (MIT, Russian), keynergy / kcli (dormant since 2022), bclnr/kb-layout-evaluation (MIT), matey-jack/keylayout-eval (MIT), kanalyzer, ergoanalyzer, a Vue remake of KLA, Thai, pinyin and Russian tools built on dariogoetz, klopt. | —                                                                                              |
+| **chogalyzer**, `Lenchog/chogalyzer`                                                                     | none, Rust, 2026-06             | Analyzer and generator with magic-key rules; no documentation.                                                                                                                                                                                                                                                                                                                              | **unverified**                                                                                 |
+| Smaller or dormant                                                                                       |                                 | keyboard-genetics (`kaievns`, the optimizer behind Halmak, 2016), yak-layout (`wincent`, MIT), keyrita-core (`kayoscode`), d3dat/keyboard-layout-analyzer (MIT, Russian), keynergy / kcli (dormant since 2022), bclnr/kb-layout-evaluation (MIT), matey-jack/keylayout-eval (MIT), kanalyzer, ergoanalyzer, a Vue remake of KLA, Thai, pinyin and Russian tools built on dariogoetz, klopt. | —                                                                                              |
 
 Corrections to the entries above: Keysolve's live repositories are
 `GalileoBlues/keysolve-web` (GPL-3.0) and `GalileoBlues/Keysolve2` (a mirror
-kept with permission, no licence); Halmak is `kaievns/halmak` (MIT); keygen,
-km_metrics and SteveP's KLA fork publish no licence file. No trace was found of
+kept with permission, no license); Halmak is `kaievns/halmak` (MIT); keygen,
+km_metrics and SteveP's KLA fork publish no license file. No trace was found of
 « Pinelyzer », rulyzer, optimak, kloak, KLAtest, Oxidizer, mana, a genkey port
-in Rust, or an analyser on Getreuer's site or on layouts.wiki (guides only).
+in Rust, or an analyzer on Getreuer's site or on layouts.wiki (guides only).
 
-Of these, the Cyanophage optimiser is now reproduced (it has a single score,
+Of these, the Cyanophage optimizer is now reproduced (it has a single score,
 a public formula and word lists in French). keycraft could not be built here
 (no Go toolchain on this PC) and its score is relative to its own layout set;
 shirolyzer's score is undocumented and changes every week: both are TODO, with
@@ -352,7 +352,7 @@ a recommendation in section 10.
 
 ### Fidelity of the reproductions shown in the Studio
 
-The Studio shows each analyser's own score beside Ergopti's
+The Studio shows each analyzer's own score beside Ergopti's
 (packages/analysis/analyzer/docs/analyser-scores.md, `analyser_scores.js`). Each was checked
 against the real tool, run locally on our texts (`node
 tools/dev/measure/verify-analyser-scores.cjs`, maintainer tool; the texts are the
@@ -363,7 +363,7 @@ corpus is stored). A gap is ours minus the tool's, in the tool's own unit;
 never chosen: it is the tool's printed rounding, the floating point of two
 summation orders, or the named approximation.
 
-| Analyser (how checked)                                                                       | Points    | Metric                                                                      | Mean gap                                                 | Largest gap                       | Source of the gap left                                                                                                  |
+| Analyzer (how checked)                                                                       | Points    | Metric                                                                      | Mean gap                                                 | Largest gap                       | Source of the gap left                                                                                                  |
 | -------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | KLA (its own `analyzer.js`, run on the same texts in an earlier session)                     | 5 vectors | score (parts not printed)                                                   | < 5e-5 (1e-9 on `the`)                                   | < 5e-5                            | its 4-decimal print                                                                                                     |
 | SteveP's KLA (its own code)                                                                  | 5 vectors | score                                                                       | < 5e-5                                                   | < 5e-5                            | 4-decimal print                                                                                                         |
@@ -379,12 +379,12 @@ summation orders, or the named approximation.
 | Keyboard Layout Optimizer (its `evaluate`, 8c8ec9f; 5 texts × 8 layouts)                     | 40        | total cost and each of its 12 weighted metrics                              | < 1e-9                                                   | < 1e-9                            | floating point                                                                                                          |
 | cmini (its `util/analyzer.py`; 5 texts × 13 layouts)                                         | 65        | SFB, alternation, rolls, one-hands, redirects, bad redirects, SFS, hand use | < 1e-14                                                  | 7e-15                             | floating point                                                                                                          |
 | a200 (its `src/analyzer.py`, AVG mode; 5 texts × 10 layouts)                                 | 50        | its 16 statistics                                                           | < 1e-14                                                  | 1.4e-14                           | floating point                                                                                                          |
-| Ergo-L analyser and Kalamine statistics (its own `layout-analyzer.js` on its en+fr tables)   | 2 vectors | SFB, SKB, LSB, scissors, rolls, SFS, SKS, redirects, finger and hand load   | < 1e-6 (Ergo-L), < 1e-4 (QWERTY)                         | 0.001 (load)                      | its 6- and 4-decimal output; its rounded tables sum to slightly less than 100                                           |
-| **Cyanophage optimiser** (its own `optimiser.js` and `worker.js`; 6 word lists × 10 layouts) | 60        | score                                                                       | 0.79 %                                                   | 3.7 % (code)                      | a slip of its worker (a bigram with a character the layout lacks reads the previous bigram's key); without it 1e-9      |
+| Ergo-L analyzer and Kalamine statistics (its own `layout-analyzer.js` on its en+fr tables)   | 2 vectors | SFB, SKB, LSB, scissors, rolls, SFS, SKS, redirects, finger and hand load   | < 1e-6 (Ergo-L), < 1e-4 (QWERTY)                         | 0.001 (load)                      | its 6- and 4-decimal output; its rounded tables sum to slightly less than 100                                           |
+| **Cyanophage optimizer** (its own `optimiser.js` and `worker.js`; 6 word lists × 10 layouts) | 60        | score                                                                       | 0.79 %                                                   | 3.7 % (code)                      | a slip of its worker (a bigram with a character the layout lacks reads the previous bigram's key); without it 1e-9      |
 |                                                                                              |           | SFB, pSFB, rSFB, pinky–ring scissors, SFS, effort, vowels, hand balance     | < 1e-9                                                   | < 1e-9                            | floating point                                                                                                          |
 |                                                                                              |           | scissors / wide scissors / LSB (points of its %)                            | 0.09 / 0.09 / 0.21                                       | 0.55 / 0.73 / 1.10                | the same slip                                                                                                           |
 
-Kalamine's statistics are the Ergo-L analyser's code (section 4); its Python
+Kalamine's statistics are the Ergo-L analyzer's code (section 4); its Python
 package computes none, so the Ergo-L check covers both. Not reproduced:
 keycraft (Go, its score scales each metric against its own layout set: no Go
 toolchain here), shirolyzer (undocumented score), LayerBench (ZMK keymap
@@ -428,15 +428,15 @@ below are where the tools disagree.
 - **KLA**: speed (115 layouts in about 0.3 s from cached tables instead of a
   simulation of the whole text per layout), dead keys, AltGr layers, skipgrams,
   scissors, lateral stretches, rolls and redirects (KLA has none), a score that
-  rewards rolls instead of penalising every same-hand press, French corpora, and
+  rewards rolls instead of penalizing every same-hand press, French corpora, and
   the installable layout (the editor compiles it for Windows, macOS and Linux).
 - **KLAnext**: instant ranking (KLAnext re-reads the corpus for every selected
   layout), open source, the score's every contribution shown and every weight
   editable, lateral stretches, scissors and finger load in the score (KLAnext
-  ignores them), the user's own text analysed in the page and, in the app, the
+  ignores them), the user's own text analyzed in the page and, in the app, the
   user's own typing; and again the generated installable layout, where KLAnext
   only produces JSON.
-- **Ergo-L analyser and Kalamine**: any text (Ergo-L offers two books), capitals,
+- **Ergo-L analyzer and Kalamine**: any text (Ergo-L offers two books), capitals,
   digits, Shift and AltGr counted (Ergo-L lower-cases the corpus and drops
   digits), a real fingering per keyboard (ISO, ANSI, ortholinear, angle mod;
   Ergo-L's geometry selector changes only the drawing), the distance metric,
@@ -452,11 +452,11 @@ below are where the tools disagree.
   speed is the one model this engine does not reproduce in its own score (it
   reports SFB and distance separately; the Studio shows genkey's and
   Oxeylyzer's own scores beside it).
-- **dariogoetz's optimiser**: the same layer and modifier coverage, with far
-  fewer and documented weights, each contribution shown; no optimiser yet (a
+- **dariogoetz's optimizer**: the same layer and modifier coverage, with far
+  fewer and documented weights, each contribution shown; no optimizer yet (a
   possible next step: swap search on the same engine).
 
-### Ideas from the other analysers that our score lacks (2026-11-19)
+### Ideas from the other analyzers that our score lacks (2026-11-19)
 
 Read while reproducing each tool exactly. Items 1 to 5 are in the engine
 since 2026-11-19 (`sfb_distance` with the finger factors, `pinky_ring`,
@@ -486,7 +486,7 @@ Moving weight onto them is left to the maintainer (section 11, TODO).
 4. **Floors per term** (Cyanophage: an SFB share under 0.3 %, a hand imbalance
    under 1 point cost nothing). It keeps tiny differences between good layouts
    from deciding the rank. Recommended as an optional floor per weight in
-   `score_weights.json`, default 0 (today's behaviour), shown in the score
+   `score_weights.json`, default 0 (today's behavior), shown in the score
    settings.
 5. **Scores relative to a reference** (keycraft: each metric scaled by the
    median and interquartile range of its layout set; Alt Alpha Ranker: each
@@ -501,14 +501,14 @@ Moving weight onto them is left to the maintainer (section 11, TODO).
 7. **Rejected**: Cyanophage's « vowels on one hand » (a design preference, not
    a cost), carpalx's and Cyanophage's drop of rare triads (it discards data
    to save time the tables do not need), KLA's per-press same-hand penalty
-   (it penalises rolls).
+   (it penalizes rolls).
 
 ## 11. Default weights
 
 The weights are stored once in
 `static/ergopti_plus/_shared/layouts/data/analysis/score_weights.json`. A weight
 is the number of score points one unit of the metric is worth (one percentage
-point, or one millimetre); the metric's direction gives the sign. Their
+point, or one millimeter); the metric's direction gives the sign. Their
 magnitudes are set so that the typical spread of each metric between good and
 bad layouts on the reference corpora weighs as the tools above weigh it.
 
@@ -533,8 +533,8 @@ bad layouts on the reference corpora weighs as the tools above weigh it.
 | pinky_load       |    0.3 | Ergo-L criterion 2 (spare the pinkies); genkey/Oxeylyzer finger weights make the pinky the weakest finger.                                            |
 | modifier_usage   |    0.5 | dariogoetz modifier_usage 100; KLA counts Shift presses.                                                                                              |
 | altgr_usage      |      2 | The AltGr layer on top of modifier_usage (2.5 in all): a thumb chord, as dear as a dead key (agent, 2026-11-18).                                      |
-| dead_key_usage   |      2 | The extra press of a dead-key sequence, above an off-centre direct key, below an SFB (agent, 2026-11-18; was 0.5).                                    |
-| outer_column     |      1 | Maintainer: the 7th right-hand column is penalised twice (distance and compact fitness), and shown on its own.                                        |
+| dead_key_usage   |      2 | The extra press of a dead-key sequence, above an off-center direct key, below an SFB (agent, 2026-11-18; was 0.5).                                    |
+| outer_column     |      1 | Maintainer: the 7th right-hand column is penalized twice (distance and compact fitness), and shown on its own.                                        |
 | unsupported      |      5 | A character the layout cannot type removes its n-grams from every other metric, which would flatter the layout; Ergo-L warns at 0.5 %.                |
 | compact_fit      |    0.1 | Maintainer requirement; 1 point per 10 % of characters lost on a compact board.                                                                       |
 | char_coverage    |    0.1 | Maintainer requirement (Bépo and Optimot gain); 1 point per 10 % of the reference set.                                                                |
@@ -543,7 +543,7 @@ bad layouts on the reference corpora weighs as the tools above weigh it.
 
 These weights are **decided by the agent, to review by the maintainer**. The
 Studio lets every user change each weight and restore the defaults; the score
-of every layout is recomputed without re-analysing (`LAYOUT_ANALYSIS.rescore`).
+of every layout is recomputed without re-analyzing (`LAYOUT_ANALYSIS.rescore`).
 Since 2026-11-21, `sfb`, `row_jump` and `distance` are graded costs, the
 alternation reward has a switch and same-hand runs a progressive scale
 (`hand_run`, maintainer decisions): their scale, grounded in Cyanophage,
@@ -556,7 +556,7 @@ Measured with the engine on an ISO board, the whole library (115 layouts) in
 about 0.3 s per corpus. French: `static/corpus/original/fr/corpus_nemolivier.txt`
 (2.5 MB); English: `static/corpus/original/en/don_quixote_ormsby.txt`
 (2.2 MB; it replaced a synthetic text deleted with the corpora of unknown
-licence). A layout of the imported library has only its alphabetic block (no
+license). A layout of the imported library has only its alphabetic block (no
 accents): its `unsupported` share shows what it cannot type. The keys
 outside the block keep QWERTY's characters the block did not place, and the
 QWERTY characters the block displaced (Dvorak's / and ?) take the free cells
@@ -590,7 +590,7 @@ Colemak 1.5 %).
 
 `static/ergopti_plus/_shared/layouts/data/analysis/layout_library.json` holds
 104 alphabetic blocks: 72 from the Oxeylyzer layout set (Apache-2.0
-repository; the `data-files` branch has no licence file of its own) and, for 32
+repository; the `data-files` branch has no license file of its own) and, for 32
 classics that set lacks (Graphite, Minimak, Asset, Capewell, BEAKL, Hands Down
 Neu…), from cmini (GPL-3.0 repository, user-submitted data; the Discord user
 ids were not imported); cmini's APT, Gallium and Hands Down Reference were
@@ -603,7 +603,7 @@ layout already there, 16 have characters on keys the library's keyboards have
 no code for (12 ErgoDox files, TypeMatrix, AOEYK, the full Arensito and the
 ANSI copy of BvoFRak 1.0, whose ISO copy is imported), one places letters
 twice (Ina) and two
-are left out by judgement (an older Neo 2 file without umlauts, a second copy
+are left out by judgment (an older Neo 2 file without umlauts, a second copy
 of Programmer Dvorak); `not_imported` lists each with its reason. The codegen
 adds the six registry layouts and the reference QWERTY and AZERTY with all
 their layers and dead keys: 165 layouts. Each entry names its `source` and
@@ -698,7 +698,7 @@ that may only grow and a checked credit for each):
   in with the model's thumb keys the same day (below). The matrix, ortho and
   ErgoDox copies that put letters on combos or outer columns, and Neu's janiso
   and ErgoDox files, are listed with their reason; Neu stays cmini's.
-- **KLAnext** (klanext.keyboard-design.com, version 0.06; no licence
+- **KLAnext** (klanext.keyboard-design.com, version 0.06; no license
   published, user-submitted files): its `db.js` lists 723 layout files, of
   which 711 answered (read as data, never run, through the Studio's KLA
   reader). 434 layouts are new (430 English, Navarre's 1907 and 2023 French
@@ -706,13 +706,13 @@ that may only grow and a checked credit for each):
   fingering (ring and middle on the first bottom keys). 142 repeat a library
   layout, the others place letters off the library's keys or on two keys, or
   could not be read; `not_imported` lists each. Its ISO QWERTY, whose N and
-  M are swapped, is left out by judgement. Each is credited to the author its
+  M are swapped, is left out by judgment. Each is credited to the author its
   file names (basis « collection »); its corpus texts are not stored.
 - **bépo and the French layouts of xkeyboard-config** (`symbols/fr` at
   f4d3ed8b, MIT, read with the libX11 Compose table as on 2026-11-18): the
   AFNOR AZERTY (NF Z71-300), the legacy fr-latin9 AZERTY, the Macintosh and
   US-symbol AZERTYs, the French US with dead keys, Francis Leboutte's
-  Dvorak-fr (X11 licence in the file; the debian-legal thread above is about
+  Dvorak-fr (X11 license in the file; the debian-legal thread above is about
   this layout, to review by the maintainer) and the ISO (angle) Ergo-L, whose
   1DK the XKB file types through ISO_Level5 and is taken from the registry's
   Ergo-L (its ë, 1DK twice, is a chain the library cannot state). bépo 1.0rc2
@@ -733,7 +733,7 @@ that may only grow and a checked credit for each):
   1DK typed twice (their ë, ï) is a chain the library's dead_rules cannot
   state. Kalamine's own `layouts/` hold only its QWERTY demos (ansi, intl,
   prog).
-- **cyanophage** (cyanophage.github.io at b02780b39d, no licence published):
+- **cyanophage** (cyanophage.github.io at b02780b39d, no license published):
   the 53 layouts of its `index.html` and `index2.html`, each a 3 × 11 string
   and a thumb key read as text, enter as alphabetic blocks (the codegen adds
   the US number row and Shift pairs): 11 are new (Gallium, its Hands Down
@@ -937,7 +937,7 @@ characters, and English Alice) before and after:
 
 The library holds 793 layouts (VCKB and VCKB2 joined on 2026-11-25).
 
-**The Ergo-L family and its francophone neighbours, read again from their
+**The Ergo-L family and its francophone neighbors, read again from their
 upstreams** (2026-11-25, the maintainer's « are our layouts the most complete
 possible, notably from the Ergo-L repository? »). The Ergo-L repository's
 `main` is still 03c6c7c8b3, the commit imported on 2026-11-19; its history
@@ -968,25 +968,25 @@ keymap and dead keys equal the Ergo-L repository's HyperTexte 1DFH 1.1.2 (only
 the name and version differ), and its 2.1.2 equals the Ergo-L repository's
 `ergo_1dk.json`.
 
-| Layout                    | Source (licence)                                                                     | Before                                    | After                                                         |
+| Layout                    | Source (license)                                                                     | Before                                    | After                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------- |
 | Ergo-L 1.0.2              | registry (ergol-v1.0.2 keylayout, WTFPL)                                             | held, complete                            | unchanged (latest release)                                    |
 | Ergo-L (ISO)              | xkeyboard-config `fr(ergol_iso)` (MIT)                                               | held, ë ï missing (ISO_Level5 chain)      | unchanged                                                     |
 | Ergo-L 0.7 LTS            | ergol 4eaf924e61 `0_7_0/ergol.json` (WTFPL)                                          | missing                                   | added; 0.6 (`layouts/ergolv06.json`) has its letters, listed  |
 | Ergo-L 0.5, 0.4, 0.2, 0.1 | ergol 4eaf924e61 `layouts/ergolv05`, `v03_4`, `v02`, `v01.json` (WTFPL)              | missing                                   | added (0.3 has 0.4's letters)                                 |
 | Ergo-L 0.99.2, 0.99.3     | ergol `0_99_2/` (main), `layouts/ergol_0_99_3.toml` (dev branch only)                | missing                                   | not added: 0.7 LTS's letters and digits                       |
-| Erglace 0.4.0 (Lysquid)   | ergol 03c6c7c8b3 `keymaps/fr/erglace.json` = Lysquid/Erglace v0.4.0 (no licence)     | held, chains missing                      | complete; Lysquid's tags 0.2.0–0.3.3 have its letters         |
-| Erglace 0.1               | Lysquid/Erglace tag v0.1.0 `erglace.toml` (no licence)                               | missing                                   | added                                                         |
-| Erglace-ng 0.9.0, 0.10.0  | cyxae/erglace-ng cda815539f `erglace-ng.toml`, `-hum.toml` (no licence, archived)    | missing                                   | added 2026-12-09 (0.10.0: its Hummingbird variant)            |
-| Erglace (JF)              | cmoinard/Erglace 5ec95161ac `erglace.toml` 0.6.19 (no licence)                       | 0.6.17 (Ergo-L copy), outdated            | updated to 0.6.19 (its `dist/erglace.json` is stale: built)   |
+| Erglace 0.4.0 (Lysquid)   | ergol 03c6c7c8b3 `keymaps/fr/erglace.json` = Lysquid/Erglace v0.4.0 (no license)     | held, chains missing                      | complete; Lysquid's tags 0.2.0–0.3.3 have its letters         |
+| Erglace 0.1               | Lysquid/Erglace tag v0.1.0 `erglace.toml` (no license)                               | missing                                   | added                                                         |
+| Erglace-ng 0.9.0, 0.10.0  | cyxae/erglace-ng cda815539f `erglace-ng.toml`, `-hum.toml` (no license, archived)    | missing                                   | added 2026-12-09 (0.10.0: its Hummingbird variant)            |
+| Erglace (JF)              | cmoinard/Erglace 5ec95161ac `erglace.toml` 0.6.19 (no license)                       | 0.6.17 (Ergo-L copy), outdated            | updated to 0.6.19 (its `dist/erglace.json` is stale: built)   |
 | Erglace (JF) 0.6.17       | ergol 03c6c7c8b3 `keymaps/fr.contrib/erglace_jf.json`                                | held as « Erglace (JF) »                  | kept as a version                                             |
-| Erglace (JF) 0.6.14, 13   | cmoinard/Erglace `Historique/0.6.14`, `0.6.13` (no licence)                          | missing                                   | added (its `Historique/0.4.0` is Lysquid's 0.4.0)             |
+| Erglace (JF) 0.6.14, 13   | cmoinard/Erglace `Historique/0.6.14`, `0.6.13` (no license)                          | missing                                   | added (its `Historique/0.4.0` is Lysquid's 0.4.0)             |
 | Erglace (Nuke) 0.5.0      | ergol `keymaps/fr.contrib/erglace_nuke.json`                                         | held, credited to Lysquid, chains missing | complete, credited to Nuclear-Squid                           |
 | Erglace (Wismill)         | ergol.org Erglace page (1DK under a thumb)                                           | missing                                   | not added: no file found                                      |
 | Ergaie 0.1.9              | ergol `keymaps/fr.contrib/ergaie.json` = MacDamien/Ergaie `layouts/ergaie.json`      | held, Greek missing                       | complete (upstream 0.1.9.7: the same keymap)                  |
-| Ergaie (miroir)           | MacDamien/Ergaie 4bb64d98eb `layouts/ergaie_miroir.json` (no licence)                | missing                                   | added                                                         |
+| Ergaie (miroir)           | MacDamien/Ergaie 4bb64d98eb `layouts/ergaie_miroir.json` (no license)                | missing                                   | added                                                         |
 | Ergaie 0.1.0, prototypes  | ergol `data/layouts/ergaie.toml` (2024-02), MacDamien `layouts/prototypes/`          | missing                                   | not added: superseded draft and unpublished experiments       |
-| Bépolar 0.7.0             | ergol `keymaps/fr/bepolar.json` = Ced-C/Bepolar `dist/bepolar.json` (no licence)     | held, chains missing                      | complete (same keymap upstream)                               |
+| Bépolar 0.7.0             | ergol `keymaps/fr/bepolar.json` = Ced-C/Bepolar `dist/bepolar.json` (no license)     | held, chains missing                      | complete (same keymap upstream)                               |
 | Colemak French Touch      | cedricr/colemak-french-touch e3bfbd4385 `dist/colemkft.json` 0.4 (MIT)               | 0.3.1 (Ergo-L copy), outdated             | updated to 0.4; 0.3.1 has its letters, listed                 |
 | Béopy 1.0.0, 1DFH 1.2.1   | ergol `keymaps/fr.contrib/beopy.json`, `beopy-l.json` (WTFPL)                        | held; 1DFH's Greek missing                | complete (Béopy's file states no diaeresis: ë ï as upstream)  |
 | Kazerty 1.0               | ergol `keymaps/fr.contrib/kazerty.json` (WTFPL)                                      | held, 1DK twice missing                   | complete                                                      |
@@ -1028,11 +1028,11 @@ and must be re-read before it is quoted elsewhere. **Not legal advice.**
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | debian-legal thread « The copyright of a keyboard mapping and its implementation » (Josselin Mouette, March 2009), https://lists.debian.org/debian-legal/2009/03/msg00053.html and replies msg00054–00069 | About Francis Leboutte's French Dvorak: Mouette argues that under European law copyright on a mapping does not reach an independent implementation; one reply finds a mapping « doesn't appear to be covered by copyright »; another advises caution. The likeliest match for the discussion the maintainer recalls (seen through search snippets). | Opinions, not authority; shows the doubt is old and real.                                                                            |
 | freedesktop bug 15407 (2008), https://bugs.freedesktop.org/show_bug.cgi?id=15407                                                                                                                          | The same dispute in xkeyboard-config: the author claims an original work, the packager answers that layouts are not subject to copyright.                                                                                                                                                                                                           | A real case of an author asserting rights.                                                                                           |
-| CJEU, C-406/10, _SAS Institute v World Programming_, Grand Chamber, 2 May 2012, ECLI:EU:C:2012:259                                                                                                        | The functionality of a program, its programming language and its data file formats are not a form of expression protected by the Software Directive; protecting them would monopolise ideas. It leaves open protection of other material as a work if it is its author's own intellectual creation.                                                 | Limits protection of the implementation side; does not settle whether a layout is itself a « work ».                                 |
+| CJEU, C-406/10, _SAS Institute v World Programming_, Grand Chamber, 2 May 2012, ECLI:EU:C:2012:259                                                                                                        | The functionality of a program, its programming language and its data file formats are not a form of expression protected by the Software Directive; protecting them would monopolize ideas. It leaves open protection of other material as a work if it is its author's own intellectual creation.                                                 | Limits protection of the implementation side; does not settle whether a layout is itself a « work ».                                 |
 | Database Directive 96/9/EC, art. 7; CJEU C-203/02 _British Horseracing Board v William Hill_ (9 November 2004)                                                                                            | The sui generis right needs a substantial investment in obtaining, verifying or presenting contents, not in creating them.                                                                                                                                                                                                                          | A single layout is no database; copying a whole collection wholesale is the residual risk, hence one arrangement at a time.          |
 | 17 U.S.C. §102(b); _Lotus v. Borland_, 49 F.3d 807 (1st Cir. 1995)                                                                                                                                        | No protection for a « system » or « method of operation »; a menu command hierarchy is an uncopyrightable method of operation.                                                                                                                                                                                                                      | Strong analogy in the United States, binding in one circuit.                                                                         |
 | US Copyright Office Review Board, « AEIOU Keyboard » (30 November 2017), https://www.copyright.gov/rulings-filings/review-board/docs/aeiou.pdf                                                            | Registration of a key arrangement refused for lack of « the authorship necessary to support copyright claims ».                                                                                                                                                                                                                                     | The most direct statement found; an agency decision, not a court ruling.                                                             |
-| Project statements                                                                                                                                                                                        | Bépo is distributed under CC-BY-SA and GFDL (Ergodis leaflet, 2014); the Dvorak patent US 2,040,248 (1936) has long expired; Colemak is described as public domain by secondary sources only; Workman states no licence for the layout; Kalamine's MIT licence covers the tool, not the layouts.                                                    | The projects license their files; none shows a right over the arrangement. Crediting authors and naming their licence costs nothing. |
+| Project statements                                                                                                                                                                                        | Bépo is distributed under CC-BY-SA and GFDL (Ergodis leaflet, 2014); the Dvorak patent US 2,040,248 (1936) has long expired; Colemak is described as public domain by secondary sources only; Workman states no license for the layout; Kalamine's MIT license covers the tool, not the layouts.                                                    | The projects license their files; none shows a right over the arrangement. Crediting authors and naming their license costs nothing. |
 
 Limits: no court has ruled on a keyboard layout as such; an author could argue
 in the European Union that an arrangement is an original creation; the layout's
@@ -1137,21 +1137,21 @@ marked « to verify ».
 |     5 | B, I, U       | Bold, italic, underline in every rich-text editor (the maintainer wants them on the left).          |
 |     4 | K, N, O, P, R | Insert link / VS Code chord and command palette; new; open; print or quick open; reload.            |
 |     3 | L, Q, H, D    | Address bar or select line; quit (macOS); replace (Windows) or hide (macOS); bookmark or duplicate. |
-|     2 | E, G          | Search bar or centre; find next or go to line.                                                      |
-|     1 | J, M          | Downloads or join lines; minimise.                                                                  |
+|     2 | E, G          | Search bar or center; find next or go to line.                                                      |
+|     1 | J, M          | Downloads or join lines; minimize.                                                                  |
 
 With this table, Ergopti scores 53.8 %. It already has B, I and U on the left,
 but S (save) and F (find) are on the right. The weight stays at 0.15: on the
 French reference corpora `shortcut_left` is 5.6–5.7 % of Ergopti's absolute
 contributions, and 5.1 % on English. Both are inside the maintainer's 5–10 %.
 
-## 18. Corpus licences
+## 18. Corpus licenses
 
 On 2026-11-14 the maintainer asked for every corpus in `static/corpus` to be
-usable in the analyser, with its attribution shown, and then set the rule:
-keep only the texts whose licence is clearly compatible and recorded, and
+usable in the analyzer, with its attribution shown, and then set the rule:
+keep only the texts whose license is clearly compatible and recorded, and
 delete the others. The register `static/corpus/register.json` keeps the
-source, licence, attribution, status and evidence of each text, and the
+source, license, attribution, status and evidence of each text, and the
 codegen refuses to ship a text it does not clear.
 
 | Status  | Texts                                                                                                                                                                                                                                                                                  |
@@ -1168,13 +1168,13 @@ Notes:
   marked CC BY-SA 1.0 with the required credit.
 - The Hello World files are a 2004 snapshot of a collection placed under MIT
   in 2017.
-- Leipzig: the maintainer chose CC BY 4.0. The licence page could not be read
+- Leipzig: the maintainer chose CC BY 4.0. The license page could not be read
   from the build container, and third parties cite recent releases as CC BY
   4.0 and older ones as CC BY-NC 4.0. The Wikipédia sample also credits
   Wikipédia's contributors.
 - The e-mails come from the bépo corpus archive (source confirmed), but no
-  licence is granted and they hold personal data.
-- Leipzig's licence page could still not be read: wortschatz.uni-leipzig.de
+  license is granted and they hold personal data.
+- Leipzig's license page could still not be read: wortschatz.uni-leipzig.de
   answers with an anti-bot challenge (Anubis) that asks automated clients to
   stay out, so the maintainer has to read it.
 - KLAnext's « Copyright » section licenses « all images used and generated

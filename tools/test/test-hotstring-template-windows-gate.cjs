@@ -27,7 +27,7 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
 const assert = require('assert');
 const fs = require('fs');
@@ -37,6 +37,7 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadTemplatePage } = require('./lib/hotstring-template-scripts.cjs');
 const { shared, REPO_ROOT } = require('../lib/paths.cjs');
+const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const read = (relative) => fs.readFileSync(shared(relative), 'utf8');
 const registry = JSON.parse(read('hotstrings/data/template_variables.json'));
@@ -218,7 +219,7 @@ assert.strictEqual(saved.output, 'Hello {clipboard}', 'windows: and its text as 
 
 // 4. The AutoHotkey sources.
 const WINDOWS = path.join(REPO_ROOT, 'apps/ergoptia/src/windows');
-const ahk = (relative) => fs.readFileSync(path.join(WINDOWS, relative), 'utf8');
+const ahk = (relative) => fs.readFileSync(testPath('windows', relative), 'utf8');
 const loader = ahk('core/text/engine/toml/loader.ahk');
 assert.match(
 	loader,
@@ -291,8 +292,10 @@ for (const name of ahk(
 	'tests/unit/hotstrings/engine/personal/test_toml_template_entry.ahk'
 ).matchAll(/^Test\("([^"]+)"/gm))
 	assert.ok(design.includes(name[1]), `the Windows section does not list the test "${name[1]}"`);
-const runAll = ahk('tests/run_all.ahk');
-for (const name of fs.readdirSync(path.join(WINDOWS, 'tests/unit/hotstrings/engine/template')))
+const runAll = windowsSuite();
+for (const name of fs.readdirSync(
+	path.dirname(testPath('windows/tests/unit/hotstrings/engine/template/test_choices.ahk'))
+))
 	assert.ok(
 		runAll.includes(`#Include unit/hotstrings/engine/template/${name}`),
 		`tests/run_all.ahk runs ${name}`

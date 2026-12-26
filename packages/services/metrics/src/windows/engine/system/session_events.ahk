@@ -13,30 +13,25 @@ KL_LogSession(kind, duration_ms := unset, PublishCommit := 0, FrozenClose := uns
 				|| !(kind == FrozenClose.Kind) || duration_ms != FrozenClose.Duration
 				|| PublishCommit != FrozenClose.CommitFn
 			return false
-		RejectedBySuspend := false
-		return KL_AppendLog(FrozenClose.Entry, &RejectedBySuspend, PublishGuard?, PublishCommit, FrozenClose)
+		return KL_AppendLog(FrozenClose.Entry, , PublishGuard?, PublishCommit, FrozenClose)
 	}
 	e := Map("type", kind)
 	if IsSet(duration_ms)
 		e["duration_ms"] := duration_ms
-	if HasMethod(PublishCommit, "Call") {
-		RejectedBySuspend := false
-		return KL_AppendLog(e, &RejectedBySuspend, PublishGuard?, PublishCommit)
-	}
-	RejectedBySuspend := false
-	return KL_AppendLog(e, &RejectedBySuspend, PublishGuard?)
+	if HasMethod(PublishCommit, "Call")
+		return KL_AppendLog(e, , PublishGuard?, PublishCommit)
+	return KL_AppendLog(e, , PublishGuard?)
 }
 
 
 KL_LogShortcut(shortcut_key, app_name := "Unknown", PublishGuard := unset) {
     if (shortcut_key = "")
         return
-	RejectedBySuspend := false
     return KL_AppendLog(Map(
         "type", "shortcut",
         "key",  shortcut_key,
         "app",  app_name
-    ), &RejectedBySuspend, PublishGuard?)
+    ), , PublishGuard?)
 }
 
 

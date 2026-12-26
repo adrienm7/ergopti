@@ -19,7 +19,7 @@ const {
 	mutationBudgetMinutes,
 	dryRunNumbers,
 	projectedSeconds
-} = require('../ci/mutation-rehearsal.cjs');
+} = require('../ci/drills/mutation-rehearsal.cjs');
 
 const workflow = fs.readFileSync(
 	require('../lib/repo-paths.cjs').abs('github.workflows', 'ci-common.yml'),
@@ -46,7 +46,7 @@ assert.ok(projectedSeconds({ mutants: 5700, runMs: 1000 }, 2) > 30 * 60);
 // The same lot at three workers fits the budget main now gives it.
 assert.ok(projectedSeconds({ mutants: 5700, runMs: 1000 }, 3) <= budget * 60);
 
-const matrix = require('../ci/js-feature-matrix.cjs');
+const matrix = require('../ci/scope/js-feature-matrix.cjs');
 const inventory = { features: ['menus'] };
 for (const [ref, suite] of [
 	['refs/heads/main', 'mutation'],

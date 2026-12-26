@@ -36,7 +36,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
-const { scriptTokens, stripComments } = require('../lib/script-source.cjs');
+const { scriptTokens, stripComments } = require('../lib/drivers/script-source.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');

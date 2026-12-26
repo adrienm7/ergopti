@@ -26,7 +26,7 @@
 ---    user (--activate-only), exactly the split install.sh keeps between its
 ---    privileged writes and the desktop activation.
 --- 4. A Flatpak cannot reach the host's pkexec and root cannot read an
----    AppImage's FUSE mount: there the action is greyed with its reason
+---    AppImage's FUSE mount: there the action is grayed with its reason
 ---    (M.capability), never offered to fail.
 --- 5. pkexec absent, an authentication dismissed or refused (pkexec exits 126
 ---    or 127) and a failed script each have their failure code: no fallback.
@@ -119,7 +119,7 @@ end
 --- @param install_kind string|nil The installation kind (updater/engine/installer.lua resolve).
 --- @return table { scope, ids?, reason }
 function M.capability(install_kind)
-	-- The reason the page shows for a greyed « Install for all users », as the
+	-- The reason the page shows for a grayed « Install for all users », as the
 	-- macOS and Windows decisions name theirs.
 	if SANDBOXED_KINDS[install_kind] then
 		return { scope = "none", reason = "layout_manager.reason_system_install_linux_sandbox" }

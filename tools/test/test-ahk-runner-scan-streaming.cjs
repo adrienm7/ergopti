@@ -56,9 +56,9 @@ function run(runners, files, { tracked = Object.keys(files), streaming = false }
 				require(name) {
 					if (name === 'fs') return fakeFs;
 					if (name === 'path') return path;
-					if (name === '../lib/driver-files.cjs')
+					if (name === '../lib/drivers/driver-files.cjs')
 						return { filesUnder: () => runners.map((file) => path.join(root, file)) };
-					if (name === '../lib/git-paths.cjs')
+					if (name === '../lib/host/git-paths.cjs')
 						return {
 							gitPaths(cwd, args) {
 								assert.equal(cwd, root);

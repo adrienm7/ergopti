@@ -21,11 +21,11 @@ const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const { REPO, repoPaths, withTree, runScript, read } = require('../helpers/script-tree.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-terminators.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/hotstrings/codegen-terminators.cjs`;
 const SHARED = repoPaths.rel('ergoptia.shared');
 const SPEC = `${SHARED}/core/text/data/domain/Terminators.spec.js`;
 const AHK = `${repoPath('{ergoptia.windows}')}/_generated/terminators.ahk`;
-const LUA = `${SHARED}/layouts/engine/layers/terminators_catalogue.lua`;
+const LUA = `${repoPaths.rel('layouts')}/_generated/common/engine/layers/terminators_catalogue.lua`;
 const JS = `${SHARED}/ui/_generated/terminators.js`;
 
 // ==========================================

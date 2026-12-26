@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../../lib/repo-paths.cjs');
-const products = require('../../../lib/products.cjs');
+const products = require('../../../lib/product/products.cjs');
 const h = require('./video-harness.cjs');
 
 const SHARED = '/repo/apps/e/shared';

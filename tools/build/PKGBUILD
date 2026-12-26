@@ -8,7 +8,7 @@
 # fills its version, tag and checksum placeholders from the tarball a release
 # ships, and the release attaches the rendered PKGBUILD with ergoptia.install.
 # Its maintainer, description, website and desktop entry come from
-# tools/lib/app-metadata.cjs, shared with every other package.
+# tools/lib/product/app-metadata.cjs, shared with every other package.
 #
 # Build with:  makepkg -si   (in a folder holding PKGBUILD and ergoptia.install)
 

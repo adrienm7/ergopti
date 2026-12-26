@@ -254,7 +254,7 @@ test('every collection states a licence its table names', () => {
 	const known = api.licenceCheck(libraryMeta());
 	assert.equal(known('mit', 'x'), 'mit');
 	assert.equal(known(null, 'x'), null);
-	assert.throws(() => known('gpl', 'here'), /here: layout_library\.json has no licence gpl/);
+	assert.throws(() => known('gpl', 'here'), /here: layout_library\.json has no license gpl/);
 	for (const change of [
 		(l) => delete l.sources.col.licence_id,
 		(l) => (l.sources.col.reencoded = 'no')
@@ -265,7 +265,7 @@ test('every collection states a licence its table names', () => {
 	}
 	const unknown = libraryMeta();
 	unknown.sources.col.licence_id = 'gpl';
-	assert.throws(() => api.licenceCheck(unknown), /source col: .* no licence gpl/);
+	assert.throws(() => api.licenceCheck(unknown), /source col: .* no license gpl/);
 });
 
 test('a credit writes its authors, year, address, licence and basis', () => {
@@ -349,6 +349,6 @@ test('a duplicate id, a stray credit or an unknown licence is refused', () => {
 	);
 	assert.throws(
 		() => build(library(), {}, { reg: 'author = "A"\nlicence = "gpl"\n' }),
-		/reg: .* no licence gpl/
+		/reg: .* no license gpl/
 	);
 });

@@ -49,23 +49,23 @@
 
 'use strict';
 
-const { fillCatalogue } = require('../lib/products.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
 
-require('../lib/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
+require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const fs = require('fs');
 const path = require('path');
 // The Linux tray root is read with its split section modules folded back in.
-const { readSourceFile } = require('../lib/linux-menu-parts.cjs');
+const { readSourceFile } = require('../lib/menu/linux-menu-parts.cjs');
 const assert = require('node:assert/strict');
-const { scriptTokens } = require('../lib/script-source.cjs');
-const { publishesMenuTemplate } = require('../lib/menu-shared-delegation.cjs');
-const { delegatedMenuSources } = require('../lib/menu-shared-delegation.cjs');
+const { scriptTokens } = require('../lib/drivers/script-source.cjs');
+const { publishesMenuTemplate } = require('../lib/menu/menu-shared-delegation.cjs');
+const { delegatedMenuSources } = require('../lib/menu/menu-shared-delegation.cjs');
 
-const { nativeTemplateBinding } = require('../lib/menu-template-binding.cjs');
+const { nativeTemplateBinding } = require('../lib/menu/menu-template-binding.cjs');
 
-const { nativeLayoutRowOwnership } = require('../lib/menu-native-layout-binding.cjs');
-const { namesCommandConstant } = require('../lib/menu-command-constant.cjs');
+const { nativeLayoutRowOwnership } = require('../lib/menu/menu-native-layout-binding.cjs');
+const { namesCommandConstant } = require('../lib/menu/menu-command-constant.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 assert.equal(
@@ -596,7 +596,7 @@ function nativeFunctionReferenceKeys(source) {
 
 // Genuine current native Layout row owners, with independent non-vacuity controls.
 {
-	const { nativeLayoutRowOwnership } = require('../lib/menu-native-layout-binding.cjs');
+	const { nativeLayoutRowOwnership } = require('../lib/menu/menu-native-layout-binding.cjs');
 	const source = fs.readFileSync(appPath('macos/layouts/ui/menu/keyboard_layout.lua'), 'utf8');
 	const english = fillCatalogue(
 		JSON.parse(fs.readFileSync(appPath('_shared/core/i18n/data/locales/en.json'), 'utf8'))

@@ -97,14 +97,14 @@ end
 --- @return string|nil fstype
 function M.mount_fstype(mountinfo, path)
 	if type(mountinfo) ~= "string" or type(path) ~= "string" then return nil end
-	local best, best_length = nil, -1
+	local best, best_length
 	for line in mountinfo:gmatch("[^\n]+") do
 		-- Field 5 is the mount point; the fstype follows the " - " separator.
 		local mount_point = line:match("^%S+ %S+ %S+ %S+ (%S+)")
 		local fstype = line:match(" %- (%S+)")
 		if mount_point and fstype then
 			mount_point = unescape(mount_point)
-			if contains(mount_point, path) and #mount_point >= best_length then
+			if contains(mount_point, path) and (not best or #mount_point >= best_length) then
 				best, best_length = fstype, #mount_point
 			end
 		end
@@ -129,8 +129,7 @@ end
 --- @return string|nil reason Why nothing could be decided.
 function M.classify(statfs, mountinfo, path)
 	if type(statfs) ~= "table" or type(statfs.type) ~= "number" then return nil, "no filesystem type" end
-	local magic = statfs.type
-	if magic < 0 then magic = magic + WORD end
+	local magic = statfs.type % WORD
 	local name = NAME_OF_MAGIC[magic]
 	if name then return { network = true, kind = name } end
 	if magic ~= M.FUSE_MAGIC then return { network = false } end
@@ -157,8 +156,7 @@ function M.inspect(path, ports)
 		realpath = realpath or function(target) return uv.fs_realpath(target) end
 	end
 	read_mountinfo = read_mountinfo or function()
-		local handle = io.open("/proc/self/mountinfo", "rb")
-		if not handle then return nil end
+		local handle = assert(io.open("/proc/self/mountinfo", "rb"))
 		local text = handle:read("*a")
 		handle:close()
 		return text

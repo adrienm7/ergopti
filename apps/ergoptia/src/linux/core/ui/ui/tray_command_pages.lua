@@ -4,7 +4,7 @@
 --- MODULE: Tray Command Pages (Linux)
 --- DESCRIPTION:
 --- The page each tray command opens, by manifest command id. The webview manager
---- greys a row whose page cannot open, and its tests hold every page here to a
+--- grays a row whose page cannot open, and its tests hold every page here to a
 --- registered one.
 --- ==============================================================================
 

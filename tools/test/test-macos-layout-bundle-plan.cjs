@@ -64,7 +64,7 @@ for (const vector of single)
 	);
 // Every dead-key sequence types its expectation through the compiled states (the
 // order of a chain is checked here, not first on the Mac).
-const { loadLayoutSource } = require('../lib/layout-source.cjs');
+const { loadLayoutSource } = require('../lib/layouts/layout-source.cjs');
 const Composer = loadLayoutSource().composer;
 for (const vector of sequences) {
 	const parsed = Composer.parseModel(xml[vector.variant]);

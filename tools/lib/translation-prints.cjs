@@ -19,8 +19,8 @@
 
 'use strict';
 
-const { pairReadme, printOf, stampReadme } = require('./readme-translation.cjs');
-const { readmeParts } = require('./site-content.cjs');
+const { pairReadme, printOf, stampReadme } = require('./modules/readme-translation.cjs');
+const { readmeParts } = require('./site/site-content.cjs');
 const { splitFrontMatter } = require('../test/lib/learn-content-check.cjs');
 const { printOf: printOfPage } = require('../test/lib/learn-translation-check.cjs');
 

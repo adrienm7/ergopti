@@ -28,8 +28,8 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
-const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
+const { fillCatalogue } = require('../lib/product/products.cjs');
+const { LOCALE_COUNT } = require('../lib/text/locale-set.cjs');
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -39,7 +39,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const Ceiling = require('../build/check-elf-glibc-ceiling.cjs');
-const { escapeRegExp } = require('../lib/text-escape.cjs');
+const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
 const APPIMAGE_ASSET = 'Ergoptia-x86_64.AppImage';
 let passed = 0;
@@ -540,7 +540,7 @@ assert.ok(
 );
 if (process.platform === 'linux') {
 	const { spawnSync } = require('node:child_process');
-	const { bashExecutable } = require('../lib/git-bash.cjs');
+	const { bashExecutable } = require('../lib/host/git-bash.cjs');
 	const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-no-trust-'));
 	try {
 		const prefix = path.join(sandbox, 'usr');
@@ -700,7 +700,7 @@ assert.ok(
 );
 if (process.platform === 'linux') {
 	const { spawnSync } = require('node:child_process');
-	const { bashExecutable } = require('../lib/git-bash.cjs');
+	const { bashExecutable } = require('../lib/host/git-bash.cjs');
 	const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-host-env-'));
 	try {
 		const prefix = path.join(sandbox, 'usr');
@@ -809,9 +809,10 @@ passed++;
 // lost its lgi must still be refused.
 {
 	const flatpakBuilder = read('tools/build/build-linux-flatpak.sh');
-	const flatpakModules = require('../codegen/codegen-linux-native-runtime.cjs').flatpakModules(
-		JSON.parse(read('apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json'))
-	);
+	const flatpakModules =
+		require('../codegen/network/codegen-linux-native-runtime.cjs').flatpakModules(
+			JSON.parse(read('apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json'))
+		);
 	assert.ok(
 		!/\blgi\b|girepository/.test(flatpakBuilder + flatpakModules),
 		'the Flatpak manifest builds no lgi; model it in the fixture below if it does'
@@ -819,7 +820,7 @@ passed++;
 }
 if (process.platform === 'linux') {
 	const { spawnSync } = require('node:child_process');
-	const { bashExecutable } = require('../lib/git-bash.cjs');
+	const { bashExecutable } = require('../lib/host/git-bash.cjs');
 	const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-prefix-components-'));
 	try {
 		const script = path.join(sandbox, 'environment.sh');
@@ -998,7 +999,7 @@ assert.ok(
 );
 if (process.platform === 'linux') {
 	const { spawnSync } = require('node:child_process');
-	const { bashExecutable } = require('../lib/git-bash.cjs');
+	const { bashExecutable } = require('../lib/host/git-bash.cjs');
 	const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-libc-preflight-'));
 	try {
 		// A requested image cannot succeed merely because its producer is absent.
@@ -1217,7 +1218,7 @@ for (const [relative, minimum] of [
 	['tools/build/build-linux-appimage.sh', 0],
 	['tools/build/appimage-oldest-lts.sh', 0],
 	[
-		'apps/ergoptia/src/linux/tests/unit/updater/engine/check/test_manager_module_loads_without.lua',
+		'packages/services/updater/tests/linux/unit/engine/check/test_manager_module_loads_without.lua',
 		1
 	]
 ]) {
@@ -1499,7 +1500,7 @@ assert.ok(distroCheck.includes('"$tray" xdotool'), 'the chosen tray is the one i
 // class cannot pass.
 {
 	const { spawnSync } = require('node:child_process');
-	const { bashExecutable } = require('../lib/git-bash.cjs');
+	const { bashExecutable } = require('../lib/host/git-bash.cjs');
 	const slug = require('#products').name('app', 'slug');
 	const filter = /icon="\$\(xwininfo -tree -id "\$tray_window" \| (grep [^\n]*?) \|\| true\)"/.exec(
 		distroCheck
@@ -1578,7 +1579,7 @@ passed++;
 // manifest's name, under the variable each script binds it to.
 {
 	const { spawnSync } = require('node:child_process');
-	const { bashExecutable } = require('../lib/git-bash.cjs');
+	const { bashExecutable } = require('../lib/host/git-bash.cjs');
 	const display = require('#products').name('app', 'display');
 	const { rel } = require('#paths');
 	const identifiers = read(

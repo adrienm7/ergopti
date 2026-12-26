@@ -912,7 +912,11 @@ class VerdictTests(unittest.TestCase):
             killed = []
 
             def processes(executable):
-                return [42 if executable.name == "Hammerspoon" else 41] if live["started"] else []
+                return (
+                    [42 if executable.name == macos_engine.EXECUTABLE_NAME else 41]
+                    if live["started"]
+                    else []
+                )
 
             def native_run(arguments, **options):
                 if arguments[0] == "open":

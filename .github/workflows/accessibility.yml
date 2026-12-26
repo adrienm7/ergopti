@@ -45,7 +45,7 @@ jobs:
 
       - name: Install Chromium
         timeout-minutes: 30
-        run: node tools/ci/install-playwright.cjs chromium
+        run: node tools/ci/runner/install-playwright.cjs chromium
 
       # The walk itself, read from the accessibility tree: proves the targets
       # open and the expectations hold before the readers spend their time.
@@ -250,7 +250,7 @@ jobs:
 
       # Guidepup's own setup installs the same packages with a bare apt-get;
       # here they come through the signed archive owner the Linux lane uses
-      # (tools/ci/ubuntu_apt.py), with the libraries the locked Playwright's
+      # (tools/ci/runner/ubuntu_apt.py), with the libraries the locked Playwright's
       # Firefox build lists. That Playwright knows Ubuntu up to 24.04: its
       # 24.04 Firefox build runs here once those libraries are installed.
       - name: Install Orca and Firefox
@@ -263,7 +263,7 @@ jobs:
           for package in $wanted; do
             if apt-cache show "$package" >/dev/null 2>&1; then firefox_packages+=("$package"); else echo "not in this release: $package"; fi
           done
-          sudo python3 "$GITHUB_WORKSPACE/tools/ci/ubuntu_apt.py" -y --no-install-recommends dbus-x11 dconf-cli libglib2.0-bin orca pulseaudio python3-dasbus x11-utils xauth xdotool xvfb "${firefox_packages[@]}"
+          sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y --no-install-recommends dbus-x11 dconf-cli libglib2.0-bin orca pulseaudio python3-dasbus x11-utils xauth xdotool xvfb "${firefox_packages[@]}"
           npx --no-install guidepup install orca
           # Guidepup's Orca build ships its Python uncompiled: compiled on its
           # first start, it missed Guidepup's 10 s wait for its D-Bus service.

@@ -8,7 +8,7 @@
 #
 # FEATURES & RATIONALE:
 # 1. One catalogue. The sentences are `linux_shell.*` keys of the shared locale
-#    files, translated in every locale; tools/codegen/codegen-linux-shell-messages.cjs
+#    files, translated in every locale; tools/codegen/app/codegen-linux-shell-messages.cjs
 #    projects them to linux/_generated/shell_messages/<code>.msg, because these
 #    scripts run before LuaJIT, jq or Python can be assumed.
 # 2. The language follows the POSIX precedence LC_ALL, then LC_MESSAGES, then

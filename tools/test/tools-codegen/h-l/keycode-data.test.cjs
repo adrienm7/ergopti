@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const { makeTree } = require('../helpers/script-tree-native.cjs');
 
-const SCRIPT = `${repoPath('{tools.codegen}')}/codegen-keycode-data-js.cjs`;
+const SCRIPT = `${repoPath('{tools.codegen}')}/layouts/codegen-keycode-data-js.cjs`;
 const DATA = `${repoPath('{ergoptia.shared}')}/layouts/data/keycodes`;
 const OUTPUT = `${repoPath('{lab.ui}')}/metrics_typing/_generated/keycode_data.js`;
 

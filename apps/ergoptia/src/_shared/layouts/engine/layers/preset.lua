@@ -25,6 +25,7 @@ local M = {}
 
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 local NativePath = require("core.fs.engine.native_path")
+local WholeFile = require("core.fs.engine.whole_file")
 
 
 
@@ -58,18 +59,7 @@ M.KEPT = "kept"
 --- @param path string
 --- @return string content
 local function read_shipped(path)
-	local fh, err = io.open(path, "rb")
-	if not fh then error("layer_preset: cannot read " .. path .. ": " .. tostring(err), 0) end
-	local read_ok, content, read_err = pcall(fh.read, fh, "*a")
-	local close_ok, closed, close_err = pcall(fh.close, fh)
-	if not read_ok or type(content) ~= "string" then
-		error("layer_preset: cannot read " .. path .. ": " .. tostring(read_ok and read_err or content), 0)
-	end
-	if not close_ok or closed ~= true then
-		error("layer_preset: cannot close " .. path .. ": " .. tostring(close_ok and close_err or closed), 0)
-	end
-	if type(content) ~= "string" or content == "" then error("layer_preset: " .. path .. " is empty", 0) end
-	return content
+	return WholeFile.read_shipped(path, "layer_preset")
 end
 
 --- The configuration folder without its trailing separator.
@@ -162,7 +152,7 @@ end
 --- Participants call this before any absence shortcut or inverse publication;
 --- a cleanup retry never removes or replaces content.
 --- @param result table|nil Private import record.
---- @return boolean settled True only after exact native release acknowledgement.
+--- @return boolean settled True only after exact native release acknowledgment.
 --- @return string|nil err Why cleanup remains pending.
 function M.retry_undo_cleanup(result)
 	if type(result) ~= "table" then return true end

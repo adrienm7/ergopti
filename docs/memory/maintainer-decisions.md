@@ -33,11 +33,11 @@ of 2.0.0, not after the release.
 « SendInput to 0 » (2026-11-25) went from 73 occurrences in the compiled script to one, which stays:
 `_LLM_TerminalOutputPacketNative` types an accepted prediction in a terminal and needs the number of packets Windows
 really inserted, which AutoHotkey's `Send` does not report. Hiding the name would look worse to an antivirus than the
-call. `tools/ci/windows-exe-av-sites.json` names the site and refuses another.
+call. `tools/ci/security/windows-exe-av-sites.json` names the site and refuses another.
 
 ## Every action is a workflow step, and shortcuts per keyboard come with 2.0.0 (2026-12-23)
 
-Every parameterised action (run a program, search the web, wrap the selection, the AI ones…) can be a step of a
+Every parameterized action (run a program, search the web, wrap the selection, the AI ones…) can be a step of a
 workflow. A shortcut can belong to one physical keyboard, after a design the maintainer has seen. The older Ergopti
 layouts (2.1, 2.0, 1.1) get no plus drawing of their own: the standard one with the plus tap-hold keys stays.
 
@@ -99,13 +99,14 @@ Decided by the maintainer on 2026-12-23: one English everywhere, American
 (optimize, behavior, color, license, center, canceled, gray, check a box). British
 and American forms were mixed in the app, the site and the documents. Action: the
 words live in `tools/lint/american-english.toml` and nowhere else;
-`npm run lint:american-english` checks every text a user reads, and the commit hook
-also the lines added anywhere else. "Catalogue" is American too: it stays in code
+`npm run lint:american-english` checks every text a user reads and every document,
+and the commit hook also the lines added anywhere else. "Catalogue" is American too: it stays in code
 and comments, and a text for users says "catalog". Never respell an identifier, a
 key, a file name, a published address or anchor (`## Title {#anchor}` keeps one on
 the site), a wire value, a quotation, or a word a user types: “theatre” is what the
-French correction changes. The older comments, logs and documents are to be
-converted in one run, at a moment when no other branch is open.
+French correction changes. The older comments and logs are to be converted
+last, at a moment when no other branch moves those files. A quotation of five words
+or more keeps the spelling of its author.
 
 ## Every window follows the system's appearance (2026-12-22)
 
@@ -114,7 +115,7 @@ Decided by the maintainer on 2026-12-22: the windows that were always dark
 (paths, personal information, release notes) follow the system's light or dark
 appearance, and so does the first-run window, which was always light too. Action:
 never pin `data-theme` on an app window without a new decision, and give a new
-colour both its values in `web_theme_scale.toml`. On Windows the colour shown
+color both its values in `web_theme_scale.toml`. On Windows the color shown
 before the page is drawn, the title bar and the live change come from
 `WebView_DressWindow()`, which every page window calls before it shows.
 
@@ -208,7 +209,7 @@ un), read that check; add a contraction to the list, never an exception to a rul
 ## The date hotstrings are recommended on (2026-12-21)
 
 Decided by the maintainer on 2026-12-21, after a Windows report that
-« Hotstrings dynamiques » stayed unticked after « Restaurer les valeurs
+« Hotstrings dynamiques » stayed unchecked after « Restaurer les valeurs
 conseillées »: the three date families (`hotstrings.dynamic.date`,
 `.date_fr`, `.date_long_fr`) are recommended on, on every OS. The personal
 information, the IBAN, phone and social security prefixes and the
@@ -216,7 +217,7 @@ programmable hotstrings stay recommended off. Their default stays off (a
 feature's neutral default). A category row is still ticked only while one of
 its hotstrings is active, never « checked (0) » (2026-11-25), so the row now
 reads ticked after a restore; `test-hotstrings-restore-recommended-ticks.cjs`
-pins which categories a restore leaves unticked (only the English magic key).
+pins which categories a restore leaves unchecked (only the English magic key).
 
 ## Every external command is named by its absolute path (2026-12-20)
 
@@ -373,7 +374,7 @@ expected) is a `*.cases.json` file in `tests/common/unit/`, read from there
 by each platform's unit tests.
 Apps follow it too: `apps/<app>/catalog/` holds the menus (today's
 `menu.toml`) and the defaults. Gates refuse an unknown root folder, check
-`src/common` purity (the macOS OS-API purity ledger, generalised), read the
+`src/common` purity (the macOS OS-API purity ledger, generalized), read the
 OS parity and the written reason for each gap from `module.json`, require
 the `*.cases.json` tables on every platform and the entry points `src/common/index`
 and `src/<os>/index`, and keep generated files in `_generated/`;
@@ -435,7 +436,7 @@ package that depends on an app. The root npm workspaces declare `apps/*`
 and `packages/**`; Python parts may offer pip extras. Packages are
 published by CI to npm and PyPI with trusted publishing (OIDC, no stored
 token), with per-package versions, changelogs and a stable public API; the
-maintainer creates the npm organisation and the PyPI projects and
+maintainer creates the npm organization and the PyPI projects and
 confirmed that these accounts and the package release CI are important.
 Action:
 import a package by its name, never by a relative path into it.
@@ -527,9 +528,9 @@ Decided by the maintainer on 2026-12-14, after a first choice the same day
 - **Ergopti** stays the keyboard layout, with its variant **Ergopti+**; the
   layout is not renamed.
 - **Ergoptia** names the application on every OS (formerly Ergopti+ /
-  ErgoptiPlus): ergonomics, optimisation and IA in one word. One word, so
+  ErgoptiPlus): ergonomics, optimization and IA in one word. One word, so
   nobody has to guess a space or a hyphen.
-- **Ergopti Lab** names the layout editor, analyser and installer (formerly
+- **Ergopti Lab** names the layout editor, analyzer and installer (formerly
   Ergopti Studio), one tool for the three jobs. Its URL is `/lab` and its site
   menu label is « Lab ».
 - Identifiers use the reverse-DNS root `fr.ergopti`; everything stays on
@@ -583,7 +584,7 @@ application on the three OS, never after the layout. The layout's files and
 ids keep the layout's name. Mechanism: `app_dirs.toml` holds no folder
 literal; `[app]` names the `manifest/products.json` fields (`file_stem` on
 macOS and Windows, `folder` under every XDG base on Linux) that
-`tools/codegen/codegen-app-dirs.cjs` and every reader resolve. The
+`tools/codegen/app/codegen-app-dirs.cjs` and every reader resolve. The
 single-name folders of the builds up to 1.2.0 are one `folder_only` entry of
 `app.former` (kept out of the product-name spellings). Action: never spell an
 app folder; read the generated helpers.
@@ -592,7 +593,7 @@ app folder; read the generated helpers.
 
 Decided by the maintainer on 2026-12-16 with the entry above: each driver's
 legacy folder migration moves every former folder name
-(`tools/lib/products.cjs` `formerFolders`, generated as
+(`tools/lib/product/products.cjs` `formerFolders`, generated as
 `migration.former_macos`, `former_linux` and `AppDirsMigrationFormerFolderNames`),
 newest first, in every place the application keeps a folder, so a name two
 old folders hold keeps the newer data and the older entry goes to
@@ -625,7 +626,7 @@ the generated files, shared corpora, the Windows `#Include` resolved at load
 time) are the manifest's `literal_holders`, which
 `tools/maintainer/rename-product.cjs` rewrites and then regenerates; old names
 go to `former`, which the folder migration reads. The product rename drill
-(`tools/ci/rename-drill.cjs --product`, the Rename drill workflow)
+(`tools/ci/drills/rename-drill.cjs --product`, the Rename drill workflow)
 renames the application to a dummy name in a scratch copy and runs the
 product gates and the folder-migration tests of the three OS there; it must
 pass with no other edit. Markdown and the shipped helpers kept the real name
@@ -688,13 +689,13 @@ locale value names a product with a placeholder, `{@app}` (the application),
 `{@app_file}` (its file stem, for `{@app_file}.app`), `{@layout}`
 (the layout), `{@layout_plus}` (its variant) or `{@lab}` (the editor), defined in
 `manifest/products.json` `text_placeholders` and projected into every language
-by `tools/codegen/codegen-identifiers.cjs`. Every catalogue reader fills them
+by `tools/codegen/app/codegen-identifiers.cjs`. Every catalogue reader fills them
 at load: the shared Lua core (`_shared/core/i18n/engine/product_names.lua`),
 AutoHotkey (`windows/core/i18n/engine/product_names.ahk`), the web pages
 (`_shared/ui/i18n.js`, after `_generated/identifiers.js`), the Swift launcher,
 App Cloner's Python and AppleScript, Encryptor's AppleScript (through
 `ergopti_product_fill` of `identifiers.sh`) and the Node codegens
-(`tools/lib/products.cjs` `fillCatalogue`). Window titles and dialogs built in
+(`tools/lib/product/products.cjs` `fillCatalogue`). Window titles and dialogs built in
 code read the generated names (`Identifiers.ProductNames`,
 `identifiers.product_names`). `tools/test/test-i18n-product-placeholders.cjs`
 refuses a typed name in a locale, an unknown placeholder, a reader that does
@@ -740,7 +741,7 @@ they cannot expand. Hotstrings that still expand with less (the window mode
 without the password-field check, metrics and AI cut there) draw no dot; their
 explanatory row stays. Mechanism: macOS `hotstrings/ui/menu/status.lua` paints
 `unreachable` only for its `NOT_WORKING` conditions (`taps_down`), the watch
-still repaints on every condition change for the greyed `focus_unchecked` row;
+still repaints on every condition change for the grayed `focus_unchecked` row;
 Linux `component_status.report{ degraded = true }` (set by
 `text_automation_status` for its `window` reasons) draws the top-of-tray row
 without the dot, `closed` reasons stay red; Windows has no degraded
@@ -759,7 +760,7 @@ Decided by the maintainer on 2026-12-13, from the parse split note
   without the AI runtime (about 280 ms of parse per start). Turning the AI on
   from that variant saves the switch and reloads the driver; the action gate's
   "no reload" promise ends with it.
-- In that variant the IA and agent submenus keep their rows, greyed, as macOS
+- In that variant the IA and agent submenus keep their rows, grayed, as macOS
   shows them, rendered from a snapshot the full driver writes; the menu parity
   tests keep covering the full menus.
 - Superseded on 2026-12-14: the compiled release ships one `ErgoptiPlus.exe`,
@@ -774,7 +775,7 @@ Decided by the maintainer on 2026-12-12, from the parity continuation
 
 - A layout chosen to emulate that the layout manager has not installed is
   emulated from the copy the app ships, on the three OS
-  (`_shared/layouts/engine/emulation/settings.lua` `M.source`, Windows
+  (`packages/layout/layouts/src/common/engine/emulation/settings.lua` `M.source`, Windows
   `KeylayoutEmulation_Boot`). A damaged installed copy is reported, never
   replaced, and the boot never downloads.
 - An Ollama reasoning model is switched off by the request's `think` field
@@ -799,14 +800,14 @@ copy so the lexical detector stops matching it is not a deduplication.
 Approved by the maintainer on 2026-12-07, after the site gate's pixel
 contrast check (`tools/test/lib/htmlcs.cjs`, `measureOnPixels`) measured
 1,122 texts below WCAG 1.4.6: the page background's lightest end let white
-read only 7.02:1 and no colour reach 7:1. The site keeps its identity (the
-same hues, gradients and shapes), with these values, which future colours
+read only 7.02:1 and no color reach 7:1. The site keeps its identity (the
+same hues, gradients and shapes), with these values, which future colors
 must hold to:
 
 - The page background ends at hsl(207 100% 20%), not 32 % (`global.css`).
 - Text gradients are light: `--gradient-blue` #accff8 to #62dee9,
   `--gradient-purple` #f2dfff to #f1b9ff, the brand name `.namecolor`
-  #a1d1ff, #4af0ff, #c1d6ff, #ffb3fe, #ffbbbb; any new text colour on the
+  #a1d1ff, #4af0ff, #c1d6ff, #ffb3fe, #ffbbbb; any new text color on the
   page needs a luminance of 0.57 or more. Where `--gradient-purple` fills a
   current tab, its text is dark (#2a0a3a).
 - The cyan call-to-action buttons take dark ink (#00162b) on a lighter
@@ -945,7 +946,7 @@ Decided by the maintainer on 2026-11-26, built the same day:
   (`packages/analysis/analyzer/docs/layout-analysis.md`, « Typed with the Ergopti+ shortcuts »).
   The user's own end characters and the cascade bound come from the host's
   `loadHotstrings()` answer, the catalogue's defaults otherwise. It runs in a
-  Web Worker, on the page where none can start. Count the analysed layout's
+  Web Worker, on the page where none can start. Count the analyzed layout's
   presses instead of characters was not chosen: a keystroke stays one character.
 - A layout's magic tables are independent of its keys (a table no key names is
   valid and kept; `addMagicTable` and `removeMagicTable` in the editor) and a
@@ -972,8 +973,8 @@ and Linux (`tap_hold_manager.set_game`); macOS and the per-application
 hotstring switch are open in TODO.md. Mechanisms, one source each:
 
 - The route table and the held-key rule are
-  `_shared/layouts/engine/emulation/game_keys.lua` and its Windows twin
-  `windows/layouts/engine/keylayout/game_keys.ahk`, held together by
+  `packages/layout/layouts/src/common/engine/emulation/game_keys.lua` and its Windows twin
+  `packages/layout/layouts/src/windows/engine/keylayout/game_keys.ahk`, held together by
   `_shared/tests/corpus/layouts/game_keys_vectors.json`.
 - Held keys in the emulation (the bug: Windows sent each emulated character as
   a `{Text}` Unicode packet, scan code 0, down and up at once; Linux typed a tap
@@ -994,16 +995,16 @@ hotstring switch are open in TODO.md. Mechanisms, one source each:
   keys through (`GameKeys_PassThrough`). Linux emulation `letters` holds the
   session layout's key; `physical` in a game switches the session to the
   installed Ergopti XKB layout while the game has the focus
-  (`layouts/engine/game_keys_focus.lua`), and is greyed with
+  (`layouts/engine/game_keys_focus.lua`), and is grayed with
   `platform_reason.game_keys_physical_needs_installed_layout` without one.
   macOS keeps the physical key code (`physical`) or rewrites the down, repeat
   and up key codes to the input source's key of the character (`letters`),
   over the emulation and the installed layout (US positions there).
-  `letters` over the installed layout on Windows and Linux is greyed with
+  `letters` over the installed layout on Windows and Linux is grayed with
   `platform_reason.game_keys_letters_needs_base_layout` (one code carries both
   channels; the emulation over a QWERTY or AZERTY layout is the way).
   Unreal-type games follow the letters on Windows and GameController games
-  keep the physical place on macOS: a greyed note row under the checked
+  keep the physical place on macOS: a grayed note row under the checked
   choice.
 - The menu: one `list` row `layout_game_keys` in the tuning section of
   « Dispositions et émulation » on the three OS (`menu.lua` `game_keys_rows`,
@@ -1029,8 +1030,8 @@ mode; AltGr + `layout.game_chat_resync_key` forces game mode back. The chat keys
 are a sibling map of `game_keys_apps` (W3C codes of the physical-key registry,
 QWERTY names), so the released per-game « physical »/« letters » values keep
 their meaning. Design: [apps/ergoptia/docs/design/game-chat-mode.md](../../apps/ergoptia/docs/design/game-chat-mode.md);
-machine `_shared/layouts/engine/emulation/game_chat.lua` and its twin
-`windows/layouts/engine/keylayout/game_chat.ahk`, pinned by
+machine `packages/layout/layouts/src/common/engine/emulation/game_chat.lua` and its twin
+`packages/layout/layouts/src/windows/engine/keylayout/game_chat.ahk`, pinned by
 `_shared/tests/corpus/layouts/game_chat_vectors.json`. Optional visual chat
 detection through the screen vision service (phase 2, `layout.game_chat_vision`:
 a reference image of the open chat box, matched in its region of the game
@@ -1073,13 +1074,13 @@ Mechanisms, one source each:
   as the selection (`layouts/engine/emulation/settings.lua` `choice_values` on
   macOS and Linux, `_LayMgrWeb_SelectionOperations` on Windows, so the menu,
   the picker and the layout manager all record it); « None » is never recorded. Their length is `emulation.recent_count` of
-  `_shared/layouts/data/defaults.json` (3).
-- The rows: `_shared/layouts/engine/emulation/recents.lua` and `menu.lua`
-  (macOS, Linux), `windows/layouts/engine/keylayout/emulation_recents.ahk` and
+  `packages/layout/layouts/src/common/data/defaults.json` (3).
+- The rows: `packages/layout/layouts/src/common/engine/emulation/recents.lua` and `menu.lua`
+  (macOS, Linux), `packages/layout/layouts/src/windows/engine/keylayout/emulation_recents.ahk` and
   `layouts/ui/menu/layout.ahk`, held together by
   `_shared/tests/corpus/layouts/emulation_recents_vectors.json`; the separator
   and « Others… » are the manifest's `layout_emulation_others_commands`.
-- The picker's page contract is `_shared/layouts/engine/emulation/picker_session.lua`
+- The picker's page contract is `packages/layout/layouts/src/common/engine/emulation/picker_session.lua`
   (macOS `layouts/ui/emulation_picker.lua`, Linux `layouts/ui/emulation_picker.lua`)
   and its Windows twin `EmulationPickerSession` (`layouts/ui/emulation_picker.ahk`):
   only a choice it offered, for its own session token, is written.
@@ -1118,7 +1119,7 @@ auto-click (off by default), persisted through the single defaults source
   `menu-actions-section` cases (macOS tray, Windows settings) pin it.
   The group stays live while Shortcuts is off (maintainer, 2026-12-20: it
   never depended on that switch): it declares `independent_of_category`,
-  the data exemption from the category-off rule both renderers honour, and
+  the data exemption from the category-off rule both renderers honor, and
   the `menu-category-independent` cases on the three OS hold it. Action: a
   row whose feature does not follow its menu's switch declares that field,
   never a driver special case; `test-menu-category-off-rule.cjs` pins the list.
@@ -1130,7 +1131,7 @@ auto-click (off by default), persisted through the single defaults source
   on macOS, executable on Windows, WM class on Linux), inside that window's
   bounds; an empty list allows every app (maintainer, 2026-12-09); never when the screen is locked, Ergopti is paused or a secure field
   has the focus (`packages/features/shortcuts/src/common/engine/keep_awake/auto_click_policy.lua`).
-- Matching: deterministic normalised cross-correlation on grayscale with a
+- Matching: deterministic normalized cross-correlation on grayscale with a
   tolerance per image (default 0.92), resized by the exact ratio of the
   screen's display scale to the one the image was captured at (the image entry's
   `capture_scale`, recorded when a button is drawn, maintainer "oui, fais-le",
@@ -1176,12 +1177,12 @@ auto-click (off by default), persisted through the single defaults source
 Ctrl+O = OCR capture to clipboard (text + notification); the parentheses wrap
 (« Entourer la ligne de parenthèses ») moves to Ctrl+B on the three OS, with a
 migration that keeps a configuration that bound it explicitly working. The
-capture reuses the interactive region selection of Ctrl+H, recognises the
+capture reuses the interactive region selection of Ctrl+H, recognizes the
 text with the OS's OCR in the user's languages, puts it on the clipboard with
 its line breaks and shows a short notification of its beginning; nothing
-recognised leaves the clipboard alone with a « aucun texte reconnu » notice,
-Escape changes nothing, and missing OCR or capture permission greys the action
-with its reason. No recognised text is ever logged.
+recognized leaves the clipboard alone with a « aucun texte reconnu » notice,
+Escape changes nothing, and missing OCR or capture permission grays the action
+with its reason. No recognized text is ever logged.
 
 Maintainer's answer « Ctrl+B partout »: the wrap moves to Ctrl+B on Windows
 too (slot `primary_b`, also created on Linux, and `secondary_b` on macOS), and
@@ -1235,7 +1236,7 @@ Answers of the maintainer's QCM of 2026-11-25:
   typed text and its end character stay exactly as typed and the action runs
   after them. The hotstring editor shows it as an accessible box under the
   action picker, the source file stores `erase_trigger = false` only when it
-  is off, and the three drivers honour it from the shared vectors
+  is off, and the three drivers honor it from the shared vectors
   (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
 
 The step model, validator and interpreter contract are one shared definition
@@ -1250,7 +1251,7 @@ never a second matcher.
 Choices an agent had to make to proceed; each is the safest option and stays
 open until the maintainer confirms or changes it.
 
-- **One parameterised action, not one catalogue row per workflow** — decided
+- **One parameterized action, not one catalogue row per workflow** — decided
   by the agent on 2026-11-25, to review by the maintainer. The action
   catalogue is generated at build time from `actions.toml`; a workflow is user
   data. A single `run_workflow` action whose parameter is the workflow id is
@@ -1285,7 +1286,7 @@ open until the maintainer confirms or changes it.
 - **A hotstring's action picker offers the parameterless actions this OS
   runs, plus the user's workflows** — decided by the agent on 2026-11-25, to
   review by the maintainer. A hotstring entry has no field for an action's
-  value, so a parameterised action (other than `run_workflow`, whose value is
+  value, so a parameterized action (other than `run_workflow`, whose value is
   the workflow) is not offered. An entry naming an action this OS does not
   offer keeps it through an edit, shown by its id, rather than losing it.
 - **The screen steps look in the front window and name a fixable cause** —
@@ -1351,7 +1352,7 @@ open until the maintainer confirms or changes it.
 
 The first three were decided by the agent to proceed and stay as built
 until the maintainer confirms or changes them; the last two wait on third
-parties (a licence, a source) and need no work until one appears.
+parties (a license, a source) and need no work until one appears.
 
 - **ErgoDox keys** (2026-11-19 to 2026-11-25; `packages/analysis/analyzer/docs/layout-analysis.md`,
   « ErgoDox keys »). The keys with no KeyboardEvent code take analysis-only
@@ -1386,12 +1387,12 @@ layout-analysis.md`, « Ways of typing » and « Coverage and simplicity
   value and high cost there, and a drag-docked workspace is hard to make
   keyboard-operable and AAA (« AAA everywhere »), where the tabs already are.
   Building them is a maintainer call, not an open task.
-- **Formats without a licence are not read** (checked again on 2026-12-09).
-  chogalyzer (`Lenchog/chogalyzer`: no licence file, no `license` in its
-  `Cargo.toml`) and the Layouts Wiki playground (no licence, copyright or
+- **Formats without a license are not read** (checked again on 2026-12-09).
+  chogalyzer (`Lenchog/chogalyzer`: no license file, no `license` in its
+  `Cargo.toml`) and the Layouts Wiki playground (no license, copyright or
   source link on its page, no public repository found) publish none, so their
   layout and magic-key formats stay unread; the Studio reads Kawalyzer's
-  (GPL-3.0). Reading either waits for a licence or its author's permission.
+  (GPL-3.0). Reading either waits for a license or its author's permission.
 - **Layout sources that do not exist yet** (searched again on 2026-12-09). Each
   is re-encoded the day a source appears; nothing else is left of it:
   - BEO is Oxeylyzer's letter block without è ê ç ù (`beo.dof`, the only file
@@ -1433,7 +1434,7 @@ since GDI and Core Text cannot load WOFF2):
   starts Hammerspoon, which has no call that loads a font file, and
   unregisters them on quit; the builder restyles every plain title as
   `hs.styledtext` at the system menu size (`menu/ui/builder/reading_font.lua`,
-  `tray/adapters/menu_font.lua`), drawing the disabled grey itself.
+  `tray/adapters/menu_font.lua`), drawing the disabled gray itself.
 - Windows: tray-tree rows become owner-drawn on WM_INITMENUPOPUP
   (`tray/adapters/menu_font.ahk`, face loaded with `AddFontResourceEx`,
   FR_PRIVATE); the default font owner-draws nothing.
@@ -1460,7 +1461,7 @@ it; and its `public_domain` years were free in the year of that check
 (first published more than 95 years before, United States; author dead
 more than 70 years before, European Union). Judging the years at the check's
 year keeps a pass a pass as the cut-offs move forward. A new Wikisource work
-fills both records and cites each revision; do not reopen the licence.
+fills both records and cites each revision; do not reopen the license.
 Tests: `tools/test/test-corpus-text-sources.cjs`.
 
 ## The layout selection gates four on-by-default layers (2026-11-23)
@@ -1472,15 +1473,15 @@ choice wrote only `ergopti_base`. Decision: the four layers (base and Shift,
 manifest, and the layout selection (`emulated_layout`, else `ergopti_variant`)
 is their one gate. With « None » selected (the default) the switches do
 nothing, so a new installation still emulates nothing; a selected layout
-emulates all four layers, and unticking a switch turns that layer alone off.
+emulates all four layers, and unchecking a switch turns that layer alone off.
 A choice writes the selection only, never a layer switch, and the menu shows
-« None » from the selection alone. Owners: `_shared/layouts/engine/emulation/
+« None » from the selection alone. Owners: `packages/layout/layouts/_generated/common/engine/emulation/
 settings.lua` (macOS, Linux), `ErgoptiLayout_LayoutIsSelected` and
 `_MG_GateLayersOnSelection` (Windows); regressions
 `layout-selection-is-the-gate`. Values equal to the old default were never
 stored, so existing users get the new default; an explicit value is kept. The
 earlier « the AltGr layer alone types Ergopti's AltGr over the OS layout »
-under « None » is superseded: select Ergopti and untick the base layer for it.
+under « None » is superseded: select Ergopti and uncheck the base layer for it.
 
 ## The layout mark is an index on QWERTY; pinky_ring 0.14 (2026-11-24)
 
@@ -1533,7 +1534,7 @@ dropped. The contract a later change must keep:
   after the provider or skip a check to save cycles. The startup smoke fails a
   Shortcuts build whose probe moves `menu.frame_pending_open_rows`.
 
-## The Optimiser's change penalty starts free, at 0 (2026-11-21 to 2026-11-22)
+## The Optimizer's change penalty starts free, at 0 (2026-11-21 to 2026-11-22)
 
 Decided by the maintainer in the 2026-11-21 to 2026-11-22 review (TODO
 « Optimizer change penalty »): the change penalty stays « Libre », weight 0,
@@ -1560,8 +1561,8 @@ Validated by the maintainer in the 2026-11-21 to 2026-11-22 review (TODO
   `tap_holds.sticky_timeout_ms` up to 2147483647 ms, and each family's row
   decision;
 - Ergopti Studio: one page per window; its menu row right after « Keyboard
-  layout »; the editor's tab bar placement; the key-colour selector and its
-  green-to-red scale; the Comparer's colours, folding and share wording; one
+  layout »; the editor's tab bar placement; the key-color selector and its
+  green-to-red scale; the Comparer's colors, folding and share wording; one
   fingering profile per keyboard model (version 1 profiles not carried over);
   app downloads land in the Downloads folder (Hammerspoon and WebKitGTK have
   no save dialog); the KLA JSON and Kalamine TOML exports; the source's `nav`
@@ -1589,7 +1590,7 @@ Validated by the maintainer in the QCM of 2026-11-21 (TODO « Configuration
 rows outside a reload »), as the agent implemented them: on macOS and Linux an
 absent `[script]` row clears its native value at the next start and every
 menu change writes the row (question 1, option a); an external edit of
-`config.toml` while Linux runs keeps today's behaviour, the hotstrings
+`config.toml` while Linux runs keeps today's behavior, the hotstrings
 rescanned and every other row waiting for a reload (question 2, option a).
 The mechanism is in « An absent `[script]` row reads as its default on macOS
 and Linux, the locale excepted » below.
@@ -1671,7 +1672,7 @@ Decided by the maintainer on 2026-11-22:
 - **Windows without WebView2 opens the metrics dashboard in Edge app mode.**
   It is the same web page in an Edge window, not a native fallback, so it
   stays.
-- **The Optimiser's « existing layout » similarity shows the weighted share
+- **The Optimizer's « existing layout » similarity shows the weighted share
   first**: the share of the characters on the same key, finger and row,
   weighted by their occurrences, with the unweighted share beside it
   (packages/analysis/optimizer/docs/layout-optimizer.md, « Existing layouts »).
@@ -1906,7 +1907,7 @@ restores' « Undo » offer keeps no timer (WCAG 2.2.1), and beyond it every edit
 of Ergopti Studio is one step of a history that Undo takes back and Redo
 replays, in order: the layout editor (keys, levels, tap-holds, fingering,
 renames, a layout opened in the tab), the Comparer's score settings and
-ticked layouts, the Optimiser's settings. Restores, presets and imports are
+ticked layouts, the Optimizer's settings. Restores, presets and imports are
 steps. One module owns it, `_shared/ui/edit_history.js`: named steps
 (`edit_history.step.*`, 21 locales), a bound in `[ui] studio_history_steps`
 of the timing registry (pinned, a page script cannot read it), Redo cleared
@@ -1916,10 +1917,10 @@ that does not take back the state it was given). Ctrl+Z, Ctrl+Y and
 Ctrl+Shift+Z, with Cmd on macOS, act outside text fields, which keep their own
 Ctrl+Z; the Undo and Redo buttons name the step (« Undo: change key A »). The
 editor keeps one history per tab (the layout it opens on starts it); the
-Comparer and the Optimiser one per page. Agent choices inside the decision:
+Comparer and the Optimizer one per page. Agent choices inside the decision:
 the Comparer's own layouts (Rename, Duplicate, Remove, kept in the host's
-store) keep their own « Undo », and an import's step unticks the layout
-rather than deleting it; the Optimiser's place tab, download format and
+store) keep their own « Undo », and an import's step unchecks the layout
+rather than deleting it; the Optimizer's place tab, download format and
 pasted text (whose field has its own undo) are not steps.
 
 ## Ergopti Studio's « Essayer » tab replaces the site's page (2026-11-21)
@@ -1935,7 +1936,7 @@ anchors (`#input-text`, `#keyboard_emulation`) handed on to the frame; the
 Disposition Ergopti's « Essayer » link and the Studio tab bar open it. No
 compatibility beyond the redirect. Agent choices inside the decision: the
 former emulator (`apps/site/src/web/lib/keyboard/KeyboardEmulation.js`) knew only Ergopti's
-visualisation file and its six dead keys, so its text-area behaviour (typing
+visualization file and its six dead keys, so its text-area behavior (typing
 at the caret, Tab leaving the field, Backspace, a waiting dead key) moved to
 `layout_try/typing.js`, which reads any library layout; the former page's
 Ergopti+ extras (the ★ text replacements and its replacement list) went with
@@ -1969,7 +1970,7 @@ The maintainer removed `/ergopti-plus-old` and the « Ancienne version de cette
 page » link. The old address is a prerendered 308 redirect to `/ergopti-plus`
 (`apps/site/src/web/routes/ergopti-plus-old/+page.js`, the `/editeur` pattern), exercised by
 `site-structure.playwright.cjs`'s redirects; it is no site page in
-`tools/ci/site-artifact.cjs`. Do not restore the old content.
+`tools/ci/release/site-artifact.cjs`. Do not restore the old content.
 
 ## A switch for the screen-reader notices of the previews (2026-11-21)
 
@@ -1978,7 +1979,7 @@ hotstring previews and the finished AI predictions are still said only while
 a screen reader runs (Windows `SPI_GETSCREENREADER`, VoiceOver, Orca), and
 `hotstrings.preview_announcements` (default on, three OS, labels in the 21
 locales) turns them off. It is the preview menu's last row, in its own
-section after the colours and glyphs (`menu.preview_announcements_control`). Each
+section after the colors and glyphs (`menu.preview_announcements_control`). Each
 announce path reads it: Windows `_TooltipAnnouncePresented` through
 `HSE_PreviewSwitchCurrent`, macOS `renderer.announce` through the tooltip
 config's `announcements_enabled`, Linux `graphics_renderer.describe_window`,
@@ -2148,7 +2149,7 @@ refusal.
 - The reason `platform_reason.chord_runs_no_program_or_monitor_switch` and the
   `chord_reason_<os>` fields of `actions.toml` are gone.
 
-## Key combinations: one behaviour on the three OS (2026-11-21)
+## Key combinations: one behavior on the three OS (2026-11-21)
 
 Decided by the maintainer on 2026-11-21 (KCD-1 to KCD-8 of
 `docs/audits/platform-parity/2026-11-17-key-combinations-bindings/report.md`).
@@ -2161,7 +2162,7 @@ off only the chords.
   `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chord_copy.json`.
 - KCD-2: a program launch and the monitor Alt-Tab run in a chord on the
   three OS; superseded on 2026-11-22 (see « A key chord runs a program launch
-  and the monitor Alt-Tab » above), the first answer greyed them on Windows
+  and the monitor Alt-Tab » above), the first answer grayed them on Windows
   and Linux.
 - KCD-3: a refused `[mod_combos]` delay or a non-boolean `enabled` is
   reported and the declared value applies on Linux, as on Windows and macOS;
@@ -2211,7 +2212,7 @@ was implemented by an agent and stays as it is.
 
 - Questions of the 2026-11-15 hand-off: the layout names keep the agent's
   casing (BEO, INTS, UCIEA, AHEI, MTGAP-T, CTGAP 3); dead keys keep their
-  marker style (`key-legend-dead`: accent colour and corner mark); split and
+  marker style (`key-legend-dead`: accent color and corner mark); split and
   ortholinear boards keep their ISO ticks. The identity gate's false positive
   on PDF root trailer keys was not part of this decision and stays open.
 - The former « Agent decisions to review » list, as a whole: a transform whose
@@ -2224,8 +2225,8 @@ was implemented by an agent and stays as it is.
   `tap_holds.sticky_timeout_ms` up to 2147483647 ms, each family's row
   decision); Kana keeps AltGr in a KLC when its key is Right Alt; the Ergopti
   Studio choices (one page per window, the menu row after « Keyboard layout »,
-  the editor's tab bar, the key-colour selector and its green-to-red scale,
-  the Comparer's colours, folding and share wording, one fingering profile per
+  the editor's tab bar, the key-color selector and its green-to-red scale,
+  the Comparer's colors, folding and share wording, one fingering profile per
   keyboard model, downloads into the Downloads folder, the KLA JSON and
   Kalamine TOML exports, the source's `nav` layer as the one navigation
   source with `layers.toml` its compiled form); the GNOME extension's
@@ -2240,7 +2241,7 @@ was implemented by an agent and stays as it is.
 - « Configuration rows outside a reload »: question 1 option a with the
   locale on option b, question 2 option a (entry « An absent `[script]` row
   reads as its default on macOS and Linux, the locale excepted » below).
-- The Optimiser's change penalty: « Libre » (weight 0) stays the preset
+- The Optimizer's change penalty: « Libre » (weight 0) stays the preset
   chosen first, the presets stay « few changes » 3, « balanced » 1 and « free »
   0, with the slider up to 5 and « at most 6 changed characters » when the
   limit is switched on, a letter and its capital counting once
@@ -2272,7 +2273,7 @@ Cancel button stops it, on the three OS:
   (`CatalogUpdateUserDriver` `downloadHidden`); the extraction, the ready
   prompt, or the menu's update row shows the update again. Closing the
   checking panel still cancels the check: nothing was consented yet.
-- Windows: no window owns the install; this is the behaviour the two others
+- Windows: no window owns the install; this is the behavior the two others
   now follow. Its download window (UPD-07, `UpdateDownloadProgressWindow`)
   keeps the rule: its close box only closes it, its Cancel cancels.
 
@@ -2363,14 +2364,14 @@ different span in each host, so a grapheme count leaves accents or emoji parts
 behind in an Edit and erases too much in Chromium. A new host is measured into
 the vector file before it gets its own count.
 
-## Library licences: Optimot and Dvorak-fr stay, credited (2026-11-19)
+## Library licenses: Optimot and Dvorak-fr stay, credited (2026-11-19)
 
 Decided by the maintainer on 2026-11-19: the Studio library keeps Optimot (from
 optimot.fr's 1.8.0 Linux driver, CC BY-NC-SA) and Francis Leboutte's Dvorak-fr
 (xkeyboard-config `symbols/fr`), each credited with its author and source. Only
 the arrangement is re-encoded (keys, levels, dead-key compositions), never the
 original files, as `packages/analysis/analyzer/docs/layout-analysers/report.md` records. Do not
-drop either for its licence again without a changed licence or a request from
+drop either for its license again without a changed license or a request from
 its author.
 
 ## The percent sign follows each language's convention (2026-11-19)
@@ -2549,7 +2550,7 @@ editable in the Comparer's score settings and round-trips in its settings
 file (version 3). `score_weights.json` is the one source; the flat grades
 (`LAYOUT_ANALYSIS.flatGrades()`, `row_jump` and `hand_run` at 0) give the
 former scores to the last bit. Action: a change of scale goes through
-`score_weights.json`, `node tools/codegen/codegen-layout-analysis-data-js.cjs`
+`score_weights.json`, `node tools/codegen/layouts/codegen-layout-analysis-data-js.cjs`
 and a new run of `node tools/dev/measure/rank-graded-costs.cjs --all` for the report.
 
 ## Layout score: SFB travel and access weights (2026-11-19)
@@ -2590,9 +2591,9 @@ ErgoDox codes back to QMK's places or name these keys after F13–F24, Tab or
 CapsLock; a new board's extra keys take board-only codes too
 (`packages/analysis/analyzer/docs/layout-analysis.md`, « ErgoDox keys »).
 
-## The Optimiser's small gap is 0.56 % of the mark (2026-11-24)
+## The Optimizer's small gap is 0.56 % of the mark (2026-11-24)
 
-Decided by the maintainer on 2026-11-24, with the QWERTY index: the Optimiser
+Decided by the maintainer on 2026-11-24, with the QWERTY index: the Optimizer
 says an existing layout does the job of the one it found when the optimized
 mark leads the best existing one by at most `similar_mark_gap` (0.56 %,
 `analysis_model.json`) of that mark, no longer by 2 score points. 0.56 % is
@@ -2751,7 +2752,7 @@ scope restore and hotstring order run while paused, and
 the configuration surfaces, the AI menu's local server rows included (their
 rescan waits for the resume). macOS and Linux follow for those rows since the
 same day: the shared discovery controller keeps the verdicts across a pause
-(`pause`, `resume`, `is_held`) and the shared row builder greys only an
+(`pause`, `resume`, `is_held`) and the shared row builder grays only an
 `inert` view (`edd1-local-server-rows`). Pages that are not configuration
 (changelog, update check) keep their own rules. Do not add a pause gate to a
 configuration action; gate the typing runtime instead.
@@ -2790,16 +2791,16 @@ section (`packages/features/tap-hold/catalog/common/SCHEMA.md`).
   `right_ctrl`, after the order of `[tap_hold.catalog]`; the table is
   `packages/features/tap-hold/catalog/common/shared_file.toml` `[thumb_positions]`.
   `shared_file.lua` maps the Mac thumb ids to those ids on read and write, so
-  Linux and Windows honour a key a Mac bound; a file still holding a Mac thumb
+  Linux and Windows honor a key a Mac bound; a file still holding a Mac thumb
   id is read as its positional key by the three drivers (Windows:
   `tap_hold_loader.ahk` `_TapHoldPositionalKey`).
 
-## The Linux decoder judges millimetres (2026-11-11)
+## The Linux decoder judges millimeters (2026-11-11)
 
 Decided by the maintainer on 2026-11-11 (GSD-2): the Linux contact decoder
 (`gestures/engine/mt_decoder.lua`) judges its finished-swipe minimum and the
 pair-scroll travel (after which a landed pair is a scroll and a joining finger
-a resting thumb) in millimetres through the touchpad's resolution, as the
+a resting thumb) in millimeters through the touchpad's resolution, as the
 incremental tracker already did, instead of 120 device units (10 mm at 12
 units per mm, 4 mm at 30). The values are the shared timings registry's
 `[gestures]` `decoder_swipe_minimum_mm` and `pair_scroll_travel_mm`, both
@@ -2809,7 +2810,7 @@ units per mm, 4 mm at 30). The values are the shared timings registry's
 third-contact rule still needs the pad's own). `test-gesture-defaults-single-source.cjs`
 pins the three values and fails on a gesture source declaring a
 `*SWIPE_THRESHOLD`, `*UNITS_PER_MM` or `PAIR_SCROLL_TRAVEL*` literal. macOS
-measures millimetres already; Windows receives finished swipes. Regressions
+measures millimeters already; Windows receives finished swipes. Regressions
 `gsd2-decoder-mm`.
 
 ## An answer that is not the release list is no connection (2026-11-11)
@@ -2949,7 +2950,7 @@ sections and the shared swipe-slot template), through a raw HID digitizer
 reader the driver owns: `RegisterRawInputDevices` for usage page 0x0D, usage
 0x05 (`gestures/adapters/raw_touchpad.ahk`, natives in
 `platform/system/raw_input.ahk`), contact X/Y and contact count read with `HidP_*`
-from the preparsed descriptor, travel turned into millimetres with the
+from the preparsed descriptor, travel turned into millimeters with the
 descriptor's logical-to-physical scale, and the shared step and reversal rule
 ported to AutoHotkey and pinned by `packages/features/gestures/tests/common/unit/incremental_steps.json`.
 `platform_reason.gesture_modes_and_steps_need_finger_travel` is retired; the
@@ -3031,7 +3032,7 @@ Recycle Bin's `$R` entries. A replacement before the rename gets its name back
 and nothing is recycled; one inside the recycle fails the uninstall with an
 error, never a success. Permanent deletion stays out of the contract. Windows
 PowerShell 5.1 has no public identity reader and the bundled scripts may not
-declare P/Invoke (`tools/ci/windows-exe-av-surface.json`), so the identity is
+declare P/Invoke (`tools/ci/security/windows-exe-av-surface.json`), so the identity is
 read through PowerShell's own `GetFileInformationByHandle` wrapper; do not
 replace it with `Add-Type`. Linux and macOS remove their installed trees
 through their own owners (`uninstall.sh`, `UninstallWorker.swift`); this
@@ -3152,7 +3153,7 @@ minimum locally. « Still user-adjustable » is read as the slot's own step
 the direction (reading decided by the coordinator on 2026-11-11, to review by
 the maintainer). Windows receives finished swipes, has no live minimum and no
 literal to remove. The Linux decoder's own threshold and pair-scroll travel
-moved to millimetres too (GSD-2, below).
+moved to millimeters too (GSD-2, below).
 
 ## An unbound diagonal falls back to its dominant straight slot (2026-11-11)
 
@@ -3205,7 +3206,7 @@ sources at dispatch (Linux `prediction_engine.predict`, macOS
 `modules.llm.request_settings()`) and compares at every backend and
 streaming callback: the macOS engine routes every request id read through
 it, Linux checks it in `request_current` and before admitting a new
-request. A retired request is dismissed (its transport cancelled, its answer
+request. A retired request is dismissed (its transport canceled, its answer
 never shown). The key is only compared, never logged.
 
 ## A token exchange answering 400 is a refused key (2026-11-11)
@@ -3220,7 +3221,7 @@ errorMessage, error.message, message, then error; one line, at most
 `MAX_SERVICE_MESSAGE_BYTES`; corpus `api_token_exchange_vectors.json`).
 Windows mirrors both corpora: `LLM_TokenExchange_Read` must append the same
 message and `api_common.ahk`'s phrase list take the same phrase (or its
-prediction classifier honour `key_refused`).
+prediction classifier honor `key_refused`).
 
 ## The macOS quick retry spends the attempt budget (2026-11-11)
 
@@ -3272,7 +3273,7 @@ receipt revoked. The renewal mints a fresh receipt through
 Decided by the maintainer on 2026-11-11: deleting an API entry keeps
 deleting its Keychain item (macOS) or secret-service item (Linux), even when
 a retained backup still names it. An entry restored from such a backup is
-listed, greyed, with `model_browser.hint_api_key_reenter` and an « API key… »
+listed, grayed, with `model_browser.hint_api_key_reenter` and an « API key… »
 action that stores a new key. macOS tells the absent item apart through the
 launcher's `itemNotFound` exit (69); Linux through secret-tool's silent exit 1
 confirmed by `search`. A locked or refused read is never taken for an absent
@@ -3338,7 +3339,7 @@ Decided by the coordinator on 2026-11-11, to review by the maintainer.
 
 - A `main` push whose site deployment is overtaken by a newer push keeps
   failing with "target branch no longer names the admitted source"
-  (`tools/ci/site-deploy-admission.cjs`, `SupersededSource`). The red job is
+  (`tools/ci/release/site-deploy-admission.cjs`, `SupersededSource`). The red job is
   true: that source was never deployed, and the newer push deploys its own.
 - No admitted skip output is added: the closed publication chain of
   `test-ci-pipeline-wiring` forbids conditional jobs and steps, and a quiet
@@ -3383,8 +3384,8 @@ and Linux. The emulation is the first part: the user keeps any installed
 system layout and Ergopti types the selected layout over it, with the same
 options and menu rows as Windows (layers, rows, number-row ordering and edge
 keys, dead keys, AltGr, the shortcut chords' Command level, the magic key).
-macOS and Linux run one shared engine, `_shared/layouts/engine/composer/keylayout_emulation.lua`,
-the twin of `windows/layouts/engine/keylayout/emulation.ahk`; the
+macOS and Linux run one shared engine, `packages/layout/layouts/src/common/engine/composer/keylayout_emulation.lua`,
+the twin of `packages/layout/layouts/src/windows/engine/keylayout/emulation.ahk`; the
 three replay `_shared/tests/corpus/layouts/keylayout_vectors.json` (the
 cross-OS oracle) and the Lua drivers `emulation_vectors.json` for the options.
 The built-in Ergopti variants are emulated from their registry `.keylayout`
@@ -3422,7 +3423,7 @@ Plasma keyboard daemon over D-Bus, or setxkbmap; other Wayland compositors show
 system is on every OS, from the layout manager window since 2026-12-20 (below):
 macOS and Linux for the user, and Windows through « Install for all users »,
 the elevated registration of the DLLs built from the layout's source (the
-release package download it replaced was `windows/layouts/engine/system_layout_install.ahk`). The Windows installer is
+release package download it replaced was `packages/layout/layouts/src/windows/engine/system_layout_install.ahk`). The Windows installer is
 UNSIGNED by decision (2026-11-06), and the row's label says it; since 2026-11-07
 (confirmed 2026-11-08, below) the row opens its download instead of running it. Its keyboard DLL is
 generated from the registry `.keylayout` (`codegen-windows-keyboard-layout.cjs`,
@@ -3434,7 +3435,7 @@ Windows layout through the `.keylayout` and its generator, never the DLL.
 
 ## Dead keys: one lifecycle contract, macOS output for the magic key (2026-11-06)
 
-Every OS follows the native macOS dead-key behaviour. A continuation with no
+Every OS follows the native macOS dead-key behavior. A continuation with no
 composition types the dead key's terminator, then that key: Windows already
 did, Linux gets it from explicit fallback lines both XKB converters write. An
 expiry (the legacy Windows two-second wait) or Ergopti's pause cancels the
@@ -3443,7 +3444,7 @@ registry engine resets its pending state from `Ergopti_OnSuspendEnter`. A
 named control that completes a dead key is replayed with the modifiers the
 capture recorded (OSW-001, extended to the legacy `DeadKey` path), never
 stripped. On macOS and Linux the pending state belongs to the OS or the
-receiving application, which Ergopti's pause does not reach; cancelling it
+receiving application, which Ergopti's pause does not reach; canceling it
 would mean injecting a key, which is not done. The Ergopti+ magic key inside a
 dead key types what macOS types (j, ξ, ʲ, ⱼ in the circumflex, Greek,
 superscript and subscript states) on Windows and Linux too, pinned by shared
@@ -3554,7 +3555,7 @@ A key is a run of markers from `_shared/metrics/data/keystats_tokens.json`, the 
 for a typed `[`, and single characters, so `[BS]` no longer reads as both a Backspace
 and four typed characters. The long spellings won (`[PAGEUP]`, `[PAGEDOWN]`,
 `[DELETE]`); `[PGUP]`, `[PGDN]` and `[DEL]` stay aliases because raw events keep them.
-Change the JSON, run `tools/codegen/codegen-keystats-tokens.cjs`, and replay
+Change the JSON, run `tools/codegen/metrics/codegen-keystats-tokens.cjs`, and replay
 `token_encoding_vectors.json`.
 
 Stored data moves once, and raw events are never rewritten. Windows (cache format 16)
@@ -3678,7 +3679,7 @@ the former exception (`NATIVE_KEPT_WHEN_ABSENT`) is gone from
 
 Question 2 (an external edit of `config.toml` while Linux runs), decided by the
 agent on 2026-11-21 and validated by the maintainer the same day: option a,
-today's behaviour.
+today's behavior.
 The Linux watcher rescans the hotstrings on any `.toml` change and every other
 row waits for a reload, as on macOS (whose watchers drop config.toml) and
 Windows (no watcher). Reasoning: no OS re-reads the whole file live, a full
@@ -3712,7 +3713,7 @@ The rows live in `_shared/core/network/data/owned_runtimes.json` (decision
 PIN/SYS/OPT/DELETE/NA, status done/follow_up); where a proposal named two ways,
 the first is decided and the second kept as `alternative`. WebView2 stays the
 Evergreen system runtime (2026-10-27). Edit the JSON, then run
-`node tools/codegen/codegen-owned-runtimes.cjs`; never hand-edit the generated
+`node tools/codegen/network/codegen-owned-runtimes.cjs`; never hand-edit the generated
 tables of `apps/ergoptia/docs/design/owned-runtimes.md`. Do not re-raise per-row choices.
 
 ## One shared config template for the three drivers (2026-10-31, PAR-73)
@@ -3723,7 +3724,7 @@ driver-only key or a default the drivers disagree on is written
 `platform.<driver>.<key>`, and each driver's table order is
 `[platform.<driver>] sections`. The `{windows,macos,linux}/_generated/config_template.toml`
 files stay committed as byte-exact projections
-(`tools/lib/config-template-projection.cjs`, proved by
+(`tools/lib/features/config-template-projection.cjs`, proved by
 `test-config-template-shared.cjs`) because the .deb/.rpm, the macOS .app and
 the AHK smoke test ship or seed them. No driver reads a template at run time:
 the effective defaults come from the features manifest. Change them only
@@ -3752,7 +3753,7 @@ count, untracked included); then it shows the clone's folder without HTTP. A
 git failure shows the clone's folder and logs an ERROR: the clone is the code
 being run, and the published registry would hide a local edit. The decision is
 shared (`Catalogue.registry_source` and `registry_changes_args` in
-`_shared/layouts/engine/composer/catalogue.lua`); the Windows port is in the PC handoff.
+`packages/layout/layouts/src/common/engine/composer/catalogue.lua`); the Windows port is in the PC handoff.
 
 ## Decisions moved out of TODO by its 2026-10-31 shrink
 
@@ -3804,7 +3805,7 @@ shared (`Catalogue.registry_source` and `registry_changes_args` in
   (templates and the Windows writer); `windows/_generated/config_template.toml` changes only
   through `npm run build:manifest`; the release list and its ETag persist across restarts.
 - **Credentialed redirects** are not followed, by design (L42).
-- **Unsigned stable Windows releases** are authorised until SignPath signing is integrated (item
+- **Unsigned stable Windows releases** are authorized until SignPath signing is integrated (item
   132).
 - **The AHK suite watchdog** is not raised to make a run finish; shard the suite instead.
 - **Obsolete configuration scalars** are preserved until explicit cleanup; ordinary saves refuse a
@@ -3812,7 +3813,7 @@ shared (`Catalogue.registry_source` and `registry_changes_args` in
 - **Unicode general categories and graphemes** are out of scope for the metrics character classes
   (L137); there is no Lua 5.4 AT-SPI backend, the FFI needs LuaJIT (L67).
 - **A stored layout or number-row choice is never rewritten** by a layout change: where it cannot
-  apply it stays ticked, greyed and suffixed « — non appliqué », and applies again by itself.
+  apply it stays ticked, grayed and suffixed « — non appliqué », and applies again by itself.
 - **Moving the Karabiner lease token out of the rule text** is impossible: Karabiner compares
   variables only to fixed values. Fewer recovery deploys need fewer lease failures first.
 - **Do not deduplicate the macOS Swift launcher XCTest classes between E2E and Build.** The managed
@@ -3820,7 +3821,7 @@ shared (`Catalogue.registry_source` and `registry_changes_args` in
   Build's full Swift run repeats them on macOS 26 (`macos-latest`). Skipping them in Build saves
   about 42 s of 364 s of test time (measured 2026-10-20, run 39388400901) and nothing on the
   critical path, and drops their only macOS 26 coverage. Job, lot and step names state each cell's
-  macOS version, read from `HOSTS` in `tools/ci/macos-stage-roles.cjs`.
+  macOS version, read from `HOSTS` in `tools/ci/verdicts/macos-stage-roles.cjs`.
 - **Windows unit shards are grouped by test category, not by duration.** A new test file with no
   category fails a gate; a minute more of wall time buys a CI whose red job says what broke.
 - **Ergopti's own Karabiner follows Ergopti running, not a menu switch (2026-10-31, ADR 011).** While
@@ -3834,7 +3835,7 @@ shared (`Catalogue.registry_source` and `registry_changes_args` in
 
 ## Defaults and recommended values (2 November 2026)
 
-A manifest row is a feature or a setting. A feature changes the keyboard or the behaviour: its default is neutral (off, none) and its recommended value is the Ergopti setup, so an empty config leaves the keyboard alone. A setting says how a feature works once active (prediction style and count, indentation, delays, the password and address bar filters): its recommended value equals its default. An option missing from the file takes its manifest default, not `false`. "Restore recommended" puts back every recommended value, adjusted settings included: the user wants to revert their trials. Each row declares its `family`; `test-feature-family-rule.cjs` and the generator enforce the rule, exceptions justified in the manifest (`rule_exception`, `restore_exempt_reason`).
+A manifest row is a feature or a setting. A feature changes the keyboard or the behavior: its default is neutral (off, none) and its recommended value is the Ergopti setup, so an empty config leaves the keyboard alone. A setting says how a feature works once active (prediction style and count, indentation, delays, the password and address bar filters): its recommended value equals its default. An option missing from the file takes its manifest default, not `false`. "Restore recommended" puts back every recommended value, adjusted settings included: the user wants to revert their trials. Each row declares its `family`; `test-feature-family-rule.cjs` and the generator enforce the rule, exceptions justified in the manifest (`rule_exception`, `restore_exempt_reason`).
 
 ## Built-in hotstring sections wait their declared delay (3 November 2026)
 
@@ -3885,7 +3886,7 @@ the features manifest (`recommended_per_platform`) and
 
 While a three-or-more-finger macOS gesture is on (Spaces, Mission Control, App
 Exposé, Look up, the three-finger swipes or drag), the Ergopti slots it covers
-are greyed in the Gestures menu with a suffix of about 20 characters
+are grayed in the Gestures menu with a suffix of about 20 characters
 (« — pris par macOS ») and the engine does not fire them; turning the macOS
 gesture off brings them back without a reload (`gestures/conflicts.lua`
 rechecks the Trackpad and Dock preferences within `system_prefs_recheck_ms` of
@@ -3902,7 +3903,7 @@ on both axes, macOS has no switch to turn it off, and the engine never
 swallows a pair's scroll. `tap_2` is taken while it is the secondary click:
 `TrackpadRightClick` on (unwritten means on) and Tap to click on (`Clicking`
 or the current-host `com.apple.mouse.tapBehavior`, unwritten means off). A
-stored binding is kept, greyed and never fired.
+stored binding is kept, grayed and never fired.
 
 ## The Gestures clear restores the Windows touchpad (3 November 2026)
 
@@ -3978,7 +3979,7 @@ replaying `packages/services/ai/tests/common/unit/auth_failure_vectors.json`.
 rule and `test_gesture_axis_slots.lua` pins it from evdev frames. macOS applies the same rule
 (`resolveSwipeSlot` in `packages/features/gestures/src/macos/engine/engine.lua`, on the commit and
 live paths; `test_gesture_axis_slots.lua`). Windows has no axis slots: the OS
-recognises its gestures. No `swipe_N_vert` slot exists on any OS.
+recognizes its gestures. No `swipe_N_vert` slot exists on any OS.
 
 ## Crash reports are redacted before persistence on macOS too (2026-11-06)
 
@@ -3987,7 +3988,7 @@ redactor before opening the file, and a redactor that cannot answer refuses the
 report (no raw fallback), as Linux does. Windows keeps its documented full local
 detail.
 
-## An accepted deferred connector honours pause and AI-off (2026-11-06)
+## An accepted deferred connector honors pause and AI-off (2026-11-06)
 
 Windows runs an accepted agent connector on a fresh timer thread; it is refused
 when the script is paused or the AI is off by the time it starts, like ordinary
@@ -3997,14 +3998,14 @@ accepted text. macOS and Linux run the connector on the acceptance itself.
 
 The floating WPM widget is drawn without --tray, as on Windows and macOS: the
 daemon pumps the widget's own GLib context instead of leaving it to the tray's
-pump. WPM pointer-hide and colour precedence align on Windows (mouse after the
+pump. WPM pointer-hide and color precedence align on Windows (mouse after the
 last keystroke hides unless a preview is up; AI, then hotstring, then
 autocorrection); the Lua trackers still owe that change.
 
 ## The WPM readout sits in the Windows notification area too (6 November 2026)
 
 Aligned on macOS and Linux: Windows shows the live typing speed as a second
-notification-area icon with the number painted on the source colour, shown
+notification-area icon with the number painted on the source color, shown
 while typing (`metrics/ui/wpm/tray_readout.ahk`, `tray/adapters/notify_icon.ahk`). The
 `metrics_menu.wpm_menubar` / `menubar_colors` rows and the two
 `metrics.wpm_menubar_*` keys are declared on `ahk`;
@@ -4088,7 +4089,7 @@ macOS `Expander.undo_on_backspace`; Windows is still to build.
 
 The metrics dashboards (typing and applications) are not read-only windows: they
 read the live data correctly while a write may be in progress, and they offer
-explicit user actions. The same behaviour holds on Windows (AHK v2), macOS
+explicit user actions. The same behavior holds on Windows (AHK v2), macOS
 (Hammerspoon Lua) and Linux (LuaJIT).
 
 **Stores and journal.** Linux and macOS keep `db.sqlite` (`_shared/metrics/data/db/schema.sql`
@@ -4167,7 +4168,7 @@ not a settled rewrite. Pinned by `test_common_autocorrection_migration.ahk`
 ## The Windows keyboard DLL folders are genuinely per-driver (2026-11-07, confirmed 2026-11-08)
 
 Proposed by the coordinator on 2026-11-07, confirmed by the maintainer on 2026-11-08.
-`windows/layouts/native` (the keyboard DLL sources generated from the
+`packages/layout/layouts/_generated/windows/native` (the keyboard DLL sources generated from the
 .keylayout) and `windows/vendor/keyboard_layout` (its elevated installer) exist
 on Windows only: macOS and Linux install the .keylayout and XKB files
 themselves and build no DLL. `test-driver-tree-parity.cjs` records them by
@@ -4182,9 +4183,9 @@ The elevated keyboard layout installer and its P/Invoke
 (`windows/vendor/keyboard_layout/*.ps1`) and the keyboard DLL builds never ship
 in `ErgoptiPlus.exe`: the exclude group `system-layout-installer` of
 `tools/build/windows_bundle_manifest.json` keeps them out, and no antivirus
-ceiling of `tools/ci/windows-exe-av-surface.json` is raised for them. They ship
+ceiling of `tools/ci/security/windows-exe-av-surface.json` is raised for them. They ship
 only as `Ergopti_windows_layout.zip` (`release_asset` of
-`_shared/layouts/data/windows_system_layout.json`), an asset of every release
+`packages/layout/layouts/src/common/data/windows_system_layout.json`), an asset of every release
 (`ci-release.yml` preflight and notes, pinned by
 `test-release-notes-assets-are-uploaded.cjs`). Layout > « Download the Ergopti
 system layout installer » (`layout_system_install`, the layout manager's
@@ -4221,7 +4222,7 @@ one release per commit. The publication path stays push-only (the persisted
 plan, the qualification policies and the changelog all bind to `push`), so the
 request is a trailer, not a `workflow_dispatch` input. Any other value fails
 the plan, except a version (next decision); `main` ignores the line. The request carries until a dev tag exists,
-so a red or cancelled requested run is published by the next push. Action: ask
+so a red or canceled requested run is published by the next push. Action: ask
 for a prerelease before the complete field report, which installs one
 (`collect-macos-field-report.sh --installed`); keep the opt-in pinned by
 `test-ci-release-reruns.cjs`.
@@ -4312,7 +4313,7 @@ migration (byte identity confirmed on the PC on 2026-11-16).
   and decompiling KbdEdit breaks the clean-room rule).
 - **Studio page.** No hero, sidebar or footer on `/studio`; the Comparer's
   default ticks follow the keyboard; display names come from
-  `layout_library.json`; one shared legend formatter (centred legends, bare
+  `layout_library.json`; one shared legend formatter (centered legends, bare
   dead-key accents); « Essayer » is one input bar; « New » offers every library
   layout; « Download the Windows installer » gives the DLLs and one generic NSIS
   stub (pinned makensis v3.10-2).
@@ -4323,16 +4324,16 @@ migration (byte identity confirmed on the PC on 2026-11-16).
   source credited. Basis recorded on 2026-11-14 (not legal advice): a key
   arrangement is a functionality, and SAS Institute v World Programming (CJEU
   C-406/10, 2012) holds functionality and data formats outside copyright.
-- **Corpora.** Only texts with a clearly compatible, recorded licence ship, each
-  in `packages/analysis/corpus/catalog/common/register.json` with source, licence and attribution shown in
+- **Corpora.** Only texts with a clearly compatible, recorded license ship, each
+  in `packages/analysis/corpus/catalog/common/register.json` with source, license and attribution shown in
   the UI. Deleted by decision: romans.txt, Python for Everybody, Projet GLM,
   Auxlang_X, the unverified KLAnext-style texts, the Johnix mail and « prog »
   files, `packages/analysis/corpus/frequences_lettres/`. Leipzig ships under CC BY 4.0.
 - **Analysis model.** Digit6 is typed by the right index, the space bar by the
-  left thumb; default weights as justified in the analyser study; ideal finger
+  left thumb; default weights as justified in the analyzer study; ideal finger
   load 6.5 / 11.5 / 15.5 / 16.5 % per hand with index ≥ middle ≥ ring ≥ pinky
   enforced on edited loads; every sourced value has an « i » popover; every
-  other analyser shows its official score and the score under the user's
+  other analyzer shows its official score and the score under the user's
   fingering.
 - **Comparer ranking and texts (2026-11-17).** A layout that cannot type the
   space, a letter a–z or a letter A–Z (each case on its own) is incomplete:
@@ -4363,7 +4364,7 @@ keys) are level modifiers and never end it. One rule: `[typing_burst]` of
 
 ## A glyph per hotstring category in the previews (2026-11-19)
 
-The preview tints sit at one lightness, so a colour-blind reader cannot tell
+The preview tints sit at one lightness, so a color-blind reader cannot tell
 the categories apart by tint. The maintainer chose a small glyph per category,
 not a text label: ✓ autocorrection, ✦ magic key and text expansion, ✎ the
 user's own hotstrings, • any other category. Each category declares `glyph`
@@ -4383,7 +4384,7 @@ Decided by the agent on 2026-11-20, to review by the maintainer: the framed
 badge became a filled chip on the three OS. The frame cost Windows two child
 controls per row (the frame and the glyph inside it), and each control costs
 about 1 to 1.5 ms of build time. The chip is one Text control filled in the
-glyph grey with the glyph in the row's own tint, still the row's first cell,
+glyph gray with the glyph in the row's own tint, still the row's first cell,
 still in one column, still nothing with the switch off. It is square: rounding
 it needed a window region per control, measured at about as much again.
 Build time of one preview row on Windows, glyph on minus switch off, three
@@ -4397,7 +4398,7 @@ Geometric Shapes, General Punctuation).
 ## Wikisource, Norvig, Tatoeba and chat corpora (2026-11-21)
 
 - **Wikisource: yes, as CC BY-SA 4.0.** French Wikisource texts ship under
-  Wikisource's page licence, the stricter reading of a public-domain
+  Wikisource's page license, the stricter reading of a public-domain
   transcription, crediting the author and « Wikisource contributors », the
   register note naming the pages and revisions read. Only works the
   Project Gutenberg corpora lack, in the public domain in the US (published
@@ -4406,13 +4407,13 @@ Geometric Shapes, General Punctuation).
   extracted text, not the parser's HTML (it carries render ids).
 - **Norvig's counts and Tatoeba's full exports: both imported** as count
   tables through `tools/build/import-count-tables.cjs`. Norvig's
-  `count_1w.txt` ships although norvig.com states no licence for its data
+  `count_1w.txt` ships although norvig.com states no license for its data
   (derived from Google's Web 1T, LDC2006T13): the register says so and credits
   Norvig and Brants and Franz. Tatoeba's exports (CC BY 2.0 FR) credit
   « Tatoeba contributors » together, with a link to the export that names each
   sentence's author; Tatoeba rewrites them weekly, so their archives are kept
-  to rebuild a table. Do not reopen either licence question.
-- **Chat corpus: free licence, no personal data.** Never Enron or any corpus
+  to rebuild a table. Do not reopen either license question.
+- **Chat corpus: free license, no personal data.** Never Enron or any corpus
   holding personal data. Taskmaster-1's written self-dialogs (CC BY 4.0,
   role-play by crowd workers, no worker ids) ship as an English count table;
   a French chat corpus is still open in TODO.md.
@@ -4433,9 +4434,9 @@ field-report contract tests.
 The Debug menu of the three OS shows one switch, « Journal détaillé »
 (`menu.debug.detailed_log`), at the top of the Logs section beside « Afficher
 une fenêtre à chaque erreur », then a separator and the rows that open a log.
-Unticked is INFO (the default), ticked is DEBUG. The stored key stays
+Unchecked is INFO (the default), ticked is DEBUG. The stored key stays
 `script.log_level` with its eight declared values and no migration: a
-hand-edited TRACE or DONE reads ticked, WARNING or ERROR unticked, and a click
+hand-edited TRACE or DONE reads checked, WARNING or ERROR unchecked, and a click
 then writes DEBUG or INFO. The rule lives in
 `_shared/core/logger/engine/level_setting.lua` and the Windows logger, held
 by the `detailed_log` logger parity vectors. Do not bring back a level picker
@@ -4473,7 +4474,7 @@ Changed by the maintainer (each a `[CODE]` item in TODO.md until done):
 - The Disposition Ergopti pages get a layout select beside the version select,
   Ergopti first.
 - The AAA audit adds HTML_CodeSniffer (pinned npm package) beside axe-core.
-- CoMeRe's per-corpus licences are checked for a free, pseudonymised French
+- CoMeRe's per-corpus licenses are checked for a free, pseudonymized French
   chat corpus; Tatoeba stays the French conversational register meanwhile.
 - The identity gate's false positive on PDF trailers is fixed.
 
@@ -4502,7 +4503,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   (keys, context, preview, dispatch through
   `ai/engine/prediction/app_filter.lua`) and the receipt-bound actions keep
   needing a field verdict. A window mode held for
-  `privacy.text_automation_notice_after_ms` shows a greyed reason row
+  `privacy.text_automation_notice_after_ms` shows a grayed reason row
   (`hotstrings_menu` list `hotstrings_focus_unchecked`), never a
   notification. Its red dot on the Hotstrings title is superseded by
   « Degraded but working hotstrings draw no status dot » (2026-12-14). Do not withhold every
@@ -4510,7 +4511,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
 - **Repeat and magic keys in the Studio's analysis: build it as designed, the
   analysis first** (choice 1 of the pending item). A layout's own repeat,
   skip-repeat and magic keys (output-context rules of at most two characters,
-  `packages/layout/format/docs/magic-and-repeat-keys.md`) are analysed as context-dependent
+  `packages/layout/format/docs/magic-and-repeat-keys.md`) are analyzed as context-dependent
   ways of typing, then emulated by the three drivers from one shared data
   source; they stay apart from Ergopti+'s ★, a hotstring trigger. Action:
   `contextOutput` and `_shared/tests/corpus/layouts/magic_vectors.json` define
@@ -4535,11 +4536,11 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   rule or sets the token below `MINIMUM_PX` of `tools/test/lib/target-size.cjs`.
 - **Magic and repeat keys:** build them as designed in `packages/layout/format/docs/magic-and-repeat-keys.md`, the Studio analysis
   first, then the emulation by the three drivers.
-- **Recent log lines in the bug report:** keep the closed policy; each new failure shape gets a recognised code,
+- **Recent log lines in the bug report:** keep the closed policy; each new failure shape gets a recognized code,
   no raw log line in the report, the clipboard or the link.
 - **Pareto tab defaults:** keep them as shipped.
 - **Trace sample text:** keep the fixed sample sentence in the page's language.
-- **Analyser fidelity per corpus kind.** `fidelity` in
+- **Analyzer fidelity per corpus kind.** `fidelity` in
   `packages/analysis/analyzer/catalog/common/analyser_models.json` is one value per corpus
   a scorer reads: `text` (a text corpus, which ships its own counts through
   `textTables`) and `tables` (n-gram tables alone: word lists, count tables,
@@ -4547,7 +4548,7 @@ The maintainer answered the agent decisions pending on 2026-11-25.
   Oxeylyzer stays `close` on both (its trigrams still come from the chain).
   A score names the fidelity of the tables it read
   (`LAYOUT_ANALYSER_SCORES.fidelity`), and « Autres analyseurs » shows it
-  under each analyser's name; the codegen refuses a single value. A new
+  under each analyzer's name; the codegen refuses a single value. A new
   scorer or rerun states both values in `packages/analysis/analyzer/docs/analyser-scores.md`.
 
 ## A Linux key never waits for the accessibility focus (2026-11-25)
@@ -4639,19 +4640,19 @@ The maintainer chose to count what the HTML_CodeSniffer ratchet had left out
 (TODO « What HTML_CodeSniffer's ratchet counts », option 2). An error on an
 element the page does not render (inside a `hidden` screen, a closed dialog or
 a folded panel) now counts under its code suffixed `.Unrendered`, until
-another state of the same window and colour scheme renders the element
+another state of the same window and color scheme renders the element
 (`settleUnrendered` in `tools/test/lib/htmlcs.cjs`): the state that shows it
 judges it. A hidden screen therefore needs a fixture state that shows it
 (`tools/test/browser/app-windows-fixtures/`, the hotstring editor's
 « duplicate trigger » shows the confirmation's warning heading); a screen
 no state renders fails the ratchet. SVG text is no longer judged by the tool
-(it compared the CSS colour with the parents' backgrounds, never the sibling
+(it compared the CSS color with the parents' backgrounds, never the sibling
 shapes the glyphs are painted over): every rendered SVG label is measured on
 the pixels (`scanSvgText`: the page shot with and without its labels, 7:1, or
 4.5:1 for large text, against every pixel the glyphs cover) and counts under
 `.SvgPixels`. A label in an `inert` subtree (the page behind a modal dialog)
 is an inactive component and is not measured. Action: a new heat map, chart
-or key board labels its text with a colour that reads at 7:1 on what it is
+or key board labels its text with a color that reads at 7:1 on what it is
 drawn over (the typing heat maps pick a black or white ink per key,
 `readable_key_paint`); do not bring the tool's own verdict on SVG text back.
 
@@ -4676,7 +4677,7 @@ Answers to the decisions the agents had taken and left « to review »; each sta
 - **The « Raccourcis physiques » editor is removed**; shortcuts with a letter follow the layout.
 - Kept as they were: keycraft's non-ASCII keys typed, every distinct Ergo-L family version, the developer reload with
   no hold, the bug-link budget (4,000 / 5,000 bytes), the Studio's tabs, AltGr's ErgoDox key read as a mod-tap, the
-  details of « Exporter les logs (zip) », one behaviour test per invariant, the tray help reworded in the labels.
+  details of « Exporter les logs (zip) », one behavior test per invariant, the tray help reworded in the labels.
 - **The PDF text reader is a mutation target at 100 %**: the module reads a PDF in one named stage per rule
   (lexer, value parser, CMap, glyph widths, resources, pen, text formatting), each published on the returned
   object, so the harness reaches every mutant; that shape keeps the target in `npm run test:mutation`.
@@ -4756,7 +4757,7 @@ could fire on. `catalogue_regression_vectors.json` pins the corrected misfires.
 
 ## Typed with the Ergopti+ shortcuts: settled scope (2026-12-09)
 
-The Studio's « Typed with the Ergopti+ shortcuts » (Comparer, editor's analysis panel, Optimiser; one module,
+The Studio's « Typed with the Ergopti+ shortcuts » (Comparer, editor's analysis panel, Optimizer; one module,
 `shortcut_typing/shortcut_option.js`) keeps these limits; do not reopen them without new evidence.
 
 - **The choice counts one keystroke as one character** (maintainer, 2026-12-01). One stream serves every layout: a
@@ -4764,11 +4765,11 @@ The Studio's « Typed with the Ergopti+ shortcuts » (Comparer, editor's analysi
   What a layout saves is measured on it: its own presses (`coverage.presses`, modifiers and dead keys included) of
   the text typed as written, less those of the keys typed, less one Backspace per undo (`layoutSaving`). A layout
   that cannot type its magic key character gets no saving, only `trigger_not_typeable`.
-- **The dynamic hotstrings are not modelled**: dates, personal information and its prefixes, and programmable rules
+- **The dynamic hotstrings are not modeled**: dates, personal information and its prefixes, and programmable rules
   compute their output when they fire, so no catalogue holds a text to find in a corpus.
-- **The expansion delays are not modelled**: a corpus has no key timings. Planned triggers are typed at once, and a
+- **The expansion delays are not modeled**: a corpus has no key timings. Planned triggers are typed at once, and a
   hotstring the text typed as written fires is undone with Backspace (the worst case).
-- **The Optimiser types the magic key with the start layout's character for the whole run**: its search reads fixed
+- **The Optimizer types the magic key with the start layout's character for the whole run**: its search reads fixed
   tables, and the page says which character.
 
 ## System folders are named « Ergopti » (2026-12-14)
@@ -4798,7 +4799,7 @@ typing layers (base, Shift, AltGr, Shift+AltGr): è → Z, ê → X, é → C, �
 and ★ → S (the 2026-11-21 ★ decision kept). Ctrl, Alt, Win, Ctrl+Shift,
 Ctrl+Win, left Ctrl+left Alt and every other non-typing set send the same
 modifiers with that letter. The one source is
-`_shared/layouts/data/ergopti_shortcut_letters.json`, read by the Windows and
+`packages/layout/layouts/src/common/data/ergopti_shortcut_letters.json`, read by the Windows and
 Linux emulations; the four accented letters equal the Command level of the
 Ergopti `.keylayout` files macOS types natively
 (`tools/test/test-ergopti-shortcut-letters.cjs`), and ★ is the deviation: the
@@ -4831,7 +4832,7 @@ is one.
 
 This supersedes « System folders are named Ergopti » (2026-12-14) for the owned runtime. The maintainer decided that the macOS owned Karabiner runtime belongs to the application, not to the brand: its
 root-owned system folder is `/Library/Application Support/Ergoptia/` (manifest/products.json `app.file_stem`, derived by
-`tools/codegen/codegen-app-dirs.cjs`, no literal in `app_dirs.toml`), its release is `remap-runtime-v16.3.0-ergoptia.N`
+`tools/codegen/app/codegen-app-dirs.cjs`, no literal in `app_dirs.toml`), its release is `remap-runtime-v16.3.0-ergoptia.N`
 (`tools/build/remap_runtime_publish.py` reads the slug from the products manifest) and its identifiers sit in the
 application's namespace: `fr.ergopti.ergoptia.remap.{core,console,cli}`, `fr.ergopti.ergoptia.runtime.{core,vhid}` and
 `fr.ergopti.ergoptia.remap-guardian`. The reverse-DNS root stays `fr.ergopti` (the owned domain ergopti.fr) and the
@@ -4845,7 +4846,7 @@ the application rename; never spell the runtime's folder or version suffix by ha
 
 The maintainer decided that no launch offers the macOS owned remapping engine (Karabiner runtime) by itself: an
 employee without administrator rights met its administrator prompt at the first start, and a person who does not want
-it was asked again at every start. The Tap-Holds menu stays greyed with its « Installer » row
+it was asked again at every start. The Tap-Holds menu stays grayed with its « Installer » row
 (`tap_hold_owned_install_rows`) until the runtime works, and that row is the only door to the install; it also
 explains an earlier attempt from the install journal, with « Retry » and the log path. A runtime that was never
 installed (`runtime_not_installed`, `virtual_hid_absent`) raises no launch notice either; a broken installed one still
@@ -4855,7 +4856,7 @@ or any other start path. Windows and Linux install no privileged remap service, 
 Revised on 2026-12-24 for 2.0, whose users must install a new component whatever its engine is called: a component an
 EARLIER version installed and this one refuses (a former folder, or a failed identity proof) is told at the first
 start, in one message that also announces the Accessibility request, with one button for the update
-(`keyboard/engine/runtime/component_update.lua`). « Later » is remembered for the pinned version; a cancelled prompt
+(`keyboard/engine/runtime/component_update.lua`). « Later » is remembered for the pinned version; a canceled prompt
 or a failed install is offered again by the next start. A Mac that never had the component still meets no offer at
 launch.
 
@@ -4875,10 +4876,10 @@ The maintainer decided that the tray's per-platform install rows go: the macOS `
 Linux Ergopti rows (`layout_user_install`) and the Windows system layout download (`layout_system_install`). The
 layout manager window offers, per layout, install for this user, install for all users, uninstall and add to the
 system's input sources; each host declares in `capabilities` (`_shared/layouts/engine/manager_bridge.lua`) which
-layouts it can act on, and the page greys the rest with a `layout_manager.reason_*` key. Install for all users, per OS
-(maintainer, 2026-12-20 ~10:15 Paris): macOS installs per user only (`~/Library/Keyboard Layouts`) and greys the
-system row with its reason; Linux runs the system XKB installer through pkexec, failing fast with a localised error
-when pkexec is absent or the authentication is cancelled, and keeps the per-user install; Windows registers the
+layouts it can act on, and the page grays the rest with a `layout_manager.reason_*` key. Install for all users, per OS
+(maintainer, 2026-12-20 ~10:15 Paris): macOS installs per user only (`~/Library/Keyboard Layouts`) and grays the
+system row with its reason; Linux runs the system XKB installer through pkexec, failing fast with a localized error
+when pkexec is absent or the authentication is canceled, and keeps the per-user install; Windows registers the
 layout's DLL through the Studio path (`KbdRegister_Install`, one UAC prompt), which also adds it to the input sources,
 in place of the release package download. The Ergoptia app no longer ships the prebuilt `.bundle`: nothing in it
 reads one, and the release keeps publishing `Ergopti_macOS.zip`. Action: add an install action to the window's
@@ -4888,7 +4889,7 @@ capabilities, never a tray row; never add an elevated path the maintainer did no
 
 The maintainer saw French in the v1.2.1-dev.4 and v1.2.1-dev.5 release bodies: the fast prerelease notice and the
 `notes` line passed to `prerelease-fast.yml`. Every release text is English, like the code and the commits; only the
-French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/fast-prerelease-plan.sh`
+French UI labels a changelog entry quotes stay French. The notice is English and `tools/ci/release/fast-prerelease-plan.sh`
 refuses a notes line with a French letter or quote. The two published bodies were left as they are, by the
 maintainer's choice. Action: write every release title, notes line and body in English.
 
@@ -4909,7 +4910,7 @@ native-content rows (reasons in `packages/features/actions/catalog/README.md`).
 
 ## The WPM widget sits beside the Dock, never over it (2026-12-20)
 
-The maintainer saw the macOS graph widget run over the right end of a centred
+The maintainer saw the macOS graph widget run over the right end of a centered
 bottom Dock (v1.2.1-dev.7): it was sized from the whole bottom band and pinned
 to the screen edge. Its default place is now the strip right of a bottom Dock,
 exactly the Dock's height (top and bottom on the Dock's, within 1 pt), as wide
@@ -4953,9 +4954,9 @@ point a user who wants either to the Métriques switch or to Ergotype.
 ## Native menus get the Windows 11 finish, not a custom menu (2026-12-21)
 
 The maintainer chose the native finish for the Windows menus over a « liquid glass » look: every popup menu of the
-process (`#32768`) gets small rounded corners and a theme-coloured border on Windows 11, and the menus follow the
+process (`#32768`) gets small rounded corners and a theme-colored border on Windows 11, and the menus follow the
 system's dark mode (`tray/adapters/menu_style.ahk`). An acrylic or Mica backdrop on a native menu needs in-process
-hooks on the theme colours and on GDI text (GDI drops alpha), and a custom Gui or WebView2 menu would rebuild the
+hooks on the theme colors and on GDI text (GDI drops alpha), and a custom Gui or WebView2 menu would rebuild the
 dispatcher, the deferred submenus and the menu loop's hook accounting, lose the native screen-reader menu roles, and
 a WebView tray could be refused (`project-webview-windows-refuse-never-substitute`). macOS needs nothing (NSMenu is
 already rounded, translucent and dark-aware); Linux cannot (the shell draws dbusmenu in its theme). Action: do not
@@ -4966,14 +4967,14 @@ propose a translucent or custom tray menu again without a new request from the m
 The maintainer chose one `competitors.json` per module (apps/<app>, packages/<group>/<pkg>, and apps/ergoptia for
 tap-hold and remapping) over one global list, with the format « data file plus notes »: sourced facts with a URL and
 the date checked, what they do better, what we took (branch or commit) and the deliberate differences, validated by
-`manifest/competitors.schema.json`. A product spanning modules keeps its shared facts (platforms, licence, price,
+`manifest/competitors.schema.json`. A product spanning modules keeps its shared facts (platforms, license, price,
 links) in one owner entry; the others reference it with `product_ref`. Each README's Competitors section is generated
 from the file (`npm run gen:competitors-readme`), the site comparison tables read the files through
-`tools/lib/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
+`tools/lib/site/competitors/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
 
-## The source reorganisation is a priority and does not wait for v1.3 (2026-12-22)
+## The source reorganization is a priority and does not wait for v1.3 (2026-12-22)
 
 The orchestrator had proposed to finish moving the app's features into packages after v1.3, because about ten branches
 were editing those files. The maintainer answered to do it as soon as possible and to mark it as a priority in
@@ -5004,7 +5005,7 @@ them on demand again.
 
 ## Website: blue accent, one idea per block, contact without an address (2026-12-22)
 
-The maintainer chose the blue accent, kept the finger colours that start from it, and approved the plain model of the
+The maintainer chose the blue accent, kept the finger colors that start from it, and approved the plain model of the
 home and text expansion pages for every other page: one idea per block, little text, details on their own pages. Visits
 are counted by GoatCounter, without cookies, on the public site only. The legal pages give the publisher's name, no
 postal address, telephone or e-mail: contact goes through GitHub issues, its private form and the Discord channel.
@@ -5076,16 +5077,16 @@ propose a split again unless a package has contributors or users of its own who 
 ## The first packages on npm (2026-12-23)
 
 - keyviz, tap-hold, hotstrings-web, layouts and analyzer go together with 2.0.0, the release first planned as 1.3; the
-  npm organisation `ergopti` exists since 2026-12-23. A package is prepared when its `package.json` has a
+  npm organization `ergopti` exists since 2026-12-23. A package is prepared when its `package.json` has a
   `publishConfig`; the gate `test-package-tarballs.cjs` then installs it as a stranger would and runs its README example.
 - The second wave is prepared since 2026-12-24: keyboard-web, emulator (which needs it) and optimizer (beside the
   analyzer). They stay private until the maintainer publishes them.
 - npm shows the address of the publishing account to everyone: the maintainer's private one must not be on it.
 - npm accepts a trusted publisher only on a package that exists, so the maintainer publishes each first version from
   their own account; the workflow publishes every later one.
-- The analyzer goes without the layout library: most of its layouts belong to others, many with no licence stated.
-  Action: `publishConfig.classicScripts.data.keep` names what its data holds; add no layout there without its licence.
-- `@ergopti/layouts` keeps bépo (CC BY-SA 3.0) and Ergo-L (WTFPL), named in the licence field and the README.
+- The analyzer goes without the layout library: most of its layouts belong to others, many with no license stated.
+  Action: `publishConfig.classicScripts.data.keep` names what its data holds; add no layout there without its license.
+- `@ergopti/layouts` keeps bépo (CC BY-SA 3.0) and Ergo-L (WTFPL), named in the license field and the README.
 - The maintainer states that they write the correction lists by hand. Some sections were built since with
   the help of other data: `forgotten_accents` and `forgotten_accents_shared` (selected against the French
   dictionary, adapted from Lexique, CC BY-SA 4.0), the Typst symbol names and the emoji shortcodes. Action: settle those
@@ -5122,10 +5123,10 @@ Action: Windows keeps one Raw Input registration per device type and per process
 
 ## Optimot is a download, never in an installer (2026-12-23)
 
-Optimot 1.8.1 is a registry layout, its author's own macOS file unmodified. Its licence (CC BY-NC-SA 4.0) refuses
+Optimot 1.8.1 is a registry layout, its author's own macOS file unmodified. Its license (CC BY-NC-SA 4.0) refuses
 commercial use, so the maintainer chose to offer it « en téléchargement dans l'application ». Action: a layout under
-such a licence has `distribution = "download"` in its `meta.toml`; the index builder requires it, the installers,
-the site's emulation data and `@ergopti/layouts` leave the file out, and the layout manager names the author and the licence
+such a license has `distribution = "download"` in its `meta.toml`; the index builder requires it, the installers,
+the site's emulation data and `@ergopti/layouts` leave the file out, and the layout manager names the author and the license
 before the download. The Lab's analysis data is another matter: it holds our re-encoded, credited Optimot arrangement
 since the decision of 2026-11-19.
 
@@ -5135,10 +5136,10 @@ The French of the website (pages, Learn, comparisons, package pages, legal pages
 no imperative, in whole sentences that flow read aloud, never telegraphic: « Taper « rdv » fait apparaître « rendez-vous ». » « Tap-hold » stays the word, explained at its
 first use on a page. A quotation is translated, marked « traduit de l'anglais », its original listed at the end of the
 page. The code reference and the changelogs of the package pages stay in English, marked as such. The app's own texts
-are not concerned. The privacy, contact and licences pages keep « vous », on purpose: where a page speaks of a person's
+are not concerned. The privacy, contact and licenses pages keep « vous », on purpose: where a page speaks of a person's
 rights, naming that person is clearer. Action: write a French text of the site by
 [TRANSLATING.md](../../apps/site/src/web/content/learn/TRANSLATING.md), which holds the voice, the typography and one
-word per idea; `tools/lib/french-voice.cjs` is the check.
+word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
 ## A key can do something else on one keyboard, not on Windows (2026-12-23)
 

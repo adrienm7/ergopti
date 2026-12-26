@@ -121,7 +121,7 @@ _GestureMakeSystemRunner(ActionId, ActionFn, Sys := 0) {
 _GestureRunSystemAction(ActionId, ActionFn, Transition) {
 	global _LifecycleLatestTransition
 	if A_IsSuspended || Transition != _LifecycleLatestTransition {
-		LoggerInfo("gestures", "System action '{1}' was cancelled before its deferred execution: suspended or original lifecycle transition retired.", ActionId)
+		LoggerInfo("gestures", "System action '{1}' was canceled before its deferred execution: suspended or original lifecycle transition retired.", ActionId)
 		return false
 	}
 	try {
@@ -221,7 +221,7 @@ GestureSysSleepDisplays(Sys := 0) {
 _GestureSysPowerOffDisplays(Sys, Transition) {
 	global _LifecycleLatestTransition
 	if A_IsSuspended || Transition != _LifecycleLatestTransition {
-		LoggerInfo("gestures", "Display sleep was cancelled before its delayed execution: suspended or original lifecycle transition retired.")
+		LoggerInfo("gestures", "Display sleep was canceled before its delayed execution: suspended or original lifecycle transition retired.")
 		return false
 	}
 	global GESTURE_SYS_WM_SYSCOMMAND, GESTURE_SYS_SC_MONITORPOWER, GESTURE_SYS_MONITOR_OFF

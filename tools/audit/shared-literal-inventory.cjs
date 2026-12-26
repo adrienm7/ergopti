@@ -28,9 +28,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const products = require('../lib/products.cjs');
-const { stripComments } = require('../lib/script-source.cjs');
-const { escapeTableCell } = require('../lib/text-escape.cjs');
+const products = require('../lib/product/products.cjs');
+const { stripComments } = require('../lib/drivers/script-source.cjs');
+const { escapeTableCell } = require('../lib/text/text-escape.cjs');
 const Census = require('./structure/census.cjs');
 const Rules = require('./structure/rules.cjs');
 
@@ -77,7 +77,7 @@ const HOMES = {
 	},
 	path_name: {
 		home: '_shared/core/text/data/identifiers.json',
-		mechanism: 'generated constant (tools/codegen/codegen-identifiers.cjs)'
+		mechanism: 'generated constant (tools/codegen/app/codegen-identifiers.cjs)'
 	},
 	enum_name: {
 		home: '_shared/<domain>/*.json, projected by a generator',

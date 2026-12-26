@@ -98,7 +98,7 @@ for (const app of document.apps || [])
 		for (const identity of app[platform] || [])
 			if (!projected.includes(JSON.stringify(identity)))
 				errors.push(
-					`secure_apps_data.lua lacks ${platform} ${identity}: run node tools/codegen/codegen-secure-apps.cjs`
+					`secure_apps_data.lua lacks ${platform} ${identity}: run node tools/codegen/app/codegen-secure-apps.cjs`
 				);
 
 // 3. Windows reads the file (ADD-1): no typed list is left in its detector.

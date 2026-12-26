@@ -1265,7 +1265,7 @@ end
 
 --- Drains every event currently available, calling `handler` for each.
 ---
---- Bounded so one burst cannot monopolise the loop. The handler is called
+--- Bounded so one burst cannot monopolize the loop. The handler is called
 --- through pcall: an error in the domain callbacks must not abort the drain,
 --- because under a grab an aborted drain is input the user typed and never sees.
 --- @param handler function Called with (event_table).

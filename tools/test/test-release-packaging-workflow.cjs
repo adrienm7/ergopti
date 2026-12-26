@@ -727,7 +727,7 @@ if (windowsSmokeStep !== null) {
 				// [app] names the products manifest field of the folder (2026-12-16).
 				value.replaceAll(
 					'{app}',
-					require('../lib/products.cjs').name('app', catalog.app.folder_name_field)
+					require('../lib/product/products.cjs').name('app', catalog.app.folder_name_field)
 				)
 			),
 			prefix: catalog.logs.files.unified_prefix,
@@ -2449,7 +2449,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		const local = new Module(filename, module);
 		local.require = (name) => {
 			if (name === 'node:fs') return filesystem;
-			if (name === '../lib/owned-descriptor-read.cjs') {
+			if (name === '../lib/host/owned-descriptor-read.cjs') {
 				const helper = new Module(resolve.resolve('../lib/paths.cjs') + '.descriptor-test', module);
 				helper._compile(helperSource, filename + '.descriptor-test');
 				return helper.exports;
@@ -2477,7 +2477,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	}
 	try {
 		const helperSource = fs.readFileSync(
-			path.join(root, `${repoPaths.rel('tools.lib')}/owned-descriptor-read.cjs`),
+			path.join(root, `${repoPaths.rel('tools.lib')}/host/owned-descriptor-read.cjs`),
 			'utf8'
 		);
 		const payload = path.join(privateRoot, 'payload');
@@ -2602,7 +2602,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 	const filename = path.join(root, `${repoPaths.rel('tools.build')}/macos-release-archives.cjs`);
 	const source = fs.readFileSync(filename, 'utf8');
 	const helperSource = fs.readFileSync(
-		path.join(root, `${repoPaths.rel('tools.lib')}/owned-descriptor-read.cjs`),
+		path.join(root, `${repoPaths.rel('tools.lib')}/host/owned-descriptor-read.cjs`),
 		'utf8'
 	);
 	const resolve = createRequire(filename);
@@ -2636,7 +2636,7 @@ if (windowsSmokeStep !== null && windowsLaunchUpload !== null) {
 		const require = (name) => {
 			if (name === 'node:fs') return filesystem;
 			if (name === 'node:child_process') return { spawnSync: native };
-			if (name === '../lib/owned-descriptor-read.cjs') {
+			if (name === '../lib/host/owned-descriptor-read.cjs') {
 				const helper = new Module(filename + '.owned-cleanup', module);
 				helper._compile(helperSource, filename + '.owned-cleanup');
 				return helper.exports;

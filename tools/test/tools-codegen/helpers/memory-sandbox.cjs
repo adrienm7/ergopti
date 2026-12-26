@@ -149,7 +149,7 @@ function load(name, options = {}) {
 			require_,
 			module_,
 			filename,
-			CODEGEN,
+			path.dirname(filename),
 			fakeProcess,
 			fakeConsole
 		);

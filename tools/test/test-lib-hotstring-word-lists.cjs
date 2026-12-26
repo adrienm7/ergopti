@@ -21,7 +21,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const lists = require('../lib/hotstring-word-lists.cjs');
+const lists = require('../lib/hotstrings/hotstring-word-lists.cjs');
 
 for (const [text, folded] of [
 	['Don\u2019T', "don't"],

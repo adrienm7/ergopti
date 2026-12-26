@@ -7,7 +7,7 @@
 # the whole wheel).
 #
 # Generated into _shared/ui/_generated/theme_scale.css by
-# {tools.codegen}/codegen-web-theme-scale.cjs as plain hex values: the oldest
+# {tools.codegen}/app/codegen-web-theme-scale.cjs as plain hex values: the oldest
 # WebViews the app supports (WebView2 87, macOS 11, WebKitGTK 2.32) know
 # neither oklch() nor color-mix(). Edit this file, then run `npm run gen`.
 

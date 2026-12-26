@@ -63,6 +63,15 @@ helpers.describe("quit request: construction", function()
 		end
 	end)
 
+	helpers.it("refuses a Quit whose source has no name", function()
+		local quit = load_quit().new(ports_with())
+		for _, reason in ipairs({ "", 7, false }) do
+			local ok, detail = pcall(quit, reason)
+			helpers.assert_eq(ok, false)
+			helpers.assert_contains(detail, "names its source")
+		end
+	end)
+
 	helpers.it("needs both the handler and the notice of a notifying Quit", function()
 		local Quit = load_quit()
 		for _, pair in ipairs({ { nil, print }, { print, nil } }) do

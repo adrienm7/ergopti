@@ -17,7 +17,7 @@ language-dependent n-grams: the Engram Study", DOI
 24 May 2026 [4]. Both generations were designed first for ortholinear
 "ergonomic" boards and also come in a row-stagger version. They use 8 letter
 columns plus two middle punctuation columns [1][2]. Layouts are distributed
-through Keyman [1]. The code and data are published under open licences on
+through Keyman [1]. The code and data are published under open licenses on
 GitHub and archived on Zenodo [1][5][6].
 
 ## Genesis
@@ -245,7 +245,7 @@ Reproducibility notes:
   itself is complete.
 - The rows marked `*` come from the Layouts Wiki, whose first variant on the
   Engram page is Engram-en (`byou'" dngvq` / `hiae,. trscz` /
-  `kjxw-! mlfp`) [15]. The wiki's second variant, labelled as the older
+  `kjxw-! mlfp`) [15]. The wiki's second variant, labeled as the older
   Engram, does not match v2.0 exactly (its right home row reads `htns`, not
   `htsn`) [15]. Its trigram figures include space.
 - Oxey's site stores Engram v2.0's letters with the year 2020 [17]. The
@@ -277,7 +277,7 @@ From the Colemak forum thread of March 2021, about the 2021 Engram [8]:
 
 Other criticisms:
 
-- **Pinky corners.** The AKL layouts doc notes that minimizing centre-column
+- **Pinky corners.** The AKL layouts doc notes that minimizing center-column
   use pushes relevant letters to the pinky corners, citing Engram [14].
 - **Punctuation hurts SFBs.** The AKL doc's SFB for v2.0 rises from 1.126 %
   without punctuation to 1.693 % with it [14]. The doc treats a gap like this

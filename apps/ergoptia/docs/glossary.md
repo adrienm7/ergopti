@@ -101,7 +101,7 @@ typing the **→ Magic Key**. Enabled/disabled via `Registry.set_repeat_feature_
 **Smart Casing**
 The Registry auto-generates three variants for each hotstring trigger —
 all-lowercase, Title Case, and ALL-CAPS — so the expansion matches the
-capitalisation style the user types. Implemented in `registry.lua` →
+capitalization style the user types. Implemented in `registry.lua` →
 `M.add()`.
 
 **Tail-Char Bucket**
@@ -139,7 +139,7 @@ to avoid false positives mid-word.
 **Category**
 A logical grouping of hotstring files (e.g. `autocorrection`, `rolls`,
 `sfbs_reduction`). Each category folder may include a `category.toml` file
-with a display colour, default activation delay, and description. Consumed
+with a display color, default activation delay, and description. Consumed
 by the Registry and the UI menu.
 
 **Dead Key Expansion**
@@ -226,11 +226,11 @@ is active, other keys emit different characters or actions. A tap-hold key
 names the layer it activates (`hold_layer`, one of
 `[tap_hold.hold_picker].layers` in `packages/features/tap-hold/catalog/common/defaults.toml`); what the
 layer does is data keyed by physical key: Ergopti's preset in
-`_shared/layouts/data/layers.recommended.toml` and the user's `layers.toml` in the
+`packages/layout/layouts/src/common/data/layers.recommended.toml` and the user's `layers.toml` in the
 configuration folder, written in the vocabulary of
-`_shared/layouts/data/layer_actions.toml` against the physical-key registry
-`_shared/layouts/data/keycodes/physical_keys.json`. They are read by
-`_shared/layouts/engine/layers/layers.lua` (macOS, Linux) and
+`packages/layout/layouts/src/common/data/layer_actions.toml` against the physical-key registry
+`packages/layout/layouts/src/common/data/keycodes/physical_keys.json`. They are read by
+`packages/layout/layouts/src/common/engine/layers/layers.lua` (macOS, Linux) and
 `packages/features/keyboard/src/windows/engine/layers/loader.ahk`. Windows and macOS build their
 navigation layer from the user's `layers.toml` (no file = no binding): Windows
 registers hotkeys (`packages/features/keyboard/src/windows/engine/layers/nav_layer_table.ahk`) and macOS
@@ -252,7 +252,7 @@ below the activation threshold. Declared as `tap_action` in
 `packages/features/tap-hold/catalog/common/defaults.toml`.
 
 **Tap-Hold**
-A key-behaviour mode where a short press (tap) and a long press (hold) on the
+A key-behavior mode where a short press (tap) and a long press (hold) on the
 same physical key emit different actions. No key ships a threshold: all follow
 the global delay (the timing registry's `tap_hold.default_activation_ms`) until
 the user changes it or gives a key its own `time_activation_seconds`. Test vectors:
@@ -328,9 +328,9 @@ displayed in the tooltip as they stream in, reducing perceived latency.
 Managed by `modules/llm/streaming_handler.lua`. Controlled by the
 `llm_streaming` feature flag.
 
-**Token diff-colouring**
-The pass that colours the LLM prediction for display in the tooltip: green for
-corrected tail words, orange for new continuation words, and no colour (gray)
+**Token diff-coloring**
+The pass that colors the LLM prediction for display in the tooltip: green for
+corrected tail words, orange for new continuation words, and no color (gray)
 for unchanged text. Implemented by `process_prediction` in the shared Lua canon
 `packages/services/ai/src/common/engine/api/parser_core.lua` (Hammerspoon shim `modules/llm/parser.lua`, AHK port
 `packages/services/ai/src/windows/engine/api/parser.ahk`), pinned cross-driver by
@@ -355,7 +355,7 @@ to determine gesture direction and magnitude. Computed in
 
 **GestureRecognizer**
 The domain module that processes raw touch frame data, computes the centroid
-and movement vector, applies threshold constants, and emits a normalised
+and movement vector, applies threshold constants, and emits a normalized
 gesture event (e.g. `swipe_3_left`, `tap_3`). Domain spec:
 `_shared/core/text/data/domain/GestureRecognizer.spec.js`. Implementation:
 `modules/gestures/engine.lua`.
@@ -466,7 +466,7 @@ implement those interfaces. This makes domain logic unit-testable without any
 OS runtime and allows new drivers to be added by implementing the port
 contracts. See ADR-001.
 
-**i18n (Internationalisation)**
+**i18n (Internationalization)**
 The system through which all user-facing strings are delivered in the user's
 active language. Ergoptia supports 21 languages. All UI text must go through
 `lib.i18n.get("key")` — hardcoded strings in any language are a violation.

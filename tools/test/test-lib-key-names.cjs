@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const keys = require('../lib/key-names.cjs');
+const keys = require('../lib/layouts/key-names.cjs');
 
 const { TABLE } = keys;
 const ids = Object.keys(TABLE.keys);

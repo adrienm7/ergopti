@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Input Device Names (Linux)
 --- DESCRIPTION:
---- The one place that names the input devices this daemon has to recognise:
+--- The one place that names the input devices this daemon has to recognize:
 --- the uinput writer stamps its own device's name into struct uinput_setup,
 --- and the device finder must never read that device (or any other injector's)
 --- back as a keyboard.
@@ -54,9 +54,9 @@ M.VIRTUAL_POINTER = Input.virtual_pointer
 --- kernel's own classification and needs no maintenance as new injectors appear.
 M.VIRTUAL_SYSFS_PREFIX = "/devices/virtual/"
 
---- Lowercased substrings that mark a device as software-synthesised when the
+--- Lowercased substrings that mark a device as software-synthesized when the
 --- kernel reports no sysfs line to classify it by. Deliberately short: this list
---- only has to catch the devices we or our neighbours create, because anything
+--- only has to catch the devices we or our neighbors create, because anything
 --- else is caught by the sysfs prefix above.
 M.SYNTHETIC_NAME_PATTERNS = {
 	"ergopti",

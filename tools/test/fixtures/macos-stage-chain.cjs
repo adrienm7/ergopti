@@ -2,7 +2,7 @@
 'use strict';
 
 /** Records a wholly green macOS lane through the stage owner itself, for the tests that alter one receipt. */
-const roles = require('../../ci/macos-stage-roles.cjs');
+const roles = require('../../ci/verdicts/macos-stage-roles.cjs');
 
 /** An unpublished push, with the smallest scenario list that fills three lots. */
 const context = {
