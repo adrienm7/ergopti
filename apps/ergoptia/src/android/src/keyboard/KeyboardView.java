@@ -123,6 +123,27 @@ final class KeyboardView extends View {
 		void edit(String code);
 	}
 
+	/** The suggestion under a finger that may still become a long press. */
+	private Tip pressed;
+	private int presser;
+	private final Runnable longer = new Runnable() {
+		public void run() {
+			Tip t = pressed;
+			pressed = null;
+			if (t == null) return;
+			buzz(HapticFeedbackConstants.LONG_PRESS);
+			t.held.run();
+		}
+	};
+
+	/** Writes the suggestion that was pressed, unless its long press took it. */
+	private void release(boolean write) {
+		Tip t = pressed;
+		pressed = null;
+		hand.removeCallbacks(longer);
+		if (write && t != null) t.run();
+	}
+
 	private static final class Finger {
 
 		Board.Key key;
@@ -1489,6 +1510,7 @@ final class KeyboardView extends View {
 	}
 
 	void stop() {
+		release(false);
 		group.clear();
 		for (Finger f : fingers.values()) if (f.hold != null) hand.removeCallbacks(f.hold);
 		fingers.clear();
@@ -1514,6 +1536,7 @@ final class KeyboardView extends View {
 	private void down(int id, float x, float y) {
 		touched = SystemClock.uptimeMillis();
 		if (board == null) return;
+		release(true);
 		// The letter another finger still holds is written first and changes the suggestions: the one that was seen is kept.
 		String offer = offered(x, y);
 		if (join(id, x, y)) return;
@@ -1542,7 +1565,12 @@ final class KeyboardView extends View {
 			else if (offer != null) {
 				for (Tip t : tips)
 					if (t.label.equals(offer)) {
-						t.run();
+						if (t.held == null) t.run();
+						else {
+							pressed = t;
+							presser = id;
+							hand.postDelayed(longer, prefs().getInt("hold", HOLD_MS));
+						}
 						break;
 					}
 				return;
@@ -1801,6 +1829,7 @@ final class KeyboardView extends View {
 	}
 
 	private void up(int id) {
+		if (pressed != null && id == presser) release(true);
 		Finger f = fingers.remove(id);
 		if (repeat != null) {
 			hand.removeCallbacks(repeat);

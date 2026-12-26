@@ -42,6 +42,9 @@ public class Clavier
 	private View list;
 	/** The text of the page, when the keys write there instead of in the application. */
 	private PageInput typing;
+	private final Selected selected = new Selected(this);
+	/** Whether the application says that some of its text is selected. */
+	private boolean chosen;
 	private Layout layout;
 	private Hotstrings hot;
 	private boolean secret,
@@ -228,6 +231,7 @@ public class Clavier
 	public void onFinishInputView(boolean end) {
 		super.onFinishInputView(end);
 		closeList();
+		selected.stop();
 		remember();
 		learned.save();
 		captures.stop();
@@ -241,6 +245,7 @@ public class Clavier
 	@Override
 	public void onUpdateSelection(int os, int oe, int s, int e, int cs, int ce) {
 		super.onUpdateSelection(os, oe, s, e, cs, ce);
+		chosen = s != e;
 		if (view != null && isInputViewShown()) {
 			auto();
 			tips();
@@ -254,6 +259,30 @@ public class Clavier
 	@Override
 	public InputConnection getCurrentInputConnection() {
 		return typing == null ? field() : typing;
+	}
+
+	/** Lets the keys write in `s`, with no page above them; null gives them back to the application. */
+	void aside(PageInput s) {
+		typing = s;
+	}
+
+	boolean writes(PageInput s) {
+		return typing == s;
+	}
+
+	View keys() {
+		return view;
+	}
+
+	/** The keys, the capital and the bar follow a text changed otherwise. */
+	void followed() {
+		done();
+	}
+
+	/** Something other than the keys is about to change the text. */
+	void changing() {
+		last = null;
+		remember(History.OTHER);
 	}
 
 	/** The field of the application. */
@@ -379,6 +408,13 @@ public class Clavier
 			view.invalidate();
 			return;
 		}
+		if (v.equals(Hotstrings.MAGIC)) {
+			if (selected.making()) {
+				selected.save();
+				return;
+			}
+			if (chosen && plain && typing == null && selected.make()) return;
+		}
 		for (int i = 0; i < v.length(); ) {
 			int n = Character.charCount(v.codePointAt(i));
 			type(v.substring(i, i + n));
@@ -396,6 +432,10 @@ public class Clavier
 
 	@Override
 	public void enter() {
+		if (selected.making()) {
+			selected.save();
+			return;
+		}
 		if (typing != null) {
 			((Page) list).entered();
 			return;
@@ -656,6 +696,10 @@ public class Clavier
 		List<Tip> l = new ArrayList<Tip>();
 		view.tips = l;
 		view.ready(!secret && typing == null && hot.match(before(), Hotstrings.MAGIC) != null);
+		if (selected.making()) {
+			selected.ask(l);
+			return;
+		}
 		if (!notice.isEmpty()) {
 			l.add(
 				new Tip("", notice, null) {
@@ -684,6 +728,7 @@ public class Clavier
 			return;
 		}
 		if (secret || typing != null) return;
+		if (chosen && plain && selected.offer(l)) return;
 		final String w = current();
 		token = w;
 		view.likely.putAll(words.next(before()));
@@ -726,7 +771,7 @@ public class Clavier
 		}
 		for (final String s : learned.suggest(Learned.last(w), most))
 			if (!words.lacksAccents(s)) l.add(
-				new Tip("", s, null) {
+				new Word(s) {
 					public void run() {
 						take(Learned.last(w).length(), s);
 					}
@@ -734,7 +779,7 @@ public class Clavier
 			);
 		if (w.isEmpty()) for (final String s : learned.next(before(), most))
 			l.add(
-				new Tip("", s, null) {
+				new Word(s) {
 					public void run() {
 						take(0, s);
 					}
@@ -747,9 +792,9 @@ public class Clavier
 		if (!w.isEmpty() || next) {
 			final int typed = words.word(b).length();
 			int left = fills ? Math.max(most, FULL - l.size()) : most;
-			for (final String s : words.suggest(b, fills ? FULL : most))
-				if (!offered(l, s) && left-- > 0) l.add(
-					new Tip("", s, null) {
+			for (final String s : words.suggest(b, fills ? FULL : most + SPARE))
+				if (learned.offers(s) && !offered(l, s) && left-- > 0) l.add(
+					new Word(s) {
 						public void run() {
 							take(typed, s);
 						}
@@ -836,8 +881,8 @@ public class Clavier
 			}
 		);
 		for (final String x : words.alternatives(b + a.substring(0, n), 2 * most))
-			if (!x.equals(typed)) l.add(
-				new Tip("", x, null) {
+			if (!x.equals(typed) && learned.offers(x)) l.add(
+				new Word(x) {
 					public void run() {
 						instead(head.length(), right, x);
 					}
@@ -858,8 +903,51 @@ public class Clavier
 		done();
 	}
 
+	/** A word the bar offers: a long press asks whether to forget it for good. */
+	private abstract class Word extends Tip {
+
+		Word(final String s) {
+			super("", s, null);
+			held = new Runnable() {
+				public void run() {
+					forgetting(s);
+				}
+			};
+		}
+	}
+
+	private void forgetting(final String s) {
+		List<Tip> l = new ArrayList<Tip>();
+		l.add(
+			new Tip("", "Oublier « " + s + " »", null) {
+				public void run() {
+					learned.ban(s);
+					words.forget(s);
+					tips();
+				}
+			}
+		);
+		l.add(
+			new Tip("", "Garder", null) {
+				public void run() {
+					tips();
+				}
+			}
+		);
+		view.tips = l;
+		view.invalidate();
+	}
+
+	/** What a finished word should have been, unless the user sent that word away; or null. */
+	private String mended(String before) {
+		String s = words.correct(before);
+		return s == null || !learned.offers(s) ? null : s;
+	}
+
 	/** As many suggestions as the widest bar shows. */
 	private static final int FULL = 10;
+	/** Asked for besides, since a word sent away is offered no more. */
+	private static final int SPARE = 3;
 	/** The words that stay before the emojis and the unfinished hotstrings. */
 	private static final int AHEAD = 2;
 	static final String EMOJI_TIPS = "emojiTips";
@@ -917,7 +1005,7 @@ public class Clavier
 	private String correction(String before, String w) {
 		return w.isEmpty() || !Store.prefs(this).getString(CORRECT, CORRECTS[0]).equals(CORRECTS[0])
 			? null
-			: words.correct(before);
+			: mended(before);
 	}
 
 	private boolean correct(String before, String ch) {
@@ -970,7 +1058,7 @@ public class Clavier
 			b = before();
 		if (how.equals(CORRECTS[2])) return;
 		final String w = doubtful(b),
-			good = w.isEmpty() ? null : words.correct(b);
+			good = w.isEmpty() ? null : mended(b);
 		if (good == null) return;
 		Tip t = new Tip("", good, null) {
 			public void run() {

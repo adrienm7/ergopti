@@ -266,6 +266,10 @@ final class Predictor {
 		if (user != null) user.learn(context(before), word);
 	}
 
+	void forget(String word) {
+		if (user != null) user.forget(word);
+	}
+
 	void keep(String word) {
 		if (user != null) user.keep(word);
 	}

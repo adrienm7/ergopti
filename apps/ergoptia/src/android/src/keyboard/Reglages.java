@@ -1552,6 +1552,12 @@ public final class Reglages
 		ui.toggle("Remplir la barre", "Autant de mots que la largeur le permet", KeyboardView.FILLS, true);
 		ui.toggle("Emojis du mot", "« chat » propose aussi 🐱", Clavier.EMOJI_TIPS, true);
 		ui.toggle("Espace après une suggestion", "", "tipSpace", true);
+		ui.toggle(
+			"Agir sur le texte sélectionné",
+			"Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",
+			Selected.ON,
+			true
+		);
 		ui.toggle("Montrer l’abréviation", "bjr★ → bonjour, au lieu de bonjour seul", "tipInput", false);
 		ui.card(
 			"Aspect des suggestions",
@@ -1652,6 +1658,16 @@ public final class Reglages
 					}
 				}
 			);
+			if (!learned.banned().isEmpty()) ui.link(
+				"Mots oubliés",
+				"Plus jamais proposés, ni écrits par la correction",
+				"" + learned.banned().size(),
+				new Act() {
+					void run() {
+						banned(learned);
+					}
+				}
+			);
 		}
 		ui.link(
 			"Tout oublier",
@@ -1694,6 +1710,24 @@ public final class Reglages
 	private void relearn() {
 		prefs.edit().putLong(Clavier.LEARNED, System.currentTimeMillis()).apply();
 		show(page);
+	}
+
+	/** The words sent away by a long press; a tap offers one again. */
+	private void banned(final Learned learned) {
+		final List<String> all = learned.banned();
+		new AlertDialog.Builder(this)
+			.setTitle("Un appui propose de nouveau le mot")
+			.setItems(
+				all.toArray(new String[0]),
+				new DialogInterface.OnClickListener() {
+					public void onClick(DialogInterface d, int i) {
+						learned.allow(all.get(i));
+						relearn();
+					}
+				}
+			)
+			.setNegativeButton("Fermer", null)
+			.show();
 	}
 
 	/** The learned words; a tap forgets one. */

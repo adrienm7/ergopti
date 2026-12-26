@@ -1962,6 +1962,52 @@ public class KeyboardTest {
 		for (int i = 0; i < t.length(); i++) k.value(t.substring(i, i + 1));
 	}
 
+	/** A long press on a suggestion asks, then sends the word away for good; the settings give it back. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void suggestionForgotten() throws Exception {
+		start(1170);
+		ready();
+		write("bonj");
+		Assert.assertEquals("bonjour", v.tips.get(0).label);
+		shot(fr, "forget_before");
+		android.graphics.RectF r = new android.graphics.RectF(tipBox(0));
+		press(0, r);
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals(":Oublier « bonjour »;:Garder;", bar());
+		eq("bonj");
+		shot(fr, "forget");
+		press(1, r);
+		v.tips.get(1).run();
+		Assert.assertTrue(bar(), bar().contains(":bonjour;"));
+		// A short press writes it once the finger leaves.
+		press(0, r);
+		eq("bonj");
+		press(1, r);
+		eq("bonjour ");
+		k.f.e.clear();
+		write("bonj");
+		v.tips.get(0).held.run();
+		v.tips.get(0).run();
+		Assert.assertFalse(bar(), bar().contains("bonjour"));
+		write("ou bonjour bonjour bonj");
+		Assert.assertFalse(bar(), bar().contains(":bonjour;"));
+		k.f.e.clear();
+		write("bonjuor ");
+		eq("bonjuor ");
+		Learned l = new Learned(k);
+		Assert.assertEquals("[bonjour]", l.banned().toString());
+		Assert.assertFalse(l.known().toString(), l.known().contains("bonjour"));
+		l.allow("bonjour");
+		Assert.assertTrue(new Learned(k).banned().isEmpty());
+	}
+
+	private void press(int action, android.graphics.RectF r) {
+		android.view.MotionEvent e = android.view.MotionEvent.obtain(0, 0, action, r.centerX(), r.centerY(), 0);
+		v.onTouchEvent(e);
+		e.recycle();
+	}
+
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void learned() throws Exception {
@@ -3423,5 +3469,94 @@ public class KeyboardTest {
 			Assert.assertEquals(x, x.substring(at + 1), ClipKind.of(x.substring(0, at)).name());
 		}
 		Assert.assertEquals(0xffffffff, ClipKind.color("#fff"));
+	}
+
+	// ----- The text selected in the application -----
+
+	private void select(int from, int to) {
+		k.f.setSelection(from, to);
+		k.onUpdateSelection(0, 0, from, to, -1, -1);
+	}
+
+	private Tip tip(String label) {
+		for (Tip t : v.tips) if (t.label.equals(label)) return t;
+		throw new AssertionError(label + " not in " + bar());
+	}
+
+	@Test
+	public void selectionChanges() {
+		Assert.assertEquals("L’Été À Saint-Malo", Selected.turned("l’été à saint-malo"));
+		Assert.assertEquals("L’ÉTÉ À SAINT-MALO", Selected.turned("L’Été À Saint-Malo"));
+		Assert.assertEquals("l’été à saint-malo", Selected.turned("L’ÉTÉ À SAINT-MALO"));
+		Assert.assertEquals("bonjour le monde", Selected.turned("bonJour le Monde"));
+		Assert.assertEquals("A", Selected.turned("a"));
+		Assert.assertEquals("a", Selected.turned("A"));
+		Assert.assertEquals("123", Selected.turned("123"));
+		Assert.assertEquals(" «\u00a0oui\u00a0» ", Selected.quoted(" oui "));
+		Assert.assertEquals("oui", Selected.quoted("«\u202foui\u202f»"));
+		Assert.assertEquals("Ca, l'OEuvre d'Aout", Selected.bare("Ça, l'Œuvre d'Août"));
+		Assert.assertEquals("a b\nc", Selected.tidy("  a   b  \n  c "));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void selectionChanged() throws Exception {
+		start(1170);
+		ready();
+		k.f.commitText("un  été doux", 1);
+		select(0, 12);
+		Assert.assertEquals(":Hotstring;:Abc;:« »;:Espaces;:é → e;", bar());
+		lay();
+		shot(fr, "selection");
+		Assert.assertTrue("The spaces have room", ((java.util.List<?>) g("tipBoxes")).size() >= 4);
+		tip("Espaces").run();
+		eq("un été doux");
+		select(0, 11);
+		tip("é → e").run();
+		eq("un ete doux");
+		Assert.assertEquals(0, android.text.Selection.getSelectionStart(k.f.e));
+		Assert.assertEquals(11, android.text.Selection.getSelectionEnd(k.f.e));
+		select(3, 6);
+		tip("Abc").run();
+		eq("un Ete doux");
+		select(3, 6);
+		tip("« »").run();
+		eq("un «\u00a0Ete\u00a0» doux");
+		select(5, 5);
+		Assert.assertFalse(bar(), bar().contains("Hotstring;"));
+		Store.prefs(k).edit().putBoolean(Selected.ON, false).commit();
+		select(3, 6);
+		Assert.assertFalse(bar(), bar().contains(":Hotstring;"));
+	}
+
+	/** A text selected, ★, an abbreviation, ★: from then on the abbreviation writes the text. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void hotstringOfTheSelection() throws Exception {
+		start(1170);
+		ready();
+		k.f.commitText("12 rue des Lilas\n44000 Nantes", 1);
+		select(0, 29);
+		k.value("★");
+		Assert.assertEquals(":Annuler;:Abréviation à taper…;", bar());
+		write("adr");
+		Assert.assertEquals(":Annuler;:adr★ → 12 rue des Lilas…;", bar());
+		eq("12 rue des Lilas\n44000 Nantes");
+		lay();
+		shot(fr, "selection_hotstring");
+		Assert.assertEquals("The way out has room", 2, ((java.util.List<?>) g("tipBoxes")).size());
+		k.value("★");
+		org.robolectric.shadows.ShadowLooper.idleMainLooper();
+		select(29, 29);
+		k.f.e.clear();
+		write("adr★");
+		eq("12 rue des Lilas\n44000 Nantes");
+		// Given up: the keys write in the application again.
+		select(0, 5);
+		k.value("★");
+		tip("Annuler").run();
+		select(29, 29);
+		write(" ok");
+		eq("12 rue des Lilas\n44000 Nantes ok");
 	}
 }

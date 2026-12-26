@@ -52,6 +52,8 @@ final class Learned {
 		pairs = new HashMap<String, Entry>();
 	/** The spellings whose correction was taken back. */
 	private final java.util.Set<String> kept = new java.util.TreeSet<String>();
+	/** The words never offered again, in small letters. */
+	private final java.util.Set<String> banned = new java.util.TreeSet<String>();
 	private boolean dirty;
 
 	Learned(Context c) {
@@ -71,6 +73,7 @@ final class Learned {
 		words.clear();
 		pairs.clear();
 		kept.clear();
+		banned.clear();
 		if (!file(c).exists()) return;
 		try {
 			JSONObject o = new JSONObject(Store.text(file(c)));
@@ -78,6 +81,8 @@ final class Learned {
 			read(o.getJSONObject("pairs"), pairs);
 			JSONArray k = o.optJSONArray("kept");
 			for (int i = 0; k != null && i < k.length(); i++) kept.add(k.getString(i));
+			k = o.optJSONArray("banned");
+			for (int i = 0; k != null && i < k.length(); i++) banned.add(k.getString(i));
 		} catch (IOException e) {
 			Log.w("Clavier", "learned words", e);
 		} catch (JSONException e) {
@@ -116,6 +121,7 @@ final class Learned {
 					.put("words", write(words))
 					.put("pairs", write(pairs))
 					.put("kept", new JSONArray(kept))
+					.put("banned", new JSONArray(banned))
 					.toString()
 			);
 			if (part.renameTo(file(c))) dirty = false;
@@ -226,7 +232,9 @@ final class Learned {
 		List<String> found = new ArrayList<String>();
 		for (Map.Entry<String, Entry> e : words.entrySet()) {
 			String k = e.getKey();
-			if (e.getValue().count >= times && k.length() > typed.length() && Words.fold(k).startsWith(f)) found.add(k);
+			if (
+				e.getValue().count >= times && k.length() > typed.length() && offers(k) && Words.fold(k).startsWith(f)
+			) found.add(k);
 		}
 		Collections.sort(found, best(words));
 		boolean up = typed.length() > 1 && typed.equals(Hotstrings.upper(typed)),
@@ -251,7 +259,7 @@ final class Learned {
 		for (Map.Entry<String, Entry> e : pairs.entrySet())
 			if (e.getValue().count >= times && e.getKey().startsWith(k)) found.add(e.getKey());
 		Collections.sort(found, best(pairs));
-		for (String s : found) if (r.size() < max) r.add(s.substring(k.length()));
+		for (String s : found) if (r.size() < max && offers(s.substring(k.length()))) r.add(s.substring(k.length()));
 		return r;
 	}
 
@@ -259,9 +267,31 @@ final class Learned {
 	List<String> known() {
 		List<String> r = new ArrayList<String>();
 		for (Map.Entry<String, Entry> e : words.entrySet())
-			if (e.getValue().count >= prefs().getInt(TIMES, TWICE)) r.add(e.getKey());
+			if (e.getValue().count >= prefs().getInt(TIMES, TWICE) && offers(e.getKey())) r.add(e.getKey());
 		Collections.sort(r, best(words));
 		return r;
+	}
+
+	/** Whether a word may be offered: the user has not sent it away. */
+	boolean offers(String word) {
+		return banned.isEmpty() || !banned.contains(Hotstrings.lower(word));
+	}
+
+	/** Forgets a word in every casing and never offers it again, in any language, until the user takes it back. */
+	void ban(String word) {
+		String w = Hotstrings.lower(word);
+		banned.add(w);
+		for (String k : new ArrayList<String>(words.keySet())) if (Hotstrings.lower(k).equals(w)) words.remove(k);
+		forget(w);
+	}
+
+	void allow(String word) {
+		if (banned.remove(word)) dirty = true;
+		save();
+	}
+
+	List<String> banned() {
+		return new ArrayList<String>(banned);
 	}
 
 	void forget(String word) {
