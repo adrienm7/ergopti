@@ -46,6 +46,8 @@ class KLLedgerPurge {
 	; What the header of a transaction says of today.log: the place it was read to.
 	static PLACE := "-- === ingest batch [^\n]*\(offset \d+ -> (\d{1,18}),"
 	static active := false
+	; The folder to clean with the metrics off, when Keystats names none.
+	static metrics_dir := ""
 }
 
 ; An instant as state.json and the lists of purges hold it: the same moment in UTC, then
@@ -145,15 +147,13 @@ KL_LedgerPurge_WaitsWhileOff(DeviceDir, MetricsDir) {
 
 ; Cleans soon, with the metrics off: a purge of another device was read, or was waiting.
 KL_LedgerPurge_ArmWhileOff(MetricsDir) {
-	static Pending := 0
-	if IsObject(Pending)
-		SetTimer(Pending, 0)
-	TimerArmOneShotMs(Pending := _KL_LedgerPurge_CleanWhileOff.Bind(MetricsDir), KL_MIG_BOOT_DELAY_MS)
+	KLLedgerPurge.metrics_dir := MetricsDir
+	TimerArmOneShotMs(_KL_LedgerPurge_CleanWhileOff, KL_MIG_BOOT_DELAY_MS)
 }
-_KL_LedgerPurge_CleanWhileOff(MetricsDir) {
+_KL_LedgerPurge_CleanWhileOff() {
 	if Keystats.initialized
 		return
-	KL_LedgerPurge_WithJournal(MetricsDir, () => (KL_FinishForeignPurges(Keystats.metrics_dir), KL_LedgerPurge_Run()))
+	KL_LedgerPurge_WithJournal(KLLedgerPurge.metrics_dir, () => (KL_FinishForeignPurges(Keystats.metrics_dir), KL_LedgerPurge_Run()))
 }
 
 ; Removes what the newest purge deletes from every file of this device.

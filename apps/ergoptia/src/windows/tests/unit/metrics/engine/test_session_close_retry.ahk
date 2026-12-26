@@ -255,7 +255,7 @@ _KLSCR_ShutdownCloseNativeChain() {
 		; KL_AppendLog asks the capture gate (Suspend) that the collection module
 		; owns, so its reader joins the chain. Each class is read from the file
 		; that defines a function beside it.
-		for Spec in [["KL_CommitPwCache", "KLPasswordCache"],
+		for Spec in [["KL_CommitPwCache", "KLPasswordCache"], ["KL_MetricsTombstone", "KLMaintenance"],
 			["_KL_Watchers_CommitIdleStart", "KLWatchConst"], ["_KL_Watchers_CommitIdleStart", "KLWatch"]] {
 			ClassSource := FileRead(_DriverProductionFileForSymbol(Spec[1], _DriverDir), "UTF-8")
 			AssertTrue(RegExMatch(ClassSource, "ms)^class " . Spec[2] . " \{.*?^\}", &NativeClass) > 0,

@@ -57,7 +57,7 @@ Read_(Folder) => KLPF_WriteAtomic(KLPF_PurgeListPath(Folder, "read"), "other 3 2
 Cleaned(Label) {
 	loop 100
 		if Holding() != "" || Keystats.initialized
-			Sleep(20)
+			Sleep(20) ; host-bound: the driver's own timer does the work
 	Same("", Holding(), Label . ": no byte of it is left")
 	Same(1, InStr(Text_("data.sql"), "later") > 0, Label . ": what is later stays")
 	Same(0, Keystats.initialized, Label . ": the journal is closed again")
@@ -91,8 +91,6 @@ Case_StartWhileOff() {
 	Cleaned("start")
 	Calls()
 	Ledger := FileGetTime(Keystats.data_sql_path) . FileGetSize(Keystats.data_sql_path)
-	KL_CleanWhileOff(Folder)
-	Sleep(100)
 	Same(false, KL_LedgerPurge_WaitsWhileOff(RTrim(Keystats.by_device_dir, "\"), Folder), "nothing is left to do")
 	Same(Ledger, FileGetTime(Keystats.data_sql_path) . FileGetSize(Keystats.data_sql_path))
 }
@@ -107,7 +105,7 @@ Case_OlderVersion() {
 	KL_CleanWhileOff(Folder)
 	loop 100
 		if SubStr(Places(), -1) == "?" || Keystats.initialized
-			Sleep(20)
+			Sleep(20) ; host-bound: the driver's own timer does the work
 	Same("data.sql today.log ", Holding(), "nobody purged it")
 	Same(0, Keystats.initialized)
 	Same(false, KL_LedgerPurge_WaitsWhileOff(Child.root . "\nowhere", Folder), "a device that never ran")

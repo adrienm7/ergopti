@@ -555,7 +555,8 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset,
     filtered := false
     try {
         ; A purge names no window, and the one in front does not decide it.
-        if !FrozenClosing && entry.Get("action", "") != KLMaintenance.TOMBSTONE_ACTION && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))
+        Purge := entry["type"] = "system_event" && entry.Has("utc") && entry["action"] == KLMaintenance.TOMBSTONE_ACTION
+        if !FrozenClosing && !Purge && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))
             filtered := MF_ShouldFilter()
     } catch {
         ; Module not loaded or error — fail closed (treat as filtered) so sensitive
