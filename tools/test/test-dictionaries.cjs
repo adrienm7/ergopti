@@ -27,6 +27,7 @@ const path = require('path');
 
 const builder = require('../build/build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { checkInflectedWords } = require('./lib/inflected-words-rules.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DATA = repoPaths.abs('dictionary.package', 'catalog/common');
@@ -45,16 +46,23 @@ function runCheck() {
 const current = runCheck();
 assert.strictEqual(current.status, 0, `the dictionaries are stale:\n${current.output}`);
 
-const sources = JSON.parse(fs.readFileSync(path.join(DICTS, 'sources.json'), 'utf8'));
+const readRecords = (file) => JSON.parse(fs.readFileSync(file, 'utf8')).dictionaries;
+const shipped = readRecords(path.join(DICTS, 'sources.json'));
+const listed = readRecords(
+	repoPaths.abs('dictionary.package', 'catalog/languages/words_sources.json')
+);
+for (const { path: file } of shipped)
+	assert.ok(file.includes('/common/'), `${file}: a desktop language is out of the shipped folder`);
+for (const { path: file } of listed)
+	assert.ok(!file.includes('/common/'), `${file}: a list only Android reads would be shipped`);
 const notice = fs.readFileSync(path.join(DICTS, 'NOTICE.txt'), 'utf8');
-for (const source of sources.dictionaries) {
+for (const source of [...shipped, ...listed]) {
 	assert.match(source.spdx, /^[A-Za-z0-9.-]+$/, `${source.language}: SPDX id missing`);
 	assert.ok(source.attribution, `${source.language}: attribution missing`);
 	assert.ok(source.output && source.output.sha256, `${source.language}: output pin missing`);
-	assert.ok(
-		notice.includes(`${source.language}.txt`),
-		`NOTICE.txt does not attribute ${source.language}.txt`
-	);
+	const [folder, file] = source.path.split('/').slice(-2);
+	const named = folder === 'dictionaries' ? file : `${folder}/${file}`;
+	assert.ok(notice.includes(`${named} (`), `NOTICE.txt does not attribute ${named}`);
 	const header = fs
 		.readFileSync(path.join(ROOT, repoPaths.expand(source.path)), 'utf8')
 		.split('\n', 3)[2];
@@ -78,6 +86,8 @@ assert.strictEqual(builder.fold('cœur', charset), 'coeur');
 assert.strictEqual(builder.normalise('Été', charset), 'été');
 assert.strictEqual(builder.normalise('l’été', charset), null);
 assert.strictEqual(builder.zipf10(1), 30);
+
+checkInflectedWords();
 
 // The check fails on a stale file.
 const target = path.join(DICTS, 'en.txt');

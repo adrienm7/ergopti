@@ -58,6 +58,38 @@
 			["n", 6.5, 2, 1, 1],
 			["m", 7.5, 2, 1, 1],
 			[" ", 3, 3, 4, 1]
+		],
+		"qwertz": [
+			["q", 0, 0, 1, 1],
+			["w", 1, 0, 1, 1],
+			["e", 2, 0, 1, 1],
+			["r", 3, 0, 1, 1],
+			["t", 4, 0, 1, 1],
+			["z", 5, 0, 1, 1],
+			["u", 6, 0, 1, 1],
+			["i", 7, 0, 1, 1],
+			["o", 8, 0, 1, 1],
+			["p", 9, 0, 1, 1],
+			["ü", 10, 0, 1, 1],
+			["a", 0.5, 1, 1, 1],
+			["s", 1.5, 1, 1, 1],
+			["d", 2.5, 1, 1, 1],
+			["f", 3.5, 1, 1, 1],
+			["g", 4.5, 1, 1, 1],
+			["h", 5.5, 1, 1, 1],
+			["j", 6.5, 1, 1, 1],
+			["k", 7.5, 1, 1, 1],
+			["l", 8.5, 1, 1, 1],
+			["ö", 9.5, 1, 1, 1],
+			["ä", 10.5, 1, 1, 1],
+			["y", 1.5, 2, 1, 1],
+			["x", 2.5, 2, 1, 1],
+			["c", 3.5, 2, 1, 1],
+			["v", 4.5, 2, 1, 1],
+			["b", 5.5, 2, 1, 1],
+			["n", 6.5, 2, 1, 1],
+			["m", 7.5, 2, 1, 1],
+			[" ", 3, 3, 4, 1]
 		]
 	},
 	"context": [
@@ -425,6 +457,111 @@
 			"strength": "normal",
 			"before": "I am ",
 			"answer": ["not", "going", "I"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "",
+			"answer": ["Ich", "Das", "Die"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich ",
+			"answer": ["habe", "bin", "kann"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Wie geht ",
+			"answer": ["es", "mir", "nicht"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich habe ",
+			"answer": ["ich", "eine", "einen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "bist du ",
+			"answer": ["nicht", "schon", "sicher"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "gut",
+			"answer": ["gute", "guten", "tut"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Str",
+			"answer": ["Straße", "Stadt", "Steht"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "strass",
+			"answer": ["Straße", "Straßen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ha",
+			"answer": ["hast", "hat", "habe"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "das Ha",
+			"answer": ["Habe", "Haus", "Hat"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "schö",
+			"answer": ["schön", "schon", "schöne"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "vie",
+			"answer": ["viel", "viele", "vielleicht"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Guten ",
+			"answer": ["Tag", "morgen", "Abend"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich freue mich ",
+			"answer": ["darauf", "auf", "sehr"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Hab dich ",
+			"answer": ["lieb", "doch", "nicht"]
 		}
 	],
 	"correct": [
@@ -980,6 +1117,132 @@
 			"strength": "normal",
 			"before": "moelle",
 			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "fur",
+			"answer": ["accent", "für"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "schon",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "das ist schon",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "strasse",
+			"answer": ["accent", "straße"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "gross",
+			"answer": ["accent", "groß"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "daß",
+			"answer": ["accent", "dass"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "vllt",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "hdl",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "natürlcih",
+			"answer": ["edit", "natürlich"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich habd",
+			"answer": ["edit", "habe"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "morgne",
+			"answer": ["edit", "morgen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Haus",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Fußballweltmeisterschaft",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "wie gehts",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "uber",
+			"answer": ["accent", "über"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "konnten",
+			"answer": []
+		},
+		{
+			"languages": ["de", "fr"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "haus",
+			"answer": []
+		},
+		{
+			"languages": ["de", "fr"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "maison",
+			"answer": []
 		}
 	],
 	"learning": [
@@ -1307,6 +1570,20 @@
 			"strength": "normal",
 			"before": "th",
 			"answer": ["eia"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "sch",
+			"answer": ["olwaeurnöi"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Ich b",
+			"answer": ["i"]
 		}
 	]
 }
