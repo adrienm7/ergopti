@@ -31,8 +31,9 @@ var LayoutZipWriter = (function () {
 	// 1980-01-01 00:00, the first DOS date: no clock reaches the archive.
 	const DOS_TIME = 0;
 	const DOS_DATE = (0 << 9) | (1 << 5) | 1;
-	const MAX_ENTRIES = 0xffff;
-	const MAX_SIZE = 0xffffffff;
+	// 0xFFFF and 0xFFFFFFFF mean « read the ZIP64 record », which this writer never writes.
+	const MAX_ENTRIES = 0xfffe;
+	const MAX_SIZE = 0xfffffffe;
 
 	let crcTable = null;
 
@@ -118,6 +119,8 @@ var LayoutZipWriter = (function () {
 			offset += 30 + name.length + data.length;
 		}
 		const centralSize = central.reduce((sum, part) => sum + part.length, 0);
+		// The directory starts after the last entry, whose end no check above saw.
+		if (offset > MAX_SIZE || centralSize > MAX_SIZE) throw new Error('zip: archive too large');
 		const end = header(22);
 		end.view.setUint32(0, END_SIGNATURE, true);
 		end.view.setUint16(8, files.length, true);

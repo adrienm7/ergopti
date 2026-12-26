@@ -30,9 +30,12 @@ function M.decode(text)
 	local variant, error_slot = nil, ffi.new("void *[1]")
 	local called, value = pcall(function()
 		-- A null endptr requires the whole input, and the explicit type refuses
-		-- arrays, object paths and other variants that happen to contain text.
+		-- arrays and other variants that happen to contain text.
 		variant = glib.g_variant_parse(STRING_TYPE, text, nil, nil, error_slot)
 		if variant == nil or error_slot[0] ~= nil then return nil end
+		-- The parser reads an annotated object path or signature as a string of
+		-- that type; GLib prints a string setting as its bare quoted text.
+		if not text:find("^%s*['\"]") then return nil end
 		local length = ffi.new("size_t[1]")
 		local bytes = glib.g_variant_get_string(variant, length)
 		if bytes == nil then return nil end

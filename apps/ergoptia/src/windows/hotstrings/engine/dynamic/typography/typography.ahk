@@ -106,6 +106,16 @@ Typography_Hold(Engine, Buffer) {
 }
 
 /**
+ * Takes away from the kept text what is no longer before the caret, or is in the
+ * buffer again.
+ * @param {Object} Engine
+ * @param {Integer} Count How many characters.
+ */
+Typography_Erased(Engine, Count) {
+	Engine.Held := SubStr(Engine.Held, 1, Max(0, StrLen(Engine.Held) - Count))
+}
+
+/**
  * Records that Backspace just undid an edit: its place is left alone.
  * @param {Object} Engine
  * @param {String} Erase The text given back, the edit's Erase.

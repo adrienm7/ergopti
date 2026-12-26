@@ -120,7 +120,7 @@ function spawnBashScript(script, args, options = {}) {
 		fs.writeFileSync(file, script, { mode: 0o600 });
 		return spawnSync(bashExecutable(), [bashPath(file), ...args], options);
 	} finally {
-		fs.rmSync(directory, { recursive: true, force: true });
+		fs.rmSync(directory, { recursive: true });
 	}
 }
 

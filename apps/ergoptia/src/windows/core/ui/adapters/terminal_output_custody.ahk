@@ -416,13 +416,13 @@ _LLM_TerminalOutputRecord(Handle) {
 	if !(Handle is Map) || !_LLM_TerminalOutputRecords.Has(ObjPtr(Handle))
 		return 0
 	Record := _LLM_TerminalOutputRecords[ObjPtr(Handle)]
-	if !(Record is Map) || !(Record.Get("record_id", 0) is Integer) || Record["record_id"] != ObjPtr(Record)
+	if !(Record is Map) || !(Record.Get("record_id", "") is Integer) || Record["record_id"] != ObjPtr(Record)
 		throw ValueError("The terminal custody registry changed its retained record instance.")
 	for Name in ["owner", "token", "sequence", "plan_id", "unit_count"]
 		if !Handle.Has(Name) || !(Handle[Name] is Integer) || Handle[Name] != Record[Name]
 			throw ValueError("The terminal custody handle changed its owned identity.")
-	if !(Handle.Get("delivery_enabled", 1) is Integer)
-			|| !(Handle.Get("cohort_complete", 1) is Integer)
+	if !(Handle.Get("delivery_enabled", "") is Integer)
+			|| !(Handle.Get("cohort_complete", "") is Integer)
 			|| Handle["delivery_enabled"] != 0 || Handle["cohort_complete"] != 0
 		throw ValueError("The terminal custody handle cannot authorize delivery.")
 	return Record
@@ -460,11 +460,11 @@ _LLM_TerminalOutputValidateAttempt(Record, Attempt) {
 	for Name in ["owner", "token", "sequence", "plan_id", "attempt_id"]
 		if !Attempt.Has(Name) || !(Attempt[Name] is Integer) || Attempt[Name] != Record[Name]
 			throw ValueError("The output attempt changed its immutable identity.")
-	if !(Attempt.Get("unit_count", -1) is Integer)
+	if !(Attempt.Get("unit_count", "") is Integer)
 			|| Attempt["unit_count"] != Record["attempt_count"]
 			|| Attempt["units"].Length != Record["attempt_count"]
-			|| !(Attempt.Get("delivery_enabled", 1) is Integer)
-			|| !(Attempt.Get("cohort_complete", 1) is Integer)
+			|| !(Attempt.Get("delivery_enabled", "") is Integer)
+			|| !(Attempt.Get("cohort_complete", "") is Integer)
 			|| Attempt["delivery_enabled"] != 0 || Attempt["cohort_complete"] != 0
 		throw ValueError("The output attempt has an invalid suffix or delivery guard.")
 	Names := ["vk", "scan", "utf16", "kind", "key_up", "repeat", "reserved"]

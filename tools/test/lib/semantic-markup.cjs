@@ -476,6 +476,27 @@ function interactiveCalls(source) {
 }
 
 /**
+ * Named sections that do not say they are a region. A window's names come with its
+ * strings, after Firefox built the section: it then exposes no landmark, and Orca's
+ * « next landmark » passes over it, unless the page itself gives the role.
+ * @param {string} source
+ * @param {'html'|'js'} kind
+ * @returns {{line: number, problem: string}[]}
+ */
+function regionProblems(source, kind) {
+	const text = blankComments(source, kind);
+	return [...text.matchAll(/<section(?=\s)/g)]
+		.filter(({ index }) => {
+			const context = openingTag(text, index);
+			return /\baria-label(?:ledby)?\s*=/.test(context) && !/\srole\s*=/.test(context);
+		})
+		.map(({ index }) => ({
+			line: lineOf(text, index),
+			problem: 'a named section without its role: add role="region"'
+		}));
+}
+
+/**
  * Images and drawings without a text alternative: an img without alt, an svg
  * neither hidden from assistive technology nor named as an image, and the
  * same made by createElement.
@@ -631,6 +652,7 @@ module.exports = {
 	CONTAINER_EVENTS,
 	KINDS,
 	INTERACTIVE_ROLES,
+	regionProblems,
 	elementKey,
 	inventoryOf,
 	allowlistProblems,

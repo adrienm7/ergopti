@@ -15,7 +15,9 @@
  *    the list says: the native element (button, link, form control) is the
  *    one the keyboard reaches and activates;
  * 3. an img without alt, and an svg neither hidden from assistive technology
- *    nor named as an image.
+ *    nor named as an image;
+ * 4. a named section that does not say role="region": its name comes with the
+ *    strings, and Firefox then gives a screen reader no landmark.
  * The maintainer asked on 2026-11-19 for windows with no non-semantic tag
  * and for blocking tests. The scan is static and reads every branch of the
  * pages' scripts; app-windows-accessibility.playwright.cjs checks the
@@ -161,6 +163,12 @@ function checkScanner() {
 		0,
 		'A redeclared name is another element'
 	);
+	const regions = (html) => scanner.regionProblems(html, 'html').length;
+	assert.equal(regions('<section aria-labelledby="a">'), 1, 'a named section without its role');
+	assert.equal(regions('<section\n\tdata-i18n-aria-label="a.b"\n>'), 1, 'named by the strings');
+	assert.equal(regions('<section role="region" aria-labelledby="a">'), 0);
+	assert.equal(regions('<section role="search" aria-label="a">'), 0, 'another landmark');
+	assert.equal(regions('<section class="a">'), 0, 'no name, no landmark');
 	assert.equal(scanner.imageProblems('<img src="a.png">', 'html').length, 1, 'img without alt');
 	assert.equal(scanner.imageProblems('<img src="a.png" alt="">', 'html').length, 0);
 	assert.equal(scanner.imageProblems('<svg viewBox="0 0 1 1">', 'html').length, 1, 'bare svg');
@@ -289,7 +297,10 @@ function scanGroup(name, root, files, report) {
 		if (kind === 'js')
 			for (const each of scanner.interactiveCalls(source))
 				problems.push(`${where}:${each.line}: ${each.problem}`);
-		for (const each of scanner.imageProblems(source, kind))
+		for (const each of [
+			...scanner.imageProblems(source, kind),
+			...scanner.regionProblems(source, kind)
+		])
 			problems.push(`${where}:${each.line}: ${each.problem}`);
 	}
 	return { problems, counts };

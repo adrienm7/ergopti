@@ -915,69 +915,6 @@ check('archive owners publish bounded typed phase evidence before native work', 
 	assert.match(writer, /testRefusedPublicationNeverReplacesAnUnclosedCheckpoint/);
 });
 
-// Bind the approved wrapper before checking the original mandatory native body.
-function nativeHttpFullBody(script, actualSource = false) {
-	assert.strictEqual(typeof actualSource, 'boolean', 'Native HTTP source kind is explicit.');
-	if (script.includes('--validate-scope-receipt-profile')) {
-		const { contract, unwrap } = require('./fixtures/ci-scoped-full-branches.cjs');
-		const protocol = contract.protocols[2];
-		assert.strictEqual(protocol.scope, 'macos-native-http');
-		const expected = require('yaml').parse(
-			fs.readFileSync(
-				path.join(ROOT, 'tools/test/fixtures/native_http_clock_profile_workflow.yml'),
-				'utf8'
-			)
-		).jobs['managed-ollama-native'].steps[0].run;
-		assert.strictEqual(
-			script,
-			actualSource ? macRole.metadata(expected, 'managed-ollama-native') : expected,
-			'native HTTP requires its exact profile-bound wrapper'
-		);
-		const full =
-			unwrap(macRole.metadata(script, 'managed-ollama-native').trimEnd(), protocol) + '\n';
-		const original = require('yaml').parse(
-			fs.readFileSync(path.join(ROOT, 'tools/test/fixtures/native_http_clock_workflow.yml'), 'utf8')
-		).jobs['managed-ollama-native'].steps[0].run;
-		const originalFull = nativeHttpFullBody(original);
-		assert.strictEqual(
-			full,
-			macRole.metadata(originalFull, 'managed-ollama-native'),
-			'original full clock body remains byte-identical after metadata projection'
-		);
-		return actualSource ? full : originalFull;
-	}
-	const prefix = [
-		'set -euo pipefail',
-		'receipt="$RUNNER_TEMP/stable-macos-native-http-${{ matrix.architecture }}.json"',
-		'mkdir -p "$(dirname "$receipt")"',
-		'node tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"',
-		'mode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"',
-		'if [ "$mode" = deferred ]; then',
-		'    echo "[DEFERRED] macos-native-http: qualified=false; original command not executed."',
-		'elif [ "$mode" = full ]; then',
-		''
-	].join('\n');
-	const suffix = 'else\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\n';
-	const ownedPrefix = actualSource ? macRole.metadata(prefix, 'managed-ollama-native') : prefix;
-	assert.ok(
-		script.startsWith(ownedPrefix),
-		'native HTTP requires the exact approved receipt prefix'
-	);
-	assert.ok(script.endsWith(suffix), 'unknown native HTTP dispositions remain fatal');
-	assert.strictEqual(script.split(ownedPrefix).length, 2);
-	assert.strictEqual(script.split(suffix).length, 2);
-	const body = script.slice(ownedPrefix.length, -suffix.length);
-	assert.ok(body.length > 100, 'the full native command body is nonempty');
-	return body
-		.split('\n')
-		.map((line) => {
-			if (line === '') return line;
-			assert.ok(line.startsWith('    '), 'native HTTP command stays inside the full branch');
-			return line.slice(4);
-		})
-		.join('\n');
-}
-
 function nativeHttpClockPipeline(workflow, expected) {
 	const job = workflow.jobs[macRole.stage['managed-ollama-native']];
 	assert.ok(job && Array.isArray(job.steps), 'Actual managed native clock owner must exist.');
@@ -1026,11 +963,11 @@ function nativeHttpClockPipeline(workflow, expected) {
 			{
 				name: 'Receive actual managed HTTP native clients',
 				if: macRole.condition('launcher-native'),
-				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\nreceipt="$RUNNER_TEMP/stable-macos-native-http-package.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; duplicate native wire receiving not executed; owned-process and client-only controls remain mandatory."\nelif [ "$mode" = full ]; then\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\nexit "$status"\n',
+				run: 'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nexit "$status"\n',
 				'timeout-minutes': 5
 			}
 		],
-		'Package original first-two mandatory controls and duplicate deferral must stay exact.'
+		'Package original three mandatory controls must stay exact.'
 	);
 	assert.strictEqual(
 		owners[0].if,
@@ -1039,7 +976,7 @@ function nativeHttpClockPipeline(workflow, expected) {
 	assert.strictEqual(owners[0].shell, 'bash');
 	assert.strictEqual(owners[0]['timeout-minutes'], 5);
 	assert.notStrictEqual(owners[0]['continue-on-error'], true);
-	const script = nativeHttpFullBody(owners[0].run, true);
+	const script = owners[0].run;
 	const command =
 		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py';
 	assert.ok(script.startsWith('set -euo pipefail\nstatus=0\n'));
@@ -1083,10 +1020,7 @@ check('shared native process ownership controls remain registered and mandatory'
 		fs.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8')
 	);
 	const expectedClockSteps = require('yaml').parse(
-		fs.readFileSync(
-			path.join(ROOT, 'tools/test/fixtures/native_http_clock_profile_workflow.yml'),
-			'utf8'
-		)
+		fs.readFileSync(path.join(ROOT, 'tools/test/fixtures/native_http_clock_workflow.yml'), 'utf8')
 	);
 	nativeHttpClockPipeline(workflow, expectedClockSteps);
 	const command =
@@ -1097,17 +1031,8 @@ check('shared native process ownership controls remain registered and mandatory'
 	]) {
 		const steps = workflow.jobs[macRole.stage[job]].steps.filter((step) => step.name === name);
 		assert.strictEqual(steps.length, 1, `${job} needs one actual native receiving owner`);
-		const rawScript = steps[0].run;
-		const script =
-			job === 'managed-ollama-native' ? nativeHttpFullBody(rawScript, true) : rawScript;
+		const script = steps[0].run;
 		if (job === 'managed-ollama-native') {
-			const legacyScript =
-				'set -euo pipefail\nreceipt="$RUNNER_TEMP/stable-macos-native-http-${{ matrix.architecture }}.json"\nmkdir -p "$(dirname "$receipt")"\nnode tools/ci/dev-release-qualification.cjs --scope macos-native-http --receipt "$receipt"\nmode="$(node tools/ci/dev-release-qualification.cjs --scope macos-native-http --validate-scope-receipt "$receipt")"\nif [ "$mode" = deferred ]; then\n    echo "[DEFERRED] macos-native-http: qualified=false; original command not executed."\nelif [ "$mode" = full ]; then\n    set -euo pipefail\n    status=0\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n    "$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\n    exit "$status"\nelse\n    echo "Invalid command qualification disposition" >&2\n    exit 1\nfi\n';
-			const legacyFull = nativeHttpFullBody(legacyScript);
-			assert.strictEqual(
-				legacyFull,
-				'set -euo pipefail\nstatus=0\n"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only || status=1\n"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py || status=1\nexit "$status"\n'
-			);
 			// Clock evidence adds capture custody, while all three original commands remain unique.
 			for (const originalCommand of [
 				'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py',
@@ -1115,15 +1040,6 @@ check('shared native process ownership controls remain registered and mandatory'
 				'"$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py'
 			])
 				assert.strictEqual(script.split(originalCommand).length, 2);
-
-			for (const [before, after] of [
-				['--validate-scope-receipt "$receipt"', '--validate-scope-receipt "foreign"'],
-				['qualified=false; original command not executed.', 'qualified=true; command passed.'],
-				['    exit 1\nfi\n', '    exit 0\nfi\n']
-			]) {
-				assert.ok(legacyScript.includes(before));
-				assert.throws(() => nativeHttpFullBody(legacyScript.replace(before, after)));
-			}
 		}
 		assert.ok(script.startsWith('set -euo pipefail\nstatus=0\n'));
 		assert.strictEqual(script.split(command).length - 1, 1);
@@ -1810,42 +1726,19 @@ check(
 	}
 );
 
-check('profile-bound native HTTP routing preserves mandatory owners and closed refusals', () => {
+check('the native HTTP step runs its three mandatory owners, once each', () => {
 	const workflow = require('yaml').parse(
 		fs.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8')
 	);
 	const script = workflow.jobs[macRole.stage['managed-ollama-native']].steps.find(
 		(step) => step.name === 'Receive actual independent managed HTTP native clients'
 	).run;
-	const full = nativeHttpFullBody(script, true);
 	for (const command of [
 		'"$ERGOPTI_NATIVE_HTTP_PYTHON" tools/diagnostics/macos_owned_process_native_test.py 2>&1 | tee "$clock_root/owned-process.log"',
 		'"$ERGOPTI_NATIVE_HTTP_PYTHON" apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only 2>&1 | tee "$clock_root/public-native.log"',
 		'"$ERGOPTI_NATIVE_HTTP_PYTHON" -I -B -X "pycache_prefix=$clock_root/private-cache" apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py 2>&1 | tee "$clock_root/independent-client.log"'
 	])
-		assert.strictEqual(full.split(command).length - 1, 1);
-	for (const [before, after] of [
-		['--validate-scope-receipt-profile "$receipt"', '--validate-scope-receipt-profile "foreign"'],
-		['stable-v1-20261009-macos-native-deferred', 'stable-v1-0-2-20261017-six-macos-native-scopes'],
-		['test "$profile" = stable-v1-0-2-20261017-six-macos-native-scopes', 'true'],
-		[
-			'native_http_receiving_test.py --client-only || status=1',
-			'native_http_receiving_test.py --client-only || true'
-		],
-		[
-			'macos_owned_process_native_test.py || status=1',
-			'macos_owned_process_native_test.py || true'
-		],
-		[
-			'native_http_wire_client_receiving.py 2>&1 | tee',
-			'native_http_wire_client_receiving.py || true'
-		],
-		['qualified=false.', 'qualified=true.'],
-		['    exit 1\nfi\nexit "$status"', '    exit 0\nfi\nexit "$status"']
-	]) {
-		assert.ok(script.includes(before));
-		assert.throws(() => nativeHttpFullBody(script.replace(before, after), true));
-	}
+		assert.strictEqual(script.split(command).length - 1, 1);
 });
 
 if (failures > 0) {

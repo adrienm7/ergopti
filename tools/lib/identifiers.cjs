@@ -34,7 +34,6 @@ for (const group of GROUPS) {
 		if (typeof value !== 'string' || value === '')
 			throw new Error(`identifiers.json: ${group}.${key} is not a non-empty string.`);
 }
-for (const value of Object.values(identifiers))
-	if (value && typeof value === 'object') Object.freeze(value);
+for (const value of Object.values(identifiers)) Object.freeze(value);
 
 module.exports = Object.freeze(identifiers);

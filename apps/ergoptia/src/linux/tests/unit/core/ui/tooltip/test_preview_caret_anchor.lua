@@ -287,7 +287,7 @@ helpers.describe("resident worker caret events (caret-tooltip)", function()
 		end
 		helpers.assert_true(subscribed["object:text-caret-moved"],
 			"the worker follows the caret from AT-SPI events, not from a poll")
-		local worker = require("tests.support.focus_watch_worker_fixture").new()
+		local worker = require("tests.support.platform.focus_watch_worker_fixture").new()
 		worker.fields.A.before = { x = 390, y = 302, w = 9, h = 18 }
 		worker.fields.B.before = { x = 10, y = 20, w = 9, h = 18 }
 		worker.caret_moved("B")

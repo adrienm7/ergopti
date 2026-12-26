@@ -171,7 +171,12 @@ function scan() {
 /** The files this branch changed, or null when it has no known base. */
 function changedFiles() {
 	const git = (...args) =>
-		spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', env: isolatedGitEnv() });
+		spawnSync('git', args, {
+			maxBuffer: 64 * 1024 * 1024,
+			cwd: ROOT,
+			encoding: 'utf8',
+			env: isolatedGitEnv()
+		});
 	const base = git('merge-base', 'origin/dev', 'HEAD');
 	if (base.status !== 0) return null;
 	const changed = git('diff', '--name-only', base.stdout.trim());

@@ -44,11 +44,11 @@
 
 
 
-; ======================================
-; ======================================
+; =======================================
+; =======================================
 ; ======= 1/ The tap-dance fields =======
-; ======================================
-; ======================================
+; =======================================
+; =======================================
 
 ; The fields are the loader's (TapDanceTapFields, TapDanceHoldFields in
 ; loader.ahk), read at run time so their include order does not matter. A
@@ -70,11 +70,11 @@ TapDanceSupports(KeyId) => _TapDanceKeyNames().Has(KeyId)
 
 
 
-; =====================================
-; =====================================
-; ======= 2/ The decision machine =====
-; =====================================
-; =====================================
+; =======================================
+; =======================================
+; ======= 2/ The decision machine =======
+; =======================================
+; =======================================
 
 ; The pure machine of one key, ported method by method from tap_dance.lua (its
 ; header holds the rules). Taps and Holds map a count to its action, any

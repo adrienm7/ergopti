@@ -122,7 +122,7 @@ function load() {
 function markdownTable(header, rows) {
 	const escaped = rows.map((row) => row.map(escapeTableCell));
 	const widths = header.map((title, col) =>
-		Math.max(3, title.length, ...escaped.map((row) => row[col].length))
+		Math.max(title.length, ...escaped.map((row) => row[col].length))
 	);
 	const line = (cells) => `| ${cells.map((c, col) => c.padEnd(widths[col])).join(' | ')} |`;
 	return [line(header), line(widths.map((w) => '-'.repeat(w))), ...escaped.map(line)];
@@ -227,7 +227,7 @@ function splice(doc, data) {
 		const begin = `<!-- BEGIN GENERATED ${region}: ${GENERATOR}; do not edit -->\n`;
 		const end = `\n<!-- END GENERATED ${region} -->`;
 		const start = next.indexOf(begin);
-		if (start < 0 || next.indexOf(begin, start + 1) >= 0)
+		if (next.split(begin).length !== 2)
 			throw new Error(`${path.relative(ROOT, DOC_PATH)} must hold one "${region}" begin marker`);
 		const stop = next.indexOf(end, start);
 		if (stop < 0) throw new Error(`${path.relative(ROOT, DOC_PATH)} has no "${region}" end marker`);

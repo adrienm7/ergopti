@@ -158,10 +158,7 @@ async function main() {
 	const byHand = execFileSync(
 		'git',
 		['ls-files', '-z', '--', repoPaths.rel('tools.ci'), repoPaths.rel('tools.build')],
-		{
-			cwd: ROOT,
-			encoding: 'utf8'
-		}
+		{ maxBuffer: 64 * 1024 * 1024, cwd: ROOT, encoding: 'utf8' }
 	)
 		.split('\0')
 		.filter((file) => /\.c?js$/.test(file) && file !== reader)

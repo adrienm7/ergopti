@@ -727,7 +727,6 @@ async function check(source, root = ROOT) {
 		'windows-ahk-execution-manifest.json',
 		'windows-ahk-suite.stdout.log',
 		'windows-ahk-suite.stderr.log',
-		'windows-qualification.json',
 		'windows-ahk-isolated-*.json',
 		'ergopti-ahk-menu-lifecycle-*/**',
 		'ergopti-snapshot16-*/**'

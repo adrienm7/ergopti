@@ -46,11 +46,8 @@ class SQLiteConst {
 		static OPEN_RO    := 0x01
 		static OPEN_RW    := 0x02
 		static OPEN_CRT   := 0x04
-		static OPEN_MEM   := 0x80
 		static TYPE_INT   := 1
 		static TYPE_FLT   := 2
-		static TYPE_TXT   := 3
-		static TYPE_BLOB  := 4
 		static TYPE_NULL  := 5
 		; Vendored sqlite.org official x64 build (public domain). Resolved
 		; via the global ``_VendorDir`` so the compiled exe can read it from the
@@ -59,7 +56,6 @@ class SQLiteConst {
 		; internal and every third-party DllCall path through it either
 		; access-violated or hard-crashed the AHK process.
 		static DLL        := _VendorDir . "\sqlite3.dll"
-		static UTF8_PAGE  := 65001
 }
 
 _SQLite_ProgressYield(user_data) {
@@ -98,8 +94,7 @@ SQLite_FinalizeStatement(pstmt) {
 SQLite_StrToUtf8(s, &buf) {
 		; Encode `s` to UTF-8 + NUL into a Buffer; expose the Buffer back via
 		; the &buf out-parameter so it stays alive until the SQLite call returns.
-		n := StrPut(s, "UTF-8")
-		buf := Buffer(n, 0)
+		buf := Buffer(StrPut(s, "UTF-8"))
 		StrPut(s, buf, "UTF-8")
 		return buf.Ptr
 }
@@ -231,12 +226,10 @@ SQLite_Open(path, flags := 0) {
 		; flags = 0 → defaults to OPEN_RW | OPEN_CRT (rebuild semantics).
 		if (flags = 0)
 				flags := SQLiteConst.OPEN_RW | SQLiteConst.OPEN_CRT
-		n := StrPut(path, "UTF-8")
-		p_buf := Buffer(n, 0)
-		StrPut(path, p_buf, "UTF-8")
+		path_ptr := SQLite_StrToUtf8(path, &path_buf)
 		pdb := 0
 		rc := DllCall(SQLiteConst.DLL . "\sqlite3_open_v2",
-				"Ptr",  p_buf.Ptr,
+				"Ptr",  path_ptr,
 				"Ptr*", &pdb,
 				"Int",  flags,
 				"Ptr",  0,
@@ -458,30 +451,22 @@ SQLite_Exec(db, sql, YieldOps := 0) {
 		if !db
 				return false
 
+		pstmt := 0
 		try {
 				if (YieldOps > 0)
 						DllCall(SQLiteConst.DLL . "\sqlite3_progress_handler", "Ptr", db, "Int", YieldOps, "Ptr", _SQLite_ProgressCb, "Ptr", 0)
 
-				n := StrPut(sql, "UTF-8")
-				sql_buf := Buffer(n, 0)
-				StrPut(sql, sql_buf, "UTF-8")
-
-				cur  := sql_buf.Ptr
-				end_ := cur + n - 1   ; exclude the trailing NUL.
-				pstmt_buf := Buffer(8, 0)
-				ptail_buf := Buffer(8, 0)
+				cur  := SQLite_StrToUtf8(sql, &sql_buf)
+				end_ := cur + sql_buf.Size - 1   ; exclude the trailing NUL.
 				while (cur < end_) {
-						NumPut("Ptr", 0, pstmt_buf, 0)
-						NumPut("Ptr", 0, ptail_buf, 0)
+						pstmt := 0, ptail := 0
 						rc := DllCall(SQLiteConst.DLL . "\sqlite3_prepare_v2",
 								"Ptr",  db,
 								"Ptr",  cur,
 								"Int",  -1,
-								"Ptr",  pstmt_buf.Ptr,
-								"Ptr",  ptail_buf.Ptr,
+								"Ptr*", &pstmt,
+								"Ptr*", &ptail,
 								"Int")
-						pstmt := NumGet(pstmt_buf, 0, "Ptr")
-						ptail := NumGet(ptail_buf, 0, "Ptr")
 						if (rc != SQLiteConst.OK) {
 								; Surface the SQLite error so callers can diagnose schema mismatches
 								; rather than silently receiving an empty result set.
@@ -504,10 +489,10 @@ SQLite_Exec(db, sql, YieldOps := 0) {
 								; with zero trace (F20).
 								if (step_rc != SQLiteConst.DONE) {
 										try LoggerError("sqlite3", "sqlite3_step failed (rc={1}): {2}", step_rc, SQLite_LastError(db))
-										SQLite_FinalizeStatement(pstmt)
 										return false
 								}
 								finalize_rc := SQLite_FinalizeStatement(pstmt)
+								pstmt := 0
 								if (finalize_rc != SQLiteConst.OK) {
 										try LoggerError("sqlite3", "sqlite3_finalize failed (rc={1}): {2}", finalize_rc, SQLite_LastError(db))
 										return false
@@ -523,7 +508,9 @@ SQLite_Exec(db, sql, YieldOps := 0) {
 
 				return true
 		} finally {
-				SQLite_ClearProgressHandler(db, YieldOps)
+				; A step that failed or raised leaves its statement here.
+				try SQLite_FinalizeStatement(pstmt)
+				finally SQLite_ClearProgressHandler(db, YieldOps)
 		}
 }
 
@@ -588,18 +575,14 @@ SQLite_Query(db, sql, YieldOps := 0) {
 				if (YieldOps > 0)
 						DllCall(SQLiteConst.DLL . "\sqlite3_progress_handler", "Ptr", db, "Int", YieldOps, "Ptr", _SQLite_ProgressCb, "Ptr", 0)
 
-				n := StrPut(sql, "UTF-8")
-				sql_buf := Buffer(n, 0)
-				StrPut(sql, sql_buf, "UTF-8")
-				pstmt_buf := Buffer(8, 0)
+				sql_ptr := SQLite_StrToUtf8(sql, &sql_buf)
 				rc := DllCall(SQLiteConst.DLL . "\sqlite3_prepare_v2",
 						"Ptr", db,
-						"Ptr", sql_buf.Ptr,
+						"Ptr", sql_ptr,
 						"Int", -1,
-						"Ptr", pstmt_buf.Ptr,
+						"Ptr*", &pstmt,
 						"Ptr", 0,
 						"Int")
-				pstmt := NumGet(pstmt_buf, 0, "Ptr")
 				if (rc != SQLiteConst.OK)
 						throw Error("SQLite query prepare failed (rc=" . rc . ").")
 				if !pstmt {
@@ -687,18 +670,14 @@ SQLite_EachRow(db, sql, consumer, YieldEvery := 0, Failure := 0) {
 				text_fn := dispatch.text_fn
 				bytes_fn := dispatch.bytes_fn
 
-				n := StrPut(sql, "UTF-8")
-				sql_buf := Buffer(n, 0)
-				StrPut(sql, sql_buf, "UTF-8")
-				pstmt_buf := Buffer(8, 0)
+				sql_ptr := SQLite_StrToUtf8(sql, &sql_buf)
 				rc := DllCall(SQLiteConst.DLL . "\sqlite3_prepare_v2",
 						"Ptr", db,
-						"Ptr", sql_buf.Ptr,
+						"Ptr", sql_ptr,
 						"Int", -1,
-						"Ptr", pstmt_buf.Ptr,
+						"Ptr*", &pstmt,
 						"Ptr", 0,
 						"Int")
-				pstmt := NumGet(pstmt_buf, 0, "Ptr")
 				if (rc != SQLiteConst.OK || !pstmt)
 						return -1
 

@@ -13,8 +13,8 @@ local World = require("tests.support.platform.input_adapters_world")
 local M = {}
 
 M.RESTORE_DELAY = 0.5
-local TEXT_TYPE = "public.utf8-plain-text"
-M.ORIGINAL = { [TEXT_TYPE] = "the user's copy", ["public.html"] = "<b>the user's copy</b>" }
+M.TEXT_TYPE = "public.utf8-plain-text"
+M.ORIGINAL = { [M.TEXT_TYPE] = "the user's copy", ["public.html"] = "<b>the user's copy</b>" }
 
 --- Runs the case's replacement for a native step, or the healthy one.
 local function step(world, name, healthy, ...)
@@ -33,7 +33,7 @@ local function pasteboard(world)
 		allContentTypes = function() return { {} } end,
 		readAllData = function() return step(world, "read", function() return world.content end) end,
 		setContents = function(text)
-			put({ [TEXT_TYPE] = text })
+			put({ [M.TEXT_TYPE] = text })
 			world.payloads[#world.payloads + 1] = text
 			return step(world, "write", function() return true end)
 		end,
@@ -167,9 +167,9 @@ local function add_operations(world)
 	end
 	--- A copy made by the user or by another application.
 	function world.copy(text)
-		world.content, world.count = { [TEXT_TYPE] = text }, world.count + 1
+		world.content, world.count = { [M.TEXT_TYPE] = text }, world.count + 1
 	end
-	function world.text() return world.content[TEXT_TYPE] end
+	function world.text() return world.content[M.TEXT_TYPE] end
 	--- Whether other families are told the clipboard is borrowed.
 	function world.borrowed() return world.borrowers.foreign_holder("unit") == "text_sender" end
 end

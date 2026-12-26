@@ -1,4 +1,4 @@
-// linux/platform/desktop_focus/gnome/extension.js
+// platform/desktop_focus/gnome/extension.js
 
 /**
  * ==============================================================================

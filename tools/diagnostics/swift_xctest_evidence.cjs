@@ -10,256 +10,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const pacAdmissions = new WeakSet();
-const brewAdmissions = new WeakSet();
-
-function capturedMethods(methods) {
-	return Object.freeze(
-		Object.fromEntries(
-			Object.entries(methods).map(([suite, names]) => [suite, Object.freeze([...names])])
-		)
-	);
-}
-
-/** The bootstrap transfer invokes the same native TLS/full-URL PAC fixture. */
-const pacMethods = Object.freeze({
-	ManagedBootstrapDownloadTests: Object.freeze([
-		'testActualNativeBootstrapTLSFullURLPACAndArtifactPublication'
-	])
-});
-
-/** Reuses the actual PAC method owner; the selected family is never a guessed regex. */
-function pacClasses() {
-	return Object.keys(require('./managed_http_pac_xctest_evidence.cjs').METHODS);
-}
-
-/** Admits only the same existing PAC scope and current source/context/expiry. */
-function pacQualification(receipt, env = process.env, now = new Date()) {
-	const q = require('../ci/dev-release-qualification.cjs');
-	const mode = q.scopeDisposition(
-		receipt,
-		'macos-native-pac',
-		env.GITHUB_SHA,
-		q.environmentContext(env),
-		now
-	);
-	const admission = Object.freeze({
-		mode,
-		source_sha: env.GITHUB_SHA,
-		profile_id: receipt.profile_id,
-		...(q.stableNativeProfile(receipt.profile_id)
-			? { expires_at: receipt.expires_at, methods: capturedMethods(receipt.artifact.methods) }
-			: {})
-	});
-	pacAdmissions.add(admission);
-	return admission;
-}
-
-function readPacQualification(file) {
-	const q = require('../ci/dev-release-qualification.cjs');
-	return pacQualification(q.parseClosedJson(fs.readFileSync(file, 'utf8')));
-}
-
-/**
- * The Brew omission needs its own exact current scope receipt. The package
- * Swift step also owns the owned-runtime methods: the current policy decides
- * them for this context, bound to the same source, so either scope can be
- * deferred without the other.
- */
-function brewQualification(receipt, env = process.env, now = new Date()) {
-	const q = require('../ci/dev-release-qualification.cjs');
-	const context = q.environmentContext(env);
-	const mode = q.scopeDisposition(receipt, 'macos-brew-archive', env.GITHUB_SHA, context, now);
-	if (mode === 'deferred' && !q.stableNativeProfile(receipt.profile_id))
-		throw new TypeError('Only a stable native profile admits this Brew routing.');
-	const owned = q.resolveQualificationProfile(context, now, 'macos-owned-runtime');
-	if (owned !== null && mode === 'deferred' && owned.id !== receipt.profile_id)
-		throw new TypeError('The Brew and owned-runtime deferrals must share one profile.');
-	const admission = Object.freeze({
-		mode,
-		source_sha: env.GITHUB_SHA,
-		profile_id: receipt.profile_id,
-		expires_at: receipt.expires_at,
-		...(mode === 'deferred'
-			? {
-					methods: capturedMethods({
-						[path.basename(receipt.artifact.path, '.swift')]: [receipt.artifact.name]
-					})
-				}
-			: {}),
-		...(owned !== null
-			? {
-					owned_runtime_methods: capturedMethods(owned.scopes['macos-owned-runtime'].methods),
-					owned_runtime_profile_id: owned.id,
-					owned_runtime_expires_at: owned.expires_at
-				}
-			: {})
-	});
-	brewAdmissions.add(admission);
-	return admission;
-}
-
-function readBrewQualification(file) {
-	const q = require('../ci/dev-release-qualification.cjs');
-	return brewQualification(q.parseClosedJson(fs.readFileSync(file, 'utf8')));
-}
-
-function narrowPac(admission) {
-	return (
-		admission !== null &&
-		require('../ci/dev-release-qualification.cjs').stableNativeProfile(admission.profile_id) !==
-			null
-	);
-}
-
-/** Lists the [profile, expiry, narrow] owner of every deferral of the package Swift step. */
-function packageDeferrals(admission, brewAdmission) {
-	const rows = [];
-	if (admission !== null && admission.mode === 'deferred')
-		rows.push([admission.profile_id, admission.expires_at, narrowPac(admission)]);
-	if (brewAdmission !== null && brewAdmission.mode === 'deferred')
-		rows.push([brewAdmission.profile_id, brewAdmission.expires_at, true]);
-	if (brewAdmission !== null && brewAdmission.owned_runtime_methods)
-		rows.push([
-			brewAdmission.owned_runtime_profile_id,
-			brewAdmission.owned_runtime_expires_at,
-			true
-		]);
-	return rows;
-}
-
-function rootPattern(admission, brewAdmission = null) {
-	if (admission !== null && !pacAdmissions.has(admission))
-		throw new TypeError('Unadmitted PAC qualification.');
-	if (brewAdmission !== null && !brewAdmissions.has(brewAdmission))
-		throw new TypeError('Unadmitted Brew qualification.');
-	const rows = packageDeferrals(admission, brewAdmission);
-	// Brew and owned-runtime deferrals share one source and one publication
-	// profile with the PAC receipt, whether PAC itself is deferred or full; a
-	// deferred PAC receipt also binds the joined Brew receipt to its source.
-	if (
-		brewAdmission !== null &&
-		rows.length > 0 &&
-		(admission === null ||
-			admission.source_sha !== brewAdmission.source_sha ||
-			rows.some(
-				([profile, expiry, narrow]) => !narrow || profile !== rows[0][0] || expiry !== rows[0][1]
-			))
-	)
-		throw new TypeError('The package scope receipts do not own the same publication.');
-	return rows.length ? 'Selected tests' : 'All tests';
-}
-
-/** Closed provenance is available only from an authenticated collector admission. */
-function pacQualificationDetails(admission) {
-	rootPattern(admission);
-	if (admission === null || admission.mode !== 'deferred') return null;
-	const q = require('../ci/dev-release-qualification.cjs');
-	return {
-		scope: 'macos-native-pac',
-		status: 'deferred',
-		qualified: false,
-		classes: narrowPac(admission) ? [] : pacClasses(),
-		methods: narrowPac(admission) ? admission.methods : pacMethods,
-		source_sha: admission.source_sha,
-		profile_id: admission.profile_id,
-		...(narrowPac(admission) ? { expires_at: admission.expires_at } : {})
-	};
-}
-
-function brewQualificationDetails(admission, brewAdmission) {
-	rootPattern(admission, brewAdmission);
-	if (brewAdmission === null || brewAdmission.mode !== 'deferred') return null;
-	return {
-		scope: 'macos-brew-archive',
-		status: 'deferred',
-		qualified: false,
-		methods: brewAdmission.methods,
-		source_sha: brewAdmission.source_sha,
-		profile_id: brewAdmission.profile_id,
-		expires_at: brewAdmission.expires_at
-	};
-}
-
-/** The owned-runtime methods the current profile defers in the package Swift step. */
-function ownedRuntimeQualificationDetails(admission, brewAdmission) {
-	rootPattern(admission, brewAdmission);
-	if (brewAdmission === null || !brewAdmission.owned_runtime_methods) return null;
-	return {
-		scope: 'macos-owned-runtime',
-		status: 'deferred',
-		qualified: false,
-		methods: brewAdmission.owned_runtime_methods,
-		source_sha: brewAdmission.source_sha,
-		profile_id: brewAdmission.owned_runtime_profile_id,
-		expires_at: brewAdmission.owned_runtime_expires_at
-	};
-}
-
-/** Skips exactly the admitted deferred methods; refuses when nothing is deferred. */
-function pacSkipPattern(admission, brewAdmission = null) {
-	if (rootPattern(admission, brewAdmission) !== 'Selected tests')
-		throw new Error('Package tests may only be omitted under an active scope.');
-	const info = pacQualificationDetails(admission);
-	const brew = brewQualificationDetails(admission, brewAdmission);
-	const owned = ownedRuntimeQualificationDetails(admission, brewAdmission);
-	const selectedMethods = {
-		...(info ? info.methods : {}),
-		...(brew ? brew.methods : {}),
-		...(owned ? owned.methods : {})
-	};
-	const methods = Object.entries(selectedMethods).flatMap(([suite, names]) =>
-		names.map((name) => suite + '/' + name + '$')
-	);
-	if (info === null || narrowPac(admission))
-		return '^ErgoptiPlusTests[.](?:' + methods.join('|') + ')';
-	return '^ErgoptiPlusTests[.](?:(?:' + pacClasses().join('|') + ')/|' + methods.join('|') + ')';
-}
-
-/** The package skip pattern, or '' when the admitted receipts defer nothing. */
-function packageSkipPattern(admission, brewAdmission) {
-	if (admission === null || brewAdmission === null)
-		throw new TypeError('The package step needs both scope receipts.');
-	return rootPattern(admission, brewAdmission) === 'Selected tests'
-		? pacSkipPattern(admission, brewAdmission)
-		: '';
-}
-
-function methodMatches(name, methods) {
-	return Object.entries(methods).some(([suite, names]) =>
-		names.some((method) =>
-			[
-				'-[ErgoptiPlusTests.' + suite + ' ' + method + ']',
-				'ErgoptiPlusTests.' + suite + '.' + method,
-				'ErgoptiPlusTests.' + suite + '/' + method
-			].includes(name)
-		)
-	);
-}
-
-function isDeferredPacCase(name, admission) {
-	if (admission === null || admission.mode !== 'deferred') return false;
-	const info = pacQualificationDetails(admission);
-	return (
-		info.classes.some(
-			(suite) =>
-				name.startsWith('-[ErgoptiPlusTests.' + suite + ' ') ||
-				name.startsWith('ErgoptiPlusTests.' + suite + '.') ||
-				name.startsWith('ErgoptiPlusTests.' + suite + '/')
-		) || methodMatches(name, info.methods)
-	);
-}
-
-function isDeferredBrewCase(name, admission, brewAdmission) {
-	const info = brewQualificationDetails(admission, brewAdmission);
-	return info !== null && methodMatches(name, info.methods);
-}
-
-function isDeferredOwnedRuntimeCase(name, admission, brewAdmission) {
-	const info = ownedRuntimeQualificationDetails(admission, brewAdmission);
-	return info !== null && methodMatches(name, info.methods);
-}
-
 /** Removes PTY styling and normalizes line endings without changing Unicode. */
 function cleanTranscript(text) {
 	return text
@@ -290,23 +40,9 @@ function exitStatus(value) {
 }
 
 /** Judges the serial, unfiltered XCTest transcript independently of process zero. */
-function evaluate(
-	text,
-	scriptStatus,
-	teeStatus,
-	repository = path.resolve(__dirname, '../..'),
-	admission = null,
-	brewAdmission = null
-) {
-	const root = rootPattern(admission, brewAdmission);
-	const rootStart = new RegExp("^Test Suite '" + root + "' started at ");
-	const rootFinish = new RegExp("^Test Suite '" + root + "' (passed|failed) at ");
-	const rootPass = new RegExp("^Test Suite '" + root + "' passed at ");
+function evaluate(text, scriptStatus, teeStatus, repository = path.resolve(__dirname, '../..')) {
 	const script = exitStatus(scriptStatus);
 	const tee = exitStatus(teeStatus);
-	const pacInfo = pacQualificationDetails(admission);
-	const brewInfo = brewQualificationDetails(admission, brewAdmission);
-	const ownedInfo = ownedRuntimeQualificationDetails(admission, brewAdmission);
 	const lines = cleanTranscript(text).split('\n');
 	const failures = [];
 	const completed = [];
@@ -347,7 +83,8 @@ function evaluate(
 				message: diagnostic[3]
 			});
 		}
-		if (/^error: /.test(line)) failures.push({ message: line.slice(7) });
+		if (/^error: /.test(line))
+			failures.push({ message: line.slice(7) || 'An error was reported without a message.' });
 		const starting = /^Test Case '(.+)' started\.$/.exec(line);
 		if (starting) started.add(starting[1]);
 		const testcase = /^Test Case '(.+)' (passed|failed|skipped) \(/.exec(line);
@@ -362,32 +99,7 @@ function evaluate(
 	for (const name of started)
 		if (!completed.some((test) => test.name === name))
 			failures.push({ message: 'XCTest case did not complete: ' + name });
-	for (const name of started)
-		if (isDeferredOwnedRuntimeCase(name, admission, brewAdmission))
-			failures.push({ message: 'A deferred owned-runtime case was unexpectedly executed.' });
-	for (const name of started)
-		if (isDeferredPacCase(name, admission) || isDeferredBrewCase(name, admission, brewAdmission))
-			failures.push({
-				message: isDeferredPacCase(name, admission)
-					? 'A deferred PAC case was unexpectedly executed.'
-					: 'A deferred Brew case was unexpectedly executed.'
-			});
-	const workers = require('./managed_http_pac_xctest_evidence.cjs').METHODS.ManagedHTTPWorkerTests;
-	const workersComplete =
-		!narrowPac(admission) ||
-		admission.mode !== 'deferred' ||
-		workers.every(
-			(method) =>
-				completed.filter(
-					(test) =>
-						methodMatches(test.name, { ManagedHTTPWorkerTests: [method] }) &&
-						test.result === 'passed'
-				).length === 1
-		);
-	if (!workersComplete)
-		failures.push({ message: 'The twelve mandatory HTTP Worker cases did not complete.' });
 	const complete =
-		workersComplete &&
 		rootStarts === 1 &&
 		rootFinishes === 1 &&
 		rootPassed &&
@@ -408,9 +120,6 @@ function evaluate(
 		failures.push({ message: `The native Swift/PTY command exited with status ${script}.` });
 	if (tee !== 0) failures.push({ message: `XCTest transcript capture exited with status ${tee}.` });
 	return {
-		...(pacInfo !== null ? { qualification: pacInfo } : {}),
-		...(brewInfo !== null ? { brew_qualification: brewInfo } : {}),
-		...(ownedInfo !== null ? { owned_runtime_qualification: ownedInfo } : {}),
 		schema_version: 1,
 		script_status: script,
 		tee_status: tee,
@@ -421,6 +130,11 @@ function evaluate(
 		exit_status: script || tee || (failures.length ? 1 : 0)
 	};
 }
+
+// The unfiltered package run: a skip or filter argument names its root « Selected tests ».
+const rootStart = /^Test Suite 'All tests' started at /;
+const rootFinish = /^Test Suite 'All tests' (passed|failed) at /;
+const rootPass = /^Test Suite 'All tests' passed at /;
 
 /** Fixed native archive cases; arbitrary child text never becomes a notice field. */
 const archiveCases = Object.freeze([
@@ -435,11 +149,7 @@ const archiveCases = Object.freeze([
 ]);
 
 /** Projects authentic case completion independently of another case's failure. */
-function archiveOutcomes(text, scriptStatus, teeStatus, admission = null, brewAdmission = null) {
-	const root = rootPattern(admission, brewAdmission);
-	const brewInfo = brewQualificationDetails(admission, brewAdmission);
-	const rootStart = new RegExp("^Test Suite '" + root + "' started at ");
-	const rootFinish = new RegExp("^Test Suite '" + root + "' (passed|failed) at ");
+function archiveOutcomes(text, scriptStatus, teeStatus) {
 	const script = exitStatus(scriptStatus);
 	const tee = exitStatus(teeStatus);
 	const unavailable = () =>
@@ -497,11 +207,6 @@ function archiveOutcomes(text, scriptStatus, teeStatus, admission = null, brewAd
 			line
 		);
 		if (start) {
-			if (
-				isDeferredPacCase(start[1], admission) ||
-				isDeferredBrewCase(start[1], admission, brewAdmission)
-			)
-				invalid = true;
 			if (state !== 'running' || active !== null || starts.has(start[1])) invalid = true;
 			starts.add(start[1]);
 			active = start[1];
@@ -534,15 +239,8 @@ function archiveOutcomes(text, scriptStatus, teeStatus, admission = null, brewAd
 	return archiveCases.map(([label, name]) => ({
 		schema: 1,
 		case: label,
-		outcome:
-			label === 'brew' && brewInfo ? 'DEFERRED' : outcomes[terminals.get(name)] || 'UNAVAILABLE',
-		basis:
-			label === 'brew' && brewInfo
-				? 'scoped-qualification'
-				: terminals.has(name)
-					? 'exact-xctest-completion'
-					: 'unavailable',
-		...(label === 'brew' && brewInfo ? { qualification: brewInfo } : {}),
+		outcome: outcomes[terminals.get(name)] || 'UNAVAILABLE',
+		basis: terminals.has(name) ? 'exact-xctest-completion' : 'unavailable',
 		script_status: script,
 		capture_status: tee
 	}));
@@ -553,36 +251,11 @@ function archiveAnnotation(receipt) {
 	if (
 		receipt.schema !== 1 ||
 		!archiveCases.some(([label]) => label === receipt.case) ||
-		!['PASS', 'FAIL', 'SKIP', 'UNAVAILABLE', 'DEFERRED'].includes(receipt.outcome) ||
+		!['PASS', 'FAIL', 'SKIP', 'UNAVAILABLE'].includes(receipt.outcome) ||
 		receipt.basis !==
-			(receipt.outcome === 'UNAVAILABLE'
-				? 'unavailable'
-				: receipt.outcome === 'DEFERRED'
-					? 'scoped-qualification'
-					: 'exact-xctest-completion')
+			(receipt.outcome === 'UNAVAILABLE' ? 'unavailable' : 'exact-xctest-completion')
 	)
 		throw new TypeError('Invalid native archive XCTest receipt.');
-	if (receipt.outcome === 'DEFERRED') {
-		const q = require('../ci/dev-release-qualification.cjs');
-		const fact = receipt.qualification;
-		const policy = fact ? q.stableNativeProfile(fact.profile_id) : null;
-		const row = policy && policy.scopes['macos-brew-archive'];
-		if (!row) throw new TypeError('Unbound deferred native archive receipt.');
-		const approvedMethods = { [path.basename(row.path, '.swift')]: [row.name] };
-		if (
-			!fact ||
-			receipt.case !== 'brew' ||
-			Object.keys(fact).sort().join(',') !==
-				'expires_at,methods,profile_id,qualified,scope,source_sha,status' ||
-			fact.scope !== 'macos-brew-archive' ||
-			fact.status !== 'deferred' ||
-			fact.qualified !== false ||
-			!/^[0-9a-f]{40}$/.test(fact.source_sha) ||
-			fact.expires_at !== policy.expires_at ||
-			JSON.stringify(fact.methods) !== JSON.stringify(approvedMethods)
-		)
-			throw new TypeError('Unbound deferred native archive receipt.');
-	}
 	return (
 		'::notice title=Native archive XCTest outcome::' +
 		JSON.stringify({
@@ -590,7 +263,6 @@ function archiveAnnotation(receipt) {
 			case: receipt.case,
 			outcome: receipt.outcome,
 			basis: receipt.basis,
-			...(receipt.outcome === 'DEFERRED' ? { qualification: receipt.qualification } : {}),
 			script_status: exitStatus(receipt.script_status),
 			capture_status: exitStatus(receipt.capture_status)
 		})
@@ -602,22 +274,13 @@ function main(args = process.argv.slice(2), log = console.log) {
 	let script = 0;
 	let tee = 0;
 	try {
-		if (
-			args.length !== 4 &&
-			!(
-				[6, 8].includes(args.length) &&
-				args[4] === '--pac-qualification-receipt' &&
-				(args.length === 6 || args[6] === '--brew-qualification-receipt')
-			)
-		)
+		if (args.length !== 4)
 			throw new Error('Expected transcript path, script status, tee status and verdict path.');
 		script = exitStatus(args[1]);
 		tee = exitStatus(args[2]);
 		const transcript = fs.readFileSync(args[0], 'utf8');
-		const admission = args.length >= 6 ? readPacQualification(args[5]) : null;
-		const brewAdmission = args.length === 8 ? readBrewQualification(args[7]) : null;
-		const result = evaluate(transcript, script, tee, undefined, admission, brewAdmission);
-		result.archive_outcomes = archiveOutcomes(transcript, script, tee, admission, brewAdmission);
+		const result = evaluate(transcript, script, tee);
+		result.archive_outcomes = archiveOutcomes(transcript, script, tee);
 		fs.writeFileSync(args[3], JSON.stringify(result, null, '\t') + '\n');
 		for (const receipt of result.archive_outcomes) log(archiveAnnotation(receipt));
 		for (const failure of result.failures) log(annotation(failure));
@@ -633,13 +296,6 @@ function main(args = process.argv.slice(2), log = console.log) {
 }
 
 module.exports = {
-	pacQualification,
-	pacQualificationDetails,
-	brewQualification,
-	readBrewQualification,
-	readPacQualification,
-	pacSkipPattern,
-	packageSkipPattern,
 	annotation,
 	archiveAnnotation,
 	archiveOutcomes,
@@ -647,21 +303,4 @@ module.exports = {
 	evaluate,
 	main
 };
-if (require.main === module) {
-	const args = process.argv.slice(2);
-	if (args.length === 3 && args[0] === '--package-skip-pattern') {
-		process.stdout.write(
-			packageSkipPattern(readPacQualification(args[1]), readBrewQualification(args[2]))
-		);
-	} else if (
-		(args.length === 2 || (args.length === 4 && args[2] === '--brew-qualification-receipt')) &&
-		args[0] === '--pac-skip-pattern'
-	) {
-		process.stdout.write(
-			pacSkipPattern(
-				readPacQualification(args[1]),
-				args.length === 4 ? readBrewQualification(args[3]) : null
-			)
-		);
-	} else process.exitCode = main();
-}
+if (require.main === module) process.exitCode = main();

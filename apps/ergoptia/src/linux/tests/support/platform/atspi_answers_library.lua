@@ -66,7 +66,7 @@ local function text_functions(native, functions)
 	function functions.atspi_text_get_character_count(text) return #held(text).content end
 	function functions.atspi_text_get_selection(text, index)
 		local range = held(text).selections[index + 1]
-		return range and native.allocate({ start_offset = range[1], end_offset = range[2] })
+		return range and native.allocate({ start_offset = range[1], end_offset = range[2] }) or Native.null("atspi_text_get_selection")
 	end
 	function functions.atspi_text_get_text(text, first, last)
 		return native.allocate({ text = held(text).content:sub(first + 1, last) })
@@ -75,6 +75,7 @@ local function text_functions(native, functions)
 	function functions.atspi_text_get_character_extents(text, offset, coordinates)
 		local box = held(text).boxes[offset]
 		return box and native.allocate({ x = box[1] + 1000 * coordinates, y = box[2], width = box[3], height = box[4] })
+			or Native.null("atspi_text_get_character_extents")
 	end
 end
 

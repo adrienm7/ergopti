@@ -15,6 +15,16 @@ local Fixture = require("tests.support.core.network.http_client_scripted_fixture
 local run, answer, collector, levels = Fixture.run, Fixture.answer, Fixture.collector, Fixture.levels
 local URL = "http://api.test/v1"
 
+--- Shows a value in a test name. A byte above ASCII becomes its escape: a name that
+--- is not UTF-8 makes the CI report refuse the whole green run.
+--- @param value any
+--- @return string
+local function printable(value)
+	return (helpers.inspect(value):gsub("[\128-\255]", function(byte)
+		return "\\" .. byte:byte()
+	end))
+end
+
 helpers.describe("HttpClient requests: construction", function()
 	local POLICY = "HttpClient.new(): cache_policy must name a supported native cache policy"
 	local TIMEOUT = "HttpClient.new(): timeout_ms must be a finite positive number"
@@ -135,7 +145,7 @@ helpers.describe("HttpClient requests: refused before any native call", function
 		{ URL, { Accept = "a\nb" }, nil, NATIVE },
 		{ URL, {}, 5, "the body must be a string" }, { URL, {}, {}, "the body must be a string" },
 	}) do
-		helpers.it(string.format("refuses %q", helpers.inspect({ case[1], case[2], case[3] })), function()
+		helpers.it(string.format("refuses %q", printable({ case[1], case[2], case[3] })), function()
 			run(function(HttpClient, world)
 				local callback, results = collector()
 				local client = HttpClient.new()
@@ -150,7 +160,7 @@ helpers.describe("HttpClient requests: refused before any native call", function
 
 	for _, url in ipairs({ "http://a:1/", "http://a:65535/", "http://a:00080/", "http://a", "http://a?q=1", "http://a:/",
 		"http://[::1]:8080/", "http://[::1]/", "HTTP://a/", "http://a/\200" }) do
-		helpers.it("admits " .. helpers.inspect(url), function()
+		helpers.it("admits " .. printable(url), function()
 			run(function(HttpClient, world)
 				helpers.assert_eq(HttpClient.new().get(url, {}, function() end), true)
 				helpers.assert_eq(world.calls[1].args[1], url)

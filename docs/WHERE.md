@@ -31,6 +31,16 @@ this file is current and that every path below exists.
 
 ## Modules
 
+### actions
+
+Runs the actions a shortcut, a gesture, a held key or a hotstring starts: windows, media, screenshots, text, applications and commands. (package, `@ergopti/actions`)
+
+- The module: [`packages/features/actions`](../packages/features/actions)
+- Change what an action does on Windows: [`packages/features/actions/src/windows/engine/actions.ahk`](../packages/features/actions/src/windows/engine/actions.ahk)
+- Change what an action does on macOS: [`packages/features/actions/src/macos/engine/actions.lua`](../packages/features/actions/src/macos/engine/actions.lua)
+- Change what an action does on Linux: [`packages/features/actions/src/linux/engine/action_handlers.lua`](../packages/features/actions/src/linux/engine/action_handlers.lua)
+- Change the check of the value typed for an action: [`packages/features/actions/src/common/engine/actions/parameter_validation.lua`](../packages/features/actions/src/common/engine/actions/parameter_validation.lua)
+
 ### actions-catalog
 
 The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)
@@ -155,6 +165,15 @@ Turns a keyboard layout into the files each system installs: the Windows KLC and
 - Change the macOS .keylayout and bundle generator: [`packages/layout/generator/src/macos/keylayout_generation`](../packages/layout/generator/src/macos/keylayout_generation)
 - Change the Linux XKB generator: [`packages/layout/generator/src/linux/xkb_generation`](../packages/layout/generator/src/linux/xkb_generation)
 
+### gestures
+
+Turns touchpad taps and swipes into the actions the user assigned: the shared direction, step and sensitivity rules, and each driver's reader and engine. (package, `@ergopti/gestures`)
+
+- The module: [`packages/features/gestures`](../packages/features/gestures)
+- Change how a swipe direction is decided: [`packages/features/gestures/src/common/direction.lua`](../packages/features/gestures/src/common/direction.lua)
+- Change the steps of a continuous gesture: [`packages/features/gestures/src/common/incremental.lua`](../packages/features/gestures/src/common/incremental.lua)
+- Add a gesture case every driver must replay: [`packages/features/gestures/tests/common/unit`](../packages/features/gestures/tests/common/unit)
+
 ### hotstrings
 
 The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays. (package, `@ergopti/hotstrings`)
@@ -195,6 +214,17 @@ Loads the user-facing strings of every locale with their fallback cascade, for t
 - Add a locale or change the locale order: [`packages/services/i18n/catalog/common/locale_order.json`](../packages/services/i18n/catalog/common/locale_order.json)
 - Change how a locale is resolved and falls back: [`packages/services/i18n/src/common/core.lua`](../packages/services/i18n/src/common/core.lua)
 - Change how a WebView page loads its strings: [`packages/services/i18n/src/web/i18n.js`](../packages/services/i18n/src/web/i18n.js)
+
+### keyboard
+
+What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them. (package, `@ergopti/keyboard`)
+
+- The module: [`packages/features/keyboard`](../packages/features/keyboard)
+- Change what ends CapsWord: [`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua`](../packages/features/keyboard/src/common/engine/caps_word_auto_off.lua)
+- Change the pairs of symbols typed around a selection: [`packages/features/keyboard/catalog/common/wrap_symbols/wrap_symbols.json`](../packages/features/keyboard/catalog/common/wrap_symbols/wrap_symbols.json)
+- Change a key on Windows: [`packages/features/keyboard/src/windows/engine/keys`](../packages/features/keyboard/src/windows/engine/keys)
+- Change the rules given to Karabiner on macOS: [`packages/features/keyboard/src/macos/engine/runtime/generator.lua`](../packages/features/keyboard/src/macos/engine/runtime/generator.lua)
+- Change the navigation layer on Linux: [`packages/features/keyboard/src/linux/engine/layers/nav_layer.lua`](../packages/features/keyboard/src/linux/engine/layers/nav_layer.lua)
 
 ### keyboard-web
 
@@ -258,6 +288,17 @@ Searches for better keyboard layouts by swapping keys under the analyzer's score
 - Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
 - Change the layout optimizer page: [`packages/analysis/optimizer/src/web`](../packages/analysis/optimizer/src/web)
 
+### shortcuts
+
+Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause. (package, `@ergopti/shortcuts`)
+
+- The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
+- Change how a shortcut sequence is recognised: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
+- Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
+- Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)
+- Change a shortcut on Linux: [`packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua)
+
 ### site
 
 The project website, a SvelteKit app prerendered to static pages that presents the layout, the app and the Lab. (app, `@ergopti/site`)
@@ -291,3 +332,13 @@ The promotional film and the README feature GIFs, rendered with Remotion from th
 - Change a scene of the promotional video: [`apps/video/src/common/scenes`](../apps/video/src/common/scenes)
 - Change the order or length of the video's scenes: [`apps/video/catalog/common/timeline.json`](../apps/video/catalog/common/timeline.json)
 - Change the video's real-capture scenarios: [`apps/video/catalog/platforms/windows/scenarios.json`](../apps/video/catalog/platforms/windows/scenarios.json)
+
+### workflows
+
+Runs the sequences of steps a user builds: keys, text, clicks, waits, screen checks and commands, with one model and one interpreter for the three systems. (package, `@ergopti/workflows`)
+
+- The module: [`packages/features/workflows`](../packages/features/workflows)
+- Add a kind of step to the workflows: [`packages/features/workflows/catalog/common/steps.json`](../packages/features/workflows/catalog/common/steps.json)
+- Change how a workflow runs: [`packages/features/workflows/src/common/engine/interpreter.lua`](../packages/features/workflows/src/common/engine/interpreter.lua)
+- Change how a workflow runs on Windows: [`packages/features/workflows/src/windows/engine/interpreter.ahk`](../packages/features/workflows/src/windows/engine/interpreter.ahk)
+- Add a workflow case every driver must replay: [`packages/features/workflows/tests/common/unit`](../packages/features/workflows/tests/common/unit)

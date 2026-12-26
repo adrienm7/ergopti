@@ -61,7 +61,7 @@ end
 --- Stops a retained timer.
 --- @param timer userdata|table|nil
 local function cancel(timer)
-	if timer then pcall(function() timer:stop() end) end
+	pcall(function() timer:stop() end)
 end
 
 --- Stops the observer whose stop was refused earlier.
@@ -185,7 +185,6 @@ function M.idle()
 	_flush_timer = nil
 	if not _watch or _release_timer then return end
 	_release_timer = hs.timer.doAfter(Timings.sec("tooltip", "caret_layer_memory_ms"), function()
-		_release_timer = nil
 		M.stop()
 	end)
 end

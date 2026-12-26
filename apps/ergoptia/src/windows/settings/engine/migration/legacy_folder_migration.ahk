@@ -438,7 +438,7 @@ LegacyFolderRewritePathsText(Text, Rewrites) {
 						New := LegacyFolderRebased(Parts["value"], Rule)
 						if (New == "")
 								continue
-						if (New !== Parts["value"]) {
+						if (!Rule.Has("keep") && New !== Parts["value"]) {
 								Replacement := Parts["indent"] . Parts["key_text"] . Parts["spacing"]
 										. LegacyFolderSpellTomlString(New, Parts["kind"]) . Parts["rest"]
 								Changed := true
@@ -548,7 +548,17 @@ LegacyFolderSettleRewrites(Rules, Report) {
 ; @param Rules {Array} Maps with "key", "old", "new", "source", "restorable".
 ; @param Report {Map} Receives "paths_file" and the "restored" rows.
 LegacyFolderPublishPathsFile(PathsFile, Rules, Report) {
-		Report["paths_file"] := LegacyFolderRewritePathsFile(PathsFile, LegacyFolderSettleRewrites(Rules, Report))
+		; An entry that stayed keeps the name the file gives it, whatever rule covers
+		; its parent; an emptied folder that could not be removed holds nothing.
+		Rewrites := []
+		for Row in Report["kept"] {
+			if (Row["reason"] == "remove_failed")
+				continue
+			for Key in ["ConfigDirPath", AppDirsLogsOverrideKey()]
+				Rewrites.Push(Map("key", Key, "old", [Row["from"]], "new", Row["from"], "keep", true))
+		}
+		Rewrites.Push(LegacyFolderSettleRewrites(Rules, Report)*)
+		Report["paths_file"] := LegacyFolderRewritePathsFile(PathsFile, Rewrites)
 		if !LEGACY_FOLDER_PATHS_REFUSALS.Has(Report["paths_file"])
 				return
 		for Rule in Rules {
@@ -630,7 +640,7 @@ LegacyFolderWriteShortcut(Path, Fields) {
 				Fields["run_state"] != "" ? Fields["run_state"] : unset)
 		Written := LegacyFolderReadShortcut(Path)
 		if (Written["arguments"] != Fields["arguments"] || Written["target"] != Fields["target"])
-				throw OSError(0, -1, "The shortcut " . Path . " did not keep its new command line.")
+				throw Error("The shortcut " . Path . " did not keep its new command line.")
 }
 
 ; Moves the App Cloner clones of one former name into the application's
@@ -711,8 +721,16 @@ LegacyFolderMigrateClones(Name, LocalAppData, Root, ProgramsDir, Report, Ports :
 						; Back to where the old shortcut names it, which keeps working.
 						if (FileExist(NewShortcut) != "")
 								FSDelete(NewShortcut)
-						if Moved
-								try DirMove(NewProfile, OldProfile)
+						if Moved {
+							try DirMove(NewProfile, OldProfile)
+							catch as BackError {
+								; The clone is in the new folder while its shortcut names the old one.
+								Report["kept"].Push(Map("from", NewProfile, "to", OldProfile, "reason", "restore_failed",
+									"detail", BackError.Message))
+								KeptIds[Id] := true
+								continue
+							}
+						}
 						if (Id != "")
 								KeptIds[Id] := true
 						Warn(Shortcut, NewShortcut, MoveError.Message)
@@ -898,6 +916,8 @@ LegacyFolderMigrationRun(PathsFile) {
 				Rules.Push(Map("key", "ConfigDirPath", "old", [OldLocal], "new", Root))
 				Rules.Push(Map("key", AppDirsLogsOverrideKey(), "old", [OldLocal . "\logs"], "new", NewLogs,
 						"source", OldLocal . "\logs"))
+				; Any other folder chosen below the old root moved with it.
+				Rules.Push(Map("key", AppDirsLogsOverrideKey(), "old", [OldLocal], "new", Root))
 		}
 		; A rename keeps the runtime folder's protected ACL and file identity, which
 		; its root-owner.json receipt records; the second old folder, when the first

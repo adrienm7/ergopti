@@ -15,7 +15,7 @@
  *     locales behind, so both columns are generated now.
  *   - The Windows locale table (windows/_generated/locale_table.ahk) is emitted in
  *     that order.
- *   - The site loader (routes/ergoptia/site-data.server.js) and the Linux
+ *   - The presentation film (driver-facts.mjs) and the Linux
  *     driver (linux/core/i18n/engine/i18n.lua) read locale_order.json at runtime rather
  *     than sorting on their own.
  *
@@ -95,11 +95,11 @@ if (order.length > 0) {
 	}
 }
 
-// ── 5. Site + Linux read the shared file (do not roll their own order) ───────
-const site = read('apps/site/src/web/routes/ergoptia/site-data.server.js');
-if (!/locale_order\.json/.test(site)) {
+// ── 5. The film + Linux read the shared file (do not roll their own order) ───────
+const film = read(repoPaths.abs('video', 'src', 'common', 'scripts', 'driver-facts.mjs'));
+if (!/locale_order\.json/.test(film)) {
 	errors.push(
-		'site-data.server.js does not read locale_order.json — it must single-source the order.'
+		'driver-facts.mjs does not read locale_order.json — it must single-source the order.'
 	);
 }
 const linux = read('apps/ergoptia/src/linux/core/i18n/engine/i18n.lua');

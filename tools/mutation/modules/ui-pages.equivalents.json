@@ -1,0 +1,1584 @@
+[
+	{
+		"file": "a11y_prefs.js",
+		"source": "if (typeof value === 'string' && PREFERENCES[name].values.indexOf(value) > 0)",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`typeof value === 'string'` to `true`: `indexOf` compares strictly, so a non-string is never found in a list of strings."
+	},
+	{
+		"file": "answer_charts.js",
+		"source": "return Math.min(left + step * (i + 0.5), width - (i === last ? half(i) : 0));",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`i === last` to `true`: a name before the last is moved only when held inside the width; then, moved or not, it ends past `width + AXIS_GAP`, beyond where the last name starts, so it is left out either way."
+	},
+	{
+		"file": "answer_charts.js",
+		"source": "var fits = from >= free && middle(i) + half(i) <= width + LETTER * 2;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "the mutants of `middle(i) + half(i) <= width + LETTER * 2` (`true`, `<`, `middle - half`, `LETTER / 2`): the last name is held within the width, and another name that passes `clear` ends before the last one starts, so the bound never decides for a finite drawing with a non-negative letter size."
+	},
+	{
+		"file": "answer_charts.js",
+		"source": "var fits = from >= free && middle(i) + half(i) <= width + LETTER * 2;",
+		"mutator": "EqualityOperator",
+		"replacement": "middle(i) + half(i) < width + LETTER * 2",
+		"reason": "the mutants of `middle(i) + half(i) <= width + LETTER * 2` (`true`, `<`, `middle - half`, `LETTER / 2`): the last name is held within the width, and another name that passes `clear` ends before the last one starts, so the bound never decides for a finite drawing with a non-negative letter size."
+	},
+	{
+		"file": "answer_charts.js",
+		"source": "var fits = from >= free && middle(i) + half(i) <= width + LETTER * 2;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "middle(i) - half(i)",
+		"reason": "the mutants of `middle(i) + half(i) <= width + LETTER * 2` (`true`, `<`, `middle - half`, `LETTER / 2`): the last name is held within the width, and another name that passes `clear` ends before the last one starts, so the bound never decides for a finite drawing with a non-negative letter size."
+	},
+	{
+		"file": "answer_charts.js",
+		"source": "var fits = from >= free && middle(i) + half(i) <= width + LETTER * 2;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "LETTER / 2",
+		"reason": "the mutants of `middle(i) + half(i) <= width + LETTER * 2` (`true`, `<`, `middle - half`, `LETTER / 2`): the last name is held within the width, and another name that passes `clear` ends before the last one starts, so the bound never decides for a finite drawing with a non-negative letter size."
+	},
+	{
+		"file": "answer_drawing.js",
+		"source": "for (var i = 0; i < NICE_STEPS.length; i++)",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= NICE_STEPS.length",
+		"reason": "`i <` to `i <=`: the extra turn compares NaN, which is false, and reaches the same `throw`."
+	},
+	{
+		"file": "answer_page.js",
+		"source": "var written = '';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "`written = ''` to `\"Stryker was here!\"`: a state is five parts joined by NUL and can equal neither."
+	},
+	{
+		"file": "answer_page.js",
+		"source": "var words = plain(query).split(/\\s+/).filter(Boolean);",
+		"mutator": "Regex",
+		"replacement": "/\\s/",
+		"reason": "splitting on each blank alone only adds empty pieces, which the filter drops"
+	},
+	{
+		"file": "card_charts.js",
+		"source": "if (!/^[a-z][a-z0-9_]*$/.test(chart.id || ''))",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "`''` to `\"Stryker was here!\"`: both fail the id pattern, and the message quotes `chart.id`, not the fallback."
+	},
+	{
+		"file": "config_cleanup/script.js",
+		"source": "var busy = false;",
+		"mutator": "BooleanLiteral",
+		"replacement": "true",
+		"reason": "`busy = false` -> `true`: while state is null both buttons are disabled by `busy || !state` whatever busy is, and the only assignment of state sets busy to false first."
+	},
+	{
+		"file": "download_window/network_failure.js",
+		"source": "return typeof value === 'string' && value.length > 0 ? value : null;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "callers only test the result for falsiness, and '' is as falsy as null"
+	},
+	{
+		"file": "download_window/network_failure.js",
+		"source": "return typeof value === 'string' && value.length > 0 ? value : null;",
+		"mutator": "EqualityOperator",
+		"replacement": "value.length >= 0",
+		"reason": "callers only test the result for falsiness, and '' is as falsy as null"
+	},
+	{
+		"file": "download_window/script.js",
+		"source": "if (titleEl) titleEl.textContent = title || kindTitle || _t('download_window.title');",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "kindTitle is never empty for a kind that passed the KIND_MODES guard, so this operand is unreachable"
+	},
+	{
+		"file": "download_window/script.js",
+		"source": "if (pct === null || pct === undefined) {",
+		"mutator": "LogicalOperator",
+		"replacement": "pct === null && pct === undefined",
+		"reason": "without the early return Number(null) || 0 and Number(undefined) || 0 also give 0"
+	},
+	{
+		"file": "download_window/script.js",
+		"source": "if (pct === null || pct === undefined) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "without the early return Number(null) || 0 and Number(undefined) || 0 also give 0"
+	},
+	{
+		"file": "download_window/script.js",
+		"source": "if (pct === null || pct === undefined) {",
+		"mutator": "BlockStatement",
+		"replacement": "{}",
+		"reason": "without the early return Number(null) || 0 and Number(undefined) || 0 also give 0"
+	},
+	{
+		"file": "download_window/script.js",
+		"source": "update(percent === null ? 0 : percent, frame.size, frame.speed, frame.eta, files);",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "update() turns null into 0 through parseInt(percentage) || 0"
+	},
+	{
+		"file": "edit_history.js",
+		"source": "limit: page.limit === undefined ? HISTORY_LIMIT : page.limit",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "an undefined limit passed on is replaced by the same HISTORY_LIMIT by the history itself"
+	},
+	{
+		"file": "error_dialog/script.js",
+		"source": "status.className = 'status ' + (kind || 'info');",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`kind || 'info'` -> `kind || \"\"`: setStatus is private to the page and every call passes a non-empty kind."
+	},
+	{
+		"file": "error_dialog/script.js",
+		"source": "setStatus(t('healthcheck.status.missing'), 'info');",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`'info'` argument -> `\"\"`: setStatus turns the empty kind back into 'info'."
+	},
+	{
+		"file": "error_dialog/script.js",
+		"source": "setStatus('', 'info');",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`'info'` argument -> `\"\"`: the empty kind is turned back into info."
+	},
+	{
+		"file": "host_bridge.js",
+		"source": "if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') return null;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "the whole `if`, or its `typeof` side, to `false`: calling a missing `getRandomValues` throws inside the `try`, which returns `null` with no state kept."
+	},
+	{
+		"file": "issue_link.js",
+		"source": "var UNRESERVED = /^[A-Za-z0-9\\-._~]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9\\-._~]/",
+		"reason": "every subject is one code unit or one code point without ASCII, so one anchor suffices"
+	},
+	{
+		"file": "issue_link.js",
+		"source": "var UNRESERVED = /^[A-Za-z0-9\\-._~]$/;",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9\\-._~]$/",
+		"reason": "every subject is one code unit or one code point without ASCII, so one anchor suffices"
+	},
+	{
+		"file": "issue_link.js",
+		"source": "for (var i = 0; i < parts.length - 1; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= parts.length - 1",
+		"reason": "the whole value never fits (the marker or an exceeded budget leaves less room than its own cost), so the loop breaks at or before the last part"
+	},
+	{
+		"file": "issue_link.js",
+		"source": "for (var i = 0; i < parts.length - 1; i++) {",
+		"mutator": "ArithmeticOperator",
+		"replacement": "parts.length + 1",
+		"reason": "the whole value never fits (the marker or an exceeded budget leaves less room than its own cost), so the loop breaks at or before the last part"
+	},
+	{
+		"file": "issue_link.js",
+		"source": "var bestOpen = false;",
+		"mutator": "BooleanLiteral",
+		"replacement": "true",
+		"reason": "bestOpen is read only after best is set, which assigns it"
+	},
+	{
+		"file": "issue_link.js",
+		"source": "var prefixBytes = [0];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[]",
+		"reason": "prefixBytes[0] is only read when count is 0, which is skipped"
+	},
+	{
+		"file": "issue_link.js",
+		"source": "for (var k = 1; k < lines.length; k++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "k <= lines.length",
+		"reason": "k == length costs more than the whole text, which already exceeds maxBytes; its opening-fence case repeats the k - 1 candidate"
+	},
+	{
+		"file": "issue_link.js",
+		"source": "var count = fence && open ? k - 1 : k;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "k + 1",
+		"reason": "count k + 1 reads a prefix not yet computed (NaN never fits); the k - 1 candidate it replaces was already tried at the previous turn"
+	},
+	{
+		"file": "issue_link.js",
+		"source": "if (count < 1) continue;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "count 0 can only set best to 0, which throws like -1 and is overwritten by any later fit"
+	},
+	{
+		"file": "layout_editor_window/script.js",
+		"source": "if (extra !== undefined) Object.assign(payload, extra);",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "Object.assign(payload, undefined) does nothing"
+	},
+	{
+		"file": "layout_editor_window/script.js",
+		"source": "let _hostSetupStub = false;",
+		"mutator": "BooleanLiteral",
+		"replacement": "true",
+		"reason": "setupStub also needs _hostExports, which only initData sets, together with _hostSetupStub"
+	},
+	{
+		"file": "layout_editor_window/script.js",
+		"source": "const errors = result && Array.isArray(result.errors) ? result.errors : [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "a string element has no code or detail, so the same two fallbacks apply"
+	},
+	{
+		"file": "layout_editor_window/script.js",
+		"source": "for (let at = 0; at < bytes.length; at += 0x8000)",
+		"mutator": "EqualityOperator",
+		"replacement": "at <= bytes.length",
+		"reason": "the extra turn converts an empty subarray to ''"
+	},
+	{
+		"file": "layout_editor_window/script.js",
+		"source": "for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= binary.length",
+		"reason": "a write past the end of a Uint8Array is ignored"
+	},
+	{
+		"file": "layout_editor_window/script.js",
+		"source": "const code = result && typeof result.code === 'string' ? result.code : '';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "neither '' nor the mutant string is a key of KEYSTATS_REFUSALS or equals 'keystats_absent'"
+	},
+	{
+		"file": "layout_editor_window/script.js",
+		"source": "ArrowLeft: STUDIO_TABS[(at - 1 + STUDIO_TABS.length) % STUDIO_TABS.length],",
+		"mutator": "ArithmeticOperator",
+		"replacement": "at + 1",
+		"reason": "STUDIO_TABS has two entries, so (at - 1 + 2) % 2 == (at + 1 + 2) % 2"
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "let _focusables = [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "`_focusables = []` initial value -> `[\"Stryker was here\"]`: only read by focusedTarget() before render() replaces it, and the string's `.el` is undefined while document.activeElement is an element or null, so nothing matches."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "source.extension && Array.isArray(source.extension.files) ? source.extension.files : [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "`: []` -> `[\"Stryker was here\"]`: a string has no `path`, so it is neither a hotstrings file nor equal to shortcut_menu_path, which layoutRows() requires to be a non-empty string."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "const entries = state.index && Array.isArray(state.index.layouts) ? state.index.layouts : [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "entries `: []` -> `[\"Stryker was here\"]`: the loop skips it, as `typeof \"…\".id` is not \"string\"."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "const active = typeof state.active === 'string' ? state.active : '';",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`typeof state.active === 'string'` -> `true`: active is only compared with `===` to a row id; a non-string equals no string, and '' would match only an empty id, which Registry.is_valid_id (`^[a-z]a-z0-9_]\\*$`) refuses."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "const native = Array.isArray(state.native) ? state.native : [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "native `: []` -> `[\"Stryker was here\"]`: the loop skips it, as `typeof \"…\".dll` is not \"string\"."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "install: 'layout_manager.result_installed',",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`install: 'layout_manager.result_installed'` -> `\"\"`: the empty string is falsy and `|| 'layout_manager.result_installed'` gives the same key."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "update: 'layout_manager.result_installed',",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`update: 'layout_manager.result_installed'` -> `\"\"`: the same fallback applies."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "add_source: 'layout_manager.result_source_added'",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`add_source: 'layout_manager.result_source_added'` -> `\"\"`: never read, since a successful add_source returns earlier and a failed one returns in the `!result.ok` branch."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "if (text !== undefined) el.textContent = text;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`text !== undefined` -> `true`: assigning undefined to textContent (DOMString?) converts to null and leaves the new element empty."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "busy || (_systemPending ? { id: _systemPending, action: 'install_system' } : null);",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`action: 'install_system'` -> `\"\"`: the pending object's action is only compared with 'select', 'add_source' and 'uninstall', none of which either value equals."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "_focusables = [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "`_focusables = []` in render() -> `[\"Stryker was here\"]`: the string has no `.el` or `.row`, so neither find in focusedTarget() nor restoreFocus() can match it."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "(candidate) => candidate.row === focused.row && candidate.action === ''",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`candidate.action === ''` -> `true`: renderRow() pushes each row's heading (action '') before its buttons, so the first candidate of a row is already the heading."
+	},
+	{
+		"file": "layout_manager/script.js",
+		"source": "if (extra !== undefined) Object.assign(payload, extra);",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`extra !== undefined` -> `true`: Object.assign(payload, undefined) changes nothing."
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (typeof raw !== 'string' || raw === '') return null;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "the caller only passes strings, and new URL() rejects '' and 'Stryker was here!' alike, returning null"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (typeof raw !== 'string' || raw === '') return null;",
+		"mutator": "LogicalOperator",
+		"replacement": "typeof raw !== 'string' && raw === ''",
+		"reason": "the caller only passes strings, and new URL() rejects '' and 'Stryker was here!' alike, returning null"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (typeof raw !== 'string' || raw === '') return null;",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "the caller only passes strings, and new URL() rejects '' and 'Stryker was here!' alike, returning null"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (inner === '' || /\\s/.test(inner)) return -1;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "past the end indexOf(delim, from + 1) is -1, so the function returns -1 whether or not this test sees the empty text"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (inner === '' || /\\s/.test(inner)) return -1;",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "past the end indexOf(delim, from + 1) is -1, so the function returns -1 whether or not this test sees the empty text"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (delim.length === 1 && text.charAt(idx + 1) === delim) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "for a two-character delimiter charAt() (one character) never equals it"
+	},
+	{
+		"file": "markdown.js",
+		"source": "for (var i = open; i < text.length; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= text.length",
+		"reason": "the extra index reads '', which matches no branch"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var url = inside.split(/\\s+/)[0] || '';",
+		"mutator": "Regex",
+		"replacement": "/\\s/",
+		"reason": "only the first split piece is read, and split() always yields one; the fallback URL has no scheme, so it is refused like ''"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var url = inside.split(/\\s+/)[0] || '';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "only the first split piece is read, and split() always yields one; the fallback URL has no scheme, so it is refused like ''"
+	},
+	{
+		"file": "markdown.js",
+		"source": "while (i < text.length) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= text.length",
+		"reason": "the extra turn has ch '' and rest '': no branch matches and '' is appended"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var run = /^`+/.exec(rest)[0];",
+		"mutator": "Regex",
+		"replacement": "/`+/",
+		"reason": "markdown.js:224 col 15 Regex `/`+/`: rest starts with a backtick, so the first match is at 0 either way"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (ch === '<' && !inLink) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "the autolink pattern is anchored on '<', so another character never matches it"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if ((ch === 'h' || ch === 'H') && !inLink && !_isWordChar(text.charAt(i - 1))) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "BARE_URL is anchored on a lower-case 'h', so the character test cannot change the result"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if ((ch === 'h' || ch === 'H') && !inLink && !_isWordChar(text.charAt(i - 1))) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "BARE_URL is anchored on a lower-case 'h', so the character test cannot change the result"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if ((ch === 'h' || ch === 'H') && !inLink && !_isWordChar(text.charAt(i - 1))) {",
+		"mutator": "EqualityOperator",
+		"replacement": "ch !== 'H'",
+		"reason": "BARE_URL is anchored on a lower-case 'h', so the character test cannot change the result"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if ((ch === 'h' || ch === 'H') && !inLink && !_isWordChar(text.charAt(i - 1))) {",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "BARE_URL is anchored on a lower-case 'h', so the character test cannot change the result"
+	},
+	{
+		"file": "markdown.js",
+		"source": "return /^ */.exec(line)[0].length;",
+		"mutator": "Regex",
+		"replacement": "/ */",
+		"reason": "the first match of / \\*/ is at index 0 (possibly empty), as with the anchor"
+	},
+	{
+		"file": "markdown.js",
+		"source": "for (var i = 0; i < trimmed.length; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= trimmed.length",
+		"reason": "the extra turn appends charAt(length), which is ''"
+	},
+	{
+		"file": "markdown.js",
+		"source": "return Math.min(i, lines.length - 1);",
+		"mutator": "ArithmeticOperator",
+		"replacement": "lines.length + 1",
+		"reason": "an unclosed fence returns length instead of length - 1; _foldEnd then steps past the end and returns lines.length either way"
+	},
+	{
+		"file": "markdown.js",
+		"source": "for (var i = start; i < lines.length; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= lines.length",
+		"reason": "lines[length] is undefined, which matches no fold or fence pattern"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (match.index > last) _parseInline(text.slice(last, match.index), parent, options, false);",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "with an empty slice _parseInline appends nothing"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (match.index > last) _parseInline(text.slice(last, match.index), parent, options, false);",
+		"mutator": "EqualityOperator",
+		"replacement": "match.index >= last",
+		"reason": "with an empty slice _parseInline appends nothing"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (last < text.length) _parseInline(text.slice(last), parent, options, false);",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "with an empty slice _parseInline appends nothing"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (last < text.length) _parseInline(text.slice(last), parent, options, false);",
+		"mutator": "EqualityOperator",
+		"replacement": "last <= text.length",
+		"reason": "with an empty slice _parseInline appends nothing"
+	},
+	{
+		"file": "markdown.js",
+		"source": "while (first < inner.length && _isBlank(inner[first])) first++;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "inner[length] is undefined, and /^\\s\\*$/ does not match 'undefined'"
+	},
+	{
+		"file": "markdown.js",
+		"source": "while (first < inner.length && _isBlank(inner[first])) first++;",
+		"mutator": "EqualityOperator",
+		"replacement": "first <= inner.length",
+		"reason": "inner[length] is undefined, and /^\\s\\*$/ does not match 'undefined'"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var summary = first < inner.length ? SUMMARY.exec(inner[first]) : null;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "SUMMARY does not match the undefined line past the end, so summary stays null"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var summary = first < inner.length ? SUMMARY.exec(inner[first]) : null;",
+		"mutator": "EqualityOperator",
+		"replacement": "first <= inner.length",
+		"reason": "SUMMARY does not match the undefined line past the end, so summary stays null"
+	},
+	{
+		"file": "markdown.js",
+		"source": "while (i < lines.length && BLOCKQUOTE.test(lines[i])) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "BLOCKQUOTE does not match 'undefined'"
+	},
+	{
+		"file": "markdown.js",
+		"source": "while (i < lines.length && BLOCKQUOTE.test(lines[i])) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= lines.length",
+		"reason": "BLOCKQUOTE does not match 'undefined'"
+	},
+	{
+		"file": "markdown.js",
+		"source": "i + 1 < lines.length &&",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "past the end TABLE_SEPARATOR is tested on 'undefined' and fails, so the next operand is never reached"
+	},
+	{
+		"file": "markdown.js",
+		"source": "i + 1 < lines.length &&",
+		"mutator": "EqualityOperator",
+		"replacement": "i + 1 <= lines.length",
+		"reason": "past the end TABLE_SEPARATOR is tested on 'undefined' and fails, so the next operand is never reached"
+	},
+	{
+		"file": "markdown.js",
+		"source": "i + 1 < lines.length &&",
+		"mutator": "ArithmeticOperator",
+		"replacement": "i - 1",
+		"reason": "past the end TABLE_SEPARATOR is tested on 'undefined' and fails, so the next operand is never reached"
+	},
+	{
+		"file": "markdown.js",
+		"source": "lines[i + 1].indexOf('-') !== -1",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "a line TABLE_SEPARATOR accepted always holds '-', and indexOf('') is 0"
+	},
+	{
+		"file": "markdown.js",
+		"source": "lines[i + 1].indexOf('-') !== -1",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "a line TABLE_SEPARATOR accepted always holds '-', and indexOf('') is 0"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var next = i + 1 < lines.length ? lines[i + 1] : '';",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "past the end the next line neither matches LIST_ITEM nor is indented past baseIndent, so the loop breaks either way"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var next = i + 1 < lines.length ? lines[i + 1] : '';",
+		"mutator": "EqualityOperator",
+		"replacement": "i + 1 <= lines.length",
+		"reason": "past the end the next line neither matches LIST_ITEM nor is indented past baseIndent, so the loop breaks either way"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var next = i + 1 < lines.length ? lines[i + 1] : '';",
+		"mutator": "ArithmeticOperator",
+		"replacement": "i - 1",
+		"reason": "past the end the next line neither matches LIST_ITEM nor is indented past baseIndent, so the loop breaks either way"
+	},
+	{
+		"file": "markdown.js",
+		"source": "var next = i + 1 < lines.length ? lines[i + 1] : '';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "past the end the next line neither matches LIST_ITEM nor is indented past baseIndent, so the loop breaks either way"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (Object.prototype.hasOwnProperty.call(settings, name)) leveled[name] = settings[name];",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "every caller passes a plain object literal, which has no inherited enumerable property for `for-in` to reach"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (/^h[1-6]$/i.test(child.tagName)) levels.push(Number(child.tagName.slice(1)));",
+		"mutator": "Regex",
+		"replacement": "/h[1-6]$/i",
+		"reason": "the renderer only builds fixed tag names, none of which starts or ends like a heading tag without being one"
+	},
+	{
+		"file": "markdown.js",
+		"source": "if (/^h[1-6]$/i.test(child.tagName)) levels.push(Number(child.tagName.slice(1)));",
+		"mutator": "Regex",
+		"replacement": "/^h[1-6]/i",
+		"reason": "the renderer only builds fixed tag names, none of which starts or ends like a heading tag without being one"
+	},
+	{
+		"file": "minimum_system.js",
+		"source": "var ENTRY = /^\\s*([A-Za-z0-9]+) (\\d+[.\\d]*)\\s*$/;",
+		"mutator": "Regex",
+		"replacement": "/^\\s*([A-Za-z0-9]+) (\\d[.\\d]*)\\s*$/",
+		"reason": "`(\\d+[.\\d]*)` to `(\\d[.\\d]*)`: `[.\\d]*` already takes further digits, so both match the same strings and capture the same text."
+	},
+	{
+		"file": "minimum_system.js",
+		"source": "var VERSION = /^\\d+[.\\d]*$/;",
+		"mutator": "Regex",
+		"replacement": "/^\\d[.\\d]*$/",
+		"reason": "`^\\d+[.\\d]*$` to `^\\d[.\\d]*$`: same language, by the same argument."
+	},
+	{
+		"file": "minimum_system.js",
+		"source": "for (var index = 0; index < Math.max(left.length, right.length); index += 1) {",
+		"mutator": "EqualityOperator",
+		"replacement": "index <= Math.max(left.length, right.length)",
+		"reason": "`index <` to `index <=`: the extra turn reads two missing parts, 0 - 0 = 0, then the loop ends with the same `false`."
+	},
+	{
+		"file": "minimum_system.js",
+		"source": "if (difference !== 0) return difference < 0;",
+		"mutator": "EqualityOperator",
+		"replacement": "difference <= 0",
+		"reason": "`difference < 0` to `<= 0`: the line runs only when `difference !== 0`."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "var _backend = ''; // Active backend id.",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "`''` to `\"Stryker was here!\"`: `_backend` is read only by `isCurrent`, which needs a row (and `injectModels` assigns `_backend` with the rows), and by `updateCurrent`, where before any payload no backend exists under either id."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "var _narrowKey = ''; // The filter and search the narrowed groups were opened for.",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "`''` to `\"Stryker was here!\"`: at the first render both values differ from a narrowed key (it holds a NUL), and an unnarrowed one only clears `_narrowCollapsed`, still empty."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "field: 'disk_gb'",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`'disk_gb'` to `\"\"`: the `field` property of a column is never read."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "{ id: 'ram', header: 'model_browser.col_ram', sort: 'ram_gb', cls: 'col-num', field: 'ram_gb' },",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`'ram_gb'` (`field`) to `\"\"`: the `field` property of a column is never read."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "field: 'params_b'",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "`'params_b'` (`field`) to `\"\"`: the `field` property of a column is never read."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "var percent = typeof update.percent === 'number' ? update.percent : NaN;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`typeof update.percent === 'number'` to `true`: a non-number then reaches `Number.isFinite`, which is false for it as for NaN."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "return name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`name(a) > name(b)` to `true`: only 0 becomes 1; the engine of the tests (V8) asks a comparator only whether its result is below 0."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "return name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "`name(a) > name(b)` to `true`: only 0 becomes 1; the engine of the tests (V8) asks a comparator only whether its result is below 0."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "return name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0;",
+		"mutator": "EqualityOperator",
+		"replacement": "name(a) >= name(b)",
+		"reason": "`name(a) > name(b)` to `true`: only 0 becomes 1; the engine of the tests (V8) asks a comparator only whether its result is below 0."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "return name(a) < name(b) ? -1 : name(a) > name(b) ? 1 : 0;",
+		"mutator": "EqualityOperator",
+		"replacement": "name(a) <= name(b)",
+		"reason": "`name(a) > name(b)` to `true`: only 0 becomes 1; the engine of the tests (V8) asks a comparator only whether its result is below 0."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (typeof id !== 'string' || id === '' || id.length > 200) return false;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "`id === ''` to `false`: an empty id fails the first `ollama` segment, has one `mlx` part, and every other backend returns `false`."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (typeof id !== 'string' || id === '' || id.length > 200) return false;",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "`id === ''` to `false`: an empty id fails the first `ollama` segment, has one `mlx` part, and every other backend returns `false`."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (fields.length === 2 && !any.test(fields[1])) return false;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`fields.length === 2` to `true`: with one field `fields[1]` is undefined, and `any.test(undefined)` reads \"undefined\", which matches."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "for (var i = 0; i < segments.length; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= segments.length",
+		"reason": "`i <` to `i <=`: the extra turn has `i >= 1` and tests undefined with `any`, which matches."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "return (vb - va) * _sortDir;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "(vb - va) / _sortDir",
+		"reason": "`* _sortDir` to `/ _sortDir`: `_sortDir` is only ever 1 or -1."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (_sortKey === 'installed') return ((b.installed ? 1 : 0) - (a.installed ? 1 : 0)) * _sortDir;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "((b.installed ? 1 : 0) - (a.installed ? 1 : 0)) / _sortDir",
+		"reason": "`* _sortDir` to `/ _sortDir`: `_sortDir` is only ever 1 or -1."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (NUMERIC_SORT[_sortKey]) return (_num(a[_sortKey]) - _num(b[_sortKey])) * _sortDir;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "(_num(a[_sortKey]) - _num(b[_sortKey])) / _sortDir",
+		"reason": "`* _sortDir` to `/ _sortDir`: `_sortDir` is only ever 1 or -1."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (_sortKey === 'name') return compareNames(nameSortKey(a), nameSortKey(b)) * _sortDir;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "compareNames(nameSortKey(a), nameSortKey(b)) / _sortDir",
+		"reason": "`* _sortDir` to `/ _sortDir`: `_sortDir` is only ever 1 or -1."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (va < vb) return -1 * _sortDir;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "-1 / _sortDir",
+		"reason": "`-1 * _sortDir` to `-1 / _sortDir`: `_sortDir` is only ever 1 or -1."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (va > vb) return 1 * _sortDir;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "1 / _sortDir",
+		"reason": "`1 * _sortDir` to `1 / _sortDir`: `_sortDir` is only ever 1 or -1."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "for (var i = 0; i < ka.length; i++) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= ka.length",
+		"reason": "`i <` to `i <=`: the extra turn compares two undefined parts, neither smaller nor greater, then returns the same 0."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "if (loose.rows.length) groups.push(loose);",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`loose.rows.length` to `true`: the group filter drops an empty group without a backend."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "var narrowKey = narrowed ? _filter + '\\u0000' + query : '';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "`''` to `\"Stryker was here!\"`: both are one constant that no narrowed key (it holds a NUL) equals, so the key changes at the same renders, save a first one that clears an already empty map."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "var name = String(input.value || '').trim();",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "`''` to `\"Stryker was here!\"`: an empty input gives a name that every backend refuses either way, with the same message."
+	},
+	{
+		"file": "model_browser/script.js",
+		"source": "else if (isDeletable(m)) runAction(m, 'delete');",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "runAction asks isDeletable again before it posts anything"
+	},
+	{
+		"file": "personal_info_editor/script.js",
+		"source": "(data.fields || []).forEach(function (f) {",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "`data.fields || []` -> `data.fields || [\"Stryker was here\"]`: the line above has returned unless data.fields is an array, which is truthy, so the fallback is never read."
+	},
+	{
+		"file": "prompt_editor/script.js",
+		"source": "if (node.nodeType === 3) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "the last branch reads the same textContent for a text node"
+	},
+	{
+		"file": "prompt_editor/script.js",
+		"source": "} else if (node.nodeType === 1 && node.tagName === 'BR') {",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "only elements have tagName 'BR'; text nodes are handled above and comments have no tagName"
+	},
+	{
+		"file": "prompt_editor/script.js",
+		"source": "newRange.collapse(true);",
+		"mutator": "BooleanLiteral",
+		"replacement": "false",
+		"reason": "setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op"
+	},
+	{
+		"file": "prompt_editor/script.js",
+		"source": "fallbackRange.collapse(true);",
+		"mutator": "BooleanLiteral",
+		"replacement": "false",
+		"reason": "setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op"
+	},
+	{
+		"file": "prompt_editor/script.js",
+		"source": "nr.collapse(true);",
+		"mutator": "BooleanLiteral",
+		"replacement": "false",
+		"reason": "setStartAfter() on a fresh range (or past its end) already moves the end to the start, so collapse() is a no-op"
+	},
+	{
+		"file": "prompt_editor/script.js",
+		"source": "if (node === editorElement && offset > 0) {",
+		"mutator": "EqualityOperator",
+		"replacement": "offset >= 0",
+		"reason": "at offset 0 childNodes[-1] is undefined, and the other branch needs a text node while node is the editor element"
+	},
+	{
+		"file": "prompt_editor/script.js",
+		"source": "if (node === editorElement && offset > 0) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "at offset 0 childNodes[-1] is undefined, and the other branch needs a text node while node is the editor element"
+	},
+	{
+		"file": "redact.js",
+		"source": "alnum: /^[A-Za-z0-9]$/,",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "alnum: /^[A-Za-z0-9]$/,",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "word: /^[A-Za-z0-9_]$/,",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9_]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "word: /^[A-Za-z0-9_]$/,",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9_]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "word_dash: /^[A-Za-z0-9_-]$/,",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9_-]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "word_dash: /^[A-Za-z0-9_-]$/,",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9_-]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "jwt: /^[A-Za-z0-9_.-]$/",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9_.-]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "jwt: /^[A-Za-z0-9_.-]$/",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9_.-]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var WORD_CHAR = /^[A-Za-z0-9_]$/;",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9_]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var WORD_CHAR = /^[A-Za-z0-9_]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9_]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var PATH_CHAR = /^[A-Za-z0-9_.-]$/;",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9_.-]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var PATH_CHAR = /^[A-Za-z0-9_.-]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9_.-]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var NAME_CHAR = /^[A-Za-z0-9_.\\-\\u0080-‥‧-￿]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9_.\\-\\u0080-‥‧-￿]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var NAME_CHAR = /^[A-Za-z0-9_.\\-\\u0080-‥‧-￿]$/;",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9_.\\-\\u0080-‥‧-￿]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var NAME_END_CHAR = /^[\\\\/\"'\\r\\n]$/;",
+		"mutator": "Regex",
+		"replacement": "/[\\\\/\"'\\r\\n]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var NAME_END_CHAR = /^[\\\\/\"'\\r\\n]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[\\\\/\"'\\r\\n]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var EMAIL_LOCAL = /^[A-Za-z0-9._%+\\-\\u0080-\\uffff]$/;",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9._%+\\-\\u0080-\\uffff]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var EMAIL_LOCAL = /^[A-Za-z0-9._%+\\-\\u0080-\\uffff]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9._%+\\-\\u0080-\\uffff]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var EMAIL_DOMAIN = /^[A-Za-z0-9.-]$/;",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9.-]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var EMAIL_DOMAIN = /^[A-Za-z0-9.-]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9.-]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var LETTER = /^[A-Za-z]$/;",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var LETTER = /^[A-Za-z]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var URL_AUTHORITY_STOP = /^[ \\t\\n\\v\\f\\r\"\\/\\\\?#]$/;",
+		"mutator": "Regex",
+		"replacement": "/[ \\t\\n\\v\\f\\r\"\\/\\\\?#]$/",
+		"reason": "both anchor removals of `URL_AUTHORITY_STOP`: its only subject is the one character `charIs` reads, so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var URL_AUTHORITY_STOP = /^[ \\t\\n\\v\\f\\r\"\\/\\\\?#]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[ \\t\\n\\v\\f\\r\"\\/\\\\?#]/",
+		"reason": "both anchor removals of `URL_AUTHORITY_STOP`: its only subject is the one character `charIs` reads, so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var BEARER_CHAR = /^[A-Za-z0-9._~+/=-]$/;",
+		"mutator": "Regex",
+		"replacement": "/[A-Za-z0-9._~+/=-]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var BEARER_CHAR = /^[A-Za-z0-9._~+/=-]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[A-Za-z0-9._~+/=-]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var BLANK = /^[ \\t]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[ \\t]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var BLANK = /^[ \\t]$/;",
+		"mutator": "Regex",
+		"replacement": "/[ \\t]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var QUOTE = /^[\"']$/;",
+		"mutator": "Regex",
+		"replacement": "/[\"']$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var QUOTE = /^[\"']$/;",
+		"mutator": "Regex",
+		"replacement": "/^[\"']/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var LINE_BREAK = /^[\\r\\n]$/;",
+		"mutator": "Regex",
+		"replacement": "/[\\r\\n]$/",
+		"reason": "both anchor removals of `LINE_BREAK`: its only subject is the one character `charIs` reads, so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var LINE_BREAK = /^[\\r\\n]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[\\r\\n]/",
+		"reason": "both anchor removals of `LINE_BREAK`: its only subject is the one character `charIs` reads, so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var VALUE_STOP = /^[ \\t\\n\\v\\f\\r\"',;)}&]$/;",
+		"mutator": "Regex",
+		"replacement": "/[ \\t\\n\\v\\f\\r\"',;)}&]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "var VALUE_STOP = /^[ \\t\\n\\v\\f\\r\"',;)}&]$/;",
+		"mutator": "Regex",
+		"replacement": "/^[ \\t\\n\\v\\f\\r\"',;)}&]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "if (index < 0 || index >= text.length) return false;",
+		"mutator": "LogicalOperator",
+		"replacement": "index < 0 && index >= text.length",
+		"reason": "out of range charAt() is '', which no one-character class matches"
+	},
+	{
+		"file": "redact.js",
+		"source": "if (index < 0 || index >= text.length) return false;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "out of range charAt() is '', which no one-character class matches"
+	},
+	{
+		"file": "redact.js",
+		"source": "if (index < 0 || index >= text.length) return false;",
+		"mutator": "EqualityOperator",
+		"replacement": "index > text.length",
+		"reason": "out of range charAt() is '', which no one-character class matches"
+	},
+	{
+		"file": "redact.js",
+		"source": "return replaceOccurrences(text, '://', false, function (source, first, last) {",
+		"mutator": "BooleanLiteral",
+		"replacement": "true",
+		"reason": "the needle has no letters, so ASCII folding changes neither it nor any index"
+	},
+	{
+		"file": "redact.js",
+		"source": "for (var i = last + 1; i < source.length && !charIs(source, i, URL_AUTHORITY_STOP); i++)",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= source.length",
+		"reason": "the extra turn reads '', which is not '@', and `stop` is unchanged"
+	},
+	{
+		"file": "redact.js",
+		"source": "return replaceOccurrences(text, '@', false, function (source, first, last) {",
+		"mutator": "BooleanLiteral",
+		"replacement": "true",
+		"reason": "the needle has no letters, so ASCII folding changes neither it nor any index"
+	},
+	{
+		"file": "redact.js",
+		"source": "while (stop > last && /^[.-]$/.test(source.charAt(stop))) stop--;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "at stop == last the character is '@', which [.-] rejects, so the loop stops there anyway"
+	},
+	{
+		"file": "redact.js",
+		"source": "while (stop > last && /^[.-]$/.test(source.charAt(stop))) stop--;",
+		"mutator": "EqualityOperator",
+		"replacement": "stop >= last",
+		"reason": "at stop == last the character is '@', which [.-] rejects, so the loop stops there anyway"
+	},
+	{
+		"file": "redact.js",
+		"source": "while (stop > last && /^[.-]$/.test(source.charAt(stop))) stop--;",
+		"mutator": "Regex",
+		"replacement": "/[.-]$/",
+		"reason": "at stop == last the character is '@', which [.-] rejects, so the loop stops there anyway"
+	},
+	{
+		"file": "redact.js",
+		"source": "while (stop > last && /^[.-]$/.test(source.charAt(stop))) stop--;",
+		"mutator": "Regex",
+		"replacement": "/^[.-]/",
+		"reason": "at stop == last the character is '@', which [.-] rejects, so the loop stops there anyway"
+	},
+	{
+		"file": "redact.js",
+		"source": "if (/^:[0-9]$/.test(source.substring(stop + 1, stop + 3))) return null;",
+		"mutator": "Regex",
+		"replacement": "/:[0-9]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "if (/^:[0-9]$/.test(source.substring(stop + 1, stop + 3))) return null;",
+		"mutator": "Regex",
+		"replacement": "/^:[0-9]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "if (ends(stop + 1)) return stop;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "when ends() holds the next character is not a space, the loop breaks and the final ends() returns stop"
+	},
+	{
+		"file": "redact.js",
+		"source": "var quote = first > 0 ? source.charAt(first - 1) : '';",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "charAt(-1) is '', and any value that is not a quote is reset to ''"
+	},
+	{
+		"file": "redact.js",
+		"source": "var quote = first > 0 ? source.charAt(first - 1) : '';",
+		"mutator": "EqualityOperator",
+		"replacement": "first >= 0",
+		"reason": "charAt(-1) is '', and any value that is not a quote is reset to ''"
+	},
+	{
+		"file": "redact.js",
+		"source": "var quote = first > 0 ? source.charAt(first - 1) : '';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "charAt(-1) is '', and any value that is not a quote is reset to ''"
+	},
+	{
+		"file": "redact.js",
+		"source": "while (charIs(source, i, /^[\\\\/]$/)) {",
+		"mutator": "Regex",
+		"replacement": "/[\\\\/]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "while (charIs(source, i, /^[\\\\/]$/)) {",
+		"mutator": "Regex",
+		"replacement": "/^[\\\\/]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "stop + 1 < source.length &&",
+		"mutator": "EqualityOperator",
+		"replacement": "stop + 1 <= source.length",
+		"reason": "the extra steps only move past the end, where substring() clamps and the scan position ends the text either way"
+	},
+	{
+		"file": "redact.js",
+		"source": "stop + 1 < source.length &&",
+		"mutator": "ArithmeticOperator",
+		"replacement": "stop - 1",
+		"reason": "the extra steps only move past the end, where substring() clamps and the scan position ends the text either way"
+	},
+	{
+		"file": "redact.js",
+		"source": "!charIs(source, stop + 1, /^[\\\\/\\r\\n]$/) &&",
+		"mutator": "Regex",
+		"replacement": "/[\\\\/\\r\\n]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "!charIs(source, stop + 1, /^[\\\\/\\r\\n]$/) &&",
+		"mutator": "Regex",
+		"replacement": "/^[\\\\/\\r\\n]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "while (i < source.length && source.charAt(i) !== quote && !charIs(source, i, LINE_BREAK)) {",
+		"mutator": "EqualityOperator",
+		"replacement": "i <= source.length",
+		"reason": "the extra turn reads '', neither the quote nor a backslash, so the end moves one past the text, where `substring()` clamps and the scan ends either way"
+	},
+	{
+		"file": "redact.js",
+		"source": "var escapes = source.charAt(i) === '\\\\' && i + 1 < source.length;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "it differs only for a backslash that ends the text, and then the end moves one past the text, where `substring()` clamps and the scan ends either way"
+	},
+	{
+		"file": "redact.js",
+		"source": "var escapes = source.charAt(i) === '\\\\' && i + 1 < source.length;",
+		"mutator": "EqualityOperator",
+		"replacement": "i + 1 <= source.length",
+		"reason": "it differs only for a backslash that ends the text, and then the end moves one past the text, where `substring()` clamps and the scan ends either way"
+	},
+	{
+		"file": "redact.js",
+		"source": "var escapes = source.charAt(i) === '\\\\' && i + 1 < source.length;",
+		"mutator": "ArithmeticOperator",
+		"replacement": "i - 1",
+		"reason": "it differs only for a backslash that ends the text, and then the end moves one past the text, where `substring()` clamps and the scan ends either way"
+	},
+	{
+		"file": "redact.js",
+		"source": "if (!charIs(source, i, /^[=:]$/)) return null;",
+		"mutator": "Regex",
+		"replacement": "/[=:]$/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "if (!charIs(source, i, /^[=:]$/)) return null;",
+		"mutator": "Regex",
+		"replacement": "/^[=:]/",
+		"reason": "every subject is one character (or the two-character source[stop+1..stop+2] tested by the ':digit' pattern, or a code point holding no ASCII), so one anchor suffices"
+	},
+	{
+		"file": "redact.js",
+		"source": "while (stop < source.length && !charIs(source, stop, VALUE_STOP)) stop++;",
+		"mutator": "EqualityOperator",
+		"replacement": "stop <= source.length",
+		"reason": "the extra steps only move past the end, where substring() clamps and the scan position ends the text either way"
+	},
+	{
+		"file": "repository_links.js",
+		"source": "if (typeof value !== 'string' || value === '') return false;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "`value === ''` to `false`: `new URL('')` throws and the function returns `false` anyway."
+	},
+	{
+		"file": "repository_links.js",
+		"source": "if (typeof value !== 'string' || value === '') return false;",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "`value === ''` to `false`: `new URL('')` throws and the function returns `false` anyway."
+	},
+	{
+		"file": "repository_links.js",
+		"source": "} catch (error) {",
+		"mutator": "BlockStatement",
+		"replacement": "{}",
+		"reason": "first `catch` body to `{}`: `parsed` stays undefined, `parsed.pathname` throws inside the next `try`, which returns `false`."
+	},
+	{
+		"file": "user_workflows/step_value.js",
+		"source": "drafts.get(step) || ProgramParameter.parse(step.parameter || '', page.executableSyntax);",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "a filler text parses to null exactly as the empty text does"
+	},
+	{
+		"file": "user_workflows/step_value.js",
+		"source": "eachStep(workflow?.steps ?? [], (step) => {",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "a filler text holds no step object, so no step is found in it, as in the empty list"
+	},
+	{
+		"file": "transfer_progress.js",
+		"source": "while (samples.length > 2 && time - samples[1].time >= SPEED_WINDOW_MS) samples.shift();",
+		"mutator": "EqualityOperator",
+		"replacement": "samples.length >= 2",
+		"reason": "`samples.length > 2` to `>= 2`: with two samples `samples[1]` is the one just pushed, so its age is 0 (or NaN) and never reaches the window."
+	},
+	{
+		"file": "transfer_progress.js",
+		"source": "speed: rate !== null ? formatBytes(rate, '-per-second') : null,",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "`rate !== null` to `true`: `formatBytes(null)` returns `null` before doing anything else."
+	},
+	{
+		"file": "transfer_progress.js",
+		"source": "eta: known && rate > 0 ? formatDuration((total - shown) / rate) : null",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "the four mutants of `known && rate > 0`: where the original yields `null`, the mutant passes `formatDuration` a value that is NaN, infinite or not above 0 (unknown total: `-shown / rate`; rate 0 or null: division by zero, or 0/0; rate is never negative), and it returns `null`."
+	},
+	{
+		"file": "transfer_progress.js",
+		"source": "eta: known && rate > 0 ? formatDuration((total - shown) / rate) : null",
+		"mutator": "EqualityOperator",
+		"replacement": "rate >= 0",
+		"reason": "the four mutants of `known && rate > 0`: where the original yields `null`, the mutant passes `formatDuration` a value that is NaN, infinite or not above 0 (unknown total: `-shown / rate`; rate 0 or null: division by zero, or 0/0; rate is never negative), and it returns `null`."
+	},
+	{
+		"file": "transfer_progress.js",
+		"source": "eta: known && rate > 0 ? formatDuration((total - shown) / rate) : null",
+		"mutator": "LogicalOperator",
+		"replacement": "known || rate > 0",
+		"reason": "the four mutants of `known && rate > 0`: where the original yields `null`, the mutant passes `formatDuration` a value that is NaN, infinite or not above 0 (unknown total: `-shown / rate`; rate 0 or null: division by zero, or 0/0; rate is never negative), and it returns `null`."
+	},
+	{
+		"file": "user_workflows/editor_controls.js",
+		"source": "if (target) target.focus();",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "every step kind declares a field, so a control is always found"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "let _actions = [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "initData assigns it before anything reads it"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "let _executableSyntax = '';",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "initData assigns it before anything reads it"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "let _menuItems = [];",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "initData assigns it before anything reads it"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "if (el.tagName === 'TITLE') document.title = _strings[key];",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "setting the text of the title element already sets the document title"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "if (el.tagName === 'TITLE') document.title = _strings[key];",
+		"mutator": "StringLiteral",
+		"replacement": "\"\"",
+		"reason": "setting the text of the title element already sets the document title"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "rows.unshift({ value: current, label: current, type: '' });",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "the type is only looked up among the switch types, which neither text is"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "const runs = owner.kind === 'shell' || owner.kind === 'run_action';",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "needsApproval then finds no command or program in a target or condition and returns as before"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "if (target) focusStep(target, to < from ? '.btn-up' : '.btn-down');",
+		"mutator": "EqualityOperator",
+		"replacement": "to <= from",
+		"reason": "a step never moves to its own place, so to < from and to <= from agree"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "step.kind === 'run_action' && name === 'parameter'",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "only run_action declares a field named parameter"
+	},
+	{
+		"file": "user_workflows/script.js",
+		"source": "if (button) button.focus();",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "the step is still in the workflow, so the redraw holds its button"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "if (entry.id === name || (entry.aliases || []).indexOf(name) >= 0) return entry;",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "the searched name is lowercased, so it never equals the filler text with its capital"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "if (points.length !== 1 || utf8Bytes(wanted) < 0) return null;",
+		"mutator": "EqualityOperator",
+		"replacement": "utf8Bytes(wanted) <= 0",
+		"reason": "one code point is at least one byte, so the size is never 0"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "if (wanted === '') return null;",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "an empty text has no plus and is refused a few lines later with the same null"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "if (wanted === '') return null;",
+		"mutator": "StringLiteral",
+		"replacement": "\"Stryker was here!\"",
+		"reason": "an empty text has no plus and is refused a few lines later with the same null"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "if (wanted.length >= 2 && wanted.endsWith('++')) {",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "a text ending with two pluses already has a length of at least two"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "if (typeof value !== 'number' || !Number.isInteger(value)) refuse('bad_type', path);",
+		"mutator": "ConditionalExpression",
+		"replacement": "false",
+		"reason": "Number.isInteger refuses every value that is not a number"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "const runs = step.kind === 'run_action' && step.action === catalogue.workflow_action;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "only a run_action step holds an action key once checked, so the action comparison alone decides"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "const call = runs && step.parameter !== undefined;",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "a call without an id reaches no workflow of the map and cannot equal the id of a workflow, which is a string"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "return (call ? [{ id: step.parameter, path: at + '/parameter' }] : []).concat(",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "the filler entry has no id, so it reaches nothing and closes no loop"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "for (const at of reached) (calls.get(at) || []).forEach((next) => reached.add(next.id));",
+		"mutator": "ArrayDeclaration",
+		"replacement": "[\"Stryker was here\"]",
+		"reason": "a filler entry has no id, so the set gains undefined, which is no workflow id"
+	},
+	{
+		"file": "workflow_model.js",
+		"source": "if (workflow.images !== undefined) checkImages(images, path + '/images');",
+		"mutator": "ConditionalExpression",
+		"replacement": "true",
+		"reason": "without images the empty map is checked, which every rule accepts"
+	}
+]

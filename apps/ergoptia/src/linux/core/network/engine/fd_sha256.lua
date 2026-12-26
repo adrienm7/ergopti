@@ -16,9 +16,9 @@ local function integer(value)
 	return time(value) and value % 1 == 0
 end
 
-local function failure(stage, err)
+local function failure(err)
 	local native_errno = type(err) == "table" and type(err.errno) == "string" and err.errno or nil
-	return { stage = stage, backend = "native_fs", native_errno_domain = "posix",
+	return { stage = "file_read", backend = "native_fs", native_errno_domain = "posix",
 		native_errno = native_errno, failure_provenance = native_errno and "verified" or "unknown" }
 end
 
@@ -44,15 +44,15 @@ function M.new(ports)
 			if type(ports[name]) ~= "function" then return nil end
 		end
 		local operation = {}
-		local state = { terminal = false, pending = nil, offset = 0, context = nil,
-			context_state = "absent", timer = nil, acquiring = true, probing = false,
-			finishing = false, native_work = false, delivered = false, digest = nil, receipt = nil, listeners = {} }
+		-- `context` is the open digest; `context_debt` says one may be held that
+		-- nothing can release any more.
+		local state = { offset = 0, acquiring = true, listeners = {} }
 		retained[operation] = state
 		local settle, terminate, issue
 
 		local function physically_settled()
 			if not state.terminal or state.acquiring or state.pending or state.native_work
-				or state.context_state ~= "absent" and state.context_state ~= "freed" then return false end
+				or state.context ~= nil or state.context_debt then return false end
 			if not state.timer then return true end
 			local called, ack = pcall(state.timer.is_settled, state.timer)
 			return called and ack == true
@@ -61,12 +61,12 @@ function M.new(ports)
 		settle = function()
 			if state.finishing or not state.terminal or state.acquiring or state.pending or state.native_work then return end
 			state.finishing = true
-			if state.context_state == "open" then
+			if state.context ~= nil then
 				local context = state.context
-				state.context_state = "freeing" -- Reserve exactly one destructive native call.
+				-- Reserve exactly one destructive native call.
+				state.context, state.context_debt = nil, true
 				local called, ack = pcall(ports.digest_free, context)
-				state.context_state = called and ack == true and "freed" or "uncertain-free"
-				if state.context_state == "freed" then state.context = nil end
+				state.context_debt = not called or ack ~= true
 			end
 			if state.timer then pcall(state.timer.cancel, state.timer) end
 			state.finishing = false
@@ -79,7 +79,7 @@ function M.new(ports)
 				local observed, now = pcall(ports.now_ms)
 				state.finishing = false
 				if not admitted or accepted ~= true or not observed or not time(now) or now >= deadline then
-					state.digest, state.receipt = nil, failure("file_read")
+					state.digest, state.receipt = nil, failure()
 				end
 			end
 			state.delivered = true
@@ -88,39 +88,34 @@ function M.new(ports)
 			state.listeners = {}
 			-- Publication belongs to the original caller's owner fence. The worker
 			-- reports only its private terminal outcome and actual physical debt.
-			pcall(callback, state.digest, state.receipt and failure(state.receipt.stage,
-				{ errno = state.receipt.native_errno }) or nil)
+			pcall(callback, state.digest, state.receipt)
 			for _, listener in ipairs(listeners) do pcall(listener) end
 		end
 
+		--- Ends the operation, with a digest it already holds or with a failure. A
+		--- failure also withdraws a digest that still waits for its publication.
 		terminate = function(receipt)
-			if receipt and state.digest and not state.delivered then
-				state.digest, state.receipt = nil, receipt
-			end
-			if not state.terminal then
-				state.terminal = true
-				state.receipt = receipt
+			if not state.terminal or receipt and state.digest then
+				state.terminal, state.receipt = true, receipt
 				if receipt then state.digest = nil end
 			end
 			settle()
 		end
 
 		local function admit()
-			if state.terminal or state.probing then return false end
+			if state.terminal or state.probing then settle(); return false end
 			state.probing = true
 			local called, accepted = pcall(current)
 			local clock_ok, now = pcall(ports.now_ms)
 			state.probing = false
-			if state.terminal then return false end
 			if not called or accepted ~= true or not clock_ok or not time(now) or now >= deadline then
-				terminate(failure("file_read"))
-				return false
+				terminate(failure())
 			end
-			return true
+			return not state.terminal
 		end
 
 		function operation:cancel()
-			terminate(failure("file_read"))
+			terminate(failure())
 			return true -- Logical revoke; pending read/native close ACKs still own debt.
 		end
 		function operation:is_settled() return physically_settled() end
@@ -132,78 +127,64 @@ function M.new(ports)
 		end
 
 		issue = function()
-			if state.pending or state.context_state ~= "open" or not admit() then return end
-			local work = { offset = state.offset, fired = false }
+			if not admit() then return end
 			-- Read one bounded chunk plus a separate final EOF observation. A file
 			-- larger than its original committed byte count cannot pass the digest.
 			local capacity = math.min(CHUNK_BYTES, length - state.offset + 1)
+			local work = {}
 			state.pending = work
-			local called, request = pcall(ports.read, fd, capacity, work.offset, function(err, chunk)
-				if work.fired or state.pending ~= work then return end
-				work.fired = true
+			local called, request = pcall(ports.read, fd, capacity, state.offset, function(err, chunk)
+				if state.pending ~= work then return end
 				state.pending = nil -- Actual callback retires only this read request.
-				if state.terminal then settle(); return end
-				if err or type(chunk) ~= "string" or #chunk > capacity then
-					terminate(failure("file_read", err)); return
+				if err or type(chunk) ~= "string" or #chunk > capacity or state.offset > length - #chunk then
+					terminate(failure(err)); return
 				end
 				if not admit() then return end
-				if #chunk == 0 then
-					if state.offset ~= length then terminate(failure("file_read")); return end
-					state.native_work = true
-					local finalized, digest = pcall(ports.digest_final, state.context)
+				state.native_work = true
+				if #chunk > 0 then
+					local updated, ack = pcall(ports.digest_update, state.context, chunk)
 					state.native_work = false
-					if state.terminal then settle(); return end
-					if not finalized or type(digest) ~= "string" or #digest ~= 64
-						or digest:find("[^0-9a-f]") or not admit() then
-						terminate(failure("file_read")); return
-					end
-					state.digest = digest
-					terminate()
+					if not updated or ack ~= true then terminate(failure()); return end
+					state.offset = state.offset + #chunk
+					issue()
 					return
 				end
-				if state.offset > length - #chunk then terminate(failure("file_read")); return end
-				state.native_work = true
-				local updated, ack = pcall(ports.digest_update, state.context, chunk)
+				local finalized, digest
+				if state.offset == length then finalized, digest = pcall(ports.digest_final, state.context) end
 				state.native_work = false
-				if state.terminal then settle(); return end
-				if not updated or ack ~= true or not admit() then terminate(failure("file_read")); return end
-				state.offset = state.offset + #chunk
-				issue()
+				if state.terminal or not finalized or type(digest) ~= "string" or #digest ~= 64 or digest:find("[^0-9a-f]") then
+					terminate(failure()); return
+				end
+				state.digest = digest
+				terminate()
 			end)
-			if not called then
-				-- The port may already own a native read: only its actual callback
-				-- can clear this request, even after logical cancellation.
-				if state.pending == work then work.uncertain = true end
-				terminate(failure("file_read"))
-			elseif not request and not work.fired then
+			-- A port that raised may already own a native read: only its actual
+			-- callback can clear this request, even after logical cancellation.
+			if not called then terminate(failure())
+			elseif not request and state.pending == work then
 				state.pending = nil -- Explicit libuv refusal means no submitted work.
-				terminate(failure("file_read"))
+				terminate(failure())
 			end
 		end
 
 		if not admit() then state.acquiring = false; settle(); return operation end
-		local armed, timer = pcall(ports.deadline, deadline, function() terminate(failure("file_read")) end)
+		local armed, timer = pcall(ports.deadline, deadline, function() terminate(failure()) end)
 		if armed and type(timer) == "table" and type(timer.cancel) == "function"
 			and type(timer.is_settled) == "function" and type(timer.on_settled) == "function" then
 			state.timer = timer
 			local subscribed, ack = pcall(timer.on_settled, timer, settle)
-			if not subscribed or ack ~= true or timer.started ~= true then terminate(failure("file_read")) end
+			if not subscribed or ack ~= true or timer.started ~= true then terminate(failure()) end
 		else
 			state.timer = { cancel = function() return false end, is_settled = function() return false end }
-			terminate(failure("file_read"))
+			terminate(failure())
 		end
-		if not state.terminal and admit() then
-			state.context_state = "allocating"
+		if admit() then
 			local created, context = pcall(ports.digest_create)
-			if created and context ~= nil then
-				state.context, state.context_state = context, "open"
-			else
-				state.context_state = created and "absent" or "uncertain-allocation"
-				terminate(failure("file_read"))
-			end
+			if created then state.context = context else state.context_debt = true end
+			if state.context == nil then terminate(failure()) end
 		end
 		state.acquiring = false
-		if state.terminal then settle() else issue() end
+		issue()
 		return operation
 	end
 	return factory
@@ -215,8 +196,7 @@ function M.native()
 	local projected = require("_generated.native_runtime")
 	local runtime = type(projected) == "table" and rawget(projected, "archive_digest_runtime")
 	local soname = type(runtime) == "table" and rawget(runtime, "soname")
-	assert(type(runtime) == "table" and rawget(runtime, "schema_version") == 1
-		and soname == "libcrypto.so.3",
+	assert(soname == "libcrypto.so.3" and rawget(runtime, "schema_version") == 1,
 		"Generated FD digest runtime descriptor unavailable")
 	local ffi, uv = require("ffi"), require("luv")
 	assert(ffi.os == "Linux", "FD digest requires Linux")
@@ -235,7 +215,6 @@ function M.native()
 		"int EVP_DigestUpdate(EVP_MD_CTX *ctx, const void *data, size_t count);",
 		"int EVP_DigestFinal_ex(EVP_MD_CTX *ctx, unsigned char *md, unsigned int *s);",
 	}))
-	local null_pointer = ffi.cast("void *", 0)
 	local crypto = ffi.load(soname)
 	local Clock, Deadline = require("core.logger.engine.monotonic"), require("core.network.engine.managed_http_deadline")
 	return M.new({
@@ -250,7 +229,7 @@ function M.native()
 		end,
 		digest_create = function()
 			local context = crypto.EVP_MD_CTX_new()
-			if context == nil or context == null_pointer then return nil end
+			if context == nil then return nil end
 			if crypto.EVP_DigestInit_ex(context, crypto.EVP_sha256(), nil) ~= 1 then
 				crypto.EVP_MD_CTX_free(context)
 				return nil

@@ -26,7 +26,7 @@ Finnish, `fi`.
    - the quotes, dash and example of
      `packages/features/hotstrings/catalog/common/typography.json`;
    - the screen reading language of
-     `apps/ergoptia/src/_shared/shortcuts/data/ocr_languages.json`.
+     `packages/features/shortcuts/catalog/common/ocr_languages.json`.
 5. Draw the flag: add a builder to `REGISTRY` in
    `tools/locale/generate_flags.py`, then run
    `python tools/locale/generate_flags.py` (it needs Pillow) to write the PNG

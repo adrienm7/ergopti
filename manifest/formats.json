@@ -438,6 +438,41 @@
 			"version": 1
 		},
 		{
+			"id": "keyboard-actions",
+			"files": ["{keyboard.package}/catalog/platforms/macos/actions.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-capsword",
+			"files": ["{keyboard.package}/catalog/platforms/macos/capsword.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-combos",
+			"files": ["{keyboard.package}/catalog/platforms/macos/combos.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-legacy-layer-keys",
+			"files": ["{keyboard.package}/catalog/platforms/macos/legacy_layer_keys.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-mod-combos",
+			"files": ["{keyboard.package}/catalog/platforms/macos/mod_combos.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-tap-hold-keys",
+			"files": ["{keyboard.package}/catalog/platforms/macos/tap_hold_keys.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-wrap-symbols",
+			"files": ["{keyboard.package}/catalog/common/wrap_symbols/wrap_symbols.json"],
+			"version": 1
+		},
+		{
 			"id": "layout-extension-manifest",
 			"files": ["{layouts}/catalog/common/*/manifest.toml"],
 			"version": 1,
@@ -495,6 +530,77 @@
 			"version": 1
 		},
 		{
+			"id": "shortcuts-auto-click-defaults",
+			"files": ["{shortcuts}/catalog/common/auto_click_defaults.json"],
+			"version": 1
+		},
+		{
+			"id": "shortcuts-keep-awake-library",
+			"files": ["{shortcuts}/catalog/common/keep_awake_library.json"],
+			"version": 1
+		},
+		{
+			"id": "shortcuts-keep-awake-presets",
+			"files": ["{shortcuts}/catalog/common/keep_awake_presets.json"],
+			"version": 1,
+			"field": "version"
+		},
+		{
+			"id": "shortcuts-ocr-languages",
+			"files": ["{shortcuts}/catalog/common/ocr_languages.json"],
+			"version": 1,
+			"data_keys": ["languages"]
+		},
+		{
+			"id": "shortcuts-physical-shortcuts",
+			"files": ["{shortcuts}/catalog/common/physical_shortcuts.json"],
+			"version": 1
+		},
+		{
+			"id": "shortcuts-shortcut-sequences",
+			"files": ["{shortcuts}/catalog/common/shortcut_sequences.json"],
+			"version": 1,
+			"field": "schema_version",
+			"data_keys": ["key_signs"]
+		},
+		{
+			"id": "tap-hold-defaults",
+			"files": ["{tap_hold.package}/catalog/common/defaults.toml"],
+			"version": 1
+		},
+		{
+			"id": "tap-hold-hid-usage-keys",
+			"files": ["{tap_hold.package}/catalog/common/hid_usage_keys.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "tap-hold-home-row",
+			"files": ["{tap_hold.package}/catalog/common/home_row.toml"],
+			"version": 1
+		},
+		{
+			"id": "tap-hold-keyboard-only-keys",
+			"files": ["{tap_hold.package}/catalog/common/keyboard_only_keys.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
+			"id": "tap-hold-migrations",
+			"files": ["{tap_hold.package}/catalog/common/migrations.toml"],
+			"version": 1
+		},
+		{
+			"id": "tap-hold-one-shot-shift",
+			"files": ["{tap_hold.package}/catalog/common/one_shot_shift.json"],
+			"version": 1
+		},
+		{
+			"id": "tap-hold-shared-file",
+			"files": ["{tap_hold.package}/catalog/common/shared_file.toml"],
+			"version": 1
+		},
+		{
 			"id": "updater-asset-signing",
 			"files": ["{updater.package}/catalog/common/asset_signing.json"],
 			"version": 1,
@@ -526,6 +632,12 @@
 			"id": "updater-windows-release-toolchain",
 			"files": ["{updater.package}/catalog/common/windows_release_toolchain.json"],
 			"version": 1
+		},
+		{
+			"id": "workflows-steps",
+			"files": ["{workflows}/catalog/common/steps.json"],
+			"version": 1,
+			"field": "schema_version"
 		}
 	],
 	"unversioned": [

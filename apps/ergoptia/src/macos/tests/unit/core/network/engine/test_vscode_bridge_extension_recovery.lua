@@ -31,6 +31,7 @@ local removes = Disk.removes
 local restores = Disk.restores
 local installed_files = Disk.installed_files
 local through = Disk.through
+local assert_logged = Disk.assert_logged
 
 
 
@@ -125,11 +126,11 @@ helpers.describe("vscode_bridge extension refused replay", function()
 			{ step = "open rb script.backup", tail = restores("package") },
 			{ step = "open wb script.restore", tail = restores("package") },
 			{ step = "write script.restore", tail = joined("close script.restore", restores("package")) },
-			{ step = "rename script.restore script", tail = restores("package") },
+			{ step = "rename script.restore script", tail = restores("package"), logged = "rollback 2 rename" },
 			{ step = "open rb package.backup" },
 			{ step = "open wb package.restore" },
-			{ step = "rename package.restore package" },
-			{ step = "remove journal" },
+			{ step = "rename package.restore package", logged = "rollback 1 rename" },
+			{ step = "remove journal", logged = "rollback journal commit could" },
 		}) do
 			local rig = load_rig(interrupted_files(true, true))
 			rig.refuse(sample.step, refused)
@@ -140,7 +141,7 @@ helpers.describe("vscode_bridge extension refused replay", function()
 			helpers.assert_eq(rig.files.journal, journal(true, true), sample.step)
 			helpers.assert_eq(rig.files["script.backup"], OLD_EXTENSION, sample.step)
 			helpers.assert_eq(rig.files["package.backup"], OLD_PACKAGE, sample.step)
-			helpers.assert_contains(table.concat(rig.messages, "\n"), "disk refused", sample.step)
+			assert_logged(rig, { "disk refused", sample.logged }, sample.step)
 
 			result, steps = rig.install()
 			helpers.assert_eq(result, true, sample.step .. " retried")
@@ -158,6 +159,7 @@ helpers.describe("vscode_bridge extension refused replay", function()
 		helpers.assert_eq(steps, joined(MKDIR, reads("journal"), removes("script", "package")))
 		helpers.assert_eq(rig.levels, { "error", "error" })
 		helpers.assert_eq(rig.files.journal, journal(false, false))
+		assert_logged(rig, { "rollback 2 could", "disk refused" }, "withdrawal")
 	end)
 end)
 
@@ -191,6 +193,7 @@ helpers.describe("vscode_bridge extension blocked recovery", function()
 					"journal.stage")), stuck)
 			helpers.assert_eq(rig.levels, { "error", "error" }, stuck)
 			helpers.assert_eq(rig.files, expected, stuck)
+			assert_logged(rig, { "rollback cleanup could" }, stuck)
 			result, steps = rig.install()
 			helpers.assert_eq(result, true, stuck)
 			helpers.assert_eq(steps, joined(MKDIR, "remove " .. stuck, UPDATE), stuck)

@@ -33,6 +33,7 @@ local removes = Disk.removes
 local restores = Disk.restores
 local installed_files = Disk.installed_files
 local through = Disk.through
+local assert_logged = Disk.assert_logged
 
 
 
@@ -51,7 +52,7 @@ helpers.describe("vscode_bridge extension install steps", function()
 		helpers.assert_eq(result, true)
 		helpers.assert_eq(steps, joined(START, "open rb package", "open rb script",
 			writes("package.stage"), writes("script.stage"), PUBLICATION))
-		helpers.assert_eq(rig.levels, {})
+		helpers.assert_eq(rig.lines, { "debug vscode_bridge", "info vscode_bridge" })
 		helpers.assert_eq(rig.notices, 1)
 		helpers.assert_contains(rig.files.package, '"hs-caret-bridge"')
 		helpers.assert_contains(rig.files.script, "module.exports")
@@ -62,7 +63,7 @@ helpers.describe("vscode_bridge extension install steps", function()
 		helpers.assert_eq(result, false, "nothing changed, so VS Code needs no reload")
 		helpers.assert_eq(steps, joined(START, UP_TO_DATE))
 		helpers.assert_eq(rig.files, written)
-		helpers.assert_eq(rig.levels, {})
+		helpers.assert_eq(rig.lines, { "debug vscode_bridge", "info vscode_bridge" })
 		helpers.assert_eq(rig.notices, 1)
 	end)
 
@@ -224,6 +225,41 @@ helpers.describe("vscode_bridge extension refused operations", function()
 end)
 
 helpers.describe("vscode_bridge extension refusal reasons", function()
+	case("the log names the stage that failed and why", function()
+		-- A support log is read without the disk: "which of the twenty operations"
+		-- is the whole diagnosis
+		for _, sample in ipairs({
+			{ "remove package.stage", "orphan cleanup could" },
+			{ "write package.stage", "install staging failed" },
+			{ "open wb script.stage", "install staging failed" },
+			{ "write package.backup", "install backup staging failed" },
+			{ "flush journal.stage", "install journal staging failed" },
+			{ "rename journal.stage journal", "Extension journal publication rename", "install journal publication failed" },
+			{ "rename script.stage script", "Extension publication 1 rename", "install publication failed" },
+			{ "rename package.stage package", "Extension publication 2 rename", "install publication failed" },
+			{ "remove journal", "Extension commit journal could" },
+		}) do
+			local rig = load_rig({ package = OLD_PACKAGE, script = OLD_EXTENSION })
+			rig.refuse(sample[1], { nil, "disk refused", 13, n = 3 })
+			helpers.assert_eq(rig.install(), false, sample[1])
+			assert_logged(rig, { table.unpack(sample, 2) }, sample[1])
+			helpers.assert_contains(rig.messages[1], "disk refused", sample[1])
+			if sample[1]:find("^rename") then
+				helpers.assert_contains(rig.messages[2], "disk refused",
+					sample[1] .. ": the abort repeats the reason")
+			end
+		end
+	end)
+
+	case("a file that cannot be closed is named by its handle and by the abort", function()
+		local rig = load_rig({ package = OLD_PACKAGE, script = OLD_EXTENSION })
+		rig.refuse("close package.stage", { nil, "disk refused", 13, n = 3 })
+		helpers.assert_eq(rig.install(), false)
+		assert_logged(rig, { "Extension staging could" }, "handle")
+		helpers.assert_contains(rig.messages[1], "disk refused")
+		helpers.assert_contains(rig.messages[2], "close refused")
+	end)
+
 	case("a refusal without a native reason still names the refused operation", function()
 		for _, step in ipairs({ "open rb package", "close package", "remove package.stage",
 			"open wb package.stage", "write package.stage", "flush package.stage",
@@ -265,12 +301,14 @@ helpers.describe("vscode_bridge extension retained clean-up", function()
 		rig.refuse("flush package.backup", { nil, "disk full", 28, n = 3 })
 		helpers.assert_eq(rig.install(), false)
 		helpers.assert_eq(rig.levels, { "error", "error", "error" })
+		assert_logged(rig, { "pre-journal abort cleanup could", "after backup staging failure" }, "abort")
 		helpers.assert_eq(rig.files, { package = OLD_PACKAGE, script = OLD_EXTENSION,
 			["script.stage"] = installed_files().script })
 
 		local result, steps = rig.install()
 		helpers.assert_eq(result, false, "the leftover still blocks a new install")
 		helpers.assert_eq(steps, { MKDIR, "remove script.stage" })
+		assert_logged(rig, { "orphan cleanup retry could" }, "retry")
 		helpers.assert_eq(rig.levels, { "error", "error" })
 		result, steps = rig.install()
 		helpers.assert_eq(result, true)
@@ -287,6 +325,7 @@ helpers.describe("vscode_bridge extension retained clean-up", function()
 		helpers.assert_eq(result, false)
 		helpers.assert_eq(steps, joined(MKDIR, removes("journal", "package.backup", "script.backup")))
 		helpers.assert_eq(rig.levels, { "error", "warn", "error" })
+		assert_logged(rig, { "post-commit cleanup could" }, "commit")
 		result, steps = rig.install()
 		helpers.assert_eq(result, false, "the pair is already the current one")
 		helpers.assert_eq(steps, joined(MKDIR, "remove package.backup", UP_TO_DATE))

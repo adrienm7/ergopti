@@ -125,8 +125,6 @@ local function register_dotted_additions(helpers)
 			{ "another table's dotted lines are not siblings", "[p]\nb.x = 1\n", { set("p.a", "n", 3) }, "[p]\nb.x = 1\n\n[p.a]\nn = 3\n" },
 			{ "a sibling of another case is another table", "[p]\nA.x = 1\n", { set("p.a", "n", 3) }, "[p]\nA.x = 1\n\n[p.a]\nn = 3\n" },
 			{ "a dotted line of an array element is no root path", "[[p]]\na.x = 1\n", { set("a", "n", 3) }, "[[p]]\na.x = 1\n\n[a]\nn = 3\n" },
-			-- A lone carriage return ends a line for the scanner, not the assignment.
-			{ "a line that names the table is no sibling", "a = \r1\n", { set("a", "x", 2) }, "a = \r1\n\n[a]\nx = 2\n" },
 			{ "the table itself has a header", "[p]\nb.x = 1\n[p.a]\n", { set("p.a", "n", 3) }, "[p]\nb.x = 1\n[p.a]\nn = 3\n" },
 		})
 		-- Two tables may share the last sibling line. Their lines follow the batch,

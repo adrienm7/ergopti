@@ -157,6 +157,10 @@ helpers.describe("address bar: which name", function()
 		end
 	end)
 
+	helpers.it("is recognized by its name whatever its attributes say", function()
+		helpers.assert_eq(is_bar("firefox", { role = TEXT, name = "Location", attributes = { id = "x", class = "y" } }), true)
+	end)
+
 	helpers.it("is not made of two separate words, nor of an ordinary one", function()
 		helpers.assert_eq(is_bar("firefox", { role = TEXT, name = "Email", attributes = { id = "login" } }), false)
 		helpers.assert_eq(is_bar("firefox", { role = TEXT, name = "add", attributes = { ress = "" } }), false)

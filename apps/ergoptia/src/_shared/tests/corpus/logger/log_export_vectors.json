@@ -316,6 +316,56 @@
 				"2026-11-25 10:00:00:000 [DEBUG] [x] selection window opened — typing <text withheld>"
 			],
 			"secrets": ["'€'"]
+		},
+		{
+			"name": "the first marker of a line decides, not the first rule that matches",
+			"input": [
+				"2026-11-25 10:00:00:000 [TRACE] [x] inject(): bc=3 text='bleu indigo'\\n2026-11-25 10:00:00:000 [DEBUG] [x] Auto-expand: 'zzq' → 'vert olive'."
+			],
+			"expected": ["2026-11-25 10:00:00:000 [TRACE] [x] inject(): bc=3 text=<text withheld>"],
+			"secrets": ["bleu indigo", "zzq", "vert olive"]
+		},
+		{
+			"name": "a cut found beyond another marker belongs to a later record",
+			"input": [
+				"2026-11-25 10:00:00:000 [DEBUG] [x] PROMPT (12 chars) orange amere\\n2026-11-25 10:00:00:000 [DEBUG] [x] STREAM chunk (4 bytes): 'prune' -> done"
+			],
+			"expected": ["2026-11-25 10:00:00:000 [DEBUG] [x] PROMPT (<text withheld>"],
+			"secrets": ["orange amere", "prune"]
+		},
+		{
+			"name": "a macOS crash report keeps no typed text of its log tail",
+			"input": [
+				"{",
+				"  \"driver\": \"hs\",",
+				"  \"error_msg\": \"attempt to index a nil value\",",
+				"  \"log_tail\": \"2026-11-25 10:00:00:000 [DEBUG] [keymap] Terminator-expand: 'qzx' → '12 allée Imaginaire'.\\n2026-11-25 10:00:00:000 [DEBUG] [llm] STREAM chunk (9 bytes): 'cerise noire'\\n2026-11-25 10:00:00:000 [INFO] [llm] Model answered «lundi matin»\"",
+				"}"
+			],
+			"expected": [
+				"{",
+				"  \"driver\": \"hs\",",
+				"  \"error_msg\": \"attempt to index a nil value\",",
+				"  \"log_tail\": \"2026-11-25 10:00:00:000 [DEBUG] [keymap] Terminator-expand: <text withheld>"
+			],
+			"secrets": ["qzx", "allée Imaginaire", "cerise noire", "lundi matin"]
+		},
+		{
+			"name": "a Linux crash report keeps no typed text of its log tail",
+			"input": [
+				"{",
+				"  \"driver\": \"linux\",",
+				"  \"error_msg\": \"attempt to compare two nil values\",",
+				"  \"log_tail\": \"2026-11-25 10:00:00:000 [DEBUG] [shortcuts] selection window opened — typing '€'.\\n2026-11-25 10:00:00:000 [TRACE] [inject] inject(): bc=2 text='rue des Lilas inventée'\\n2026-11-25 10:00:00:000 [DEBUG] [expander] Auto-expand: 'wkj' → 'mot de passe fictif'.\"",
+				"}"
+			],
+			"expected": [
+				"{",
+				"  \"driver\": \"linux\",",
+				"  \"error_msg\": \"attempt to compare two nil values\",",
+				"  \"log_tail\": \"2026-11-25 10:00:00:000 [DEBUG] [shortcuts] selection window opened — typing <text withheld>"
+			],
+			"secrets": ["'€'", "rue des Lilas inventée", "wkj", "mot de passe fictif"]
 		}
 	]
 }

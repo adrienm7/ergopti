@@ -19,9 +19,9 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
-const { isNewPage } = require('../lib/site-frames.cjs');
 const drawings = require('./site-drawings.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
+const { expectCenteredText, expectOwnHatching } = require('./site-text-and-hatching.cjs');
 
 const ROUTE = Object.freeze(
 	Object.fromEntries(['layout', 'app', 'lab'].map((id) => [id, `/${products.name(id, 'route')}`]))
@@ -63,7 +63,7 @@ const APP_PAGES = Object.freeze([
 	'/help'
 ]);
 // The new pages this check visits: the home page and those of the header.
-const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)].filter(isNewPage);
+const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)];
 // New pages checked for motion, and how long each is watched.
 const STILL_ROUTES = Object.freeze(['/', ROUTE.layout, ROUTE.app, '/learn']);
 /** The scripts of every new page: the kept look before the first paint, then the settings. */
@@ -82,19 +82,14 @@ const STILL_MS = 1500;
 /** The pages with a wide table of named products. */
 const TABLE_PAGES = Object.freeze(['/compare/apps', '/compare/trainers']);
 
-/** The header menu a route must have: the new pages' or the former frame's. */
-function menuOf(route) {
-	return isNewPage(route) ? '#site-menu' : '#menu-pages';
-}
+/** The menu of every page's header. */
+const MENU = '#site-menu';
 
 /** Visit a route and wait for the header of its frame. */
 async function visit(page, origin, basePath, route) {
 	const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
 	assert.ok(response?.ok(), 'Route refused: ' + route);
-	await page.locator(menuOf(route)).waitFor({ state: 'attached' });
-	// The former frame marks its entry, and answers, once its scripts have run.
-	if (!isNewPage(route))
-		await page.locator('#menu-pages > a[aria-current="page"]').waitFor({ state: 'attached' });
+	await page.locator(MENU).waitFor({ state: 'attached' });
 }
 
 /**
@@ -388,13 +383,26 @@ async function exercisePhone(page, origin, basePath, viewport) {
 	await page.keyboard.press('Escape');
 	await lab.waitFor({ state: 'hidden' });
 	await page.locator('.menu-button').click();
+	await page.locator('.menu-close').click();
+	await lab.waitFor({ state: 'hidden' });
+	// A notice can stand above the header, which sticks once that has scrolled away.
+	const above = await page.evaluate(
+		() => document.querySelector('.top').getBoundingClientRect().y + scrollY
+	);
+	await page.mouse.wheel(0, viewport.height);
+	await page.waitForFunction((height) => scrollY > height, above);
+	const top = await page.evaluate(() => document.querySelector('.top').getBoundingClientRect().y);
+	assert.equal(top, 0, 'The header stays in reach once the page has scrolled');
+	await page.locator('.menu-button').click();
 	await Promise.all([page.waitForURL(origin + basePath + ROUTE.lab), lab.click()]);
-	// A new page opens the former frame as a document: it settles before it is left.
+	// The Lab brings its own frame: it settles before it is left.
 	await page.waitForLoadState('networkidle');
 	const open = (route) => visit(page, origin, basePath, route);
 	await drawings.expectWholeKeyboard(page, open, ['/', ROUTE.layout]);
 	await drawings.expectSketches(page, open);
 	await expectWholeNames(page, origin, basePath);
+	await expectOwnHatching(page, open, ROUTE.layout);
+	await expectCenteredText(page, open, viewport);
 }
 
 /**
@@ -415,6 +423,7 @@ async function exerciseFrame(page, origin, basePath, onOpen) {
 	await page.keyboard.press('Enter');
 	assert.equal((await focused()).id, 'content', 'The skip link leads to the content');
 	const firstLink = page.locator('#site-menu a').first();
+	const closing = page.locator('.menu-close');
 	assert.equal(await firstLink.isVisible(), false, 'A closed menu hides its links');
 	await page.focus('.menu-button');
 	await page.keyboard.press('Enter');
@@ -422,9 +431,9 @@ async function exerciseFrame(page, origin, basePath, onOpen) {
 	await onOpen();
 	await page.keyboard.press('Tab');
 	assert.equal(
-		await firstLink.evaluate((link) => link === document.activeElement),
+		await closing.evaluate((button) => button === document.activeElement),
 		true,
-		'The open menu is the next keyboard stop'
+		'The open menu is the next keyboard stop, its closing button first'
 	);
 	await page.keyboard.press('Escape');
 	await firstLink.waitFor({ state: 'hidden' });
@@ -469,7 +478,7 @@ module.exports = {
 	exerciseKeyboardPackage,
 	exercisePhone,
 	exerciseStillness,
-	menuOf,
+	MENU,
 	siteLayoutModel,
 	visit
 };
