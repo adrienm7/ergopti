@@ -235,7 +235,7 @@ local _pointer = PointerMetrics.new()
 local _flush_state, _flush_stopping, _flush_pumping = nil, false, false
 -- The dashboard's one Export or Purge, owned until its flush settles. One
 -- table: the main chunk sits at LuaJIT's limit of 200 locals.
-local _maintenance = { request = nil, running = false }
+local _maintenance = { request = nil, running = false, purges = 0 }
 local _flush_generation, _stop_final_dispatched, _stop_fallback_attempted = 0, false, false
 local _flush_listeners = {}
 local _last_flush_committed = false
@@ -3606,6 +3606,7 @@ end
 function _maintenance.finish(request, success, path)
 	if _maintenance.request ~= request then return end
 	_maintenance.request = nil
+	if request.kind == "purge" then _maintenance.purges = _maintenance.purges + 1 end
 	if success then
 		Logger.success(LOG, "Metrics %s done.", request.kind)
 	else
@@ -3674,6 +3675,7 @@ function _maintenance.advance()
 		-- Linux rows stamp ts in UTC; the writer stores the offset of that
 		-- instant, from which the purge reads the tombstone's local time (KMD-1).
 		request.tombstone.ts = request.tombstone.metadata.utc
+		_maintenance.purges = _maintenance.purges + 1
 		_pending_system_events[#_pending_system_events + 1] = request.tombstone
 		-- Only this write's COMMIT may answer the purge: a dispatch that cannot
 		-- start (no key store yet) leaves the previous flush's verdict standing.
@@ -3687,6 +3689,11 @@ function _maintenance.advance()
 	end
 	if request.tombstone and _maintenance.request == request and not _flush_state then _maintenance.advance() end
 end
+
+--- Changes when a purge is queued and again when it is answered, so a reader
+--- spread over several turns knows its earlier pages hold deleted rows.
+--- @return integer
+function M.purge_generation() return _maintenance.purges end
 
 --- Owns one dashboard Export or Purge through this single writer. Both wait
 --- for the flush to settle; a Purge appends a tombstone to the ledger that

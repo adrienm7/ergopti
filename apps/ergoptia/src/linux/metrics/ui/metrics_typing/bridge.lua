@@ -183,7 +183,7 @@ local _usage_generation = 0
 
 --- Counts the hotstrings of a range and answers the page. Each page of rows is one
 --- event-loop turn, so the daemon serves the keyboard in between, and waits for a
---- running flush as every other dashboard read.
+--- running flush as every other dashboard read. A purge in between restarts it.
 --- @param payload table { request_id, start_date, end_date, apps }
 --- @param state table
 --- @param context table|nil
@@ -194,7 +194,7 @@ local function answer_usage(payload, state, context)
 		return
 	end
 	_usage_generation = _usage_generation + 1
-	local generation, read = _usage_generation, nil
+	local generation, read, purges = _usage_generation, nil, nil
 	local function answer(usage)
 		Flush.call(APP_NAME, "receive_hotstring_usage", { usage or false, id }, state, context)
 	end
@@ -202,6 +202,9 @@ local function answer_usage(payload, state, context)
 		if generation ~= _usage_generation then return end
 		UsageRequests.run(state, context, function()
 			local ok, more = pcall(function()
+				-- The pages counted before a purge hold what it deleted: count again
+				local now = state.keystats.purge_generation()
+				if now ~= purges then purges, read = now, nil end
 				if not read then
 					read = assert(state.keystats.open_hotstring_usage(payload.start_date, payload.end_date, payload.apps))
 				end

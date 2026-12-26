@@ -1062,6 +1062,7 @@ local MODULES = {
 	"tests.unit.metrics.ui.test_category_edit_prompts",
 	"tests.unit.core.ui.editors.test_config_cleanup_session_closed",
 	"tests.unit.metrics.ui.test_flush_bridge",
+	"tests.unit.metrics.ui.test_purge_page",
 	"tests.unit.metrics.ui.test_hotstring_usage_bridge",
 	"tests.unit.metrics.ui.test_wpm_readouts",
 	"tests.unit.metrics.ui.test_menu_commands",
