@@ -334,7 +334,7 @@ final class Stage extends FrameLayout {
 		int w = MeasureSpec.getSize(ws);
 		Stand s = stand(w);
 		boolean floats = s.floats();
-		keys.stand(floats ? tall / 100f : 1);
+		keys.stand(s.where(), floats ? tall / 100f : 1);
 		int width = Math.round(floats ? Math.min(w, wide * dp) : s.width(w, dp));
 		ViewGroup.LayoutParams p = panel.getLayoutParams();
 		p.width = width;
