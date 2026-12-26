@@ -244,10 +244,13 @@ function postDates(root, releaseRows) {
 				evidence.push({ path: entry.path, text: entry.text, date });
 			}
 			for (const version of changelog) {
-				// « 2.1 » is its first release, 2.1.0 or the lowest 2.1.x tagged.
+				// « 2.1 » is its first release, 2.1.0 or the lowest 2.1.x tagged. The rows
+				// come newest first: reversed, the stable sort leaves the lowest number
+				// ahead of the others tagged at the same instant.
 				const release = releaseRows
 					.filter((row) => row.version === version || row.version.startsWith(`${version}.`))
-					.sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+					.reverse()
+					.sort((a, b) => a.date.localeCompare(b.date))[0];
 				if (!release) throw new Error(`${rel}: no stable release tag for version ${version}`);
 				evidence.push({ version, tag: release.tag, date: release.date });
 			}
