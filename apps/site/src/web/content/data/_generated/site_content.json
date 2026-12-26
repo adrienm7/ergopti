@@ -11258,9 +11258,9 @@
 							},
 							{
 								"name": "state",
-								"type": "{layer: string, deadKey: string|null}",
+								"type": "{layer: string, deadKey: string|null, view?: 'base'}",
 								"optional": false,
-								"description": "The current state."
+								"description": "The current state; `view` is the view its modifiers were latched from."
 							},
 							{
 								"name": "action",
@@ -11276,7 +11276,7 @@
 							}
 						],
 						"returns": {
-							"type": "{layer: string, deadKey: string|null}",
+							"type": "{layer: string, deadKey: string|null, view?: 'base'}",
 							"description": ""
 						},
 						"throws": [
