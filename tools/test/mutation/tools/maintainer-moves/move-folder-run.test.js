@@ -41,6 +41,7 @@ const MANIFEST = () =>
 	});
 
 const FILES = {
+	'.prettierrc': '{ "useTabs": true }\n',
 	'old/app/main.js': `import '${UP}/${UP}/web/x.js';\n`,
 	'old/app/ui/page.js': 'export default 1;\n',
 	'web/x.js': `load('${UP}/old/app/main.js');\n`,
@@ -135,11 +136,12 @@ test('a move carries every reference, records the former path and stages it all'
 	assert.deepEqual(repo.status(), [
 		'A  frozen/copy.json',
 		'A  gen/out.txt',
+		'A  pkg/core/app/main.js',
+		'D  old/app/main.js',
 		'M  docs/guide.md',
 		'M  manifest/paths.json',
 		`M  ${BASELINE}`,
 		'M  web/x.js',
-		'R  old/app/main.js -> pkg/core/app/main.js',
 		'R  old/app/ui/page.js -> pkg/core/app/ui/page.js'
 	]);
 	assert.equal(repo.git('rev-list', '--count', 'HEAD').trim(), '1', 'nothing is committed');
