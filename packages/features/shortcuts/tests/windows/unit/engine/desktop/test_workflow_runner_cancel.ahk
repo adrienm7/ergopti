@@ -22,13 +22,14 @@
 
 _TWRC_World() {
 	World := { Effects: [], Dones: [], Timers: [], Canceled: [], Ends: [], Lines: [], OnPerform: 0,
-		OnStep: 0, Runner: 0 }
+		OnStep: 0, OnCancel: 0,
+		Runner: 0 }
 	World.Runner := WorkflowRunner(Map("catalogue", WorkflowCatalogue(),
 		"timeouts", Map("step_timeout_ms", 10, "screen_step_timeout_ms", 20, "shell_timeout_ms", 30,
 			"wait_for_poll_ms", 5),
 		"after", _TWRC_After.Bind(World),
 		"perform", _TWRC_Perform.Bind(World),
-		"cancel", (Effect) => World.Canceled.Push(Effect),
+		"cancel", _TWRC_Cancel.Bind(World),
 		"approval", (Id) => "",
 		"on_step", (Workflow, Effect) => IsObject(World.OnStep) ? World.OnStep.Call(Effect) : 0,
 		"on_end", (Workflow, Outcome) => World.Ends.Push(Outcome)))
@@ -46,6 +47,12 @@ _TWRC_Perform(World, Effect, Done, Workflow) {
 	World.Dones.Push(Done)
 	if IsObject(World.OnPerform)
 		World.OnPerform.Call(Effect, Done)
+}
+
+_TWRC_Cancel(World, Effect) {
+	World.Canceled.Push(Effect)
+	if IsObject(World.OnCancel)
+		World.OnCancel.Call(Effect)
 }
 
 _TWRC_Workflow(Steps, Id := "w") {
@@ -147,6 +154,20 @@ _TWRC_Deadline(World) {
 	AssertEqual(1, World.Effects.Length)
 }
 _TWRC_Test("a deadline cancels the effect and fails the run", _TWRC_Deadline)
+
+; A port may answer the effect from inside the cancel that stops it.
+_TWRC_AnswerFromCancel(World) {
+	World.OnCancel := (Effect) => World.Dones[1].Call(Map("ok", true))
+	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a"), _TWRC_Set("b")]))
+	World.Timers[1].Fn.Call()
+	AssertEqual(1, World.Effects.Length, "no step follows one past its deadline")
+	AssertEqual(1, World.Ends.Length)
+	AssertEqual("failed", World.Ends[1]["op"])
+	AssertEqual("timeout", World.Ends[1]["reason"])
+	AssertEqual("1", World.Ends[1]["path"])
+	AssertFalse(World.Runner.IsRunning())
+}
+_TWRC_Test("an answer given while the deadline cancels is ignored", _TWRC_AnswerFromCancel)
 
 _TWRC_UnreadableAnswer(World) {
 	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a"), _TWRC_Set("b")]))

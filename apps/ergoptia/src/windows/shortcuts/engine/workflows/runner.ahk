@@ -305,8 +305,9 @@ class WorkflowRunner {
 		if State.Token != Token || !this.Current(State)
 			return
 		State.CancelTimer := 0
-		this.Ports["cancel"].Call(Effect)
+		; Consumed first: a port may answer from inside its own cancel.
 		State.Token += 1
+		this.Ports["cancel"].Call(Effect)
 		State.Run.Complete(Map("ok", false, "reason", "timeout"))
 		this.Drive(State)
 	}
