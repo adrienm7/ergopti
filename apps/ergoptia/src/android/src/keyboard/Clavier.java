@@ -453,6 +453,8 @@ public class Clavier
 	}
 
 	private static String line(String t) {
+		// The application cuts where it was told to, even in the middle of an emoji.
+		if (!t.isEmpty() && Character.isLowSurrogate(t.charAt(0))) t = t.substring(1);
 		return t.substring(t.lastIndexOf('\n') + 1);
 	}
 
@@ -863,6 +865,7 @@ public class Clavier
 		InputConnection c = getCurrentInputConnection();
 		CharSequence t = c.getTextAfterCursor(80, 0);
 		String s = t == null ? "" : t.toString();
+		if (!s.isEmpty() && Character.isHighSurrogate(s.charAt(s.length() - 1))) s = s.substring(0, s.length() - 1);
 		int i = 0;
 		while (i < s.length() && Character.isWhitespace(s.charAt(i)) && s.charAt(i) != '\n') i++;
 		int from = i;

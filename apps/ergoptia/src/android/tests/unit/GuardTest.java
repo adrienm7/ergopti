@@ -644,4 +644,20 @@ public class GuardTest {
 			held = new ergopti.dictionary.Rules(Store.asset(t.k, "words/context.toml")).number("learning.max_entries");
 		Assert.assertTrue(told + " told, " + held + " held", told > 1000 && told < held);
 	}
+
+	/** A long row of emojis is removed whole, never by halves. */
+	@Test
+	public void emojisAreNotCutInHalf() throws Exception {
+		field(TEXT, 0);
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < 60; i++) b.append("\ud83d\ude00");
+		write(b + "!");
+		t.k.word();
+		String s = t.k.f.e.toString();
+		Assert.assertEquals(0, s.length() % 2);
+		write("!" + b);
+		Selection.setSelection(t.k.f.e, 0);
+		t.k.act("deleteword");
+		Assert.assertEquals(b.toString(), t.k.f.e.toString());
+	}
 }
