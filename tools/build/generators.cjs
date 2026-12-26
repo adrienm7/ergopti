@@ -37,7 +37,6 @@ const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/modules/commit-scopes.cjs');
 const products = require('../lib/product/products.cjs');
 const { WEB_GENERATORS } = require('./web-generators.cjs');
-const { DICTIONARY_GENERATORS } = require('./dictionary-generators.cjs');
 const { HOTSTRING_GENERATORS } = require('./hotstring-generators.cjs');
 const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
 
@@ -106,7 +105,6 @@ const GENERATORS = [
 			'{ergoptia.shared}/core/lifecycle/engine/core/managed_python_locator.lua'
 		]
 	},
-	...DICTIONARY_GENERATORS,
 	{
 		script: 'codegen/network/codegen-bootstrap-retry.cjs',
 		outputs: [
@@ -224,6 +222,13 @@ const GENERATORS = [
 		]
 	},
 	...SHORTCUT_GENERATORS,
+	{
+		script: 'codegen/actions/codegen-game-keys.cjs',
+		outputs: [
+			'{layouts}/_generated/common/engine/emulation/game_keys_data.lua',
+			'{ergoptia.windows}/_generated/game_keys_names.ahk'
+		]
+	},
 	{
 		script: 'codegen/codegen-emulation-defaults-lua.cjs',
 		outputs: ['{layouts}/_generated/common/engine/emulation/emulation_defaults.lua']
