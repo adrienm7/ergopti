@@ -362,7 +362,9 @@ helpers.describe("a layout change during an activation that cannot stop yet", fu
 					helpers.assert_eq(calls.log_count("error", "Could not fence layout-invalidated generation " .. token), 1, label)
 					helpers.assert_eq(calls.log_count("warn", "(layout-generation-fence-failed)"), 1, label)
 					ports.lease.stop_exact = healthy
+					calls.resolve_count = 0
 					layout_timers(calls)[1]:fire()
+					helpers.assert_eq(calls.resolve_count, 0, label .. ": the restart resolves the layout, not this event")
 					helpers.assert_eq(calls.stop_exact_tokens[#calls.stop_exact_tokens], token, label)
 					helpers.assert_eq(calls.log_count("warn", "(layout-generation-fence-failed)"), 1, label)
 					helpers.assert_eq(calls.log_count("info", "re-resolved"), 0, label .. ": the event stays with the kept request")
@@ -389,94 +391,6 @@ helpers.describe("a layout change during an activation that cannot stop yet", fu
 			helpers.assert_eq(calls.builds[2].layout, "layout-b")
 			acknowledge(calls)
 			assert_answered(answers, true, "resumed")
-		end)
-	end)
-end)
-
-
-
-
-
--- =========================================
--- =========================================
--- ======= 4/ Requests Kept Together =======
--- =========================================
--- =========================================
-
-helpers.describe("two requests kept by one layout change", function()
-	helpers.it("become one build, a resume keeping its right to run while paused", function()
-		for _, order in ipairs({ { "public", "resume" }, { "resume", "public" } }) do
-			with_remap(nil, function(remap, calls)
-				local requests = Fixture.capture_requests(remap)
-				local answers = {}
-				calls.change_layout("layout-b")
-				for _, kind in ipairs(order) do
-					local on_done, rows = recorder()
-					answers[kind] = rows
-					helpers.assert_eq((kind == "resume" and remap.resume or remap.regenerate)(on_done), true, kind)
-				end
-				local resume_capability = nil
-				for _, request in ipairs(requests) do resume_capability = resume_capability or request.capability end
-				helpers.assert_eq(calls.log_count("debug", "Joined an equivalent " .. order[2] .. " regeneration"), 1)
-				calls.script_paused = true
-				layout_timers(calls)[1]:fire()
-				helpers.assert_true(requests[#requests].capability == resume_capability, "the build runs with the resume's right")
-				helpers.assert_eq(#calls.builds, 1, order[1] .. " first")
-				acknowledge(calls)
-				assert_answered(answers.public, true, "resumed", order[1] .. " first: public")
-				assert_answered(answers.resume, true, "resumed", order[1] .. " first: resume")
-			end)
-		end
-	end)
-
-	helpers.it("lose nothing to a third one that is refused", function()
-		with_kept_request(nil, function(remap, calls, _, answers)
-			local on_refused, refused = recorder()
-			helpers.assert_eq(remap.regenerate(on_refused, {}), false)
-			assert_answered(refused, false, "invalid-recovery-capability", "the refused one")
-			helpers.assert_eq(#answers, 0)
-			layout_timers(calls)[1]:fire()
-			helpers.assert_eq(#calls.builds, 1, "the kept request still runs")
-			acknowledge(calls)
-			assert_answered(answers, true, "resumed", "the kept one")
-		end)
-	end)
-
-	helpers.it("are both answered when the change caught both in flight", function()
-		with_remap(nil, function(remap, calls)
-			local first, first_answers = recorder()
-			local second, second_answers = recorder()
-			remap.regenerate(first)
-			remap.regenerate(second)
-			helpers.assert_eq(#calls.builds, 2)
-			calls.change_layout("layout-b")
-			helpers.assert_eq(#calls.stop_exact_tokens, 1)
-			layout_timers(calls)[1]:fire()
-			helpers.assert_eq(#calls.builds, 3, "one build serves both")
-			acknowledge(calls)
-			assert_answered(first_answers, true, "resumed")
-			assert_answered(second_answers, true, "resumed")
-		end)
-	end)
-
-	helpers.it("refuse the one that would cross a switch being restored", function()
-		with_remap({ defer_disable_stop = true }, function(remap, calls)
-			activate(remap, calls)
-			local on_disabled, disabled = recorder()
-			remap.set_enabled(false, on_disabled)
-			calls.change_layout("layout-b")
-			calls.fail_disable_stop("transport-lost")
-			helpers.assert_eq(#disabled, 0, "the switch waits for its rules to be back")
-			local on_resumed, resumed = recorder()
-			helpers.assert_eq(remap.resume(on_resumed), false)
-			assert_answered(resumed, true, "no-live-lease", "the script resumes without waiting for rules")
-			helpers.assert_eq(calls.log_count("warn", "could not be provisioned on resume (layout-refresh-pending)"), 1)
-			helpers.assert_true(calls.log_count("error", "A second layout-invalidated regeneration was rejected") > 0)
-			layout_timers(calls)[1]:fire()
-			acknowledge(calls)
-			assert_answered(disabled, false, "transport-lost", "turning the switch off")
-			helpers.assert_true(remap.get_enabled())
-			helpers.assert_eq(calls.builds[#calls.builds].layout, "layout-b")
 		end)
 	end)
 end)

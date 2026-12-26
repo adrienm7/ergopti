@@ -333,6 +333,32 @@ helpers.describe("a layout refresh cut short", function()
 		end)
 	end)
 
+	helpers.it("keeps the newest event when the refresh raises", function()
+		for label, case in pairs({
+			["a newer change"] = { arrive = function(calls) calls.change_layout("layout-c") end,
+				delay = 0.5, retries = 0, layout = "layout-c" },
+			["the same change, replayed"] = { arrive = function(calls) calls.phase_listener("active", calls.status_token) end,
+				delay = 1.0, retries = 1, layout = "layout-b" },
+		}) do
+			with_remap(nil, function(_, calls, ports)
+				local healthy, arrived = ports.lease.status, false
+				ports.lease.status = function()
+					local phase, snapshot = healthy()
+					if arrived then return phase, snapshot end
+					arrived = true
+					case.arrive(calls)
+					return "active", setmetatable({}, { __index = function() error("snapshot lost") end })
+				end
+				change_and_settle(calls)
+				helpers.assert_eq(#layout_timers(calls), 1, label)
+				helpers.assert_eq(layout_timers(calls)[1].delay, case.delay, label)
+				helpers.assert_eq(calls.log_count("warn"), case.retries, label .. ": retries charged")
+				layout_timers(calls)[1]:fire()
+				helpers.assert_eq(calls.log_count("info", "rebound for layout '" .. case.layout .. "'"), 1, label)
+			end)
+		end
+	end)
+
 	helpers.it("retries a refresh that raised where nothing expected it", function()
 		with_remap({ initial_phase = "active" }, function(_, calls, ports)
 			ports.lease.status = function()
