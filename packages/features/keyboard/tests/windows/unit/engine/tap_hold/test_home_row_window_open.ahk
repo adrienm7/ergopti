@@ -67,7 +67,9 @@ _THHI_Received(Script) {
 	Head := "if(window.receiveHomeRow)window.receiveHomeRow(", Tail := ")"
 	AssertEqual(Head, SubStr(Script, 1, StrLen(Head)))
 	AssertEqual(Tail, SubStr(Script, -1))
-	return JsonParse(SubStr(Script, StrLen(Head) + 1, StrLen(Script) - StrLen(Head) - 1))
+	Received := JsonParse(SubStr(Script, StrLen(Head) + 1, StrLen(Script) - StrLen(Head) - 1))
+	AssertTrue(Received is Map, "the page is only handed something to draw")
+	return Received
 }
 
 _THHI_Logged(Window, Text) {
