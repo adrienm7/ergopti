@@ -13,6 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { BatchJudge, paceOf } = require('../../mutation/ahk-batch.cjs');
 const { Fitness } = require('../../mutation/ahk-fitness.cjs');
 const { AhkLane } = require('../../mutation/ahk-lane.cjs');
 const { listMutants } = require('../../mutation/mutants.cjs');
@@ -40,6 +41,24 @@ async function logged(source, work) {
 		console.log = log;
 	}
 	return said;
+}
+
+/** The quick tests come first, nearest first, then the others by what they cost. */
+function checkPace() {
+	const tests = [
+		named('pace_long', 9000),
+		named('far', 5),
+		named('slow', 900),
+		named('pace', 40),
+		named('slower', 2000)
+	];
+	const batches = new BatchJudge({ suite: 's', ...keeper(), reaching: () => [tests, []] });
+	const mutant = { file: 'pace.ahk', source: SOURCE };
+	assert.deepEqual(
+		batches.sorted(mutant).map(({ test }) => test),
+		['pace', 'far', 'slow', 'slower', 'pace_long']
+	);
+	assert.deepEqual([100, 101, 3000, 3001].map(paceOf), [1, 2, 2, 3]);
 }
 
 /** What is known of a test holds for one state of the source and of the test. */
@@ -139,6 +158,7 @@ async function checkOnce() {
 
 /** Runs every case. */
 async function checkFitness() {
+	checkPace();
 	await checkMemory();
 	await checkOnce();
 }
