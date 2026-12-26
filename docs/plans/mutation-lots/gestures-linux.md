@@ -2,6 +2,33 @@
 
 Touchpad and mouse gestures. Branch `mutation/gestures-linux`. Tests: linux. Rules: [README.md](README.md).
 
+## Progress (branch `mutation/gestures-linux-tests`)
+
+Updated on 2026-12-27 around 00:20 Paris. **No file has an official score yet.**
+
+| Part                                                                                                                      | State     | Survivors found by a private runner, all listed as equivalent |
+| ------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------: |
+| windows, pointer, workspaces (`workspace_switcher`, `window_placement`, `pointer_warp`, `pointer_spotlight`)              | written   |                                                     15 of 890 |
+| emitting (`combo_emitter`, `click_hold`, `neutral_modifiers`, `terminal_chords`, `pointer_actions`, `program_owner`)      | written   |                                                    22 of 1084 |
+| menu and scope (`ui/menu/gestures.lua`, `ui/conflicts.lua`, `scope.lua`, `binding_source.lua`)                            | written   |                                                     21 of 660 |
+| `manager.lua`, bindings and configuration                                                                                 | under way |                                                               |
+| `manager.lua`, reading and running                                                                                        | under way |                                                               |
+| touchpad input (`mt_decoder`, `tap_detector`, `incremental_tracker`, `absolute_motion`, `touchpad_finder`, `slot_report`) | under way |                                                               |
+
+Bugs found and fixed, each with a test:
+
+- Linux: the desktop overlap warning opened as soon as a typed-parameter dialog opened, even when
+  canceled (macOS already waits for the commit; Windows has no such warning).
+- Linux: the portal candidate of a region screenshot lost its own `%s` to the destination path.
+
+To do: record the equivalents in the configuration with their reasons, then measure and close:
+
+```bash
+node tools/mutation/run.cjs tools/mutation/modules/gestures-linux.mutation.json --check-equivalents
+```
+
+New tests are registered in `apps/ergoptia/src/linux/tests/manifests/gestures.lua`.
+
 ## Work to do
 
 Measured on 2026-12-26: **65.2 %** over a sample of 1000 mutants out of 7995
