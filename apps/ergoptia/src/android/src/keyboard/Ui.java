@@ -161,6 +161,20 @@ final class Ui {
 		return t;
 	}
 
+	/** What a press on this view does; a screen reader then calls it a button, whatever it is made of. */
+	static void tap(View v, View.OnClickListener act) {
+		v.setOnClickListener(act);
+		v.setAccessibilityDelegate(
+			new View.AccessibilityDelegate() {
+				@Override
+				public void onInitializeAccessibilityNodeInfo(View v, AccessibilityNodeInfo n) {
+					super.onInitializeAccessibilityNodeInfo(v, n);
+					n.setClassName(android.widget.Button.class.getName());
+				}
+			}
+		);
+	}
+
 	/** A row: its name and help on the left, `control` on the right. */
 	LinearLayout row(String name, String help, View control) {
 		LinearLayout r = new LinearLayout(a),
@@ -192,7 +206,7 @@ final class Ui {
 		Picture p = new Picture(a, Icons.NEXT, dim, px(18));
 		e.addView(p);
 		LinearLayout r = row(name, help, e);
-		r.setOnClickListener(act);
+		Ui.tap(r, act);
 		if (value.length() > WIDE) {
 			e.removeView(v);
 			v.setMaxWidth(Integer.MAX_VALUE);
@@ -270,7 +284,7 @@ final class Ui {
 		r.addView(new Picture(a, Icons.NEXT, dim, px(18)));
 		press(r, on ? soft : 0, 0);
 		r.setSelected(on);
-		r.setOnClickListener(act);
+		Ui.tap(r, act);
 		put(r);
 		return r;
 	}
@@ -452,7 +466,7 @@ final class Ui {
 			TextView t = text(names[i], 15, ink, true);
 			t.setGravity(Gravity.CENTER);
 			t.setMinHeight(px(44));
-			t.setOnClickListener(
+			Ui.tap(t,
 				new Act() {
 					void run() {
 						mark(r, n);
@@ -481,7 +495,7 @@ final class Ui {
 		b.setMinHeight(px(50));
 		b.setPadding(px(16), px(8), px(16), px(8));
 		press(b, strong ? hot : soft, px(14));
-		b.setOnClickListener(act);
+		Ui.tap(b, act);
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
 		p.topMargin = px(8);
 		p.bottomMargin = px(8);

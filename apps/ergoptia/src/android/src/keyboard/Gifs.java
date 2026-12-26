@@ -84,7 +84,7 @@ final class Gifs extends Page {
 		addView(top, new LayoutParams(-1, (int) (TOP * dp)));
 		top.addView(letters(host));
 		field = new Field(search, "", Icons.SEARCH);
-		field.setOnClickListener(
+		Ui.tap(field,
 			new OnClickListener() {
 				public void onClick(View v) {
 					write(true);
@@ -92,7 +92,7 @@ final class Gifs extends Page {
 			}
 		);
 		clear = new Picture(Icons.CROSS, "Fermer la recherche", colors.key);
-		clear.setOnClickListener(
+		Ui.tap(clear,
 			new OnClickListener() {
 				public void onClick(View v) {
 					search.set("");
@@ -345,7 +345,7 @@ final class Gifs extends Page {
 			if (item == v.getTag()) return v;
 			v.setTag(item);
 			v.setImageDrawable(null);
-			v.setOnClickListener(
+			Ui.tap(v,
 				new OnClickListener() {
 					public void onClick(View x) {
 						take(item);
