@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Future;
 
 /**
  * The words the keyboard expects: which come next, which letter follows, and what a finished word should have been. The
@@ -65,13 +66,12 @@ final class Predictor {
 	}
 
 	/** Reads the dictionaries of the languages the user writes, then tells `then` on the main thread. */
-	void load(final Learned learned, final Runnable then) {
-		final String known = learned.memory();
+	void load(final Future<Learned> learned, final Runnable then) {
 		new Thread("words") {
 			@Override
 			public void run() {
 				try {
-					read(known);
+					read(Store.waited(learned).memory());
 				} catch (IOException e) {
 					throw new IllegalStateException("words", e);
 				}

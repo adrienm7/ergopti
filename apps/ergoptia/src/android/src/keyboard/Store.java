@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import org.json.JSONArray;
@@ -290,6 +291,17 @@ final class Store {
 		);
 		r.run();
 		return r;
+	}
+
+	/** What another thread reads, once it is there. */
+	static <T> T waited(Future<T> reading) {
+		try {
+			return reading.get();
+		} catch (InterruptedException e) {
+			throw new IllegalStateException("reading", e);
+		} catch (ExecutionException e) {
+			throw new IllegalStateException("reading", e);
+		}
 	}
 
 	static Hotstrings hotstrings(Context c) {
