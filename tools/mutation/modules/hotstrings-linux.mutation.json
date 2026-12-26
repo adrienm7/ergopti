@@ -555,6 +555,13 @@
 			"original": "on_change = nil",
 			"replacement": "do end",
 			"reason": "Every call of the stored callback first checks that it is a function, so a kept non-function is never called."
+		},
+		{
+			"file": "{hotstrings}/src/linux/engine/injector.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or type(value) ~= \"string\" then return nil end",
+			"original": "type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Every pair raises the count, and the next loop needs a string at each of 1 to count: any stray key or other value leaves a hole there, so nil is returned all the same."
 		}
 	]
 }
