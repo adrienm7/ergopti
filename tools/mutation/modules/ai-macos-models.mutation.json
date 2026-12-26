@@ -496,20 +496,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
-			"source": "if total_num then p_count_total = tonumber(total_num) or 0 end",
-			"original": "total_num",
-			"replacement": "true",
-			"reason": "tonumber(nil) yields nil, so the fallback leaves the count at its initial zero."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
-			"source": "if active_num then p_count_active = tonumber(active_num) or 0 end",
-			"original": "active_num",
-			"replacement": "true",
-			"reason": "tonumber(nil) yields nil, so the fallback leaves the count at its initial zero."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
 			"source": "local is_moe = p_count_total > 0 and p_count_active > 0 and p_count_active < p_count_total",
 			"original": ">",
 			"replacement": ">=",
@@ -1361,13 +1347,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The owner leaves the native phase on the next line, which already refuses a completion claim."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
-			"source": "if cancel_server_readiness(owner) == true then",
-			"original": "cancel_server_readiness(owner) == true",
-			"replacement": "true",
-			"reason": "The stop settlement settles the owner's requests right after this callback, and settling refuses while a probe or timer remains, so this test cannot change who is released."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
@@ -4738,13 +4717,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if line:len() > 0 then last_line = line end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The line pattern never yields an empty line."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
 			"source": "if last_line ~= \"\" then update_progress_ui(owner, pct, last_line, done, total) end",
 			"original": "last_line ~= \"\"",
 			"replacement": "true",
@@ -5253,34 +5225,6 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "Every stored timer candidate also stores its delivery record."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "local settled = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "No caller reads what cancelling all timers returns."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "settled = false",
-			"original": "settled = false",
-			"replacement": "do end",
-			"reason": "No caller reads what cancelling all timers returns."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "settled = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "No caller reads what cancelling all timers returns."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "return settled",
-			"original": "settled",
-			"replacement": "nil",
-			"reason": "No caller reads what cancelling all timers returns."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
