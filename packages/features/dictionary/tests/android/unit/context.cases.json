@@ -1129,7 +1129,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "je suis dezole",
-			"answer": []
+			"answer": ["edit", "désolé"]
 		},
 		{
 			"languages": ["fr"],
@@ -1143,7 +1143,7 @@
 			"keyboard": "azerty",
 			"strength": "normal",
 			"before": "ca",
-			"answer": []
+			"answer": ["accent", "ça"]
 		},
 		{
 			"languages": ["fr"],

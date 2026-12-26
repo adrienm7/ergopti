@@ -75,6 +75,17 @@ public final class Rules {
 		return inside.isEmpty() ? new String[0] : inside.split(",");
 	}
 
+	/** A list of texts that may hold spaces, empty when a language leaves it out. */
+	public String[] texts(String key) {
+		if (!values.containsKey(key)) return new String[0];
+		String list = text(key).trim();
+		String inside = list.substring(1, list.length() - 1).trim();
+		if (inside.isEmpty()) return new String[0];
+		String[] texts = inside.split(",");
+		for (int i = 0; i < texts.length; i++) texts[i] = texts[i].trim().replace("\"", "");
+		return texts;
+	}
+
 	/** What stands before an apostrophe as a word of its own in a language. */
 	public String[] elisions(String language) {
 		return list("languages." + language + ".elisions");
