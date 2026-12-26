@@ -178,12 +178,21 @@ const writes = (offset) => (context, children) => {
 
 async function anInvocationRecordsWhatItSaw(directory) {
 	const children = [];
+	// The clock is driven: the runtime takes exactly forty milliseconds.
+	const real = process.hrtime.bigint;
+	let now = 1000000000n;
+	process.hrtime.bigint = () => now;
 	const slow = async (_, args, context) => {
-		await new Promise((done) => setTimeout(done, 40));
+		now += 40000000n;
 		writes()(context);
 		return { native_exit_code: 0, timeout: false, signal: null };
 	};
-	const done = await invocation(directory, 'kept', 'fake-ahk', ['--x'], 1000, children, slow);
+	let done;
+	try {
+		done = await invocation(directory, 'kept', 'fake-ahk', ['--x'], 1000, children, slow);
+	} finally {
+		process.hrtime.bigint = real;
+	}
 	assert.equal(done.tap, 'T');
 	const written = receiptOf(directory, 'kept');
 	assert.equal(
@@ -192,7 +201,7 @@ async function anInvocationRecordsWhatItSaw(directory) {
 	);
 	assert.deepEqual(written.command.slice(0, 2), ['fake-ahk', '/ErrorStdOut']);
 	assert.equal(written.status, 'received');
-	assert.ok(written.duration_ms >= 30 && written.duration_ms < 60000, String(written.duration_ms));
+	assert.equal(written.duration_ms, 40);
 	assert.deepEqual(Object.keys(written.artifacts), ['tap', 'stdout']);
 	assert.deepEqual(written.artifacts.stdout, {
 		path: path.join(directory, 'kept.stdout.txt'),
