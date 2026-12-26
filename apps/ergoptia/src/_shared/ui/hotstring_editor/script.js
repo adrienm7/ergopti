@@ -1376,7 +1376,7 @@ function delSec(si) {
 	showConfirm(
 		(
 			_t('editor.hotstrings.confirm_del_section') || 'Delete « %s » and all its hotstrings?'
-		).replace('%s', () => s.description || s.name),
+		).replace('%s', () => escapeHtml(s.description || s.name)),
 		function () {
 			D.sections.splice(si, 1);
 			persist();
