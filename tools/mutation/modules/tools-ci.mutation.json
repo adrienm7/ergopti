@@ -1147,6 +1147,27 @@
 			"original": "10000",
 			"replacement": "10001",
 			"reason": "A bound on the child's run time changes nothing a test can read without a hung child."
+		},
+		{
+			"file": "{tools}/ci/managed-ollama-handoff.cjs",
+			"source": "const scenario = architecture === 'amd64' ? 'runtime' : '';",
+			"original": "architecture === 'amd64'",
+			"replacement": "false",
+			"reason": "Both names the Intel role can take for this cell come out the same today; the argument follows the cell that uploads the inputs."
+		},
+		{
+			"file": "{tools}/ci/managed-ollama-handoff.cjs",
+			"source": "const scenario = architecture === 'amd64' ? 'runtime' : '';",
+			"original": "'amd64'",
+			"replacement": "''",
+			"reason": "Both names the Intel role can take for this cell come out the same today; the argument follows the cell that uploads the inputs."
+		},
+		{
+			"file": "{tools}/ci/managed-ollama-handoff.cjs",
+			"source": "const scenario = architecture === 'amd64' ? 'runtime' : '';",
+			"original": "'runtime'",
+			"replacement": "''",
+			"reason": "Both names the Intel role can take for this cell come out the same today; the argument follows the cell that uploads the inputs."
 		}
 	]
 }
