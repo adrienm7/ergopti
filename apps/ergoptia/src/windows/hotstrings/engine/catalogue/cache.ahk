@@ -536,7 +536,7 @@ _HotstringsCacheBuildRows(CategoryPaths := 0) {
 				continue
 			}
 			; Skip the metadata blocks — they never carry hotstring entries.
-			if (CurrentSection == "" or CurrentSection == "_meta" or InStr(CurrentSection, "_meta."))
+			if (CurrentSection == "" or TomlIsMetaTable(CurrentSection))
 				continue
 			if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
 				continue

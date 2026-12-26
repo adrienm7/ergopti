@@ -419,3 +419,9 @@ test('llms-full.txt is the pages of one language, under a ceiling', () => {
 		message: `site-seo llms-full.txt: ${bytes} bytes is over llms.full_max_bytes (${bytes - 1})`
 	});
 });
+
+test('spaces around a line break and repeated breaks collapse in every block', () => {
+	assert.equal(markdown('<p>a <br>b<br> c</p>'), 'a\nb\nc');
+	assert.equal(markdown('<ul><li>a<br><br>b</li></ul>'), '- a b');
+	assert.equal(markdown('<table><tr><td>a<br><br>b</td></tr></table>'), '| a b |\n| --- |');
+});

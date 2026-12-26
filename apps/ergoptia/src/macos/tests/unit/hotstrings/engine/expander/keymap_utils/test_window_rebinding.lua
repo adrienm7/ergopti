@@ -191,5 +191,6 @@ helpers.describe("keymap window: a watcher refusal elsewhere", function()
 		world.watch.title, world.app_name = { stop = "false" }, "Hammerspoon"
 		reprobe(utils, world)
 		helpers.assert_eq(ready(utils), false)
+		helpers.assert_true(Fixture.logged(world, "error: ", "Ignored-window title watcher stop failed"))
 	end)
 end)

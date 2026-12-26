@@ -452,7 +452,7 @@ def scripting_state_failures(boot_log, pid):
     return []
 
 
-def native_failures(scenario, observation, defer_transport):
+def native_failures(scenario, observation):
     """Judge the consent-free AppleEvent boundary and every startup-file feature."""
     failures = []
     product = observation.get("installed_product")
@@ -473,22 +473,19 @@ def native_failures(scenario, observation, defer_transport):
             observation.get("boot_log", ""), observation.get("native_child_pid")
         )
     )
-    if not defer_transport:
-        if observation.get("appleevent_consent_boundary_error"):
-            failures.append(
-                "the consent-free AppleEvent boundary probe failed: "
-                + observation["appleevent_consent_boundary_error"]
+    if observation.get("appleevent_consent_boundary_error"):
+        failures.append(
+            "the consent-free AppleEvent boundary probe failed: "
+            + observation["appleevent_consent_boundary_error"]
+        )
+    else:
+        try:
+            validate_consent_boundary(
+                observation.get("appleevent_consent_boundary"),
+                observation.get("native_child_pid"),
             )
-        else:
-            try:
-                validate_consent_boundary(
-                    observation.get("appleevent_consent_boundary"),
-                    observation.get("native_child_pid"),
-                )
-            except ValueError as error:
-                failures.append(
-                    f"the consent-free AppleEvent boundary proof is incomplete: {error}"
-                )
+        except ValueError as error:
+            failures.append(f"the consent-free AppleEvent boundary proof is incomplete: {error}")
     bootstrap = observation.get("native_startup_bootstrap")
     if observation.get("native_startup_bootstrap_error"):
         failures.append(
@@ -523,15 +520,11 @@ def native_failures(scenario, observation, defer_transport):
     return failures
 
 
-def evaluate(scenario, observation, *, defer_native=False):
-    """Return every failed criterion for one scenario; an empty list is a pass.
-
-    defer_native names a source-bound deferral receipt. It defers only the
-    consent-free AppleEvent boundary; every startup-file feature stays required.
-    """
+def evaluate(scenario, observation):
+    """Return every failed criterion for one scenario; an empty list is a pass."""
     failures = []
     if scenario in NATIVE_FEATURES:
-        failures.extend(native_failures(scenario, observation, defer_native))
+        failures.extend(native_failures(scenario, observation))
     launcher = observation.get("launcher_log", "")
     fatal = [line for line in launcher.splitlines() if FATAL_WORD.search(line)]
     expected = EXPECTED_REFUSALS.get(scenario)
@@ -989,29 +982,6 @@ def launch_command(scenario, app):
     return ["open", "-n", str(app)]
 
 
-def read_launch_qualification(receipt_path, scenario):
-    """Validate the explicit CLI record before profile mutation; ambient profile is insufficient."""
-    helper = Path(__file__).resolve().parents[1] / "ci/dev-release-qualification.cjs"
-    result = subprocess.run(
-        [
-            "node",
-            str(helper),
-            "--scope",
-            "macos-launch-appleevents",
-            "--scenario",
-            scenario,
-            "--runner",
-            os.environ.get("MATRIX_RUNNER", ""),
-            "--validate-launch-receipt",
-            str(receipt_path),
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return json.loads(result.stdout)
-
-
 def build_consent_sender(output):
     """Compile the owned C sender; the boundary never goes through osascript or JXA."""
     root = output / "appleevent-consent"
@@ -1107,14 +1077,8 @@ def qualify_native_features(app, output, scenario, executables, preference_settl
     return results
 
 
-def run(app, output, scenario, seed_tag, qualification_receipt=None):
+def run(app, output, scenario, seed_tag):
     """Seed one state, launch the application, and return the complete report."""
-    qualification = (
-        read_launch_qualification(qualification_receipt, scenario)
-        if qualification_receipt is not None
-        else None
-    )
-    defer_transport = qualification is not None
     home = Path.home()
     launcher = app / "Contents/MacOS/Ergoptia"
     child = macos_engine.engine_executable(app)
@@ -1127,9 +1091,6 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
         bundle_id = plistlib.load(handle)["CFBundleIdentifier"]
     arch = subprocess.run(["uname", "-m"], capture_output=True, text=True).stdout.strip()
     report = {"scenario": scenario, "machine": arch, "samples": []}
-    if defer_transport:
-        report["qualification"] = qualification
-        report["native_qualified"] = False
     state = seed(scenario, home, seed_tag, datetime.date.today().isoformat())
     observation = {}
     diagnostic_errors = []
@@ -1338,7 +1299,7 @@ def run(app, output, scenario, seed_tag, qualification_receipt=None):
                 report[key] = observation[key]
     report["quit_seconds"] = observation.get("quit_seconds")
     report["alive_after_window"] = observation.get("alive_after_window", False)
-    report["failures"] = evaluate(scenario, observation, defer_native=defer_transport)
+    report["failures"] = evaluate(scenario, observation)
     if observation.get("launch_gate_error"):
         report["failures"].append(observation["launch_gate_error"])
     if diagnostic_errors:
@@ -1391,18 +1352,10 @@ def parse_arguments(argv):
     parser.add_argument(
         "--seed-tag", default="", help="older release whose files seed personal state"
     )
-    parser.add_argument(
-        "--qualification-receipt",
-        help="explicit source-bound missing-proof record; default runs every native probe",
-    )
     args = parser.parse_args(argv)
     launch_arguments = (args.app, args.output, args.scenario)
     if args.print_matrix is not None:
-        if (
-            any(value is not None for value in launch_arguments)
-            or args.seed_tag
-            or args.qualification_receipt
-        ):
+        if any(value is not None for value in launch_arguments) or args.seed_tag:
             parser.error("--print-matrix takes no launch argument")
     elif any(value is None for value in launch_arguments):
         parser.error("the launch mode needs app, output and scenario")
@@ -1421,9 +1374,7 @@ def main(argv=None):
         )
     output = Path(args.output).resolve()
     output.mkdir(parents=True, exist_ok=False)
-    report = run(
-        Path(args.app).resolve(), output, args.scenario, args.seed_tag, args.qualification_receipt
-    )
+    report = run(Path(args.app).resolve(), output, args.scenario, args.seed_tag)
     (output / "result.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if report["failures"]:
         for annotation in failure_annotations(args.scenario, report["failures"]):
@@ -1431,12 +1382,6 @@ def main(argv=None):
         print_native_diagnostics(report)
         print_tails(output)
         return 1
-    if report.get("qualification"):
-        print(
-            f"[DEFERRED] macos-launch-appleevents: {args.scenario}; AppleEvent consent boundary "
-            "qualified=false. Lifecycle checks and every startup-file native feature passed."
-        )
-        return 0
     print(
         f"macOS launch gate [{args.scenario}] passed on {report['machine']}; "
         f"quit in {report['quit_seconds']} s"

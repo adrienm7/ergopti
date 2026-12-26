@@ -71,11 +71,6 @@ jobs:
       COMMON_LOT: ${{ matrix.lot }}
       COMMON_PLAN: ${{ inputs.common_plan }}
       COMMON_SCOPE: ${{ inputs.common_scope }}
-      ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
-      ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
-      ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
-      ERGOPTI_DEV_RELEASE_TAG: ${{ inputs.tag }}
-      ERGOPTI_DEV_RELEASE_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -112,36 +107,15 @@ jobs:
           LOT_CHECKS: ${{ steps.common-lot.outputs.checks }}
         run: |
           set -euo pipefail
-          mode=full
-          if [ "${{ steps.common-lot.outputs.suite }}" = js ]; then
-              receipt="$RUNNER_TEMP/stable-core-js-suite.json"
-              node tools/ci/dev-release-qualification.cjs --scope core-js-suite --receipt "$receipt"
-              mode="$(node tools/ci/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt "$receipt")"
-          fi
-          if [ "$mode" = deferred ]; then
-              echo '[DEFERRED] core-js-suite: qualified=false; properties and mutation unchanged.'
-          elif [ "$mode" = full ]; then
-              case "$SUITE" in
-                  js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;
-                  properties) npm run test:properties ;;
-                  mutation) npm run test:mutation ;;
-                  mutation-rehearsal) npm run test:mutation-rehearsal ;;
-                  left-out) echo 'No change since this lot was last green reaches its checks.' ;;
-                  hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;
-                  *) exit 1 ;;
-              esac
-          else
-              exit 1
-          fi
-
-      - name: Retain the source-bound Core JavaScript qualification
-        if: always() && steps.common-lot.outputs.suite == 'js' && steps.common-lot.outputs.feature == 'test-infrastructure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: assets-qualification-core-js
-          path: ${{ runner.temp }}/stable-core-js-suite.json
-          if-no-files-found: warn
-          overwrite: true
+          case "$SUITE" in
+              js) npm run test:js -- --feature "$FEATURE" ${LOT_CHECKS:+"--only=$LOT_CHECKS"} ;;
+              properties) npm run test:properties ;;
+              mutation) npm run test:mutation ;;
+              mutation-rehearsal) npm run test:mutation-rehearsal ;;
+              left-out) echo 'No change since this lot was last green reaches its checks.' ;;
+              hotstrings-format) test "${{ steps.hotstrings-format.outcome }}" = success ;;
+              *) exit 1 ;;
+          esac
 
       - name: Retain shared validation timings, including interrupted runs
         if: always() && steps.common-lot.outputs.suite == 'js'
@@ -178,11 +152,6 @@ jobs:
       COMMON_LOT: ${{ matrix.lot }}
       COMMON_PLAN: ${{ inputs.common_plan }}
       COMMON_SCOPE: ${{ inputs.common_scope }}
-      ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
-      ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
-      ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
-      ERGOPTI_DEV_RELEASE_TAG: ${{ inputs.tag }}
-      ERGOPTI_DEV_RELEASE_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -808,11 +777,6 @@ jobs:
       COMMON_PREDECESSOR_RESULT: ${{ needs.shared-validation.result == 'success' && needs.common-integration.result || needs.shared-validation.result }}
       SITE_PREDECESSOR_RESULT: ${{ needs.common-site-judge.result }}
       GH_TOKEN: ${{ github.token }}
-      ERGOPTI_DEV_RELEASE_RELEASE: ${{ inputs.release }}
-      ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ inputs.prerelease }}
-      ERGOPTI_DEV_RELEASE_CHANNEL: ${{ inputs.channel }}
-      ERGOPTI_DEV_RELEASE_TAG: ${{ inputs.tag }}
-      ERGOPTI_DEV_RELEASE_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -820,12 +784,6 @@ jobs:
         with:
           node-version-file: '.node-version'
           cache: 'npm'
-
-      - name: Download exact source-bound qualification
-        uses: actions/download-artifact@v4
-        with:
-          name: assets-qualification-core-js
-          path: qualification
 
       - name: Download completed feature timings
         uses: actions/download-artifact@v4
@@ -836,17 +794,7 @@ jobs:
       - run: npm ci
 
       - name: Require every declared check exactly once
-        run: |
-          set -euo pipefail
-          mode="$(node tools/ci/dev-release-qualification.cjs --scope core-js-suite --validate-scope-receipt qualification/stable-core-js-suite.json)"
-          if [ "$mode" = full ]; then
-              node tools/ci/validate-js-feature-results.cjs feature-timings
-          elif [ "$mode" = deferred ]; then
-              node tools/ci/validate-js-feature-results.cjs --admit-jobs
-              echo '[DEFERRED] core-js-suite: qualified=false; no complete unit qualification claimed.'
-          else
-              exit 1
-          fi
+        run: node tools/ci/validate-js-feature-results.cjs feature-timings
 
       - name: Download the original validated plan
         uses: actions/download-artifact@v4

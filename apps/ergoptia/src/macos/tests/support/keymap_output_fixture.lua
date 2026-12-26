@@ -94,7 +94,7 @@ local function make_scheduler(world)
 		return true
 	end
 	function scheduler.onSettled(handle, observer)
-		if world.refuse.onSettled then return false end
+		if world.refuse.onSettled or type(handle) ~= "table" then return false end
 		if handle.timer == nil then
 			observer()
 			return true

@@ -238,6 +238,13 @@ helpers.describe("keymap publication: a timer that will not stop", function()
 		helpers.assert_eq(utils.observe_publication_clipboard(tx, function() end), false)
 	end)
 
+	helpers.it("watches a publication whose restore timer could not be allocated", function()
+		local utils, world, tx = publish()
+		world.refuse.after = "throw"
+		Fixture.complete(tx, "complete")
+		helpers.assert_eq(utils.observe_publication_clipboard(tx, function() end), true)
+	end)
+
 	helpers.it("says it cannot watch a debt that refuses observers", function()
 		local utils, world, tx = publish()
 		world.refuse.on_complete = "throw"

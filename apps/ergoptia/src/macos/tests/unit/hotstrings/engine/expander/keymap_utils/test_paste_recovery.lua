@@ -87,7 +87,7 @@ helpers.describe("keymap recovery: a failed retry", function()
 		world.refuse.cancel = "false"
 		world.board.count, world.board.data = world.board.count + 1, { text = "newer" }
 		helpers.assert_eq(pcall(utils.emit_text, Fixture.LONG), false)
-		helpers.assert_eq(#world.pasted, 1)
+		helpers.assert_eq(world.calls, { "setContents" })
 		helpers.assert_eq(world.board.data, { text = "newer" })
 	end)
 
@@ -151,6 +151,8 @@ helpers.describe("keymap recovery: a publication", function()
 		end)
 		helpers.assert_eq(ok, false)
 		helpers.assert_eq(utils.cancel_publication_clipboard(tx), false)
+		world.synthetic.begin = world.begin
+		helpers.assert_eq(pcall(utils.emit_text, Fixture.LONG), false, "the owed debt keeps others out")
 		world.refuse.release = nil
 		helpers.assert_eq(utils.cancel_publication_clipboard(tx), true)
 		helpers.assert_eq(world.calls, {})
@@ -221,6 +223,16 @@ helpers.describe("keymap recovery: a publication, continued", function()
 		helpers.assert_eq(#world.pasted, 2)
 	end)
 
+	helpers.it("leaves a later publication alone when an old one is cancelled again", function()
+		local utils, world, first = publish()
+		utils.cancel_publication_clipboard(first)
+		local second = Fixture.published(world, function() return utils.emit_text(Fixture.LONG) end)
+		helpers.assert_eq(utils.cancel_publication_clipboard(first), true)
+		helpers.assert_eq(utils.publication_clipboard_settled(second), false)
+		helpers.assert_eq(utils.cancel_publication_clipboard(second), true)
+		helpers.assert_eq(world.board.data, USER)
+	end)
+
 	helpers.it("hears each stuck timer settle once", function()
 		local utils, world, tx = publish()
 		Fixture.complete(tx, "complete")
@@ -234,13 +246,6 @@ helpers.describe("keymap recovery: a publication, continued", function()
 		world.refuse.cancel = nil
 		utils.cancel_publication_clipboard(tx)
 		helpers.assert_eq(told - before, 1)
-	end)
-
-	helpers.it("watches a publication whose restore timer could not be allocated", function()
-		local utils, world, tx = publish()
-		world.refuse.after = "throw"
-		Fixture.complete(tx, "complete")
-		helpers.assert_eq(utils.observe_publication_clipboard(tx, function() end), true)
 	end)
 
 	helpers.it("raises when the clipboard changes just before the write", function()

@@ -309,6 +309,7 @@ helpers.describe("keymap paste: a restore timer that cannot be armed, continued"
 		["refuses"] = { mode = "false" },
 		["raises"] = { mode = "throw" },
 		["is absent"] = { options = { no_defer = true } },
+		["runs before it answers"] = { mode = "early" },
 	}) do
 		helpers.it("keeps the snapshot and says why when the queue " .. name, function()
 			local utils, world = Fixture.new(setup.options)
