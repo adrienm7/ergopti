@@ -21,7 +21,7 @@ require("tests.support.core.system_commands_init")
 assert(require("core.fs.engine.private_sqlite_file").admit(path), "actual backend identifiers must remain admissible")
 local integer_abi = rawget(_G, "jit") == nil
 local vectors = {
-	{ "zero", 0, true }, { "negative zero", -0.0, true }, { "one", 1, true },
+	{ "zero", 0, true }, { "negative zero", tonumber("-0.0"), true }, { "one", 1, true },
 	{ "last unit-spaced double", 2 ^ 53 - 1, true },
 	{ "rounded double boundary", 2 ^ 53, false }, { "next rounded double", 2 ^ 53 + 2, false },
 	{ "wide parsed integer", tonumber("9007199254740992"), integer_abi },

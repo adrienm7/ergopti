@@ -11,14 +11,9 @@ const refuse = () => {
 };
 const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
 const hash = (value) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+// Only an object has the named keys, so their comparison refuses every other value.
 function keys(value, required) {
-	if (
-		!value ||
-		typeof value !== 'object' ||
-		Array.isArray(value) ||
-		Object.keys(value).sort().join(',') !== [...required].sort().join(',')
-	)
-		refuse();
+	if (!value || Object.keys(value).sort().join(',') !== [...required].sort().join(',')) refuse();
 }
 function json(data) {
 	const text = data.toString('utf8');
@@ -31,9 +26,8 @@ function json(data) {
 	}
 	// JSON.parse accepts repeated keys; the transport does not. Token strings
 	// remain escaped until decoded, so braces/colons inside data are harmless.
-	const tokens =
-		text.match(/"(?:[^"\\]|\\.)*"|[{}\[\]:,]|true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g) ||
-		[];
+	// Only strings and structural characters matter: a number or a word holds neither.
+	const tokens = text.match(/"(?:[^"\\]|\\.)*"|[{}\[\]:,]/g) || [];
 	const stack = [];
 	for (let index = 0; index < tokens.length; index++) {
 		const token = tokens[index];
@@ -52,9 +46,6 @@ function json(data) {
 function boundedIdentity(value) {
 	if (
 		!value ||
-		typeof value !== 'object' ||
-		Array.isArray(value) ||
-		typeof value.state !== 'string' ||
 		!['present', 'missing', 'oversize', 'invalidType', 'sourceUnavailable'].includes(value.state)
 	)
 		refuse();
@@ -64,15 +55,12 @@ function boundedIdentity(value) {
 }
 function record(data, pid) {
 	if (
-		data.length < PREFIX.length + 3 ||
 		data.length > 2097152 ||
 		!data.subarray(0, PREFIX.length).equals(PREFIX) ||
 		data.at(-1) !== 10 ||
 		data.subarray(0, -1).includes(10)
 	)
 		refuse();
-	const text = data.subarray(PREFIX.length, -1).toString('utf8');
-	if (!Buffer.from(text, 'utf8').equals(data.subarray(PREFIX.length, -1))) refuse();
 	const receipt = json(data.subarray(PREFIX.length, -1));
 	keys(receipt, ['version', 'test', 'pid', 'events', 'omittedEvents']);
 	if (

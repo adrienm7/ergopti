@@ -21,16 +21,15 @@
  * build scripts and loads and runs the AutoHotkey suite's fast subset in the
  * moved copy; `--platform macos` runs the Lua meta group and `swift build` of
  * the native launcher there. Some generators need Linux tools (the pinned
- * Debian makensis), so the nightly rename-drill workflow moves on Linux,
+ * Debian makensis), so the rename-drill workflow moves on Linux,
  * keeps the moved tree with `--emit <tar>`, and the Windows and macOS jobs
  * run their gates in it with `--moved <tar>`: a move that only Windows or
  * macOS code notices fails too.
  *
  * PRODUCT RENAME (`--product`, maintainer decision 2026-12-16): the
  * same scratch copy, but the application is renamed instead of a folder:
- * the product rename tool sets its display name, file stem and
- * folder to a dummy name (the current display name reversed, so no file can
- * spell it) and regenerates, then the product gates run (the
+ * the product rename tool gives every field a dummy name (the current display
+ * name reversed, so no file can spell it) and regenerates, then the product gates run (the
  * ratchets, the folder and log-name gates, the rename tool's own test) and,
  * per OS, the folder-migration tests, which must move the folders of the
  * replaced name with no other edit.
@@ -125,6 +124,20 @@ const PRODUCT_FAST_SUBSET = [
 	['tools.test', 'test-rename-product.cjs'],
 	['tools.test', 'test-legacy-folder-names.cjs'],
 	['tools.test', 'test-log-file-names-single-source.cjs'],
+	// Every reader of the repository's paths, of the renamed files and of the pins
+	// a rename carries along: the paths it broke went unseen until 2026-12-25.
+	['tools.test', 'test-repo-path-literals.cjs', '--totals'],
+	['tools.test', 'test-packaging-paths-exist.cjs'],
+	['tools.test', 'test-markdown-links.cjs'],
+	['tools.test', 'test-dev-tool-paths.cjs'],
+	['tools.test', 'test-menu-manifest.cjs'],
+	['tools.test', 'test-linux-package-layout.cjs'],
+	['tools.test', 'test-macos-bundle-payload.cjs'],
+	['tools.test', 'test-homebrew-cask.cjs'],
+	['tools.test', 'test-update-asset-signature.cjs'],
+	['tools.test', 'test-module-readmes.cjs'],
+	['tools.test', 'test-site-learn-content.cjs'],
+	['tools.test', 'test-gui-title-audit.cjs'],
 	['tools.test', 'test-generator-output-ownership.cjs']
 ];
 
@@ -425,10 +438,13 @@ function productDrill(opts) {
 	extractInto(archive, scratch);
 	fs.rmSync(archive);
 	run(scratch, 'git', ['init', '-q']);
-	run(scratch, 'git', ['add', '-A']);
+	// Forced: HEAD tracks some files an ignore rule covers, and links name them.
+	run(scratch, 'git', ['add', '-Af']);
 	run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill base']);
 	run(scratch, 'git', ['update-ref', 'refs/remotes/origin/dev', 'HEAD']);
 	linkPackages(scratch);
+	// The rename needs a clean tree, and the ignore rule names a folder, not this link.
+	fs.appendFileSync(path.join(scratch, '.git', 'info', 'exclude'), 'node_modules\n');
 	// The current name reversed: a real word in no file, so every hit the
 	// gates find after the rename was derived, never typed.
 	const current = require('../lib/products.cjs').name('app', 'display');
@@ -438,18 +454,7 @@ function productDrill(opts) {
 		.replace(/[^a-z]/g, '');
 	const name = reversed.charAt(0).toUpperCase() + reversed.slice(1);
 	const renamer = path.join(scratch, repoPaths.rel('tools.maintainer', 'rename-product.cjs'));
-	run(scratch, process.execPath, [
-		renamer,
-		'--product',
-		'app',
-		'--set',
-		`display=${name}`,
-		'--set',
-		`file_stem=${name}`,
-		'--set',
-		`folder=${name.toLowerCase()}`,
-		'--apply'
-	]);
+	run(scratch, process.execPath, [renamer, '--product', 'app', '--name', name, '--apply']);
 	for (const [id, file, ...args] of PRODUCT_FAST_SUBSET)
 		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
 	// Every shown catalogue names the application by its new name.

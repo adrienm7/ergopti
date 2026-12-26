@@ -261,6 +261,7 @@ function sourceFixture(change = () => {}) {
 		'tools/diagnostics'
 	];
 	const original = execFileSync('git', ['ls-files', '-z', '--', ...roots], {
+		maxBuffer: 64 * 1024 * 1024,
 		cwd: repository,
 		stdio: 'pipe'
 	})
@@ -437,7 +438,7 @@ function fixedClockStatusProgram(argument) {
 }
 const ORIGINAL_CLOCK_STATUS_PROGRAM =
 	"    const fs = require('node:fs');\n    const args = process.argv.slice(2);\n    if (args.length !== 7 || args.slice(1).some(value => !/^(?:0|[1-9][0-9]{0,2})$/.test(value) || Number(value) > 255)) process.exit(1);\n    fs.writeFileSync(args[0], JSON.stringify({schema:1, owned_process:{command:Number(args[1]),capture:Number(args[2])},public_native:{command:Number(args[3]),capture:Number(args[4])},independent_client:{command:Number(args[5]),capture:Number(args[6])}}) + '\\n', {flag:'wx',mode:0o600});\n";
-function workflowDisposition(body, mode, commandStatus = 0, captureStatus = 0) {
+function runWorkflowStep(body, commandStatus = 0, captureStatus = 0) {
 	const root = fs.mkdtempSync(path.join(temporary, 'workflow-')),
 		bin = path.join(root, 'bin');
 	fs.mkdirSync(bin);
@@ -450,10 +451,6 @@ function workflowDisposition(body, mode, commandStatus = 0, captureStatus = 0) {
 	fs.writeFileSync(
 		node,
 		`#!/bin/sh
-if [ "$1" = tools/ci/dev-release-qualification.cjs ]; then
- if [ "$4" = --validate-scope-receipt ]; then printf '%s\\n' "$CLOCK_MODEL_MODE"; fi
- exit 0
-fi
 if [ "$1" = tools/ci/native_http_clock_evidence.cjs ]; then exit 0; fi
 exec ${shellQuote(process.execPath)} "$@"
 `,
@@ -496,7 +493,6 @@ exit "$CLOCK_MODEL_CAPTURE_STATUS"
 			RUNNER_TEMP: root,
 			GITHUB_OUTPUT: output,
 			ERGOPTI_NATIVE_HTTP_PYTHON: python,
-			CLOCK_MODEL_MODE: mode,
 			CLOCK_MODEL_TRACE: trace,
 			CLOCK_MODEL_COMMAND_STATUS: String(commandStatus),
 			CLOCK_MODEL_CAPTURE_STATUS: String(captureStatus)
@@ -1210,163 +1206,147 @@ try {
 			assert.throws(() => assertSelectors(original.replace(from, to)));
 		}
 	});
-	control(
-		'frozen proposed disposition keeps deferred skip full missing evidence and capture statuses',
-		() => {
-			const workflow = require('yaml').parse(
-				fs.readFileSync(
-					path.join(repository, 'tools/test/fixtures/native_http_clock_workflow.yml'),
-					'utf8'
-				)
-			);
-			const steps = workflow.jobs['managed-ollama-native'].steps;
-			const selected = steps.filter(
-				(step) => step.name === 'Receive actual independent managed HTTP native clients'
-			);
-			assert.equal(selected.length, 1);
-			const step = selected[0];
-			assert.equal(step.id, 'native_http_clock');
-			assert.equal(step.if, '${{ !cancelled() }}');
-			assert.equal(step['timeout-minutes'], 5);
-			assert.equal(step.shell, 'bash');
-			const statusBodies = [
-				...step.run.matchAll(
-					/^    node -e (.+) - "\$clock_root\/native-statuses\.json" "\$\{owned_status\[@\]\}" "\$\{public_status\[@\]\}" "\$\{client_status\[@\]\}" \|\| clock_status=1$/gm
-				)
-			];
-			assert.equal(statusBodies.length, 1);
-			const syntaxRoot = fs.mkdtempSync(path.join(temporary, 'workflow-syntax-'));
-			const statusScript = path.join(syntaxRoot, 'clock-status.cjs');
-			const actualStatusProgram = fixedClockStatusProgram(statusBodies[0][1]);
-			assert.equal(
-				actualStatusProgram,
-				ORIGINAL_CLOCK_STATUS_PROGRAM,
-				'Actual literal status program must preserve every frozen original statement and LF.'
-			);
-			fs.writeFileSync(statusScript, actualStatusProgram);
-			const statusSyntax = require('node:child_process').spawnSync(
+	control('the frozen step keeps missing evidence, command and capture statuses', () => {
+		const workflow = require('yaml').parse(
+			fs.readFileSync(
+				path.join(repository, 'tools/test/fixtures/native_http_clock_workflow.yml'),
+				'utf8'
+			)
+		);
+		const steps = workflow.jobs['managed-ollama-native'].steps;
+		const selected = steps.filter(
+			(step) => step.name === 'Receive actual independent managed HTTP native clients'
+		);
+		assert.equal(selected.length, 1);
+		const step = selected[0];
+		assert.equal(step.id, 'native_http_clock');
+		assert.equal(step.if, "${{ !cancelled() && matrix.scenario != 'xctest' }}");
+		assert.equal(step['timeout-minutes'], 5);
+		assert.equal(step.shell, 'bash');
+		const statusBodies = [
+			...step.run.matchAll(
+				/^node -e (.+) - "\$clock_root\/native-statuses\.json" "\$\{owned_status\[@\]\}" "\$\{public_status\[@\]\}" "\$\{client_status\[@\]\}" \|\| clock_status=1$/gm
+			)
+		];
+		assert.equal(statusBodies.length, 1);
+		const syntaxRoot = fs.mkdtempSync(path.join(temporary, 'workflow-syntax-'));
+		const statusScript = path.join(syntaxRoot, 'clock-status.cjs');
+		const actualStatusProgram = fixedClockStatusProgram(statusBodies[0][1]);
+		assert.equal(
+			actualStatusProgram,
+			ORIGINAL_CLOCK_STATUS_PROGRAM,
+			'Actual literal status program must preserve every frozen original statement and LF.'
+		);
+		fs.writeFileSync(statusScript, actualStatusProgram);
+		const statusSyntax = require('node:child_process').spawnSync(
+			process.execPath,
+			['--check', statusScript],
+			{ encoding: 'utf8' }
+		);
+		assert.equal(statusSyntax.status, 0, statusSyntax.stderr);
+		const statusOutput = path.join(syntaxRoot, 'actual-statuses.json');
+		const actualWriter = require('node:child_process').spawnSync(
+			process.execPath,
+			['-e', actualStatusProgram, '-', statusOutput, '7', '9', '11', '13', '15', '255'],
+			{ encoding: 'utf8' }
+		);
+		assert.equal(actualWriter.error, undefined);
+		assert.equal(actualWriter.signal, null);
+		assert.equal(actualWriter.status, 0, actualWriter.stderr);
+		assert.deepEqual(JSON.parse(fs.readFileSync(statusOutput, 'utf8')), {
+			schema: 1,
+			owned_process: { command: 7, capture: 9 },
+			public_native: { command: 11, capture: 13 },
+			independent_client: { command: 15, capture: 255 }
+		});
+		assert.equal(fs.statSync(statusOutput).mode & 0o777, 0o600);
+		const retainedStatusBytes = fs.readFileSync(statusOutput);
+		const duplicateWriter = require('node:child_process').spawnSync(
+			process.execPath,
+			['-e', actualStatusProgram, '-', statusOutput, '0', '0', '0', '0', '0', '0'],
+			{ encoding: 'utf8' }
+		);
+		assert.notEqual(
+			duplicateWriter.status,
+			0,
+			'The actual wx writer must refuse a replaced output authority.'
+		);
+		assert.deepEqual(fs.readFileSync(statusOutput), retainedStatusBytes);
+		for (const [name, values] of [
+			['missing capture', ['0', '0', '0', '0', '0']],
+			['extra capture', ['0', '0', '0', '0', '0', '0', '0']],
+			['float status', ['0', '0', '0', '0', '0', '1.0']],
+			['exponent status', ['0', '0', '0', '0', '0', '1e0']],
+			['negative status', ['0', '0', '0', '0', '0', '-1']],
+			['status above uint255', ['0', '0', '0', '0', '0', '256']]
+		]) {
+			const refusedOutput = path.join(syntaxRoot, name + '.json');
+			const refused = require('node:child_process').spawnSync(
 				process.execPath,
-				['--check', statusScript],
+				['-e', actualStatusProgram, '-', refusedOutput, ...values],
 				{ encoding: 'utf8' }
 			);
-			assert.equal(statusSyntax.status, 0, statusSyntax.stderr);
-			const statusOutput = path.join(syntaxRoot, 'actual-statuses.json');
-			const actualWriter = require('node:child_process').spawnSync(
-				process.execPath,
-				['-e', actualStatusProgram, '-', statusOutput, '7', '9', '11', '13', '15', '255'],
-				{ encoding: 'utf8' }
-			);
-			assert.equal(actualWriter.error, undefined);
-			assert.equal(actualWriter.signal, null);
-			assert.equal(actualWriter.status, 0, actualWriter.stderr);
-			assert.deepEqual(JSON.parse(fs.readFileSync(statusOutput, 'utf8')), {
-				schema: 1,
-				owned_process: { command: 7, capture: 9 },
-				public_native: { command: 11, capture: 13 },
-				independent_client: { command: 15, capture: 255 }
-			});
-			assert.equal(fs.statSync(statusOutput).mode & 0o777, 0o600);
-			const retainedStatusBytes = fs.readFileSync(statusOutput);
-			const duplicateWriter = require('node:child_process').spawnSync(
-				process.execPath,
-				['-e', actualStatusProgram, '-', statusOutput, '0', '0', '0', '0', '0', '0'],
-				{ encoding: 'utf8' }
-			);
-			assert.notEqual(
-				duplicateWriter.status,
-				0,
-				'The actual wx writer must refuse a replaced output authority.'
-			);
-			assert.deepEqual(fs.readFileSync(statusOutput), retainedStatusBytes);
-			for (const [name, values] of [
-				['missing capture', ['0', '0', '0', '0', '0']],
-				['extra capture', ['0', '0', '0', '0', '0', '0', '0']],
-				['float status', ['0', '0', '0', '0', '0', '1.0']],
-				['exponent status', ['0', '0', '0', '0', '0', '1e0']],
-				['negative status', ['0', '0', '0', '0', '0', '-1']],
-				['status above uint255', ['0', '0', '0', '0', '0', '256']]
-			]) {
-				const refusedOutput = path.join(syntaxRoot, name + '.json');
-				const refused = require('node:child_process').spawnSync(
-					process.execPath,
-					['-e', actualStatusProgram, '-', refusedOutput, ...values],
-					{ encoding: 'utf8' }
-				);
-				assert.equal(refused.error, undefined);
-				assert.equal(refused.signal, null);
-				assert.equal(refused.status, 1, name + ': actual unchanged validator must refuse.');
-				assert.equal(fs.existsSync(refusedOutput), false);
-			}
-			for (const invalidLiteral of ['$variable', '$(printf guessed)', '`printf guessed`'])
-				assert.throws(() => fixedClockStatusProgram(invalidLiteral), /fixed literal/);
-			const shellSyntax = require('node:child_process').spawnSync(bashExecutable(), ['-n'], {
-				input: step.run.replace(/\$\{\{[^}]+\}\}/g, 'SYNTAX_ONLY'),
-				encoding: 'utf8'
-			});
-			assert.equal(shellSyntax.status, 0, shellSyntax.stderr);
-			assert.ok(
-				step.run.indexOf('native_http_receiving_test.py --client-only') <
-					step.run.indexOf('native_http_clock_evidence.cjs begin')
-			);
-			assert.ok(
-				step.run.indexOf('native_http_clock_evidence.cjs begin') <
-					step.run.indexOf('ERGOPTI_NATIVE_CLOCK_EVIDENCE=')
-			);
-			const uploads = steps.filter(
-				(step) => step.name === 'Retain independent native HTTP clock receiving'
-			);
-			assert.equal(uploads.length, 1);
-			assert.equal(
-				uploads[0].if,
-				"${{ always() && steps.native_http_clock.outputs.clock_expected == 'true' }}"
-			);
-			assert.equal(uploads[0].with['if-no-files-found'], 'error');
-			assert.equal(
-				uploads[0].with.name,
-				'native-http-clock-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}'
-			);
-			const deferred = workflowDisposition(step.run, 'deferred');
-			assert.equal(deferred.result.status, 0);
-			assert.equal(deferred.output, '');
-			assert.deepEqual(deferred.calls, []);
-			assert.equal(fs.existsSync(path.join(deferred.root, 'native-http-clock-arm64-123-2')), false);
-			const full = workflowDisposition(step.run, 'full');
-			assert.equal(full.result.status, 0);
-			assert.equal(full.output, 'clock_expected=true\n');
-			assert.equal(full.calls.length, 3);
-			assert.equal(full.calls[0], 'tools/diagnostics/macos_owned_process_native_test.py');
-			assert.equal(
-				full.calls[1],
-				'apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only'
-			);
-			assert.equal(
-				full.calls[2],
-				'-I -B -X pycache_prefix=' +
-					path.join(full.root, 'native-http-clock-arm64-123-2/private-cache') +
-					' apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py'
-			);
-			const failed = workflowDisposition(step.run, 'full', 7, 0);
-			assert.equal(failed.result.status, 1);
-			const failedStatuses = JSON.parse(
-				fs.readFileSync(
-					path.join(failed.root, 'native-http-clock-arm64-123-2/native-statuses.json')
-				)
-			);
-			assert.deepEqual(failedStatuses.independent_client, { command: 7, capture: 0 });
-			const capture = workflowDisposition(step.run, 'full', 0, 3);
-			assert.equal(capture.result.status, 1);
-			const captureStatuses = JSON.parse(
-				fs.readFileSync(
-					path.join(capture.root, 'native-http-clock-arm64-123-2/native-statuses.json')
-				)
-			);
-			assert.deepEqual(captureStatuses.independent_client, { command: 0, capture: 3 });
-			const invalid = workflowDisposition(step.run, 'invalid');
-			assert.equal(invalid.result.status, 1);
-			assert.equal(invalid.output, '');
-			assert.deepEqual(invalid.calls, []);
+			assert.equal(refused.error, undefined);
+			assert.equal(refused.signal, null);
+			assert.equal(refused.status, 1, name + ': actual unchanged validator must refuse.');
+			assert.equal(fs.existsSync(refusedOutput), false);
 		}
-	);
+		for (const invalidLiteral of ['$variable', '$(printf guessed)', '`printf guessed`'])
+			assert.throws(() => fixedClockStatusProgram(invalidLiteral), /fixed literal/);
+		const shellSyntax = require('node:child_process').spawnSync(bashExecutable(), ['-n'], {
+			input: step.run.replace(/\$\{\{[^}]+\}\}/g, 'SYNTAX_ONLY'),
+			encoding: 'utf8'
+		});
+		assert.equal(shellSyntax.status, 0, shellSyntax.stderr);
+		assert.ok(
+			step.run.indexOf('native_http_receiving_test.py --client-only') <
+				step.run.indexOf('native_http_clock_evidence.cjs begin')
+		);
+		assert.ok(
+			step.run.indexOf('native_http_clock_evidence.cjs begin') <
+				step.run.indexOf('ERGOPTI_NATIVE_CLOCK_EVIDENCE=')
+		);
+		const uploads = steps.filter(
+			(step) => step.name === 'Retain independent native HTTP clock receiving'
+		);
+		assert.equal(uploads.length, 1);
+		assert.equal(
+			uploads[0].if,
+			"${{ always() && steps.native_http_clock.outputs.clock_expected == 'true' && matrix.scenario != 'xctest' }}"
+		);
+		assert.equal(uploads[0].with['if-no-files-found'], 'error');
+		assert.equal(
+			uploads[0].with.name,
+			'native-http-clock-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}'
+		);
+		const full = runWorkflowStep(step.run);
+		assert.equal(full.result.status, 0);
+		assert.equal(full.output, 'clock_expected=true\n');
+		assert.equal(full.calls.length, 3);
+		assert.equal(full.calls[0], 'tools/diagnostics/macos_owned_process_native_test.py');
+		assert.equal(
+			full.calls[1],
+			'apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py --client-only'
+		);
+		assert.equal(
+			full.calls[2],
+			'-I -B -X pycache_prefix=' +
+				path.join(full.root, 'native-http-clock-arm64-123-2/private-cache') +
+				' apps/ergoptia/src/macos/tests/support/core/native_http_wire_client_receiving.py'
+		);
+		const failed = runWorkflowStep(step.run, 7, 0);
+		assert.equal(failed.result.status, 1);
+		const failedStatuses = JSON.parse(
+			fs.readFileSync(path.join(failed.root, 'native-http-clock-arm64-123-2/native-statuses.json'))
+		);
+		assert.deepEqual(failedStatuses.independent_client, { command: 7, capture: 0 });
+		const capture = runWorkflowStep(step.run, 0, 3);
+		assert.equal(capture.result.status, 1);
+		const captureStatuses = JSON.parse(
+			fs.readFileSync(path.join(capture.root, 'native-http-clock-arm64-123-2/native-statuses.json'))
+		);
+		assert.deepEqual(captureStatuses.independent_client, { command: 0, capture: 3 });
+	});
 	control('genuine preceding CPython cache creation is bracketed before clock source begin', () => {
 		const fixture = sourceFixture();
 		const before = evidence.sourceReceipt(fixture.root, fixture.epoch);

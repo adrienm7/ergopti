@@ -1,11 +1,12 @@
 // apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/+page.server.js
 
+import { actionList } from '#lib/server/actions.server.js';
 import { figures } from '../../../../content/data/catalog/app_figures.json';
 import { content, hotstring, requiredValue } from '#lib/server/data.server.js';
 import { softwareApplication } from '#site-seo/lib/jsonld.js';
 import { pageHead, seo } from '#lib/server/head.server.js';
 import { translator } from '#lib/i18n/index.js';
-import { appDownloads } from '#lib/server/downloads.server.js';
+import { appDownloads, mainDownload } from '#lib/server/downloads.server.js';
 import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 import { ROUTES } from '#lib/navigation.js';
 import products from '#manifest/products.json' with { type: 'json' };
@@ -29,13 +30,13 @@ export function load({ params }) {
 					description: t('app.description'),
 					path: ROUTES.app,
 					category: 'UtilitiesApplication',
-					operatingSystem: 'Windows, macOS, Linux'
+					operatingSystem: 'Windows, macOS, Linux, Android'
 				})
 			]
 		}),
 		expansions: list('app.expansion.shown').map(hotstring),
 		entries: hotstringFamilies().reduce((sum, { count }) => sum + count, 0),
-		actions: counts.actions,
+		actions: actionList(params.lang).count,
 		threshold: requiredValue(`tap_hold.${app}.default_activation_ms`),
 		counts: {
 			hotstrings: counts.hotstrings,
@@ -43,6 +44,7 @@ export function load({ params }) {
 			languages: counts.ui_languages.length
 		},
 		figures,
+		main: mainDownload(params.lang),
 		systems: appDownloads(params.lang)
 	};
 }

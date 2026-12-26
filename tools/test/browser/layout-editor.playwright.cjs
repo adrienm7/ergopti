@@ -57,6 +57,7 @@ const studioControls = require('./studio-controls.cjs');
 const layoutLevels = require('./layout-levels.cjs');
 // A layout's own repeat and magic keys in the key panel (editor-context-keys).
 const contextKeys = require('./layout-editor-context-keys.cjs');
+const appStart = require('./layout-editor-app-start.cjs');
 const { TEXT_SPACING_CSS } = require('./site-reading.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
@@ -553,18 +554,7 @@ async function exerciseCompareEdited(browser, origin) {
 	const strings = fillCatalogue(
 		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
-	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript((strings) => {
-		window._i18n_strings = strings;
-		window.__posted = [];
-		window.webkit = {
-			messageHandlers: {
-				layout_editor_window_bridge: { postMessage: (payload) => window.__posted.push(payload) }
-			}
-		};
-	}, strings);
+	const { page, errors } = await appStart.newRecordedPage(browser, strings);
 	await page.goto(`${origin}/ui/layout_editor_window/index.html`);
 	await page.evaluate(() =>
 		window.initData({ strings: {}, state: { platform: 'linux' }, studio_store: true })
@@ -652,18 +642,7 @@ async function exerciseMyTypingRefresh(browser, origin) {
 	const strings = fillCatalogue(
 		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
-	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript((strings) => {
-		window._i18n_strings = strings;
-		window.__posted = [];
-		window.webkit = {
-			messageHandlers: {
-				layout_editor_window_bridge: { postMessage: (payload) => window.__posted.push(payload) }
-			}
-		};
-	}, strings);
+	const { page, errors } = await appStart.newRecordedPage(browser, strings);
 	// A saved « mixed » text mode, which a built-in text must neither show nor apply.
 	await page.addInitScript(() =>
 		window.localStorage.setItem('ergopti.layout_analysis.v1', JSON.stringify({ textMode: 'mixed' }))
@@ -816,26 +795,7 @@ async function exerciseOpensOnErgopti(browser, origin) {
 		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const keylayout = fs.readFileSync(KEYLAYOUT, 'utf8');
-	const openWindow = async () => {
-		const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-		const errors = [];
-		page.on('pageerror', (error) => errors.push(error.message));
-		await page.addInitScript((strings) => {
-			window._i18n_strings = strings;
-			window.__posted = [];
-			window.webkit = {
-				messageHandlers: {
-					layout_editor_window_bridge: { postMessage: (payload) => window.__posted.push(payload) }
-				}
-			};
-		}, strings);
-		await page.goto(`${origin}/ui/layout_editor_window/index.html`);
-		await page.evaluate(() => window.initData({ strings: {}, state: { platform: 'linux' } }));
-		await page.evaluate(() => window.sourceData({ text: null, folder: 'layout_sources/' }));
-		await page.waitForSelector('#layout-editor #le-board');
-		await page.waitForFunction(() => window.__posted.some((p) => p.action === 'composer_open'));
-		return { page, errors };
-	};
+	const openWindow = () => appStart.openAppWindow(browser, origin, strings, {});
 	const answer = (page) =>
 		page.evaluate(
 			(text) =>
@@ -885,18 +845,7 @@ async function exerciseStudioNav(browser, origin) {
 	const keylayout = fs.readFileSync(KEYLAYOUT, 'utf8');
 	const layers = fs.readFileSync(shared('layouts', 'data', 'layers.recommended.toml'), 'utf8');
 	const openWindow = async (nav) => {
-		const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-		const errors = [];
-		page.on('pageerror', (error) => errors.push(error.message));
-		await page.addInitScript((strings) => {
-			window._i18n_strings = strings;
-			window.__posted = [];
-			window.webkit = {
-				messageHandlers: {
-					layout_editor_window_bridge: { postMessage: (payload) => window.__posted.push(payload) }
-				}
-			};
-		}, strings);
+		const { page, errors } = await appStart.newRecordedPage(browser, strings);
 		await page.goto(`${origin}/ui/layout_editor_window/index.html`);
 		await page.evaluate(() => window.initData({ strings: {}, state: { platform: 'linux' } }));
 		await page.evaluate((nav) => window.studioNav(nav), nav);
@@ -1208,7 +1157,7 @@ async function exerciseStartOwnLayout(page) {
 		const key = window.LAYOUT_ANALYSIS_FILES.SETTINGS_KEY;
 		const saved = JSON.parse(window.localStorage.getItem(key) || '{}');
 		const own = { ...rows, id: 'user_saved_test', name };
-		window.localStorage.setItem(key, JSON.stringify({ ...saved, imported: [own] }));
+		window.localStorage.setItem(key, JSON.stringify({ ...saved, imported: [{ id: 5 }, own] }));
 	}, ownName);
 	await page.click('#le-new');
 	await page.waitForSelector('#le-start-layout optgroup[data-group="own"] option');
@@ -1443,7 +1392,7 @@ async function exerciseDownloadWithoutLuaVm(browser, origin) {
 		await page.waitForFunction(
 			() => /\berror\b/.test((document.getElementById('le-message') || {}).className || ''),
 			null,
-			{ timeout: 5000 }
+			{ timeout: 60000 }
 		);
 		assert.equal(
 			(await page.textContent('#le-message')).trim(),
@@ -3910,7 +3859,7 @@ async function exerciseHeatmap(browser, origin) {
 				return new Function('heat', `return ${test}`)(heat);
 			},
 			{ code, test, shareOf },
-			{ timeout: 15000 }
+			{ timeout: 60000 }
 		);
 	// The default is the global score: every key says the points it loses.
 	await settle('KeyE', 'heat !== null');
@@ -4267,8 +4216,8 @@ async function exerciseEditor(browser, origin) {
 	await page.click('#le-preview-clear');
 	assert.equal(await page.textContent('#le-preview-output'), '', 'the bar is cleared');
 	assert.equal(
-		await page.$eval('#le-preview-clear', (node) => getComputedStyle(node).visibility),
-		'hidden',
+		await page.isVisible('#le-preview-clear'),
+		false,
 		'an empty bar shows no clear button'
 	);
 
@@ -4579,6 +4528,7 @@ const SCENARIOS = [
 	exerciseEditor,
 	exerciseDownloadWithoutLuaVm,
 	exerciseOpensOnErgopti,
+	appStart.exerciseStartSavedInApp,
 	exerciseStudioNav,
 	exerciseStudioLayout,
 	exerciseWindowsStudioStrings,

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Linux Developer Daemon Runner Tests
  * DESCRIPTION:
- * Runs the real tools/dev/run-linux-dev.sh from a fixture clone whose native
+ * Runs the real tools/dev/run-app/run-linux-dev.sh from a fixture clone whose native
  * build script, install/launch.sh, uname, luajit and systemctl are recording
  * shims. Proves it starts the packages' entry point with --service and the
  * tray, names the clone in the developer variable the daemon checks, puts the
@@ -25,10 +25,11 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/git-bash.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/run-linux-dev.sh';
+const SCRIPT = 'tools/dev/run-app/run-linux-dev.sh';
 const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
 const DRIVER = 'apps/ergoptia/src/linux';
 const LIBRARY = `${DRIVER}/bin/libergopti_archive_publication.so`;
+const COMMAND = require('../lib/products.cjs').name('app', 'slug');
 
 if (process.platform === 'win32') {
 	console.log('[SKIP] The Linux developer runner is a Linux shell tool; not run on Windows.');
@@ -153,7 +154,7 @@ try {
 		const result = run(paths, [], { FIXTURE_UNIT_ACTIVE: '1' });
 		assert.equal(result.status, 0, result.stderr);
 		const log = calls(paths);
-		assert.match(log, /^systemctl --user stop ergopti-hotstrings\.service$/m);
+		assert.match(log, new RegExp(`^systemctl --user stop ${COMMAND}\\.service$`, 'm'));
 		assert.ok(log.indexOf('systemctl --user stop') < log.indexOf('launch '), 'stop before launch');
 	});
 

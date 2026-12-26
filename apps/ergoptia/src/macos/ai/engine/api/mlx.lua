@@ -880,8 +880,10 @@ stage_warmup_resume = function(snapshot, pause_epoch, delay_sec, acquire_retries
 		_warmup_resume_timer = resume_handle
 	end
 	if not schedule_ok or resume_committed ~= true then
-		Logger.error(LOG, "Warmup resume staging did not commit: %s.",
-			tostring(schedule_ok and resume_committed or schedule_error))
+		-- `ok and committed or error` would drop a refusal's own false or nil.
+		local cause = schedule_error
+		if schedule_ok then cause = resume_committed end
+		Logger.error(LOG, "Warmup resume staging did not commit: %s.", tostring(cause))
 		local clean_refusal = type(resume_handle) ~= "table"
 			or resume_handle.timer == nil
 		local retries_left = tonumber(acquire_retries) or 0
@@ -1184,7 +1186,9 @@ end
 function M.warmup(model_name, profile)
 	local reoffered_snapshot = _warmup_pause_snapshot
 	local function consume_reoffered_snapshot()
-		if reoffered_snapshot and _warmup_pause_snapshot == reoffered_snapshot then
+		-- A snapshot of an explicit stop outlives this call: resume restores it.
+		if reoffered_snapshot and _warmup_pause_snapshot == reoffered_snapshot
+			and reoffered_snapshot.was_stopped ~= true then
 			_warmup_pause_snapshot = nil
 		end
 	end
@@ -1357,6 +1361,8 @@ function M.warmup(model_name, profile)
 	-- Fallback: if profile resolution failed, send a minimal ping to confirm the model
 	-- is loaded without risking a crash.
 	if not payload then
+		-- The ping is a completions request, whatever route the profile had picked.
+		endpoint = ApiMlxDiscovery.get_completions_endpoint()
 		local enc, enc_err = JsonCodec.encode({
 			model       = effective_model,
 			prompt      = " ",

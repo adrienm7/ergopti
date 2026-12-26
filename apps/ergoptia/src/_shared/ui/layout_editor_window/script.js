@@ -8,7 +8,7 @@
 // manager's « Layout editor » button on the three drivers. The editor saves,
 // installs, emulates and applies through the same host actions the layout
 // manager page used when it carried the editor:
-//   source_open, source_save, source_pick, composer_open, composer_save,
+//   source_open, source_save, source_pick, source_saved, composer_open, composer_save,
 //   composer_emulate, nav_save
 // Each host checks them again before acting
 // (_shared/layouts/engine/manager_bridge.lua, windows/layouts/ui/layout_manager).
@@ -45,6 +45,7 @@ const LAYOUT_EDITOR_WINDOW_ACTIONS = Object.freeze([
 	'source_open',
 	'source_save',
 	'source_pick',
+	'source_saved',
 	'source_export',
 	'nav_save',
 	'keystats_ngrams',
@@ -155,6 +156,8 @@ function send(action, extra) {
 let _hostAppliesNav = false;
 // Whether the host opens files in a native panel (macOS), from initData.
 let _hostPicks = false;
+// Whether the host lists the sources the editor saved (source_saved), from initData.
+let _hostSaved = false;
 // Whether the host emulates a source without installing it (composer_emulate), from initData.
 let _hostEmulates = false;
 // Whether the host runs the downloads' export adapter with its own Lua (lua_export), from initData.
@@ -181,6 +184,7 @@ window.initData = function (data) {
 		document.dispatchEvent(new CustomEvent('i18n:applied'));
 	}
 	_hostPicks = data.source_pick === true;
+	_hostSaved = data.source_saved === true;
 	_hostAppliesNav = data.nav_apply === true;
 	_hostEmulates = data.emulate === true;
 	_hostExports = data.source_export === true;
@@ -357,15 +361,6 @@ window.navResult = function (result) {
 		});
 };
 
-/** The bytes as base64, the form a page message carries them in. */
-function base64Of(bytes) {
-	let binary = '';
-	// Chunks keep each String.fromCharCode call under the engines' argument limit.
-	for (let at = 0; at < bytes.length; at += 0x8000)
-		binary += String.fromCharCode.apply(null, bytes.subarray(at, at + 0x8000));
-	return btoa(binary);
-}
-
 /**
  * Hands one download to the host (source_export), which writes it to the
  * Downloads folder without replacing a file there; settles on exportResult
@@ -378,7 +373,7 @@ function hostSaveBinary(filename, bytes) {
 			return;
 		}
 		_pendingExport = { resolve: resolve, reject: reject };
-		send('source_export', { filename: filename, data: base64Of(bytes) });
+		send('source_export', { filename: filename, data: LayoutSourceIO.base64(bytes) });
 	});
 }
 
@@ -447,11 +442,18 @@ function hostSetupStub() {
 	return studioRequest('kbd_setup_stub').then(function (result) {
 		if (typeof result.data !== 'string')
 			throw { code: 'kbd_setup_stub_unavailable', path: 'kbd_setup_stub' };
-		const binary = atob(result.data);
-		const bytes = new Uint8Array(binary.length);
-		for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-		return bytes;
+		return Uint8Array.from(atob(result.data), (char) => char.charCodeAt(0));
 	});
+}
+
+/** The sources the editor saved in the app ({file, name}), for « Start from ». */
+function hostSavedSources() {
+	return studioRequest('source_saved').then((result) => result.sources || []);
+}
+
+/** One saved source ({filename, text}) by its file name. */
+function hostOpenSaved(file) {
+	return studioRequest('source_saved', { filename: file });
 }
 
 /** Opens a file in the host's native panel; settles on sourcePicked. */
@@ -526,6 +528,8 @@ window.sourceData = function (data) {
 		emulate: _hostEmulates ? hostEmulate : null,
 		loadSources: hostSources,
 		pickFile: _hostPicks ? hostPick : null,
+		savedSources: _hostSaved ? hostSavedSources : null,
+		openSaved: _hostSaved ? hostOpenSaved : null,
 		applyNav: _hostAppliesNav ? hostApplyNav : null,
 		saveBinary: _hostExports ? hostSaveBinary : null,
 		exportAssets: _hostExports ? hostExportAssets : null,
@@ -735,28 +739,29 @@ function settleStudio(result) {
 	else pending.reject({ code: result.code || 'host_save_failed', path: result.detail || '' });
 }
 
-/** Called by the host with the stored layouts: { request, ok, layouts: [json text] }. */
-window.studioLayouts = settleStudio;
-/** Called by the host once a layout is saved or removed: { request, ok, code, detail }. */
-window.studioLayoutResult = settleStudio;
-/** Called by the host once a built-in corpus's tables ran in the page: { request, ok, code, detail }. */
-window.studioCorpus = settleStudio;
-/** Called by the host with one export step's result: { request, ok, output | code, detail }. */
-window.luaExportResult = settleStudio;
-/** Called by the host with the generic Windows layout installer: { request, ok, data: base64 | code, detail }. */
-window.kbdSetupStub = settleStudio;
-/** Called by the host with the editor's tabs: { request, ok, workspace: json text | absent }. */
-window.studioWorkspace = settleStudio;
-/** Called by the host once the editor's tabs are saved: { request, ok, code, detail }. */
-window.studioWorkspaceResult = settleStudio;
-/** Called by the host with the fingering profile: { request, ok, profile: json text | absent }. */
-window.studioProfile = settleStudio;
-/** Called by the host once the fingering profile is saved or reset: { request, ok, code, detail }. */
-window.studioProfileResult = settleStudio;
-/** Called by the host with the user's hotstrings: { request, ok, hotstrings | code, detail }. */
-window.studioHotstrings = settleStudio;
-/** Called by the host with a built-in corpus's text: { request, ok, data: base64 | code, detail }. */
-window.studioCorpusText = settleStudio;
+// The host's answers that only settle their request, each { request, ok: true }
+// with what is written here, or { request, ok: false, code, detail }.
+Object.assign(window, {
+	// The saved sources, or one of them: sources | filename, text.
+	sourceSaved: settleStudio,
+	// The stored layouts, one JSON text each (layouts); one saved or removed.
+	studioLayouts: settleStudio,
+	studioLayoutResult: settleStudio,
+	// A built-in corpus's tables ran in the page; its text, in base64 (data).
+	studioCorpus: settleStudio,
+	studioCorpusText: settleStudio,
+	// One export step's result (output); the generic Windows installer, in base64 (data).
+	luaExportResult: settleStudio,
+	kbdSetupStub: settleStudio,
+	// The editor's tabs, a JSON text or absent (workspace); once they are saved.
+	studioWorkspace: settleStudio,
+	studioWorkspaceResult: settleStudio,
+	// The fingering profile, a JSON text or absent (profile); once saved or reset.
+	studioProfile: settleStudio,
+	studioProfileResult: settleStudio,
+	// The user's hotstrings (hotstrings).
+	studioHotstrings: settleStudio
+});
 
 /**
  * Offers the Comparer the text of a built-in corpus when the host downloads it
@@ -1041,9 +1046,15 @@ function showScoreSettings() {
 	window.LAYOUT_ANALYSIS_COMPARER.openSheet('score');
 }
 
-document.getElementById('studio-tab-edit').addEventListener('click', function () {
-	showTab('edit');
-});
+/**
+ * Shows what a tab of the bar holds: the analyser's comes back to the page last
+ * shown there, the Comparer or the Optimiser.
+ * @param {string} id - One of STUDIO_TABS.
+ */
+function openStudioTab(id) {
+	showTab(id === 'compare' ? _analyserPage : id);
+}
+
 /**
  * Opens the optimizer's layout in « Éditer », in a new tab of the editor and,
  * given an intent (the optimizer's « get it »), downloads, installs or
@@ -1057,12 +1068,13 @@ function editOptimized(layout, intent) {
 	_editor.openLayout(layout, intent);
 }
 
-document.getElementById('studio-tab-compare').addEventListener('click', function () {
-	showTab(_analyserPage);
-});
 // Arrows, Home and End move between the Studio's tabs (the ARIA tabs pattern).
-for (const id of STUDIO_TABS)
-	document.getElementById('studio-tab-' + id).addEventListener('keydown', function (event) {
+for (const id of STUDIO_TABS) {
+	const button = document.getElementById('studio-tab-' + id);
+	button.addEventListener('click', function () {
+		openStudioTab(id);
+	});
+	button.addEventListener('keydown', function (event) {
 		const at = STUDIO_TABS.indexOf(id);
 		const next = {
 			ArrowRight: STUDIO_TABS[(at + 1) % STUDIO_TABS.length],
@@ -1072,9 +1084,10 @@ for (const id of STUDIO_TABS)
 		}[event.key];
 		if (!next) return;
 		event.preventDefault();
-		showTab(next);
+		openStudioTab(next);
 		document.getElementById('studio-tab-' + next).focus();
 	});
+}
 
 // ========================================
 // ========================================

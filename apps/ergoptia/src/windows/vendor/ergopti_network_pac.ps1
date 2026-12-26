@@ -2,7 +2,7 @@
 # One private process owns fresh PAC retrieval and the bounded full-URL evaluator.
 # WinINet configuration and native WPAD discovery remain platform authorities.
 if (-not ('ErgoptiNetworkPac' -as [type])) {
-# Built at build time from windows/shortcuts/native/script_assemblies (never compiled here).
+# Built at build time from windows/platform/script_native/script_assemblies (never compiled here).
 [void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'ergopti_network_pac.dll'))
 }
 

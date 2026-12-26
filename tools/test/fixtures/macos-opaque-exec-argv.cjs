@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../../lib/git-bash.cjs');
+const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 assert.equal(process.argv.length, 3, 'one exact owner-emitted wrapper file is required');
 const source = fs.readFileSync(process.argv[2], 'utf8');
 assert.ok(
@@ -31,7 +32,7 @@ const leaf = `_ergopti_exec_count=0; exec() { _ergopti_exec_count=$((_ergopti_ex
 const received = spawnSync(bashExecutable(), ['-c', leaf + source], {
 	env,
 	encoding: 'utf8',
-	timeout: 10000,
+	timeout: HANG_BOUND_MS,
 	maxBuffer: 1048576
 });
 assert.ifError(received.error);

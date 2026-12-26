@@ -28,7 +28,7 @@
 				{
 					"key": "autocorrection",
 					"support": "yes",
-					"fact": "Auto-correction capitalises sentences and fixes doubled capitals at the start of a word.",
+					"fact": "Auto-correction capitalizes sentences and fixes doubled capitals at the start of a word.",
 					"source": "https://www.trankynam.com/atext/"
 				}
 			],

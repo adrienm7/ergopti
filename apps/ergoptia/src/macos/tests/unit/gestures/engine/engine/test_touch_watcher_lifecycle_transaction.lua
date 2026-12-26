@@ -173,7 +173,7 @@ helpers.describe("gesture touch watchers are exact lifecycle transactions", func
 					helpers.assert_eq(gestures.is_enabled(), true)
 					helpers.assert_eq(gestures.is_suspended(), false)
 					helpers.assert_true(_G.ERGOPTI_GESTURE_PRIMER ~= nil)
-					helpers.assert_true(_G.ERGOPTI_GESTURE_PRIMER.running)
+					helpers.assert_true(_G.ERGOPTI_GESTURE_PRIMER:isEnabled())
 					helpers.assert_true(_G.ERGOPTI_SLEEP_WATCHER ~= nil)
 					helpers.assert_true(_G.ERGOPTI_SLEEP_WATCHER.running)
 					helpers.assert_eq(watcher.running_state, true)
@@ -192,7 +192,8 @@ helpers.describe("gesture touch watchers are exact lifecycle transactions", func
 			with_fixture(options, function(gestures, runtime)
 				helpers.assert_eq(gestures.start(), false)
 				local retained = runtime.primer_handles[1]
-				helpers.assert_true(_G.ERGOPTI_GESTURE_PRIMER == retained,
+				helpers.assert_true(_G.ERGOPTI_GESTURE_PRIMER ~= nil
+					and _G.ERGOPTI_GESTURE_PRIMER:isEnabled() and #runtime.primer_handles == 1,
 					"the exact stop-refused primer must remain owned")
 				helpers.assert_eq(retained.running, true)
 				local scheduler_count = #require("core.events.timer_scheduler").handles

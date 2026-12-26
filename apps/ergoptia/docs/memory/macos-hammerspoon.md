@@ -50,15 +50,16 @@ Add a scenario to `SCENARIOS` there for every new launch failure that depends
 on existing user state: `--print-matrix` derives both profiles from it, and
 only `RELEASE_ONLY_SCENARIOS` stay out of the `ci` profile. Hosted runners
 cannot grant Accessibility without interactive approval, so healthy scenarios
-omit config.toml and complete at the first-run wizard; post-onboarding success
-and the menu Quit row remain outside the gate. v0.0.0-dev.128 passed them all
+omit config.toml and complete at the first-run wizard; `configured_symlink` alone
+has one, and its boot must complete without the permission
+(project-macos-boot-without-accessibility). The menu Quit row remains outside the
+gate. v0.0.0-dev.128 passed them all
 and still vanished for a user with config.toml: the untrusted packaged runtime
 (its own identity, never asked because onboarding was skipped) died at the
 first eventtap, and the launcher took the exit status 0 after logger readiness
 for a Quit. Never infer a clean exit from Hammerspoon's status: every fatal Lua
 path writes `diagnostics/adapters/boot_fatal.lua`'s report, which the launcher turns into
-a modal alert. `configured_symlink` now requires that named refusal, and
-`plain_open` launches without `open -n`. Logs left the configuration folder
+a modal alert, and `plain_open` launches without `open -n`. Logs left the configuration folder
 (2026-09): `symlink_logs` keeps a legacy linked `hammerspoon/logs` that must
 stay untouched, `symlink_logs_dir` points LogsDirPath through a link and checks
 the picked folder keeps its permissions, and `dangling_logs` is a LogsDirPath
@@ -257,14 +258,14 @@ generates it from the native producer and seals it in the bundle, and each
 release attaches it as an asset. The developer app runs the clone's Python and
 shared data, so without it the owned Ollama install refused at
 `runtime_install` with `OLLAMA_MANAGED_CATALOGUE_MISSING`.
-`tools/dev/run-macos-dev-app.sh` (and the field-report collector when it
+`tools/dev/run-app/run-macos-dev-app.sh` (and the field-report collector when it
 reuses a running developer app) therefore runs
-`tools/dev/stage-macos-dev-ollama-catalogue.py`, which runs the release
+`tools/dev/run-app/stage-macos-dev-ollama-catalogue.py`, which runs the release
 producer and catalogue generator on the Mac from the clone's own pins: the
 official archive admitted by its `ollama_release.json` SHA-256 and size, the
 upstream source at the contract's `source_commit`, and the contract's
 `go_version` (a downloaded toolchain only through the Go checksum database).
-A Mac without Go uses `tools/dev/macos_dev_go.py`, the digest-pinned private copy
+A Mac without Go uses `tools/dev/run-app/macos_dev_go.py`, the digest-pinned private copy
 in `build/macos-dev-go` that the developer build's proxy relay shares; it must
 keep running on the Xcode tools' Python 3.9, so it may not need tarfile filters.
 The catalogue is `unpublished-ci` with no URL; the installer then admits the
@@ -982,6 +983,25 @@ certificate hash. Action: sign every object through `sign_code` in
 costs every user one re-grant), and read the requirement the release log
 prints before blaming the driver for a lost grant.
 
+### project-macos-boot-without-accessibility
+
+The boot never waits for the Accessibility permission (2026-12-23). macOS enables
+no event tap of an untrusted process and says nothing, so one refused tap used to
+roll back its owner's transaction and the whole boot. Every tap is now built by
+`keyboard/adapters/event_tap_gate.lua`: closed, it records the starts, answers
+`isEnabled()` with what the owner asked for (so no saved switch is demoted and no
+watchdog complains), and starts them in order with the grant.
+`onboarding/engine/accessibility_monitor.lua` reads the permission every second,
+opens the gate with a grant and closes it with a removal: a live tap of an
+untrusted process can hold the keys and the clicks. Action for new code: build a
+tap through the gate (`{ waits = false }` when it serves one action), never with
+`hs.eventtap.new`; re-read in `on_change` what was missed meanwhile. A hotkey
+waits too, or it would swallow a key for an action macOS refuses, unless it passes
+`without_accessibility`. While closed, the remap rules send no F19, F20 or menu
+key signal (`state.control_signals_heard`): nothing would delete them before the
+application in front. Windows asks no permission for its hook and the Linux
+installer grants the input devices first, so neither has a gate.
+
 ### project-macos-accessibility-grant-names-the-app
 
 The launcher opens the embedded runtime (`Contents/Frameworks/Hammerspoon.app`)
@@ -991,7 +1011,7 @@ not trust the driver, which started only once `Ergoptia.app` itself was
 added with + and turned on, with "Hammerspoon" left on too. Whether the
 runtime entry is also needed is unproven: read TCC's attribution on a Mac
 (`tools/diagnostics/hs274_accessibility_diagnostics.py`) before narrowing it.
-Action: the boot wait always shows `ui/permission_dialog` steps naming the
+Action: the guided wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
 
@@ -1124,7 +1144,7 @@ first physical input.
 
 ### project-hs-fork-admission-in-both-launch-modes
 
-A Git checkout runs through the developer app (`tools/dev/run-macos-dev-app.sh`),
+A Git checkout runs through the developer app (`tools/dev/run-app/run-macos-dev-app.sh`),
 never through ordinary Hammerspoon: `core/lifecycle/engine/reload/instance_admission.lua` admits only
 a runtime the launcher started with its logger authority, and tells a stock
 Hammerspoon pointed at the checkout why the driver did not start. Users of a
@@ -1328,7 +1348,7 @@ whatever `LogsDirPath` says; only the daily logs and errors mirrors move. The ma
 field-report collector looked for them in the moved folder and skipped them
 without a trace, so no 2026-10-30 report carried `launcher.log` and the reload
 lost at 21:06 kept no record of how the launcher saw its runtime end. Read them
-from `LOG_DEFAULT_DIR` (`tools/dev/field-report-paths.py`).
+from `LOG_DEFAULT_DIR` (`tools/dev/field-report/field-report-paths.py`).
 
 ### project-macos-controlled-reload-has-a-deadline
 
@@ -2290,7 +2310,7 @@ keeps a new app only once its boot reports ready, as the Windows swap waits
 for its boot-ready event: it opens the app with `open --env
 ERGOPTI_UPDATER_BOOT_READY=<tmp>/ergopti-boot-ready.<x>/ready`, waits up to 60
 s for `updater/engine/boot_ready.lua` to write the launcher pid there (boot
-complete, the Accessibility wait or onboarding), then checks that pid after a
+complete, with or without the Accessibility permission, or onboarding), then checks that pid after a
 0.75 s probation. A build that never reports, reports garbage or quits is
 stopped (its pid, else every `$app/Contents/` process except the rename-lock
 role), moved to `$app.failed-<pid>` and the previous app is put back and opened
@@ -2390,7 +2410,7 @@ fatal dialog.
 
 ### project-macos-field-run-drives-the-developer-app
 
-`tools/dev/collect-macos-field-report.sh` asks a developer Ergoptia.app to
+`tools/dev/field-report/collect-macos-field-report.sh` asks a developer Ergoptia.app to
 run every Debug field check, the diagnostics snapshot and the Ollama and MLX
 flows through `diagnostics/engine/field_run/field_run.lua`: a request file in the clone folder that
 `apps/ergoptia/src/macos/diagnostics/data/field_run.json` names, one JSON result per
@@ -2654,7 +2674,7 @@ baseline` line (item 38).
   `gesture_seconds` is `needs_person` (`gesture_not_observed_<n>s`,
   `no_answer_<n>s`); a skip is `skipped_by_person`. A menu attest can change
   the configuration: the guard puts it back and names it. No mode leaves
-  the block out: one report does everything. `tools/dev/field-todo-summary.py` then gives every
+  the block out: one report does everything. `tools/dev/field-report/field-todo-summary.py` then gives every
   TODO « To confirm on the Mac » point its verdict in `todo_summary.md`
   (`diagnostics/data/field_todo_coverage.json`; docs/tooling/macos-field-report-coverage.md).
 - `field_fifo_safety` works in its own folder under `TMPDIR`, attaches a reader
@@ -2706,13 +2726,12 @@ baseline` line (item 38).
   threshold equal the key's own delay, else the global one (PAR-15).
   `thresholds_match` fails as `mismatch_<n>:<key id>:<actual>_not_<expected>`;
   a mismatch with green unit tests means a stale or rewritten deploy.
-- The collector's own `scpt_recompile` step (no app needed) rebuilds every
-  tracked `.scpt` whose `.applescript` decompiles differently
-  (`tools/dev/recompile-applescripts.py`): `scpt_recompiled:<n>`, or
-  `scpt_failed:<path>:<reason>` (`decompile_existing`, `osacompile_exit_<n>`,
-  `decompile_rebuilt`, `roundtrip_mismatch`) with the `.scpt` untouched. The
-  rebuilt files are committed on the field branch apart from the report:
-  cherry-pick that commit to the base, as only a Mac can compile them.
+- No compiled AppleScript is committed: the macOS build compiles each droplet's
+  `main.applescript` and proves the result comes from it
+  (`tools/build/compile-macos-applescripts.py`), and `run-macos-dev-app.sh`
+  compiles it in the clone. The committed Encryptor `main.scpt` predated the fix
+  of its source and still passed the password as an `openssl` argument.
+  `test-macos-applescripts.cjs` refuses a tracked `.scpt`.
 
 ## Keyboard input sources: read the state from a fresh process
 

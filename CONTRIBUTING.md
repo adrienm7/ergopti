@@ -4,6 +4,7 @@
 
 - [Contributing \& developer notes](#contributing--developer-notes)
   - [Table of contents](#table-of-contents)
+  - [👋 Your first contribution](#-your-first-contribution)
   - [🏗️ Project overview](#️-project-overview)
   - [💻 Local development setup](#-local-development-setup)
   - [🧪 Running the tests](#-running-the-tests)
@@ -15,21 +16,40 @@
 
 ---
 
+## 👋 Your first contribution
+
+1. Pick an issue labeled
+   [good first issue](https://github.com/adrienm7/ergopti/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
+   its text says where to start and how to know it works. Its `module:` label
+   names the part of the repository; [docs/WHERE.md](docs/WHERE.md) says what
+   each one holds. For work you found yourself, open the
+   « Task for a contributor » form first.
+2. Follow [Local development setup](#-local-development-setup), and the
+   [recipe](docs/howto/README.md) of the task when it has one.
+3. Branch from `dev`, never from `main`, which is the last stable release.
+4. Run `node ./tools/test/verify-change.cjs`: it picks the checks your change
+   needs.
+5. Open the pull request against `dev`. The template asks for the modules, the
+   three operating systems and the test; the module labels are added for you
+   (`.github/workflows/labels.yml`).
+
+---
+
 ## 🏗️ Project overview
 
 This repo contains:
 
-- The **Ergopti website** (SvelteKit, `src/`)
+- The **Ergopti website** (SvelteKit, `apps/site/`)
 - The **driver files** distributed to users, under `apps/ergoptia/`, one
   directory per platform:
   - `apps/ergoptia/src/windows/` — AutoHotkey v2 driver (entrypoint
-    `ErgoptiPlus.ahk`)
+    `Ergoptia.ahk`)
   - `apps/ergoptia/src/macos/` — Hammerspoon / Lua driver (entrypoint
     `init.lua`)
   - `apps/ergoptia/src/linux/` — Lua hotstrings daemon (entrypoint
     `ergopti_hotstrings.lua`)
 - The **cross-driver shared layer** under `apps/ergoptia/src/_shared/`: the
-  hotstring TOML catalogues, locales, the domain spec, and the feature
+  hotstring TOML catalogs, locales, the domain spec, and the feature
   manifest that the code generators read.
 
 The drivers are built from a single source of truth: data lives once in
@@ -103,9 +123,9 @@ single source of truth, read directly by both the AutoHotkey and Hammerspoon
 drivers so a tweak applies to both with no risk of drift:
 
 - `_index.toml` — category order and dynamic-hotstring metadata
-- `defaults.toml` — the shared default delays / colours
+- `defaults.toml` — the shared default delays / colors
 - `autocorrection.toml`, `magickey.toml`, `rolls.toml`, `sfbsreduction.toml`,
-  `distancesreduction.toml` — the catalogues themselves
+  `distancesreduction.toml` — the catalogs themselves
 - `generated_hotstrings.tsv` — a **gitignored**, self-healing runtime cache the
   drivers regenerate from the TOML; never edit or commit it
 
@@ -153,7 +173,7 @@ npm run watch:ahk
 
 > **Note:** the sync is **not** run by the pre-commit hook — the public file is
 > committed as-is unless you run `npm run sync:ahk` (or the watcher) first.
-> Hotstrings are no longer generated from the AHK; the TOML catalogues under
+> Hotstrings are no longer generated from the AHK; the TOML catalogs under
 > `packages/features/hotstrings/catalog/` are the source of truth.
 
 ---
@@ -165,7 +185,7 @@ Managed by [Husky](https://typicode.github.io/husky/)
 
 | Step | Action                                                                                                  | Why                                                                    |
 | ---- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| 1    | Format staged hotstring TOML via `tools/format_toml.py` and re-stage                                    | Keeps the catalogue order canonical and diffs minimal                  |
+| 1    | Format staged hotstring TOML via `tools/format_toml.py` and re-stage                                    | Keeps the catalog order canonical and diffs minimal                    |
 | 2    | Fix AHK encoding (UTF-8 BOM + LF) on staged `.ahk` via `tools/deploy/fix-ahk-encoding.cjs` and re-stage | AHK v2 silently aborts mid-file on encoding drift → silent CI failures |
 | 3    | `node tools/lint/lint-conventions.js --fail-on-violations`                                              | Blocks the commit on any banner / spacing / section-header violation   |
 

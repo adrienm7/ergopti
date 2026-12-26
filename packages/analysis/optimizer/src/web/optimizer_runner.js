@@ -92,10 +92,8 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 		}
 		let lastBest = -Infinity;
 		let lastPost = 0;
-		let timer = null;
 
 		function tick() {
-			timer = null;
 			let state;
 			try {
 				const until = Date.now() + SEARCH_SLICE_MS;
@@ -114,16 +112,14 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 					lastBest = state.best;
 				}
 				if (!search.done()) {
-					timer = setTimeout(tick, 0);
+					setTimeout(tick, 0);
 					return;
 				}
 				const result = search.result(request.identity);
 				result.searchScore = result.score;
 				result.engineScore = full(result.layout);
-				result.score =
-					request.changeWeight > 0
-						? result.engineScore - request.changeWeight * result.change.share
-						: result.engineScore;
+				// No weight given: what moves costs nothing.
+				result.score = result.engineScore - (request.changeWeight || 0) * result.change.share;
 				post({ type: 'done', result });
 			} catch (error) {
 				post({
@@ -134,12 +130,12 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 				});
 			}
 		}
-		timer = setTimeout(tick, 0);
+		setTimeout(tick, 0);
 		return {
+			// The slice queued or under way ends the run and posts its result; a
+			// run that has ended has no slice left, and says nothing more.
 			stop() {
 				search.stop();
-				// A slice already queued finishes the run; otherwise end it now.
-				if (timer === null) tick();
 			}
 		};
 	}
@@ -270,8 +266,8 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 			const percent = LAYOUT_ANALYSIS.markPercent(gap, top.mark);
 			return Object.assign({}, entry, { gap, percent });
 		});
+		const best = rows.find((row) => row.id === top.id);
 		const alike = rows
-			.slice()
 			.sort(
 				(a, b) =>
 					b.similarity.weighted.sameKey - a.similarity.weighted.sameKey ||
@@ -279,7 +275,6 @@ var LAYOUT_OPTIMIZER_RUNNER = (function () {
 					b.score - a.score
 			)
 			.slice(0, closest);
-		const best = rows.find((row) => row.id === top.id);
 		const verdict =
 			best.percent < 0
 				? 'existing_better'

@@ -18,7 +18,7 @@
  *    never reaches a package or a launch.
  * 2. A packaged hotstring is data every driver reads through one shared
  *    grammar. Its format, schema, order, duplicates and the site's copy are
- *    checked once, in Common; the nightly full run replays it on every OS.
+ *    checked once, in Common; a complete run replays it on every OS.
  * 3. A package reaches a driver through its generated mount, which changes with
  *    it (Common refuses a stale one) and is classified as the file it is.
  * 4. Settings of editors and formatters are listed by name: a new root file is
@@ -44,7 +44,7 @@ const LOCALE = new RegExp(
 const WINDOW_ASSET = new RegExp('^' + rel('lab.ui') + '/.+\\.(?:html?|css|m?js|cjs|json|svg|png)$');
 const LANE_TEST = new RegExp('^' + TREES_REL + '/(windows|macos|linux)/tests/(?:unit|meta)/');
 const BASELINE = new RegExp(
-	'^' + rel('tools') + '/lint/[a-z0-9-]+-(?:baseline|exceptions)\\.json$'
+	'^' + rel('tools') + '/lint/baselines/[a-z0-9-]+-(?:baseline|exceptions)\\.json$'
 );
 // The composite actions a lane's own jobs run.
 const LANE_ACTIONS = Object.freeze({

@@ -17,7 +17,7 @@ const EDGE = String.raw`(?<![\p{L}\p{N}’'-])`;
 const PERSON = new RegExp(`${EDGE}(?:vous|votre|vos|vôtres?|tu|toi|tes)(?![\\p{L}\\p{N}])`, 'giu');
 const IMPERATIVE = new RegExp(`${EDGE}\\p{L}{2,}ez(?:-vous)?(?![\\p{L}\\p{N}])`, 'giu');
 /** The words in -ez that are no verb, or no longer one. */
-const NO_VERB = Object.freeze(['assez', 'chez', 'nez', 'rez', 'rendez-vous']);
+const NO_VERB = Object.freeze(['assez', 'chez', 'rendez-vous']);
 
 /**
  * The words of a French text that address its reader.

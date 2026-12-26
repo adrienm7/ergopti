@@ -1,0 +1,911 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": ["{tools.lib}/[a-l]*.cjs"],
+			"tests": [
+				"{tools.test}/test-lib-*.cjs",
+				"{tools.test}/test-app-metadata.cjs",
+				"{tools.test}/test-commit-scopes.cjs",
+				"{tools.test}/test-competitors.cjs",
+				"{tools.test}/test-config-key-tokens.cjs",
+				"{tools.test}/test-config-template-shared.cjs",
+				"{tools.test}/test-corpus-table-pack.cjs",
+				"{tools.test}/test-derived-cache.cjs",
+				"{tools.test}/test-feature-requirements.cjs",
+				"{tools.test}/test-git-paths.cjs",
+				"{tools.test}/test-hotstring-import.cjs",
+				"{tools.test}/test-hotstring-import-choices.cjs",
+				"{tools.test}/test-hotstring-import-command-line.cjs",
+				"{tools.test}/test-hotstring-template-locales.cjs",
+				"{tools.test}/test-html-scan.cjs",
+				"{tools.test}/test-keymap-layers-corpus.cjs",
+				"{tools.test}/test-layout-composer-model.cjs",
+				"{tools.test}/test-layout-source.cjs",
+				"{tools.test}/test-layout-source-compiler.cjs",
+				"{tools.test}/test-layout-source-emulation.cjs",
+				"{tools.test}/test-linux-menu-parts.cjs",
+				"{tools.test}/test-log-vocabulary-scan.cjs",
+				"{tools.test}/test-logger-lifecycle-pairing.cjs"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools.lib}/app-metadata.cjs",
+			"source": "const data = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/app-metadata.cjs",
+			"source": "const { github } = JSON.parse(fs.readFileSync(DEFAULTS, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/app-metadata.cjs",
+			"source": "const identifiers = JSON.parse(fs.readFileSync(IDENTIFIERS, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/app-metadata.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe']",
+			"original": "'ignore'",
+			"replacement": "''",
+			"reason": "Without a word the stream is a pipe, and git reads no answer."
+		},
+		{
+			"file": "{tools.lib}/app-metadata.cjs",
+			"source": "stdio: ['ignore', 'pipe', 'pipe']",
+			"original": "'pipe'",
+			"replacement": "''",
+			"reason": "Without a word the stream is a pipe, and git reads no answer."
+		},
+		{
+			"file": "{tools.lib}/app-metadata.cjs",
+			"source": ".slice(1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The second line of the licence is blank, and the trim after it drops it."
+		},
+		{
+			"file": "{tools.lib}/behavior-capabilities.cjs",
+			"source": "JSON.parse(fs.readFileSync(path.join(root, CATALOGUE), 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/colour-vision.cjs",
+			"source": "return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "No channel of 256 values equals the bound."
+		},
+		{
+			"file": "{tools.lib}/commit-scopes.cjs",
+			"source": "const source = JSON.parse(fs.readFileSync(path.join(root, SOURCE_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/commit-scopes.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024",
+			"original": "64",
+			"replacement": "65",
+			"reason": "The bound is far above the text it reads."
+		},
+		{
+			"file": "{tools.lib}/commit-scopes.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The bound is far above the text it reads."
+		},
+		{
+			"file": "{tools.lib}/competitors-site.cjs",
+			"source": ".sort(([a], [b]) => (a < b ? -1 : 1))",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/competitors-site.cjs",
+			"source": ".sort(([a], [b]) => (a < b ? -1 : 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/competitors-translation.cjs",
+			"source": "return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/competitors.cjs",
+			"source": "const schema = JSON.parse(fs.readFileSync(path.join(root, SCHEMA_REL), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/competitors.cjs",
+			"source": "return { dir, text: fileSet.has(rel) ? fs.readFileSync(path.join(root, rel), 'utf8') : null };",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/config-key-tokens.cjs",
+			"source": "if (resolved) return resolved;",
+			"original": "resolved",
+			"replacement": "false",
+			"reason": "Only the time changes: the tables are built again, the same."
+		},
+		{
+			"file": "{tools.lib}/config-key-tokens.cjs",
+			"source": "for (let i = 0; i < code.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no token past the last one, and every reading of it says so."
+		},
+		{
+			"file": "{tools.lib}/config-key-tokens.cjs",
+			"source": "for (const token of collapseConfigKeys(scriptTokens(source, '.lua'))) {",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "Any other extension than .ahk is read as Lua."
+		},
+		{
+			"file": "{tools.lib}/config-template-projection.cjs",
+			"source": "if (lines.length > 1) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A block adds more than two lines, so the banner is alone or has more than two after it."
+		},
+		{
+			"file": "{tools.lib}/config-template-projection.cjs",
+			"source": "for (let i = 0; i < Math.max(a.length, b.length); i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Past both ends the two ranks are equal."
+		},
+		{
+			"file": "{tools.lib}/config-template-projection.cjs",
+			"source": "const d = (a[i] ?? -1) - (b[i] ?? -1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No rank is negative: any negative number sorts a missing part first."
+		},
+		{
+			"file": "{tools.lib}/config-template-projection.cjs",
+			"source": "if (compareRank(section.rank, table.rank) < 0) table.rank = section.rank;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Ranks are whole numbers, and an equal rank is replaced by itself."
+		},
+		{
+			"file": "{tools.lib}/config-template-projection.cjs",
+			"source": "if (compareRank(section.rank, table.rank) < 0) table.rank = section.rank;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Ranks are whole numbers, and an equal rank is replaced by itself."
+		},
+		{
+			"file": "{tools.lib}/config-template-projection.cjs",
+			"source": "(a, b) => compareRank(a[1].rank, b[1].rank) || (a[0] < b[0] ? -1 : 1)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/config-template-projection.cjs",
+			"source": "(a, b) => compareRank(a[1].rank, b[1].rank) || (a[0] < b[0] ? -1 : 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/corpus-table-pack.cjs",
+			"source": "let high = starts.length - 1;",
+			"original": "-",
+			"replacement": "+",
+			"reason": "No start stands past the end, so the search goes down at once."
+		},
+		{
+			"file": "{tools.lib}/derived-cache.cjs",
+			"source": "const MAX_ENTRIES = 256;",
+			"original": "256",
+			"replacement": "257",
+			"reason": "The bound is a free choice; its readers take it from here."
+		},
+		{
+			"file": "{tools.lib}/derived-cache.cjs",
+			"source": "fs.writeFileSync(temporary, `${sha256([payload])}\\n${payload}`, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/derived-cache.cjs",
+			"source": "if (entries.length <= MAX_ENTRIES) return;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "At the bound the excess is zero entries."
+		},
+		{
+			"file": "{tools.lib}/derived-cache.cjs",
+			"source": "fs.statSync(path.join(folder, name), { throwIfNoEntry: false })?.mtimeMs ?? 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No entry is that old: a removed one still sorts first."
+		},
+		{
+			"file": "{tools.lib}/download-only-layouts.cjs",
+			"source": "const index = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, registry, 'index.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/driver-source-owner.cjs",
+			"source": ".filter((rel) => declaration.test(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8')));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/feature-requirements.cjs",
+			"source": "while (j < src.length && src[j] !== ch && src[j] !== '\\n') j += src[j] === '\\\\' ? 2 : 1;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no character past the end, and a slice stops there."
+		},
+		{
+			"file": "{tools.lib}/feature-requirements.cjs",
+			"source": "const end = close < 0 ? src.length : close + level.length + 2;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A closing mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/feature-requirements.cjs",
+			"source": "const end = close < 0 ? src.length : close + level.length + 2;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A closing mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/feature-requirements.cjs",
+			"source": "i = close < 0 ? src.length : close + block[1].length + 2;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A closing mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/feature-requirements.cjs",
+			"source": "i = close < 0 ? src.length : close + block[1].length + 2;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A closing mark is never the first character: it follows the opening one."
+		},
+		{
+			"file": "{tools.lib}/feature-requirements.cjs",
+			"source": "i = nl < 0 ? src.length : nl;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line break is never the first character: it follows the comment."
+		},
+		{
+			"file": "{tools.lib}/feature-requirements.cjs",
+			"source": "i = nl < 0 ? src.length : nl;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The line break is never the first character: it follows the comment."
+		},
+		{
+			"file": "{tools.lib}/generated-outputs.cjs",
+			"source": "fs.writeFileSync(target, text, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/generator.cjs",
+			"source": "fs.readFileSync(shared('layouts', 'data', 'keycodes', 'physical_keys.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/git-paths.cjs",
+			"source": "const CHUNK_BYTES = 65536;",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The size of a read changes how many reads there are, not what is read."
+		},
+		{
+			"file": "{tools.lib}/git-paths.cjs",
+			"source": "const STDERR_BYTES = 65536;",
+			"original": "65536",
+			"replacement": "65537",
+			"reason": "The bound is far above the text it reads."
+		},
+		{
+			"file": "{tools.lib}/git-paths.cjs",
+			"source": "const decoder = new StringDecoder('utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/hotstring-import-file.cjs",
+			"source": "fs.readFileSync(shared('hotstrings', 'data', 'catalogue', 'personal_files.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/hotstring-import-file.cjs",
+			"source": "fs.writeFileSync(temporary, after, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/hotstring-import-file.cjs",
+			"source": "const journal = JSON.parse(fs.readFileSync(journalFile, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/hotstring-import-file.cjs",
+			"source": "const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/hotstring-import.cjs",
+			"source": "vm.runInContext(fs.readFileSync(path.join(UI, relative), 'utf8'), context, {",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/hotstring-import.cjs",
+			"source": ".sort((a, b) => (a.name < b.name ? -1 : 1))) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/hotstring-import.cjs",
+			"source": ".sort((a, b) => (a.name < b.name ? -1 : 1))) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const NARROW = new Date(YEAR, 2, 4, 5, 6, 7);",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Any date and time whose fields have one digit shows the same widths."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const NARROW = new Date(YEAR, 2, 4, 5, 6, 7);",
+			"original": "4",
+			"replacement": "5",
+			"reason": "Any date and time whose fields have one digit shows the same widths."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const NARROW = new Date(YEAR, 2, 4, 5, 6, 7);",
+			"original": "5",
+			"replacement": "6",
+			"reason": "Any date and time whose fields have one digit shows the same widths."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const NARROW = new Date(YEAR, 2, 4, 5, 6, 7);",
+			"original": "6",
+			"replacement": "7",
+			"reason": "Any date and time whose fields have one digit shows the same widths."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const NARROW = new Date(YEAR, 2, 4, 5, 6, 7);",
+			"original": "7",
+			"replacement": "8",
+			"reason": "Any date and time whose fields have one digit shows the same widths."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const AFTERNOON = new Date(YEAR, 2, 4, 17, 6, 7);",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Any afternoon names the same half of the day."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const AFTERNOON = new Date(YEAR, 2, 4, 17, 6, 7);",
+			"original": "4",
+			"replacement": "5",
+			"reason": "Any afternoon names the same half of the day."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const AFTERNOON = new Date(YEAR, 2, 4, 17, 6, 7);",
+			"original": "17",
+			"replacement": "18",
+			"reason": "Any afternoon names the same half of the day."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const AFTERNOON = new Date(YEAR, 2, 4, 17, 6, 7);",
+			"original": "6",
+			"replacement": "7",
+			"reason": "Any afternoon names the same half of the day."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const AFTERNOON = new Date(YEAR, 2, 4, 17, 6, 7);",
+			"original": "7",
+			"replacement": "8",
+			"reason": "Any afternoon names the same half of the day."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const date = new Date(YEAR, month, 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any day of the month carries the month's name."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const written = partOf(styled.formatToParts(new Date(YEAR, month, 1)), 'month');",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any day of the month carries the month's name."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const parts = format.formatToParts(1234567.5);",
+			"original": "1234567.5",
+			"replacement": "1234568.5",
+			"reason": "Any number of seven digits with a fraction shows the same separators."
+		},
+		{
+			"file": "{tools.lib}/hotstring-template-locales.cjs",
+			"source": "const small = format.formatToParts(1234).some((part) => part.type === 'group');",
+			"original": "1234",
+			"replacement": "1235",
+			"reason": "Any number of four digits shows whether they are grouped."
+		},
+		{
+			"file": "{tools.lib}/hotstring-word-lists.cjs",
+			"source": "if (/^[\\x20-\\x7e]*$/.test(text)) return text.toLowerCase();",
+			"original": "/^[\\x20-\\x7e]*$/.test(text)",
+			"replacement": "false",
+			"reason": "Only the time changes: the long way gives plain text back as it is."
+		},
+		{
+			"file": "{tools.lib}/hotstring-word-lists.cjs",
+			"source": "if (/^[\\x20-\\x7e]*$/.test(text)) return text.toLowerCase();",
+			"original": "/^[\\x20-\\x7e]*$/",
+			"replacement": "/(?!)/",
+			"reason": "Only the time changes: the long way gives plain text back as it is."
+		},
+		{
+			"file": "{tools.lib}/hotstring-word-lists.cjs",
+			"source": "const { lists } = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/html-strip.cjs",
+			"source": "let at = html.indexOf('<', position);",
+			"original": "'<'",
+			"replacement": "''",
+			"reason": "Only the time changes: a character that opens nothing is passed over."
+		},
+		{
+			"file": "{tools.lib}/html-strip.cjs",
+			"source": ": endTagEnd(html, close + 1, name, at);",
+			"original": "+",
+			"replacement": "-",
+			"reason": "No end tag starts inside the last two characters of a start tag."
+		},
+		{
+			"file": "{tools.lib}/html-strip.cjs",
+			"source": "else if (TAG_START.test(html.slice(at, at + 3)) && close !== -1) {",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The pattern reads three characters at most."
+		},
+		{
+			"file": "{tools.lib}/html-strip.cjs",
+			"source": "at = html.indexOf('<', close + 1);",
+			"original": "'<'",
+			"replacement": "''",
+			"reason": "Only the time changes: the end of a tag opens nothing."
+		},
+		{
+			"file": "{tools.lib}/html-strip.cjs",
+			"source": "at = html.indexOf('<', close + 1);",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Only the time changes: the end of a tag opens nothing."
+		},
+		{
+			"file": "{tools.lib}/html-strip.cjs",
+			"source": "at = html.indexOf('<', position);",
+			"original": "'<'",
+			"replacement": "''",
+			"reason": "Only the time changes: a character that opens nothing is passed over."
+		},
+		{
+			"file": "{tools.lib}/identifiers.cjs",
+			"source": "const identifiers = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/key-names.cjs",
+			"source": "fs.readFileSync(shared('layouts', 'data', 'keycodes', 'key_names.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/keyboard-forms.cjs",
+			"source": "const data = document || JSON.parse(fs.readFileSync(KEYBOARD_FORMS_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/keymap-layers.cjs",
+			"source": "for (let i = 0; i < contents.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no character past the end."
+		},
+		{
+			"file": "{tools.lib}/keymap-layers.cjs",
+			"source": "const registry = JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/keymap-layers.cjs",
+			"source": "return { binding: { type: 'action', id: value } };",
+			"original": "'action'",
+			"replacement": "''",
+			"reason": "Readers only look for the two other types."
+		},
+		{
+			"file": "{tools.lib}/layout-composer.cjs",
+			"source": "vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/layout-composer.cjs",
+			"source": "const INDEX = JSON.parse(fs.readFileSync(path.join(REGISTRY_DIR, 'index.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/layout-source-klc.cjs",
+			"source": "keycodes: JSON.parse(fs.readFileSync(shared('layouts', 'data', 'mac_keycodes.json'), 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/layout-source-klc.cjs",
+			"source": "fs.readFileSync(shared('layouts', 'data', 'keycodes', 'physical_keys.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/layout-source-xkb.cjs",
+			"source": "encoding: 'utf8',",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/layout-source-xkb.cjs",
+			"source": "timeout: 30000,",
+			"original": "30000",
+			"replacement": "30001",
+			"reason": "The bound is far above the time of the export."
+		},
+		{
+			"file": "{tools.lib}/layout-source-xkb.cjs",
+			"source": "maxBuffer: 16 * 1024 * 1024",
+			"original": "16",
+			"replacement": "17",
+			"reason": "The bound is far above the text it reads."
+		},
+		{
+			"file": "{tools.lib}/layout-source-xkb.cjs",
+			"source": "maxBuffer: 16 * 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "The bound is far above the text it reads."
+		},
+		{
+			"file": "{tools.lib}/layout-source-xkb.cjs",
+			"source": "keycodes: JSON.parse(fs.readFileSync(shared('layouts', 'data', 'mac_keycodes.json'), 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/layout-source-xkb.cjs",
+			"source": "keysyms: JSON.parse(fs.readFileSync(path.join(data, 'key_sym.json'), 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/layout-source.cjs",
+			"source": "return JSON.parse(fs.readFileSync(filename, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "const tokens = scriptTokens(source, '.lua'),",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "Any other extension than .ahk is read as Lua."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "const wanted = scriptTokens(statement, '.lua');",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "Any other extension than .ahk is read as Lua."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "if (['.', ':'].includes(t[at - 1]?.value)) continue;",
+			"original": "':'",
+			"replacement": "''",
+			"reason": "A method's name is followed by its call, never by an assignment."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "let end = at + 1;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every statement has two words at least."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "if (index < valueAt && declared.includes(token.value)) continue;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The word there is the equals sign."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "for (let at = 0; at < root.tokens.length; at++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "There is no word past the last one, and no statement matches there."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "for (let at = 0; at < t.length; at++) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A Lua file never starts with a text."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "const tokens = scriptTokens(chunk, '.lua');",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "Any other extension than .ahk is read as Lua."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "if (!parsed.has(file)) parsed.set(file, readPart(file, sources[file]));",
+			"original": "!parsed.has(file)",
+			"replacement": "true",
+			"reason": "Only the time changes: the part is read again, the same."
+		},
+		{
+			"file": "{tools.lib}/linux-menu-parts.cjs",
+			"source": "for (const token of scriptTokens(sources[pending.pop()], '.lua')) {",
+			"original": "'.lua'",
+			"replacement": "''",
+			"reason": "Any other extension than .ahk is read as Lua."
+		},
+		{
+			"file": "{tools.lib}/literal-ratchet.cjs",
+			"source": "fs.writeFileSync(file, `${JSON.stringify(body, null, '\\t')}\\n`, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/literal-ratchet.cjs",
+			"source": "const baseline = scopeBaseline(JSON.parse(fs.readFileSync(baselineAbs, 'utf8')).files, scope);",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/load-cjs-module.cjs",
+			"source": "const src = fs.readFileSync(filePath, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "Without a name the bytes are read and written in the same encoding."
+		},
+		{
+			"file": "{tools.lib}/log-vocabulary-scan.cjs",
+			"source": "for (let i = open; i < text.length && i < open + 4000; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The character on the bound can only close the span, and the span holds the same literals."
+		},
+		{
+			"file": "{tools.lib}/log-vocabulary-scan.cjs",
+			"source": "for (let i = open; i < text.length && i < open + 4000; i++) {",
+			"original": "4000",
+			"replacement": "4001",
+			"reason": "The character on the bound can only close the span, and the span holds the same literals."
+		},
+		{
+			"file": "{tools.lib}/log-vocabulary-scan.cjs",
+			"source": "else if (c === ')' && --depth === 0) return text.slice(open, i + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One character after the call holds no literal."
+		},
+		{
+			"file": "{tools.lib}/log-vocabulary-scan.cjs",
+			"source": ".map((line) => (COMMENT_LINE.test(line) ? '' : line))",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "No rule reads a word alone on its line."
+		},
+		{
+			"file": "{tools.lib}/log-vocabulary-scan.cjs",
+			"source": "for (let i = 0; i < index; i++) if (text.charCodeAt(i) === 10) line++;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "What is found never starts on a line break."
+		},
+		{
+			"file": "{tools.lib}/log-vocabulary-scan.cjs",
+			"source": "if (open === -1) continue;",
+			"original": "open === -1",
+			"replacement": "false",
+			"reason": "Without a parenthesis no literal follows, and the span is empty."
+		},
+		{
+			"file": "{tools.lib}/log-vocabulary-scan.cjs",
+			"source": "if (open === -1) continue;",
+			"original": "-",
+			"replacement": "",
+			"reason": "Without a parenthesis no literal follows, and the span is empty."
+		},
+		{
+			"file": "{tools.lib}/log-vocabulary-scan.cjs",
+			"source": "if (open === -1) continue;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Without a parenthesis no literal follows, and the span is empty."
+		},
+		{
+			"file": "{tools.lib}/logger-lifecycle-pairing.cjs",
+			"source": "'opens \"Capturing screen to…\" and GestureScreenshotComplete closes it in ' +",
+			"original": "'opens \"Capturing screen to…\" and GestureScreenshotComplete closes it in '",
+			"replacement": "''",
+			"reason": "The reason is for people who read the list."
+		},
+		{
+			"file": "{tools.lib}/logger-lifecycle-pairing.cjs",
+			"source": "'gestures/adapters/screenshots.ahk once the PowerShell worker has finished'",
+			"original": "'gestures/adapters/screenshots.ahk once the PowerShell worker has finished'",
+			"replacement": "''",
+			"reason": "The reason is for people who read the list."
+		},
+		{
+			"file": "{tools.lib}/logger-lifecycle-pairing.cjs",
+			"source": "'opens \"LLM request — request=…\" before the backend call; the callbacks of ' +",
+			"original": "'opens \"LLM request — request=…\" before the backend call; the callbacks of '",
+			"replacement": "''",
+			"reason": "The reason is for people who read the list."
+		},
+		{
+			"file": "{tools.lib}/logger-lifecycle-pairing.cjs",
+			"source": "'opens \"LLM request — request=…\" before the backend call; the callbacks of ' +",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The reason is for people who read the list."
+		},
+		{
+			"file": "{tools.lib}/logger-lifecycle-pairing.cjs",
+			"source": "'StreamingHandler.build_callbacks close it in ai/engine/api/streaming_handler.lua ' +",
+			"original": "'StreamingHandler.build_callbacks close it in ai/engine/api/streaming_handler.lua '",
+			"replacement": "''",
+			"reason": "The reason is for people who read the list."
+		},
+		{
+			"file": "{tools.lib}/logger-lifecycle-pairing.cjs",
+			"source": "'(\"%d prediction(s) received\" or a failure warning) when the response arrives'",
+			"original": "'(\"%d prediction(s) received\" or a failure warning) when the response arrives'",
+			"replacement": "''",
+			"reason": "The reason is for people who read the list."
+		},
+		{
+			"file": "{tools.lib}/logger-lifecycle-pairing.cjs",
+			"source": "return tokens.length;",
+			"original": "tokens.length",
+			"replacement": "undefined",
+			"reason": "Both are the place of no word."
+		},
+		{
+			"file": "{tools.lib}/competitors.cjs",
+			"source": "return files.sort((a, b) => (a.dir < b.dir ? -1 : 1));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/competitors.cjs",
+			"source": "return files.sort((a, b) => (a.dir < b.dir ? -1 : 1));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/competitors-translation.cjs",
+			"source": "return Object.fromEntries(shown.sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/competitors-translation.cjs",
+			"source": "return Object.fromEntries(shown.sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sorted keys differ, and a comparison is read by its sign alone."
+		},
+		{
+			"file": "{tools.lib}/competitors-readme.cjs",
+			"source": "if (begins.length !== 1 || ends.length !== 1 || head.length < before.length)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two marks never start at the same character."
+		}
+	]
+}

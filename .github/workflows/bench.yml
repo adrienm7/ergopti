@@ -36,6 +36,11 @@ on:
         type: boolean
         required: false
         default: false
+      fresh_executables:
+        description: 'How many fresh compiled drivers to start and reload once each'
+        type: number
+        required: false
+        default: 6
       native_patch:
         description: 'Native source to publish with the pinned toolset: a git diff, gzip then base64'
         required: false
@@ -160,13 +165,7 @@ jobs:
 
       - name: Keep a dump of any driver that crashes
         shell: pwsh
-        run: |
-          $dumps = Join-Path $env:RUNNER_TEMP 'dumps'
-          New-Item -ItemType Directory -Force $dumps | Out-Null
-          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\AutoHotkey64.exe'
-          New-Item -Force $key | Out-Null
-          Set-ItemProperty $key DumpFolder $dumps -Type ExpandString
-          Set-ItemProperty $key DumpType 2 -Type DWord
+        run: ./tools/ci/driver-crash-dumps.ps1 -Keep AutoHotkey64.exe
 
       - name: Time the callbacks of a keystroke
         run: npm run bench:ahk-keystroke
@@ -178,44 +177,30 @@ jobs:
           New-Item -ItemType Directory -Force -Path (Join-Path $config 'autohotkey') | Out-Null
           $driver = node -p "require('./tools/lib/repo-paths.cjs').abs('ergoptia.windows')"
           Copy-Item (Join-Path $driver '_generated/config_template.toml') (Join-Path $config 'autohotkey/config.toml')
-          node tools/dev/bench-ahk-startup.cjs "--config-dir=$config" --samples=5
+          node tools/dev/ahk/bench-ahk-startup.cjs "--config-dir=$config" --samples=5
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Name the functions a used driver's boot spends its time in
-        run: node tools/dev/bench-ahk-startup.cjs --profile --samples=5
+        run: node tools/dev/ahk/bench-ahk-startup.cjs --profile --samples=5
 
       - name: Split the load between opening files and parsing each subsystem
-        run: node tools/dev/bench-ahk-parse.cjs --rounds=10
+        run: node tools/dev/ahk/bench-ahk-parse.cjs --rounds=10
 
       - name: Count the keys a reload leaves unserved, pressed fast then at a typing pace
         run: |
-          node tools/dev/bench-ahk-reload.cjs --reloads=5
-          node tools/dev/bench-ahk-reload.cjs --reloads=20 --every=120 --trace
-          node tools/dev/bench-ahk-reload.cjs --reloads=5 --prepared
-          node tools/dev/bench-ahk-reload.cjs --reloads=20 --every=120 --prepared --trace
+          node tools/dev/ahk/bench-ahk-reload.cjs --reloads=5
+          node tools/dev/ahk/bench-ahk-reload.cjs --reloads=20 --every=120 --trace
+          node tools/dev/ahk/bench-ahk-reload.cjs --reloads=5 --prepared
+          node tools/dev/ahk/bench-ahk-reload.cjs --reloads=20 --every=120 --prepared --trace
 
       - name: End the driver while one of its windows opens
         if: ${{ !cancelled() }}
-        run: node tools/dev/try-ahk-exit-while-opening.cjs
+        run: node tools/dev/ahk/try-ahk-exit-while-opening.cjs
 
-      # The driver of these steps runs on the neutral configuration, so a stack names
-      # nothing personal; the dumps themselves stay on the runner.
       - name: Show where a driver crashed
         if: ${{ !cancelled() }}
         shell: pwsh
-        run: |
-          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
-          $symbols = 'srv*C:\symbols*https://msdl.microsoft.com/download/symbols'
-          $found = @(Get-ChildItem (Join-Path $env:RUNNER_TEMP 'dumps') -Filter *.dmp)
-          "$($found.Count) crash dump(s)"
-          $found | ForEach-Object { "$($_.Name) $($_.LastWriteTime.ToUniversalTime().ToString('HH:mm:ss'))" }
-          foreach ($dump in $found | Select-Object -First 6) {
-            "Stack of $($dump.Name)"
-            if (Test-Path $cdb) {
-              & $cdb -z $dump.FullName -y $symbols -c '.lastevent; .ecxr; kn 40; q' |
-                Select-String -Pattern '^Last event|^[0-9a-f]{2} |^AutoHotkey64\+'
-            }
-          }
+        run: ./tools/ci/driver-crash-dumps.ps1 -Show
 
       - name: Checkout the baseline
         if: inputs.baseline != ''
@@ -232,7 +217,7 @@ jobs:
           npm ci
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Pop-Location
-          node tools/dev/bench-ahk-compare.cjs baseline --rounds=6
+          node tools/dev/ahk/bench-ahk-compare.cjs baseline --rounds=6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # The same check over the baseline's driver: whether a crash is new. An older
@@ -241,9 +226,11 @@ jobs:
         if: ${{ !cancelled() && inputs.baseline != '' }}
         shell: pwsh
         run: |
-          $check = 'tools/dev/try-ahk-exit-while-opening.cjs'
+          node tools/dev/ahk/place-baseline-scripts.cjs baseline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $check = 'tools/dev/ahk/try-ahk-exit-while-opening.cjs'
           $text = Get-Content -Raw $check
-          if (Select-String -Quiet -SimpleMatch 'function createDriver(scratch, wine)' baseline/tools/dev/bench-ahk-reload.cjs) {
+          if (Select-String -Quiet -SimpleMatch 'function createDriver(scratch, wine)' baseline/tools/dev/ahk/bench-ahk-reload.cjs) {
             $text = $text.Replace('{ wine: false }', 'false')
           }
           Set-Content -NoNewline -Encoding utf8NoBOM (Join-Path baseline $check) $text
@@ -294,8 +281,12 @@ jobs:
           "ERGOPTI_AHK_EXE=$(Join-Path $env:RUNNER_TEMP 'ahk-runtime/AutoHotkey64.exe')" >> $env:GITHUB_ENV
           "ERGOPTI_AHK2EXE=$(Join-Path $env:RUNNER_TEMP 'ahk-compiler/Ahk2Exe.exe')" >> $env:GITHUB_ENV
 
+      - name: Keep a dump of any driver that crashes
+        shell: pwsh
+        run: ./tools/ci/driver-crash-dumps.ps1 -Keep .ergopti_reload_benchmark.exe
+
       - name: Reload the compiled driver while typing
-        run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
+        run: node tools/dev/ahk/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
 
       - name: Checkout the baseline
         if: inputs.baseline != ''
@@ -312,20 +303,27 @@ jobs:
         run: |
           npm ci
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
+          node tools/dev/ahk/bench-ahk-reload.cjs --reloads=5 --every=120 --compiled
 
       - name: Reload it with the next one prepared
         if: ${{ !cancelled() }}
-        run: node tools/dev/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared --compiled --trace
+        run: node tools/dev/ahk/bench-ahk-reload.cjs --reloads=5 --every=120 --prepared --compiled --trace
 
       - name: Repeat the first prepared reload of a fresh executable
         if: ${{ !cancelled() }}
         shell: pwsh
+        env:
+          FRESH_EXECUTABLES: ${{ inputs.fresh_executables }}
         run: |
-          foreach ($try in 1..6) {
-            node tools/dev/bench-ahk-reload.cjs --reloads=1 --every=120 --prepared --compiled --trace
+          foreach ($try in 1..[int]$env:FRESH_EXECUTABLES) {
+            node tools/dev/ahk/bench-ahk-reload.cjs --reloads=1 --every=120 --prepared --compiled --trace
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+      - name: Show where a driver crashed
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./tools/ci/driver-crash-dumps.ps1 -Show
 
   windows-reload-losses:
     name: Windows reload losses (${{ matrix.tree }}, prepared ${{ matrix.prepared }}, ${{ matrix.keys }} keys, ${{ matrix.part }})
@@ -365,7 +363,10 @@ jobs:
       - name: Give the baseline this version's bench
         if: matrix.tree == 'baseline'
         shell: pwsh
-        run: Copy-Item tools/dev/bench-ahk-reload.cjs, tools/dev/ahk-reload-*.cjs baseline/tools/dev
+        run: |
+          node tools/dev/ahk/place-baseline-scripts.cjs baseline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item tools/dev/ahk/bench-ahk-reload.cjs, tools/dev/ahk/ahk-reload-*.cjs baseline/tools/dev/ahk
 
       - name: Count the presses 50 reloads lose
         shell: pwsh
@@ -376,7 +377,7 @@ jobs:
           $options = @('--reloads=50', '--every=120', '--trace')
           if ('${{ matrix.prepared }}' -eq 'on') { $options += '--prepared' }
           if ('${{ matrix.keys }}' -eq 'slow') { $options += '--slow-keys' }
-          node tools/dev/bench-ahk-reload.cjs @options
+          node tools/dev/ahk/bench-ahk-reload.cjs @options
 
   macos-driver-bench:
     name: macOS booted driver (${{ matrix.runner }})

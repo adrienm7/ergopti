@@ -1,5 +1,5 @@
 {
-	"_comment": "Maps every point of TODO-tests-linux.md « To confirm on Linux » to the Linux field report evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a step of diagnostics/data/field_run_steps.json (the daemon's field run) or of diagnostics/data/field_guided_steps.json (the collector's probe and guided steps, tools/dev/field-guided.py), optionally the report steps that decide it. A point with no check states why a field report cannot test it (not_testable). tools/dev/field-todo-summary.py --os linux gives one verdict per point (docs/tooling/linux-field-report-coverage.md); tests/unit/diagnostics/engine/control/test_field_todo_coverage.lua fails when a TODO line has no entry or an entry names a missing step.",
+	"_comment": "Maps every point of TODO-tests-linux.md « To confirm on Linux » to the Linux field report evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a step of diagnostics/data/field_run_steps.json (the daemon's field run) or of diagnostics/data/field_guided_steps.json (the collector's probe and guided steps, tools/dev/field-report/field-guided.py), optionally the report steps that decide it. A point with no check states why a field report cannot test it (not_testable). tools/dev/field-report/field-todo-summary.py --os linux gives one verdict per point (docs/tooling/linux-field-report-coverage.md); tests/unit/diagnostics/engine/control/test_field_todo_coverage.lua fails when a TODO line has no entry or an entry names a missing step.",
 	"schema": 1,
 	"todo": {
 		"file": "TODO-tests-linux.md",
@@ -238,6 +238,12 @@
 			"title": "Owned Ollama archive download timed on a first real install",
 			"checks": [],
 			"not_testable": "Needs a first install of the 1.4 GB managed Ollama runtime over the real network, timed by a person: the field report does not install the runtime."
+		},
+		{
+			"id": "gnome_paste_wait",
+			"title": "A pasted character releases the keyboard at once on GNOME's Wayland",
+			"checks": [],
+			"not_testable": "Needs a real GNOME session, whose compositor gives the clipboard to the focused window alone; the caret report is proven on a real GTK field (run_secure_focus_watch.py) and the paste's waits are unit-tested (paste-field-report)."
 		},
 		{
 			"id": "clipboard_manager_hint",
@@ -654,6 +660,12 @@
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
 			"not_testable": "A person installs the layout from the layout manager and types its dead keys, XKB's one-character locked modes included; the greyed row and the download are unit-tested."
+		},
+		{
+			"id": "metrics_vault",
+			"title": "Metrics vault with each key store, and without one",
+			"checks": [],
+			"not_testable": "A person runs a session with GNOME Keyring, one with KWallet and one without a store; the vault, its migration and a locked store are unit-tested over a scripted store."
 		}
 	]
 }

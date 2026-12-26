@@ -133,6 +133,10 @@ local EXTRA_NAMES = {
 	dagger = 0x2020, permille = 0x2030, minutes = 0x2032, seconds = 0x2033,
 }
 
+-- A keysym for a character without a name of its own is its codepoint above
+-- this base (X protocol, appendix A), so a media key's 0x1008ff11 is outside it.
+local UNICODE_KEYSYM_BASE = 0x1000000
+
 --- Name → codepoint, built once.
 local _names = nil
 
@@ -262,8 +266,9 @@ function M.to_char(name)
 	-- "U20AC" is the XKB form; "0x10020ac" is the numeric keysym form.
 	local hex = name:match("^U([%dA-Fa-f]+)$")
 	if hex then return M.utf8_encode(tonumber(hex, 16)) end
-	local numeric = name:match("^0x0*100(%x+)$")
-	if numeric then return M.utf8_encode(tonumber(numeric, 16)) end
+	local numeric = name:match("^0x(%x+)$")
+	local char = numeric and M.utf8_encode(tonumber(numeric, 16) - UNICODE_KEYSYM_BASE)
+	if char then return char end
 
 	local lib = xkb()
 	if lib then

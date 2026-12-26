@@ -101,14 +101,12 @@ helpers.describe("Linux clipboard copy/paste bursts", function()
 	helpers.it("linux-clipboard-writer: the writer's statements land in the shared schema", function()
 		if not HAS_SQLITE then return end
 		local command = require("metrics.engine.journal.sqlite_command")
-		local Cipher = require("metrics.engine.privacy.text_cipher")
-		local previous_build, previous_cipher = command.build, Cipher.is_enabled()
+		local previous_build = command.build
 		local previous_execute, previous_popen = os.execute, io.popen
 		local statement, body = nil, ""
 		local path = os.tmpname()
 		local seed = assert(io.open(path, "w"))
 		assert(seed:write("owned native fixture") and seed:close())
-		Cipher.set_enabled(false)
 		command.build = function(selected, sql, options)
 			if sql:find("INSERT OR IGNORE INTO events_clipboard", 1, true) then statement = sql end
 			body = ""
@@ -135,7 +133,6 @@ helpers.describe("Linux clipboard copy/paste bursts", function()
 		end, debug.traceback)
 		command.build = previous_build
 		os.execute, io.popen = previous_execute, previous_popen
-		Cipher.set_enabled(previous_cipher)
 		if writer then writer.close_db() end
 		os.remove(path)
 		if not ok then error(reason, 0) end

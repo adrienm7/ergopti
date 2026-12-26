@@ -68,27 +68,12 @@ local function is_finite_number(value)
 		or (value == value and value ~= math.huge and value ~= -math.huge)
 end
 
---- Invokes one optional injected dependency with visible, exact settlement.
+--- Invokes an injected callback that its caller already proved callable.
 --- @param label string Operation-specific callback label.
---- @param fn function|nil Injected dependency.
---- @param ... any Arguments forwarded to fn.
---- @return boolean settled True when absent or completed without refusal.
-local function invoke_optional(label, fn, ...)
-	if type(fn) ~= "function" then return true end
-	local ok, result = Logger.callback(LOG, label, fn, ...)
-	return ok == true and result ~= false
-end
-
---- Invokes one required dependency with visible, exact settlement.
---- @param label string Operation-specific callback label.
---- @param fn function|nil Required dependency.
+--- @param fn function Injected dependency.
 --- @param ... any Arguments forwarded to fn.
 --- @return boolean settled True when the callback completed without refusal.
-local function invoke_required(label, fn, ...)
-	if type(fn) ~= "function" then
-		Logger.error(LOG, "%s refused because its callback is unavailable.", tostring(label))
-		return false
-	end
+local function invoke(label, fn, ...)
 	local ok, result = Logger.callback(LOG, label, fn, ...)
 	return ok == true and result ~= false
 end
@@ -106,9 +91,8 @@ end
 --- Writes or clears one native setting through an exact boundary.
 --- @param key string Native settings key.
 --- @param value any Value to write; nil restores absence.
---- @param label string Operation-specific callback label.
 --- @return boolean settled
-local function write_native_setting(key, value, label)
+local function write_native_setting(key, value)
 	if value == nil then
 		return Storage.delete_exact(key) == true
 	end
@@ -124,7 +108,7 @@ local function refresh_menu(deps, label)
 		Logger.error(LOG, "%s refused because update_menu is unavailable.", tostring(label))
 		return false
 	end
-	return invoke_optional(label, deps.update_menu)
+	return invoke(label, deps.update_menu)
 end
 
 --- Persists preferences through the required injected owner.
@@ -138,18 +122,6 @@ local function save_prefs(deps, label)
 	end
 	local ok, saved = Logger.callback(LOG, label, deps.save_prefs)
 	return ok == true and saved == true
-end
-
---- Reads pause state through the injected lifecycle owner and fails closed.
---- @param deps table Global dependencies.
---- @param label string Operation-specific callback label.
---- @return boolean paused
-local function is_paused(deps, label)
-	local script_control = deps.script_control
-	if not script_control or type(script_control.is_paused) ~= "function" then return false end
-	local ok, paused = Logger.callback(LOG, label, script_control.is_paused)
-	if not ok then return true end
-	return paused == true
 end
 
 
@@ -215,7 +187,6 @@ end
 --- @param default_val number|string|nil The fallback default value.
 --- @param schema_key string Value schema key whose declaration the typed value must pass.
 local function generic_numeric_prompt(deps, apply_setting_transaction, title, msg, key, hs_fn, default_val, schema_key)
-	if type(schema_key) ~= "string" then error("generic_numeric_prompt: a value schema key is required", 2) end
 	local state = deps.state
 
 	local current_val = tonumber(state[key])
@@ -331,8 +302,7 @@ function M.new(deps)
 			end
 		end
 		if debt.setting then
-			if write_native_setting(snapshot.key, snapshot.setting_value,
-				"LLM native-setting rollback") then
+			if write_native_setting(snapshot.key, snapshot.setting_value) then
 				-- PreferencesTransaction may republish its last committed candidate
 				-- whenever rollback persistence refuses. Keep this reassertion as debt
 				-- until that owner settles, then perform it once more on the retry.
@@ -342,7 +312,7 @@ function M.new(deps)
 			end
 		end
 		if debt.runtime then
-			if invoke_required("LLM setting runtime rollback", debt.runtime_callback,
+			if invoke("LLM setting runtime rollback", debt.runtime_callback,
 				clone_value(snapshot.runtime_value)) then
 				debt.runtime = false
 			else
@@ -351,7 +321,6 @@ function M.new(deps)
 		end
 
 		if #failures > 0 then
-			setting_recovery_debt = debt
 			Logger.error(LOG,
 				"LLM setting '%s' rollback remains unsettled at: %s.",
 				tostring(snapshot.key), table.concat(failures, ", "))
@@ -448,7 +417,7 @@ function M.new(deps)
 			snapshot = snapshot,
 			publication_guard = options.publication_guard,
 			runtime_callback = runtime_callback,
-			runtime = false,
+			runtime = true,
 			persist = false,
 			setting = false,
 			menu = false,
@@ -465,8 +434,7 @@ function M.new(deps)
 
 		local candidate = clone_value(options.value)
 		setting_generation = setting_generation + 1
-		debt.runtime = true
-		if not invoke_required("LLM setting runtime sync", runtime_callback,
+		if not invoke("LLM setting runtime sync", runtime_callback,
 			clone_value(candidate)) then
 			return reject_transition("runtime sync")
 		end
@@ -493,8 +461,7 @@ function M.new(deps)
 
 		if options.publish_setting == true then
 			debt.setting = true
-			if not write_native_setting(options.key, candidate,
-				"LLM native-setting publication") then
+			if not write_native_setting(options.key, candidate) then
 				return reject_transition("native-setting publication")
 			end
 		end
@@ -504,7 +471,6 @@ function M.new(deps)
 			return reject_transition("menu refresh")
 		end
 
-		setting_recovery_debt = nil
 		Logger.info(LOG, "LLM setting '%s' committed successfully.", tostring(options.key))
 		return true
 	end
@@ -537,7 +503,7 @@ function M.new(deps)
 					require("settings.engine.keys").KEY.LLM_TRIGGER_DEBOUNCE_MS, raw)
 				if typed_ms == nil then return false end
 				new_val = typed_ms
-				if new_val >= 0 then new_val = new_val / 1000 end
+				if new_val ~= -1 then new_val = new_val / 1000 end
 			end
 			
 			if new_val and is_finite_number(new_val) and new_val >= -1 then
@@ -775,7 +741,8 @@ function M.new(deps)
 		return commit_port()
 	end
 
-	--- Dynamic builder for modifier menus.
+	--- Dynamic builder for modifier menus. A pause stops typing, not configuration
+	--- (EDD-1): every choice stays clickable while the driver is paused.
 	local function build_modifier_menu(key, default_mods, hs_fn)
 		local current_mods = Storage.get(key)
 		-- Fail closed on a non-table (corrupt/AHK-migrated plist): table.concat on a
@@ -795,7 +762,6 @@ function M.new(deps)
 			current_mods = default_mods
 		end
 		local current_str = table.concat(current_mods, "+")
-		local paused = is_paused(deps, "Modifier menu pause-state read")
 
 		-- Each choice reads as its glyphs and the shared key name table's names
 		-- (« ⇧⌘ Maj + Cmd »), translated like every other row.
@@ -821,7 +787,7 @@ function M.new(deps)
 			key_rows[#key_rows + 1] = {
 				label = opt.title,
 				checked = (table.concat(opt.mods, "+") == current_str) or nil,
-				action = not paused and function() return apply_modifiers(opt.mods) end or nil,
+				action = function() return apply_modifiers(opt.mods) end,
 			}
 		end
 		local rows = ManifestMenu.template_rows("llm_modifier_picker_frame", {
@@ -830,7 +796,6 @@ function M.new(deps)
 		}, {
 			llm_modifier_disabled_checked = function() return current_str == "none" end,
 			llm_modifier_none_checked = function() return current_str == "" end,
-			llm_modifier_ready = function() return not paused end,
 		}, { ["llm_modifier_key_rows"] = function() return key_rows end })
 		if not rows then return {} end
 		local menu = ManifestMenu.render_rows(rows, "llm_modifier_picker_frame")

@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Tray Menu / Metrics Vault Rows
 ; DESCRIPTION:
-; What the vault rows of the Metrics submenu do: show a new recovery code
-; (creating the vault the first time), transfer the statistics to a new
+; What the vault rows of the Metrics submenu do: say what is still to be done for
+; the vault, show a new recovery code, transfer the statistics to a new
 ; computer, import them there, and keep a copy in a chosen folder. The mirror of
 ; _shared/metrics/engine/view/vault_commands.lua, which macOS and Linux run.
 ;
@@ -51,9 +51,15 @@ _KL_VaultMenu_Filter() {
 }
 
 ; Shows the code in a question that waits for no one: the menu's thread goes on.
-_KL_VaultMenu_ShowCode(Title, Body, CopyLabel, OnCopy) {
+_KL_VaultMenu_ShowCode(Title, Body, CopyLabel, OnCopy, OnClosed) {
 	ChoiceQuestion_AskAmong(Title, Body, [t("common.close"), CopyLabel],
-		(Label) => Label == CopyLabel ? OnCopy.Call() : 0)
+		_KL_VaultMenu_CodeAnswered.Bind(CopyLabel, OnCopy, OnClosed))
+}
+
+_KL_VaultMenu_CodeAnswered(CopyLabel, OnCopy, OnClosed, Label) {
+	if Label == CopyLabel
+		OnCopy.Call()
+	OnClosed.Call()
 }
 
 ; @returns {String} The typed text, "" when cancelled.
@@ -89,8 +95,15 @@ _KL_VaultMenu_Usable() {
 
 _KL_VaultMenu_Reveal(Code) {
 	_KL_VaultMenu_Port("show_code", _KL_VaultMenu_Text("vault_title"), _KL_VaultMenu_Text("vault_code", Code),
-		_KL_VaultMenu_Text("vault_copy_code"), _KL_VaultMenu_Copy.Bind(Code))
+		_KL_VaultMenu_Text("vault_copy_code"), _KL_VaultMenu_Copy.Bind(Code), _KL_VaultMenu_AskNoted)
 	return true
+}
+
+; The reminder stays until a person says that the code is noted.
+_KL_VaultMenu_AskNoted() {
+	if _KL_VaultMenu_Port("confirm", _KL_VaultMenu_Text("vault_title"), _KL_VaultMenu_Text("vault_ask_noted"))
+		KL_VaultKeeper_Note()
+	_KL_VaultMenu_Port("changed")
 }
 
 _KL_VaultMenu_Copy(Code) {
@@ -98,21 +111,63 @@ _KL_VaultMenu_Copy(Code) {
 		LoggerError("Keystats", "The recovery code could not be put on the clipboard.")
 }
 
-; Creates the vault after its question and shows its code.
+; Creates the vault and shows its code.
 _KL_VaultMenu_Create() {
-	if !_KL_VaultMenu_Port("confirm", _KL_VaultMenu_Text("vault_title"), _KL_VaultMenu_Text("vault_create"))
-		return false
-	Code := KL_Vault_Create(&Reason)
-	if Code == ""
-		return _KL_VaultMenu_Refuse(Reason, "vault_unavailable")
-	_KL_VaultMenu_Port("opened")
+	if !KL_VaultKeeper_Create(&Reason)
+		return _KL_VaultMenu_Refuse(Reason, KL_Enc_IsSealing() ? "vault_former" : "vault_clear")
 	_KL_VaultMenu_Port("changed")
-	return _KL_VaultMenu_Reveal(Code)
+	return _KL_VaultMenu_RevealNew()
+}
+
+; Replaces the recovery code and shows the new one.
+_KL_VaultMenu_RevealNew() {
+	Code := KL_Vault_RenewRecovery(&Reason)
+	return Code == "" ? _KL_VaultMenu_Refuse(Reason, "vault_unavailable") : _KL_VaultMenu_Reveal(Code)
 }
 
 ; Whether this device's metrics have no vault yet.
 KL_VaultMenu_Absent() {
 	return KL_VAULT_State == "" || KL_VAULT_State == "absent"
+}
+
+; What is still to be done for the vault: "code" to note its recovery code,
+; "recovery" to type it here, "clear" or "former" when the vault cannot open, or "".
+KL_VaultMenu_Notice() {
+	if KL_VAULT_State == "unlocked"
+		return KL_VaultKeeper_IsNoted() ? "" : "code"
+	return KL_VAULT_LockedReason == "needs-recovery" ? "recovery" : _KL_VaultMenu_Unsealed()
+}
+
+; What becomes of the statistics while the vault is not open: "former" when they are
+; sealed under the former key, "clear" otherwise.
+_KL_VaultMenu_Unsealed() {
+	return KL_Enc_IsSealing() ? "former" : "clear"
+}
+
+; List provider: the row of that notice, or none.
+KL_VaultMenu_NoticeRows() {
+	Notice := KL_VaultMenu_Notice()
+	if Notice == ""
+		return []
+	Rows := MenuRenderer_TemplateRows("metrics_vault_notice_rows", Map(MenuCommand.VAULT_NOTICE, KL_VaultMenu_AnswerNotice),
+		Map("vault_notice_is_code", (*) => Notice == "code", "vault_notice_is_recovery", (*) => Notice == "recovery",
+			"vault_notice_is_clear", (*) => Notice == "clear", "vault_notice_is_former", (*) => Notice == "former"), Map())
+	return Rows is Array ? Rows : []
+}
+
+; What the notice's own row does.
+KL_VaultMenu_AnswerNotice(*) {
+	Notice := KL_VaultMenu_Notice()
+	if Notice == "code"
+		return KL_VaultMenu_ShowNewCode()
+	if Notice == "recovery"
+		return _KL_VaultMenu_Unlock()
+	if Notice == ""
+		return false
+	_KL_VaultMenu_Port("inform", _KL_VaultMenu_Text("vault_title"), _KL_VaultMenu_Text(Notice == "former" ? "vault_former" : "vault_clear"))
+	KL_VaultKeeper_Retry()
+	_KL_VaultMenu_Port("changed")
+	return true
 }
 
 ; « Show a new recovery code… »
@@ -121,10 +176,11 @@ KL_VaultMenu_ShowNewCode(*) {
 		return false
 	if KL_VaultMenu_Absent()
 		return _KL_VaultMenu_Create()
-	if !_KL_VaultMenu_Port("confirm", _KL_VaultMenu_Text("vault_title"), _KL_VaultMenu_Text("vault_renew"))
+	; Nobody holds a code that was never noted: replacing it needs no question
+	if KL_VaultKeeper_IsNoted()
+		&& !_KL_VaultMenu_Port("confirm", _KL_VaultMenu_Text("vault_title"), _KL_VaultMenu_Text("vault_renew"))
 		return false
-	Code := KL_Vault_RenewRecovery(&Reason)
-	return Code == "" ? _KL_VaultMenu_Refuse(Reason, "vault_unavailable") : _KL_VaultMenu_Reveal(Code)
+	return _KL_VaultMenu_RevealNew()
 }
 
 ; « Transfer my statistics to a new computer… »
@@ -155,6 +211,8 @@ _KL_VaultMenu_Unlock() {
 		return false
 	if !KL_Vault_UnlockWithRecovery(Code, &Reason)
 		return _KL_VaultMenu_Refuse(Reason, "vault_unavailable")
+	; Whoever typed the code has it
+	KL_VaultKeeper_Note()
 	_KL_VaultMenu_Port("opened")
 	_KL_VaultMenu_Port("changed")
 	_KL_VaultMenu_Port("inform", _KL_VaultMenu_Text("vault_title"), _KL_VaultMenu_Text("vault_opened"))

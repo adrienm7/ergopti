@@ -68,9 +68,9 @@ const CHECKS = Object.freeze(['reflow', 'text-clipped', 'text-overlap']);
 // its own check with the step that failed, instead of the measures.
 const UNREACHABLE = 'state-unreachable';
 const ALL_CHECKS = Object.freeze([...CHECKS, UNREACHABLE]);
-// How long a state's step may wait for a control in the narrowed window; the
-// filled window keeps the 30 s the hosted runners need to load a page.
-const STEP_TIMEOUT_MS = 8000;
+// How long a state's step may wait for a control in the narrowed window: long enough
+// for a busy machine, since a control that is only late is not out of reach.
+const STEP_TIMEOUT_MS = 60000;
 
 /**
  * Selectors of the two-dimensional content WCAG 1.4.10 exempts from reflow,

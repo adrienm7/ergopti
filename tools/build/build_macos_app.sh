@@ -184,7 +184,7 @@ require_cmd() {
 
 # The Go that compiles the proxy sign-in relay. A release takes the pin CI puts
 # on PATH and requires it. A developer app runs on a Mac nobody installs Go on,
-# so it asks tools/dev/macos_dev_go.py for the pinned private copy. The relay
+# so it asks tools/dev/run-app/macos_dev_go.py for the pinned private copy. The relay
 # only serves a proxy that demands NTLM or Negotiate and the driver already
 # reports its absence (not_installed), so a developer app without a reachable
 # download says so and is built without it.
@@ -195,7 +195,7 @@ resolve_relay_go() {
 		require_cmd go
 		return
 	fi
-	if RELAY_GO="$(python3 "$REPO_ROOT/tools/dev/macos_dev_go.py")"; then
+	if RELAY_GO="$(python3 "$REPO_ROOT/tools/dev/run-app/macos_dev_go.py")"; then
 		log "Proxy sign-in relay compiler: $RELAY_GO"
 		return
 	fi
@@ -449,7 +449,7 @@ assemble_native_runtime() {
 	cp "$launcher_bin" "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	chmod +x "$APP_PATH/Contents/MacOS/ErgoptiAutomationQuery"
 	# The read-only helper ships in both full bundles and the source-run runtime.
-	local switcher_source="$REPO_ROOT/apps/ergoptia/src/macos/shortcuts/native/SystemSwitcherState.swift"
+	local switcher_source="$REPO_ROOT/apps/ergoptia/src/macos/platform/script_native/SystemSwitcherState.swift"
 	local switcher_build="$BUILD_DIR/system-switcher-state"
 	mkdir -p "$switcher_build"
 	local arch
@@ -654,6 +654,14 @@ assemble_app() {
 	# tools/test/test-macos-bundle-payload.cjs proves every runtime reference
 	# still resolves in this set.
 	node "$REPO_ROOT/tools/build/macos-bundle-payload.cjs" stage "$REPO_ROOT" "$static_root"
+	# The droplets' compiled AppleScript comes from the source just staged, never
+	# from the repository: a committed one kept a password on the command line
+	# after its source was fixed. Before codesign seals the resources.
+	local action
+	for action in compile verify; do
+		python3 "$REPO_ROOT/tools/build/compile-macos-applescripts.py" "$action" "$app_root/macos" \
+			|| fail "The bundled AppleScripts failed to $action."
+	done
 	# What the swap script of an installed version looks for in this one.
 	bash "$REPO_ROOT/tools/build/add-macos-published-update-probes.sh" "$res" "$app_root/macos" \
 		|| fail "The probes of the published updaters could not be added."
@@ -1116,7 +1124,7 @@ main() {
 	[[ $# -eq 0 ]] || fail "Expected no arguments or --native-helper-only."
 	check_dev_source_configuration
 	select_launcher_archs
-	for cmd in curl unzip zip ditto tar swift xcrun awk lipo codesign iconutil sips plutil shasum git node python3; do
+	for cmd in curl unzip zip ditto tar swift xcrun awk lipo codesign iconutil sips plutil shasum git node python3 osacompile osadecompile; do
 		require_cmd "$cmd"
 	done
 	resolve_relay_go

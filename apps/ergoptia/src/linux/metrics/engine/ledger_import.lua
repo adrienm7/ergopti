@@ -43,6 +43,7 @@ local M = {}
 local Json = require("core.text.engine.json")
 local Queries = require("metrics.engine.queries")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
+local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local MetricsLedger = require("metrics.engine.ledger")
 local Timings = require("core.timing.engine.timings")
 
@@ -67,6 +68,10 @@ M.IMPORT_BYTES_PER_STEP = Timings.count("limits", "ledger_import_step_bytes")
 
 --- Meta key marking a device whose raw rows are ahead of its aggregates.
 M.PENDING_PREFIX = "linux_ledger_import_pending:"
+
+--- Meta key of a device with sealed rows no key opens here; its value is the keys
+--- that were tried (text_cipher.readable_keys).
+M.UNREAD_PREFIX = "linux_ledger_unread:"
 
 local DIGEST_PATTERN = "^" .. string.rep("%x", 64) .. "$"
 
@@ -283,7 +288,7 @@ end
 ---   store { query_rows, exec_sql },
 ---   fs { list(path), read(path) -> content, status, stat(path) -> { size, ino, mtime }|nil,
 ---        read_range(path, offset, length) -> string|nil },
----   digest_stream fun():table|nil, rebuild fun(device_id):string|nil,string|nil,
+---   digest_stream fun():table|nil, rebuild fun(device_id):string,number, readable_keys fun():string,
 ---   now_ts fun():string, logger table }
 --- @return table importer
 function M.new(opts)
@@ -415,12 +420,20 @@ function M.new(opts)
 		local is_pending, readable = pending(device_id)
 		if not readable then return "failed" end
 		if not is_pending then return "idle" end
-		local ok, sql, reason = pcall(opts.rebuild, device_id)
+		local ok, sql, unread = pcall(opts.rebuild, device_id)
 		if not ok or type(sql) ~= "string" then
-			warn_once(device_id, "its aggregates cannot be rebuilt (" .. tostring(ok and reason or sql) .. ")")
+			warn_once(device_id, "its aggregates cannot be rebuilt (" .. tostring(ok and unread or sql) .. ")")
 			return "failed"
 		end
-		local script = "BEGIN IMMEDIATE;\n" .. sql .. "\n"
+		local unread_key = SqliteCommand.escape_literal(M.UNREAD_PREFIX .. device_id)
+		local mark = string.format("DELETE FROM meta WHERE key='%s';\n", unread_key)
+		if unread > 0 then
+			logger.warn(LOG, "Device %s: %d sealed row(s) no key opens here; the recovery code of its vault opens them.",
+				device_id, unread)
+			mark = string.format("INSERT OR REPLACE INTO meta(key,value) VALUES('%s','%s');\n", unread_key,
+				SqliteCommand.escape_literal(opts.readable_keys()))
+		end
+		local script = "BEGIN IMMEDIATE;\n" .. sql .. "\n" .. mark
 			.. string.format("DELETE FROM meta WHERE key='%s';\n", SqliteCommand.escape_literal(M.PENDING_PREFIX .. device_id))
 			.. Queries.render("meta.rev_bump", "cli_json") .. "\nCOMMIT;"
 		if store.exec_sql(script) ~= true then
@@ -449,6 +462,22 @@ function M.new(opts)
 			created_at = type(obj.created_at) == "string" and obj.created_at or opts.now_ts() }
 	end
 
+	--- Why a folder's ledger waits for a newer app; nil when this one reads it.
+	local function newer_ledger(path, stat)
+		local head = fs.read_range(path, 0, math.min(stat.size, LedgerVersion.HEAD_BYTES))
+		-- An unreadable ledger is reported by the proof of its prefix.
+		return type(head) == "string" and LedgerVersion.refusal(head) or nil
+	end
+
+	--- Asks for another reading of the devices with sealed rows, when this device
+	--- holds other keys than at the last one.
+	--- @return boolean asked False when the store refused.
+	function self:reread()
+		return store.exec_sql(string.format("INSERT OR REPLACE INTO meta(key,value) SELECT '%s'||substr(key,%d),'1' FROM meta "
+			.. "WHERE substr(key,1,%d)='%s' AND value<>'%s';", M.PENDING_PREFIX, #M.UNREAD_PREFIX + 1, #M.UNREAD_PREFIX,
+			M.UNREAD_PREFIX, SqliteCommand.escape_literal(opts.readable_keys()))) == true
+	end
+
 	--- Advances every foreign device by one bounded slice.
 	--- @return string status "idle" (every device caught up) or "more".
 	--- @return table rebuilt Device ids whose aggregates were rebuilt.
@@ -464,6 +493,7 @@ function M.new(opts)
 				local stat = fs.stat(path)
 				local descriptor, unidentified
 				if stat and stat.size > 0 then descriptor, unidentified = descriptor_of(device_id) end
+				if descriptor then unidentified = newer_ledger(path, stat) end
 				if unidentified then
 					warn_once(device_id, unidentified)
 				elseif descriptor then
@@ -504,7 +534,7 @@ end
 -- ===================================
 -- ===================================
 
---- The file ports of the daemon: the ledger exporter's, plus stat and ranged reads.
+--- The file ports of the daemon: the ledger exporter's, plus stat.
 --- @return table ports
 function M.native_ports()
 	local uv = require("luv")
@@ -514,15 +544,6 @@ function M.native_ports()
 		if not called or type(stat) ~= "table" or stat.type ~= "file" then return nil end
 		local mtime = type(stat.mtime) == "table" and string.format("%d.%09d", stat.mtime.sec, stat.mtime.nsec) or ""
 		return { size = tonumber(stat.size), ino = stat.ino, mtime = mtime }
-	end
-	function ports.read_range(path, offset, length)
-		local handle = io.open(path, "rb")
-		if not handle then return nil end
-		local positioned = handle:seek("set", offset)
-		local bytes = positioned == offset and handle:read(length) or nil
-		handle:close()
-		if length == 0 then return "" end
-		return bytes
 	end
 	return ports
 end

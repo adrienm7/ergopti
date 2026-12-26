@@ -13,8 +13,8 @@
 ---    pid there once, atomically (temporary file, then rename), so a partial
 ---    write can never read as ready.
 --- 2. Ready means the boot runs: boot complete, or the boot handing over to
----    the user (the Accessibility wait a new signature needs, onboarding).
----    Waiting for the user is healthy; a crash or a hang before it is not.
+---    the user (onboarding). A new signature that lost its Accessibility grant
+---    completes its boot too; a crash or a hang before it does not.
 --- 3. Stale tokens are harmless: the launcher restarts its runtime with the
 ---    same environment, and by then the swap has removed its folder; the write
 ---    then fails and is logged at info level, never as an error.

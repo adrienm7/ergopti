@@ -160,7 +160,7 @@
 			"base_url": "https://api.perplexity.ai/v1",
 			"default_model": "perplexity/sonar",
 			"format": "perplexity_agent",
-			"_source": "https://docs.perplexity.ai/docs/agent-api/quickstart, https://docs.perplexity.ai/api-reference/agent-post, https://docs.perplexity.ai/docs/agent-api/models, https://docs.perplexity.ai/api-reference/models-get, https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/how-to (read 2026-11-01; POST /v1/agent, GET /v1/models lists the ids and declares no authentication; input_image takes a URL of at most 2048 characters, so no screenshot; a reasoning control exists but its per-model behaviour is undocumented, so no dialect). Sonar chat completions support ended on 2026-09-27 (migrate-from-sonar/overview, checked 2026-11-10); this provider was already on the Agent API, so nothing moves. Never called live: no key was available."
+			"_source": "https://docs.perplexity.ai/docs/agent-api/quickstart, https://docs.perplexity.ai/api-reference/agent-post, https://docs.perplexity.ai/docs/agent-api/models, https://docs.perplexity.ai/api-reference/models-get, https://docs.perplexity.ai/docs/agent-api/migrate-from-sonar/how-to (read 2026-11-01; POST /v1/agent, GET /v1/models lists the ids and declares no authentication; input_image takes a URL of at most 2048 characters, so no screenshot; a reasoning control exists but its per-model behavior is undocumented, so no dialect). Sonar chat completions support ended on 2026-09-27 (migrate-from-sonar/overview, checked 2026-11-10); this provider was already on the Agent API, so nothing moves. Never called live: no key was available."
 		},
 		"moonshot": {
 			"label": "Moonshot AI (Kimi)",

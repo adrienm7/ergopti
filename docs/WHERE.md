@@ -19,6 +19,7 @@ this file is current and that every path below exists.
 - Change the Lab (editor, analyzer, generator): [`apps/ergoptia/src/_shared/ui`](../apps/ergoptia/src/_shared/ui)
 - Create a new app or package: [`tools/maintainer`](../tools/maintainer)
 - Declare a repository path: [`manifest/paths.json`](../manifest/paths.json)
+- Change the release stage of a system (alpha, beta, stable): [`manifest/platforms.json`](../manifest/platforms.json)
 - Change a product name: [`manifest/products.json`](../manifest/products.json)
 - Describe a module (module.json format): [`manifest/module.schema.json`](../manifest/module.schema.json)
 - Add or register a JavaScript gate: [`tools/test/features`](../tools/test/features)
@@ -31,6 +32,16 @@ this file is current and that every path below exists.
 
 ## Modules
 
+### actions
+
+Runs the actions a shortcut, a gesture, a held key or a hotstring starts: windows, media, screenshots, text, applications and commands. (package, `@ergopti/actions`)
+
+- The module: [`packages/features/actions`](../packages/features/actions)
+- Change what an action does on Windows: [`packages/features/actions/src/windows/engine/actions.ahk`](../packages/features/actions/src/windows/engine/actions.ahk)
+- Change what an action does on macOS: [`packages/features/actions/src/macos/engine/actions.lua`](../packages/features/actions/src/macos/engine/actions.lua)
+- Change what an action does on Linux: [`packages/features/actions/src/linux/engine/action_handlers.lua`](../packages/features/actions/src/linux/engine/action_handlers.lua)
+- Change the check of the value typed for an action: [`packages/features/actions/src/common/engine/actions/parameter_validation.lua`](../packages/features/actions/src/common/engine/actions/parameter_validation.lua)
+
 ### actions-catalog
 
 The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)
@@ -42,7 +53,7 @@ The actions any Ergopti binding can run on each system: their ids, menu order, e
 
 ### ai
 
-Runs local and remote language models for text prediction: the model catalogue, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
+Runs local and remote language models for text prediction: the model catalog, the Ollama and MLX servers it installs, and the request engine of each driver. (package, `@ergopti/ai`)
 
 - The module: [`packages/services/ai`](../packages/services/ai)
 - Add or change a language model: [`packages/services/ai/catalog/common/models.json`](../packages/services/ai/catalog/common/models.json)
@@ -85,12 +96,12 @@ Reads, writes and gives back the clipboard on each system, so a function can bor
 
 ### corpus
 
-The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register. (package, `@ergopti/corpus`)
+The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their license register. (package, `@ergopti/corpus`)
 
 - The module: [`packages/analysis/corpus`](../packages/analysis/corpus)
 - Change the text corpus: [`packages/analysis/corpus/catalog`](../packages/analysis/corpus/catalog)
 - Add a corpus text in a language: [`packages/analysis/corpus/catalog/languages`](../packages/analysis/corpus/catalog/languages)
-- Record a corpus text's source and licence: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
+- Record a corpus text's source and license: [`packages/analysis/corpus/catalog/common/register.json`](../packages/analysis/corpus/catalog/common/register.json)
 - Pin a corpus text or count table to its download: [`packages/analysis/corpus/catalog/common`](../packages/analysis/corpus/catalog/common)
 
 ### dictionary
@@ -100,9 +111,12 @@ Corrects a finished word that no typed language knows and completes the word bei
 - The module: [`packages/features/dictionary`](../packages/features/dictionary)
 - Tune a threshold or an edit cost: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
 - Change where the layer stays silent: [`packages/features/dictionary/catalog/common/excluded_apps.json`](../packages/features/dictionary/catalog/common/excluded_apps.json)
-- Read a word list's source and licence: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
+- Read a word list's source and license: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
 - Change how a word is corrected or completed (macOS and Linux): [`packages/features/dictionary/src/common/engine`](../packages/features/dictionary/src/common/engine)
 - Change how a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine`](../packages/features/dictionary/src/windows/engine)
+- Tune how words are ranked from the words before them: [`packages/features/dictionary/catalog/languages/context.toml`](../packages/features/dictionary/catalog/languages/context.toml)
+- Keep a word from ever being offered: [`packages/features/dictionary/catalog/languages`](../packages/features/dictionary/catalog/languages)
+- Change how words are predicted and corrected in context (Android): [`packages/features/dictionary/src/android/engine`](../packages/features/dictionary/src/android/engine)
 - Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
 
 ### editor
@@ -155,6 +169,15 @@ Turns a keyboard layout into the files each system installs: the Windows KLC and
 - Change the macOS .keylayout and bundle generator: [`packages/layout/generator/src/macos/keylayout_generation`](../packages/layout/generator/src/macos/keylayout_generation)
 - Change the Linux XKB generator: [`packages/layout/generator/src/linux/xkb_generation`](../packages/layout/generator/src/linux/xkb_generation)
 
+### gestures
+
+Turns touchpad taps and swipes into the actions the user assigned: the shared direction, step and sensitivity rules, and each driver's reader and engine. (package, `@ergopti/gestures`)
+
+- The module: [`packages/features/gestures`](../packages/features/gestures)
+- Change how a swipe direction is decided: [`packages/features/gestures/src/common/direction.lua`](../packages/features/gestures/src/common/direction.lua)
+- Change the steps of a continuous gesture: [`packages/features/gestures/src/common/incremental.lua`](../packages/features/gestures/src/common/incremental.lua)
+- Add a gesture case every driver must replay: [`packages/features/gestures/tests/common/unit`](../packages/features/gestures/tests/common/unit)
+
 ### hotstrings
 
 The shared hotstring engine the macOS and Linux drivers run (matching, cascades, templates, personal sources) and the cross-driver vectors every engine replays. (package, `@ergopti/hotstrings`)
@@ -164,12 +187,12 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
 - Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
-- Change how the browser maps the shipped catalogue onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
+- Change how the browser maps the shipped catalog onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
 - See which families and sections the browser projection holds: [`packages/features/hotstrings/_generated/web/catalogue/index.json`](../packages/features/hotstrings/_generated/web/catalogue/index.json)
 
 ### hotstrings-catalog
 
-The hotstring catalogue every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields. (catalog, `@ergopti/hotstrings-catalog`)
+The hotstring catalog every Ergopti engine loads: the shared rules, the French and English packs, their categories, priorities and defaults, and the personal-info fields. (catalog, `@ergopti/hotstrings-catalog`)
 
 - The module: [`packages/features/hotstrings/catalog`](../packages/features/hotstrings/catalog)
 - Add or change a French hotstring: [`packages/features/hotstrings/catalog/languages/french`](../packages/features/hotstrings/catalog/languages/french)
@@ -181,10 +204,10 @@ The hotstring catalogue every Ergopti engine loads: the shared rules, the French
 
 Text expansion for the browser: type a short trigger and get its long text, with smart casing, Backspace undo and TOML files. No dependency. (package, `@ergopti/hotstrings-web`)
 
-- The module: [`packages/features/hotstrings-web`](../packages/features/hotstrings-web)
-- Change how the browser matches and expands hotstrings: [`packages/features/hotstrings-web/src/web/matcher.ts`](../packages/features/hotstrings-web/src/web/matcher.ts)
-- Change the hotstring TOML reader and writer: [`packages/features/hotstrings-web/src/web/toml.ts`](../packages/features/hotstrings-web/src/web/toml.ts)
-- Change the browser's hotstring editor: [`packages/features/hotstrings-web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings-web/src/web/HotstringEditor.svelte)
+- The module: [`packages/features/hotstrings/web`](../packages/features/hotstrings/web)
+- Change how the browser matches and expands hotstrings: [`packages/features/hotstrings/web/src/web/matcher.ts`](../packages/features/hotstrings/web/src/web/matcher.ts)
+- Change the hotstring TOML reader and writer: [`packages/features/hotstrings/web/src/web/toml.ts`](../packages/features/hotstrings/web/src/web/toml.ts)
+- Change the browser's hotstring editor: [`packages/features/hotstrings/web/src/web/HotstringEditor.svelte`](../packages/features/hotstrings/web/src/web/HotstringEditor.svelte)
 
 ### i18n
 
@@ -195,6 +218,17 @@ Loads the user-facing strings of every locale with their fallback cascade, for t
 - Add a locale or change the locale order: [`packages/services/i18n/catalog/common/locale_order.json`](../packages/services/i18n/catalog/common/locale_order.json)
 - Change how a locale is resolved and falls back: [`packages/services/i18n/src/common/core.lua`](../packages/services/i18n/src/common/core.lua)
 - Change how a WebView page loads its strings: [`packages/services/i18n/src/web/i18n.js`](../packages/services/i18n/src/web/i18n.js)
+
+### keyboard
+
+What the keyboard does beyond typing: CapsWord, the navigation layer, key combinations, keys tapped twice, and the remapping each system needs for them. (package, `@ergopti/keyboard`)
+
+- The module: [`packages/features/keyboard`](../packages/features/keyboard)
+- Change what ends CapsWord: [`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua`](../packages/features/keyboard/src/common/engine/caps_word_auto_off.lua)
+- Change the pairs of symbols typed around a selection: [`packages/features/keyboard/catalog/common/wrap_symbols/wrap_symbols.json`](../packages/features/keyboard/catalog/common/wrap_symbols/wrap_symbols.json)
+- Change a key on Windows: [`packages/features/keyboard/src/windows/engine/keys`](../packages/features/keyboard/src/windows/engine/keys)
+- Change the rules given to Karabiner on macOS: [`packages/features/keyboard/src/macos/engine/runtime/generator.lua`](../packages/features/keyboard/src/macos/engine/runtime/generator.lua)
+- Change the navigation layer on Linux: [`packages/features/keyboard/src/linux/engine/layers/nav_layer.lua`](../packages/features/keyboard/src/linux/engine/layers/nav_layer.lua)
 
 ### keyboard-web
 
@@ -212,11 +246,11 @@ Draw any macOS .keylayout keyboard layout on any common keyboard (ISO, ANSI, Erg
 - Change the customization step (layers, remaps, legends): [`packages/layout/keyviz/src/common/view_model.js`](../packages/layout/keyviz/src/common/view_model.js)
 - Change the SVG and table drawing: [`packages/layout/keyviz/src/common/render.js`](../packages/layout/keyviz/src/common/render.js)
 - Change the interactive board (keys, selectors, exports): [`packages/layout/keyviz/src/web`](../packages/layout/keyviz/src/web)
-- Change the board's colours and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
+- Change the board's colors and sizes: [`packages/layout/keyviz/src/web/keyviz.css`](../packages/layout/keyviz/src/web/keyviz.css)
 
 ### lab
 
-The layout workshop of the app window and of the site's /lab page: it assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page. (app, `@ergopti/lab`)
+The layout workshop of the app window and of the site's /lab page. It assembles the editor, keyviz, the analyzer and the optimizer into the editor page and the try-a-layout page. (app, `@ergopti/lab`)
 
 - The module: [`apps/lab`](../apps/lab)
 - Change the Lab's layout editor page: [`apps/lab/src/web/layout_editor/editor_page.js`](../apps/lab/src/web/layout_editor/editor_page.js)
@@ -252,11 +286,22 @@ Typing and app-use metrics: the shared engine, the keystats store's SQL and quer
 
 ### optimizer
 
-Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimiser page. (package, `@ergopti/optimizer`)
+Searches for better keyboard layouts by swapping keys under the analyzer's score, for the Lab and the site optimizer page. (package, `@ergopti/optimizer`)
 
 - The module: [`packages/analysis/optimizer`](../packages/analysis/optimizer)
 - Change the layout optimizer's search: [`packages/analysis/optimizer/src/common/optimizer_core.js`](../packages/analysis/optimizer/src/common/optimizer_core.js)
 - Change the layout optimizer page: [`packages/analysis/optimizer/src/web`](../packages/analysis/optimizer/src/web)
+
+### shortcuts
+
+Runs an action from the keys the user chose: single shortcuts, double taps and sequences, with the anti-sleep mode, the auto-click and the timed pause. (package, `@ergopti/shortcuts`)
+
+- The module: [`packages/features/shortcuts`](../packages/features/shortcuts)
+- Change how a shortcut sequence is recognized: [`packages/features/shortcuts/src/common/engine/sequences/engine.lua`](../packages/features/shortcuts/src/common/engine/sequences/engine.lua)
+- Change the anti-sleep presets: [`packages/features/shortcuts/catalog/common/keep_awake_presets.json`](../packages/features/shortcuts/catalog/common/keep_awake_presets.json)
+- Change a shortcut on Windows: [`packages/features/shortcuts/src/windows/engine/physical_slots.ahk`](../packages/features/shortcuts/src/windows/engine/physical_slots.ahk)
+- Change a shortcut on macOS: [`packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua)
+- Change a shortcut on Linux: [`packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua`](../packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua)
 
 ### site
 
@@ -291,3 +336,13 @@ The promotional film and the README feature GIFs, rendered with Remotion from th
 - Change a scene of the promotional video: [`apps/video/src/common/scenes`](../apps/video/src/common/scenes)
 - Change the order or length of the video's scenes: [`apps/video/catalog/common/timeline.json`](../apps/video/catalog/common/timeline.json)
 - Change the video's real-capture scenarios: [`apps/video/catalog/platforms/windows/scenarios.json`](../apps/video/catalog/platforms/windows/scenarios.json)
+
+### workflows
+
+Runs the sequences of steps a user builds: keys, text, clicks, waits, screen checks and commands, with one model and one interpreter for the three systems. (package, `@ergopti/workflows`)
+
+- The module: [`packages/features/workflows`](../packages/features/workflows)
+- Add a kind of step to the workflows: [`packages/features/workflows/catalog/common/steps.json`](../packages/features/workflows/catalog/common/steps.json)
+- Change how a workflow runs: [`packages/features/workflows/src/common/engine/interpreter.lua`](../packages/features/workflows/src/common/engine/interpreter.lua)
+- Change how a workflow runs on Windows: [`packages/features/workflows/src/windows/engine/interpreter.ahk`](../packages/features/workflows/src/windows/engine/interpreter.ahk)
+- Add a workflow case every driver must replay: [`packages/features/workflows/tests/common/unit`](../packages/features/workflows/tests/common/unit)

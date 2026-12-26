@@ -30,13 +30,14 @@
  *    hotstrings, never the whole catalogue by default.
  * 5. The engine's cascade and collision priority: an expansion's text may
  *    complete further hotstrings (up to cascade_max_arrows, one net edit),
- *    triggers are arbitrated by priority (individual > section > file >
- *    source tier), then by length, and an entry that changes nothing (a mask)
+ *    triggers are arbitrated by length, then by priority (individual > section >
+ *    file > source tier), and an entry that changes nothing (a mask)
  *    blocks the ones below it, as matcher/init.lua does.
  * ==============================================================================
  */
 
 // A classic script's top-level var is a global of the page (and of a vm context).
+/* global LAYOUT_FORWARD_TYPING */
 // eslint-disable-next-line no-unused-vars
 var LAYOUT_SHORTCUT_TYPING = (function () {
 	'use strict';
@@ -171,6 +172,15 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		if (c.codePointAt(0) > 127) return true;
 		return c === '@' || /^[A-Za-z0-9_]$/.test(c);
 	}
+
+	// What the expander (forward_typing.js, which a page loads beside this file) reads
+	// of these rules, through the registry.
+	const RULES = Object.freeze({
+		lowerChar,
+		trigLower,
+		isWordChar,
+		bufferMaxChars: BUFFER_MAX_CHARS
+	});
 
 	// ====================================
 	// ====================================
@@ -354,8 +364,8 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			}
 		}
 		// The matcher's buckets: by the trigger's last code point (folded),
-		// higher collision priority first, then longest, then registration order
-		// (matcher/init.lua: priority is primary, length arbitrates a tie).
+		// longest first, then higher collision priority, then registration order
+		// (matcher/init.lua: length is primary, priority arbitrates a tie).
 		const byTail = new Map();
 		// The final end-character entries alone: the only ones that can hold an
 		// immediate entry back (matcher/init.lua final_end_outranks), so that scan
@@ -380,11 +390,12 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		// These buckets are filled in sequence order, and the sort is stable: a tie
 		// keeps the mapping written first.
 		for (const list of byTail.values())
-			list.sort((a, b) => b.priority - a.priority || b.tcps.length - a.tcps.length);
+			list.sort((a, b) => b.tcps.length - a.tcps.length || b.priority - a.priority);
 		// The character that completes a trigger without staying in the text: the
 		// magic key when it is one, else the first the user's slots swallow.
 		const consumeChar = consumed.has(MARKER) ? MARKER : (consumed.values().next().value ?? null);
 		const registry = {
+			rules: RULES,
 			variants,
 			byTail,
 			byTailFinal,
@@ -424,7 +435,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			const terminator = v.auto ? null : endChar;
 			const window = v.ocps.slice();
 			if (terminator !== null) window.push(terminator);
-			runChain(registry, window, terminator, v, window.length);
+			LAYOUT_FORWARD_TYPING.runChain(registry, window, terminator, v, window.length);
 			if (terminator !== null) window.pop();
 			// A chain that stopped after its first step, or that gives the output
 			// back unchanged, has no net output to advertise.
@@ -447,218 +458,9 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 
 	// ====================================
 	// ====================================
-	// ======= 4/ Forward expansion =======
+	// ======= 4/ Clean text to keys ======
 	// ====================================
 	// ====================================
-
-	/** Whether a variant's trigger ends the buffer at `end`, its boundary kept. */
-	function tailMatches(v, text, start, end) {
-		const n = v.tcps.length;
-		const from = end - n;
-		if (from < start) return false;
-		for (let k = 0; k < n; k++) {
-			const b = text[from + k];
-			if (v.mode === 'fold' ? lowerChar(b) !== v.tfold[k] : b !== v.tcps[k]) return false;
-		}
-		// The start of the buffer is a word boundary (a text start, or a reset).
-		return !(v.word && from > start && isWordChar(text[from - 1]));
-	}
-
-	/** Whether the typed trigger already is the variant's output (it changes nothing). */
-	function typedIs(v, text, end) {
-		const from = end - v.tcps.length;
-		for (let k = 0; k < v.ocps.length; k++) if (text[from + k] !== v.ocps[k]) return false;
-		return true;
-	}
-
-	/**
-	 * The first variant of a path ending the buffer at `end`, in the matcher's
-	 * order (priority, then longest). A variant whose output is the text it
-	 * would replace is a mask: it wins with no edit and nothing below it fires
-	 * (best_match_at).
-	 * @returns {{v: object, noop: boolean}|null}
-	 */
-	function matchAt(registry, text, start, end, auto) {
-		if (end <= start) return null;
-		const bucket = registry.byTail.get(lowerChar(text[end - 1]));
-		if (!bucket) return null;
-		for (const v of bucket) {
-			if (v.auto !== auto || !tailMatches(v, text, start, end)) continue;
-			return { v, noop: v.ocps.length === v.tcps.length && typedIs(v, text, end) };
-		}
-		return null;
-	}
-
-	/**
-	 * Whether a final end-character entry holds an immediate candidate back: the
-	 * auto entry would fire on the last letter, before the end character that
-	 * the final entry of strictly higher priority, of any length, is waiting for
-	 * (matcher/init.lua final_end_outranks).
-	 */
-	function finalEndOutranks(registry, text, start, end, autoV) {
-		const bucket = registry.byTailFinal.get(lowerChar(text[end - 1]));
-		if (!bucket) return false;
-		for (const v of bucket)
-			if (v.priority > autoV.priority && tailMatches(v, text, start, end)) return true;
-		return false;
-	}
-
-	/**
-	 * What the matcher fires after the last character of the buffer
-	 * (matcher/init.lua select_match): the immediate path, or an end character's
-	 * path, the higher priority then the strictly longer trigger winning
-	 * (matcher/init.lua end_beats_auto).
-	 * @param {object} registry - From compile.
-	 * @param {string[]} text - The buffer, its last element the character just typed.
-	 * @param {number} start - Where the buffer starts.
-	 * @param {boolean} isTerminator - Whether that character is an end character.
-	 * @param {boolean} claimed - Whether a final entry that changed nothing claims
-	 *   the text, so no end-character path may fire.
-	 * @returns {{v: object, viaEnd: boolean, erase: number}|{noop: true}|null}
-	 */
-	function select(registry, text, start, isTerminator, claimed) {
-		const len = text.length;
-		let auto = matchAt(registry, text, start, len, true);
-		if (auto && finalEndOutranks(registry, text, start, len, auto.v)) auto = null;
-		let end = null;
-		let stripped = 0;
-		if (isTerminator && !claimed) {
-			const c = text[len - 1];
-			let body = len - 1;
-			// The French « : » and « ; » come after a no-break space that is not
-			// part of the trigger.
-			if ((c === ':' || c === ';') && (text[body - 1] === NBSP || text[body - 1] === NNBSP)) {
-				body -= 1;
-				stripped = 1;
-			}
-			end = matchAt(registry, text, start, body, false);
-		}
-		// A mask (an entry that changes nothing) wins with no edit; only an
-		// immediate final one claims its text against the next end character.
-		if (end && (!auto || endBeatsAuto(end.v, auto.v))) {
-			if (end.noop) return null;
-			return { v: end.v, viaEnd: true, erase: end.v.tcps.length + stripped + 1 };
-		}
-		if (auto) {
-			if (auto.noop) return auto.v.final ? { noop: true } : null;
-			return { v: auto.v, viaEnd: false, erase: auto.v.tcps.length };
-		}
-		return null;
-	}
-
-	/**
-	 * Whether an end-character winner beats the immediate one: a strictly higher
-	 * priority, or an equal one and a strictly longer trigger (matcher/init.lua
-	 * end_beats_auto).
-	 */
-	function endBeatsAuto(endV, autoV) {
-		// One expression, so no branch re-tests an inequality its guard implies.
-		return (
-			endV.priority > autoV.priority ||
-			(endV.priority === autoV.priority && endV.tcps.length > autoV.tcps.length)
-		);
-	}
-
-	/**
-	 * The cascade after a first step already applied to `window` (the buffer
-	 * from its start, the carried end character last): the text an expansion
-	 * produced may complete one more hotstring, until the chain holds the
-	 * registry's bound, a final step ends it, nothing matches, a rule would fire
-	 * a second time, or an immediate rule would swallow the carried end
-	 * character (matcher/init.lua cascade and matcher/cascade.lua).
-	 * @param {object} registry - From compile.
-	 * @param {string[]} window - Edited in place.
-	 * @param {string|null} terminator - The end character the chain carries.
-	 * @param {object} first - The first step's variant.
-	 * @param {number} stable - How many leading characters the first step left.
-	 * @returns {{stable: number, last: object, steps: number}}
-	 */
-	function runChain(registry, window, terminator, first, stable) {
-		// A rule may fire once per chain (matcher/init.lua spec_key): its lower
-		// trigger and the path it took identify it.
-		const seen = new Map();
-		const claim = (v) => {
-			const key = trigLower(v.trigger);
-			const modes = seen.get(key) || new Set();
-			if (modes.has(v.auto)) return false;
-			modes.add(v.auto);
-			seen.set(key, modes);
-			return true;
-		};
-		claim(first);
-		let last = first;
-		let steps = 1;
-		let untouched = stable;
-		while (steps < registry.maxArrows && !last.final) {
-			const next = select(registry, window, 0, terminator !== null, false);
-			if (!next || next.noop) break;
-			if (terminator !== null && !next.viaEnd) break;
-			if (!claim(next.v)) break;
-			window.splice(Math.max(0, window.length - next.erase));
-			untouched = Math.min(untouched, window.length);
-			for (const o of next.v.ocps) window.push(o);
-			if (terminator !== null) window.push(terminator);
-			last = next.v;
-			steps += 1;
-		}
-		return { stable: untouched, last, steps };
-	}
-
-	/**
-	 * A new expander's state: the text so far and where its buffer starts. The
-	 * `finalNoop` flag is set only when a final entry claims the text, so its
-	 * absence is what « nothing claimed it » means.
-	 */
-	function newState() {
-		return { text: [], start: 0, last: null };
-	}
-
-	/**
-	 * Types one character, as the engine's on_char then apply_expansion do: the
-	 * expansion and the cascade it starts are one net edit.
-	 * @returns {object|null} The fire ({at, erased, variant, steps}), or null.
-	 */
-	function typeChar(registry, state, c) {
-		const text = state.text;
-		text.push(c);
-		state.last = null;
-		state.start = Math.max(state.start, text.length - BUFFER_MAX_CHARS);
-		const claimed = state.finalNoop === true;
-		state.finalNoop = false;
-		const isEnd = registry.endChars.has(c) || registry.consumed.has(c);
-		const sel = select(registry, text, state.start, isEnd, claimed);
-		if (sel && sel.noop) state.finalNoop = true;
-		if (!sel || sel.noop) return null;
-		// The chain runs on a copy of the buffer: one net edit reaches the text.
-		const window = text.slice(state.start);
-		const original = window.slice();
-		const terminator = sel.viaEnd ? c : null;
-		window.splice(window.length - sel.erase);
-		const stable = window.length;
-		for (const o of sel.v.ocps) window.push(o);
-		if (terminator !== null) window.push(terminator);
-		const run = runChain(registry, window, terminator, sel.v, stable);
-		// A swallowed end character is carried through the chain, dropped once.
-		if (terminator !== null && registry.consumed.has(c)) window.pop();
-		const at = state.start + run.stable;
-		const erased = original.slice(run.stable);
-		text.splice(at);
-		for (const o of window.slice(run.stable)) text.push(o);
-		state.last = { at, erased, previousStart: state.start, variant: sel.v, steps: run.steps };
-		// A final_result expansion resets the buffer at a word boundary.
-		if (run.last.final) state.start = text.length;
-		return state.last;
-	}
-
-	/** Undoes the last fire by one Backspace: the typed text comes back. */
-	function undo(state) {
-		const last = state.last;
-		if (!last) throw new ShortcutTypingError('undo_without_fire', 'nothing to undo');
-		state.text.splice(last.at);
-		for (const c of last.erased) state.text.push(c);
-		state.start = last.previousStart;
-		state.last = null;
-	}
 
 	/**
 	 * Types a stream through the hotstrings, as a driver does.
@@ -671,19 +473,15 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	 */
 	function expand(stream, registry, undos) {
 		const after = new Set(undos);
+		const { newState, typeChar, undo } = LAYOUT_FORWARD_TYPING;
 		const state = newState();
 		Array.from(stream).forEach((c, i) => {
 			typeChar(registry, state, c);
-			if (after.has(i)) undo(state);
+			if (after.has(i) && !undo(state))
+				throw new ShortcutTypingError('undo_without_fire', 'nothing to undo');
 		});
 		return state.text.join('');
 	}
-
-	// ====================================
-	// ====================================
-	// ======= 5/ Clean text to keys ======
-	// ====================================
-	// ====================================
 
 	/**
 	 * Every replacement that may start at `i`: its variant, the keys typed and
@@ -762,8 +560,9 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	}
 
 	/**
-	 * Types a candidate's keys on the live state: every key before the last has to
-	 * fire nothing, and the last one has to fire and give the text back.
+	 * Types a candidate's keys on the live state: the last one has to fire and give
+	 * the text back. One before it may fire a shorter hotstring, which the last
+	 * takes back.
 	 * @param {object} registry - From compile.
 	 * @param {object} state - The expander's state, edited in place.
 	 * @param {string[]} clean - The clean text, by code point.
@@ -771,10 +570,27 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	 * @returns {boolean} Whether typing those keys gives the text back.
 	 */
 	function proves(registry, state, clean, candidate) {
-		const keys = candidate.typed;
-		for (const key of keys.slice(0, -1)) if (typeChar(registry, state, key) !== null) return false;
-		const fire = typeChar(registry, state, keys[keys.length - 1]);
-		return fire !== null && agrees(state, clean, fire.at, candidate.reach);
+		let from = Infinity;
+		for (const key of candidate.typed) {
+			const fire = LAYOUT_FORWARD_TYPING.typeChar(registry, state, key);
+			if (fire) from = Math.min(from, fire.at);
+		}
+		return agrees(state, clean, from, candidate.reach);
+	}
+
+	/** The report's triggers of the replacements a stream kept. */
+	function usesOf(kept) {
+		const uses = new Map();
+		for (const { candidate } of kept) {
+			const v = candidate.variant;
+			const id = `${v.source}\u0000${v.trigger}\u0000${v.output}`;
+			const { trigger, output, source } = v;
+			const use = uses.get(id) || { trigger, output, source, count: 0, saved: 0 };
+			use.count += 1;
+			use.saved += candidate.saving;
+			uses.set(id, use);
+		}
+		return rankTriggers(uses);
 	}
 
 	/**
@@ -791,66 +607,55 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		if (typeof text !== 'string')
 			throw new ShortcutTypingError('text_invalid', 'text must be a string');
 		const clean = Array.from(text);
+		const { newState, snapshot, restore, typeChar, undo } = LAYOUT_FORWARD_TYPING;
 		const choice = plan(registry, clean);
 		const state = newState();
 		const typed = [];
 		const undos = [];
-		const uses = new Map();
+		// The replacements kept, in order, each with what puts the stream back before it.
+		const kept = [];
 
 		// One character typed as written; an expansion it fires that changes the
-		// text is undone at once.
+		// text is undone at once. A longer hotstring undone so leaves the letters
+		// typed: the shorter one it covered cannot be typed there, and the stream
+		// goes back to it. Gives the next character to type.
 		const verbatim = (p) => {
+			const { over } = state;
 			typed.push(clean[p]);
 			const fire = typeChar(registry, state, clean[p]);
-			if (fire && !agrees(state, clean, fire.at, p + 1)) {
-				undo(state);
-				undos.push(typed.length - 1);
-			}
+			if (!fire || agrees(state, clean, fire.at, p + 1)) return p + 1;
+			undo(state);
+			undos.push(typed.length - 1);
+			if (agrees(state, clean, fire.at, p + 1)) return p + 1;
+			const covered = kept.findIndex((use) => use.origin === over.origin);
+			const { at, saved, keys, taken } = kept[covered];
+			kept.length = covered;
+			restore(state, saved);
+			typed.length = keys;
+			undos.length = taken;
+			choice[at] = undefined;
+			return at;
 		};
 
 		let i = 0;
 		while (i < clean.length) {
-			const c = choice[i];
-			if (!c) {
-				verbatim(i);
-				i += 1;
-				continue;
+			const candidate = choice[i];
+			if (candidate) {
+				// Tried on the state itself, put back when it does not give the text back:
+				// that part is then typed as written.
+				const saved = snapshot(state);
+				if (proves(registry, state, clean, candidate)) {
+					const origin = state.over ? state.over.origin : null;
+					kept.push({ candidate, origin, at: i, saved, keys: typed.length, taken: undos.length });
+					for (const key of candidate.typed) typed.push(key);
+					i = candidate.reach;
+					continue;
+				}
+				restore(state, saved);
 			}
-			// Tried on a copy of the buffer's window: a replacement that does not
-			// give the text back is typed as written instead.
-			const savedLength = state.text.length;
-			const savedStart = state.start;
-			const savedNoop = state.finalNoop;
-			const ok = proves(registry, state, clean, c);
-			if (ok) {
-				for (const key of c.typed) typed.push(key);
-				const v = c.variant;
-				const id = `${v.source}\u0000${v.trigger}\u0000${v.output}`;
-				const use = uses.get(id) || {
-					trigger: v.trigger,
-					output: v.output,
-					source: v.source,
-					count: 0,
-					saved: 0
-				};
-				use.count += 1;
-				use.saved += c.saving;
-				uses.set(id, use);
-				i = c.reach;
-				continue;
-			}
-			// The trial may have fired and erased characters the stream had already
-			// typed: put them back as a driver undoes it (one Backspace for the whole
-			// expansion), then drop the keys typed after that fire.
-			if (state.last) undo(state);
-			state.text.length = savedLength;
-			state.start = savedStart;
-			state.finalNoop = savedNoop;
-			state.last = null;
-			verbatim(i);
-			i += 1;
+			i = verbatim(i);
 		}
-		const triggers = rankTriggers(uses);
+		const triggers = usesOf(kept);
 		const replaced = triggers.reduce((sum, t) => sum + t.count, 0);
 		return {
 			typed: typed.join(''),
@@ -869,7 +674,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 
 	// ====================================
 	// ====================================
-	// ======= 5b/ Word lists =============
+	// ======= 4b/ Word lists =============
 	// ====================================
 	// ====================================
 

@@ -20,13 +20,7 @@
 		},
 		{
 			"id": "site",
-			"path": [
-				"{site}/**",
-				"{corpus}/**",
-				"{layouts.registry}/**",
-				"{benchmarks}/**",
-				"{packages}/**"
-			]
+			"path": ["{site}/**", "{corpus}/**", "{layouts.registry}/**", "{packages}/**"]
 		},
 		{
 			"id": "tools",
@@ -63,8 +57,8 @@
 				"{docs.memory}/rejected_proposals.md",
 				"{docs.plans}/**",
 				"manifest/**",
-				"{tools.lint}/product-name-literal-baseline.json",
-				"{tools.lint}/repo-path-literal-baseline.json"
+				"{tools.lint}/baselines/product-name-literal-baseline.json",
+				"{tools.lint}/baselines/repo-path-literal-baseline.json"
 			],
 			"why": "Dated records (audits, plans, ADRs, changelogs, decisions), the manifests that define the names, and the ratchet baselines that count them: history keeps the names it was written with."
 		},
@@ -217,7 +211,7 @@
 				"{layouts.registry}/**",
 				"{site}/**",
 				"{corpus}/**",
-				"{benchmarks}/**"
+				"{analyzer}/docs/layout-analysers/**"
 			],
 			"why": "The layout's own trees and the site, which presents the layout under the project brand."
 		},

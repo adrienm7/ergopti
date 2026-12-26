@@ -113,7 +113,8 @@ function expand(template) {
  * Every former path of a manifest with the current place of its id, longest first.
  * @param {object} source A paths manifest.
  * @param {Object<string, string>} places Its resolved ids.
- * @returns {Array<{old: string, now: string}>}
+ * @returns {Array<{old: string, now: string|undefined}>} No current place for an id
+ *   the manifest no longer has.
  */
 function formerPaths(source, places) {
 	return Object.entries(source.former || {})
@@ -140,12 +141,23 @@ function currentPath(file, formers = FORMERS) {
 		seen.add(at);
 		const from = at;
 		const hit = formers.find(({ old }) => from === old || from.startsWith(`${old}/`));
-		if (hit) at = hit.now + from.slice(hit.old.length);
+		// The manifest keeps the former paths of an id it no longer has: nothing
+		// replaced them, so what was recorded there stays as it was written.
+		if (hit && hit.now !== undefined) at = hit.now + from.slice(hit.old.length);
 	}
 	return at;
 }
 
+/**
+ * The path id of the application: the root of the anchor every driver shares. It is
+ * no product name: a rename changes the names and leaves the ids.
+ */
+const APP_ID = Object.keys(manifest.anchors)
+	.find((id) => id.endsWith('.shared'))
+	.split('.')[0];
+
 module.exports = Object.freeze({
+	APP_ID,
 	MANIFEST_REL,
 	REPO_ROOT,
 	manifest: Object.freeze(manifest),

@@ -42,9 +42,8 @@ const products = require('../lib/products.cjs');
 const { gitPaths } = require('../lib/git-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-// The application root's path ids carry the application's slug: derived, so a
-// rename needs no edit here. {APP.x} below reads as the id {<slug>.x}.
-const APP = products.name('app', 'slug');
+// {APP.x} below reads as the application's path id, derived so its name stays out.
+const APP = repoPaths.APP_ID;
 const appIds = (template) => template.replace(/\{APP(?=[.}])/g, `{${APP}`);
 const LOCALES = repoPaths.abs(`${APP}.shared`, 'core', 'i18n', 'data', 'locales');
 const APP_ROOT = repoPaths.rel(APP);

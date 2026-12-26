@@ -50,6 +50,8 @@ const PAUSE_POLICY = Object.freeze({
 	'windows/layouts/ui/typing_trainer_window.ahk': { configuration: true },
 	// Shows what is set, and that nothing of it runs while paused.
 	'windows/keyboard/ui/keyboard_map_window.ahk': { configuration: true },
+	// Sets the home row modifiers, as the menu would while paused (EDD-1).
+	'windows/tap_hold/ui/home_row_window.ahk': { configuration: true },
 	// Removes the unused keys of config.toml (LTP-10).
 	'windows/settings/ui/cleanup.ahk': { configuration: true },
 	// Edits the user's workflows, as the menu would while paused (EDD-1).

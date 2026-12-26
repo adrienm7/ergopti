@@ -62,42 +62,20 @@ const NATIVE_LOT = "matrix.lot == 'Native cohorts and contracts'";
 function checkWorkflow(body) {
 	assert.match(body, /^ {8}lot: \[[^\]\n]*\bNative cohorts and contracts\b[^\]\n]*\]$/m);
 	const native = pipeline.step(body, 'Run native desktop AHK cohorts');
-	const receipt = pipeline.step(body, 'Retain the source-bound Windows qualification receipt');
 	const upload = pipeline.step(body, 'Publish native desktop AHK evidence');
-	// Keep selection, receipt revalidation and the full runner in one closed
-	// protocol. A deferred receipt reports missing proof, never native success.
-	assert.deepEqual(pipeline.runOf(native), [
-		"$receipt = Join-Path $env:RUNNER_TEMP 'stable-windows-native-desktop.json'",
-		'node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --receipt $receipt',
-		"if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification selection refused.' }",
-		'$mode = node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt',
-		"if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification receipt refused.' }",
-		"if ($mode -ceq 'deferred') {",
-		"    Write-Host '[DEFERRED] windows-native-desktop: qualified=false; no desktop cohort executed.'",
-		"} elseif ($mode -ceq 'full') {",
-		'    ./tools/test/run-windows-native-desktop.ps1',
-		'} else {',
-		"    throw 'Invalid native desktop qualification disposition.'",
-		'}'
-	]);
+	assert.deepEqual(pipeline.runOf(native), ['./tools/test/run-windows-native-desktop.ps1']);
 	assert.equal(pipeline.stepField(native, 'shell'), 'pwsh');
 	assert.equal(pipeline.stepField(native, 'timeout-minutes'), '25');
 	assert.equal(pipeline.stepField(native, 'if'), NATIVE_LOT);
 	assert.equal(pipeline.stepField(native, 'continue-on-error'), null);
-	assert.ok(body.indexOf(native) < body.indexOf(receipt));
-	assert.ok(body.indexOf(receipt) < body.indexOf(upload));
-	assert.equal(pipeline.stepField(receipt, 'if'), '${{ always() && ' + NATIVE_LOT + ' }}');
-	assert.equal(pipeline.stepField(receipt, 'uses'), 'actions/upload-artifact@v4');
-	assert.equal(pipeline.stepField(receipt, 'continue-on-error'), null);
-	assert.match(receipt, /name: assets-qualification-windows-native-desktop\n/);
-	assert.match(receipt, /path: \$\{\{ runner\.temp \}\}\/stable-windows-native-desktop\.json\n/);
+	assert.ok(body.indexOf(native) < body.indexOf(upload));
 	assert.equal(pipeline.stepField(upload, 'if'), '${{ always() && ' + NATIVE_LOT + ' }}');
 	assert.equal(pipeline.stepField(upload, 'uses'), 'actions/upload-artifact@v4');
 	assert.equal(pipeline.stepField(upload, 'continue-on-error'), null);
 	assert.match(upload, /name: windows-ahk-native-desktop\n/);
 	assert.match(
 		upload,
-		/^          path: \|\n            \$\{\{ runner\.temp \}\}\/windows-ahk-native-desktop\/\n            \$\{\{ runner\.temp \}\}\/stable-windows-native-desktop\.json\n          if-no-files-found: error$/m
+		/^          path: \$\{\{ runner\.temp \}\}\/windows-ahk-native-desktop\/\n          if-no-files-found: error$/m
 	);
 	assert.match(upload, /if-no-files-found: error/);
 	assert.match(upload, /overwrite: true/);
@@ -116,7 +94,7 @@ function admittedNativeWorkflow(files) {
 	assert.ok(!pipeline.steps(unit[0].body).some((step) => step.name.includes('native desktop')));
 	const integration = jobs.filter((job) => job.id === 'integration-ahk');
 	assert.equal(integration.length, 1);
-	assert.equal(pipeline.field(integration[0].body, 'needs'), '[test-ahk]');
+	assert.equal(pipeline.field(integration[0].body, 'needs'), null, 'it starts with the lane');
 	return integration[0].body;
 }
 
@@ -144,7 +122,6 @@ function checkNativeEntry(source) {
 	assert.match(code, /Arguments\[3\] != "native-console-capture"/);
 	assert.match(code, /Arguments\[3\] != "todo91-altgr-suffix"/);
 	assert.match(code, /global _AHK_INTERACTIVE := true/);
-	assert.match(code, /global _AHK_QUALIFICATION_PROFILE := ""/);
 	assert.match(code, /^RunTests\(\)$/m);
 }
 const nativeEntry = fs.readFileSync(
@@ -252,7 +229,7 @@ for (const [before, after] of [
 for (const [stepName, before, after] of [
 	['Run native desktop AHK cohorts', './tools/test/run-windows-native-desktop.ps1', 'echo skipped'],
 	['Run native desktop AHK cohorts', 'if: ' + NATIVE_LOT, 'if: false'],
-	['Run native desktop AHK cohorts', 'run: |', 'continue-on-error: true\n        run: |'],
+	['Run native desktop AHK cohorts', 'run: ', 'continue-on-error: true\n        run: '],
 	[
 		'Publish native desktop AHK evidence',
 		'if: ${{ always() && ' + NATIVE_LOT + ' }}',
@@ -264,70 +241,7 @@ for (const [stepName, before, after] of [
 		'unrelated/'
 	],
 	['Publish native desktop AHK evidence', 'if-no-files-found: error', 'if-no-files-found: warn'],
-	['Run native desktop AHK cohorts', 'timeout-minutes: 25', 'timeout-minutes: 30'],
-	[
-		'Run native desktop AHK cohorts',
-		"$receipt = Join-Path $env:RUNNER_TEMP 'stable-windows-native-desktop.json'",
-		"$receipt = Join-Path $env:RUNNER_TEMP 'unrelated.json'"
-	],
-	[
-		'Run native desktop AHK cohorts',
-		'--scope windows-native-desktop --receipt $receipt',
-		'--scope windows-pac-full-url --receipt $receipt'
-	],
-	[
-		'Run native desktop AHK cohorts',
-		"if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification selection refused.' }",
-		"if ($false) { throw 'Native desktop qualification selection refused.' }"
-	],
-	[
-		'Run native desktop AHK cohorts',
-		'$mode = node tools/ci/dev-release-qualification.cjs --scope windows-native-desktop --validate-scope-receipt $receipt',
-		"$mode = 'deferred'"
-	],
-	[
-		'Run native desktop AHK cohorts',
-		'--scope windows-native-desktop --validate-scope-receipt $receipt',
-		'--scope windows-pac-full-url --validate-scope-receipt $receipt'
-	],
-	[
-		'Run native desktop AHK cohorts',
-		'--validate-scope-receipt $receipt',
-		'--validate-scope-receipt "$env:RUNNER_TEMP/stale.json"'
-	],
-	[
-		'Run native desktop AHK cohorts',
-		"if ($LASTEXITCODE -ne 0) { throw 'Native desktop qualification receipt refused.' }",
-		"if ($false) { throw 'Native desktop qualification receipt refused.' }"
-	],
-	['Run native desktop AHK cohorts', "$mode -ceq 'deferred'", "$mode -ceq 'full'"],
-	['Run native desktop AHK cohorts', 'qualified=false', 'qualified=true'],
-	['Run native desktop AHK cohorts', "$mode -ceq 'full'", '$true'],
-	[
-		'Run native desktop AHK cohorts',
-		"throw 'Invalid native desktop qualification disposition.'",
-		"Write-Host 'Invalid native desktop qualification disposition.'"
-	],
-	[
-		'Run native desktop AHK cohorts',
-		'    ./tools/test/run-windows-native-desktop.ps1',
-		'    # ./tools/test/run-windows-native-desktop.ps1'
-	],
-	[
-		'Publish native desktop AHK evidence',
-		'${{ runner.temp }}/stable-windows-native-desktop.json',
-		'${{ runner.temp }}/stale.json'
-	],
-	[
-		'Retain the source-bound Windows qualification receipt',
-		'if: ${{ always() && ' + NATIVE_LOT + ' }}',
-		'if: ${{ success() && ' + NATIVE_LOT + ' }}'
-	],
-	[
-		'Retain the source-bound Windows qualification receipt',
-		'${{ runner.temp }}/stable-windows-native-desktop.json',
-		'${{ runner.temp }}/stale.json'
-	]
+	['Run native desktop AHK cohorts', 'timeout-minutes: 25', 'timeout-minutes: 30']
 ]) {
 	// Bind every mutation to its own step; earlier diagnostics share upload fields.
 	const target = pipeline.step(body, stepName);

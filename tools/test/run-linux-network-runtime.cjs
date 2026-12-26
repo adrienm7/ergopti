@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
+const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const DRIVER = path.join(ROOT, 'apps/ergoptia/src/linux');
 const FACTORY = path.join(ROOT, 'tools/test/fixtures/linux-network-runtime-factory.lua');
@@ -94,7 +95,7 @@ function run({
 			command: 'luajit',
 			args: [FACTORY, DRIVER],
 			receipt: FACTORY_OUTPUT,
-			timeout: 10000
+			timeout: HANG_BOUND_MS
 		},
 		// Actual children have their own bounded synchronous waits. An outer timeout
 		// must not kill this Node owner before it reaps its currently owned child.

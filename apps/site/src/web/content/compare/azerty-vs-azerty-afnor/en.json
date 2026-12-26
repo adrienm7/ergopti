@@ -1,0 +1,147 @@
+{
+	"title": "AZERTY vs the AFNOR AZERTY: what really changes?",
+	"description": "The AFNOR AZERTY keeps every letter of the French AZERTY and moves the signs: accented capitals, quotes, period. Gains, limits and where to find it.",
+	"heading": "AZERTY or the AFNOR AZERTY: what changes?",
+	"lead": "The letters are the same. The AFNOR version writes correct French more easily; the old one matches what is printed on the keys.",
+	"choose": {
+		"title": "A question of signs.",
+		"lead": "Neither spares the fingers: only punctuation, accents and symbols differ.",
+		"items": {
+			"azerty": [
+				"To follow the labels: nearly every keyboard sold in France shows it.",
+				"To change nothing at work or on a borrowed computer.",
+				"For $ and the straight quote with a single key, in code."
+			],
+			"azerty-afnor": [
+				"For É, È, À and Ç as capitals, straight from the keyboard.",
+				"For « », œ, æ, the dash and the curly apostrophe, which careful French needs.",
+				"For a period without Shift."
+			]
+		}
+	},
+	"facts": {
+		"kept_azerty": {
+			"azerty": "All",
+			"azerty-afnor": "All"
+		},
+		"capitals": {
+			"azerty": "No",
+			"azerty-afnor": "Yes, with AltGr and Shift"
+		},
+		"punctuation": {
+			"azerty": "No",
+			"azerty-afnor": "Yes"
+		},
+		"characters": {
+			"azerty": "{fr.distinct_chars.azerty}",
+			"azerty-afnor": "{fr.distinct_chars.azerty-afnor}"
+		},
+		"standard": {
+			"azerty": "No",
+			"azerty-afnor": "NF Z71-300, in {quoted.norm_year}"
+		},
+		"windows": {
+			"azerty": "Yes",
+			"azerty-afnor": "Recent Windows 11 only"
+		},
+		"printed": {
+			"azerty": "Nearly everywhere",
+			"azerty-afnor": "Rarely"
+		}
+	},
+	"uses": {
+		"title": "Task by task.",
+		"lead": "The same hands, with other signs around them.",
+		"items": {
+			"french": {
+				"verdict": "AFNOR AZERTY",
+				"text": "Shift or AltGr is needed for {fr.modifier_usage.azerty-afnor} of the characters of a French text, against {fr.modifier_usage.azerty}. The period explains much of it. Comfort does not move: the two scores are level on average, near {average.azerty-afnor.fr}, below QWERTY’s {reference.fr}."
+			},
+			"accents": {
+				"verdict": "AFNOR AZERTY, clearly",
+				"text": "On the usual Windows AZERTY, É or Ç needs a numeric code or an automatic correction. The AFNOR version has them on the key of the small letter. French quotes need no modifier, œ and æ take AltGr, and dead keys cover the other languages of Europe."
+			},
+			"code": {
+				"verdict": "Level",
+				"text": "On three projects in JavaScript, Python and Rust, the averages are level: {average.azerty.code} and {average.azerty-afnor.code}. The dollar, the straight double quote and the underscore now take Shift or AltGr, and the backtick is a dead key. In return, @ and the slash are typed directly."
+			},
+			"learning": {
+				"verdict": "The old AZERTY",
+				"text": "AFNOR says that {quoted.norm_kept}% of the known places are kept. Letters and digits do not move, so typing goes on at once. The signs take a little time, above all when the labels on the keys say something else."
+			},
+			"systems": {
+				"verdict": "The old AZERTY",
+				"text": "The old one is on every system. The AFNOR one is in Linux and in the latest versions of Windows 11, under the name “French (Standard, AZERTY)”. For macOS we found only a file to install."
+			}
+		}
+	},
+	"sides": {
+		"title": "Strengths and limits.",
+		"lead": "For French, with the Windows version of the old AZERTY.",
+		"items": {
+			"azerty": {
+				"strong": [
+					"It needs no explanation: everyone in France knows it.",
+					"Labels, screen and manuals agree."
+				],
+				"weak": [
+					"Correct French is out of reach: no É, no « », no œ.",
+					"A period costs a Shift, and is one of the most typed signs.",
+					"Its places vary from one system to another, for lack of a standard."
+				]
+			},
+			"azerty-afnor": {
+				"strong": [
+					"The first keyboard standard for French, with a public enquiry of more than {quoted.norm_comments} comments.",
+					"Signs placed by calculation, on more than {quoted.norm_corpus} billion characters of text.",
+					"The same characters as the standard bépo, regional languages included."
+				],
+				"weak": [
+					"The tiring part stays: one finger types two letters in a row on {fr.sfb.azerty-afnor} of pairs, as before.",
+					"Keyboards labeled for it are hard to find, and there is no certification.",
+					"Some habits break, starting with @, $ and the parentheses."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "Same letters, same burden.",
+		"lead": "What separates the two columns comes from signs and accents alone. QWERTY reads {reference.fr}."
+	},
+	"boards": {
+		"title": "The change is around the letters.",
+		"lead": "All {kept.each_other} letters have a frame: not one has moved.",
+		"note": "The top row shows the difference: à é è ê come first, then parentheses and quotes in pairs. At the bottom, the period sits where the old layout has the comma."
+	},
+	"story": {
+		"title": "A standard, after a century without one.",
+		"text": [
+			"In {quoted.norm_asked}, the Ministry of Culture noted that a keyboard sold in France made correct French almost impossible, and asked AFNOR for a standard. Two demands met there, to change nothing and to change everything.",
+			"The answer, published in {quoted.norm_year}, holds two layouts: this improved AZERTY and bépo. Researchers placed the signs with an optimizer and timed key presses. The standard itself notes that the arrangement of AZERTY’s letters has been associated with risks of musculoskeletal disorders."
+		]
+	},
+	"questions": {
+		"title": "In practice.",
+		"items": [
+			{
+				"question": "Is the new AZERTY mandatory?",
+				"answer": "No. The standard is voluntary, for makers and for users alike."
+			},
+			{
+				"question": "Does it work with an ordinary keyboard?",
+				"answer": "Yes, the layout is software. The labels of the signs will simply be wrong, which matters little to someone who types without looking."
+			},
+			{
+				"question": "Is it better for the hands?",
+				"answer": "No, or hardly. A layout that moves the letters, such as bépo or {@layout}, is another story."
+			},
+			{
+				"question": "How are accented capitals typed on it?",
+				"answer": "With AltGr and Shift held, on the key of the small letter: é gives É, ç gives Ç from the C key."
+			}
+		]
+	},
+	"sources": {
+		"title": "Standard, ministry and press."
+	}
+}

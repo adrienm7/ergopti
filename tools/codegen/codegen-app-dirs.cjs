@@ -510,6 +510,7 @@ function emitLua() {
 		`\t\tmacos_folder_name = ${luaStr(ownedRuntimeFolder)},\n` +
 		`\t\tmacos_user_config_folder = ${luaStr(ownedRuntimeUserConfigFolder)},\n` +
 		`\t\tmacos_system_folder_name = ${luaStr(ownedRuntimeSystemFolder)},\n` +
+		`\t\tmacos_former_system_folder_names = { ${ownedRuntimeFormerSystemFolders.map(luaStr).join(', ')} },\n` +
 		'\t},\n' +
 		'\tmigration = {\n' +
 		`\t\tbackup_suffix = ${luaStr(migration.backupSuffix)},\n` +

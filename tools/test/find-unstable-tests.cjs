@@ -25,13 +25,15 @@
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
-const { gitPaths } = require('../lib/git-paths.cjs');
 const { REPO_ROOT, appPath } = require('../lib/paths.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
+const { trackedUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = REPO_ROOT;
-const TOOL_TESTS = new RegExp(`^${rel('tools.test')}/(?:lib/|browser/)?[\\w.-]+$`);
+const TOOL_TESTS = new RegExp(
+	`^${rel('tools.test')}/(?:(?:lib|browser|support|fixtures)/)?[\\w.-]+$`
+);
 const BASELINE = path.join(__dirname, 'unstable-tests-baseline.json');
 const ALLOWED = /host-bound: \S/;
 const LISTED = 40;
@@ -57,6 +59,9 @@ const ELAPSED_BOUND = new RegExp(`${AHK_ELAPSED}\\s*<=?\\s*(\\d+)(?!\\s*\\*)\\b`
 // These built-ins take their bound in seconds.
 const SECONDS_BOUND = /\b(?:WinWait\w*|ProcessWait\w*)\(.*,\s*[1-9]\d*(?:\.\d+)?\)/;
 
+// A child, a page script or a page wait: « timeout: 1000 », « START_TIMEOUT_MS = 15_000 ».
+const JS_BOUND = /\b(?:timeout(?:Ms)?\s*:|\w*TIMEOUT_MS\s*=)\s*([\d_]+)(?!\s*\*|\w)/;
+
 // Below it, a loop watches that nothing happens.
 const QUIET_BOUND_MS = 200;
 
@@ -66,7 +71,7 @@ const tooShort = (digits) => Number(digits) >= QUIET_BOUND_MS && Number(digits) 
 const SHAPES = {
 	'short-deadline': {
 		instead:
-			'bound the wait with TEST_NATIVE_SETTLE_TIMEOUT_MS: it ends as soon as its condition holds',
+			'bound the wait with TEST_NATIVE_SETTLE_TIMEOUT_MS, or HANG_BOUND_MS of lib/hang-bound.cjs: it ends as soon as its condition holds',
 		ahk: (line) =>
 			AHK_BOUNDS.some((bound) => tooShort(bound.exec(line)?.[1])) || SECONDS_BOUND.test(line),
 		// libuv's clock counts nanoseconds; a shorter window observes that nothing happens
@@ -75,7 +80,8 @@ const SHAPES = {
 			if (!bound) return false;
 			const [value, unit = 1] = bound[1].split('*').map(Number);
 			return value * unit >= 1e9 && value * unit < HANG_BOUND_NS;
-		}
+		},
+		js: (line) => tooShort(JS_BOUND.exec(line)?.[1].replaceAll('_', ''))
 	},
 	'wall-clock-budget': {
 		instead:
@@ -140,16 +146,14 @@ function findingsOf(source, language) {
 
 /** Every tracked or new test source, with its findings. */
 function scan() {
-	const trees = ['windows', 'macos', 'linux', '_shared'].map(
-		(name) => `${appPath(name, 'tests')}/`
+	const trees = ['windows', 'macos', 'linux', '_shared'].map((name) =>
+		path.relative(ROOT, appPath(name, 'tests')).split(path.sep).join('/')
 	);
-	const files = gitPaths(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+	const tooling = trackedUnder(['tools'], { untracked: true }).filter((file) =>
+		TOOL_TESTS.test(file)
+	);
+	const files = [...trackedUnder(trees, { untracked: true }), ...tooling]
 		.filter((file) => LANGUAGE[path.extname(file)] && fs.existsSync(path.join(ROOT, file)))
-		.filter(
-			(file) =>
-				trees.some((tree) => file.startsWith(path.relative(ROOT, path.resolve(ROOT, tree)))) ||
-				TOOL_TESTS.test(file)
-		)
 		// Its own patterns and samples are not tests that vary.
 		.filter((file) => !/(?:find|test-find)-unstable-tests\.cjs$/.test(file));
 	return {
@@ -165,7 +169,12 @@ function scan() {
 /** The files this branch changed, or null when it has no known base. */
 function changedFiles() {
 	const git = (...args) =>
-		spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', env: isolatedGitEnv() });
+		spawnSync('git', args, {
+			maxBuffer: 64 * 1024 * 1024,
+			cwd: ROOT,
+			encoding: 'utf8',
+			env: isolatedGitEnv()
+		});
 	const base = git('merge-base', 'origin/dev', 'HEAD');
 	if (base.status !== 0) return null;
 	const changed = git('diff', '--name-only', base.stdout.trim());

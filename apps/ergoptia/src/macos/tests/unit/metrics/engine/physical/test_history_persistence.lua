@@ -92,7 +92,10 @@ function timer.new()
 		stop = function() active = false; return true end,
 		running = function() return active end }
 end
-function timer.absoluteTime() return math.floor(os.clock() * 1000000000) end
+-- Counted, not measured: a rebuild yields after 8 ms of processor time to a timer
+-- this fixture never fires, so a slow machine left it unfinished.
+local ticks = 0
+function timer.absoluteTime() ticks = ticks + 1000; return ticks end
 function timer.secondsSinceEpoch() return os.time() end
 local file_system
 require("tests.support.file_system_transaction_fixture").with_fixture(function(native)
@@ -112,7 +115,7 @@ local function ports()
 	package.loaded["core.text.engine.utils"] = { shell_quote = function(value)
 		return "'" .. value:gsub("'", "'\\''") .. "'"
 	end }
-	package.loaded["metrics.engine.privacy.text_cipher"] = {}
+	package.loaded["metrics.engine.privacy.text_cipher"] = { is_waiting = function() return false end, is_sealing = function() return false end }
 	package.loaded["core.events.timer_scheduler"] = { after = function(_, callback)
 		local handle = { committed = true, timer = {} }
 		scheduled[#scheduled + 1] = { handle = handle, callback = callback }
@@ -189,7 +192,7 @@ shell.run(function(capture, observed, native)
 	package.loaded["core.logger.engine.logger"]=log
 	package.loaded["settings.engine.paths"]={metrics_dir=function() return metrics end,metrics_cache_dir=function() return temporary.."/ergopti_metrics" end,get_config_dir=function() return temporary end}
 	package.loaded["core.fs.adapters.file_system"]=file_system
-	package.loaded["metrics.engine.privacy.text_cipher"]={is_enabled=function() return false end}
+	package.loaded["metrics.engine.privacy.text_cipher"]={is_enabled=function() return false end, is_waiting=function() return false end, is_sealing=function() return false end}
 	package.loaded["metrics.engine.reader.export"]=nil
 	complete_batch_offset=require("metrics.engine.reader.export")._last_complete_batch_offset
 	package.loaded["metrics.engine.reader.export"]={ cleanup = function() return true end, _last_complete_batch_offset=complete_batch_offset,init=function() end,sync_foreign_data_sql=function() return {} end,get_native_app_category=function() return "other" end}
@@ -464,7 +467,10 @@ function timer.new()
 		stop = function() active = false; return true end,
 		running = function() return active end }
 end
-function timer.absoluteTime() return math.floor(os.clock() * 1000000000) end
+-- Counted, not measured: a rebuild yields after 8 ms of processor time to a timer
+-- this fixture never fires, so a slow machine left it unfinished.
+local ticks = 0
+function timer.absoluteTime() ticks = ticks + 1000; return ticks end
 function timer.secondsSinceEpoch() return os.time() end
 local file_system
 require("tests.support.file_system_transaction_fixture").with_fixture(function(native)
@@ -483,7 +489,7 @@ local function ports()
 	package.loaded["core.text.engine.utils"] = { shell_quote = function(value)
 		return "'" .. value:gsub("'", "'\\''") .. "'"
 	end }
-	package.loaded["metrics.engine.privacy.text_cipher"] = {}
+	package.loaded["metrics.engine.privacy.text_cipher"] = { is_waiting = function() return false end, is_sealing = function() return false end }
 	package.loaded["core.events.timer_scheduler"] = { after = function()
 		return { committed = true, timer = {} }, true
 	end, cancel = function(handle) handle.timer = nil; return true end, now = os.time }
@@ -546,7 +552,7 @@ shell.run(function(capture, observed, native)
 	package.loaded["core.logger.engine.logger"]=log
 	package.loaded["settings.engine.paths"]={metrics_dir=function() return metrics end,metrics_cache_dir=function() return temporary.."/ergopti_metrics" end,get_config_dir=function() return temporary end}
 	package.loaded["core.fs.adapters.file_system"]=file_system
-	package.loaded["metrics.engine.privacy.text_cipher"]={is_enabled=function() return false end}
+	package.loaded["metrics.engine.privacy.text_cipher"]={is_enabled=function() return false end, is_waiting=function() return false end, is_sealing=function() return false end}
 	package.loaded["metrics.engine.reader.export"]=nil
 	complete_batch_offset=require("metrics.engine.reader.export")._last_complete_batch_offset
 	package.loaded["metrics.engine.reader.export"]={ cleanup = function() return true end, _last_complete_batch_offset=complete_batch_offset,init=function() end,sync_foreign_data_sql=function() return {} end,get_native_app_category=function() return "other" end}

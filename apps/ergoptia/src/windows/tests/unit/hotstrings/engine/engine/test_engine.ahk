@@ -199,14 +199,6 @@ Test("StrTitle: accented lowercase is capitalised correctly", TestHE_StrTitleAcc
 ; ==========================
 ; GetLastSentCharacterAt — boundary detail
 ; ==========================
-TestHE_LastSentPositiveOffset() {
-	_LSCResetFrom(["a", "b", "c"])
-	; Positive index 1 is first element
-	AssertEqual("a", GetLastSentCharacterAt(1))
-}
-Test("GetLastSentCharacterAt: positive offset 1 returns the first element",
-	TestHE_LastSentPositiveOffset)
-
 TestHE_LastSentSingleElement() {
 	_LSCResetFrom(["z"])
 	AssertEqual("z", GetLastSentCharacterAt(-1))
@@ -268,8 +260,6 @@ TestHE_LastSentRingOverwrite() {
 	AssertEqual("g", GetLastSentCharacterAt(-2))
 	AssertEqual("d", GetLastSentCharacterAt(-5))
 	AssertEqual("", GetLastSentCharacterAt(-6))
-	; Oldest is "d" (fifth from newest); +1 must return it.
-	AssertEqual("d", GetLastSentCharacterAt(1))
 }
 Test("GetLastSentCharacterAt: ring wrap keeps only the newest CAP entries",
 	TestHE_LastSentRingOverwrite)

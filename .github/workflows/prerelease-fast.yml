@@ -247,6 +247,7 @@ jobs:
           tag: ${{ needs.plan.outputs.tag }}
           channel: ${{ needs.plan.outputs.channel }}
           source_sha: ${{ needs.plan.outputs.sha }}
+          launch_check: 'true'
           build_number: ${{ needs.plan.outputs.macos_build }}
           sparkle_public_key: ${{ secrets.SPARKLE_PUBLIC_KEY }}
           sparkle_ed_private_key: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
@@ -269,9 +270,7 @@ jobs:
       contents: write
     env:
       LINUX_BUNDLE_ASSET: ${{ needs.plan.outputs.linux_bundle }}
-      # A dev-channel prerelease: no stable qualification profile or Windows
-      # signature exception applies to it.
-      ERGOPTI_NATIVE_QUALIFICATION_PROFILE: ''
+      # A dev-channel prerelease: no Windows signature exception applies to it.
       ERGOPTI_DEV_RELEASE_RELEASE: 'true'
       ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ needs.plan.outputs.prerelease }}
       ERGOPTI_DEV_RELEASE_CHANNEL: ${{ needs.plan.outputs.channel }}

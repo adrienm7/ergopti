@@ -687,9 +687,9 @@ other owner, and prove a new file manager with
 
 ### project-linux-field-report-answers-its-todo-section
 
-`tools/dev/collect-linux-field-report.sh` runs, after the daemon's field run,
+`tools/dev/field-report/collect-linux-field-report.sh` runs, after the daemon's field run,
 the collector-side steps of `linux/diagnostics/data/field_guided_steps.json` through
-`tools/dev/field-guided.py`: probes (uinput, evdev, the user unit, a polkit
+`tools/dev/field-report/field-guided.py`: probes (uinput, evdev, the user unit, a polkit
 agent, the focus reporter's log line), observed gestures (Metrics rows by kind,
 day-log line counts) and attested ones (y, n, s). It ends with
 `field-todo-summary.py --os linux`: one verdict per point of TODO « To confirm
@@ -1069,12 +1069,11 @@ outputs.
 
 ### project-site-keyboards-read-keylayouts
 
-The site's keyboard drawings take every character from a `.keylayout`, parsed
-in the browser by `@ergopti/keyviz` (`packages/layout/keyviz`, an npm workspace linked
-under `node_modules/@ergopti/keyviz`). `apps/site/src/web/lib/keyboard/siteKeyboard.js`
-is the only site-specific step: it finds files in the registry's public
-`index.json` (file and key code convention), maps store values to keyviz
-options and names keys by code and legend id only. Public URLs come from
+The site's keyboard drawings take every character from a `.keylayout`, parsed by `@ergopti/keyviz` (`packages/layout/keyviz`, an npm workspace linked
+under `node_modules/@ergopti/keyviz`). The pages draw
+them at build time as still pictures (`lib/server/layout-keys.server.js`,
+`data.server.js`, `layouts.server.js`); two are live, the playground's and the
+one on keyviz's own page (`lib/islands/`). Public URLs come from
 `manifest/paths.json` (the `#manifest/*` import), never a spelled folder, which
 the path and product-name ratchets refuse. A worktree without `npm ci` needs a
 real `node_modules` folder whose entries are junctions to the main checkout's
@@ -1082,16 +1081,9 @@ plus a junction `@ergopti/keyviz` to its own `packages/layout/keyviz`; remove th
 junctions with `cmd /c rmdir` before removing the worktree. Action: change a
 keyboard's content by changing its `.keylayout`, and its look through keyviz
 options, never by typing characters (test-site-keyboard-no-typed-characters).
-The store's `layer` value is a keyviz layer state (`storeLayerState`,
-`storeLayer`): the board never changes its own layer on the site, it calls
-`onLayerState` and the store redraws the board and `KeyboardControls`, so a
-click on Shift, AltGr, Ctrl or a dead key and the layer select stay in step
-(`tools/test/browser/site-keyboard-board.cjs`). The drawings' words are the
-`keyviz.*` keys of the shared locale catalogue, fetched in the browser (never
-during SSR: a relative fetch throws `ssr_fetch_relative_url`), and the
-magnifier's character names come from the layout editor's
-`unicode_names.js`. Action: add a drawing word as a `keyviz.*` key in all 21
-locales, and a new layer as a layer-state value, not a new store string.
+The live board of `/developers/keyviz` is driven in both engines by
+`tools/test/browser/site-keyboard-board.cjs`. The former interactive keyboard,
+with its store and its controls, went with the former pages (2026-12-24).
 
 ### project-svelte-script-comment-closing-tag
 
@@ -1141,8 +1133,8 @@ active deployment mode.
 GitHub reads a `workflow_run` workflow from the default branch alone. The
 publication of ergopti.fr/dev therefore ran the tools of `main`, weeks older,
 which looked for `static/CNAME` where dev had moved it: the site stood still from
-18 to 24 December 2026 behind runs that looked like ordinary reds. A dev run is
-now sent by dispatch with dev's own workflow (`tools/ci/dev-site-publication.cjs`).
+18 to 24 December 2026 behind runs that looked like ordinary reds. A dev run now
+sends itself by dispatch, with dev's own workflow (`ci.yml`, job `dev-site`).
 Action: never give a dev task to a `workflow_run` or `schedule` trigger; start it
 from a workflow of the push.
 
@@ -1548,24 +1540,17 @@ When a cross-platform drift tool fails on Windows path/process semantics, use
 the repository's supported wrapper and preserve the failure as a test fixture;
 do not silently skip the guard.
 
-### project-ci-deferrals-are-dated-exceptions
+### project-ci-every-scope-is-required
 
-Every release-qualification deferral is a closed, dated, source-bound exception
-file in `.github/ci/` (for example
-`stable_v103_macos_native_qualification_exception.json` with
-`STABLE_V103_SCOPE_IDS` in `tools/ci/dev-release-qualification.cjs`). A deferred
-scope shows DEFERRED with `qualified: false` and never counts as a pass; expired
-exceptions are not renewed without the maintainer. A deferred suite envelope
-stands in only for the matrix rows that `deferrable_shards` of
-`.github/linux-ci-coverage.json` lists, and only for that row's own
-`shard_subjects`: the distribution rows of the Unit stage (every module group
-but `integration`) and of the Integration stage (that group alone), which share
-one container, one runner (`run-linux-distro-unit.sh <distro> unit|integration`)
-and one log diagnostic (`tools/test/linux_distro_suite_diagnostic.py`), have no
-receipt to defer them (and their containers have no Node): they always run and
-record their own count, so a missing, duplicate or deferred distribution receipt
-fails `linux-ok`. `linux-install-matrix.cjs` refuses a coverage manifest whose
-Unit or Integration rows miss an archive distribution or defer one. Unsigned stable Windows
+No check can be deferred: the dated profiles that let a release skip one (dev
+prerelease of 9 October, v1.0.0, v1.0.2, v1.0.3) expired and were removed with
+their receipts, and a release needs every scope. A missing, duplicate or empty
+record of any matrix row fails `linux-ok`; the distribution rows of the Unit
+stage (every module group but `integration`) and of the Integration stage (that
+group alone) share one container, one runner (`run-linux-distro-unit.sh <distro>
+unit|integration`) and one log diagnostic
+(`tools/test/linux_distro_suite_diagnostic.py`), and `linux-install-matrix.cjs`
+refuses a coverage manifest whose rows miss an archive distribution. Unsigned stable Windows
 releases are a standing authorisation (`stable_windows_signing_exception.json`)
 until SignPath signing is integrated.
 
@@ -1660,3 +1645,20 @@ check lives in `HKCU\Software\<application>\Storage`, whatever LOCALAPPDATA
 says, so a second version on the same machine never checks unless the key is
 removed; and port 80 is taken on the runners, so the certificate's revocation
 list needs another one. The macOS proof is `macos_update_proof.py`.
+
+### project-letters-follow-the-language-in-shell-and-in-pages
+
+Measured on 2026-12-24 with a Turkish language, where I and i are two letters:
+
+- Follow the language: Bash's `=~ [a-z]` (it leaves i out), `${x,,}` and `${x^^}`
+  (I becomes ı), the ranges of grep and sed, makensis reading its own keywords, a
+  browser's `toLocaleLowerCase()`, PowerShell's `-match` and `-like` when the case
+  differs, and PowerShell's `.ToLower()`.
+- Do not: a Bash glob (`case x in [a-z]`), awk on Ubuntu, LuaJIT's `string.lower`,
+  AutoHotkey (`StrLower`, `=`, `i)`, a Map without case; under Wine), PowerShell's
+  `-eq`, `-in` and tables.
+
+Lua 5.4 follows it only once something calls `setlocale`, and nothing here does.
+`[:alnum:]` is no replacement, it accepts é: only `LC_ALL=C` on the comparison is.
+What a Mac's own Bash, grep and awk do was not measured.
+`npm run test:letters-in-every-language` refuses the shell and page forms.

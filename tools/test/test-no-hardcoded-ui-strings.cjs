@@ -58,6 +58,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+// The command and its systemd unit bear the application's name.
+const COMMAND = require('../lib/products.cjs').name('app', 'slug');
 const fs = require('node:fs');
 const path = require('node:path');
 const { stripHtmlBlocks } = require('../lib/html-strip.cjs');
@@ -71,7 +73,10 @@ const SKIPPED_DIRECTORIES = new Set(['tests', 'vendor', '_generated', 'node_modu
 
 // The product name and the names of the runtimes it drives read the same in
 // every language.
-const PROPER_NOUNS = /Ergopti(?:Plus|\+)?|\b(?:Ollama|MLX|HuggingFace|GitHub)\b/g;
+const PROPER_NOUNS = new RegExp(
+	String.raw`${require('../lib/products.cjs').brandSource()}|\b(?:Ollama|MLX|HuggingFace|GitHub)\b`,
+	'g'
+);
 
 // Literals that stay as written, each with its reason. An entry without `text`
 // covers every literal of that sink in that file. An entry that no longer
@@ -89,7 +94,7 @@ const ALLOWED = [
 			'the catalogue reader reports a missing catalogue or key, which no catalogue can translate'
 	},
 	{
-		file: 'linux/install/desktop_entry.sh',
+		file: 'linux/install/startup/desktop_entry.sh',
 		sink: 'printf',
 		reason: 'these lines are the Exec keys of the desktop entry and unit files it writes'
 	},
@@ -115,13 +120,7 @@ const ALLOWED = [
 	{
 		file: 'linux/install.sh',
 		sink: 'echo',
-		text: '  systemctl --user status ergopti-hotstrings',
-		reason: 'a command the user types'
-	},
-	{
-		file: 'linux/install.sh',
-		sink: 'echo',
-		text: '  ergopti-hotstrings',
+		text: `  systemctl --user status ${COMMAND}`,
 		reason: 'a command the user types'
 	},
 	{

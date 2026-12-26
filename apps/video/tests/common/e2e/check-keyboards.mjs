@@ -16,8 +16,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { repoPaths } from '../../../src/common/scripts/repo-paths.mjs';
-import { keyvizWebpack } from '../../../src/common/scripts/keyviz-webpack.mjs';
+import { repoPaths } from '../../../src/node/scripts/repo-paths.mjs';
+import { keyvizWebpack } from '../../../src/node/scripts/keyviz-webpack.mjs';
 import timeline from '../../../catalog/common/timeline.json' with { type: 'json' };
 
 const require = createRequire(import.meta.url);

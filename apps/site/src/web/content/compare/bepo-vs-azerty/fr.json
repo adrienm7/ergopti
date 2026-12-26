@@ -1,0 +1,150 @@
+{
+	"title": "Bépo ou AZERTY : faut-il changer de disposition ?",
+	"description": "Le bépo réduit de plus des deux tiers les paires sur un même doigt en français, mais aucune lettre ne reste en place. Accents, raccourcis, travail, apprentissage.",
+	"heading": "Bépo ou AZERTY : faut-il changer ?",
+	"lead": "Le bépo demande bien moins d’efforts aux doigts et permet un français correct. L’AZERTY est partout, et le quitter oblige à réapprendre chaque lettre.",
+	"choose": {
+		"title": "Le confort contre l’habitude.",
+		"lead": "Les mesures sont presque unanimes. Le reste dépend de l’endroit où l’on tape.",
+		"items": {
+			"bepo": [
+				"Pour écrire en français pendant des heures : {fewer.fr.sfb.bepo} de paires en moins sur un même doigt.",
+				"Pour les majuscules accentuées, les « » et le œ sans code.",
+				"Pour qui accepte de taper lentement pendant plusieurs semaines."
+			],
+			"azerty": [
+				"Pour un ordinateur partagé, ou dont les réglages sont bloqués.",
+				"Pour qui tape peu, ou en regardant ses touches.",
+				"Pour les raccourcis habituels, tous sous la main gauche."
+			]
+		}
+	},
+	"facts": {
+		"kept_azerty": {
+			"bepo": "Aucune",
+			"azerty": "Toutes"
+		},
+		"accents": {
+			"bepo": "Tous, majuscules comprises",
+			"azerty": "Minuscules seulement"
+		},
+		"shortcuts": {
+			"bepo": "Non",
+			"azerty": "Oui"
+		},
+		"digits": {
+			"bepo": "Non",
+			"azerty": "Non"
+		},
+		"standard": {
+			"bepo": "NF Z71-300, en {quoted.norm_year}",
+			"azerty": "Non"
+		},
+		"windows": {
+			"bepo": "Windows 11 récent seulement",
+			"azerty": "Oui"
+		},
+		"printed": {
+			"bepo": "Rarement",
+			"azerty": "Presque partout"
+		}
+	},
+	"uses": {
+		"title": "Dans la vraie vie.",
+		"lead": "Ce que les doigts gagnent, et ce que le quotidien complique.",
+		"items": {
+			"french": {
+				"verdict": "Le bépo, sans hésiter",
+				"text": "Sur les textes français, le bépo a {average.bepo.fr} de moyenne et l’AZERTY {average.azerty.fr}, juste sous le QWERTY. Les doigts restent sur leur rangée pour {fr.home_row.bepo} des touches, contre {fr.home_row.azerty}. Leur trajet moyen est de {fr.distance.bepo} par caractère, contre {fr.distance.azerty}."
+			},
+			"accents": {
+				"verdict": "Le bépo",
+				"text": "En bépo, É, È, À et Ç se tapent avec Maj et la touche de la minuscule. Les guillemets français ont leurs touches, et une trentaine de touches mortes ouvrent les autres langues d’Europe. L’AZERTY de Windows n’a aucune de ces majuscules."
+			},
+			"english": {
+				"verdict": "Le bépo, avec un point faible",
+				"text": "Même en anglais, pour lequel il n’a pas été fait, le bépo a {average.bepo.en} de moyenne contre {average.azerty.en}. Mais le W, tout à droite, porte le travail de ses auriculaires à {en.pinky_load.bepo}."
+			},
+			"learning": {
+				"verdict": "L’AZERTY, déjà appris",
+				"text": "Aucune lettre n’a la même touche : tout est à reprendre, avec quelques semaines pénibles. Nous n’avons trouvé aucune étude sérieuse sur la durée. Apprendre à taper sans regarder, sur l’une ou l’autre, aide déjà beaucoup."
+			},
+			"shortcuts": {
+				"verdict": "L’AZERTY",
+				"text": "En bépo, C et V passent sous la main droite, Z aussi, et seul X reste à gauche. Copier avec la souris en main devient moins pratique."
+			},
+			"systems": {
+				"verdict": "L’AZERTY, mais le bépo n’est pas isolé",
+				"text": "Linux et Windows 11 fournissent le bépo ; sur macOS ou un Windows plus ancien, il faut un fichier, ou un programme qui se passe des droits d’administrateur. Le vrai obstacle, ce sont les ordinateurs des autres. Dans un sondage de LinuxFr, {quoted.poll_azerty} votants sur {quoted.poll_votes} tapaient en AZERTY, et {quoted.poll_bepo} en bépo."
+			}
+		}
+	},
+	"sides": {
+		"title": "Ce que chacune a pour elle.",
+		"lead": "Mesuré sur du français.",
+		"items": {
+			"bepo": {
+				"strong": [
+					"Rarement deux fois le même doigt : {fr.sfb.bepo} des paires, contre {fr.sfb.azerty}.",
+					"Des mains qui se partagent le travail : elles alternent sur {fr.alternation.bepo} des suites de trois lettres, contre {fr.alternation.azerty}.",
+					"Un point sans Maj, et un français correct sans astuce."
+				],
+				"weak": [
+					"Les auriculaires travaillent plus : {fr.pinky_load.bepo} des touches, contre {fr.pinky_load.azerty}.",
+					"Les claviers gravés pour lui sont rares : il faut presque toujours taper sans regarder."
+				]
+			},
+			"azerty": {
+				"strong": [
+					"Rien à apprendre, rien à installer, rien à expliquer.",
+					"Les doigts roulent plus souvent vers l’index : {fr.roll_in.azerty} des paires, {fr.roll_in.bepo} en bépo."
+				],
+				"weak": [
+					"Un seul doigt tape {fr.sfb.azerty} des paires de lettres.",
+					"Les index font un pas de côté dans {fr.lsb.azerty} des paires, contre {fr.lsb.bepo}.",
+					"Ni majuscules accentuées, ni guillemets français, ni œ."
+				]
+			}
+		}
+	},
+	"figures": {
+		"title": "L’un des plus grands écarts mesurés ici.",
+		"lead": "L’échelle part du QWERTY, à {reference.fr}. L’AZERTY en est proche, puisqu’il n’en déplace que quelques lettres."
+	},
+	"boards": {
+		"title": "Pas une seule lettre en commun.",
+		"lead": "Aucune touche n’a de cadre : aucune ne tape la même lettre sur les deux.",
+		"note": "Sous les doigts au repos, le bépo place A U I E et T S R N, huit des lettres les plus fréquentes du français. L’AZERTY y met Q S D F et J K L M, alors que le E, la plus fréquente, est une rangée plus haut."
+	},
+	"story": {
+		"title": "Un héritage et un projet.",
+		"text": [
+			"Personne ne sait exactement qui a dessiné l’AZERTY. Il apparaît à la fin du dix-neuvième siècle, en cousin français du QWERTY, et les écoles de dactylographie l’installent.",
+			"Le bépo est l’inverse : une disposition dont chaque choix a été discuté en public à partir de {quoted.bepo_start}. Son nom vient simplement de ses premières lettres, B É P O. En {quoted.norm_year}, la norme française de clavier l’accueille, à côté d’un AZERTY amélioré."
+		]
+	},
+	"questions": {
+		"title": "Avant de se lancer.",
+		"items": [
+			{
+				"question": "Combien de temps faut-il pour apprendre le bépo ?",
+				"answer": "Cela varie trop pour donner un chiffre honnête. Quelques semaines d’entraînement quotidien sont courantes pour taper sans chercher, et davantage pour retrouver son ancienne vitesse."
+			},
+			{
+				"question": "Peut-on garder l’AZERTY pour les autres ordinateurs ?",
+				"answer": "Oui, beaucoup de gens gardent les deux, surtout quand l’AZERTY se tape en regardant les touches et le bépo sans les regarder."
+			},
+			{
+				"question": "Faut-il un clavier spécial ?",
+				"answer": "Non. N’importe quel clavier français convient, car la disposition est un réglage du système. Les gravures ne correspondront simplement plus."
+			},
+			{
+				"question": "Existe-t-il des choix plus récents ?",
+				"answer": "Oui : Optimot, Ergo‑L et {@layout} cherchent à dépasser ses limites, chacune à sa façon. Aucune n’est une norme."
+			}
+		]
+	},
+	"sources": {
+		"title": "D’où viennent les faits."
+	}
+}

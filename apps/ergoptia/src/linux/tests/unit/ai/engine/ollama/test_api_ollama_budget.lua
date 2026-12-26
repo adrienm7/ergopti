@@ -6,7 +6,7 @@
 --- Windows judges a local request against [budgets] llm_local_request_ms
 --- (ai/engine/prediction/request_latency.ahk) and macOS its Ollama answer
 --- (ai/engine/api/ollama.lua); the Linux Ollama chat timed nothing, so a slow
---- local model never reached the log or tools/dev/field-log-analyse.py
+--- local model never reached the log or tools/dev/field-report/field-log-analyse.py
 --- (linux-llm-local-budget, timing parity campaign TIM-03). The transport and
 --- the clock are controlled; the lines are the delivered log lines.
 --- ==============================================================================

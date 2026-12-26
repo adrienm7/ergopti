@@ -431,6 +431,53 @@ _HSCS_DeadKeySelectionIsLive() {
 	}
 }
 
+; A write that is refused is told to the user once and changes nothing: neither
+; the file, the live selection, nor the running hotstrings.
+; @param Toggle {Func} The bulk command under test, given its ports.
+; @param PersonalFile {Boolean} False when the personal file is gone, so the
+;   selection cannot even be built and no write is tried.
+_HSCS_RefusedBulkIsReported(Toggle, PersonalFile := true) {
+	Source := '[category_enabled]`nhotstrings = true`nrolls = true`n'
+	_HSCS_WithLiveConfig(Source, Map("Hotstrings", true, "Rolls", true, "MagicKey", true), Check)
+	Check(Fixture, Options, Calls) {
+		global CategoryEnabled, Features, ScriptInformation, _ReadPersonalTomlCache
+		Notices := [], Writes := []
+		SavedCache := _ReadPersonalTomlCache
+		Options["writer"] := (Args*) => (Writes.Push(Args), false)
+		Options["notify"] := (Args*) => Notices.Push(Args)
+		PersonalPath := Fixture.path . ".personal.toml"
+		HadPersonal := ScriptInformation.Has("PersonalTomlPath")
+		SavedPersonal := ScriptInformation.Get("PersonalTomlPath", "")
+		Before := FSReadUtf8Exact(Fixture.path), Gates := CategoryEnabled, LiveSections := Features["hotstrings"]
+		try {
+			if PersonalFile
+				FileAppend('[_meta]`nsections_order = ["mine"]`n`n[[mine]]`n"zz" = { output = "KEPT", is_word = false, '
+					. "auto_expand = true, is_case_sensitive = false, final_result = false }`n", PersonalPath, "UTF-8")
+			ScriptInformation["PersonalTomlPath"] := PersonalPath
+			AssertFalse(Toggle.Call(Options), "a refused write is no success")
+		} finally {
+			if HadPersonal
+				ScriptInformation["PersonalTomlPath"] := SavedPersonal
+			else
+				ScriptInformation.Delete("PersonalTomlPath")
+			_ReadPersonalTomlCache := SavedCache
+			try FileDelete(PersonalPath)
+		}
+		AssertEqual(PersonalFile ? 1 : 0, Writes.Length, "a write is tried only for a selection that could be built")
+		AssertEqual(1, Notices.Length, "the user is told once")
+		AssertEqual(0, Calls.live + Calls.reload, "nothing is rebuilt or reloaded")
+		AssertEqual(Before, FSReadUtf8Exact(Fixture.path), "the file is unchanged")
+		AssertEqual(ObjPtr(Gates), ObjPtr(CategoryEnabled), "the live gates are unchanged")
+		AssertEqual(ObjPtr(LiveSections), ObjPtr(Features["hotstrings"]), "the live selection is unchanged")
+	}
+}
+Test("hotstring-category-menu: a refused category selection is reported and changes nothing",
+	_HSCS_RefusedBulkIsReported.Bind((Options) => ToggleCategoryAllSections("Rolls", false, Options)))
+Test("hotstring-category-menu: a refused personal selection is reported and changes nothing",
+	_HSCS_RefusedBulkIsReported.Bind((Options) => HS_TogglePersonalAllSections(true, Options)))
+Test("hotstring-category-menu: a personal selection whose file is gone is reported and changes nothing",
+	_HSCS_RefusedBulkIsReported.Bind((Options) => HS_TogglePersonalAllSections(true, Options), false))
+
 for _HSCS_Enabled in [true, false]
 	Test("hotstring-category-menu: native command " . _HSCS_Enabled . " applies live (hotstrings-submenu-live)",
 		_HSCS_CategoryMenuLive.Bind(_HSCS_Enabled))

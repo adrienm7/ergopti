@@ -118,7 +118,7 @@ paths, by consumer kind (count of occurrences, files in parentheses).
 forms (`'apps', 'ergoptia'`) are counted apart; `src/*` is the site;
 `tools/*` covers tool subfolders. Script:
 `git ls-files -z` then per-file regex counts, recorded in the phase 1a commit
-as `tools/lint/repo-path-literal-baseline.json`.
+as `tools/lint/baselines/repo-path-literal-baseline.json`.
 
 | Consumer                     | `static/*` slash | backslash | piecewise | `src/*` | `packages/` | `tools/*`     |
 | ---------------------------- | ---------------- | --------- | --------- | ------- | ----------- | ------------- |
@@ -175,7 +175,7 @@ What the numbers say:
    `literal_holders` and history globs (`docs/audits/**`,
    `docs/design/structure-plan/**`, dated entries of
    `maintainer-decisions.md`, ADRs).
-3. `tools/lint/repo-path-literal-baseline.json` records the count per file
+3. `tools/lint/baselines/repo-path-literal-baseline.json` records the count per file
    and kind. A file may only go down; a new file starts at zero; a decrease
    must be committed to the baseline in the same commit (the
    `identifier-literal-baseline.json` mechanism). Phase 1 drives it to zero
@@ -257,7 +257,7 @@ A job that proves the principle on every run rather than once:
 The Linux job runs in the common stage of every CI run (target under 15
 minutes); a Windows job (AutoHotkey fast subset, PowerShell build scripts)
 and a macOS job (Lua runner, `swift build` of the native helpers) run
-nightly and on any change to `manifest/` or the mover.
+in every complete run and on any change to `manifest/` or the mover.
 
 ## 2. Current map
 
@@ -271,7 +271,7 @@ nightly and on any change to `manifest/` or the mover.
 | `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualisations, `sources/ergopti.toml`, `0_old` |
 | `packages/analysis/corpus`, `static/benchmarks`                                      | 141   | Corpora (Lab analysis, app corpus texts), benchmark data                                                    |
 | `apps/site/src/web/static/img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico` | 92    | Site-only assets                                                                                            |
-| `packages/features/hotstrings-web`                                                   | 24    | Hotstring editor package used by the site                                                                   |
+| `packages/features/hotstrings/web`                                                   | 24    | Hotstring editor package used by the site                                                                   |
 | `apps/video/`                                                                        | 58    | Remotion promotional video project                                                                          |
 | `tools/`                                                                             | 2,062 | Gates (1,215 in `tools/test`), builds, codegen, diagnostics                                                 |
 | `docs/`                                                                              | 4,685 | Audits (4,604), design, memory, plans, tooling                                                              |
@@ -295,7 +295,7 @@ src/
   lab/                  Ergopti Lab: ui/ (layout_editor, layout_analysis, layout_optimizer, layout_try,
                         layout_composer, layer_editor), its pure JS engine and analysis data
   shared/               cross-product data: layouts/registry/ (catalogue, remote contract), corpus/
-packages/features/hotstrings-web/   unchanged (independent npm package and lockfile)
+packages/features/hotstrings/web/   its folder moved on 2026-12-25 (independent npm package and lockfile)
 video/                     unchanged
 tools/  docs/  .github/    unchanged roots; their paths come from the manifest
 .site-static/              generated, gitignored: the site's public tree (section 4)
@@ -401,7 +401,7 @@ working.
 ## 7. Decisions for the maintainer
 
 - **R1. `src/site` or `src/web`?** Recommended: `src/site`. « web » already
-  names the app's webview pages and `packages/features/hotstrings-web`, so it would be
+  names the app's webview pages and `packages/features/hotstrings/web`, so it would be
   ambiguous; « site » names exactly ergopti.fr.
 - **R2. Layout of `src/`?** Recommended: one folder per product
   (`site`, `ergopti`, `ergoptia`, `lab`) plus `shared` for data read by
@@ -425,7 +425,7 @@ working.
   defines.
 - **R6. Keep `_shared` as a name?** Recommended: yes for this campaign; a
   later one-command move to `shared` once phase 1 is done.
-- **R7. `packages/features/hotstrings-web` and `video/`?** Recommended: unchanged
+- **R7. `packages/features/hotstrings/web` and `video/`?** Recommended: unchanged
   roots (independent npm projects with their own lockfiles), listed in the
   manifest like any root.
 - **R8. Remote raw paths after the window?** Recommended: mirrors for the D8
@@ -445,7 +445,7 @@ working.
    Playwright, hooks and lint configs, path-keyed ledgers. Each lowers the
    baseline.
 4. The mover and its documentation page.
-5. The rename drill (Linux in the common stage; Windows and macOS nightly).
+5. The rename drill (Linux in the common stage; Windows and macOS in a complete run).
 
 Phase 1 changes no path. It is done when the baseline is zero outside
 `literal_holders` and the drill is green on all three OS; only then does M1
@@ -555,6 +555,10 @@ directly (`ergopti/` and its variants). Other hand-edited data gets one
 explicitly named folder (`keyviz/geometries/`). Final shape validated by
 the maintainer on 2026-12-17; it replaces an earlier `core/` plus platform
 folders shape and a separate `hotstrings-catalog` module.
+
+A feature's engine for the browser may be a nested `web/` package of its own, as
+`packages/features/hotstrings/web/` is (`@ergopti/hotstrings-web`, 2026-12-25): it
+installs alone, without the feature's catalog.
 
 A feature becomes a package when it has its own engine that is reusable
 outside the app. Settings and views (Debug, Settings, Language, About,
@@ -754,7 +758,7 @@ like `lab.ui`, no literal left in the tools, tests and codegen beyond the
 ones each commit lists (workflows, frozen data, hash-pinned or fixture-run
 sources). None is in `movable`: the drivers still reach them relative to the
 app's shared folder (Lua `require` by module name, AHK `#Include
-../_shared/...`, page URL hops), so the nightly drill's Windows and macOS
+../_shared/...`, page URL hops), so the complete run's Windows and macOS drill
 gates would fail on a move. The drivers must resolve module roots through the
 module-mount mechanism before these ids join `movable`.
 
@@ -777,6 +781,7 @@ needs, and never invents others:
   src/
     common/             pure shared code: no OS call
     windows/  macos/  linux/  web/   each may hold its own locales/
+    node/               the npm entry that reads the package's files (2026-12-24)
   tests/
     common/  windows/  macos/  linux/  web/
                         each with unit/, integration/, e2e/
@@ -870,9 +875,8 @@ the pre-push hook, so there is no second map. A dev push measures each lane
 from that lane's last green verdict, a pull request from its base. Shared
 infrastructure (workflows, `manifest/`, `tools/ci`, `tools/lib`, the lockfile,
 toolchain pins) and every unclassified path run the full matrix; main, manual
-runs and every publishing run (dev prerelease included) keep every lane; a
-nightly dispatch (`ci-nightly.yml`) runs the full matrix on dev unless its
-head is already proven. The run summary gives the reason of every lane. Common
+runs and every publishing run (dev prerelease included) are complete runs and
+keep every lane; no timer starts one (maintainer, 2026-12-24). The run summary gives the reason of every lane. Common
 always runs.
 
 **Step 2, done (2026-12-18): narrow inside a lane and inside Common.**

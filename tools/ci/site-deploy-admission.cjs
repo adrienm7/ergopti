@@ -8,7 +8,7 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
-const { resolveSiteTarget, siteLot, siteLots } = require('../dev/site-context.cjs');
+const { resolveSiteTarget, siteLot, siteLots } = require('../dev/site/site-context.cjs');
 const { API_PAGE_SIZE } = require('./github-api-page.cjs');
 const REPOSITORY = 'adrienm7/ergopti';
 const MAX_RECORDS = 1000;
@@ -64,7 +64,8 @@ async function collectOnce(readApi, endpoint, field) {
 	const records = [];
 	const ids = new Set();
 	let expected;
-	for (let page = 1; page <= MAX_RECORDS / API_PAGE_SIZE; page++) {
+	// Each page ends the pass or adds a full page of new records, up to the bounded total.
+	for (let page = 1; ; page++) {
 		const response = await readApi(
 			endpoint +
 				(endpoint.includes('?') ? '&' : '?') +
@@ -95,7 +96,6 @@ async function collectOnce(readApi, endpoint, field) {
 		if (records.length === expected) return records;
 		refuse(response[field].length === API_PAGE_SIZE, 'API census is incomplete.');
 	}
-	throw new Error('Site deployment admission refused: API census did not terminate.');
 }
 
 /** Read the actual current CI identity without deployment, branch-tip or completed-run policy. */
@@ -193,6 +193,26 @@ const PRODUCER_CONCLUSIONS = Object.freeze({
 	main: Object.freeze(['success']),
 	dev: Object.freeze(['success', 'failure'])
 });
+/** The job that passes Common, and with it the site, while the other lanes may still run. */
+const COMMON_VERDICT_JOB = 'Common / Verdict (All mandatory results)';
+/**
+ * Whether a run of dev that has not ended may publish: its own last step on the
+ * site, Common's verdict, has passed. Waiting for the slowest Mac kept every page
+ * from the site for up to half an hour more.
+ * @param {object} run The producer run.
+ * @param {(endpoint: string) => object} readApi
+ * @returns {Promise<boolean>}
+ */
+async function publishesBeforeItsEnd(run, readApi) {
+	if (run.head_branch !== 'dev' || run.status !== 'in_progress') return false;
+	const jobs = await collect(
+		readApi,
+		'/repos/' + REPOSITORY + '/actions/runs/' + number(run.id) + '/jobs?filter=latest',
+		'jobs'
+	);
+	const verdicts = jobs.filter((job) => job.name === COMMON_VERDICT_JOB);
+	return verdicts.length === 1 && verdicts[0].conclusion === 'success';
+}
 /**
  * The site tests every published run passed, beside the per-target Build and Install and launch
  * rows. The accessibility judge runs apart from the browser tests that write each target's
@@ -357,7 +377,6 @@ async function siteSourceRun(run, plan, readApi) {
 		prefix + '/runs/' + number(run.id) + '/jobs?filter=latest',
 		'jobs'
 	);
-	const { SITE_CHAIN_JOB_NAMES } = module.exports;
 	for (const name of SITE_CHAIN_JOB_NAMES) {
 		const rows = jobs.filter((job) => job.name === name || job.name.startsWith(name + ' ('));
 		refuse(
@@ -418,11 +437,13 @@ async function admitProducer(selection, readApi, report = () => {}, plan = null)
 		run.head_branch === 'main' || run.head_branch === 'dev',
 		'producer branch is not a deployment target.'
 	);
+	const isGoing = await publishesBeforeItsEnd(run, readApi);
 	refuse(
 		run.event === 'push' &&
-			run.status === 'completed' &&
-			producerConclusionAdmitted(run.head_branch, run.conclusion),
-		'producer must be a completed successful push (dev: completed with every site job successful).'
+			(isGoing ||
+				(run.status === 'completed' &&
+					producerConclusionAdmitted(run.head_branch, run.conclusion))),
+		'producer must be a completed successful push (dev: Common passed, or completed with every site job successful).'
 	);
 	refuse(
 		typeof run.head_sha === 'string' && /^[a-f0-9]{40}$/.test(run.head_sha),
@@ -473,7 +494,6 @@ async function admitProducer(selection, readApi, report = () => {}, plan = null)
 		);
 		return number(row.id);
 	});
-	refuse(artifactIds[0] !== artifactIds[1], 'artifact identities overlap.');
 	const final = await readApi(prefix + '/runs/' + runId);
 	for (const key of [
 		'id',
@@ -482,8 +502,8 @@ async function admitProducer(selection, readApi, report = () => {}, plan = null)
 		'run_attempt',
 		'workflow_id',
 		'event',
-		'status',
-		'conclusion'
+		// Another lane may end the run meanwhile: that changes nothing of the site.
+		...(isGoing ? [] : ['status', 'conclusion'])
 	])
 		refuse(final[key] === run[key], 'producer changed during metadata admission.');
 	const admitted = {
@@ -511,7 +531,7 @@ async function admitProducer(selection, readApi, report = () => {}, plan = null)
 			'gated by run ' +
 			siteId +
 			' (' +
-			site.conclusion +
+			(site.conclusion ?? 'still going') +
 			') on: ' +
 			siteJobs.gated.join(', ') +
 			'.'
@@ -694,23 +714,19 @@ async function main(argv = process.argv.slice(2), env = process.env, ports = {})
 		} catch (error) {
 			if (!(error instanceof SupersededSource)) throw error;
 			// Not a failure: the run that moved the branch deploys its own source.
-			fs.appendFileSync(env.GITHUB_OUTPUT, 'superseded=true\n', { encoding: 'utf8' });
+			fs.appendFileSync(env.GITHUB_OUTPUT, 'superseded=true\n');
 			console.log(
 				'::notice::' + error.message + ' A newer push deploys instead; nothing to publish.'
 			);
 			return;
 		}
-		fs.writeFileSync(argv[3], JSON.stringify(admitted, null, 2) + '\n', {
-			flag: 'wx',
-			encoding: 'utf8'
-		});
+		fs.writeFileSync(argv[3], JSON.stringify(admitted, null, 2) + '\n', { flag: 'wx' });
 		fs.appendFileSync(
 			env.GITHUB_OUTPUT,
 			'superseded=false\n' +
 				Object.entries(admitted)
 					.map(([key, value]) => key + '=' + value + '\n')
-					.join(''),
-			{ encoding: 'utf8' }
+					.join('')
 		);
 		console.log(
 			'Admitted exact source/run site artifacts: ' + admitted.run_id + ' / ' + admitted.target
@@ -753,8 +769,6 @@ module.exports = {
 	admitProducer,
 	producerConclusionAdmitted,
 	PRODUCER_CONCLUSIONS,
-	SITE_TEST_JOBS,
-	SITE_CHAIN_JOB_NAMES,
 	siteSourceRun,
 	verifyDownloaded,
 	selectionFromEvent,

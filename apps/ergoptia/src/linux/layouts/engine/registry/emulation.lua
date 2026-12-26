@@ -142,8 +142,7 @@ function M.reload()
 	if _deps == nil then error("layout_emulation.reload needs M.init first", 2) end
 	local config = _deps.read_config()
 	local settings = Settings.resolve(config, _deps.default_for, _deps.report_outdated)
-	if _extras ~= nil then M.reset() end
-	_extras = nil
+	M.reset()
 	local ok, state = require("layouts.engine.emulation.reload").build(_deps, settings, {
 		-- Every layout reads the picked accented-letter shortcuts; Ergopti's own
 		-- also define a letter for each key, as Windows (maintainer decision of
@@ -152,6 +151,7 @@ function M.reload()
 		-- Windows, and the layout's own letters stay.
 		configure = function(options, source)
 			local Accented = require("shortcuts.engine.accented_shortcuts")
+			local ShortcutLayout = require("layouts.engine.emulation.shortcut_layout")
 			local ergopti = source.family ~= nil and source.family == _deps.ergopti_family()
 			local choices = Accented.resolve(config)
 			local master = type(config) == "table" and type(config.shortcuts) == "table" and config.shortcuts.enabled
@@ -159,7 +159,7 @@ function M.reload()
 			if master ~= true then
 				for id in pairs(choices) do choices[id] = {} end
 			end
-			options.accented = Emulation.accented_choices(choices, Accented.LETTERS,
+			options.accented, options.accented_picked = ShortcutLayout.accented_choices(choices, Accented.LETTERS,
 				ergopti and Accented.layout_letters() or nil)
 		end,
 		-- Whether the installed Ergopti layout types what this emulation types
@@ -191,7 +191,7 @@ end
 --- @return string|nil text nil when the emulation is off or leaves the key to
 ---   the system layout.
 function M.legend(code)
-	if not _status.active or _session == nil then return nil end
+	if _session == nil then return nil end
 	local text = Emulation.legend(_session, code)
 	return text ~= "" and text or nil
 end
@@ -239,12 +239,17 @@ end
 --- @param id string Accented shortcut id (shortcuts/engine/accented_shortcuts.lua).
 --- @return string|nil letter
 function M.accented_layout_letter(id)
-	if not _status.active or _status.ergopti ~= true or _session == nil or _evdev_to_code == nil then return nil end
+	if not _status.active or _session == nil or _evdev_to_code == nil then return nil end
 	local Accented = require("shortcuts.engine.accented_shortcuts")
 	local char = Accented.LETTERS[id]
 	if char == nil then error("layout_emulation: unknown accented shortcut " .. tostring(id), 2) end
 	for _, code in pairs(_evdev_to_code) do
-		if Emulation.legend(_session, code) == char then return Accented.layout_letters()[id] end
+		if Emulation.legend(_session, code) == char then
+			-- Another layout's shortcuts replace the letter the emulated layout defines.
+			local cell = Emulation.shortcut_cell(_session, code)
+			if cell ~= nil then return cell ~= "" and cell or nil end
+			return _status.ergopti == true and Accented.layout_letters()[id] or nil
+		end
 	end
 	return nil
 end
@@ -272,7 +277,6 @@ end
 --- Forgets the collaborators and the session (test seam).
 function M._reset_for_test()
 	_deps, _session, _extras, _evdev_to_code = nil, nil, nil, nil
-	_virtual = {}
 	_status = { active = false, id = nil, error = nil }
 end
 
@@ -339,8 +343,8 @@ local function perform(actions, evdev_code)
 		elseif action.type == "text" then
 			local text = Emulation.flush(_session) .. action.text
 			if not type_in_place(text, evdev_code) then return false end
-		elseif action.type == "key" then
-			if _session ~= nil then Emulation.reset(_session) end
+		else
+			Emulation.reset(_session)
 			if _deps.emit_key(action.key, action.modifiers) ~= true then
 				Logger.error(LOG, "The emulated key %s could not be pressed.", tostring(action.key))
 				return false
@@ -362,10 +366,10 @@ local function source_press(detail, code, mods)
 	local consumed, actions = SourceEmulation.press(extras, code, engine_held(mods), now, _deps.typed_text())
 	local performed = perform(actions, detail.code)
 	if not consumed then return nil end
-	local function release(release_detail)
-		if _extras ~= extras then return true end
+	-- A reload emptied the session this key was held in: nothing is left to release.
+	local function release()
 		local _, released = SourceEmulation.release(extras, code, _deps.now_ms())
-		perform(released, type(release_detail) == "table" and release_detail.code or detail.code)
+		perform(released, detail.code)
 		return true
 	end
 	if not performed then return false end
@@ -466,11 +470,8 @@ function M.on_held_modifier_key(detail)
 	local code = HOLDABLE_MODIFIER_KEYS[detail.code]
 	if code == nil or not SourceEmulation.holds_modifier_key(_extras.model, code) then return nil end
 	if _deps.is_active() ~= true and _extras.held_keys[code] == nil then return nil end
-	local consumed, repeat_callback, release_callback = source_press(detail, code,
-		merged_mods(type(detail.mods) == "table" and detail.mods or {}))
-	if consumed ~= true or repeat_callback == nil then
-		error("layout_emulation: the source emulation did not hold its modifier key " .. code)
-	end
+	-- A custom modifier is held whatever the hand holds.
+	local _, repeat_callback, release_callback = source_press(detail, code, {})
 	return { consume = true, repeat_callback = repeat_callback, release_callback = release_callback }
 end
 
@@ -491,7 +492,6 @@ function M.owns_chord(detail)
 	local session = _session
 	if session == nil or type(detail) ~= "table" or _deps.is_active() ~= true then return false end
 	local code = _evdev_to_code[detail.code]
-	if code == nil then return false end
 	local mods = merged_mods(type(detail.mods) == "table" and detail.mods or {})
 	local _, emulated = Emulation.chord_char(session, code, mods.ctrl == true, mods.alt == true, mods.meta == true)
 	return emulated == true
@@ -506,7 +506,6 @@ function M.chord_key(detail)
 	local session = _session
 	if session == nil or type(detail) ~= "table" or _deps.is_active() ~= true then return nil end
 	local code = _evdev_to_code[detail.code]
-	if code == nil then return nil end
 	local mods = merged_mods(type(detail.mods) == "table" and detail.mods or {})
 	return (Emulation.chord_char(session, code, mods.ctrl == true, mods.alt == true, mods.meta == true))
 end
@@ -524,6 +523,9 @@ end
 local shared_json = require("core.fs.engine.shared_json").strict("layout_emulation",
 	function(rel) return require("core.fs.engine.paths").shared(rel) end,
 	function(path) return require("core.fs.adapters.file_system").read(path) end)
+
+--- The physical-key registry, whose keys without a code hold a null.
+local function physical_keys() return shared_json("layouts/data/keycodes/physical_keys.json", true) end
 
 --- The daemon's collaborators for M.init, built from its ports.
 --- @param ports table { injector, is_paused, dispatch_char, dry_run, typed_text }
@@ -549,8 +551,9 @@ function M.production_deps(ports)
 				read_emulation = function() return Registry.composer_emulation() end,
 				read_composed = function() return Registry.composer_copy() end })
 		end,
-		keycodes = function() return shared_json("layouts/data/mac_keycodes.json", false) end,
-		registry = function() return shared_json("layouts/data/keycodes/physical_keys.json", true) end,
+		keycodes = function() return shared_json("layouts/data/mac_keycodes.json") end,
+		registry = physical_keys,
+		shortcut_layouts = function() return shared_json("layouts/data/shortcut_layouts.json") end,
 		type_text = function(text)
 			if ports.dry_run then return false end
 			local direct = Injector.type_directly(text)
@@ -587,7 +590,7 @@ function M.production_deps(ports)
 		end,
 		emit_key = function(code, modifiers)
 			if ports.dry_run then return false end
-			local key = shared_json("layouts/data/keycodes/physical_keys.json", true).keys[code]
+			local key = physical_keys().keys[code]
 			if type(key) ~= "table" or type(key.evdev) ~= "number" then return false end
 			-- Through the broker, as the shortcut above: the chord holds exactly these
 			-- modifiers, and any other the hand holds is suspended for it.

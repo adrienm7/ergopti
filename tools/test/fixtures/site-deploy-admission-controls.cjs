@@ -8,7 +8,7 @@ const products = require('../../lib/products.cjs');
 
 const assert = require('node:assert/strict');
 const subject = require('../../ci/site-deploy-admission.cjs');
-const { siteLot } = require('../../dev/site-context.cjs');
+const { siteLot } = require('../../dev/site/site-context.cjs');
 
 function fixture(target = 'main') {
 	const source = 'a'.repeat(40);
@@ -1286,4 +1286,4 @@ if (require.main === module)
 			console.error(error.stack);
 			process.exitCode = 1;
 		});
-module.exports = { run, fixture, reader };
+module.exports = { run, fixture, reader, producerPlan };

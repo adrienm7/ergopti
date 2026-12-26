@@ -1,0 +1,832 @@
+{
+	"description": "Cross-driver corpus of the home row modifiers (_shared/tap_hold/engine/home_row.lua and its AutoHotkey port windows/tap_hold/engine/home_row.ahk): which events leave for a timed stream of key events. `settings` is the machine every case starts from; a case's own `settings` replace its fields; `one_shot` lists the keys that are one-shots on a layer. Each step is [op, at_ms, out, options]. ops: `down <key>`, `up <key>`, `repeat <key>`, `tick`, `pointer`, `release_all`, `type_waiting`, `reconcile` (the hand holds no key), and what the host answers from then on: `layer on|off`, `modifier on|off`. out is what leaves during the step, space-separated, in order: `KeyF` a key going down, `-KeyF` going up, `+ctrl` a modifier going down, `-ctrl` going up, `-ctrl?` going up unused, `=KeyF` repeating; an event the machine gives back untouched counts as sent. options may give `deadline` after the step (`none` for none), `why`, the reason of the step's first decision, `armed`, the one-shots armed after it, and `untouched`, that the machine took no part (the path of ordinary typing).",
+	"version": "1.0.0",
+	"settings": {
+		"keys": {
+			"KeyA": "super",
+			"KeyS": "alt",
+			"KeyD": "shift",
+			"KeyF": "ctrl",
+			"KeyJ": "ctrl",
+			"KeyK": "shift",
+			"KeyL": "alt",
+			"Semicolon": "super"
+		},
+		"hands": {
+			"KeyA": "left",
+			"KeyS": "left",
+			"KeyD": "left",
+			"KeyF": "left",
+			"KeyR": "left",
+			"KeyJ": "right",
+			"KeyK": "right",
+			"KeyL": "right",
+			"Semicolon": "right",
+			"KeyU": "right"
+		},
+		"flow": [
+			"KeyA",
+			"KeyS",
+			"KeyD",
+			"KeyF",
+			"KeyR",
+			"KeyJ",
+			"KeyK",
+			"KeyL",
+			"Semicolon",
+			"KeyU",
+			"Space"
+		],
+		"modifiers": ["ShiftLeft"],
+		"escape": "Escape",
+		"tap_hold": true,
+		"one_shot": ["KeyA", "KeyS", "KeyD", "KeyF", "KeyJ", "KeyK", "KeyL", "Semicolon"],
+		"opposite_hand": true,
+		"hold_ms": 200,
+		"prior_idle_ms": 150,
+		"quick_tap_ms": 175,
+		"lone_tap_ms": 500
+	},
+	"cases": [
+		{
+			"id": "tap_types_the_letter",
+			"description": "A home row key released before the delay types its letter, at its release.",
+			"steps": [
+				[
+					"down KeyF",
+					0,
+					"",
+					{
+						"deadline": 200
+					}
+				],
+				[
+					"up KeyF",
+					80,
+					"KeyF -KeyF",
+					{
+						"deadline": "none",
+						"why": "released_first"
+					}
+				]
+			]
+		},
+		{
+			"id": "delay_makes_the_modifier",
+			"description": "Held for the delay, the key is its modifier, and nothing is typed when a key used it.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 199, ""],
+				[
+					"tick",
+					200,
+					"+ctrl",
+					{
+						"why": "delay"
+					}
+				],
+				["down KeyU", 300, "KeyU"],
+				["up KeyU", 350, "-KeyU"],
+				["up KeyF", 400, "-ctrl"]
+			]
+		},
+		{
+			"id": "nested_press_is_a_shortcut_before_the_delay",
+			"description": "A key of the other hand struck and released under the letter makes the shortcut at once.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyU", 40, ""],
+				[
+					"up KeyU",
+					90,
+					"+ctrl KeyU -KeyU",
+					{
+						"why": "nested"
+					}
+				],
+				["up KeyF", 120, "-ctrl"]
+			]
+		},
+		{
+			"id": "roll_to_the_other_hand_is_two_letters",
+			"description": "The letter released first makes both letters, in order.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyU", 60, ""],
+				["up KeyF", 90, "KeyF KeyU -KeyF"],
+				["up KeyU", 130, "-KeyU"]
+			]
+		},
+		{
+			"id": "same_hand_is_two_letters_at_once",
+			"description": "A key of the holding hand makes both letters without waiting for a release.",
+			"steps": [
+				["down KeyF", 0, ""],
+				[
+					"down KeyR",
+					50,
+					"KeyF KeyR",
+					{
+						"why": "same_hand"
+					}
+				],
+				["up KeyR", 80, "-KeyR"],
+				["up KeyF", 100, "-KeyF"]
+			]
+		},
+		{
+			"id": "same_hand_takes_back_an_unused_modifier",
+			"description": "Past the delay, a key of the holding hand still makes both letters: the modifier nothing used goes up first.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyR", 300, "-ctrl? KeyF -KeyF KeyR"],
+				["up KeyR", 340, "-KeyR"],
+				["up KeyF", 400, ""]
+			]
+		},
+		{
+			"id": "same_hand_after_a_shortcut_types_only_itself",
+			"description": "A modifier a key used is taken back without its letter.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyU", 300, "KeyU"],
+				["up KeyU", 340, "-KeyU"],
+				["down KeyR", 400, "-ctrl KeyR"],
+				["up KeyR", 440, "-KeyR"],
+				["up KeyF", 500, ""]
+			]
+		},
+		{
+			"id": "same_hand_allowed_when_the_rule_is_off",
+			"description": "Without the opposite hand rule, any key struck and released under the letter makes the shortcut.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyR", 50, ""],
+				["up KeyR", 80, "+ctrl KeyR -KeyR"],
+				["up KeyF", 100, "-ctrl"]
+			]
+		},
+		{
+			"id": "typing_never_waits",
+			"description": "A letter struck soon after another letter is a letter at its key-down, and can be held to repeat.",
+			"steps": [
+				[
+					"down KeyU",
+					0,
+					"KeyU",
+					{
+						"untouched": true
+					}
+				],
+				[
+					"up KeyU",
+					60,
+					"-KeyU",
+					{
+						"untouched": true
+					}
+				],
+				[
+					"down KeyF",
+					100,
+					"KeyF",
+					{
+						"why": "typing",
+						"deadline": "none"
+					}
+				],
+				["repeat KeyF", 600, "=KeyF"],
+				["up KeyF", 700, "-KeyF"]
+			]
+		},
+		{
+			"id": "typing_window_ends",
+			"description": "At the window's end the key may be a modifier again.",
+			"steps": [
+				["down KeyU", 0, "KeyU"],
+				["up KeyU", 60, "-KeyU"],
+				[
+					"down KeyF",
+					150,
+					"",
+					{
+						"deadline": 350
+					}
+				],
+				["up KeyF", 200, "KeyF -KeyF"]
+			]
+		},
+		{
+			"id": "overlapping_typing_keeps_its_order",
+			"description": "Inside a word, rolled letters go out at their key-downs.",
+			"steps": [
+				["down KeyU", 0, "KeyU"],
+				["down KeyF", 70, "KeyF"],
+				["up KeyU", 90, "-KeyU"],
+				["down KeyJ", 130, "KeyJ"],
+				["up KeyF", 150, "-KeyF"],
+				["up KeyJ", 200, "-KeyJ"]
+			]
+		},
+		{
+			"id": "the_first_letters_of_a_word_are_letters",
+			"description": "Two home row keys of one hand rolled at the start of a word are two letters.",
+			"steps": [
+				["down KeyA", 0, ""],
+				["down KeyS", 60, ""],
+				["up KeyA", 100, "KeyA KeyS -KeyA"],
+				["up KeyS", 140, "-KeyS"]
+			]
+		},
+		{
+			"id": "two_modifiers_of_a_hand_add_up",
+			"description": "Two home row keys of a hand held together are both modifiers for a key of the other hand.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyD", 30, ""],
+				["down KeyU", 90, ""],
+				["up KeyU", 130, "+ctrl +shift KeyU -KeyU"],
+				["up KeyD", 170, "-shift"],
+				["up KeyF", 180, "-ctrl"]
+			]
+		},
+		{
+			"id": "two_modifiers_add_up_through_the_delay",
+			"description": "Each modifier has its own delay.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyD", 50, ""],
+				[
+					"tick",
+					200,
+					"+ctrl",
+					{
+						"deadline": 250
+					}
+				],
+				["tick", 250, "+shift"],
+				["down KeyU", 300, "KeyU"],
+				["up KeyU", 330, "-KeyU"],
+				["up KeyF", 360, "-ctrl"],
+				["up KeyD", 380, "-shift"]
+			]
+		},
+		{
+			"id": "a_second_modifier_joins_a_held_one",
+			"description": "With one held, a second home row key of the same hand waits to be a modifier too.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				[
+					"down KeyD",
+					300,
+					"",
+					{
+						"deadline": 500
+					}
+				],
+				["tick", 500, "+shift"],
+				["down KeyU", 600, "KeyU"],
+				["up KeyU", 640, "-KeyU"],
+				["up KeyD", 700, "-shift"],
+				["up KeyF", 710, "-ctrl"]
+			]
+		},
+		{
+			"id": "the_other_home_row_is_a_shortcut_key_at_once",
+			"description": "A home row key of the other hand is the shortcut's key at its key-down, not a second modifier.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				[
+					"down KeyJ",
+					300,
+					"KeyJ",
+					{
+						"why": "shortcut"
+					}
+				],
+				["up KeyJ", 350, "-KeyJ"],
+				["up KeyF", 400, "-ctrl"]
+			]
+		},
+		{
+			"id": "nested_home_row_key_of_the_other_hand",
+			"description": "Struck and released under the letter, a home row key of the other hand is the shortcut's key.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyJ", 50, ""],
+				["up KeyJ", 90, "+ctrl KeyJ -KeyJ"],
+				["up KeyF", 120, "-ctrl"]
+			]
+		},
+		{
+			"id": "quick_tap_repeats_the_letter",
+			"description": "Tapped, then struck again at once, the key is its letter and repeats.",
+			"settings": {
+				"prior_idle_ms": 0
+			},
+			"steps": [
+				["down KeyF", 1000, ""],
+				["up KeyF", 1050, "KeyF -KeyF"],
+				[
+					"down KeyF",
+					1210,
+					"KeyF",
+					{
+						"why": "quick_tap"
+					}
+				],
+				["repeat KeyF", 1700, "=KeyF"],
+				["up KeyF", 1800, "-KeyF"]
+			]
+		},
+		{
+			"id": "quick_tap_window_ends",
+			"description": "Struck again later, the key may be a modifier.",
+			"settings": {
+				"prior_idle_ms": 0
+			},
+			"steps": [
+				["down KeyF", 0, ""],
+				["up KeyF", 50, "KeyF -KeyF"],
+				[
+					"down KeyF",
+					225,
+					"",
+					{
+						"deadline": 425
+					}
+				],
+				["tick", 425, "+ctrl"],
+				["up KeyF", 1200, "-ctrl?"]
+			]
+		},
+		{
+			"id": "slow_press_is_still_the_letter",
+			"description": "A press alone past the delay types its letter, as every tap-hold does up to the lone tap time.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["up KeyF", 450, "-ctrl? KeyF -KeyF"]
+			]
+		},
+		{
+			"id": "long_press_alone_types_nothing",
+			"description": "Past the lone tap time a press alone is a modifier nothing used.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["up KeyF", 501, "-ctrl?"]
+			]
+		},
+		{
+			"id": "a_click_uses_the_modifier",
+			"description": "A click under the modifier is its use: no letter at the release.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["pointer", 300, ""],
+				["up KeyF", 350, "-ctrl"]
+			]
+		},
+		{
+			"id": "a_key_without_a_hand_is_for_both",
+			"description": "Space, struck by a thumb, makes a shortcut with either hand.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down Space", 40, ""],
+				["up Space", 90, "+ctrl Space -Space"],
+				["up KeyF", 120, "-ctrl"]
+			]
+		},
+		{
+			"id": "a_rolled_space_stays_a_space",
+			"description": "A Space struck before the letter is released is typed after it.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down Space", 60, ""],
+				["up KeyF", 80, "KeyF Space -KeyF"],
+				["up Space", 120, "-Space"]
+			]
+		},
+		{
+			"id": "a_real_modifier_makes_letters",
+			"description": "Under a real modifier every home row key is its letter at once.",
+			"steps": [
+				["modifier on", 0, ""],
+				[
+					"down KeyF",
+					10,
+					"KeyF",
+					{
+						"why": "modifier_held"
+					}
+				],
+				["up KeyF", 60, "-KeyF"],
+				["modifier off", 80, ""]
+			]
+		},
+		{
+			"id": "a_real_modifier_struck_meanwhile_keeps_its_place",
+			"description": "A real Shift struck while a letter waits goes out after that letter.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down ShiftLeft", 40, ""],
+				["up KeyF", 70, "KeyF ShiftLeft -KeyF"],
+				["up ShiftLeft", 90, "-ShiftLeft"]
+			]
+		},
+		{
+			"id": "a_layer_keeps_its_keys",
+			"description": "On a layer a home row key is the layer's, at once.",
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 10, "KeyF"],
+				["up KeyF", 60, "-KeyF"],
+				["layer off", 80, ""]
+			],
+			"settings": {
+				"one_shot": []
+			}
+		},
+		{
+			"id": "a_key_down_before_is_no_shortcut",
+			"description": "The release of a key struck before the letter decides nothing.",
+			"steps": [
+				["down KeyU", 0, "KeyU"],
+				["down KeyF", 200, ""],
+				["up KeyU", 230, ""],
+				["up KeyF", 260, "KeyF -KeyU -KeyF"]
+			]
+		},
+		{
+			"id": "two_shortcuts_under_one_hold",
+			"description": "The modifier stays for as many keys as are struck under it.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyU", 40, ""],
+				["up KeyU", 80, "+ctrl KeyU -KeyU"],
+				["down KeyJ", 120, "KeyJ"],
+				["up KeyJ", 160, "-KeyJ"],
+				["up KeyF", 200, "-ctrl"]
+			]
+		},
+		{
+			"id": "a_modifier_released_before_its_key",
+			"description": "The shortcut's key still down goes up on its own.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyU", 250, "KeyU"],
+				["up KeyF", 280, "-ctrl"],
+				["up KeyU", 320, "-KeyU"]
+			]
+		},
+		{
+			"id": "the_repeats_of_a_modifier_are_kept",
+			"description": "A key that waits or holds sends no repeat.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["repeat KeyF", 150, ""],
+				["tick", 200, "+ctrl"],
+				["repeat KeyF", 300, ""],
+				["up KeyF", 900, "-ctrl?"]
+			]
+		},
+		{
+			"id": "a_second_key_down_is_a_repeat",
+			"description": "Systems that send repeats as key-downs change nothing.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyF", 150, ""],
+				["up KeyF", 180, "KeyF -KeyF"]
+			]
+		},
+		{
+			"id": "a_stop_types_what_waits",
+			"description": "A pause or a reload types the waiting letters and lets go of every modifier.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyU", 40, ""],
+				[
+					"release_all",
+					60,
+					"KeyF KeyU",
+					{
+						"deadline": "none",
+						"why": "stopped"
+					}
+				]
+			]
+		},
+		{
+			"id": "a_stop_lifts_the_modifiers",
+			"description": "A stop lifts what is held, and the key's own release then does nothing.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["release_all", 250, "-ctrl?"],
+				["up KeyF", 300, ""]
+			]
+		},
+		{
+			"id": "a_lost_release_is_made_good",
+			"description": "A release the system took is given back when the hand no longer holds the key.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["reconcile", 900, "-ctrl?"],
+				[
+					"down KeyF",
+					2000,
+					"",
+					{
+						"deadline": 2200
+					}
+				],
+				["up KeyF", 2050, "KeyF -KeyF"]
+			]
+		},
+		{
+			"id": "layer_tap_arms_one_modifier",
+			"description": "On a layer, a tapped home row key modifies the next key, once.",
+			"settings": {
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				[
+					"down KeyF",
+					100,
+					"+ctrl",
+					{
+						"why": "one_shot"
+					}
+				],
+				[
+					"up KeyF",
+					150,
+					"-ctrl?",
+					{
+						"armed": "ctrl"
+					}
+				],
+				["layer off", 200, ""],
+				[
+					"down KeyU",
+					5000,
+					"+ctrl KeyU",
+					{
+						"armed": ""
+					}
+				],
+				["up KeyU", 5050, "-KeyU -ctrl"],
+				["down KeyU", 5100, "KeyU"]
+			]
+		},
+		{
+			"id": "layer_taps_add_up",
+			"description": "Several tapped modifiers all go to the next key.",
+			"settings": {
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 100, "+ctrl"],
+				["up KeyF", 150, "-ctrl?"],
+				["down KeyD", 200, "+shift"],
+				[
+					"up KeyD",
+					250,
+					"-shift?",
+					{
+						"armed": "ctrl shift"
+					}
+				],
+				["layer off", 300, ""],
+				["down KeyU", 400, "+ctrl +shift KeyU"],
+				["up KeyU", 450, "-KeyU -shift -ctrl"]
+			]
+		},
+		{
+			"id": "layer_second_tap_cancels",
+			"description": "A second tap takes the modifier back.",
+			"settings": {
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 100, "+ctrl"],
+				["up KeyF", 150, "-ctrl?"],
+				[
+					"down KeyF",
+					200,
+					"+ctrl",
+					{
+						"why": "one_shot_cancel"
+					}
+				],
+				[
+					"up KeyF",
+					250,
+					"-ctrl?",
+					{
+						"armed": ""
+					}
+				],
+				["layer off", 300, ""],
+				["down KeyU", 400, "KeyU"]
+			]
+		},
+		{
+			"id": "escape_cancels_the_armed_modifiers",
+			"description": "Escape forgets the armed modifiers and is not sent.",
+			"settings": {
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 100, "+ctrl"],
+				["up KeyF", 150, "-ctrl?"],
+				["layer off", 200, ""],
+				[
+					"down Escape",
+					300,
+					"",
+					{
+						"armed": ""
+					}
+				],
+				["up Escape", 350, ""],
+				["down Escape", 500, "Escape"]
+			]
+		},
+		{
+			"id": "layer_hold_is_a_plain_modifier",
+			"description": "Held while another key is struck, it is a modifier, and arms nothing.",
+			"settings": {
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 100, "+ctrl"],
+				["down ArrowLeft", 200, "ArrowLeft"],
+				["up ArrowLeft", 250, "-ArrowLeft"],
+				[
+					"up KeyF",
+					300,
+					"-ctrl",
+					{
+						"armed": ""
+					}
+				],
+				["layer off", 350, ""]
+			]
+		},
+		{
+			"id": "a_roll_after_a_one_shot_is_not_modified",
+			"description": "The key after the modified one is itself, even struck before its release.",
+			"settings": {
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 100, "+ctrl"],
+				["up KeyF", 150, "-ctrl?"],
+				["layer off", 200, ""],
+				["down KeyU", 300, "+ctrl KeyU"],
+				["down KeyR", 340, "-ctrl KeyR"],
+				["up KeyU", 380, "-KeyU"],
+				["up KeyR", 420, "-KeyR"]
+			]
+		},
+		{
+			"id": "a_real_modifier_does_not_spend_a_one_shot",
+			"description": "A real modifier adds to the armed ones.",
+			"settings": {
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 100, "+ctrl"],
+				["up KeyF", 150, "-ctrl?"],
+				["layer off", 200, ""],
+				[
+					"down ShiftLeft",
+					300,
+					"ShiftLeft",
+					{
+						"armed": "ctrl"
+					}
+				],
+				["down KeyU", 340, "+ctrl KeyU"],
+				["up KeyU", 380, "-KeyU -ctrl"],
+				["up ShiftLeft", 420, "-ShiftLeft"]
+			]
+		},
+		{
+			"id": "a_one_shot_takes_a_home_row_key",
+			"description": "With both modes on, an armed modifier makes the next home row key its letter at once.",
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 100, "+ctrl"],
+				["up KeyF", 150, "-ctrl?"],
+				["layer off", 200, ""],
+				[
+					"down KeyJ",
+					900,
+					"+ctrl KeyJ",
+					{
+						"why": "one_shot"
+					}
+				],
+				["up KeyJ", 950, "-KeyJ -ctrl"]
+			]
+		},
+		{
+			"id": "one_hand_only_on_a_layer",
+			"description": "A home row key left out of the one-shots keeps the layer's action.",
+			"settings": {
+				"one_shot": ["KeyA", "KeyS", "KeyD", "KeyF"],
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyJ", 100, "KeyJ"],
+				["up KeyJ", 150, "-KeyJ"]
+			]
+		},
+		{
+			"id": "a_stop_forgets_the_armed_modifiers",
+			"description": "A pause or a lock leaves nothing armed.",
+			"settings": {
+				"tap_hold": false
+			},
+			"steps": [
+				["layer on", 0, ""],
+				["down KeyF", 100, "+ctrl"],
+				["up KeyF", 150, "-ctrl?"],
+				[
+					"release_all",
+					200,
+					"",
+					{
+						"armed": ""
+					}
+				]
+			]
+		},
+		{
+			"id": "slow_letters_released_in_reverse_keep_their_order",
+			"description": "Two slow letters of one hand, the second released first, are typed in the order they were struck.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyD", 50, ""],
+				["tick", 200, "+ctrl"],
+				["tick", 250, "+shift"],
+				["up KeyD", 300, "-ctrl? -shift? KeyF -KeyF KeyD -KeyD"],
+				["up KeyF", 340, ""]
+			]
+		},
+		{
+			"id": "a_slow_letter_is_never_typed_under_a_modifier",
+			"description": "A letter after all lifts the modifier of the same hand before it goes out.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyU", 250, "KeyU"],
+				["up KeyU", 280, "-KeyU"],
+				["down KeyD", 300, ""],
+				["tick", 500, "+shift"],
+				["up KeyD", 600, "-ctrl -shift? KeyD -KeyD"],
+				["up KeyF", 640, ""]
+			]
+		},
+		{
+			"id": "a_key_the_queue_cannot_hold_types_what_waits",
+			"description": "Before a key the host cannot hold back, the waiting letters go out, and the modifiers held stay.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyD", 300, ""],
+				[
+					"type_waiting",
+					320,
+					"-ctrl? KeyF -KeyF KeyD",
+					{
+						"deadline": "none",
+						"why": "stopped"
+					}
+				],
+				["up KeyD", 360, "-KeyD"],
+				["up KeyF", 400, ""]
+			]
+		}
+	]
+}

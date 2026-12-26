@@ -24,11 +24,12 @@
 'use strict';
 
 const { fillCatalogue } = require('../lib/products.cjs');
-const { LOCALE_COUNT } = require('./lib/locale-set.cjs');
+const { LOCALE_COUNT } = require('../lib/locale-set.cjs');
 
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
@@ -78,18 +79,13 @@ for (const file of localeFiles) {
 // 3/ Every source, generated catalogues included.
 const EXT = new Set(['.lua', '.ahk', '.js', '.cjs', '.toml', '.json', '.html']);
 let scanned = 0;
-(function walk(dir) {
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			if (!['node_modules', 'vendor'].includes(entry.name) && full !== LOCALES) walk(full);
-		} else if (EXT.has(path.extname(entry.name))) {
-			scanned += 1;
-			if (fs.readFileSync(full, 'utf8').includes(RETIRED_KEY))
-				errors.push(`${path.relative(SP, full)} still names ${RETIRED_KEY}.`);
-		}
-	}
-})(SP);
+const isSkipped = (name, full) => ['node_modules', 'vendor'].includes(name) || full === LOCALES;
+for (const full of filesUnder(SP, isSkipped)) {
+	if (!EXT.has(path.extname(full))) continue;
+	scanned += 1;
+	if (fs.readFileSync(full, 'utf8').includes(RETIRED_KEY))
+		errors.push(`${path.relative(SP, full)} still names ${RETIRED_KEY}.`);
+}
 if (scanned < 500) errors.push(`scanned only ${scanned} file(s) — the source scan is broken.`);
 
 if (errors.length > 0) {

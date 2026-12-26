@@ -12,6 +12,8 @@
 --- 2. A selection holding « @{…} » or an apostrophe is text to read, never a
 ---    program to name nor shell text.
 --- 3. Ctrl+H outside a file manager erases a character or opens a history.
+--- 4. BusyBox's flock (Alpine) refuses the options only util-linux has: the voice
+---    stayed silent there.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -57,6 +59,15 @@ helpers.describe("linux desktop state actions (desktop-state-actions)", function
 		local log = run_with_stubs("( " .. command .. " ) & sleep 0.3; ( " .. command .. " ); wait",
 			{ ["spd-say"] = '[ "$1" = --wait ] && sleep 1; exit 0' })
 		helpers.assert_eq(log, "spd-say --wait -- text\nspd-say --cancel\n")
+	end)
+
+	helpers.it("the lock asks flock for nothing BusyBox lacks (speak-selection)", function()
+		-- Its options: -s, -x, -u, -n and -c. A stub that refuses the others stands for it.
+		local log = run_with_stubs(State.speech_command("text"), {
+			["flock"] = 'for one; do case "$one" in -[sxunc]) ;; -*) exit 1 ;; esac; done; exit 0',
+			["spd-say"] = "exit 0",
+		})
+		helpers.assert_eq(log, "flock -n 9\nspd-say --wait -- text\n")
 	end)
 
 	helpers.it("a long selection is cut before a whole character (speak-selection)", function()

@@ -19,7 +19,7 @@ base = "iso"
 [[modifiers]]
 id = "roya"
 mode = "held"
-keys = ["IntlBackslash"]
+keys = ["IntlBackslash", "IntlRo"]
 
 [[modifiers]]
 id = "kana_lock"

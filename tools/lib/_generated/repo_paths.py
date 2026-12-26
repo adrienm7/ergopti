@@ -36,6 +36,7 @@ IDS = {
     "ergoptia.windows": "apps/ergoptia/src/windows",
     "ergoptia.macos": "apps/ergoptia/src/macos",
     "ergoptia.linux": "apps/ergoptia/src/linux",
+    "ergoptia.android": "apps/ergoptia/src/android",
     "ergoptia.docs": "apps/ergoptia/docs",
     "ergoptia.extensions": "apps/ergoptia/src/extensions",
     "layouts.kalamine": "packages/layout/layouts/docs/history/kalamine",
@@ -66,8 +67,8 @@ IDS = {
     "docs.plans": "docs/plans",
     "docs.tooling": "docs/tooling",
     "github.workflows": ".github/workflows",
-    "hotstrings_web": "packages/features/hotstrings-web",
     "hotstrings": "packages/features/hotstrings",
+    "hotstrings_web": "packages/features/hotstrings/web",
     "hotstrings.catalog": "packages/features/hotstrings/catalog",
     "actions.catalog": "packages/features/actions/catalog",
     "keyviz": "packages/layout/keyviz",
@@ -93,6 +94,12 @@ IDS = {
     "dictionary.package": "packages/features/dictionary",
     "apps.package": "packages/features/apps",
     "clipboard.package": "packages/services/clipboard",
+    "workflows": "packages/features/workflows",
+    "actions": "packages/features/actions",
+    "gestures": "packages/features/gestures",
+    "keyboard.package": "packages/features/keyboard",
+    "shortcuts": "packages/features/shortcuts",
+    "tap_hold.package": "packages/features/tap-hold",
 }
 
 PRODUCTS = {

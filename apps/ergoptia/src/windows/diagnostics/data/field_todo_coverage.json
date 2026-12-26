@@ -1,5 +1,5 @@
 {
-	"_comment": "Maps every point of TODO-tests-windows.md « To confirm on the Windows PC » to the Windows field run evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a step of diagnostics/data/field_run_steps.json (the driver's field run, run in-app by Débogage › « Lancer le field report (tous les tests) » and by tools/dev/collect-windows-field-report.ps1). A point with no check states why no field run step decides it (not_testable); a point with checks may state the remainder a person still checks. The in-app report lists each step with the points it decides (diagnostics/ui/field_check/field_report.ahk); tools/dev/field-todo-summary.py --os windows gives one verdict per point (docs/tooling/windows-field-report-coverage.md); tools/test/test-field-todo-summary.cjs fails when a TODO line has no entry or an entry names a missing step.",
+	"_comment": "Maps every point of TODO-tests-windows.md « To confirm on the Windows PC » to the Windows field run evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a step of diagnostics/data/field_run_steps.json (the driver's field run, run in-app by Débogage › « Lancer le field report (tous les tests) » and by tools/dev/field-report/collect-windows-field-report.ps1). A point with no check states why no field run step decides it (not_testable); a point with checks may state the remainder a person still checks. The in-app report lists each step with the points it decides (diagnostics/ui/field_check/field_report.ahk); tools/dev/field-report/field-todo-summary.py --os windows gives one verdict per point (docs/tooling/windows-field-report-coverage.md); tools/test/test-field-todo-summary.cjs fails when a TODO line has no entry or an entry names a missing step.",
 	"schema": 1,
 	"todo": {
 		"file": "TODO-tests-windows.md",
@@ -757,9 +757,9 @@
 		},
 		{
 			"id": "requalify_cohorts",
-			"title": "Requalify the key-combination and updater cohorts",
+			"title": "Requalify the key-combination cohort",
 			"checks": [],
-			"not_testable": "Needs the CI lane's generated inputs and a resealed cohort, run by the cohort tools, not the field run."
+			"not_testable": "Needs the CI lane's generated inputs, run by the cohort tool, not the field run."
 		},
 		{
 			"id": "updater_install",
@@ -772,12 +772,6 @@
 			"title": "api.github.com blocked: Atom fallback",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: api.github.com blocked on the PC; field_network reaches it as any host."
-		},
-		{
-			"id": "exe_details",
-			"title": "File details of a CI-built executable",
-			"checks": [],
-			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
 		},
 		{
 			"id": "github_issue_signed_in",

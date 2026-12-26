@@ -17,7 +17,7 @@
 ;    nothing else in the folder, a user file or a retired topical file.
 ; 2. The scrub rules are generated (_generated/log_export_data.ahk) from
 ;    _shared/core/logger/data/log_export.toml, the runtime port of
-;    tools/dev/field-log-scrub.py: plain markers, so the three drivers withhold
+;    tools/dev/field-report/field-log-scrub.py: plain markers, so the three drivers withhold
 ;    exactly the same text, and a bundled trigger is withheld too.
 ; ==============================================================================
 
@@ -37,7 +37,7 @@
 ; @param Days {Integer} Whole days, today included.
 ; @returns {Array} "yyyy-MM-dd" strings.
 LogExport_WindowDates(Today, Days) {
-	if !(Today is String) || !RegExMatch(Today, "^(\d{4})-(\d{2})-(\d{2})$", &Parts)
+	if !(Today is String) || !RegExMatch(Today, "D)^(\d{4})-(\d{2})-(\d{2})$", &Parts)
 		throw ValueError("LogExport_WindowDates: today must be yyyy-MM-dd.", -1, Today is String ? Today : Type(Today))
 	if !(Days is Integer) || Days < 1
 		throw ValueError("LogExport_WindowDates: days must be a positive whole number.", -1, String(Days))
@@ -89,7 +89,7 @@ LogExport_Select(Listing) {
 		Selected.Push(Map("folder", "default", "name", Bootstrap, "archive", Bootstrap))
 	Extension := Data["crash_report_extension"]
 	for Name in Listing.Get("crash_reports", []) {
-		if StrLen(Name) > StrLen(Extension) && SubStr(Name, -StrLen(Extension)) == Extension
+		if SubStr(Name, -StrLen(Extension)) == Extension
 			&& SubStr(Name, 1, 1) != "." && !InStr(Name, "/") && !InStr(Name, "\")
 			Selected.Push(Map("folder", "crash_reports", "name", Name,
 				"archive", AppDirsCrashReportsDir() . "/" . Name))
@@ -112,7 +112,7 @@ LogExport_Select(Listing) {
 ; @param Stamp {String} YYYYMMDDHH24MISS, the export instant.
 ; @returns {String}
 LogExport_ArchiveName(Stamp) {
-	if !(Stamp is String) || !RegExMatch(Stamp, "^\d{14}$")
+	if !(Stamp is String) || !RegExMatch(Stamp, "D)^\d{14}$")
 		throw ValueError("LogExport_ArchiveName: the stamp must be YYYYMMDDHH24MISS.", -1, String(Stamp))
 	Data := LogExportData()
 	return Data["name_prefix"] . FormatTime(Stamp, "yyyy-MM-dd_HH-mm-ss") . Data["extension"]
@@ -132,27 +132,71 @@ _LogExport_StartsRecord(Line) {
 	return RegExMatch(Line, "^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}") || SubStr(Line, 1, 5) == "====="
 }
 
+; The rule whose marker comes first in a line, whatever the order of the rules:
+; a line may hold several records (a crash report keeps its log tail on one),
+; and everything from the first marker on may be typed text.
+; @param Line {String}
+; @param From {Integer} Where the search starts.
+; @returns {Object} {Rule, At}; At is 0 when the rest of the line holds no marker.
+_LogExport_FirstMarker(Line, From) {
+	First := {Rule: "", At: 0}
+	for Rule in LogExportData()["rules"] {
+		Found := InStr(Line, Rule["marker"], true, From)
+		if Found && (!First.At || Found < First.At)
+			First := {Rule: Rule, At: Found}
+	}
+	return First
+}
+
 ; One line without the user's typed text.
 ; @param Line {String}
 ; @param &Withheld {Boolean} Set to true when the line was rewritten.
 ; @returns {String}
 LogExport_ScrubLine(Line, &Withheld := false) {
-	Data := LogExportData()
-	for Rule in Data["rules"] {
-		Found := InStr(Line, Rule["marker"], true)
-		if !Found
-			continue
-		Keep := Found + StrLen(Rule["marker"]) - 1
-		if (Rule["cut"] != "") {
-			CutAt := InStr(Line, Rule["cut"], true, Keep + 1)
-			if CutAt
-				Keep := CutAt + StrLen(Rule["cut"]) - 1
-		}
-		Withheld := true
-		return SubStr(Line, 1, Keep) . Data["withheld"]
+	First := _LogExport_FirstMarker(Line, 1)
+	if !First.At {
+		Withheld := false
+		return Line
 	}
-	Withheld := false
-	return Line
+	Keep := First.At + StrLen(First.Rule["marker"]) - 1
+	if (First.Rule["cut"] != "") {
+		CutAt := InStr(Line, First.Rule["cut"], true, Keep + 1)
+		Following := _LogExport_FirstMarker(Line, Keep + 1).At
+		; A cut beyond another marker is a later record's: what lies before it is not.
+		if CutAt && (!Following || Following >= CutAt)
+			Keep := CutAt + StrLen(First.Rule["cut"]) - 1
+	}
+	Withheld := true
+	return SubStr(Line, 1, Keep) . LogExportData()["withheld"]
+}
+
+; A JSON document with every string value redacted, its keys and layout kept:
+; a crash report is written whole on this machine and only redacted on leaving
+; it. A path is escaped in the file, so each value is decoded before it is read.
+; A string that never closes (the PC stopped while writing) cannot be decoded:
+; it and what follows are withheld. A window title an older report holds is
+; emptied, since a title can name a document or a person.
+; @param Text {String} File contents.
+; @param Passes {Array} A Redact_Prepare result.
+; @returns {String}
+LogExport_RedactJson(Text, Passes) {
+	static STRING_LITERAL := '\G"(?:[^"\\]++|\\.)*+"'
+	Out := "", Position := 1, Key := ""
+	while Found := InStr(Text, '"', true, Position) {
+		Out .= SubStr(Text, Position, Found - Position)
+		if !RegExMatch(Text, STRING_LITERAL, &Match, Found)
+			return Out . '"' . LogExportData()["withheld"]
+		Literal := Match[0]
+		Position := Found + StrLen(Literal)
+		if RegExMatch(Text, "\G\s*:", , Position) {
+			Key := JsonParse(Literal)
+			Out .= Literal
+			continue
+		}
+		Value := (Key == "active_title") ? "" : Redact_ApplyPrepared(JsonParse(Literal), Passes)
+		Out .= JsonStringLiteral(Value)
+	}
+	return Out . SubStr(Text, Position)
 }
 
 ; A whole file without the user's typed text: LF line endings, no BOM, and

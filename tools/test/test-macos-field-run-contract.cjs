@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: macOS Field Run Contract Tests
  * DESCRIPTION:
- * Pins the contract between tools/dev/collect-macos-field-report.sh and the
+ * Pins the contract between tools/dev/field-report/collect-macos-field-report.sh and the
  * developer app's field run (apps/ergoptia/src/macos/diagnostics/engine/field_run/field_run.lua),
  * both of which read apps/ergoptia/src/macos/diagnostics/data/field_run.json:
  * 1. the declaration: a step for every Debug field check, the person verdicts,
@@ -42,21 +42,21 @@ const { bashExecutable } = require('../lib/git-bash.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SCRIPT = 'tools/dev/collect-macos-field-report.sh';
+const SCRIPT = 'tools/dev/field-report/collect-macos-field-report.sh';
 const SPEC_PATH = 'apps/ergoptia/src/macos/diagnostics/data/field_run.json';
 const CHECKS_PATH = 'apps/ergoptia/src/macos/diagnostics/engine/field_check/checks.lua';
 const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
-const SHELL_CHECKS = 'tools/dev/macos-field-shell-checks.sh';
+const SHELL_CHECKS = 'tools/dev/field-report/machine/macos-field-shell-checks.sh';
 const PRIVACY_PANES = 'apps/ergoptia/src/macos/onboarding/privacy_panes.json';
-const FIELD_GIT = 'tools/dev/field-report-git.sh';
+const FIELD_GIT = 'tools/dev/field-report/field-report-git.sh';
 // A pending Xcode license is accepted before any /usr/bin shim runs.
-const XCODE_LICENSE = 'tools/dev/macos-accept-xcode-license.sh';
+const XCODE_LICENSE = 'tools/dev/run-app/macos-accept-xcode-license.sh';
 // The logs are scrubbed of typed text before they reach the pushed branch.
-const LOG_SCRUB = 'tools/dev/field-log-scrub.py';
-const REPORT_REDACT = 'tools/dev/field-report-redact.py';
-const COLLISIONS = 'tools/dev/hotstring-collisions.py';
+const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
+const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
+const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
 // The per-TODO-point summary and the coverage table it reads.
-const TODO_SUMMARY = 'tools/dev/field-todo-summary.py';
+const TODO_SUMMARY = 'tools/dev/field-report/field-todo-summary.py';
 const TODO_COVERAGE = 'apps/ergoptia/src/macos/diagnostics/data/field_todo_coverage.json';
 // The summary fills the product placeholders from the generated names, found
 // through the generated path projection: both ship with the summary.
@@ -70,13 +70,13 @@ const FIELD_CHECK_DIRS = [
 	'apps/ergoptia/src/_shared/diagnostics/engine/field_check'
 ];
 // The app's own crash reports are summarized without paths or user data.
-const IPS_SUMMARY = 'tools/dev/field-ips-summary.py';
+const IPS_SUMMARY = 'tools/dev/field-report/field-ips-summary.py';
 // The analyser and the declarations it reads its budgets from.
-const ANALYSER = 'tools/dev/field-log-analyse.py';
+const ANALYSER = 'tools/dev/field-report/field-log-analyse.py';
 // The step runner, the machine diagnostics and the facts builder.
-const STEPS_LIB = 'tools/dev/field-report-steps.sh';
-const DIAGNOSTICS = 'tools/dev/macos-field-diagnostics.sh';
-const FACTS = 'tools/dev/field-report-facts.py';
+const STEPS_LIB = 'tools/dev/field-report/field-report-steps.sh';
+const DIAGNOSTICS = 'tools/dev/field-report/machine/macos-field-diagnostics.sh';
+const FACTS = 'tools/dev/field-report/field-report-facts.py';
 const ANALYSER_SOURCES = JSON.parse(
 	spawnSync('python3', [path.join(ROOT, ANALYSER), '--repo', ROOT, '--describe'], {
 		encoding: 'utf8'
@@ -85,7 +85,7 @@ const ANALYSER_SOURCES = JSON.parse(
 const BUNDLED_SAMPLE =
 	'apps/ergoptia/src/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
 // The folders and log names come from their shared declarations.
-const FIELD_PATHS = 'tools/dev/field-report-paths.py';
+const FIELD_PATHS = 'tools/dev/field-report/field-report-paths.py';
 const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml';
 
 if (process.platform === 'win32') {
@@ -184,12 +184,12 @@ function fixture(name, { onDev = false } = {}) {
 	fs.utimesSync(path.join(clone, 'tools/build/build_macos_app.sh'), past, past);
 	// The runner records how it was asked; it starts nothing.
 	const runnerLog = path.join(base, 'runner.log');
-	const runner = path.join(clone, 'tools/dev/run-macos-dev-app.sh');
+	const runner = path.join(clone, 'tools/dev/run-app/run-macos-dev-app.sh');
 	fs.writeFileSync(runner, `printf '%s\\n' "run $*" >> "${runnerLog}"\n`);
 	// The managed Ollama stager records its call; it builds nothing.
 	const stagerLog = path.join(base, 'stager.log');
 	fs.writeFileSync(
-		path.join(clone, 'tools/dev/stage-macos-dev-ollama-catalogue.py'),
+		path.join(clone, 'tools/dev/run-app/stage-macos-dev-ollama-catalogue.py'),
 		`open(${JSON.stringify(stagerLog)}, "a").write("stage\\n")\n`
 	);
 	fs.mkdirSync(bin, { recursive: true });
@@ -659,7 +659,7 @@ runChecks(
 
 		check('a managed Mac installs the dev prerelease with one administrator password', () => {
 			const installer = fs.readFileSync(
-				path.join(ROOT, 'tools/dev/install-macos-dev-prerelease.sh'),
+				path.join(ROOT, 'tools/dev/run-app/install-macos-dev-prerelease.sh'),
 				'utf8'
 			);
 			assert.doesNotMatch(
@@ -735,7 +735,10 @@ runChecks(
 			assert.match(collector, /printf '%-28s LogsDirPath\\n' "log_folder"/);
 			// The driver appends its folder to a LogsDirPath that does not end with it
 			// or with a former name of it (2026-12-16)
-			const paths = fs.readFileSync(path.join(ROOT, 'tools/dev/field-report-paths.py'), 'utf8');
+			const paths = fs.readFileSync(
+				path.join(ROOT, 'tools/dev/field-report/field-report-paths.py'),
+				'utf8'
+			);
 			assert.match(
 				paths,
 				/os\.path\.basename\(log_dir\) not in \{app, \*former\}:\n\s+log_dir = os\.path\.join\(log_dir, app\)/
@@ -745,8 +748,14 @@ runChecks(
 		// The 2026-11-15 report could not say whether a release and a developer
 		// app ran at once, nor which process spent the idle CPU no timer explained.
 		check('the collector samples the instances and adds the machine facts, each bounded', () => {
-			assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/field-report-steps\.sh"$/m);
-			assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/macos-field-diagnostics\.sh"$/m);
+			assert.match(
+				collector,
+				/^\. "\$REPO_ROOT\/tools\/dev\/field-report\/field-report-steps\.sh"$/m
+			);
+			assert.match(
+				collector,
+				/^\. "\$REPO_ROOT\/tools\/dev\/field-report\/machine\/macos-field-diagnostics\.sh"$/m
+			);
 			for (const [name, fn] of [
 				['instances_start', 'field_mac_instances start'],
 				['remappers', 'field_mac_remappers'],
@@ -811,9 +820,11 @@ runChecks(
 		// The tester must never run the reset by hand: an --installed run
 		// removes an unfinished install's leftovers before it installs.
 		check('an --installed run resets an unfinished owned runtime install before installing', () => {
-			const reset = collector.indexOf('bash "${REPO_ROOT}/tools/dev/reset-macos-owned-runtime.sh"');
+			const reset = collector.indexOf(
+				'bash "${REPO_ROOT}/tools/dev/run-app/reset-macos-owned-runtime.sh"'
+			);
 			const install = collector.indexOf(
-				'bash "${REPO_ROOT}/tools/dev/install-macos-dev-prerelease.sh"'
+				'bash "${REPO_ROOT}/tools/dev/run-app/install-macos-dev-prerelease.sh"'
 			);
 			assert(reset > 0 && reset < install, 'the reset runs before the install');
 			assert(
@@ -821,11 +832,14 @@ runChecks(
 				'only for --installed'
 			);
 			const todo = fs.readFileSync(path.join(ROOT, 'TODO-tests-macos.md'), 'utf8');
-			assert.doesNotMatch(todo, /Run\s+`tools\/dev\/reset-macos-owned-runtime\.sh` first/);
+			assert.doesNotMatch(todo, /Run\s+`tools\/dev\/run-app\/reset-macos-owned-runtime\.sh` first/);
 		});
 
 		check('the collector runs the shell checklist steps from their own file', () => {
-			assert.match(collector, /^\. "\$REPO_ROOT\/tools\/dev\/macos-field-shell-checks\.sh"$/m);
+			assert.match(
+				collector,
+				/^\. "\$REPO_ROOT\/tools\/dev\/field-report\/machine\/macos-field-shell-checks\.sh"$/m
+			);
 			assert.match(
 				collector,
 				/^step privacy_pane_urls field_privacy_pane_urls "\$\{REPO_ROOT\}"$/m
@@ -846,7 +860,7 @@ runChecks(
 		check("the collector summarizes the run's own crash reports without paths", () => {
 			assert.match(
 				collector,
-				/^step crash_summaries python3 "\$\{REPO_ROOT\}\/tools\/dev\/field-ips-summary\.py" --since "\$\{run_started_epoch\}" \\\n\t"\$\{HOME\}\/Library\/Logs\/DiagnosticReports"$/m
+				/^step crash_summaries python3 "\$\{REPO_ROOT\}\/tools\/dev\/field-report\/field-ips-summary\.py" --since "\$\{run_started_epoch\}" \\\n\t"\$\{HOME\}\/Library\/Logs\/DiagnosticReports"$/m
 			);
 			assert.match(collector, /^run_started_epoch="\$\(date \+%s\)"$/m);
 			const dir = fs.mkdtempSync(path.join(scratch, 'ips-'));
@@ -930,84 +944,6 @@ runChecks(
 				/someone|Users|__pthread_kill|Safari|ollama/,
 				'no path, other image or other report'
 			);
-		});
-
-		check('the collector recompiles a stale compiled AppleScript and only a stale one', () => {
-			assert.match(
-				collector,
-				/^step scpt_recompile python3 "\$\{REPO_ROOT\}\/tools\/dev\/recompile-applescripts\.py" "\$\{REPO_ROOT\}"$/m
-			);
-			assert.match(collector, /git add -u -- '\*\.scpt'/);
-			const repo = fs.mkdtempSync(path.join(scratch, 'scpt-'));
-			const bin = fs.mkdtempSync(path.join(scratch, 'scpt-bin-'));
-			// osacompile writes a marker then the source, and fails under FAIL;
-			// osadecompile prints it back with its own indentation, CR line ends
-			// and its own spelling of "thru", as the real tool respells the
-			// source (Encryptor's roundtrip_mismatch, field report 2026-11-08).
-			shim(
-				bin,
-				'osacompile',
-				'[ -z "$FAIL" ] || exit 3\n[ "$1" = -o ] || exit 64\n{ echo COMPILED; cat "$3"; } > "$2"'
-			);
-			shim(
-				bin,
-				'osadecompile',
-				'head -1 "$1" | grep -qx COMPILED || exit 1\ntail -n +2 "$1" | sed -e "s/^ */\t/" -e "s/thru/through/" | tr "\\n" "\\r"'
-			);
-			const folder = path.join(repo, 'Stale App.app');
-			fs.mkdirSync(folder);
-			fs.writeFileSync(
-				path.join(folder, 'main.applescript'),
-				'on run\n  -- keystats\n  return text 1 thru 2 of "kept"\nend run\n'
-			);
-			fs.writeFileSync(
-				path.join(folder, 'main.scpt'),
-				'COMPILED\non run\n  -- metrics\n  return text 1 thru 2 of "kept"\nend run\n'
-			);
-			fs.writeFileSync(path.join(repo, 'fresh.applescript'), 'say text 1 thru 2 of "hi"\n');
-			fs.writeFileSync(
-				path.join(repo, 'fresh.scpt'),
-				'COMPILED\n    say text 1 thru 2 of "hi"\n\n'
-			);
-			fs.writeFileSync(path.join(repo, 'lonely.applescript'), 'beep\n');
-			git(repo, 'init', '-q');
-			git(repo, 'add', '.');
-			const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
-			const tool = path.join(ROOT, 'tools/dev/recompile-applescripts.py');
-			const refused = spawnSync('python3', [tool, repo], {
-				encoding: 'utf8',
-				env: { ...env, FAIL: '1' }
-			});
-			assert.equal(refused.status, 1, refused.stdout + refused.stderr);
-			assert.match(refused.stdout, /^scpt_failed:Stale App\.app\/main\.scpt:osacompile_exit_3$/m);
-			assert.match(refused.stdout, /^scpt_recompiled:0$/m);
-			assert.match(
-				fs.readFileSync(reportFile(folder, 'main.scpt'), 'utf8'),
-				/metrics/,
-				'a source that does not compile never replaces the script'
-			);
-			const result = spawnSync('python3', [tool, repo], { encoding: 'utf8', env });
-			assert.equal(result.status, 0, result.stdout + result.stderr);
-			assert.match(result.stdout, /^recompiled Stale App\.app\/main\.scpt$/m);
-			assert.match(
-				result.stdout,
-				/^up_to_date fresh\.scpt$/m,
-				'the decompiler respelling the source is not a change'
-			);
-			assert.match(result.stdout, /^scpt_recompiled:1$/m);
-			assert.doesNotMatch(
-				result.stdout,
-				/lonely/,
-				'a source without a compiled script is not compiled'
-			);
-			assert.match(fs.readFileSync(reportFile(folder, 'main.scpt'), 'utf8'), /keystats/);
-			assert.deepEqual(
-				fs.readdirSync(folder).sort(),
-				['main.applescript', 'main.scpt'],
-				'no temporary file left'
-			);
-			const again = spawnSync('python3', [tool, repo], { encoding: 'utf8', env });
-			assert.match(again.stdout, /^scpt_recompiled:0$/m);
 		});
 
 		check(

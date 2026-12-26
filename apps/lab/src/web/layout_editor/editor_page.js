@@ -61,8 +61,6 @@ var LayoutEditorPage = (function () {
 	const REPEAT_DEPTHS = LayoutSource.CONTEXT_KEYS.repeat_depths;
 	// The table a first magic key creates when the layout has none to name.
 	const DEFAULT_MAGIC_TABLE = 'magic';
-	// The option values of « Start from »'s own layouts, apart from the library ids.
-	const OWN_PREFIX = 'own:';
 	const BUILTIN_MODIFIERS = ['shift', 'control', 'alt', 'meta', 'caps_lock', 'kana'];
 	// Ranges of the Unicode palette; the block name is a locale key.
 	const PALETTE_BLOCKS = [
@@ -436,6 +434,9 @@ var LayoutEditorPage = (function () {
 	 *   loadSources or built-in id) the editor copies when it has no initial text
 	 *   and no restored workspace; compare(layout) receives the edited layout from
 	 *   the analysis panel's « Compare with other layouts » (the app's Studio);
+	 *   savedSources() resolves the sources the editor saved in the app ({file,
+	 *   name}) and openSaved(file) one's {filename, text}, which « Start from »
+	 *   lists first;
 	 *   optimize(layout) receives it, under the editor_… id the Optimiser lists
 	 *   it by, from « Optimize this layout »;
 	 *   workspace {load(): Promise<string|null>, save(text): Promise,
@@ -514,11 +515,9 @@ var LayoutEditorPage = (function () {
 			fillUnavailable: null,
 			// « New » shows where a new layout starts from: blank or another layout.
 			starting: false,
-			// The layouts the user keeps (LAYOUT_ANALYSIS_FILES.ownLayouts), read
-			// each time « Start from » opens: null while read, and the reason they
-			// could not be read, or null.
-			ownLayouts: null,
-			ownUnavailable: null,
+			// The user's layouts, null until « Start from » has read them: {saved: this
+			// editor's in the app, own: the Comparer's, failed: one list did not read}.
+			userLayouts: null,
 			// Physical modifier keys held in the preview, as sided modifier ids.
 			heldSides: new Set(),
 			// The secondary tool shown under the board (one of TOOLS).
@@ -1603,6 +1602,26 @@ var LayoutEditorPage = (function () {
 				},
 				(error) => notify('error', problemText(error))
 			);
+		}
+
+		/** Opens a source this editor saved in the app, once unsaved edits are given up. */
+		function openSaved(file) {
+			const run = () =>
+				fromHost(() => host.openSaved(file)).then(
+					(saved) => {
+						state.starting = false;
+						openText(saved.filename, saved.text);
+						render();
+					},
+					(error) => notify('error', problemText(error))
+				);
+			unlessKept(run);
+		}
+
+		/** Runs what replaces the document, once its unsaved edits are given up. */
+		function unlessKept(run) {
+			if (state.dirty) ask(tl('discard_confirm'), run);
+			else run();
 		}
 
 		/**
@@ -4620,48 +4639,41 @@ var LayoutEditorPage = (function () {
 			return fillLoad;
 		}
 
-		let ownRequest = 0;
+		let userRequest = 0;
 
 		/**
-		 * Reads the layouts the user keeps again (the Comparer's own layouts: the
-		 * host's store, else this browser's), so « Start from » lists one saved
-		 * since it last opened. A layout the engine cannot read is left out, as
-		 * the Comparer leaves it out; a failed read says so above the library.
+		 * Reads the user's layouts again, so « Start from » lists one saved since it
+		 * last opened. Each list is read on its own: one that fails leaves the other
+		 * and says so above the library. A layout the engine cannot read is left out,
+		 * as the Comparer leaves it out.
 		 * @returns {Promise<void>}
 		 */
-		function loadOwnLayouts() {
+		function loadUserLayouts() {
+			const asked = ++userRequest;
+			state.userLayouts = null;
 			const files = window.LAYOUT_ANALYSIS_FILES;
-			const asked = ++ownRequest;
-			state.ownLayouts = null;
-			state.ownUnavailable = null;
-			const listed = files ? Promise.resolve().then(() => files.ownLayouts()) : Promise.resolve([]);
-			return listed.then(
-				(list) => {
-					if (asked !== ownRequest) return;
-					state.ownLayouts = list.flatMap((value) => {
-						try {
-							return [LAYOUT_ANALYSIS.layoutFromRows(value)];
-						} catch {
-							return [];
-						}
-					});
-					render();
-				},
-				(error) => {
-					if (asked !== ownRequest) return;
+			let failed = false;
+			const read = (list) =>
+				fromHost(list).catch((error) => {
 					// The detail is English; the console keeps it, the panel says it in words.
 					console.error('layout editor: the saved layouts could not be read', error);
-					state.ownLayouts = [];
-					state.ownUnavailable = { code: 'own_layouts_unavailable' };
-					render();
-				}
-			);
+					failed = true;
+					return [];
+				});
+			return Promise.all([
+				read(() => (host.savedSources ? host.savedSources() : [])),
+				read(() => (files ? files.ownLayouts() : []))
+			]).then(([saved, rows]) => {
+				if (asked !== userRequest) return;
+				state.userLayouts = { saved, own: files ? files.readableLayouts(rows) : [], failed };
+				render();
+			});
 		}
 
 		/** What « Start from » lists: the host's sources once, the user's layouts each time. */
 		function loadStartSources() {
 			if (state.fillSources === null) loadFillSources();
-			loadOwnLayouts();
+			loadUserLayouts();
 		}
 
 		/** « Start from »: a blank layout, or a copy of a built-in or registry layout. */
@@ -4680,8 +4692,7 @@ var LayoutEditorPage = (function () {
 					replace(started.doc, started.lost.length ? started.lost : null);
 					render();
 				};
-				if (state.dirty) ask(tl('discard_confirm'), run);
-				else run();
+				unlessKept(run);
 			};
 			const choices = [
 				el('button', {
@@ -4737,41 +4748,33 @@ var LayoutEditorPage = (function () {
 		}
 
 		/**
-		 * Every layout of the library, by display name (maintainer, 2026-11-15):
-		 * the analysis data's one list (LAYOUT_ANALYSIS.libraryLayouts), with a
-		 * search field. The layouts the user keeps (state.ownLayouts) come first,
-		 * in a group of their own. A layout the host also lists as a fill source
-		 * starts through its exact importer, any other from its library entry
-		 * (LAYOUT_FORMATS.toSource: its base, Shift, AltGr levels and dead keys).
+		 * Every layout « Start from » offers (maintainer, 2026-11-15), with a search
+		 * field (LayoutEditorStart.groups). A source this editor saved in the
+		 * app opens as itself, so the next save updates it; any other layout is
+		 * copied. A layout the host also lists as a fill source starts through its
+		 * exact importer, any other from its library entry (LAYOUT_FORMATS.toSource:
+		 * its base, Shift, AltGr levels and dead keys).
 		 * @param {function(function(): {doc: object, lost: string[]}): void} begin
 		 * @returns {HTMLElement}
 		 */
 		function libraryStart(begin) {
-			const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
-			// An own layout's option value is prefixed, so it never takes a library id.
-			const groups = [
-				{ id: 'own', prefix: OWN_PREFIX, layouts: (state.ownLayouts || []).slice().sort(byName) },
-				{ id: 'library', prefix: '', layouts: LAYOUT_ANALYSIS.libraryLayouts().sort(byName) }
-			];
-			const valueOf = (group, layout) => group.prefix + layout.id;
+			const { saved, own, failed } = state.userLayouts || { saved: [], own: [], failed: false };
+			const groups = LayoutEditorStart.groups(saved, own, LAYOUT_ANALYSIS.libraryLayouts());
+			const chosen = () => LayoutEditorStart.choice(groups, list.value);
 			const list = el('select', { id: 'le-start-layout', size: '8' });
 			const go = el('button', {
 				type: 'button',
 				id: 'le-start-library-go',
-				text: tl('start.from_library'),
 				onclick: () => {
-					const group = groups.find((entry) =>
-						entry.layouts.some((layout) => valueOf(entry, layout) === list.value)
-					);
-					if (!group) return;
-					const layout = group.layouts.find((entry) => valueOf(group, entry) === list.value);
-					const id = `${LayoutSourceIO.identifierFrom(layout.id, 'layout')}_custom`;
+					const { group, id: layoutId, layout } = chosen();
+					if (group === 'saved') {
+						openSaved(layoutId);
+						return;
+					}
+					const id = `${LayoutSourceIO.identifierFrom(layoutId, 'layout')}_custom`;
 					const name = tl('start.copy_name', { name: layout.name });
-					// Only a library layout can be a host's fill source: an own layout starts from itself.
 					const source =
-						group.id === 'library'
-							? (state.fillSources || []).find((entry) => entry.id === layout.id)
-							: null;
+						group === 'library' && (state.fillSources || []).find((entry) => entry.id === layoutId);
 					begin(() =>
 						source
 							? LayoutSourceIO.startFrom(source, id, name)
@@ -4779,37 +4782,31 @@ var LayoutEditorPage = (function () {
 					);
 				}
 			});
-			const fill = (query) => {
-				const wanted = query.trim().toLocaleLowerCase();
-				const shown = groups.map((group) => ({
-					group,
-					layouts: group.layouts.filter(
-						(layout) => !wanted || layout.name.toLocaleLowerCase().includes(wanted)
-					)
-				}));
-				const options = (entry) =>
-					entry.layouts.map((layout) =>
-						el('option', { value: valueOf(entry.group, layout) }, layout.name)
-					);
-				const own = shown[0].layouts.length > 0;
-				// Without own layouts the library is the whole list, as before there were any.
-				list.replaceChildren(
-					...(own
-						? shown
-								.filter((entry) => entry.layouts.length)
-								.map((entry) =>
-									el(
-										'optgroup',
-										{ label: tl(`start.group_${entry.group.id}`), 'data-group': entry.group.id },
-										options(entry)
-									)
-								)
-						: options(shown[1]))
-				);
-				const first = shown.find((entry) => entry.layouts.length);
-				if (first) list.value = valueOf(first.group, first.layouts[0]);
-				go.disabled = !first;
+			const nameAction = () => {
+				go.disabled = !chosen();
+				const saved = !go.disabled && chosen().group === 'saved';
+				go.textContent = tl(saved ? 'start.open_saved' : 'start.from_library');
 			};
+			const fill = (query) => {
+				const shown = LayoutEditorStart.filter(groups, query);
+				const options = ({ entries }) =>
+					entries.map(({ value, name }) => el('option', { value }, name));
+				// Without the user's layouts the library is the whole list.
+				list.replaceChildren(
+					...(shown.some(({ id }) => id !== 'library')
+						? shown.map((group) =>
+								el(
+									'optgroup',
+									{ label: tl(`start.group_${group.id}`), 'data-group': group.id },
+									options(group)
+								)
+							)
+						: shown.flatMap(options))
+				);
+				if (shown.length) list.value = shown[0].entries[0].value;
+				nameAction();
+			};
+			list.addEventListener('change', nameAction);
 			list.addEventListener('dblclick', () => go.click());
 			const search = el('input', {
 				type: 'search',
@@ -4821,11 +4818,14 @@ var LayoutEditorPage = (function () {
 			fill('');
 			return el('section', { class: 'le-start-library' }, [
 				el('h3', { text: tl('start.library') }),
-				state.ownLayouts === null
+				state.userLayouts === null
 					? el('p', { class: 'le-note', text: tl('start.own_loading') })
 					: null,
-				state.ownUnavailable
-					? el('p', { class: 'le-message error', text: problemText(state.ownUnavailable) })
+				failed
+					? el('p', {
+							class: 'le-message error',
+							text: problemText({ code: 'own_layouts_unavailable' })
+						})
 					: null,
 				search,
 				list,
@@ -5255,17 +5255,18 @@ var LayoutEditorPage = (function () {
 			return engine;
 		}
 
-		/** The held modifiers of a press, Caps Lock included when it is on. */
-		function pressHeld(event) {
+		/** What the presses type so far, which a repeat or magic key reads. */
+		const shown = () => LayoutEditorModel.simulate(doc(), state.presses, state.platform || null);
+
+		/** What the emulation types for a press, Caps Lock held when it is on. */
+		function emulated(engine, event) {
 			const held = heldModifiers(event);
 			if (event.getModifierState && event.getModifierState('CapsLock')) held.push('caps_lock');
-			return held;
+			return engine.down(event.code, held, event.timeStamp, shown().text);
 		}
 
 		function preview() {
-			const result = LayoutSourceIO.isPreserved(doc())
-				? { text: '', pending: null }
-				: LayoutEditorModel.simulate(doc(), state.presses, state.platform || null);
+			const result = LayoutSourceIO.isPreserved(doc()) ? { text: '', pending: null } : shown();
 			// What the layout types, shown inside the bar; the placeholder while empty.
 			const output = el('output', {
 				class: 'le-preview-output',
@@ -5297,7 +5298,7 @@ var LayoutEditorPage = (function () {
 					event.preventDefault();
 					const engine = typist();
 					if (engine && engine.owns(event.code)) {
-						typed(engine.down(event.code, pressHeld(event), event.timeStamp));
+						typed(emulated(engine, event));
 						const threshold = engine.pendingThreshold();
 						// The hold starts at its threshold even when no other key comes.
 						if (threshold !== null)
@@ -5316,7 +5317,7 @@ var LayoutEditorPage = (function () {
 						state.heldSides.add(SIDED_MODIFIERS[event.code]);
 						return;
 					}
-					if (engine) typed(engine.down(event.code, pressHeld(event), event.timeStamp));
+					if (engine) typed(emulated(engine, event));
 					else typed([{ code: event.code, held: heldModifiers(event) }]);
 				},
 				onkeyup: (event) => {
@@ -5364,8 +5365,7 @@ var LayoutEditorPage = (function () {
 
 		function renderPreviewOnly() {
 			const output = root.querySelector('#le-preview-output');
-			const result = LayoutEditorModel.simulate(doc(), state.presses, state.platform || null);
-			if (output) output.textContent = result.text;
+			if (output) output.textContent = shown().text;
 		}
 
 		// ============================

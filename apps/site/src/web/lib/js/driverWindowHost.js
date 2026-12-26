@@ -10,6 +10,8 @@
 // through the entry points the drivers call (i18n_apply, initData,
 // injectModels), so an embedded window can never diverge from the real UI.
 
+import { parseParams } from './paramCount.js';
+
 /** Locales the demo datasets below are written in. */
 export const DEMO_LOCALES = ['fr', 'en'];
 
@@ -66,7 +68,7 @@ function demoPerson(locale) {
 /**
  * URL of a driver window. The two dashboards support a bridge-less bootstrap:
  * a "#prefetch=<url>" hash makes them load the synthetic demo blob shipped
- * in the site_demo folder of manifest/paths.json (see tools/dev/gen-demo-metrics.cjs).
+ * in the site_demo folder of manifest/paths.json (see tools/dev/site/gen-demo-metrics.cjs).
  * @param {string} id - Window id, a folder name under _shared/ui/.
  * @param {(file: string) => string} asset - The $app/paths static-file resolver.
  * @returns {string}
@@ -91,29 +93,19 @@ function localeStrings(asset, locale) {
 	if (!stringsCache.has(key)) {
 		stringsCache.set(
 			key,
-			fetch(key).then((r) => {
-				if (!r.ok) throw new Error(`Locale ${locale} unavailable: HTTP ${r.status}`);
-				return r.json();
-			})
+			fetch(key)
+				.then((r) => {
+					if (!r.ok) throw new Error(`Locale ${locale} unavailable: HTTP ${r.status}`);
+					return r.json();
+				})
+				.catch((error) => {
+					// A failure is not the locale's strings: the next window asks again.
+					stringsCache.delete(key);
+					throw error;
+				})
 		);
 	}
 	return stringsCache.get(key);
-}
-
-/**
- * Parse a "30.53B" / "350M" parameter string into billions.
- * @param {unknown} raw
- * @returns {number}
- */
-function parseParams(raw) {
-	if (typeof raw !== 'string' || raw === '') return 0;
-	const m = raw.match(/([\d.]+)\s*([BMK]?)/i);
-	if (!m) return 0;
-	const value = parseFloat(m[1]);
-	const unit = (m[2] || 'B').toUpperCase();
-	if (unit === 'B') return value;
-	if (unit === 'M') return value / 1000;
-	return value;
 }
 
 /**

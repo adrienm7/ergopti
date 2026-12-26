@@ -118,7 +118,8 @@ class AliasContext:
 
     def _open(self, key, path, *, parent=None, directory=False):
         self.progress()
-        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC
+        # O_NONBLOCK: a FIFO planted here must reach the type check, not block it.
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
         if directory:
             flags |= os.O_DIRECTORY
         descriptor = os.open(path, flags, dir_fd=parent)

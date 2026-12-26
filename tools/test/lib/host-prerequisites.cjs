@@ -28,7 +28,7 @@ const { spawnSync } = require('node:child_process');
 const { canCreateSymlinks } = require('./host-capabilities.cjs');
 
 // A probe answers in well under this; a hung interpreter shim counts as absent.
-const PROBE_TIMEOUT_MS = 20000;
+const PROBE_TIMEOUT_MS = 60000;
 
 /**
  * Whether a command runs and exits 0.
@@ -70,6 +70,7 @@ const COMMANDS = {
 	// Windows ships a python3 alias that opens the Store instead of running.
 	python3: ['--version'],
 	pwsh: ['-NoProfile', '-Command', 'exit 0'],
+	javac: ['-version'],
 	lua: ['-v'],
 	'lua5.4': ['-v'],
 	luajit: ['-v'],

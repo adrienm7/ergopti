@@ -137,12 +137,12 @@ end
 
 --- Reads and validates the shared defaults document.
 --- @param path string Absolute defaults path.
+--- @param read_file function(path) -> string|nil, the driver's file reader.
 --- @return table decoded
-local function read_defaults(path)
-	local fh, open_err = io.open(path, "r")
-	if not fh then error("cannot read the shared tap-hold data: " .. tostring(open_err), 0) end
-	local text = fh:read("*a")
-	fh:close()
+local function read_defaults(path, read_file)
+	assert(type(read_file) == "function", "the shared tap-hold data needs the driver's file reader")
+	local text = read_file(path)
+	if type(text) ~= "string" then error("cannot read the shared tap-hold data: " .. tostring(path), 0) end
 	local ok, decoded = pcall(require("core.text.engine.toml_codec").decode, text)
 	if not ok or type(decoded) ~= "table" then
 		error("the shared tap-hold data does not parse: " .. tostring(path), 0)
@@ -152,17 +152,19 @@ end
 
 --- Reads a shipped tap-hold TOML document, raising when it does not parse.
 --- @param path string Absolute path.
+--- @param read_file function(path) -> string|nil, the driver's file reader.
 --- @return table decoded
-function M.read_toml(path)
-	return read_defaults(path)
+function M.read_toml(path, read_file)
+	return read_defaults(path, read_file)
 end
 
 --- Reads the shared defaults file and returns one driver's keys.
 --- @param path string Absolute path of `_shared/tap_hold/data/defaults.toml`.
 --- @param platform string "ahk", "hs" or "linux".
+--- @param read_file function(path) -> string|nil, the driver's file reader.
 --- @return table See M.for_platform.
-function M.load(path, platform)
-	return M.for_platform(read_defaults(path), platform)
+function M.load(path, platform, read_file)
+	return M.for_platform(read_defaults(path, read_file), platform)
 end
 
 --- Resolves the shared typing-priority list to one driver's catalogue ids.
@@ -196,9 +198,10 @@ end
 --- Reads one driver's typing-priority key set from the shared defaults.
 --- @param path string Absolute defaults path.
 --- @param platform string Driver column.
+--- @param read_file function(path) -> string|nil, the driver's file reader.
 --- @return table set Driver key id -> true.
-function M.load_rollover(path, platform)
-	return M.rollover_for_platform(read_defaults(path), platform)
+function M.load_rollover(path, platform, read_file)
+	return M.rollover_for_platform(read_defaults(path, read_file), platform)
 end
 
 --- The per-key delays the shared defaults used to ship, resolved to one
@@ -248,9 +251,10 @@ end
 --- Reads one driver's retired per-key delays from the shared defaults.
 --- @param path string Absolute defaults path.
 --- @param platform string Driver column.
+--- @param read_file function(path) -> string|nil, the driver's file reader.
 --- @return table retired See M.retired_delays_for_platform.
-function M.load_retired_delays(path, platform)
-	return M.retired_delays_for_platform(read_defaults(path), platform)
+function M.load_retired_delays(path, platform, read_file)
+	return M.retired_delays_for_platform(read_defaults(path, read_file), platform)
 end
 
 --- The keys a pair of « Combinaisons de touches » can be made of, in order:

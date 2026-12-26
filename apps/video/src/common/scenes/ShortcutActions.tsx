@@ -331,7 +331,7 @@ export const ShortcutColor: React.FC = () => {
 			keys={slot.windows}
 			macKeys={slot.macos?.keys}
 			title={bareLabel(slot.label)}
-			lines={['The colour under the mouse, as a hex code, straight to the clipboard.']}
+			lines={['The color under the mouse, as a hex code, straight to the clipboard.']}
 			pressAt={[42]}
 			demo={<ColorDemo />}
 		/>

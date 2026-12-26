@@ -67,7 +67,7 @@ page. This package gives it the keyboard rules the drivers run, as pure ES
 modules fed events with their timestamps: no DOM, no timer, no clock.
 
 - **CapsWord**: the browser port of the shared auto-off policy
-  (`_shared/keyboard/engine/caps_word_auto_off.lua` and its AutoHotkey twin)
+  (`packages/features/keyboard/src/common/engine/caps_word_auto_off.lua` and its AutoHotkey twin)
   and the session the Linux manager runs around it.
 - **Navigation layer**: the recommended layer file resolved per OS by the
   reference loader `tools/lib/keymap-layers.cjs`, and the drivers' repeat count.
@@ -92,7 +92,7 @@ outside the package.
 | `POINTER_KINDS`, `KEY_KINDS`                                                                               | The declared kinds of pointer event and of key that a setting ends CapsWord on.                                                                                                         |
 | `compilePolicy(values, pointerKinds?)`                                                                     | `{ ok: true, policy }` or `{ ok: false, reason }` with the Lua reasons.                                                                                                                 |
 | `endsOnText`, `endsOnKey`, `endsOnKeystroke`, `endsOnChord`, `endsOnPointer`, `idleDelayMs`, `idleExpired` | The policy's rules; an unknown key or kind throws.                                                                                                                                      |
-| `terminatorRows()`, `withTerminator(list, key, checked)`                                                   | The menu rows and a checkbox change in catalogue order.                                                                                                                                 |
+| `terminatorRows()`, `withTerminator(list, key, checked)`                                                   | The menu rows and a checkbox change in catalog order.                                                                                                                                   |
 | `createCapsWord(policy)`                                                                                   | One session: `activate(now)`, `deactivate()`, `toggle(now)`, `setPolicy(p)`, `typeText(text, now)`, `pressKey(name, now, mods?)`, `pointer(kind)`, `tick(now)`, `deadline()`, `active`. |
 | `capsWordKeyName(event.key)`, `pointerKindOfEvent(event)`                                                  | The browser events in the policy's names.                                                                                                                                               |
 | `capsWordText(text)`                                                                                       | Capitals, code point by code point, for a page without a CapsLock level.                                                                                                                |
@@ -155,7 +155,7 @@ None hand-edited. `_generated/web/` holds the projections the browser reads
 instead of the TOML, Lua and classic scripts the drivers read:
 
 - `keyboard_data.js` (`tools/build/gen-keyboard-web-rules.cjs`): the
-  delimiter catalogue (`Terminators.spec.js`), the CapsWord defaults and pointer
+  delimiter catalog (`Terminators.spec.js`), the CapsWord defaults and pointer
   kinds (`manifest.toml`), the delay declaration (`value_schema.json`), the
   lists of keys (`caps_word_auto_off.lua`) and the magic key families
   (`magic_key.json`).
@@ -182,13 +182,13 @@ generated file to its generator and sources.
 
 ## What the browser cannot run
 
-| Feature                                                                                                                                                        | Why                                                                                | What a faithful simulation shows                                                                                                               |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Layer actions of the `window`, `media` and `system` groups (maximize, snap, window to monitor, volume, mute, brightness, Spotlight) and every `call:<handler>` | OS shortcuts and native handlers; a page cannot move windows or change the volume. | A toast labelled with the action's `labelKey` (`sg_actions.<id>` or `layer_actions.<id>`), and `canonical` as the chord the driver would send. |
-| Raw keystrokes outside text editing (F2, F12, macOS F-keys, window cycling on Tab)                                                                             | They belong to the focused application or the OS.                                  | A toast naming the chord from `canonical`.                                                                                                     |
-| Line moves and duplicates (`move_line_up`, `duplicate_line_down`)                                                                                              | Editor shortcuts; a plain text field has none.                                     | The page may apply the action id to its text model, else announce it.                                                                          |
-| The wheel and mouse-button layer keys                                                                                                                          | The browser cannot take the mouse for the hold as the Linux hook does.             | Not bound in the emulator.                                                                                                                     |
-| CapsWord's CapsLock lock                                                                                                                                       | The drivers lock the system CapsLock; a page cannot.                               | `active` tells the page to type the layout's CapsLock level, or `capsWordText()`.                                                              |
+| Feature                                                                                                                                                        | Why                                                                                | What a faithful simulation shows                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layer actions of the `window`, `media` and `system` groups (maximize, snap, window to monitor, volume, mute, brightness, Spotlight) and every `call:<handler>` | OS shortcuts and native handlers; a page cannot move windows or change the volume. | A toast labeled with the action's `labelKey` (`sg_actions.<id>` or `layer_actions.<id>`), and `canonical` as the chord the driver would send. |
+| Raw keystrokes outside text editing (F2, F12, macOS F-keys, window cycling on Tab)                                                                             | They belong to the focused application or the OS.                                  | A toast naming the chord from `canonical`.                                                                                                    |
+| Line moves and duplicates (`move_line_up`, `duplicate_line_down`)                                                                                              | Editor shortcuts; a plain text field has none.                                     | The page may apply the action id to its text model, else announce it.                                                                         |
+| The wheel and mouse-button layer keys                                                                                                                          | The browser cannot take the mouse for the hold as the Linux hook does.             | Not bound in the emulator.                                                                                                                    |
+| CapsWord's CapsLock lock                                                                                                                                       | The drivers lock the system CapsLock; a page cannot.                               | `active` tells the page to type the layout's CapsLock level, or `capsWordText()`.                                                             |
 
 ## How to add…
 

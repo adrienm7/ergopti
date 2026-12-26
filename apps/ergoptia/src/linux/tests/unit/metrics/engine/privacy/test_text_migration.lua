@@ -29,6 +29,8 @@ local helpers = require("tests.helpers")
 
 local Plan       = require("metrics.engine.privacy.text_migration_core")
 local TextCrypto = require("metrics.engine.privacy.text_crypto")
+local OpenVault  = require("tests.lua.metrics.open_vault")
+local VaultCodec = require("metrics.engine.privacy.vault_codec")
 
 --- Resolves the shell adapter at CALL time, never once at file scope: another
 --- test file reloads adapters.shell_runner, which replaces the cached instance.
@@ -41,6 +43,7 @@ local KEY = string.rep("ab", 32)
 local IV  = string.rep("cd", 16)
 
 local DEVICE = "linux-testhost"
+
 
 
 
@@ -188,6 +191,7 @@ end
 
 
 
+
 -- =========================================
 -- =========================================
 -- ======= 2/ The Shared Plan ==============
@@ -262,7 +266,7 @@ helpers.describe("Linux migration backend identity admission", function()
 			get_meta = function() return meta end,
 			set_meta = function(_, value) meta = value; return true end,
 			exec_sql = function(sql)
-				-- The encrypt pass's formatted-copy clear is no row rewrite.
+				-- The pass's formatted-copy clear is no row rewrite.
 				if sql:find("SET rich_text = NULL", 1, true) then clears = clears + 1 else writes = writes + 1 end
 				return true
 			end,
@@ -270,6 +274,7 @@ helpers.describe("Linux migration backend identity admission", function()
 		package.loaded["metrics.engine.privacy.text_cipher"] = {
 			encrypt = function() encryptions = encryptions + 1; return "unreachable" end,
 			decrypt = function() error("unexpected decrypt") end,
+			vault_state = function() return "unlocked" end,
 		}
 		local noop = function() end
 		package.loaded["core.logger.engine.shim"] = { error = noop, warn = noop, info = noop, start = noop,
@@ -282,13 +287,13 @@ helpers.describe("Linux migration backend identity admission", function()
 			}) do
 				meta, lines = nil, batch
 				local migration = require("metrics.engine.privacy.text_migration")
-				helpers.assert_true(migration.start("encrypt", DEVICE))
+				helpers.assert_true(migration.start(DEVICE))
 				helpers.assert_eq(migration.pump(), false)
 				helpers.assert_eq(migration.get_progress().converted, 0)
 				helpers.assert_eq(migration.get_progress().scanned, 0)
-				helpers.assert_eq(meta, "encrypt:0")
+				helpers.assert_eq(meta, "vault:0")
 				helpers.assert_eq({ writes, encryptions, finishes }, { 0, 0, 0 })
-				helpers.assert_eq(clears, index, "each encrypt pass clears the formatted copy once")
+				helpers.assert_eq(clears, index, "each pass clears the formatted copy once")
 			end
 		end)
 		for _, name in ipairs(names) do package.loaded[name] = previous[name] end
@@ -316,20 +321,11 @@ end)
 
 
 helpers.describe("text_migration plan — the idempotence rule", function()
-	helpers.it("converts only what is not already in the target state", function()
-		local envelope = TextCrypto.wrap(IV, "AABB")
-		local plain    = "hello"
-		helpers.assert_eq(Plan.needs_conversion(Plan.MODE_ENCRYPT, plain, TextCrypto.is_encrypted), true)
-		helpers.assert_eq(Plan.needs_conversion(Plan.MODE_ENCRYPT, envelope, TextCrypto.is_encrypted), false,
-			"re-encrypting an envelope would double-wrap it")
-		helpers.assert_eq(Plan.needs_conversion(Plan.MODE_DECRYPT, envelope, TextCrypto.is_encrypted), true)
-		helpers.assert_eq(Plan.needs_conversion(Plan.MODE_DECRYPT, plain, TextCrypto.is_encrypted), false,
-			"'decrypting' text that was never encrypted would destroy it")
-	end)
-
-	helpers.it("leaves an empty value alone in both directions", function()
-		helpers.assert_eq(Plan.needs_conversion(Plan.MODE_ENCRYPT, "", TextCrypto.is_encrypted), false)
-		helpers.assert_eq(Plan.needs_conversion(Plan.MODE_DECRYPT, "", TextCrypto.is_encrypted), false)
+	helpers.it("seals only what is not sealed yet", function()
+		helpers.assert_eq(Plan.needs_seal("hello"), true)
+		helpers.assert_eq(Plan.needs_seal(TextCrypto.wrap(IV, "AABB")), true, "version 1 is sealed again")
+		helpers.assert_eq(Plan.needs_seal(VaultCodec.MARKER .. ":x"), false, "a sealed value is never wrapped twice")
+		helpers.assert_eq(Plan.needs_seal(""), false)
 	end)
 
 	helpers.it("round-trips a row through hex without touching the bytes", function()
@@ -344,13 +340,14 @@ end)
 
 
 
+
 -- =========================================
 -- =========================================
--- ======= 3/ Enabling Converts ============
+-- ======= 3/ Opening Seals ================
 -- =========================================
 -- =========================================
 
-helpers.describe("text_migration — enabling encrypts the rows already stored", function()
+helpers.describe("text_migration — opening the vault seals the rows already stored", function()
 	helpers.it("wraps every pre-existing row and round-trips it byte for byte", function()
 		-- Multi-byte UTF-8, an embedded newline and a TRAILING newline: the last
 		-- one is what the naive heredoc framing silently ate.
@@ -363,12 +360,12 @@ helpers.describe("text_migration — enabling encrypts the rows already stored",
 		install_shell()
 		local cipher, migration = load_runner(store)
 
-		cipher.set_enabled(true)
-		helpers.assert_true(migration.start(Plan.MODE_ENCRYPT, DEVICE))
+		OpenVault.attach(cipher)
+		helpers.assert_true(migration.start(DEVICE))
 		drain(migration)
 
 		for index, row in ipairs(store.rows) do
-			helpers.assert_true(TextCrypto.is_encrypted(row.values.text),
+			helpers.assert_true(VaultCodec.is_envelope(row.values.text),
 				"row " .. row.id .. " must be stored as an envelope")
 			helpers.assert_true(row.values.text:find(originals[index].text, 1, true) == nil,
 				"the typed text must not survive in the stored value")
@@ -387,8 +384,8 @@ helpers.describe("text_migration — enabling encrypts the rows already stored",
 		})
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		OpenVault.attach(cipher)
+		migration.start(DEVICE)
 		drain(migration)
 		Shell()._reset_runner()
 		require("core.process.engine.system_commands")._set_available(nil)
@@ -404,32 +401,12 @@ helpers.describe("text_migration — enabling encrypts the rows already stored",
 		end
 	end)
 
-	helpers.it("derives the key once for the whole migration", function()
-		local rows = {}
-		for id = 1, 12 do rows[id] = { id = id, text = "value " .. id, events_json = "[]" } end
-		local store = make_store(rows)
-		local seen = install_shell()
-		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
-		drain(migration)
-		Shell()._reset_runner()
-		require("core.process.engine.system_commands")._set_available(nil)
-
-		local derivations = 0
-		for _, cmd in ipairs(seen) do
-			if command_line(cmd):find("pbkdf2", 1, true) then derivations = derivations + 1 end
-		end
-		helpers.assert_eq(derivations, 1,
-			"24 values must cost ONE derivation — per-value derivation is half a second each")
-	end)
-
 	helpers.it("never asks the store to write anything but the two text columns", function()
 		local store = make_store({ { id = 1, text = "a", events_json = "[]" } })
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		OpenVault.attach(cipher)
+		migration.start(DEVICE)
 		drain(migration)
 		Shell()._reset_runner()
 		require("core.process.engine.system_commands")._set_available(nil)
@@ -446,51 +423,10 @@ end)
 
 
 
--- =========================================
--- =========================================
--- ======= 4/ Disabling Reverts ============
--- =========================================
--- =========================================
-
-helpers.describe("text_migration — disabling decrypts the rows in place", function()
-	helpers.it("returns every row to the exact bytes it started from", function()
-		local originals = {
-			{ id = 1, text = "secret sentence",       events_json = "[1]" },
-			{ id = 2, text = "accentu\195\169 \226\128\148 ok", events_json = "[2]" },
-			{ id = 3, text = "trailing newline\n",    events_json = "[3]" },
-		}
-		local store = make_store(originals)
-		install_shell()
-		local cipher, migration = load_runner(store)
-
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
-		drain(migration)
-
-		-- Now the user unticks the box. decrypt() does not consult the toggle, so
-		-- the posture is flipped exactly as the keystats flips it.
-		cipher.set_enabled(false)
-		helpers.assert_true(migration.start(Plan.MODE_DECRYPT, DEVICE))
-		drain(migration)
-		Shell()._reset_runner()
-		require("core.process.engine.system_commands")._set_available(nil)
-
-		for index, row in ipairs(store.rows) do
-			helpers.assert_eq(row.values.text, originals[index].text,
-				"the row must come back byte for byte, trailing newline included")
-			helpers.assert_eq(row.values.events_json, originals[index].events_json)
-			helpers.assert_eq(TextCrypto.is_encrypted(row.values.text), false)
-		end
-	end)
-end)
-
-
-
-
 
 -- ==========================================
 -- ==========================================
--- ======= 5/ Restart And Idempotence =======
+-- ======= 4/ Restart And Idempotence =======
 -- ==========================================
 -- ==========================================
 
@@ -504,35 +440,35 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		})
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 
 		-- Convert rows 1 and 2 only, then simulate the daemon being killed: the
 		-- pass is dropped mid-flight and the cursor keeps whatever it committed.
 		local original_batch = Plan.DEFAULT_BATCH_SIZE
 		Plan.DEFAULT_BATCH_SIZE = 2
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		migration.pump()
 		migration.cancel()
 		Plan.DEFAULT_BATCH_SIZE = original_batch
 
 		local half_migrated = { store.rows[1].values.text, store.rows[2].values.text }
-		helpers.assert_true(TextCrypto.is_encrypted(half_migrated[1]))
-		helpers.assert_eq(TextCrypto.is_encrypted(store.rows[3].values.text), false,
+		helpers.assert_true(VaultCodec.is_envelope(half_migrated[1]))
+		helpers.assert_eq(VaultCodec.is_envelope(store.rows[3].values.text), false,
 			"the interruption must have left rows 3 and 4 untouched")
 
 		-- Restart. The stored cursor makes it resume, and the rows it never
 		-- reached are converted now.
-		helpers.assert_true(migration.resume(Plan.MODE_ENCRYPT, DEVICE),
-			"a stored cursor for this direction must resume the pass")
+		helpers.assert_true(migration.start(DEVICE),
+			"a stored cursor must resume the pass")
 		drain(migration)
 
 		helpers.assert_eq(store.rows[1].values.text, half_migrated[1],
 			"an already-converted row must be left exactly as it was — re-wrapping makes it undecryptable")
 		helpers.assert_eq(store.rows[2].values.text, half_migrated[2])
 		for _, row in ipairs(store.rows) do
-			helpers.assert_true(TextCrypto.is_encrypted(row.values.text),
+			helpers.assert_true(VaultCodec.is_envelope(row.values.text),
 				"row " .. row.id .. " must end up encrypted whichever pass reached it")
-			helpers.assert_eq(TextCrypto.is_encrypted(cipher.decrypt(row.values.text)), false,
+			helpers.assert_eq(VaultCodec.is_envelope(cipher.decrypt(row.values.text)), false,
 				"a double-wrapped value would still look encrypted after one decryption")
 		end
 		-- Reset LAST: the assertions above decrypt through the cipher, and a
@@ -547,14 +483,14 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		local store = make_store(originals)
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		OpenVault.attach(cipher)
+		migration.start(DEVICE)
 		drain(migration)
 		local after_first = store.rows[1].values.text
 
 		-- A restart that re-scans from zero — the case where the cursor was lost.
 		store.cursor = nil
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		drain(migration)
 
 		helpers.assert_eq(store.rows[1].values.text, after_first,
@@ -565,15 +501,32 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		require("core.process.engine.system_commands")._set_available(nil)
 	end)
 
-	helpers.it("resumes nothing when no pass was ever started in that direction", function()
+	helpers.it("starts nothing while no vault is open", function()
 		local store = make_store({ { id = 1, text = "a", events_json = "[]" } })
 		install_shell()
-		local _, migration = load_runner(store)
-		helpers.assert_eq(migration.resume(Plan.MODE_ENCRYPT, DEVICE), false,
-			"a full re-scan at every daemon start would read a year of history for nothing")
+		local cipher, migration = load_runner(store)
+		helpers.assert_eq(migration.start(DEVICE), false)
+		OpenVault.attach(cipher).current.state = "locked"
+		helpers.assert_eq(migration.start(DEVICE), false)
+		helpers.assert_eq(store.rows[1].values.text, "a")
 		Shell()._reset_runner()
 		require("core.process.engine.system_commands")._set_available(nil)
 	end)
+
+	for _, former in ipairs({ "encrypt:7", "decrypt:7", "encrypt:events_typing:7" }) do
+		helpers.it("(vault-update) starts from the first row whatever cursor an older version left: " .. former, function()
+			local store = make_store({ { id = 1, text = "a", events_json = "[]" } })
+			store.cursor = former
+			install_shell()
+			local cipher, migration = load_runner(store)
+			OpenVault.attach(cipher)
+			helpers.assert_true(migration.start(DEVICE))
+			drain(migration)
+			helpers.assert_true(VaultCodec.is_envelope(store.rows[1].values.text))
+			Shell()._reset_runner()
+			require("core.process.engine.system_commands")._set_available(nil)
+		end)
+	end
 
 	helpers.it("reads in bounded batches rather than the whole table", function()
 		local rows = {}
@@ -581,11 +534,11 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		local store = make_store(rows)
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 
 		local original_batch = Plan.DEFAULT_BATCH_SIZE
 		Plan.DEFAULT_BATCH_SIZE = 3
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		local pumps = drain(migration)
 		Plan.DEFAULT_BATCH_SIZE = original_batch
 		Shell()._reset_runner()
@@ -596,7 +549,7 @@ helpers.describe("text_migration — an interrupted pass converges", function()
 		helpers.assert_true(pumps >= 3,
 			"7 rows in batches of 3 cannot be done in fewer than 3 slices")
 		for _, row in ipairs(store.rows) do
-			helpers.assert_true(TextCrypto.is_encrypted(row.values.text))
+			helpers.assert_true(VaultCodec.is_envelope(row.values.text))
 		end
 	end)
 end)
@@ -604,9 +557,10 @@ end)
 
 
 
+
 -- =========================================
 -- =========================================
--- ======= 6/ Failure Loses Nothing ========
+-- ======= 5/ Failure Loses Nothing ========
 -- =========================================
 -- =========================================
 
@@ -619,9 +573,9 @@ helpers.describe("text_migration — failure never leaves data behind", function
 		local store = make_store(originals)
 		install_shell({ fail_crypto = true })
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		migration.pump()
 		Shell()._reset_runner()
 		require("core.process.engine.system_commands")._set_available(nil)
@@ -637,32 +591,6 @@ helpers.describe("text_migration — failure never leaves data behind", function
 			"nothing at all may be written when the batch could not be converted")
 	end)
 
-	helpers.it("leaves the envelopes intact when decryption cannot run", function()
-		-- The dangerous direction: decrypt() returns the empty string when it has
-		-- no key, and writing that would erase the row for good.
-		local store = make_store({ { id = 1, text = "recoverable", events_json = "[1]" } })
-		install_shell()
-		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
-		drain(migration)
-		local encrypted = store.rows[1].values.text
-
-		-- The native provider refuses after a previously acknowledged encryption pass.
-		Shell()._reset_runner()
-		require("core.process.engine.system_commands")._set_available(nil)
-		install_shell({ fail_crypto = true })
-		migration.start(Plan.MODE_DECRYPT, DEVICE)
-		migration.pump()
-		Shell()._reset_runner()
-		require("core.process.engine.system_commands")._set_available(nil)
-
-		helpers.assert_eq(migration.is_running(), false)
-		helpers.assert_eq(store.rows[1].values.text, encrypted,
-			"an undecryptable row must keep its envelope — an empty column is unrecoverable")
-		helpers.assert_true(TextCrypto.is_encrypted(store.rows[1].values.text))
-	end)
-
 	helpers.it("stops rather than advancing the cursor past a batch it could not write", function()
 		local store = make_store({
 			{ id = 1, text = "one", events_json = "[1]" },
@@ -670,16 +598,16 @@ helpers.describe("text_migration — failure never leaves data behind", function
 		})
 		install_shell()
 		local cipher, migration = load_runner(store)
-		cipher.set_enabled(true)
+		OpenVault.attach(cipher)
 		store.fail_apply = true
 
-		migration.start(Plan.MODE_ENCRYPT, DEVICE)
+		migration.start(DEVICE)
 		migration.pump()
 		Shell()._reset_runner()
 		require("core.process.engine.system_commands")._set_available(nil)
 
 		helpers.assert_eq(migration.is_running(), false)
-		helpers.assert_eq(store.cursor, Plan.MODE_ENCRYPT .. ":0",
+		helpers.assert_eq(store.cursor, "vault:0",
 			"the initial durable intent must not advance past a batch whose write failed")
 		helpers.assert_eq(store.rows[1].values.text, "one")
 	end)
@@ -693,5 +621,4 @@ require("tests.lua.core.text_migration_durability").register(helpers, {
 	end, drain = drain,
 	logger = function() return require("core.logger.engine.shim") end,
 	log_tag = "metrics.engine.privacy.text_migration", device = DEVICE,
-	resume = function(migration, mode) return migration.resume(mode, DEVICE) end,
 })

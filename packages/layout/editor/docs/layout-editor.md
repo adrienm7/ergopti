@@ -31,12 +31,13 @@ report as it is.
 copy of every layout the host lists (`loadSources`: the registry index on the site, `composer_open` in
 ErgoptiPlus, so Bépo, Ergo-L and Ergopti). `LayoutSourceIO.startFrom` takes a registry `.keylayout` through the
 generator's exact importer and falls back to its five character levels, listing what it drops; the copy is named
-« My <layout> » with the id `<id>_custom`. The current system layout is not offered: no OS hands a page its active
+« My <layout> » with the id `<id>_custom`, from which its macOS file name and keyboard id derive, so it installs
+beside the original. The current system layout is not offered: no OS hands a page its active
 layout as a file (Apple's built-in layouts have no `.keylayout`, an XKB keymap has no importer here, a Windows DLL
 is read only by `packages/layout/generator/src/common/kbd-dll/reader.cjs`), so the panel says to open its `.keylayout` or `.toml` instead.
 Decided by the coordinator on 2026-11-11, to review by the maintainer.
 
-- **Website.** `apps/site/src/web/routes/lab/+page.svelte` (Ergopti Lab; `/editeur` and `/studio` redirect there) frames `layout_editor/index.html` served from `static/`.
+- **Website.** `apps/site/src/web/routes/(site)/[[lang=language]]/lab/+page.svelte` (Ergopti Lab; `/editeur` and `/studio` redirect there) frames `layout_editor/index.html` served from `static/`.
 - **ErgoptiPlus, its own window on the three OS.** The editor has a window of its own,
   `layout_editor_window/index.html` (manifest id `layout_editor_window`, bridge `layout_editor_window_bridge`), which
   loads the same scripts and mounts the editor on the host's first `sourceData`. The tray root's « Ergopti Studio… »
@@ -367,6 +368,9 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
 - An imported `.keylayout` stays verbatim (exportable unchanged) until « Convert to an editable source »: the
   generator's importer converts it exactly or refuses it; only after a refusal does the page offer « Convert
   approximately », which lists what it drops (sided modifiers, ANSI described on ISO, ambiguous compositions).
+  Both keep the records saved beside the XML (names, board, modifiers, keys, remaps, shortcuts, tap-holds, magic
+  tables, Windows and export settings, added layers and dead keys); an added layer or dead key whose id the file
+  already uses gives way to the file's, and the list says so.
 - The page downloads the source, `layers.toml`, a `.keylayout` per variant (ISO, ANSI) compiled in the browser and,
   on the site, the macOS bundle as one stored ZIP (`zip_writer.js`), the Linux XKB files as one stored ZIP (the
   `export-xkb` tree: symbols, `XCompose`, `xkb_types.txt`, `export.json`) and the Windows `.klc` (MSKLC bytes). The
@@ -385,7 +389,7 @@ bar's place and the backup format were decided by the agent on 2026-11-15, to re
   offers `lua_export` in initData and runs the shared adapter's step with its own Lua (`lua_export {request, step,
 input}`, the registries' `source_export_step`, `_shared/layouts/engine/composer/export_step.lua`, answered by
   `luaExportResult`), and the page builds the same files from that result. The Windows host takes the
-  same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/shortcuts/native/ergopti_lua_export.c`
+  same path (maintainer, 2026-11-15): a restricted Lua 5.4 host executable, `windows/platform/script_native/ergopti_lua_export.c`
   (only the base, string, table, math and utf8 libraries; its own `require` reads text modules of `_shared` only),
   built from the pinned lua.org archive (`ergopti_lua_export.pin.json`) by `tools/build/build_windows_lua_export.ps1`
   and committed in `vendor/` with its identity (`ergopti_lua_export.json`). The AutoHotkey host offers `lua_export`

@@ -89,3 +89,44 @@ Test("tap-hold: inherit_defaults = false round-trips into the returned map",
 	_TIR_InheritDefaultsFalseRoundTrips)
 Test("tap-hold: an absent inherit_defaults is not invented by the loader",
 	_TIR_AbsentFlagStaysAbsent)
+
+
+
+
+
+; =========================================================
+; =========================================================
+; ======= 2/ « Disable all » lasts after a restart ========
+; =========================================================
+; =========================================================
+
+; A user of the recommended tap-holds has inherit_defaults = true in the file.
+; Turning every tap-hold off must turn that flag off there too: left on, the next
+; start merges the shipped tap-holds again. A later edit must keep it off.
+_TIR_DisableAllLastsOwned(TargetPath) {
+	global TapHold
+	SplitPath(TargetPath, , &Root)
+	Created := FSCreateDirectoryExclusiveStrict(Root)
+	Assert((Created is Integer) && Created == 1, "the fixture exclusively owns its private directory")
+	Defaults := Root . "\shipped.toml"
+	try {
+		FileAppend('[tap_hold.keys.tab]`ntap_action = "tab"`n', Defaults, "UTF-8-RAW")
+		FileAppend("[_meta]`nschema_version = " . TapHoldMigrationRegistry()["current"]
+			. "`n`n[tap_hold]`ninherit_defaults = true"
+			. '`n`n[tap_hold.keys.caps_lock]`ntap_action = "backspace"`n', TargetPath, "UTF-8-RAW")
+		TapHold := LoadTapHoldToml(TargetPath, Defaults)
+		AssertEqual(2, TapHold["keys"].Count, "the user's key and the shipped one are active")
+		AssertEqual(1, _TH_WriteTapHoldDisabled(), "every tap-hold is turned off")
+		AssertEqual(0, LoadTapHoldToml(TargetPath, Defaults)["keys"].Count, "none comes back at the next start")
+		AssertEqual(1, WriteTapHoldTap("caps_lock", "copy"), "one key is set again")
+		Restarted := LoadTapHoldToml(TargetPath, Defaults)["keys"]
+		AssertEqual(1, Restarted.Count, "only that key is active, the shipped one stays off")
+		AssertEqual("copy", Restarted["caps_lock"]["tap_action"])
+	} finally {
+		_TIR_Clean(TargetPath)
+		_TIR_Clean(Defaults)
+		DirDelete(Root, true)
+	}
+}
+Test("tap-hold: « disable all » keeps the shipped tap-holds off after a restart and an edit",
+	() => _THHS_WithNativeFixture(_TIR_DisableAllLastsOwned))

@@ -17,7 +17,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const qualification = require('../ci/dev-release-qualification.cjs');
 const macRoles = require('../ci/macos-stage-roles.cjs');
 const { partitionRecords, readRecords, recordKeys } = require('./lib/macos-launch-records.cjs');
 const timerContract = require('../diagnostics/hs_delayed_timer_contract.json');
@@ -555,31 +554,17 @@ const readColdBootstrapEvidence = (directory) =>
 	readRecords(directory, 'cold-bootstrap-evidence.json');
 
 /** Requires the exact records of some macOS cells, launched from one package. */
-function verifyMacCells(cells, records, sha, qualificationContext, qualificationNow = new Date()) {
+function verifyMacCells(cells, records, sha) {
 	const keys = recordKeys(cells);
 	if (keys.coldBootstrap.length > 0)
 		verifyColdBootstrapRecords(records.coldBootstrap, sha, keys.coldBootstrap);
 	else assert.deepEqual(records.coldBootstrap, [], 'Unexpected cold bootstrap evidence');
 	verifyGuardianRecords(records.guardian, sha, keys.guardian);
-	verifyLaunches('macos', keys.evidence, records.evidence, sha, {
-		qualificationContext,
-		qualificationNow
-	});
+	verifyLaunches('macos', keys.evidence, records.evidence, sha);
 }
 
 /** Checks mandatory job results and the exact set of successful launch records. */
-function verify({
-	platform,
-	needs,
-	evidence,
-	sha,
-	scenarios,
-	release,
-	coldBootstrap,
-	guardian,
-	qualificationContext = null,
-	qualificationNow = new Date()
-}) {
+function verify({ platform, needs, evidence, sha, scenarios, release, coldBootstrap, guardian }) {
 	assert.ok(['windows', 'macos'].includes(platform), 'Unknown desktop platform');
 	const jobs =
 		platform === 'windows'
@@ -590,36 +575,28 @@ function verify({
 					'e2e-hs',
 					'package-macos',
 					'launch',
-					'managed-ollama-native',
-					// Apple silicon alone runs these: « Verdict (Apple silicon) » judges
-					// them for a run that publishes nothing.
-					...(release ? ['tooltip-canvas', 'cold-bootstrap-native'] : [])
+					// What Apple silicon alone runs has its own verdict (« Apple silicon »).
+					'managed-ollama-native'
 				];
 	assert.deepEqual(Object.keys(needs).sort(), jobs.sort(), 'Mandatory jobs differ');
 	for (const job of jobs) assert.equal(needs[job].result, 'success', `${job} did not succeed`);
 	assert.match(sha, /^[a-f0-9]{40}$/, 'Invalid commit');
 	if (platform === 'windows')
-		return verifyLaunches(platform, ['windows-latest/startup'], evidence, sha, {});
+		return verifyLaunches(platform, ['windows-latest/startup'], evidence, sha);
 	// The test-build plan owns which runner launches each scenario and which
 	// cells receive the cold bootstrap; both sets must be met exactly. What the
 	// Apple silicon cells beside the stage left in time is not this verdict's.
-	const { others: records } = partitionRecords(macRoles.appleLaunches(scenarios, release), {
+	const { others: records } = partitionRecords(macRoles.appleLaunches(scenarios), {
 		evidence,
 		coldBootstrap,
 		guardian
 	});
-	const cells = macRoles.testbuildCells(scenarios, release);
-	verifyMacCells(cells, records, sha, qualificationContext, qualificationNow);
+	const cells = macRoles.testbuildCells(scenarios);
+	verifyMacCells(cells, records, sha);
 }
 
 /** Requires exactly the expected launch records, all from one package. */
-function verifyLaunches(
-	platform,
-	expected,
-	evidence,
-	sha,
-	{ qualificationContext = null, qualificationNow }
-) {
+function verifyLaunches(platform, expected, evidence, sha) {
 	assert.ok(expected.length > 0, 'No expected launch scenarios');
 	assert.deepEqual(
 		evidence.map((record) => `${record.runner}/${record.scenario}`).sort(),
@@ -654,26 +631,6 @@ function verifyLaunches(
 				'Upgrade borrowed the fresh-startup nonce'
 			);
 		} else {
-			if (record.qualification) {
-				// A deferral covers only the AppleEvent consent boundary.
-				assert.ok(qualificationContext, 'Explicit launch qualification context required');
-				assert.equal(
-					record.native_qualified,
-					false,
-					'Deferred AppleEvent proof cannot become qualified'
-				);
-				assert.ok(
-					qualification.validateLaunchQualificationReceipt(
-						record.qualification,
-						record.scenario,
-						record.runner,
-						sha,
-						qualificationContext,
-						qualificationNow
-					)
-				);
-			}
-			// Startup-file feature proofs need no consent and stay required in every profile.
 			if (record.scenario === 'clean') verifyNativeTimer(record.native_delayed_timer);
 			if (record.scenario === 'karabiner_config')
 				verifyNativeKarabiner(record.native_karabiner_config);
@@ -755,35 +712,10 @@ function recordWindowsUpgrade(resultFile, archive, output) {
 const readEvidence = (directory) => readRecords(directory, 'evidence.json');
 
 /** Writes the macOS observation with its commit, runner and downloaded archive. */
-function recordMac(
-	resultFile,
-	archive,
-	output,
-	{ qualificationContext = null, qualificationNow = new Date() } = {}
-) {
+function recordMac(resultFile, archive, output) {
 	const result = JSON.parse(fs.readFileSync(resultFile, 'utf8'));
 	assert.deepEqual(result.failures, [], 'Launch reported failures');
 	assert.equal(typeof result.scenario, 'string', 'Missing scenario');
-	if (result.qualification) {
-		// A deferral covers only the AppleEvent consent boundary.
-		assert.ok(qualificationContext, 'Explicit launch qualification context required');
-		assert.equal(
-			result.native_qualified,
-			false,
-			'Deferred AppleEvent proof cannot become qualified'
-		);
-		assert.ok(
-			qualification.validateLaunchQualificationReceipt(
-				result.qualification,
-				result.scenario,
-				process.env.MATRIX_RUNNER,
-				process.env.GITHUB_SHA,
-				qualificationContext,
-				qualificationNow
-			)
-		);
-	}
-	// Startup-file feature proofs need no consent and stay required in every profile.
 	if (result.scenario === 'clean') verifyNativeTimer(result.native_delayed_timer);
 	if (result.scenario === 'karabiner_config') verifyNativeKarabiner(result.native_karabiner_config);
 	fs.writeFileSync(
@@ -796,9 +728,6 @@ function recordMac(
 			scenario: result.scenario,
 			package_sha256: crypto.createHash('sha256').update(fs.readFileSync(archive)).digest('hex'),
 			failures: result.failures,
-			...(result.qualification
-				? { qualification: result.qualification, native_qualified: false }
-				: {}),
 			...(result.scenario === 'clean' ? { native_delayed_timer: result.native_delayed_timer } : {}),
 			...(result.scenario === 'karabiner_config'
 				? { native_karabiner_config: result.native_karabiner_config }
@@ -820,8 +749,7 @@ if (require.main === module) {
 		recordWindowsUpgrade(...args);
 	} else if (command === 'record-macos' || command === 'record-windows') {
 		assert.equal(args.length, 3);
-		if (command === 'record-macos')
-			recordMac(...args, { qualificationContext: qualification.environmentContext() });
+		if (command === 'record-macos') recordMac(...args);
 		else recordWindows(...args);
 	} else {
 		assert.equal(command, 'verify');
@@ -853,15 +781,9 @@ if (require.main === module) {
 			guardian: platform === 'macos' ? readGuardianEvidence(directory) : [],
 			sha: process.env.GITHUB_SHA,
 			scenarios,
-			release,
-			qualificationContext: qualification.environmentContext()
+			release
 		});
-		const deferred = readEvidence(directory).filter((record) => record.qualification).length;
-		console.log(
-			deferred
-				? `${platform}: all mandatory lifecycle checks completed; ${deferred} native/feature qualifications DEFERRED, qualified=false.`
-				: `${platform}: all mandatory jobs and packaged launch scenarios passed.`
-		);
+		console.log(`${platform}: all mandatory jobs and packaged launch scenarios passed.`);
 	}
 }
 

@@ -37,6 +37,7 @@ _KLT_With(Body) {
 		Body(Root)
 	} finally {
 		KL_Vault_ResetForTest()
+		KLVaultKeeper.ports := Map()
 		KLVaultMenu.ports := "", KLBackup.state := "", KLBackup.tried_at := 0
 		KL_VAULT_RECOVERY_ITERATIONS := SavedIterations, _ConfigDir := SavedConfig
 		Keystats.by_device_dir := SavedDevice
@@ -58,6 +59,7 @@ _KLT_Computer(Root, Name) {
 	KLBackup.state := "", KLBackup.tried_at := 0
 	KL_Vault_ResetForTest()
 	KL_Vault_Init(Home . "\config\metrics", AppFoldersRoot())
+	KLVaultKeeper.next_attempt := 0, KLVaultKeeper.refused := "", KLVaultKeeper.noted := 0, KLVaultKeeper.reminded := false
 	KL_Vault_Load()
 	return Home . "\config\metrics"
 }
@@ -247,16 +249,18 @@ Test("Statistics backup: copies the key, the ledgers and the hotstrings, once a 
 
 ; Scripts the dialogs: what they showed and what they answer.
 _KLT_Script(Answers) {
-	Seen := {shown: [], codes: [], clipboard: "", opened: 0, name: ""}
+	Seen := {shown: [], codes: [], clipboard: "", opened: 0, reminders: 0, now: 0, name: ""}
 	Show(Title, Body) => Seen.shown.Push(Body)
-	ShowCode(Title, Body, CopyLabel, OnCopy) {
+	ShowCode(Title, Body, CopyLabel, OnCopy, OnClosed) {
 		RegExMatch(Body, "[0-9A-Z]{4}(?:-[0-9A-Z]{4}){8}", &Found)
 		Seen.codes.Push(Found[0])
 		if Answers.Get("copy", false)
 			OnCopy.Call()
+		OnClosed.Call()
 	}
 	Copy(Text) => (Seen.clipboard := Text, true)
 	Save(Title, Name) => (Seen.name := Name, Answers.Get("path", ""))
+	KLVaultKeeper.ports := Map("opened", () => Seen.opened += 1, "remind", () => Seen.reminders += 1, "now", () => Seen.now)
 	KLVaultMenu.ports := Map(
 		"confirm", (Title, Body) => (Seen.shown.Push(Body), Answers.Get("confirm", false)),
 		"show_code", ShowCode, "copy", Copy, "ask", (*) => Answers.Get("code", ""),
@@ -271,19 +275,23 @@ _KLT_Rows() {
 }
 _KLT_RowsBody(Root) {
 	Answers := Map(), Seen := _KLT_Script(Answers)
+	KL_Vault_Load()
 	AssertTrue(KL_VaultMenu_Absent())
-	AssertFalse(KL_VaultMenu_ShowNewCode())
-	AssertEqual("absent", KL_VAULT_State, "a refused question creates nothing")
-	Answers["confirm"] := true
 	AssertTrue(KL_VaultMenu_ShowNewCode())
 	AssertEqual("unlocked", KL_VAULT_State)
 	AssertEqual(1, Seen.opened, "the stored rows are sealed")
 	AssertEqual("", Seen.clipboard, "nothing reaches the clipboard unasked")
-	Answers["copy"] := true
-	KL_VaultMenu_ShowNewCode()
-	AssertEqual(2, Seen.codes.Length)
+	AssertEqual("code", KL_VaultMenu_Notice(), "the code was not noted")
+	AssertEqual(t("menu.metrics.vault_notice_code"), KL_VaultMenu_NoticeRows()[1]["label"])
+	Answers["copy"] := true, Answers["confirm"] := true
+	AssertTrue(KL_VaultMenu_AnswerNotice())
+	AssertEqual(2, Seen.codes.Length, "nobody held the first code: no question before the second")
 	AssertTrue(Seen.codes[1] != Seen.codes[2])
 	AssertEqual(Seen.codes[2], Seen.clipboard)
+	AssertEqual(0, KL_VaultMenu_NoticeRows().Length, "it is noted")
+	Answers["confirm"] := false
+	AssertFalse(KL_VaultMenu_ShowNewCode())
+	AssertEqual(2, Seen.codes.Length, "a refused question replaces nothing")
 
 	_KLT_AddDevice(Root . "\old\config\metrics", _KLT_DEVICE, _KLT_LEDGER, "host")
 	Answers["path"] := Root . "\file"
@@ -297,6 +305,7 @@ _KLT_RowsBody(Root) {
 	AssertTrue(KL_VaultMenu_Backup())
 
 	_KLT_Computer(Root, "new")
+	KL_Vault_Load()
 	Answers["code"] := Seen.codes[1]
 	AssertFalse(KL_VaultMenu_Import())
 	AssertEqual(_KL_VaultMenu_Text("vault_code_wrong"), Seen.shown[Seen.shown.Length])
@@ -310,7 +319,64 @@ _KLT_RowsBody(Root) {
 	KL_Vault_Load()
 	AssertFalse(KL_VaultMenu_Transfer())
 	AssertEqual(_KL_VaultMenu_Text("vault_needs_code"), Seen.shown[Seen.shown.Length])
-	AssertTrue(KL_VaultMenu_Import())
+	AssertEqual("recovery", KL_VaultMenu_Notice())
+	AssertTrue(KL_VaultMenu_AnswerNotice())
 	AssertEqual("unlocked", KL_VAULT_State)
+	AssertEqual("", KL_VaultMenu_Notice(), "whoever typed the code has it")
 }
 Test("Metrics vault rows: create, renew, transfer, copy and import through the menu (vault-commands)", _KLT_Rows)
+
+; The vault nobody has to ask for (vault_keeper.ahk).
+_KLT_Keeper() {
+	_KLT_With(_KLT_KeeperBody)
+}
+_KLT_KeeperBody(Root) {
+	SavedInitialized := Keystats.initialized
+	Seen := _KLT_Script(Map())
+	KL_Vault_Load()
+	try {
+		Keystats.initialized := false
+		KL_VaultKeeper_Tick()
+		AssertEqual("absent", KL_VAULT_State, "nothing is made while statistics are off")
+		Keystats.initialized := true
+		KL_VaultKeeper_Tick()
+		AssertEqual("unlocked", KL_VAULT_State, "statistics on, the vault is there without a question")
+		AssertEqual("1 1 0 0", Seen.opened . " " . Seen.reminders . " " . Seen.codes.Length . " " . Seen.shown.Length)
+		KL_VaultKeeper_Tick()
+		AssertEqual(1, Seen.reminders, "once a start")
+		KLVaultKeeper.reminded := false, KLVaultKeeper.noted := 0
+		KL_VaultKeeper_Tick()
+		AssertEqual(2, Seen.reminders, "and again at the next one")
+		AssertTrue(KL_VaultKeeper_Note())
+		KLVaultKeeper.reminded := false, KLVaultKeeper.noted := 0
+		KL_VaultKeeper_Tick()
+		AssertEqual(2, Seen.reminders, "until the code is noted")
+
+		; This account's key is damaged: recorded in clear, tried again a minute apart
+		Good := FileRead(KL_VAULT_DeviceKeyPath, "UTF-8")
+		FileDelete(KL_VAULT_DeviceKeyPath), FileAppend("damaged", KL_VAULT_DeviceKeyPath, "UTF-8-RAW")
+		KL_Vault_Load()
+		AssertEqual("locked store-corrupt", KL_VAULT_State . " " . KL_VAULT_LockedReason)
+		AssertEqual("clear", KL_VaultMenu_Notice())
+		Seen.now := 1000
+		KL_VaultKeeper_Tick()
+		FileDelete(KL_VAULT_DeviceKeyPath), FileAppend(Good, KL_VAULT_DeviceKeyPath, "UTF-8-RAW")
+		KL_VaultKeeper_Tick()
+		AssertEqual("locked", KL_VAULT_State, "not before the interval")
+		Seen.now += TimingsGet("keystats", "vault_retry_interval_ms")
+		KL_VaultKeeper_Tick()
+		AssertEqual("unlocked", KL_VAULT_State)
+		AssertEqual(2, Seen.opened, "what was recorded meanwhile is sealed")
+
+		; A folder another computer sealed waits for a person
+		FileCopy(KL_VAULT_FilePath, Root . "\sealed.key")
+		_KLT_Computer(Root, "second")
+		FileCopy(Root . "\sealed.key", KL_VAULT_FilePath)
+		KL_Vault_Load()
+		KL_VaultKeeper_Tick()
+		AssertEqual("needs-recovery", KL_VAULT_LockedReason)
+		AssertEqual(FileRead(Root . "\sealed.key", "UTF-8"), FileRead(KL_VAULT_FilePath, "UTF-8"),
+			"the other computer's vault is never replaced")
+	} finally Keystats.initialized := SavedInitialized
+}
+Test("Metrics vault keeper: gives a vault without a question, and tries again (vault-always)", _KLT_Keeper)

@@ -61,6 +61,13 @@ local function blocking_tool()
 	script(TOOL, 'echo $$ > "' .. DIR .. '/blocked.pid"\nexec sleep 30')
 end
 
+--- The process number the blocking tool wrote. The shell creates the file before it
+--- fills it, so an empty one is a tool still starting.
+--- @return number|nil
+local function blocked_pid()
+	return tonumber(read(DIR .. "/blocked.pid") or "")
+end
+
 --- A secret-tool that stores: argv and stdin are recorded apart.
 local function working_tool()
 	script(TOOL, 'printf "%s\\n" "$*" >> "' .. DIR .. '/argv"\ncat > "' .. DIR .. '/stdin"\nexit 0')
@@ -257,8 +264,8 @@ helpers.describe("api_key_migration: a locked keyring never delays input readine
 			helpers.assert_eq(scheduler.pending()[1].delay_s, 0, "the first attempt waits for the next loop turn")
 			scheduler.fire()
 			helpers.assert_eq(migration.status(), "running")
-			run_loop(SETTLE_MS, function() return read(DIR .. "/blocked.pid") ~= nil end)
-			local pid = tonumber(read(DIR .. "/blocked.pid") or "")
+			run_loop(SETTLE_MS, function() return blocked_pid() ~= nil end)
+			local pid = blocked_pid()
 			helpers.assert_true(pid ~= nil, "the blocking store did run")
 			-- While the store blocks, input stays served: the loop keeps ticking
 			-- until the store's deadline settles the attempt.
@@ -307,6 +314,22 @@ helpers.describe("api_key_migration: a locked keyring never delays input readine
 		end)
 	end)
 
+	helpers.it("(vault-no-keyring-prompt) stores nothing in a session that never made a keyring", function()
+		with_migration(function(migration, _, _, scheduler, log)
+			working_tool()
+			-- gdbus fails on the missing collection, and the alias names none
+			script(PROBE, "case \"$*\" in *ReadAlias*) printf \"(objectpath '/',)\\n\" ;; *) exit 1 ;; esac")
+			helpers.assert_eq(migration.start(), true)
+			scheduler.fire()
+			run_loop(SETTLE_MS, function() return logged(log, "probe:none") end)
+			helpers.assert_true(logged(log, "probe:none"), "the probe read that no default keyring exists")
+			helpers.assert_eq(logged(log, "store"), false, "a store would open a password window behind the user's back")
+			helpers.assert_eq(migration.status(), "waiting")
+			helpers.assert_eq(scheduler.pending()[1].delay_s, RETRY_MS / 1000, "the keyring is looked for again later")
+			helpers.assert_eq(read(PATH), LEGACY)
+		end)
+	end)
+
 	helpers.it("shutdown fences an attempt in flight and refuses a second owner", function()
 		with_migration(function(migration, _, _, scheduler, log)
 			blocking_tool()
@@ -315,8 +338,8 @@ helpers.describe("api_key_migration: a locked keyring never delays input readine
 			helpers.assert_eq(migration.start(), true)
 			helpers.assert_eq(migration.start(), false, "a second start is refused")
 			scheduler.fire()
-			run_loop(SETTLE_MS, function() return read(DIR .. "/blocked.pid") ~= nil end)
-			local pid = tonumber(read(DIR .. "/blocked.pid") or "")
+			run_loop(SETTLE_MS, function() return blocked_pid() ~= nil end)
+			local pid = blocked_pid()
 			helpers.assert_true(pid ~= nil, "the blocking store did run")
 			helpers.assert_eq(migration.shutdown(), true)
 			helpers.assert_eq(migration.status(), "stopped")

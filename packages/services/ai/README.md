@@ -2,16 +2,51 @@
 
 # @ergopti/ai
 
-Runs local and remote language models for text prediction: the model
-catalogue, the Ollama and MLX servers it installs, and the request engine of
-each driver.
+A catalog that lets your users choose a language model.
+
+- **Remote providers**: over fifty, with the address of their API, its dialect and a sensible first model.
+- **Local servers**: Ollama's neighbors, from LM Studio to llama.cpp, with the address each listens on.
+- **Open models**: who made each one, and the disk and memory it needs with Ollama or MLX, so you offer only what the
+  computer can run.
+
+It is data and three functions, without a dependency or a request: calling the model stays yours.
+
+```sh
+npm install @ergopti/ai
+```
+
+<!-- example -->
+
+```js
+import { listLocalServers, listModels, listProviders } from '@ergopti/ai';
+
+const mistral = listProviders().find(({ id }) => id === 'mistral');
+console.log(mistral?.label, mistral?.baseUrl, mistral?.format);
+
+const lmStudio = listLocalServers().find(({ id }) => id === 'lmstudio');
+console.log(lmStudio?.baseUrl);
+
+const fits = listModels({ engine: 'ollama', maxRamGb: 8 });
+console.log(fits.every(({ memory }) => memory.ollama && memory.ollama.ramGb <= 8));
+```
+
+It prints:
+
+```text
+Mistral https://api.mistral.ai/v1 openai
+http://127.0.0.1:1234/v1
+true
+```
+
+The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says how. The package comes from
+[Ergopti](https://github.com/adrienm7/ergopti), an ergonomic layout and its apps.
 
 ## Purpose
 
 The app predicts the end of a word or a sentence with a language model: a
 local server it installs and owns (Ollama on every system, MLX on Apple
 Silicon) or a remote provider with the user's key. This package holds what
-the three drivers share for that (the catalogue, the defaults, the policies
+the three drivers share for that (the catalog, the defaults, the policies
 and the request engine) and each driver's engine and adapters. The AI menus,
 the prompt editor and the model browser are views and stay in the app
 (restructure plan section 9.2).
@@ -25,11 +60,14 @@ the pre-commit hook rewrite it.
 
 ## Public API
 
-The public entry is `catalog/common/models.json`, the model catalogue (name,
+The public entry is `catalog/common/models.json`, the model catalog (name,
 size, memory estimate, engine compatibility). `src/common/engine/` is the
 shared Lua engine (request plans, prediction, policies, local servers, the
 API clients) and `src/common/adapters/python/` the managed Ollama helpers;
 `src/<os>/engine/` and `src/<os>/adapters/` hold each driver's side.
+
+npm receives `src/common/index.js` (`listProviders`, `listLocalServers`,
+`listModels`) and the three files it reads.
 
 ## Data
 
@@ -50,7 +88,7 @@ Run the module's tests from the repository root:
 npm run test:llm-model-single-source
 ```
 
-The single-source gates of the catalogue (`test:llm-stop-sequences-single-source`,
+The single-source gates of the catalog (`test:llm-stop-sequences-single-source`,
 `test:llm-backend-brands-single-source`, `test:ollama-port-single-source`)
 and each driver's ai tests, which still live in its `tests/` folder, cover
 the rest. `tests/common/unit/` holds the cases every driver replays (requests,
