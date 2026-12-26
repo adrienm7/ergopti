@@ -542,6 +542,9 @@ _KID_ChildSource() {
 	Owner := _DriverProductionFileForSymbol("KL_Hook_OnChar", _DriverDir)
 	AssertTrue(RegExMatch(FileRead(Owner, "UTF-8"), "ms)^global KLHOOK_SPECIAL := Map\(.*?^\)", &Specials) > 0)
 	Source .= Specials[0] . "`n"
+	Owner := _DriverProductionFileForSymbol("KL_Watchers_DetectShortcut", _DriverDir)
+	AssertTrue(RegExMatch(FileRead(Owner, "UTF-8"), "m)^global KLHOOK_VK_NONE := \w+$", &NoKey) > 0)
+	Source .= NoKey[0] . "`n"
 	; The ordered commit closes rows by the shared ledger row rule.
 	Source .= "#Include " . _DriverProductionFileForSymbol("KL_LedgerRowBeforePush", _DriverDir) . "`n"
 	Source .= "#Include " . _DriverDir . "\tests\fixtures\metrics\recorded_rows.ahk`n"
