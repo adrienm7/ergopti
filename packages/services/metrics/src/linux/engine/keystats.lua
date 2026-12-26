@@ -1708,7 +1708,9 @@ local function close_foreground(app_id, now, clock)
 		previous.focus_time_ms = previous.focus_time_ms + elapsed
 		local dated = daily_stats.app(clock.date, _focused_app_id, _focused_app_started_at)
 		dated.focus_time_ms = dated.focus_time_ms + elapsed
-		if focus_prefix then focus_prefix.closed = true end
+		-- Its time is credited just above. Kept, it would be credited again, with
+		-- the locked time, by the next retirement.
+		focus_prefix = nil
 		_pending_app_switch_events[#_pending_app_switch_events + 1] = {
 			-- The instant is UTC and the day is local, which is the convention every
 			-- other table here follows: a timestamp has to be comparable across
@@ -1825,8 +1827,7 @@ end
 --- Projects only the fields that own SQLite deltas and live n-gram overlays.
 local function project_day(stats, date, app, clock)
 	local focus = stats.focus_time_ms
-	if focus_prefix and not focus_prefix.closed and not focus_prefix.dropped
-		and focus_prefix.date == date and focus_prefix.app == app then
+	if focus_prefix and focus_prefix.date == date and focus_prefix.app == app then
 		focus = focus + math.max(0, clock.mono_ms - focus_prefix.started)
 	end
 	return {
@@ -1845,7 +1846,7 @@ end
 local function snapshot_calendar(clock)
 	clock = observe_calendar(clock)
 	-- A foreground interval is data even before its first character.
-	if focus_prefix and not focus_prefix.closed and not focus_prefix.dropped then
+	if focus_prefix then
 		daily_stats.app(focus_prefix.date, focus_prefix.app, focus_prefix.started)
 	end
 	local snapshot = daily_stats.snapshot(function(stats, date, app) return project_day(stats, date, app, clock) end)
