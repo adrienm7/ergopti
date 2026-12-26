@@ -46,6 +46,8 @@ end
 local OPS = {}
 function OPS.pull(w) return w.pull() end
 function OPS.reattach(w) return w.reattach() end
+function OPS.reattachnopid(w) return w.reattach({ pid = false }) end
+function OPS.reattachnorepo(w) return w.reattach({ repo = false }) end
 function OPS.pid(w) return w.task("launcher").emit(PID_LINE, "") end
 function OPS.junk(w) return w.task("launcher").emit("junk\n", "oops\n") end
 function OPS.lexit0(w) return w.task("launcher").finish(0, "", "") end
