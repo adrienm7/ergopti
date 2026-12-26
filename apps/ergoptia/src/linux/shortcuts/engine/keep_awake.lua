@@ -197,10 +197,13 @@ function M.new(ports)
 			return owner.stop()
 		end
 		if not resume_after_pause then return true end
-		resume_after_pause = false
 		local generation = pause_generation
 		return owner.when_settled(function()
-			if pause_generation ~= generation or paused_now or current then return end
+			if pause_generation ~= generation or paused_now then return end
+			-- Dropped only here: a pause that begins while the old child still
+			-- settles finds nothing active and must not forget the inhibitor.
+			resume_after_pause = false
+			if current then return end
 			if owner.toggle() ~= true then
 				Logger.error(LOG, "Keep-awake could not start again on resume.")
 			end
