@@ -406,3 +406,33 @@ helpers.describe("context observer acquisition authority", function()
 		end)
 	end)
 end)
+
+helpers.describe("context subscriber bootstrap", function()
+	helpers.it("keeps the successor bound by a receiver that then refuses its own seed", function()
+		with_fixture(function(tracker, _, c)
+			local first, second, swapped = {}, {}, false
+			local bound = c.bind(first, function(_, token)
+				if swapped then return true end
+				swapped = true
+				helpers.assert_eq(tracker.unbind_physical_context_observer(first, token), true)
+				helpers.assert_eq(c.bind(second), true)
+				return false
+			end)
+			helpers.assert_eq(bound, false)
+			local again, reason = c.bind({})
+			helpers.assert_eq(again, false)
+			helpers.assert_eq(reason, "Physical context subscriber already bound")
+		end)
+	end)
+
+	helpers.it("marks the secure field complete on a focus change it could classify", function()
+		with_fixture(function(tracker, _, c)
+			c.bind(); c.activate()
+			c.focus(c.element)
+			helpers.assert_eq(last(c.records).complete, true)
+			c.role = nil
+			c.focus(c.element)
+			helpers.assert_eq(last(c.records).complete, false)
+		end)
+	end)
+end)

@@ -51,6 +51,7 @@ local PacedJob   = require("core.timing.engine.paced_job")
 local PacedJson  = require("core.timing.engine.paced_json")
 local Projection = require("metrics.ui.metrics_typing.projection")
 local Snapshot   = require("metrics.ui.metrics_typing.snapshot")
+local PrivateCopies = require("metrics.adapters.private_copies")
 
 local LOG = "metrics_typing"
 
@@ -114,6 +115,8 @@ M._job = nil
 local _pending_work = { full = false, live = false, range = nil, usage = nil }
 --- Snapshot timestamp painted in this window, shown again if the refresh fails.
 local _painted_snapshot_at = nil
+--- Purge ticket of the history the projection last read.
+local _projected_generation = PrivateCopies.generation()
 --- True while the last delivered read was incomplete; pairs the recovery log.
 local _incomplete_read_reported = false
 
@@ -244,11 +247,12 @@ local function request_maintenance(generation, webview, action, maintenance_id)
 		delivery_failure(generation, webview, "metrics maintenance", "invalid owner")
 		return
 	end
-	local function answer(success, path)
+	local function answer(success, path, state)
 		local encoded_path = type(path) == "string" and encode_delivery(generation, webview, "metrics maintenance", path)
 		submit_javascript(generation, webview, "metrics maintenance completion", string.format(
-			"window.complete_metrics_maintenance&&window.complete_metrics_maintenance(%d,%s,%s);",
-			maintenance_id, tostring(success == true), encoded_path or "null"))
+			"window.complete_metrics_maintenance&&window.complete_metrics_maintenance(%d,%s,%s%s);",
+			maintenance_id, tostring(success == true), encoded_path or "null",
+			(state == "held" or state == "recorded") and ",'" .. state .. "'" or ""))
 	end
 	local accepted = _get_log_manager().request_metrics_maintenance(MAINTENANCE[action], answer)
 	if accepted ~= true then answer(false) end
@@ -757,7 +761,7 @@ local function deliver_work(generation, webview, work, ok, result)
 		end
 		note_read_completion("history", result.complete)
 		-- Only a complete read may become the snapshot the next open paints
-		if result.complete then Snapshot.save(result.payload, result.generated_at) end
+		if result.complete then Snapshot.save(result.payload, result.generated_at, work.generation) end
 		publish_data(generation, webview, "manifest", result.payload, _publication_revision, true,
 			freshness_json("fresh"))
 	elseif work.kind == "live" then
@@ -814,6 +818,12 @@ local function run_next_work(generation, webview)
 		_pending_work.usage = nil
 	else
 		return true
+	end
+	work.generation = PrivateCopies.generation()
+	-- A projection kept from before a purge still holds the purged history
+	if work.generation ~= _projected_generation then
+		_projected_generation = work.generation
+		Projection.reset()
 	end
 	local job
 	job = PacedJob.start({

@@ -1,0 +1,21 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "macos",
+			"mutate": [
+				"{metrics}/src/macos/**/*.lua",
+				"!{metrics}/src/macos/adapters/clipboard_telemetry.lua",
+				"{ergoptia.macos}/metrics/ui/**/*.lua"
+			],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/metrics/**/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/metrics/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/metrics_and_about/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_metric_hotkey_replacement_transaction.lua",
+				"{ergoptia.macos}/tests/unit/core/logger/engine/test_{phase_stats,hotpath_profiler}.lua",
+				"{ergoptia.macos}/tests/unit/platform/system/test_physical_history_context.lua"
+			]
+		}
+	]
+}

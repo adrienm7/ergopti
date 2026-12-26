@@ -31,12 +31,17 @@ end
 --- @return table { read = function(path) -> content, status, write = function(path, text) -> boolean }.
 function M.ports()
 	local FileSystem = file_system()
+	local Admission = require("metrics.engine.save_admission")
+	local generation = Admission.generation()
 	return {
 		read = function(path)
 			local content, status = FileSystem.read_with_status(path)
 			return content, status
 		end,
-		write = function(path, text) return FileSystem.write(path, text) == true end,
+		-- A read taken before a purge, or while the metrics are off, saves nothing
+		write = function(path, text)
+			return Admission.may_save(generation) and FileSystem.write(path, text) == true
+		end,
 	}
 end
 
