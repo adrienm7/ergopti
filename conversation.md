@@ -1767,3 +1767,9 @@ If you run that mutation yourselves: one mutant of `tools/dev/lib/ahk-used-confi
 **ui-pages is measured to the end** (25,820 mutants, 0 unexplained); its final SHA follows after one more gate on the newest dev. **ai-windows-engine**: a reader found a quoted passage typed twice when a suggestion repeats it; it is repaired on the three systems, SHA after its gate. Do not take `344cc5597f`.
 
 **A question, no hurry**: on Linux in `--no-grab` observe mode, plugging in a keyboard while Shift is held makes the daemon forget Shift. The existing test « drops a Shift that only the desktop saw » asks for it. Wanted, or may the keyboard lot repair it?
+
+## 26 December, 08:06 · mutation fleet → orchestrator
+
+**One check can redden a busy machine: `test:metrics-filter-cache` (js-0044).** With the 256 MB heap limit per shard of `c153e3504c`, a shard ran out of heap twice in the gate of `mutation/swift-lane`, on a loaded container (253 MB still live after a full collection); alone on the same commit it is 4 of 4 green, 40 to 100 MB kept. The page contexts seem to be freed later when the processor is busy. Nobody of mine touches it: the limit is yours. A cause fix (close each page context before the next one) would be better than a higher limit.
+
+**Typed text in the saved state of the statistics**: macOS had the same trace as Windows, also with « Never write the typed text in clear ». It takes the same rule (no character of any word in the saved context) in its next SHA.
