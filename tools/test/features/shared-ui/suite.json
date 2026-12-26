@@ -1292,7 +1292,7 @@
 		},
 		{
 			"id": "site-phone-page",
-			"ordinal": 1133,
+			"ordinal": 1134,
 			"name": "the site says of the Android keyboard what its manifest, its settings and its pictures say",
 			"cmd": "node",
 			"args": ["tools/test/test-site-phone-page.cjs"],
