@@ -122,6 +122,138 @@
 				"path": "{dictionary.package}/tests/android/integration/held_out_de.txt",
 				"sha256": "88f7adbf910b51d709439ee763aa1f8201a1d1bfe8f1830b9b1eb1b00ed00212"
 			}
+		},
+		{
+			"language": "es",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words of UniMorph Spanish, taken from Wiktionary (CC BY-SA 3.0); frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0)",
+			"inputs": [
+				{
+					"file": "tatoeba-v2023-04-12-es.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/es.txt.gz",
+					"sha256": "755ee3bdccfb8465ba8250a6626ee7b32faeb2d1f62eb7f185c34ba118073aa0",
+					"licence": "CC BY 2.0 FR",
+					"licence_url": "https://tatoeba.org/en/downloads",
+					"weight": 4,
+					"chatty": true
+				},
+				{
+					"file": "globalvoices-v2018q4-es.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/es.txt.gz",
+					"sha256": "4ebb84ba33d436f6cbd5bebd88eb73570f0a22995bdaca5262a53cabccc43c9e",
+					"licence": "CC BY 3.0",
+					"licence_url": "https://globalvoices.org/about/global-voices-attribution-policy/",
+					"weight": 1
+				}
+			],
+			"never_suggested": "{dictionary.package}/catalog/languages/spanish/never_suggested.txt",
+			"context": {
+				"path": "{dictionary.package}/catalog/languages/spanish/context.txt",
+				"sha256": "2f2cb758ff0f183705f9162425f96d9469cd76189607974010e156824f1e8264"
+			},
+			"held_out": {
+				"path": "{dictionary.package}/tests/android/integration/held_out_es.txt",
+				"sha256": "981530dec7c8a4275b4e983f75dfb752386d26c3b5db9726fc457f93e068e2a4"
+			}
+		},
+		{
+			"language": "it",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words of UniMorph Italian, taken from Wiktionary (CC BY-SA 3.0); frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0)",
+			"inputs": [
+				{
+					"file": "tatoeba-v2023-04-12-it.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/it.txt.gz",
+					"sha256": "93c0765ef37f4a2a1e9bbd70598984b60b0deb158b766b279700768520a90e7e",
+					"licence": "CC BY 2.0 FR",
+					"licence_url": "https://tatoeba.org/en/downloads",
+					"weight": 3,
+					"chatty": true
+				},
+				{
+					"file": "globalvoices-v2018q4-it.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/it.txt.gz",
+					"sha256": "a84387780103ad15a2c6b8964d94619f59084ec8dad371963fbf35db56604d5f",
+					"licence": "CC BY 3.0",
+					"licence_url": "https://globalvoices.org/about/global-voices-attribution-policy/",
+					"weight": 1
+				}
+			],
+			"never_suggested": "{dictionary.package}/catalog/languages/italian/never_suggested.txt",
+			"context": {
+				"path": "{dictionary.package}/catalog/languages/italian/context.txt",
+				"sha256": "432164c224c3c30a17fb72a24948d352e6a3b906fe8bed881389735e786d9122"
+			},
+			"held_out": {
+				"path": "{dictionary.package}/tests/android/integration/held_out_it.txt",
+				"sha256": "3a1728e016c1f19adc299ccd3166a432ef7e12dd40e6b662876476e19e6931ac"
+			}
+		},
+		{
+			"language": "pt",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words of UniMorph Portuguese, taken from Wiktionary (CC BY-SA 3.0); frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0)",
+			"inputs": [
+				{
+					"file": "tatoeba-v2023-04-12-pt.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/pt.txt.gz",
+					"sha256": "d47a3c64769a29cad793d98cf035974b5b13230657e151ef8151109d54be4bf1",
+					"licence": "CC BY 2.0 FR",
+					"licence_url": "https://tatoeba.org/en/downloads",
+					"weight": 3,
+					"chatty": true
+				},
+				{
+					"file": "globalvoices-v2018q4-pt.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/pt.txt.gz",
+					"sha256": "9bd932cb8d9cd255c44b19cc74eaae24eda98e27b577d42064b5eadbec27abfb",
+					"licence": "CC BY 3.0",
+					"licence_url": "https://globalvoices.org/about/global-voices-attribution-policy/",
+					"weight": 1
+				}
+			],
+			"never_suggested": "{dictionary.package}/catalog/languages/portuguese/never_suggested.txt",
+			"context": {
+				"path": "{dictionary.package}/catalog/languages/portuguese/context.txt",
+				"sha256": "5b8967830eaadfba34744315884574143bb192e58c5792bea5148ff7a6088175"
+			},
+			"held_out": {
+				"path": "{dictionary.package}/tests/android/integration/held_out_pt.txt",
+				"sha256": "81f332e8155237e25c93d254aa399f8f1a18c44d3776937143d588d5d6722894"
+			}
+		},
+		{
+			"language": "nl",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words of OpenTaal, https://opentaal.org (CC BY 3.0); frequencies of FrequencyWords by H. Dave (CC BY-SA 4.0)",
+			"inputs": [
+				{
+					"file": "tatoeba-v2023-04-12-nl.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/nl.txt.gz",
+					"sha256": "103dc328d5d79be86b464231f30a4693231ddad230b95bed753eefb77729d195",
+					"licence": "CC BY 2.0 FR",
+					"licence_url": "https://tatoeba.org/en/downloads",
+					"weight": 3,
+					"chatty": true
+				},
+				{
+					"file": "globalvoices-v2018q4-nl.txt.gz",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/nl.txt.gz",
+					"sha256": "6e4e2b1270ce825fe04aa2af89008aa2ca8e945b79d4166ca5e7da2aea7a570b",
+					"licence": "CC BY 3.0",
+					"licence_url": "https://globalvoices.org/about/global-voices-attribution-policy/",
+					"weight": 1
+				}
+			],
+			"never_suggested": "{dictionary.package}/catalog/languages/dutch/never_suggested.txt",
+			"context": {
+				"path": "{dictionary.package}/catalog/languages/dutch/context.txt",
+				"sha256": "a3e6a276db5ff0375d92d9785f03ebc14c72f78d688fdf913ca25acfb4fc5bc5"
+			},
+			"held_out": {
+				"path": "{dictionary.package}/tests/android/integration/held_out_nl.txt",
+				"sha256": "528fbf81234fb93463daeb5d9940efe3397c69c205f395b03cd60f85b7cc6d3f"
+			}
 		}
 	]
 }

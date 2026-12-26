@@ -59,5 +59,65 @@
 			"right_words_changed": 11,
 			"wrong_letters_noisy": 1.3
 		}
+	},
+	"es": {
+		"at_least": {
+			"next_first": 15.9,
+			"next_in_three": 27.0,
+			"keys_saved_one": 27.7,
+			"keys_saved_three": 37.5,
+			"repaired": 76.5,
+			"next_letter_first": 57.6
+		},
+		"at_most": {
+			"made_another_word": 1.8,
+			"right_words_changed": 6,
+			"wrong_letters_noisy": 1.2
+		}
+	},
+	"it": {
+		"at_least": {
+			"next_first": 21.0,
+			"next_in_three": 33.5,
+			"keys_saved_one": 35.7,
+			"keys_saved_three": 45.6,
+			"repaired": 80.5,
+			"next_letter_first": 62.6
+		},
+		"at_most": {
+			"made_another_word": 0.9,
+			"right_words_changed": 5,
+			"wrong_letters_noisy": 1.0
+		}
+	},
+	"pt": {
+		"at_least": {
+			"next_first": 17.0,
+			"next_in_three": 29.7,
+			"keys_saved_one": 31.6,
+			"keys_saved_three": 41.4,
+			"repaired": 80.1,
+			"next_letter_first": 59.6
+		},
+		"at_most": {
+			"made_another_word": 1.8,
+			"right_words_changed": 14,
+			"wrong_letters_noisy": 1.1
+		}
+	},
+	"nl": {
+		"at_least": {
+			"next_first": 17.3,
+			"next_in_three": 29.1,
+			"keys_saved_one": 31.6,
+			"keys_saved_three": 41.3,
+			"repaired": 74.1,
+			"next_letter_first": 59.2
+		},
+		"at_most": {
+			"made_another_word": 1.2,
+			"right_words_changed": 5,
+			"wrong_letters_noisy": 1.1
+		}
 	}
 }

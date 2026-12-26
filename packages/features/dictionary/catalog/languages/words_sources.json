@@ -48,6 +48,232 @@
 				"bytes": 3340073,
 				"words": 200817
 			}
+		},
+		{
+			"language": "es",
+			"path": "{dictionary.package}/catalog/languages/spanish/words.txt",
+			"title": "Spanish words of UniMorph, Tatoeba and film subtitles ranked by OpenSubtitles 2018 frequencies",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "UniMorph Spanish, taken from Wiktionary (CC BY-SA 3.0, adapted under version 4.0 as its section 4b allows); Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words and frequencies from Hermit Dave's FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"rules": {
+				"min_sentences": 4,
+				"used_lemmas": true,
+				"only_used": ["PRO", "SBJV;FUT", "SBJV;PST", "2;PL", "COND;2", "FUT;2"],
+				"spoken_alone": true,
+				"bare_ratio": {
+					"unlisted": 10,
+					"listed": 30,
+					"common": 30
+				}
+			},
+			"inputs": [
+				{
+					"name": "unimorph-spa-b9655efb.tsv",
+					"role": "forms",
+					"url": "https://github.com/unimorph/spa, file spa at commit b9655efb0e5ce0f99809badaa7f4e93017ab8430",
+					"sha256": "7a165d4b44eb078d23964f3eee3813f5140c5df0ffab0143c806c562e67f8771",
+					"licence": "CC BY-SA 3.0, read in the repository's README.md on 2026-12-26"
+				},
+				{
+					"name": "tatoeba-v2023-04-12-es.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/es.txt.gz",
+					"sha256": "755ee3bdccfb8465ba8250a6626ee7b32faeb2d1f62eb7f185c34ba118073aa0",
+					"licence": "CC BY 2.0 FR, https://tatoeba.org/en/downloads"
+				},
+				{
+					"name": "globalvoices-v2018q4-es.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/es.txt.gz",
+					"sha256": "4ebb84ba33d436f6cbd5bebd88eb73570f0a22995bdaca5262a53cabccc43c9e",
+					"licence": "CC BY 3.0, https://globalvoices.org/about/global-voices-attribution-policy/"
+				},
+				{
+					"name": "es_50k",
+					"role": "subtitles",
+					"path": "{corpus}/catalog/languages/spanish/frequency/opensubtitles_2018/es_50k.txt",
+					"sha256": "dcff3ad4316192f4dc4ff7d26e637c6ff314ef1ca0f3f720c5649018a71056c0",
+					"licence": "CC BY-SA 4.0"
+				}
+			],
+			"output": {
+				"sha256": "174cf762979919ecd1ce20567a85b34135b676220b7a0e46f82e40abc8c67e89",
+				"bytes": 3511601,
+				"words": 230807
+			}
+		},
+		{
+			"language": "it",
+			"path": "{dictionary.package}/catalog/languages/italian/words.txt",
+			"title": "Italian words of UniMorph, Tatoeba and film subtitles ranked by OpenSubtitles 2018 frequencies",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "UniMorph Italian, taken from Wiktionary (CC BY-SA 3.0, adapted under version 4.0 as its section 4b allows); Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words and frequencies from Hermit Dave's FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"rules": {
+				"min_sentences": 4,
+				"used_lemmas": true,
+				"spoken_alone": true,
+				"bare_ratio": {
+					"unlisted": 50,
+					"listed": 30,
+					"common": 30
+				},
+				"one_spelling": {
+					"pairs": [["é", "è"]],
+					"ratio": 5
+				}
+			},
+			"inputs": [
+				{
+					"name": "unimorph-ita-fa2cc6ce.tsv",
+					"role": "forms",
+					"url": "https://github.com/unimorph/ita, file ita at commit fa2cc6ce173643e748bd8f4162709365bdc98805",
+					"sha256": "6347bb15b3d2c3dafcbe4adc0e7beaa97a8bc61bcccc345079afb154c03f1321",
+					"licence": "CC BY-SA 3.0, read in the repository's README.md on 2026-12-26"
+				},
+				{
+					"name": "tatoeba-v2023-04-12-it.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/it.txt.gz",
+					"sha256": "93c0765ef37f4a2a1e9bbd70598984b60b0deb158b766b279700768520a90e7e",
+					"licence": "CC BY 2.0 FR, https://tatoeba.org/en/downloads"
+				},
+				{
+					"name": "globalvoices-v2018q4-it.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/it.txt.gz",
+					"sha256": "a84387780103ad15a2c6b8964d94619f59084ec8dad371963fbf35db56604d5f",
+					"licence": "CC BY 3.0, https://globalvoices.org/about/global-voices-attribution-policy/"
+				},
+				{
+					"name": "it_50k",
+					"role": "subtitles",
+					"path": "{corpus}/catalog/languages/italian/frequency/opensubtitles_2018/it_50k.txt",
+					"sha256": "bb96cdcb56d28342c1e909db6b2525448b7767136b7e86a2ccc649a1be66fc19",
+					"licence": "CC BY-SA 4.0"
+				}
+			],
+			"output": {
+				"sha256": "2d110e81d7c22d710096fec7157f871b6e451f14c41cfe337812c9f6823c45bd",
+				"bytes": 2588296,
+				"words": 163569
+			}
+		},
+		{
+			"language": "pt",
+			"path": "{dictionary.package}/catalog/languages/portuguese/words.txt",
+			"title": "Portuguese words of UniMorph, Tatoeba and film subtitles ranked by OpenSubtitles 2018 frequencies",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "UniMorph Portuguese, taken from Wiktionary (CC BY-SA 3.0, adapted under version 4.0 as its section 4b allows); Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words and frequencies from Hermit Dave's FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"rules": {
+				"min_sentences": 4,
+				"used_lemmas": true,
+				"spoken_alone": true,
+				"bare_ratio": {
+					"unlisted": 10,
+					"listed": 30,
+					"common": 30
+				}
+			},
+			"inputs": [
+				{
+					"name": "unimorph-por-fc2778e0.tsv",
+					"role": "forms",
+					"url": "https://github.com/unimorph/por, file por at commit fc2778e08e2da476d9d2f27f15f218b1cbb25ad5",
+					"sha256": "af71c94afbb857b3875817d8edb8ea4a1211d902326b74de4d86de85ea348944",
+					"licence": "CC BY-SA 3.0, read in the repository's README.md on 2026-12-26"
+				},
+				{
+					"name": "tatoeba-v2023-04-12-pt.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/pt.txt.gz",
+					"sha256": "d47a3c64769a29cad793d98cf035974b5b13230657e151ef8151109d54be4bf1",
+					"licence": "CC BY 2.0 FR, https://tatoeba.org/en/downloads"
+				},
+				{
+					"name": "globalvoices-v2018q4-pt.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/pt.txt.gz",
+					"sha256": "9bd932cb8d9cd255c44b19cc74eaae24eda98e27b577d42064b5eadbec27abfb",
+					"licence": "CC BY 3.0, https://globalvoices.org/about/global-voices-attribution-policy/"
+				},
+				{
+					"name": "frequencywords-525f9b56-pt_50k.txt",
+					"role": "subtitles",
+					"url": "https://github.com/hermitdave/FrequencyWords, file content/2018/pt/pt_50k.txt at commit 525f9b560de45753a5ea01069454e72e9aa541c6",
+					"sha256": "f97704382f97273ff59488b1885e7ac90d20f81fd92e5fbad3e3ce43633f495c",
+					"licence": "CC BY-SA 4.0 for the content, read in the repository's README.md on 2026-12-26"
+				},
+				{
+					"name": "frequencywords-525f9b56-pt_br_50k.txt",
+					"role": "subtitles",
+					"url": "https://github.com/hermitdave/FrequencyWords, file content/2018/pt_br/pt_br_50k.txt at commit 525f9b560de45753a5ea01069454e72e9aa541c6",
+					"sha256": "a61d6f2ede97c5daad5fb3907b72a228f0aff12668be6d24da590d20804fa611",
+					"licence": "CC BY-SA 4.0 for the content, read in the repository's README.md on 2026-12-26"
+				}
+			],
+			"output": {
+				"sha256": "cafec01c80b353a21c512c3ef6884712548305be36d8520e821be48e525536e7",
+				"bytes": 2813117,
+				"words": 182638
+			}
+		},
+		{
+			"language": "nl",
+			"path": "{dictionary.package}/catalog/languages/dutch/words.txt",
+			"title": "Dutch words of OpenTaal, Tatoeba and film subtitles ranked by OpenSubtitles 2018 frequencies",
+			"spdx": "CC-BY-SA-4.0",
+			"attribution": "OpenTaal word list, © OpenTaal and its authors, https://opentaal.org (CC BY 3.0); Tatoeba contributors (CC BY 2.0 FR) and Global Voices, globalvoices.org (CC BY 3.0), through OPUS (J. Tiedemann, 2012); words and frequencies from Hermit Dave's FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
+			"rules": {
+				"min_sentences": 4,
+				"spoken_alone": true,
+				"bare_ratio": {
+					"unlisted": 10,
+					"listed": 30,
+					"common": 30
+				}
+			},
+			"inputs": [
+				{
+					"name": "opentaal-b250510d-base.txt",
+					"role": "words",
+					"url": "https://github.com/OpenTaal/opentaal-wordlist, file elements/basiswoorden-gekeurd.txt at commit b250510dda431785f962019167d1415198ff3905",
+					"sha256": "28af5de8297e4ebcd94d6cf8fafa1fd02a4b88820147f24cc33227e40ab8a704",
+					"licence": "CC BY 3.0 or Revised BSD, read in the repository's LICENSE.txt on 2026-12-26; taken under CC BY 3.0"
+				},
+				{
+					"name": "opentaal-b250510d-all.txt",
+					"role": "words_used",
+					"url": "https://github.com/OpenTaal/opentaal-wordlist, file wordlist.txt at commit b250510dda431785f962019167d1415198ff3905",
+					"sha256": "12e5fb5e3c73840b583b30016926d1f63a75e9bf1652a3a6634b2ba7c49ad7be",
+					"licence": "CC BY 3.0 or Revised BSD, read in the repository's LICENSE.txt on 2026-12-26; taken under CC BY 3.0"
+				},
+				{
+					"name": "tatoeba-v2023-04-12-nl.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-Tatoeba/v2023-04-12/mono/nl.txt.gz",
+					"sha256": "103dc328d5d79be86b464231f30a4693231ddad230b95bed753eefb77729d195",
+					"licence": "CC BY 2.0 FR, https://tatoeba.org/en/downloads"
+				},
+				{
+					"name": "globalvoices-v2018q4-nl.txt.gz",
+					"role": "sentences",
+					"url": "https://object.pouta.csc.fi/OPUS-GlobalVoices/v2018q4/mono/nl.txt.gz",
+					"sha256": "6e4e2b1270ce825fe04aa2af89008aa2ca8e945b79d4166ca5e7da2aea7a570b",
+					"licence": "CC BY 3.0, https://globalvoices.org/about/global-voices-attribution-policy/"
+				},
+				{
+					"name": "frequencywords-525f9b56-nl_50k.txt",
+					"role": "subtitles",
+					"url": "https://github.com/hermitdave/FrequencyWords, file content/2018/nl/nl_50k.txt at commit 525f9b560de45753a5ea01069454e72e9aa541c6",
+					"sha256": "099bd0c27b514d54284360ad9ce2b4ef7b6903b22e848b67ab10f6aa2adb4baa",
+					"licence": "CC BY-SA 4.0 for the content, read in the repository's README.md on 2026-12-26"
+				}
+			],
+			"output": {
+				"sha256": "10a8d033e69d81e198a8d6466a1f74024a15884f97e24d875c5544d8f85e699f",
+				"bytes": 3456835,
+				"words": 229897
+			}
 		}
 	]
 }

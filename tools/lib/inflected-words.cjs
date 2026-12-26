@@ -36,6 +36,8 @@ const repoPaths = require('./repo-paths.cjs');
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 const PER_MILLION = 1e6;
+/** How UniMorph says the first person singular of the present. */
+const FIRST_PERSON = ['IND', 'PRS', '1', 'SG'];
 const WORD = /\p{L}+/gu;
 
 /**
@@ -150,27 +152,32 @@ const bare = (word) => word.normalize('NFD').replace(/\p{M}/gu, '');
  * sentences, since subtitles lose accents, and forgets it when the sentences
  * hardly have it: it is that other word, mistyped. A word of a list, for instance
  * an obscure verb form (« cosi »), must be much rarer than a common word to be
- * forgotten: « filmo » stays beside « filmò ».
+ * forgotten: « filmo » stays beside « filmò ». What a person says of themselves now
+ * (« comento », « comentó ») always stays: messages say it more than these texts.
  * @param {Map<string, number>} words Each word with its occurrences per million.
  * @param {Map<string, number>} shares What the sentences say.
- * @param {(word: string) => boolean} isListed Whether a list has a word.
+ * @param {{isListed: (word: string) => boolean, isMine: (word: string) => boolean}} of Whether
+ *   a list has a word; whether it is a verb in the first person of the present.
  * @param {{unlisted: number, listed: number, common: number}} ratio How many times as frequent the
  *   accented word is, then; how many times per million a common word comes.
  */
-function trustAccents(words, shares, isListed, ratio) {
+function trustAccents(words, shares, { isListed, isMine }, ratio) {
 	const accented = new Map();
 	for (const word of words.keys()) {
+		if (bare(word) === word) continue;
 		const share = shares.get(word) ?? 0;
-		if (bare(word) !== word)
-			accented.set(bare(word), Math.max(share, accented.get(bare(word)) ?? 0));
+		const known = accented.get(bare(word));
+		if (!known || known.share < share) accented.set(bare(word), { share, word });
 	}
-	for (const [word, most] of accented) {
+	for (const [word, { share: most, word: other }] of accented) {
 		if (!words.has(word)) continue;
 		const share = shares.get(word) ?? 0;
-		const enough = isListed(word)
-			? most >= ratio.common && most >= share * ratio.listed
+		// « ñ » is a letter of its own: « campana » is no « campaña » mistyped.
+		const isSure = most >= ratio.common && !other.includes('ñ');
+		const isMistyped = isListed(word)
+			? isSure && most >= share * ratio.listed
 			: most >= share * ratio.unlisted;
-		if (enough) words.delete(word);
+		if (isMistyped && !isMine(word)) words.delete(word);
 		else words.set(word, Math.min(share, words.get(word)));
 	}
 }
@@ -243,7 +250,11 @@ function inflectedWords(texts, rules, normalize) {
 	if (rules.bare_ratio) {
 		const list = new Set(listed(texts.words));
 		const isListed = (word) => forms.kinds.has(word) || list.has(word);
-		trustAccents(words, written.shares, isListed, rules.bare_ratio);
+		const isMine = (word) =>
+			(forms.kinds.get(word) ?? []).some((kind) =>
+				FIRST_PERSON.every((part) => kind.split(';').includes(part))
+			);
+		trustAccents(words, written.shares, { isListed, isMine }, rules.bare_ratio);
 	}
 	if (rules.one_spelling) keepUsualSpelling(words, rules.one_spelling);
 	return words;
