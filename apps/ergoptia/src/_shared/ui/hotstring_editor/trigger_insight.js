@@ -76,9 +76,8 @@ var TRIGGER_INSIGHT = (function () {
 	 * @returns {string} The plain text.
 	 */
 	function say(key, other) {
-		return _t(key)
-			.replace('{trigger}', toShown(other.trigger))
-			.replace('{section}', sectionOf(other));
+		const names = { trigger: toShown(other.trigger), section: sectionOf(other) };
+		return _t(key).replace(/\{(trigger|section)\}/g, (_, slot) => names[slot]);
 	}
 
 	// ============================

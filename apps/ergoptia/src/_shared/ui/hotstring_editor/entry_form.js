@@ -261,10 +261,9 @@ function askAboutTaken(trigger, taken, save) {
 	const question =
 		_t('editor.hotstrings.err_trigger_dup_msg') ||
 		'The trigger <strong>%s</strong> already exists in <em>%s</em>.<br><br>Do you really want to redefine it?';
+	const names = [toShown(trigger), taken.section.description || taken.section.name];
 	showConfirm(
-		question
-			.replace('%s', () => escapeHtml(toShown(trigger)))
-			.replace('%s', () => escapeHtml(taken.section.description || taken.section.name)),
+		question.replace(/%s/g, () => escapeHtml(names.shift())),
 		save,
 		{
 			okLabel: _t('editor.hotstrings.btn_redefine') || 'Redefine',

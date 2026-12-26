@@ -915,9 +915,8 @@ function onDragEnd() {
 }
 
 /**
- * Moves a section one place up or down from the keyboard, the way a drag
- * does (WCAG 2.1.1, 2.5.7), keeps the focus on its handle and says where it
- * now stands.
+ * Moves a section one place up or down from the keyboard, as a drag does
+ * (WCAG 2.1.1, 2.5.7), keeps the focus on its handle and says where it is.
  * @param {number} si - The section's index.
  * @param {number} step - -1 to move it up, 1 to move it down.
  */
@@ -929,10 +928,10 @@ function moveSection(si, step) {
 	persist();
 	const handle = document.getElementById('dh-' + to);
 	if (handle) handle.focus();
-	document.getElementById('move-status').textContent = _t('editor.hotstrings.section_moved')
-		.replace('{name}', () => moved.description || moved.name)
-		.replace('{n}', String(to + 1))
-		.replace('{total}', String(D.sections.length));
+	const shown = { name: moved.description || moved.name, n: to + 1, total: D.sections.length };
+	document.getElementById('move-status').textContent = _t(
+		'editor.hotstrings.section_moved'
+	).replace(/\{(name|n|total)\}/g, (_, slot) => String(shown[slot]));
 }
 
 function cleanDrag() {
