@@ -8,7 +8,9 @@ local ConfigOwner = require("shortcuts.engine.key_combinations")
 local AiActions = require("shortcuts.engine.ai_actions")
 local settings_current = ConfigOwner.buffered_settings_current
 local M = {}
-local input_issuers = setmetatable({}, { __mode = "k" })
+-- Weak both ways: the record leads back to its owner, and a value that reaches its
+-- own weak key keeps it for ever in Lua. The owner's metatable keeps the record.
+local input_issuers = setmetatable({}, { __mode = "kv" })
 local input_receipts = setmetatable({}, { __mode = "k" })
 local engine_input_ports = { arm = Engine.arm_one_shot, state = Engine.input_arm_state, clear = Engine.clear_input_arm }
 local BASE_INPUT_PORT_NAMES = { "process", "tick", "activity", "handles", "release_all", "take_custody", "output_holder",
@@ -104,7 +106,9 @@ function M.new(base, options, buffered_ports, projection, roll_ports)
 	end
 	local epoch, disabled, delivery = 0, false, nil
 	local input_revision = 0
-	local input_frames = setmetatable({}, { __mode = "k" })
+	-- Weak both ways, as input_issuers is: a journal step's guard leads back to the
+	-- step, and each one would outlive its key. The frame's own functions keep `exact`.
+	local input_frames = setmetatable({}, { __mode = "kv" })
 	local ids = {}; for id, code in pairs(Engine.KEY_CODES) do ids[code] = id end
 	-- The code the base engine knows a key by on the keyboard it is held on: its
 	-- own there when that keyboard sets it apart (engine.lua key_code).
@@ -147,7 +151,8 @@ function M.new(base, options, buffered_ports, projection, roll_ports)
 	end
 	local function frame(rows, action, binding, lifted, guard, receipt)
 		serial = serial + 1
-		local exact = { rows = rows, serial = serial, action = action, lifted = lifted, epoch = epoch }
+		local exact = { rows = rows, serial = serial, action = action, lifted = lifted, epoch = epoch,
+			guard = guard, receipt = receipt }
 		pending = exact
 		local result = { owned = true }
 		function result.delivery_current()
@@ -180,7 +185,7 @@ function M.new(base, options, buffered_ports, projection, roll_ports)
 			if #restored == 0 then return restored, nil end
 			return restored, frame(restored, nil, nil, nil, guard, receipt)
 		end
-		input_frames[result] = { action = action, epoch = epoch, guard = guard, receipt = receipt }
+		input_frames[result] = exact
 		return result
 	end
 	local function retired_frame(replay)
@@ -715,7 +720,7 @@ local function revoke_event(code, source)
 			return current
 		end,
 	}
-	local owner_metatable = { __index = function(_, key) return base[key] end }
+	local owner_metatable = { __index = function(_, key) return input_record.base[key] end }
 	input_record.owner_metatable, input_record.owner_index = owner_metatable, owner_metatable.__index
 	input_issuers[owner] = input_record
 	return setmetatable(owner, owner_metatable)
