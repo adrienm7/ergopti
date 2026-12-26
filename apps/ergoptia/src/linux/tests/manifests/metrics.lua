@@ -21,6 +21,7 @@ return {
 	"tests.unit.metrics.engine.keystats.test_keystats_time_accounting",
 	"tests.unit.metrics.engine.keystats.test_keystats_typed_counts",
 	"tests.unit.metrics.engine.keystats.test_keystats_word_habits",
+	"tests.unit.metrics.engine.keystats.test_topology_runtime",
 	"tests.unit.metrics.engine.keystats.test_withheld_summary",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_destinations",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_edges",
