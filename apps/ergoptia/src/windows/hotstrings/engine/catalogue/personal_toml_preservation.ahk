@@ -16,10 +16,11 @@
 ; fields stays outside.
 _PersonalTomlTypedEntry(Line, LineIndex) {
 	Position := 1
-	Key := _TOML_DocumentToken(Line, &Position, "=", &Separated)
-	if !Separated
-		return false
+	; A quote never closed or a bracket never opened makes the split itself throw.
 	try {
+		Key := _TOML_DocumentToken(Line, &Position, "=", &Separated)
+		if !Separated
+			return false
 		Parts := TOML_ParseKeyPath(Key, true)
 		if Parts.Length != 1
 			return false

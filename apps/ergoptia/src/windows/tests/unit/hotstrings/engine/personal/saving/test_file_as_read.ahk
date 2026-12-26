@@ -138,7 +138,9 @@ _PFR_DamagedFile() {
 	for Row in [['[_meta]`nsections_order = [ "b" ,`n"A", "" ]' . Broken . "[[a]]`n[[b]]`n" . X, "b=b: x>y/@7 | a=a:"],
 		['[_meta.sections]`nA = "First \"one\""`nb="Second"' . Broken . "[[a]]`n[[b]]", 'a=First "one": | b=Second:'],
 		['[_meta.sections]`na = "First"`n[other]`nb = "Not a name"' . Broken . "[[a]]`n[[b]]", "a=First: | b=b:"],
-		["[[a]]`n" . X . Broken . X, "a=a: x>y/@2 x>y/@4"]]
+		["[[a]]`n" . X . Broken . X, "a=a: x>y/@2 x>y/@4"],
+		["[[a]]`n" . X . '`n"half = { output = 1 }`n' . X, "a=a: x>y/@2 x>y/@4", "a quote never closed"],
+		["[[a]]`nk ] = 3`n" . X, "a=a: x>y/@3", "a bracket never opened"]]
 		AssertTrue(_PFR_Read(Row[1]) == Row[2], _PFR_Read(Row[1]))
 }
 Test("personal file: a damaged file still shows its hotstrings (personal-file-read)", _PFR_DamagedFile)
