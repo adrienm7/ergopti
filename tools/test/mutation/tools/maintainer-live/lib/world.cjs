@@ -101,6 +101,8 @@ class FakeSession {
 	async run(command, args, timeout = DEFAULT_TIMEOUT, options) {
 		const extra = (timeout === DEFAULT_TIMEOUT ? '' : ` t=${timeout}`) + show(options);
 		this.note(`run ${command}${show(args)}${extra}`);
+		// The driver pumps its own messages for that long: the check's clock moves on.
+		if (command === 'pump') this.world.tick(Number(args[0]));
 		let answer = this.script.run?.[command];
 		if (Array.isArray(answer)) {
 			if (answer.length === 0) throw new Error(`no more scripted answers for ${command}`);
@@ -175,6 +177,11 @@ function makeWorld(options = {}) {
 				.split(scratch)
 				.join('<scratch>')
 		);
+	// A check that loops on the clock and never stops fails instead of hanging.
+	world.tick = (ms) => {
+		world.clock.t += ms;
+		if (world.clock.t - 1000000 > 3600000) throw new Error('the check never stopped waiting');
+	};
 	const childProcess = {
 		spawnSync: (file, args, opts) => {
 			world.spawned.push({ file, args, options: opts });
@@ -185,7 +192,7 @@ function makeWorld(options = {}) {
 	const live = {
 		WINDOWS: options.windows || path.join(scratch, 'windows'),
 		sleep: async (ms) => {
-			world.clock.t += ms;
+			world.tick(ms);
 			world.note(`sleep ${ms}`);
 			options.onSleep?.(world);
 		},

@@ -1,0 +1,17 @@
+# Sent to the driver by ai-off-inert
+processes ollama
+aioff: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+aioff: start
+aioff: run tree
+aioff: run pump ["4000"]
+aioff: run ai_state
+aioff: run rows ["Ctrl\\+[234]\\)$","Profile"]
+aioff: run edit_open
+aioff: type [["mode","event"],["level","100"],["gap","80"],["key","^{SC003}"],["key","^{SC004}"],["wait","500"]]
+aioff: run edit_close
+aioff: run rows ["Ctrl\\+[234]\\)$","Profile"]
+aioff: run ai_state
+processes ollama
+aioff: run ai_hotkey_refused
+aioff: run pump ["500"]
+aioff: run info

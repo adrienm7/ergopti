@@ -1,0 +1,7 @@
+# Sent to the driver by ai-agent-unavailable-row
+agent: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+agent: start
+agent: run translate ["menu.agent.not_ready"]
+agent: run tree
+agent: run rows ["AI agent"]
+agent: run rows [".","Artificial Intelligence"]
