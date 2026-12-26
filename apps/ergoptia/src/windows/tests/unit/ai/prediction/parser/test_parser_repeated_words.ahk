@@ -89,8 +89,8 @@ _LPRW_Runs() {
 	for Row in [["", ""], ["  ", ""], ["a", "|a|1"], ["« L’eau », puis", "«||1 |l’eau|7 »,||10 |puis|15"],
 			["(«Bon»)!  x", "(«|bon»)!|8 |x|11"], ["a-b.", "|ab.|4"]] {
 		Line := ""
-		for Run in _LLM_Overlap_Runs(Row[1])
-			Line .= (A_Index == 1 ? "" : " ") . Run["head"] . "|" . Run["word"] . Run["tail"] . "|" . Run["last"]
+		for Piece in _LLM_Overlap_Runs(Row[1])
+			Line .= (A_Index == 1 ? "" : " ") . Piece["head"] . "|" . Piece["word"] . Piece["tail"] . "|" . Piece["last"]
 		AssertEqual(Row[2], Line, "<" . Row[1] . ">")
 	}
 }

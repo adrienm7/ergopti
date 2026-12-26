@@ -52,8 +52,8 @@ _LLM_Overlap_Runs(Text) {
 ; Indexes of the runs that hold a word.
 _LLM_Overlap_Words(Runs) {
 	Indexes := []
-	for Index, Run in Runs
-		if Run["word"] != ""
+	for Index, Piece in Runs
+		if Piece["word"] != ""
 			Indexes.Push(Index)
 	return Indexes
 }
