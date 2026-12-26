@@ -1596,6 +1596,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/ui/test_menu_shortcuts_extensions.ahk"] := true
 		Names["unit/shortcuts/ui/test_menu_shortcuts_groups.ahk"] := true
 		Names["unit/shortcuts/ui/test_menu_shortcuts_prompt.ahk"] := true
+		Names["unit/shortcuts/ui/test_menu_shortcuts_scope.ahk"] := true
 		Names["unit/shortcuts/ui/test_menu_shortcuts_wrap.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor.ahk"] := true
 		Names["unit/shortcuts/ui/test_sequences_editor_messages.ahk"] := true
@@ -3307,6 +3308,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_extensions.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_groups.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_prompt.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_scope.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_menu_shortcuts_wrap.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_sequences_editor_messages.ahk
