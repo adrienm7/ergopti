@@ -137,6 +137,9 @@ final class Known {
 	/** The settings of each layout, language, family… : how their names begin. */
 	private static final Map<String, Rule> BEGINNINGS = new HashMap<String, Rule>();
 
+	/** The choices for one application, whose names hold its own: how they end. */
+	private static final Map<String, Rule> ENDS = new HashMap<String, Rule>();
+
 	private static void put(Rule r, String... names) {
 		for (String n : names) ALL.put(n, r);
 	}
@@ -148,7 +151,8 @@ final class Known {
 			"swipe", "glide", "point", "undo", "vibrate", "sound", "physical", "tipSpace", "tipInput", "captures", "voiceNetwork",
 			KeyboardView.CORNER_SHIFT, KeyboardView.CORNER_ALT, KeyboardView.CORNER_BOTH, KeyboardView.TIP_AS_KEYS,
 			KeyboardView.EMOJI_STAYS, KeyboardView.FILLS, Clavier.EMOJI_TIPS, Learned.ON, Learned.NEXT, Mails.ON, Mails.LEARN,
-			Layers.LOCKED, Pad.ON, Pad.MIXED, Web.ON, Web.SAFE
+			Layers.LOCKED, Pad.ON, Pad.MIXED, Web.ON, Web.SAFE, Selected.ON, Lessons.ON, Autofills.ON, Aims.ON, Clavier.PLAIN_PASTE,
+			Reglages.PREVIEW
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
 		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
@@ -156,7 +160,7 @@ final class Known {
 		put(
 			TEXT,
 			"layout", "last", "mine", "dictationLanguage", "voiceEngine", Mails.KNOWN,
-			Web.SOURCE
+			Web.SOURCE, PerApp.SEEN
 		);
 		put(COUNTED, EmojiUses.COUNTS);
 		put(TONED, EmojiUses.TONES);
@@ -206,7 +210,15 @@ final class Known {
 		put(number(35, 100), Pad.WIDTH);
 		put(number(6, 60), KeyboardView.GLOW_TURN);
 		put(number(20, 100), KeyboardView.GLOW_FORCE);
+		put(number(Modifiers.HEIGHT_LEAST, Modifiers.HEIGHT_MOST), Modifiers.HEIGHT);
+		for (String screen : new String[] { Stand.NARROW, Stand.WIDE }) {
+			put(one(Stand.PLACES), Stand.WHERE + screen);
+			put(number(Stand.LEAST, Stand.MOST), Stand.SIDE_WIDTH + screen, Stand.FLOAT_WIDTH + screen);
+			put(number(Stand.KEYS_LEAST, Stand.KEYS_MOST), Stand.FLOAT_KEYS + screen);
+			put(number(0, Stand.END), Stand.FLOAT_X + screen, Stand.FLOAT_Y + screen);
+		}
 		for (Mode m : Mode.values()) {
+			put(YES, Modifiers.ROW + m.key);
 			put(YES, "digits" + m.key, "even" + m.key, "dead" + m.key);
 			put(TEXT, "row" + m.key, "center" + m.key, "edge" + m.key, "beyond" + m.key, "zero" + m.key);
 			put(one(with(Store.SHAPES)), "shape" + m.key);
@@ -219,6 +231,10 @@ final class Known {
 			put(number(0, 80), "side" + m.key, "below" + m.key);
 			put(number(0, 150), "apart" + m.key);
 		}
+		ENDS.put(PerApp.LAYOUT, TEXT);
+		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
+		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
+		ENDS.put(PerApp.HOT, one(PerApp.ONS));
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put("family_", YES);
 		BEGINNINGS.put(Predictor.LANGUAGE, YES);
@@ -231,14 +247,22 @@ final class Known {
 	private Known() {}
 
 	private static String[] with(String[] values) {
+		return with(values, Mode.AS_NARROW);
+	}
+
+	private static String[] with(String[] values, String other) {
 		String[] r = Arrays.copyOf(values, values.length + 1);
-		r[values.length] = Mode.AS_NARROW;
+		r[values.length] = other;
 		return r;
 	}
 
 	private static Rule rule(String name) {
 		Rule r = ALL.get(name);
 		if (r != null) return r;
+		if (PerApp.isKey(name)) {
+			for (Map.Entry<String, Rule> e : ENDS.entrySet()) if (name.endsWith(e.getKey())) return e.getValue();
+			return null;
+		}
 		for (Map.Entry<String, Rule> b : BEGINNINGS.entrySet()) if (name.startsWith(b.getKey())) return b.getValue();
 		return null;
 	}

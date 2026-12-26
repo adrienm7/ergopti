@@ -18,6 +18,8 @@ public abstract class Options extends Bench {
 	void open(int width) {
 		start(width);
 		p = Store.prefs(k);
+		// The page of the applications lists those the keyboard was used in.
+		p.edit().putString(PerApp.SEEN, "org.mail\norg.web\n").commit();
 		a = page();
 		settle(a);
 	}
@@ -94,10 +96,20 @@ public abstract class Options extends Bench {
 		return paper;
 	}
 
+	/** The application whose own page is under test, or null for the list of them. */
+	String inner;
+
+	private void shown(int i) throws Exception {
+		java.lang.reflect.Field f = Reglages.class.getDeclaredField("only");
+		f.setAccessible(true);
+		f.set(a, inner);
+		a.show(i);
+	}
+
 	/** Presses everything of one page, then puts the settings back. */
 	void page(int i) throws Exception {
 		again();
-		a.show(i);
+		shown(i);
 		settle(a);
 		int count = body().size();
 		Assert.assertTrue(Reglages.PAGES[i], i == Reglages.PRIVACY || count > 0);
@@ -124,7 +136,7 @@ public abstract class Options extends Bench {
 			restore(before);
 			// A key added or removed changes the lines in sight: without this, the next ones would be skipped.
 			if (again() || body().size() != count) {
-				a.show(i);
+				shown(i);
 				settle(a);
 			}
 			Assert.assertEquals(where + " leaves other controls behind", count, body().size());
