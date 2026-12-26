@@ -36,6 +36,7 @@ _HUI_With(Fakes, Body) {
 			Name := Row.Length == 3 ? Row[2] : "Call"
 			Answer := Row[Row.Length]
 			Saved.Push([Row[1], Name, Row[1].HasOwnProp(Name) ? Row[1].GetOwnPropDesc(Name) : 0])
+			TestTimersHold(Row[1], true)
 			Row[1].DefineProp(Name, { Call: _HUI_Answer.Bind(Answer) })
 		}
 		return Body.Call()
@@ -46,6 +47,7 @@ _HUI_With(Fakes, Body) {
 				Row[1].DefineProp(Row[2], Row[3])
 			else
 				Row[1].DeleteProp(Row[2])
+			TestTimersHold(Row[1], false)
 		}
 	}
 }
