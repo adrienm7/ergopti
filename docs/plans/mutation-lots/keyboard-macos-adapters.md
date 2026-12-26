@@ -1,6 +1,38 @@
 # Mutation lot: keyboard-macos-adapters
 
-Karabiner files, key remapping and its runtime. Branch `mutation/keyboard-macos-adapters`. Tests: macos. Rules: [README.md](README.md).
+Karabiner files, key remapping and its runtime. Branch `mutation/keyboard-macos-adapters-tests`. Tests: macos. Rules: [README.md](README.md).
+
+## State of the work
+
+On 27 December, 00:00 (Paris). The tests of every file below are on this branch. « Own judge »
+means that every mutant was judged against the new tests alone, by applying the tool's own mutants:
+the official run, with all the tests of the lot, is under way and decides.
+
+| Files                                                                                                                         | State                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `runtime/`: `artifact_fetch`, `vhid_update`, `install`, `deploy_pacing`, `launcher_identity_diagnostic`, `custody_diagnostic` | own judge: 1,721 judged, none alive but 18 listed equivalents |
+| `runtime/`: `owner`, `owner_ports`, `activation`, `approval_watch`, `guardian_notice`, `vhid`, `token_reuse`, `manifest`      | tests written, being judged                                   |
+| `karabiner/`: `ke_variables`, `lease_contract`, `lease_helper`, `lease_memory_snapshot`, `ke_paths`                           | tests written, being judged                                   |
+| `runtime/managed_rule_removal`, `karabiner/ke_lifecycle`, `karabiner/coexistence`                                             | tests written, being judged                                   |
+| `system_switcher_*`, `capsword_*`, `one_shot_shift`, `event_tap_gate`, `connected_keyboards`, `system_layout`                 | tests written, being judged                                   |
+| `karabiner/lease_controller`                                                                                                  | under way, section by section                                 |
+
+What is left: the official run of every file, the equivalents in the configuration (each one
+reviewed), then this page and its TSV removed.
+
+Bug fixed: a refusal of an unexpected shape left the runtime install and repair without an answer
+(`runtime/install.lua`).
+
+To resume: read the survivors with the official run, a few files at a time, then write what is missing:
+
+```bash
+npm run test:mutation-drivers -- tools/mutation/modules/keyboard-macos-adapters.mutation.json \
+  --file='packages/features/keyboard/src/macos/adapters/runtime/*.lua' --report=/tmp/runtime.json
+```
+
+The first run measures the coverage of 1,810 test files, about an hour on four cores. Any JSON,
+TOML or TSV changed in the checkout throws it away, and the commit hook changes the site's count of
+test files: measure in a second clone and bring only the `.lua` files there.
 
 ## Work to do
 
