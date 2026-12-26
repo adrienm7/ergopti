@@ -117,6 +117,24 @@ helpers.describe("Navigation layer observation ports", function()
 end)
 
 helpers.describe("Navigation layer observation of a changing port", function()
+	helpers.it("reads one load with one reader, whatever replaces it meanwhile", function()
+		local Writer = require(WRITER)
+		for _, replaced_before in ipairs({ false, true }) do
+			World.with(function(layer, world)
+				local genuine = Writer.read_classified
+				if replaced_before then Writer.read_classified = function(path) return genuine(path) end end
+				world.during_context = function()
+					Writer.read_classified = function() return nil, "error", "another reader" end
+				end
+				local ok, loaded, observation = pcall(world.load)
+				Writer.read_classified = genuine
+				helpers.assert_eq(ok, true, tostring(loaded))
+				helpers.assert_nil(observation)
+				helpers.assert_eq(type(layer.load), "function")
+			end)
+		end
+	end)
+
 	helpers.it("vouches for nothing with a loader whose port is no function", function()
 		World.with(function(layer, world)
 			world.loader.user_file_path = nil

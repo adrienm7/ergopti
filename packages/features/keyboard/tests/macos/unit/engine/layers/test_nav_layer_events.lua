@@ -293,11 +293,15 @@ helpers.describe("Navigation layer rule refusals", function()
 				helpers.assert_contains(message, case[4])
 				helpers.assert_contains(message, THIS_FILE, "the message points at the caller")
 			end
-			local unknown = raised(function()
-				local rule = layer.build_rule({ KeyA = { kind = "call", handler = "nobody" } }, registry(), "ansi")
-				return rule
-			end)
-			helpers.assert_contains(unknown, THIS_FILE)
+			local function refusal(resolution)
+				return raised(function()
+					local rule = layer.build_rule({ KeyA = resolution }, registry(), "ansi")
+					return rule
+				end)
+			end
+			helpers.assert_contains(refusal({ kind = "call", handler = "nobody" }), THIS_FILE)
+			helpers.assert_contains(refusal({ kind = "macro" }), THIS_FILE)
+			helpers.assert_contains(refusal(keystroke("hyper+KeyB")), "nav_layer.lua:", "a chord is the layer's own fault")
 		end)
 	end)
 

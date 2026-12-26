@@ -47,6 +47,7 @@ helpers.describe("Navigation layer configured inputs", function()
 			{ { Back = keystroke({ "ctrl", "alt", "shift", "meta", "fn" }, {}) }, {} },
 			{ { KeyB = { kind = "none" }, KeyA = { kind = "call", handler = "brightness_up" }, F1 = keystroke({}) },
 				{ 0, 11, 122 } },
+			{ { KeyA = { kind = "keystroke", chords = { { key = "F1", mods = {} } } } }, { 0 }, "one key, two rule variants" },
 			{ { KeyA = keystroke({}), Twin = keystroke({}) }, { 0 }, "two keys of one code" },
 			{ { Iso = { kind = "none" }, KeyA = { kind = "none" } }, { 0, 50 }, "the ISO code of the key" },
 			{ { KeyA = { kind = "call", handler = "tap_escape_hold_option_shift" } }, { 0 } },
