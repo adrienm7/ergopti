@@ -1,10 +1,10 @@
 # .github/workflows/ios-keyboard.yml
 #
-# Trial of the iOS keyboard's build, on its own branch only: it measures what the
-# job costs before anything joins the CI. The decisions of the keyboard run on
-# Linux too (swift test); this is for what needs a Mac, the app itself. It builds
-# the project without opening Xcode, types with the keyboard on an iPhone and an
-# iPad simulator, and keeps their pictures. Nothing is signed and no secret is read.
+# The iOS keyboard, on its own branch only until it joins the CI. Its decisions
+# are tested on Linux at every push, in minutes. What needs a Mac, building the
+# app and typing with it on a simulator, holds a scarce runner for most of an
+# hour: it runs when the pushed commit says « Run-Simulator: yes », or by hand.
+# Nothing is signed and no secret is read.
 
 name: iOS keyboard
 
@@ -21,8 +21,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  unit:
+    name: Test without a screen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install the packages
+        run: npm ci --ignore-scripts
+
+      - name: Write what the keyboard carries
+        run: npm run build:ios
+
+      - name: Run the tests
+        run: npm run test:ios
+
   simulator:
-    name: Build and type on simulators
+    name: Build and type on a simulator
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Run-Simulator:')
     # Intel, slower but free: on 2026-12-26 GitHub twice had no Apple silicon Mac for 15 minutes.
     runs-on: macos-26-intel
     timeout-minutes: 60
@@ -48,9 +70,6 @@ jobs:
 
       - name: Write the resources and the project
         run: npm run build:ios
-
-      - name: Run the tests without a screen
-        run: npm run test:ios
 
       - name: Build the app and type with it
         # The iPad follows once the keyboard shows on the iPhone: each takes a scarce Mac for long.
