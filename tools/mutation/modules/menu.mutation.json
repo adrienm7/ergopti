@@ -1863,6 +1863,717 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched character \"=\" is no pattern magic, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.locks_released == true then return true end",
+			"original": "entry.locks_released == true",
+			"replacement": "false",
+			"reason": "Restore returns before any released entry reaches this; a released entry holds no locks, so the next branch also answers true.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.locks_released == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Restore returns before any released entry reaches this; a released entry holds no locks, so the next branch also answers true.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.locks_released == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Restore returns before any released entry reaches this; a released entry holds no locks, so the next branch also answers true.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "entry.content = nil",
+			"original": "entry.content = nil",
+			"replacement": "do end",
+			"reason": "The entry is new on this path and holds no content yet."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if source_status == \"error\" or backup_status == \"error\" then return nil end",
+			"original": "source_status == \"error\" or backup_status == \"error\"",
+			"replacement": "false",
+			"reason": "An observation in error matches no postcondition, which all require the status ok or absent."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if source_status == \"error\" or backup_status == \"error\" then return nil end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "An observation in error matches no postcondition, which all require the status ok or absent.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if source_status == \"error\" or backup_status == \"error\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An observation in error matches no postcondition, which all require the status ok or absent."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if source_status == \"error\" or backup_status == \"error\" then return nil end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "An observation in error matches no postcondition, which all require the status ok or absent.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.existed ~= true then",
+			"original": "entry.existed ~= true",
+			"replacement": "false",
+			"reason": "classify_capability_state answers only original or conflict for an absent capture, both settled above.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "Logger.error(LOG, \"Absent capture for '%s' acquired an unexpected pathname.\", entry.path)",
+			"original": "Logger.error(LOG, \"Absent capture for '%s' acquired an unexpected pathname.\", entry.path)",
+			"replacement": "do end",
+			"reason": "classify_capability_state answers only original or conflict for an absent capture, both settled above."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "classify_capability_state answers only original or conflict for an absent capture, both settled above.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if state ~= \"linked\" then",
+			"original": "state ~= \"linked\"",
+			"replacement": "false",
+			"reason": "Conflict and original return above and moved either returns or becomes linked, so only linked arrives."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "Logger.error(LOG, \"Recoverable inverse has an unknown phase for '%s': %s.\",",
+			"original": "Logger.error(LOG, \"Recoverable inverse has an unknown phase for '%s': %s.\",\n\t\t\t\t\tentry.path, tostring(state))",
+			"replacement": "do end",
+			"reason": "Conflict and original return above and moved either returns or becomes linked, so only linked arrives."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Conflict and original return above and moved either returns or becomes linked, so only linked arrives.",
+			"occurrence": 15
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "entry.moved = false",
+			"original": "entry.moved = false",
+			"replacement": "do end",
+			"reason": "entry.moved was just set to after_remove == \"moved\", false on the only path that gets here.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "local external_writer_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The writer generation is stored in the token and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": ") ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The apply of this journal step is the constant true, so the refusal cannot run.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.failure_reason = tostring(reason or \"candidate-refused\")",
+			"original": "\"candidate-refused\"",
+			"replacement": "\"\"",
+			"reason": "Every caller passes a reason string."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.phase = \"rollback\"",
+			"original": "transaction.phase = \"rollback\"",
+			"replacement": "do end",
+			"reason": "recover_transaction runs at once and every phase it sets or keeps is one request() retries."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "local queued_ok = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "queued_ok is read only after the terminal wrote it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "dispatch_async and its terminal ignore what the callback returns.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return callback_result",
+			"original": "callback_result",
+			"replacement": "nil",
+			"reason": "dispatch_async and its terminal ignore what the callback returns."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
+			"original": "transaction.settled or active_transaction ~= transaction",
+			"replacement": "false",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled or active_transaction ~= transaction then",
+			"original": "transaction.settled or active_transaction ~= transaction",
+			"replacement": "false",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled or active_transaction ~= transaction then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "dispatch_async and its terminal ignore what the callback returns.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= transaction or transaction.settled then return false end",
+			"original": "active_transaction ~= transaction or transaction.settled",
+			"replacement": "false",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= transaction or transaction.settled then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= transaction or transaction.settled then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.phase = \"post-karabiner-journal-inverse\"",
+			"original": "transaction.phase = \"post-karabiner-journal-inverse\"",
+			"replacement": "do end",
+			"reason": "recover_transaction runs at once and every phase it sets or keeps is one request() retries."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.phase = \"karabiner-inverse\"",
+			"original": "transaction.phase = \"karabiner-inverse\"",
+			"replacement": "do end",
+			"reason": "recover_transaction runs at once and every phase it sets or keeps is one request() retries."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "dispatch_async and its terminal ignore what the callback returns.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.recovery_running then return true end",
+			"original": "transaction.recovery_running",
+			"replacement": "false",
+			"reason": "While recovery_running is true the recursive call returns at once without effect."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.recovery_running then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "While recovery_running is true the recursive call returns at once without effect."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled then return finish(true) end",
+			"original": "transaction.settled",
+			"replacement": "false",
+			"reason": "A terminal on the stack is queued and then returns early while recovery_running, so it cannot settle here."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled then return finish(true) end",
+			"original": "finish(true)",
+			"replacement": "nil",
+			"reason": "A terminal on the stack is queued and then returns early while recovery_running, so it cannot settle here."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.settled then return finish(true) end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A terminal on the stack is queued and then returns early while recovery_running, so it cannot settle here."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if transaction.recovery_pending then return finish(false) end",
+			"original": "transaction.recovery_pending",
+			"replacement": "false",
+			"reason": "A pending inverse has not set karabiner_restored, so the next line refuses the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.phase = \"journal-inverse\"",
+			"original": "transaction.phase = \"journal-inverse\"",
+			"replacement": "do end",
+			"reason": "recover_transaction runs at once and every phase it sets or keeps is one request() retries."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.settled = true",
+			"original": "transaction.settled = true",
+			"replacement": "do end",
+			"reason": "The owner is cleared on the next line and no reader reads this field of a cleared owner."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The owner is cleared on the next line and no reader reads this field of a cleared owner."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.phase = \"rolled-back\"",
+			"original": "transaction.phase = \"rolled-back\"",
+			"replacement": "do end",
+			"reason": "The owner is cleared on the next line and no reader reads this field of a cleared owner."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "transaction.phase = \"rolled-back\"",
+			"original": "\"rolled-back\"",
+			"replacement": "\"\"",
+			"reason": "The owner is cleared on the next line and no reader reads this field of a cleared owner."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction == transaction then active_transaction = nil end",
+			"original": "active_transaction == transaction",
+			"replacement": "true",
+			"reason": "Only the active transaction reaches the end of its recovery."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= snapshot_owner then return false end",
+			"original": "active_transaction ~= snapshot_owner",
+			"replacement": "false",
+			"reason": "While the preflight owner holds the slot every other request and writer is refused, so it cannot be replaced.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= snapshot_owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "While the preflight owner holds the slot every other request and writer is refused, so it cannot be replaced.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "snapshot_owner.settled = true",
+			"original": "snapshot_owner.settled = true",
+			"replacement": "do end",
+			"reason": "The preflight owner is dropped on the next line and never read again.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "snapshot_owner.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The preflight owner is dropped on the next line and never read again.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= snapshot_owner then return false end",
+			"original": "active_transaction ~= snapshot_owner",
+			"replacement": "false",
+			"reason": "While the preflight owner holds the slot every other request and writer is refused, so it cannot be replaced.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= snapshot_owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "While the preflight owner holds the slot every other request and writer is refused, so it cannot be replaced.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "snapshot_owner.settled = true",
+			"original": "snapshot_owner.settled = true",
+			"replacement": "do end",
+			"reason": "The preflight owner is dropped on the next line and never read again.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "snapshot_owner.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The preflight owner is dropped on the next line and never read again.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "external_writer_generation = external_writer_generation + 1",
+			"original": "external_writer_generation = external_writer_generation + 1",
+			"replacement": "do end",
+			"reason": "The writer generation is stored in the token and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "external_writer_generation = external_writer_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The writer generation is stored in the token and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "external_writer_generation = external_writer_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The writer generation is stored in the token and never read."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if external_writer == token then external_writer = nil end",
+			"original": "external_writer == token",
+			"replacement": "true",
+			"reason": "Other writers are refused while this token is held, so it is still the external writer."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if external_writer == token then",
+			"original": "external_writer == token",
+			"replacement": "true",
+			"reason": "Other writers are refused while this token is held, so it is still the external writer."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not current_path() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller also requires checkpoint_advanced, set only by an adopted publication, and guard(debt)."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "or not matches(loaded, publication.source) or not matches(loaded, physical()) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller also requires checkpoint_advanced, set only by an adopted publication, and guard(debt)."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not deep_equal(observed, saved.prior_checkpoint) and not deep_equal(observed, advanced) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The caller also requires checkpoint_advanced, set only by an adopted publication, and guard(debt)."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not current_path() or saved.source.status ~= \"absent\" or type(receipt) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A removal receipt is stored only for an absent source and only after its table type was checked.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if saved.removal_receipt and not saved.disk_restored then adopt_removal(saved) end",
+			"original": "saved.removal_receipt and not saved.disk_restored",
+			"replacement": "true",
+			"reason": "Each adopt refuses a missing receipt and adopting a restored disk again changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if saved.removal_receipt and not saved.disk_restored then adopt_removal(saved) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Each adopt refuses a missing receipt and adopting a restored disk again changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if saved.disk_publication and not saved.disk_restored then adopt_disk_publication(saved) end",
+			"original": "saved.disk_publication and not saved.disk_restored",
+			"replacement": "true",
+			"reason": "Each adopt refuses a missing receipt and adopting a restored disk again changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if saved.disk_publication and not saved.disk_restored then adopt_disk_publication(saved) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Each adopt refuses a missing receipt and adopting a restored disk again changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not guard(saved) then return false end",
+			"original": "not guard(saved)",
+			"replacement": "false",
+			"reason": "The parameters are already restored here and the next guard refuses before any further write.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "guarded, loaded = guard(saved)",
+			"original": "guarded, loaded = guard(saved)",
+			"replacement": "do end",
+			"reason": "The removal and publication receipts are exclusive and the next guard refuses before any further write.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not guarded then return false end",
+			"original": "not guarded",
+			"replacement": "false",
+			"reason": "The removal and publication receipts are exclusive and the next guard refuses before any further write.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "or not deep_equal(saved.checkpoint.preferences, saved.prior_checkpoint.preferences) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The compensated checkpoint carries the prior state and preferences, so both comparisons are always equal."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if type(gestures.get_action_parameter_spec) ~= \"function\"",
+			"original": "type(gestures.get_action_parameter_spec) ~= \"function\"\n\t\t\t\t\t\tor type(gestures.validate_action_parameter) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The shipped engine has both functions; a missing one raises inside the pcall and refuses alike."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "or type(gestures.validate_action_parameter) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The shipped engine has both functions; a missing one raises inside the pcall and refuses alike."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if type(previous) ~= \"string\" or type(parameters) ~= \"table\" or type(revision) ~= \"table\" or type(revision.revision) ~= \"number\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "get_all_action_parameters answers a table and a non-table revision raises inside the pcall on the next test.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "or type(decoded.gestures) ~= \"table\" or type(decoded.gestures.action_parameters) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A missing gestures or action_parameters table raises on the next index inside the pcall and refuses alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
+			"source": "if owner == transaction then fail(\"native worker exited with status \" .. tostring(code)) end",
+			"original": "owner == transaction",
+			"replacement": "true",
+			"reason": "fail() itself returns when the transaction is no longer the owner."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_scope.lua",
+			"source": "return dispatched",
+			"original": "dispatched",
+			"replacement": "nil",
+			"reason": "Neither caller of load() reads what it returns."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "if not _lifecycle_active then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what arm_reload returns."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads what arm_reload returns.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads what arm_reload returns.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "if not _lifecycle_active then return end",
+			"original": "not _lifecycle_active",
+			"replacement": "false",
+			"reason": "fire_reload has one caller, the debounce callback, which has just tested the same flag."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_lifecycle_generation = _lifecycle_generation + 1",
+			"original": "_lifecycle_generation = _lifecycle_generation + 1",
+			"replacement": "do end",
+			"reason": "Every watcher callback tests _lifecycle_active, cleared by stop(), before its generation.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not separator_facade_current() then return {} end",
+			"original": "not separator_facade_current()",
+			"replacement": "false",
+			"reason": "The facade is read again right after get_array, before anything is published.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not receive then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The one caller writes builders[id]() or {}, so nil and an empty list draw the same.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not separator_facade_current() then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "The one caller checked the same facade just before and nothing in between withdraws it, so this return is not taken."
 		}
 	]
 }
