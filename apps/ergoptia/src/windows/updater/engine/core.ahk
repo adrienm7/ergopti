@@ -3352,6 +3352,7 @@ _Updater_DeliverCancelledAsyncRequests(PendingRequests, Reason := "") {
 		try LoggerDebug("Updater", "Cancelled {1} in-flight async update request(s) (reason: {2}).", PendingRequests.Count, Reason == "" ? "stopped" : Reason)
 }
 
+; @returns {Boolean} true, which the pause requires of the step that runs it.
 _Updater_CancelAsyncChecks(Reason := "") {
 	PreviousCritical := Critical("On")
 	try Pending := _Updater_SwapAsyncRequestsForBoundary(Reason, Map())
@@ -3359,6 +3360,7 @@ _Updater_CancelAsyncChecks(Reason := "") {
 		Critical(PreviousCritical)
 	}
 	_Updater_DeliverCancelledAsyncRequests(Pending, Reason)
+	return true
 }
 
 ; Aborts an in-flight self-update staging worker because the process is going

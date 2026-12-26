@@ -1616,6 +1616,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_offered_install.ahk"] := true
 		Names["unit/updater/engine/test_offline_update_check.ahk"] := true
 		Names["unit/updater/engine/test_pause_notices.ahk"] := true
+		Names["unit/updater/engine/test_pause_stops_checks.ahk"] := true
 		Names["unit/updater/engine/test_recovery_exit.ahk"] := true
 		Names["unit/updater/engine/test_recovery_handoff.ahk"] := true
 		Names["unit/updater/engine/test_recovery_inputs.ahk"] := true
@@ -3274,6 +3275,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_offered_install.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_offline_update_check.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_pause_notices.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_pause_stops_checks.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_exit.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_handoff.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_recovery_inputs.ahk
