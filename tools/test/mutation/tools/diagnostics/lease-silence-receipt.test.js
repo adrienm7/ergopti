@@ -72,7 +72,7 @@ const EXTRA = [
 	rel('tools.test', 'test-lease-silence-xctest-evidence.cjs'),
 	rel('tools', 'diagnostics', 'swift_xctest_evidence.cjs'),
 	rel('tools', 'diagnostics', 'native_pac_source_evidence.cjs'),
-	rel('tools.ci', 'dev-release-qualification.cjs')
+	rel('tools.lib', 'closed-json.cjs')
 ];
 const EPOCH = { candidate: r.CANDIDATE, run_id: '7', run_attempt: '2', architecture: 'arm64' };
 

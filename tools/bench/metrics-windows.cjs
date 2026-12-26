@@ -36,7 +36,7 @@ const { cliOption: option } = require('../lib/cli-option.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const GENERATOR = repoPaths.abs('tools', 'dev', 'gen-demo-metrics.cjs');
+const GENERATOR = repoPaths.abs('tools', 'dev', 'site/gen-demo-metrics.cjs');
 const VIEWPORT = { width: 1440, height: 900 };
 const SETTLE_MS = 500;
 const TIMEOUT_MS = 20000;

@@ -2468,6 +2468,118 @@
 			"original": "#issues <= max_lines",
 			"replacement": "false",
 			"reason": "The trim loop then copies the same entries (indices below 1 are nil and append nothing) from a list only this function holds."
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
+			"original": "text:sub(at + 1, at + 1) == \"'\"",
+			"replacement": "false",
+			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
+			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
+			"original": "\"'\"",
+			"replacement": "\"\"",
+			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
+		},
+		{
+			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
+			"source": "if not edge(token, row[1], row[2], row[3], row[4]).ok then debt = true end",
+			"original": "debt = true",
+			"replacement": "",
+			"reason": "a queued release fails only on the wire, which records the debt itself"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "_window_generation == generation",
+			"replacement": "true",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "_window_generation == generation",
+			"replacement": "false",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "_window_generation = generation + 1",
+			"replacement": "",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
+			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every callback also requires its view to be the published one, which closing clears"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "local ok, resume = pcall(Json.decode, text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither the empty text nor the other word decodes to a table: both are refused alike"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "local running_ok, running = pcall(Json.decode, running_text or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither the empty text nor the other word decodes to a table: both are refused alike"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
+			"source": "if timer then pcall(ports.cancel, timer); run.timers[timer] = nil; timer = nil end",
+			"original": "timer = nil",
+			"replacement": "",
+			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "active = false",
+			"original": "active = false",
+			"replacement": "",
+			"reason": "the terminal flag set just before already refuses every later callback"
+		},
+		{
+			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
+			"source": "active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the terminal flag set just before already refuses every later callback"
 		}
 	]
 }

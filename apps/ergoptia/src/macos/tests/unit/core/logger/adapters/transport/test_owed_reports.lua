@@ -32,6 +32,7 @@ helpers.describe("log transport: figures", function()
 				"stall_shed_total", "stalls_recovered" }) do
 				helpers.assert_eq(status[name], 0, name)
 			end
+			helpers.assert_eq({ status.active, status.accepting }, { false, false })
 		end)
 	end)
 
@@ -106,6 +107,81 @@ helpers.describe("log transport: a callback of its owner that raises", function(
 			helpers.assert_eq(context.state.failures, {})
 			tick(context)
 			helpers.assert_eq(#context.state.failures, 1)
+		end)
+	end)
+end)
+
+helpers.describe("log transport: the pump of a session", function()
+	helpers.it("closes the socket of its first exchange once, whatever follows", function()
+		with_transport(nil, function(context)
+			helpers.assert_eq({ context.transport.stop(), context.transport.stop() }, { true, true })
+			helpers.assert_eq(context.state.bootstrap_close_calls, 1)
+		end)
+	end)
+
+	helpers.it("settles nothing for the session that replaced it", function()
+		with_transport(nil, function(context)
+			local first = context.state.pump
+			context.transport.stop()
+			context.options.session = "second"
+			context:start()
+			local drained = 0
+			context.transport.drain(function() drained = drained + 1 end)
+			first()
+			helpers.assert_eq(drained, 0)
+			context.state.pump()
+			helpers.assert_eq(drained, 1)
+		end)
+	end)
+
+	helpers.it("reports at once what raised inside it", function()
+		with_transport(nil, function(context)
+			context.transport.enqueue("line", "info")
+			context.hs.json = nil
+			tick(context)
+			helpers.assert_eq(#context.state.failures, 1)
+			helpers.assert_contains(context.state.failures[1], "logger pump callback failed: ")
+			helpers.assert_contains(context.state.failures[1], "json")
+		end)
+	end)
+end)
+
+helpers.describe("log transport: a start", function()
+	helpers.it("needs no clock of the scheduler when it is given one", function()
+		with_transport(nil, function(context)
+			context.transport.stop()
+			context.options.session = "own-clock"
+			context.scheduler.now_ns = nil
+			helpers.assert_eq({ context:start() }, { true })
+		end)
+	end)
+
+	helpers.it("asks the worker nothing when its request cannot be written", function()
+		with_transport(nil, function(context)
+			context.transport.stop()
+			context.options.session = "no-request"
+			context.hs.json.encode = function() error("codec", 0) end
+			local calls = context.state.bootstrap_new_calls
+			helpers.assert_eq({ context:start() }, { false, "log datagram JSON encoding failed: codec" })
+			helpers.assert_eq(context.state.bootstrap_new_calls, calls)
+		end)
+	end)
+end)
+
+helpers.describe("log transport: a drain", function()
+	helpers.it("does not answer for the failure of the one before it", function()
+		with_transport(nil, function(context)
+			local answers = {}
+			local function drain() context.transport.drain(function(settled) answers[#answers + 1] = settled end) end
+			context.transport.enqueue("line", "info")
+			tick(context)
+			drain()
+			context.state.delivered_mode = "false"
+			context:ack(1)
+			tick(context)
+			drain()
+			tick(context)
+			helpers.assert_eq(answers, { false, true })
 		end)
 	end)
 end)

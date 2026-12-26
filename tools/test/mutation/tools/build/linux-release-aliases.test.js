@@ -115,7 +115,7 @@ test('the alias files hold the same bytes, a record naming them and a renamed .z
 test('an asset without checksum or .zsync is only copied', (t) => {
 	const dir = tmp(t, { [DEB]: 'deb' });
 	assert.deepEqual(aliases.makeAliases(dir, [DEB]), [path.join(dir, OLD_DEB)]);
-	assert.deepEqual(fs.readdirSync(dir).sort(), [OLD_DEB, DEB]);
+	assert.deepEqual(fs.readdirSync(dir).sort(), [OLD_DEB, DEB].sort());
 });
 
 test('an empty, linked or directory asset is refused', (t) => {

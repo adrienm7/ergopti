@@ -24,6 +24,7 @@ const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const wine = require('../test/lib/wine-host.cjs');
+const { childInclude, forgetChildren, tellChildren, TOLD } = require('./ahk-child.cjs');
 const { runTests } = require('./ahk-process.cjs');
 
 const RECEIVER = 'MutationReached';
@@ -33,7 +34,7 @@ const CHILD_LOG = '.child.';
 // Test files of one coverage process, and how long it may take.
 const COVERAGE_FILES = 12;
 const COVERAGE_LIMIT_MS = 600000;
-const COVERAGE_FORMAT = 4;
+const COVERAGE_FORMAT = 5;
 const QUOTED_OUTPUT = 2000;
 
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
@@ -43,9 +44,10 @@ const digest = (value) => createHash('sha256').update(value).digest('hex').slice
  * @param {string} source File text.
  * @param {object[]} functions Its functions, from listFunctions.
  * @param {number[]} ids What each reports.
+ * @param {string} include The line that brings what a child script is told.
  * @returns {string} The reporting source.
  */
-function instrument(source, functions, ids) {
+function instrument(source, functions, ids, include) {
 	if (functions.length === 0) return source;
 	// A child may load several of these files: each names its own class.
 	const child = `${CHILD}${ids[0]}`;
@@ -65,20 +67,31 @@ function instrument(source, functions, ids) {
 	const text = edits
 		.sort((left, right) => right.at - left.at)
 		.reduce((made, { at, text: added }) => made.slice(0, at) + added + made.slice(at), source);
-	return `${text}\n${childReporter(child)}`;
+	return `${text}\n${include}\n${childReporter(child)}`;
 }
 
-/** What a script without the recorder reports with: each function once, in a log of its own. */
+/**
+ * What a script without the recorder reports with: each function once, in a log
+ * of its own. A fixture can answer the calls of Windows itself, so the report
+ * uses none it could have replaced: it asks which writer is still the built-in one.
+ */
 function childReporter(name) {
 	return [
 		`class ${name} {`,
 		'\tstatic Seen := Map()',
 		'\tstatic Reach(Id) {',
-		`\t\tif this.Seen.Has(Id) || EnvGet("${REACHED}") == ""`,
+		`\t\tif this.Seen.Has(Id) || ${TOLD}.Log == ""`,
 		'\t\t\treturn',
 		'\t\tthis.Seen[Id] := true',
-		`\t\tLog := EnvGet("${REACHED}") . "${CHILD_LOG}" . DllCall("GetCurrentProcessId", "UInt")`,
-		'\t\tFileAppend(Id . "`n", Log, "UTF-8-RAW")',
+		`\t\tLog := ${TOLD}.Log . "${CHILD_LOG}" . A_ScriptHwnd, Last := A_LastError`,
+		'\t\tAppend := FileAppend, Open := FileOpen',
+		'\t\tif Append.IsBuiltIn',
+		'\t\t\tAppend(Id . "`n", Log, "UTF-8-RAW")',
+		'\t\telse if Open.IsBuiltIn',
+		'\t\t\tOpen(Log, "a", "UTF-8-RAW").Write(Id . "`n")',
+		'\t\telse',
+		'\t\t\tthrow Error("A fixture that replaces both FileAppend and FileOpen hides what it enters.")',
+		'\t\tA_LastError := Last',
 		'\t}',
 		'}',
 		''
@@ -184,10 +197,13 @@ function listDigest(tests) {
 /**
  * Whether the coverage kept of a source was measured with these very tests: a
  * later run for other sources can have settled fewer of them, and then the
- * numbers name other tests.
+ * numbers name other tests. A changed source is measured again only for the
+ * tests that entered it: the others cannot enter it now, since what they run
+ * has not changed.
  */
-function isOf(shared, tests) {
-	return shared !== undefined && shared.of === listDigest(tests);
+function isOf(shared, tests, hash) {
+	if (shared === undefined || shared.of !== listDigest(tests)) return false;
+	return shared.hash === hash || shared.reached.length === 0;
 }
 
 /** Whether a run without a result is that of one file that loaded and holds no test. */
@@ -203,11 +219,13 @@ class Coverage {
 		this.all = [];
 		this.tests = new Map();
 		this.loading = new Set();
+		this.failing = new Map();
 	}
 
 	/**
 	 * Reads or measures the coverage of every test file for the sources given.
-	 * Each pair is kept apart, so another selection of sources reuses it.
+	 * Each pair is kept apart, so another selection of sources reuses it. The
+	 * latest state of a source is the one kept.
 	 */
 	async measure(files, sources) {
 		const wanted = [...sources].map(([file, entry]) => ({
@@ -216,12 +234,19 @@ class Coverage {
 			...entry
 		}));
 		const own = (file) => `coverage:${COVERAGE_FORMAT}:${file}:${this.hashes.get(file)}`;
-		const pair = (file, source) => `${own(file)}:${source.file}:${source.hash}`;
+		const pair = (file, source) => `${own(file)}:${source.file}`;
 		const known = (file) => {
 			const tests = this.cache.get(own(file));
-			return tests && wanted.every((source) => isOf(this.cache.get(pair(file, source)), tests));
+			return (
+				tests &&
+				wanted.every((source) => isOf(this.cache.get(pair(file, source)), tests, source.hash))
+			);
 		};
 		const left = files.filter((file) => !known(file));
+		// What the driver enters as it loads is the same beside every test: one is enough.
+		const fresh = (source) => (file) =>
+			left.includes(file) || this.cache.get(pair(file, source)).hash === source.hash;
+		if (!wanted.every((source) => files.some(fresh(source)))) left.push(files[0]);
 		if (left.length > 0)
 			await this.fill(left, wanted, (file, tests, loading) => {
 				const mine = tests.filter((test) => test.file === file);
@@ -229,14 +254,21 @@ class Coverage {
 				for (const source of wanted)
 					this.cache.set(pair(file, source), {
 						...share(source, mine, loading),
-						of: listDigest(list)
+						of: listDigest(list),
+						hash: source.hash
 					});
 				this.cache.set(own(file), list);
+				this.cache.set(`${own(file)}:failing`, [...(this.failing.get(file) || [])]);
 			});
 		for (const file of files) {
 			const tests = this.cache.get(own(file));
+			for (const test of this.cache.get(`${own(file)}:failing`) || [])
+				console.log(`  windows: ${file}: « ${test} » fails without any mutant and judges nothing`);
 			this.all.push(...tests);
-			for (const source of wanted) this.read(source, tests, this.cache.get(pair(file, source)));
+			for (const source of wanted) {
+				const shared = this.cache.get(pair(file, source));
+				if (shared.hash === source.hash) this.read(source, tests, shared);
+			}
 		}
 	}
 
@@ -257,7 +289,10 @@ class Coverage {
 		const batches = [];
 		for (let index = 0; index < left.length; index += COVERAGE_FILES)
 			batches.push(left.slice(index, index + COVERAGE_FILES));
-		this.writeSources(sources, ({ source, functions, ids }) => instrument(source, functions, ids));
+		this.writeSources(sources, ({ source, functions, ids }, root) =>
+			instrument(source, functions, ids, childInclude(root))
+		);
+		this.roots.forEach((root) => tellChildren(root));
 		try {
 			await this.each(batches, async (batch, worker) => {
 				const { tests, loading } = await this.run(batch, worker);
@@ -265,13 +300,14 @@ class Coverage {
 			});
 		} finally {
 			this.writeSources(sources, ({ source }) => source);
+			this.roots.forEach(forgetChildren);
 		}
 	}
 
 	writeSources(sources, text) {
 		for (const root of this.roots)
 			for (const entry of sources)
-				for (const file of entry.paths) fs.writeFileSync(path.join(root, file), text(entry));
+				for (const file of entry.paths) fs.writeFileSync(path.join(root, file), text(entry, root));
 	}
 
 	/** Runs one batch; what an aborted process never reached runs again without its last test. */
@@ -292,6 +328,7 @@ class Coverage {
 			const open = results.findIndex(({ status }) => status === 'unfinished');
 			const ended = open === -1 ? results : results.slice(0, open);
 			settled.push(...this.settle(ended, reached));
+			if (open !== -1) this.noteFailing(results[open]);
 			names = open === -1 ? [] : results.slice(open + 1).map(({ test }) => test);
 		} while (names.length > 0);
 		fs.rmSync(runner, { force: true });
@@ -317,6 +354,7 @@ class Coverage {
 	async record(worker, runner, files, names) {
 		const folder = fs.mkdtempSync(path.join(this.session.root, 'reached-'));
 		const log = path.join(folder, 'log.txt');
+		tellChildren(this.roots[worker], wine.windowsPath(log));
 		const { tests: results, output } = await runTests(
 			this.session,
 			this.session.desktops[worker],
@@ -339,9 +377,17 @@ class Coverage {
 		return { results, ...written };
 	}
 
+	/** Keeps the name of a test that fails here, or ends the process, without any mutant. */
+	noteFailing({ file, test }) {
+		const at = path.posix.join(this.suite, file);
+		if (!this.failing.has(at)) this.failing.set(at, new Set());
+		this.failing.get(at).add(test);
+	}
+
 	/** The passed tests with what each entered, its file's loading included. */
 	settle(ended, reached) {
 		return ended.flatMap(({ file, test, status, ms }, index) => {
+			if (status === 'fail') this.noteFailing({ file, test });
 			if (status !== 'pass') return [];
 			const ids = [...(reached.tests.get(index + 1) || []), ...(reached.files.get(file) || [])];
 			return [{ file: path.posix.join(this.suite, file), test, ms, reached: [...new Set(ids)] }];

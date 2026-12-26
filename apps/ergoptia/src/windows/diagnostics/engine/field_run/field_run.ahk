@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Developer Field Run (Windows)
 ; DESCRIPTION:
-; Runs the driver's Debug tray checks for tools/dev/collect-windows-field-report.ps1
+; Runs the driver's Debug tray checks for tools/dev/field-report/collect-windows-field-report.ps1
 ; with no person: the collector writes a request file in the clone's field run
 ; folder, this developer driver picks it up, runs each declared step without
 ; its window, writes one result per step and a done marker, and the collector
@@ -1014,10 +1014,9 @@ FieldRun_InterruptedRun(Results, Spec) {
 		}
 	}
 	Named := Cause.Get("step", "")
-	if (Named is String) && Named != "" && Named != "none"
-		for Position, Id in Accepted["steps"]
-			if Id == Named
-				Index := Position, Step := Id
+	for Position, Id in Accepted["steps"]
+		if Id == Named
+			Index := Position, Step := Id
 	return Map("request_id", Latest, "dir", Dir, "index", Index, "step", Step, "total", Accepted["steps"].Length,
 		"kind", Cause.Get("kind", "lost"), "reason", Cause.Get("reason", "no_teardown"), "done", Done)
 }

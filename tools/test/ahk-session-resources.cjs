@@ -18,6 +18,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const EXCLUSIVE_MARKER = /^[ \t]*;[ \t]*ahk-parallel:[ \t]*session-exclusive[ \t]+\S/m;
 const OPERATOR_MARKER = /^[ \t]*;[ \t]*ahk-parallel:[ \t]*operator-only[ \t]+\S/m;
@@ -102,11 +103,7 @@ function sessionUses(source) {
 
 function listAhkFiles(directory) {
 	if (!fs.existsSync(directory)) return [];
-	return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const full = path.join(directory, entry.name);
-		if (entry.isDirectory()) return listAhkFiles(full);
-		return entry.name.endsWith('.ahk') ? [full] : [];
-	});
+	return filesUnder(directory).filter((file) => file.endsWith('.ahk'));
 }
 
 /**

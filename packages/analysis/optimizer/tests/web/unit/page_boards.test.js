@@ -82,11 +82,11 @@ test('a dead key shows and says its bare accent', () => {
 	assert.equal(key.getAttribute('data-dead-state'), azerty.rows.BracketLeft[0].dead);
 });
 
-test('a dead key that types no accent alone is named by a star', () => {
+test('a dead key that types no accent alone is named by the circle it shows', () => {
 	choose(page, 'engram_es', 'iso');
 	const key = keyOf(page, 'lo-pin-board', 'KeyH');
-	assert.equal(nameOf(key), `★, ${place(3, 6)}`);
 	assert.equal(key.textContent, '◌');
+	assert.equal(nameOf(key), `◌, ${place(3, 6)}`);
 });
 
 test('a layout that types on Caps Lock and Tab has those keys at their place', () => {

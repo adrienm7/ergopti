@@ -10,12 +10,6 @@
  * A job the manifest splits into matrix shards must deliver exactly one
  * document per declared shard: a successful matrix whose row recorded nothing
  * (or a row the matrix lost) is refused even when its subjects look complete.
- * A dated suite qualification may stand in for a row only when the manifest
- * lists that row in deferrable_shards. A job that names each row's subjects
- * (shard_subjects) defers row by row, so the distribution rows of the unit
- * matrix, which no receipt covers, still owe their own executed counts; a job
- * without them defers run-wide, which the manifest admits only when every row
- * is deferrable.
  * A narrowed run (change-impact.cjs) may scope the Unit stage to the rows that
  * hold the changed features' tests; a group row left out records a scoped-out
  * envelope, which verify admits only when the persisted plan names that run's
@@ -27,7 +21,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const qualification = require('../ci/dev-release-qualification.cjs');
 
 // A shard is a matrix value that also names an artifact and a file.
 const SHARD = /^[a-z0-9][a-z0-9-]*$/;
@@ -100,29 +93,7 @@ function validateManifest(manifest) {
 				fail(`${job} declares invalid shard subjects`);
 			}
 		}
-		// The rows a dated suite qualification may stand in for, in matrix order.
-		if (contract.deferrable_shards !== undefined) {
-			const rows = contract.deferrable_shards;
-			if (
-				!Array.isArray(rows) ||
-				rows.length === 0 ||
-				new Set(rows).size !== rows.length ||
-				JSON.stringify(rows) !==
-					JSON.stringify((contract.shards ?? []).filter((shard) => rows.includes(shard))) ||
-				(contract.shard_subjects === undefined && rows.length !== contract.shards.length)
-			) {
-				fail(`${job} declares invalid deferrable shards`);
-			}
-		}
 	}
-}
-
-/** The subjects one deferred suite envelope stands in for: its own row's, or the whole job's. */
-function deferredSubjects(document, contract) {
-	if (contract.shards === undefined) return Object.keys(contract.subjects);
-	if (!contract.deferrable_shards?.includes(document.shard))
-		fail(`${document.job} shard ${document.shard} cannot defer its suite`);
-	return contract.shard_subjects?.[document.shard] ?? Object.keys(contract.subjects);
 }
 
 function validateEvidenceDocument(document, expectedSha) {
@@ -196,23 +167,13 @@ function leftToComplete(manifest, plan) {
 	};
 }
 
-function verifyAggregate({
-	manifest,
-	needs,
-	evidence,
-	expectedSha,
-	plan = null,
-	qualificationContext = qualification.environmentContext(),
-	qualificationNow = new Date()
-}) {
+function verifyAggregate({ manifest, needs, evidence, expectedSha, plan = null }) {
 	validateManifest(manifest);
 	if (!needs || Array.isArray(needs)) fail('needs must be an object');
 	const leftOut = scopedOutRows(plan, expectedSha);
 	const later = leftToComplete(manifest, plan);
 
 	const indexedEvidence = new Map();
-	const deferredEvidence = new Map();
-	const suiteDeferred = new Set();
 	const scopedEvidence = new Set();
 	const shardEvidence = new Set();
 	for (const document of evidence) {
@@ -240,63 +201,10 @@ function verifyAggregate({
 				);
 			for (const subject of contract.shard_subjects[document.shard]) {
 				const key = document.job + '/' + subject;
-				if (deferredEvidence.has(key) || indexedEvidence.has(key))
-					fail('Duplicate scoped-out evidence.');
+				if (indexedEvidence.has(key)) fail('Duplicate scoped-out evidence.');
 				scopedEvidence.add(key);
 			}
 			continue;
-		}
-		if (document.suite_qualification !== undefined) {
-			const scope = { 'test-linux': 'linux-unit-suite', 'e2e-linux': 'linux-e2e-suite' }[
-				document.job
-			];
-			if (
-				!scope ||
-				typeof document.subjects !== 'object' ||
-				Object.keys(document.subjects).length ||
-				document.qualification !== undefined
-			)
-				fail('Invalid deferred Linux suite envelope.');
-			qualification.validateQualificationReceipt(
-				document.suite_qualification,
-				scope,
-				expectedSha,
-				qualificationContext,
-				qualificationNow
-			);
-			const contract = manifest.jobs[document.job];
-			if (!contract) fail('Deferred suite names an unclassified job.');
-			for (const subject of deferredSubjects(document, contract)) {
-				const key = document.job + '/' + subject;
-				// Without per-row subjects, every deferrable row carries the same run-wide receipt.
-				const repeated =
-					contract.shards !== undefined &&
-					contract.shard_subjects === undefined &&
-					suiteDeferred.has(key);
-				if ((deferredEvidence.has(key) && !repeated) || indexedEvidence.has(key))
-					fail('Duplicate deferred suite evidence.');
-				deferredEvidence.set(key, document.suite_qualification);
-				suiteDeferred.add(key);
-			}
-			continue;
-		}
-		if (document.qualification !== undefined) {
-			if (
-				document.job !== 'e2e-linux' ||
-				Object.hasOwn(document.subjects, 'window-switch-receipts')
-			)
-				fail('Invalid deferred Linux evidence subject.');
-			qualification.validateQualificationReceipt(
-				document.qualification,
-				'linux-window-receipts',
-				expectedSha,
-				qualificationContext,
-				qualificationNow
-			);
-			const key = 'e2e-linux/window-switch-receipts';
-			if (deferredEvidence.has(key) || indexedEvidence.has(key))
-				fail('Duplicate deferred Linux evidence.');
-			deferredEvidence.set(key, document.qualification);
 		}
 		const contract = manifest.jobs[document.job];
 		if (!contract) fail(`evidence names unclassified job ${document.job}`);
@@ -311,7 +219,7 @@ function verifyAggregate({
 				fail(`${document.job} shard ${document.shard} recorded another row's subject ${subject}`);
 			}
 			const key = `${document.job}/${subject}`;
-			if (indexedEvidence.has(key) || deferredEvidence.has(key) || scopedEvidence.has(key))
+			if (indexedEvidence.has(key) || scopedEvidence.has(key))
 				fail(`duplicate evidence for ${key}`);
 			indexedEvidence.set(key, assertions);
 		}
@@ -348,7 +256,7 @@ function verifyAggregate({
 				if (assertions) fail(`${key} is left to the complete run and was recorded`);
 				continue;
 			}
-			if (!assertions && (deferredEvidence.has(key) || scopedEvidence.has(key))) continue;
+			if (!assertions && scopedEvidence.has(key)) continue;
 			if (!assertions) fail(`successful job ${job} has no evidence for ${subject}`);
 			if (assertions < floor)
 				fail(`${key} recorded ${assertions} assertion(s), expected at least ${floor}`);
@@ -359,8 +267,6 @@ function verifyAggregate({
 		if (!manifest.jobs[job]) fail(`needs contains unclassified Linux job ${job}`);
 	}
 	return {
-		qualified: deferredEvidence.size === 0,
-		deferred: [...deferredEvidence.values()],
 		scoped_out: [...leftOut].filter((row) => shardEvidence.has(SCOPED_JOB + '#' + row))
 	};
 }
@@ -405,35 +311,9 @@ function record(options) {
 		if (!options[field]) fail(`record requires --${field.replace(/_/g, '-')}`);
 	}
 	const subjects = {};
-	let deferredReceipt;
-	const profile = qualification.resolveQualificationProfile(qualification.environmentContext());
 	for (const specification of options.subjects) {
-		if (specification === 'window-switch-receipts=deferred') {
-			if (
-				options.job !== 'e2e-linux' ||
-				!profile ||
-				deferredReceipt ||
-				Object.hasOwn(subjects, 'window-switch-receipts')
-			)
-				fail('Unauthorized or duplicate deferred Linux subject.');
-			if (!process.env.RUNNER_TEMP) fail('Qualification receipt owner unavailable.');
-			deferredReceipt = readJson(
-				path.join(process.env.RUNNER_TEMP, 'linux-window-qualification.json'),
-				'qualification receipt'
-			);
-			qualification.validateQualificationReceipt(
-				deferredReceipt,
-				'linux-window-receipts',
-				options.sha,
-				qualification.environmentContext()
-			);
-			continue;
-		}
-
 		const match = specification.match(/^([^=]+)=([1-9]\d*)$/);
 		if (!match) fail(`invalid --subject value: ${specification}`);
-		if (match[1] === 'window-switch-receipts' && deferredReceipt)
-			fail('Deferred evidence cannot also claim executed assertions.');
 		if (subjects[match[1]]) fail(`duplicate subject: ${match[1]}`);
 		subjects[match[1]] = Number(match[2]);
 	}
@@ -450,7 +330,6 @@ function record(options) {
 		interpreter: options.interpreter,
 		subjects
 	};
-	if (deferredReceipt) document.qualification = deferredReceipt;
 	fs.mkdirSync(path.dirname(options.output), { recursive: true });
 	fs.writeFileSync(options.output, `${JSON.stringify(document, null, 2)}\n`);
 }
@@ -463,50 +342,11 @@ function loadEvidence(directory) {
 		.map((entry) => readJson(path.join(directory, entry), `evidence ${entry}`));
 }
 
-/** Records an empty executed-subject set; the exact authorized suite receipt is the only omission. */
-function recordDeferredSuite(options) {
-	const scope = { 'test-linux': 'linux-unit-suite', 'e2e-linux': 'linux-e2e-suite' }[options.job];
-	if (
-		!scope ||
-		!options.receipt ||
-		!options.output ||
-		!options.sha ||
-		!options.architecture ||
-		options.subjects.length ||
-		(options.shard !== undefined && !SHARD.test(options.shard))
-	)
-		fail('Invalid deferred suite record request.');
-	const receipt = readJson(options.receipt, 'suite qualification receipt');
-	qualification.validateQualificationReceipt(
-		receipt,
-		scope,
-		options.sha,
-		qualification.environmentContext()
-	);
-	const document = {
-		schema_version: 1,
-		job: options.job,
-		...(options.shard !== undefined ? { shard: options.shard } : {}),
-		sha: options.sha,
-		architecture: options.architecture,
-		distro: 'ubuntu',
-		session: 'not-run-deferred',
-		interpreter: 'not-run-deferred',
-		subjects: {},
-		suite_qualification: receipt
-	};
-	fs.mkdirSync(path.dirname(options.output), { recursive: true });
-	fs.writeFileSync(options.output, JSON.stringify(document, null, 2) + '\n');
-}
 function main(argv) {
 	const [command, ...rest] = argv;
 	const options = parseArgs(rest);
 	if (command === 'record-scoped-out') {
 		recordScopedOut(options);
-		return;
-	}
-	if (command === 'record-deferred-suite') {
-		recordDeferredSuite(options);
 		return;
 	}
 	if (command === 'record') {
@@ -529,10 +369,6 @@ function main(argv) {
 				'Unit rows left out by the persisted change impact plan: ' +
 					result.scoped_out.join(', ') +
 					'\n'
-			);
-		if (!result.qualified)
-			process.stdout.write(
-				'[DEFERRED] Linux test/native qualification: ' + JSON.stringify(result) + '\n'
 			);
 		return;
 	}

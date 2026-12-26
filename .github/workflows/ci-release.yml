@@ -66,7 +66,6 @@ jobs:
       prerelease: ${{ steps.plan.outputs.prerelease }}
       channel: ${{ steps.plan.outputs.channel }}
       linux_bundle: ${{ steps.plan.outputs.linux_bundle }}
-      native_qualification_profile: ${{ steps.plan.outputs.native_qualification_profile }}
     steps:
       - uses: actions/checkout@v4
 
@@ -186,7 +185,6 @@ jobs:
       contents: write
     env:
       LINUX_BUNDLE_ASSET: ${{ needs.publication-plan.outputs.linux_bundle }}
-      ERGOPTI_NATIVE_QUALIFICATION_PROFILE: ${{ needs.publication-plan.outputs.native_qualification_profile }}
       ERGOPTI_DEV_RELEASE_RELEASE: ${{ needs.publication-plan.outputs.release }}
       ERGOPTI_DEV_RELEASE_PRERELEASE: ${{ needs.publication-plan.outputs.prerelease }}
       ERGOPTI_DEV_RELEASE_CHANNEL: ${{ needs.publication-plan.outputs.channel }}

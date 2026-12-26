@@ -59,8 +59,8 @@ const CORPUS = path.join(SHARED, 'tests', 'corpus', 'updater');
 // ci-release.yml and prerelease-fast.yml both run.
 const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'action.yml');
 const BODY_STEP = 'Write release body with platform sections';
-const qualification = require('../ci/dev-release-qualification.cjs');
 const signing = require('../ci/windows-stable-signing.cjs');
+const { stageOf } = require('../lib/platform-stages.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
 const EN = fillCatalogue(
@@ -197,7 +197,7 @@ function buildCiBody(
 	inputs,
 	changelog,
 	script = releaseBodyScript(),
-	qualificationNow = new Date(),
+	signingNow = new Date(),
 	signingFixture = null
 ) {
 	const env = { ...inputs };
@@ -255,44 +255,17 @@ function buildCiBody(
 			conditions.push(Boolean(env.NOTES));
 			continue;
 		}
-		if (trimmed === 'if [ -n "${ERGOPTI_NATIVE_QUALIFICATION_NOTE:-}" ]; then') {
-			conditions.push(Boolean(env.ERGOPTI_NATIVE_QUALIFICATION_NOTE));
-			continue;
-		}
-		if (
-			trimmed ===
-			'printf \'\\n## Native qualification limits\\n\\n%s\\n\' "$ERGOPTI_NATIVE_QUALIFICATION_NOTE" >> "$body_file"'
-		) {
-			if (skipping) continue;
-			body += '\n## Native qualification limits\n\n' + env.ERGOPTI_NATIVE_QUALIFICATION_NOTE + '\n';
-			continue;
-		}
-		if (trimmed === 'node tools/ci/dev-release-qualification.cjs --publication-admit >/dev/null') {
-			const notice = qualification.stablePublicationNotice(
-				env.ERGOPTI_NATIVE_QUALIFICATION_PROFILE || '',
-				qualification.environmentContext(env),
-				env.GITHUB_SHA,
-				qualificationNow
-			);
-			assert.equal(
-				env.ERGOPTI_NATIVE_QUALIFICATION_NOTE || '',
-				notice,
-				'the public notice must be the admitted source-bound text'
-			);
-			continue;
-		}
-
 		if (trimmed === 'node tools/ci/windows-stable-signing.cjs --publication-admit >/dev/null') {
 			let notice = '';
 			if (signingFixture) {
 				signing.requireFreshUnsigned(env.ERGOPTI_WINDOWS_CREATE_RELEASE);
 				signing.validateReceipt(
 					signingFixture.receipt,
-					qualification.environmentContext(env),
+					signing.environmentContext(env),
 					env.GITHUB_SHA,
 					signingFixture.checkout,
 					crypto.createHash('sha256').update(signingFixture.image).digest('hex'),
-					qualificationNow,
+					signingNow,
 					signing.EXCEPTION_RECORD
 				);
 				notice = signing.notice(env.GITHUB_SHA, env.ERGOPTI_DEV_RELEASE_TAG);
@@ -337,29 +310,6 @@ function buildCiBody(
 			continue;
 		}
 		if (skipping) continue;
-		// A quoted Node heredoc is literal stdin; only TAG is an argv value.
-		// Execute the workflow's actual code instead of copying its note text.
-		if (trimmed === 'node - "$TAG" >> "$body_file" <<\'NODE\'') {
-			const source = [];
-			for (i++; i < script.length && script[i] !== 'NODE'; i++) source.push(script[i]);
-			if (i >= script.length) throw new Error('unterminated Node heredoc in the release-body step');
-			const result = spawnSync(process.execPath, ['-', env.TAG], {
-				input: source.join('\n') + '\n',
-				cwd: ROOT,
-				encoding: 'utf8',
-				env: { ...process.env, ...env },
-				windowsHide: true,
-				timeout: HANG_BOUND_MS,
-				maxBuffer: 65536
-			});
-			if (result.error) throw result.error;
-			if (result.signal !== null || result.status !== 0 || result.stderr !== '')
-				throw new Error(
-					`Node release-body heredoc failed: status=${result.status}, signal=${result.signal}, stderr=${result.stderr}`
-				);
-			body += result.stdout;
-			continue;
-		}
 		// printf with a literal format and quoted variables, inside the group.
 		const printf = /^printf '([^']*)'((?: "\$[A-Za-z_][A-Za-z0-9_]*")*)$/.exec(trimmed);
 		if (printf && inGroup) {
@@ -399,6 +349,11 @@ function buildCiBody(
 			continue;
 		}
 		// The minimum system comes from the real generator the step runs.
+		const stage = /^([a-z]+)_stage="\$\(node \S+\/platform-stages\.cjs notice \1\)"$/.exec(trimmed);
+		if (stage) {
+			env[`${stage[1]}_stage`] = stageOf(stage[1]).notice;
+			continue;
+		}
 		if (/^minimum_system="\$\(node \S+\/release-minimum-system\.cjs line\)"$/.test(trimmed)) {
 			env.minimum_system = require('../build/release-minimum-system.cjs').line();
 			continue;
@@ -477,29 +432,6 @@ function checkCiBody(modules) {
 		`CI must emit every section the splitter knows, in order (got ${markers.join(', ')})`
 	);
 
-	// Replay the actual policy publisher, retaining explicit unqualified labels.
-	const qualification = require('../../.github/ci/dev_release_qualification_exceptions.json');
-	const qualifiedBody = buildCiBody(
-		{ ...env, TAG: qualification.tag, VERSION: qualification.version },
-		CHANGELOG_MD
-	);
-	const qualifiedParts = modules.splitReleaseBody(qualifiedBody);
-	expect(qualifiedParts.format === 'marked', 'the exception body must retain every section marker');
-	expect(
-		qualifiedParts.footer.includes('Deferred checks are not passes'),
-		'the real publisher must disclose unqualified native checks'
-	);
-	for (const [scope, record] of Object.entries(qualification.scopes)) {
-		expect(
-			qualifiedParts.footer.includes(scope + ':** ' + record.reason),
-			'the actual body must retain each deferred scope and reason'
-		);
-	}
-	expect(
-		!body.includes('Native validation limitations'),
-		'ordinary release tags must not inherit a foreign qualification exception'
-	);
-
 	// Without a changelog file the step still writes a marked, valid body.
 	const bare = modules.splitReleaseBody(buildCiBody(env, ''));
 	expect(
@@ -508,92 +440,10 @@ function checkCiBody(modules) {
 	);
 }
 
-/** Actual workflow Node notes must stay scoped without weakening the shell model. */
-function checkNodeBodyInterpreter(modules) {
-	const policy = JSON.parse(
-		fs.readFileSync(path.join(ROOT, '.github/ci/dev_release_qualification_exceptions.json'), 'utf8')
-	);
-	const active = { ...CI_ENV, TAG: policy.tag, VERSION: policy.version, CHANNEL: policy.channel };
-	const body = buildCiBody(active, CHANGELOG_MD);
-	assert.ok(
-		body.includes('### Native validation limitations'),
-		'The actual dev.156 notes block must be executed.'
-	);
-	assert.ok(
-		body.includes('Deferred checks are not passes'),
-		'The actual notes must deny native qualification.'
-	);
-	for (const [scope, record] of Object.entries(policy.scopes)) {
-		const line = '- **DEFERRED — ' + scope + ':** ' + record.reason;
-		assert.equal(
-			body.split(line).length - 1,
-			1,
-			'Every actual declared limitation must occur once.'
-		);
-	}
-	assert.ok(body.includes(policy.expires_at));
-	for (const tag of ['v0.0.0-dev.155', 'v0.0.0-dev.158', 'v1.2.3']) {
-		const other = buildCiBody({ ...CI_ENV, TAG: tag }, CHANGELOG_MD);
-		assert.ok(
-			!other.includes('Native validation limitations'),
-			'Other tags must not borrow these notes.'
-		);
-		assert.ok(!other.includes('**DEFERRED —'));
-	}
-	const parts = modules.splitReleaseBody(body);
-	const baseline = modules.splitReleaseBody(buildCiBody(CI_ENV, CHANGELOG_MD));
-	assert.equal(parts.format, 'marked');
-	assert.equal(parts.title, 'Ergopti ' + policy.version);
-	assert.equal(
-		parts.changelog,
-		baseline.changelog,
-		'Qualification notes cannot contaminate changelog.'
-	);
-	assert.ok(parts.footer.includes('### Native validation limitations'));
-	assert.ok(
-		parts.footer.endsWith(baseline.footer),
-		'The CI credit must remain the final footer text.'
-	);
-	assert.ok(parts.downloads.includes('releases/download/' + policy.tag + '/Ergoptia.exe'));
-	checkPageOrder('CI qualification notes', body, 'Ci: Mark the release body sections');
-	assert.equal(
-		renderPane(body).notes.textContent,
-		renderPane(buildCiBody(CI_ENV, CHANGELOG_MD)).notes.textContent
-	);
-	const command = 'node - "$TAG" >> "$body_file" <<\'NODE\'';
-	assert.equal(
-		buildCiBody(CI_ENV, '', [
-			command,
-			'console.log(JSON.stringify(["$TAG", process.argv[2]]))',
-			'NODE'
-		]),
-		JSON.stringify(['$TAG', CI_ENV.TAG]) + '\n',
-		'A quoted heredoc remains literal while the exact tag is passed through argv.'
-	);
-	assert.throws(
-		() =>
-			buildCiBody(CI_ENV, '', [
-				command,
-				'console.log("partial"); throw Error("controlled-node-refusal")',
-				'NODE'
-			]),
-		/Node release-body heredoc failed/
-	);
-	assert.throws(
-		() => buildCiBody(CI_ENV, '', [command, 'console.error("controlled-node-stderr")', 'NODE']),
-		/Node release-body heredoc failed/
-	);
-	assert.throws(
-		() => buildCiBody(CI_ENV, '', [command, 'console.log("missing terminator")']),
-		/unterminated Node heredoc/
-	);
-	for (const unknown of [
-		'node - "$VERSION" >> "$body_file" <<\'NODE\'',
-		'curl https://example.invalid',
-		'node arbitrary-script.cjs'
-	]) {
+/** The shell model refuses a statement it does not know. */
+function checkUnmodelledStatements() {
+	for (const unknown of ['curl https://example.invalid', 'node arbitrary-script.cjs'])
 		assert.throws(() => buildCiBody(CI_ENV, '', [unknown]), /unmodelled statement/);
-	}
 }
 
 // ==========================================
@@ -1003,64 +853,6 @@ function checkUpdateCheckNotes() {
 	page.send({ type: 'action', action: 'open_url', ok: true });
 }
 
-function checkNativeQualificationBody(modules) {
-	const before = new Date('2026-10-09T21:00:00Z');
-	const selected = {
-		...CI_ENV,
-		TAG: 'v1.0.0',
-		VERSION: '1.0.0',
-		GITHUB_ACTIONS: 'true',
-		GITHUB_EVENT_NAME: 'push',
-		GITHUB_REF: 'refs/heads/main',
-		GITHUB_SHA: 'a'.repeat(40),
-		ERGOPTI_DEV_RELEASE_RELEASE: 'true',
-		ERGOPTI_DEV_RELEASE_PRERELEASE: 'false',
-		ERGOPTI_DEV_RELEASE_CHANNEL: 'main',
-		ERGOPTI_DEV_RELEASE_TAG: 'v1.0.0',
-		ERGOPTI_DEV_RELEASE_VERSION: '1.0.0',
-		ERGOPTI_NATIVE_QUALIFICATION_PROFILE: 'stable-v1-20261009-macos-native-deferred',
-		ERGOPTI_WINDOWS_SIGNING_CONFIGURED: 'true'
-	};
-	selected.ERGOPTI_NATIVE_QUALIFICATION_NOTE = qualification.stablePublicationNotice(
-		selected.ERGOPTI_NATIVE_QUALIFICATION_PROFILE,
-		qualification.environmentContext(selected),
-		selected.GITHUB_SHA,
-		before
-	);
-	const body = buildCiBody(selected, CHANGELOG_MD, releaseBodyScript(), before);
-	assert.ok(body.includes(selected.ERGOPTI_NATIVE_QUALIFICATION_NOTE));
-	assert.ok(body.includes('qualified:false'));
-	const sections = modules.splitReleaseBody(body);
-	assert.ok(sections.changelog && sections.downloads && sections.intro && sections.footer);
-	assert.throws(
-		() =>
-			buildCiBody(selected, CHANGELOG_MD, releaseBodyScript(), new Date('2026-10-10T02:00:00Z')),
-		/not authorized/
-	);
-	assert.throws(
-		() =>
-			buildCiBody(
-				{ ...selected, GITHUB_SHA: 'b'.repeat(40) },
-				CHANGELOG_MD,
-				releaseBodyScript(),
-				before
-			),
-		/source-bound text/
-	);
-	assert.throws(
-		() =>
-			buildCiBody(
-				{ ...selected, ERGOPTI_DEV_RELEASE_TAG: 'v1.0.1' },
-				CHANGELOG_MD,
-				releaseBodyScript(),
-				before
-			),
-		/not authorized/
-	);
-	const ordinary = buildCiBody(CI_ENV, CHANGELOG_MD);
-	assert.ok(!ordinary.includes('Native qualification limits'));
-}
-
 function checkUnsignedQualificationBody(modules) {
 	const now = new Date('2026-10-11T09:00:00Z');
 	const env = {
@@ -1084,7 +876,7 @@ function checkUnsignedQualificationBody(modules) {
 		image,
 		checkout: env.GITHUB_SHA,
 		receipt: signing.receipt(
-			qualification.environmentContext(env),
+			signing.environmentContext(env),
 			env.GITHUB_SHA,
 			env.GITHUB_SHA,
 			hash,
@@ -1215,9 +1007,8 @@ for (const [name, check] of [
 	['vectors', checkVectors],
 	['fast prerelease body', checkFastBody],
 	['CI body', checkCiBody],
-	['source-bound native qualification body', checkNativeQualificationBody],
 	['artifact-bound unsigned qualification body', checkUnsignedQualificationBody],
-	['Node body interpreter', checkNodeBodyInterpreter],
+	['unmodelled statements', checkUnmodelledStatements],
 	['Atom bodies', checkAtomBodies],
 	['Versions page', checkVersionsPage],
 	['prompt notes pane', checkNotesPane],

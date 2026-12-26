@@ -19,8 +19,45 @@ local function finite(value)
 		and value >= 0 and value < math.huge
 end
 
+-- The sequences UTF-8 allows, by their first byte: how many bytes follow, and the
+-- range the second one keeps to (no overlong form, no surrogate, none past U+10FFFF).
+local function sequence_after(first)
+	if first >= 0xC2 and first <= 0xDF then return 1, 0x80, 0xBF end
+	if first == 0xE0 then return 2, 0xA0, 0xBF end
+	if first == 0xED then return 2, 0x80, 0x9F end
+	if first >= 0xE1 and first <= 0xEF then return 2, 0x80, 0xBF end
+	if first == 0xF0 then return 3, 0x90, 0xBF end
+	if first == 0xF4 then return 3, 0x80, 0x8F end
+	if first >= 0xF1 and first <= 0xF3 then return 3, 0x80, 0xBF end
+end
+
+--- Whether the bytes at `at` are one whole character past ASCII, and its length.
+local function character_length(value, at)
+	local more, low, high = sequence_after(value:byte(at))
+	if not more then return nil end
+	for offset = 1, more do
+		local byte = value:byte(at + offset)
+		if not byte or byte < low or byte > high then return nil end
+		low, high = 0x80, 0xBF
+	end
+	return more + 1
+end
+
+--- Writes each byte that is no UTF-8 as `\xHH`: a test named after the bytes it feeds
+--- made the whole line unreadable, and its suite red with no failure (2026-12-25).
+local function readable(value)
+	if not value:find("[\128-\255]") then return value end
+	local parts, at = {}, 1
+	while at <= #value do
+		local length = value:byte(at) < 0x80 and 1 or character_length(value, at)
+		parts[#parts + 1] = length and value:sub(at, at + length - 1) or format("\\x%02X", value:byte(at))
+		at = at + (length or 1)
+	end
+	return table.concat(parts)
+end
+
 local function quoted(value)
-	return '"' .. value:gsub('[%z\1-\31\\"]', function(byte)
+	return '"' .. readable(value):gsub('[%z\1-\31\\"]', function(byte)
 		if byte == '"' then return '\\"' end
 		if byte == "\\" then return "\\\\" end
 		return format("\\u%04x", byte:byte())

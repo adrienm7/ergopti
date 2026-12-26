@@ -41,7 +41,7 @@ Aucune.
 
 ## Tests
 
-<!-- translates: c01a351d5d66 -->
+<!-- translates: d17dded01b20 -->
 
 Le test du module se lance depuis la racine du dépôt :
 

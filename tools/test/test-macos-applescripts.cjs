@@ -88,7 +88,7 @@ assert.ok(
 	'the scripts are compiled before the bundle is sealed'
 );
 assert.match(
-	fs.readFileSync(abs('tools', 'dev/run-macos-dev-app.sh'), 'utf8'),
+	fs.readFileSync(abs('tools', 'dev/run-app/run-macos-dev-app.sh'), 'utf8'),
 	/compile-macos-applescripts\.py" compile "\$DRIVER_ROOT\//,
 	'the developer app runs the droplets of the clone, which need compiling there'
 );

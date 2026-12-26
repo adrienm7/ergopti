@@ -120,7 +120,8 @@ check('what a whole compile does not reach in time, a trial does not type', () =
 	const session = engine.scoreSession(repeat, ngrams);
 	session.trial(from).commit();
 	const later = session.trial(to);
-	assert.equal(later.compile, 'incremental');
+	// A chain cut at the last pass is compiled whole.
+	assert.equal(later.compile, 'whole');
 	assert.equal(later.compiled.ways.has('y'), false);
 	assertNear(later.total, alone(to, ngrams), 'after a repeat key');
 });

@@ -152,7 +152,8 @@ end
 --- @return boolean published Whether the payload reached the webview boundary.
 local function push_context(context)
 	local window = _active_window
-	if _active_context ~= context or not window or not window.webview or window.rollback_pending then return false end
+	-- current() below refuses a superseded or retiring target before submission
+	if not window or not window.webview then return false end
 	local function current()
 		return _active_context == context and _active_window == window and not window.rollback_pending
 	end
@@ -215,15 +216,13 @@ function M.open(existing, on_save)
 			_active_context = context
 			Logger.debug(LOG, "Rebinding the open prompt editor to '%s' (epoch=%d).",
 				context.edit_id, context.epoch)
-			if _active_window ~= window or _active_context ~= context or window.rollback_pending then return false end
-			if window.webview then
-				if not push_context(context) then return false end
-				ui_builder.force_focus(window.webview, false, {
-					is_current = function()
-						return _active_window == window and _active_context == context and not window.rollback_pending
-					end,
-				})
-			end
+			-- Refuses a context or window the announcement superseded or closed
+			if not push_context(context) then return false end
+			ui_builder.force_focus(window.webview, false, {
+				is_current = function()
+					return _active_window == window and _active_context == context and not window.rollback_pending
+				end,
+			})
 			return true
 		end
 	end
@@ -338,8 +337,6 @@ function M.open(existing, on_save)
 		end,
 		on_close      = function()
 			if window.closing then return end
-			window.rollback_pending = true
-			if _active_window ~= window then return end
 			window.webview = nil
 			-- A window still under construction is closed by open() itself
 			close_window(window)

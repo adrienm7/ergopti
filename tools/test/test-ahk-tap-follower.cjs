@@ -62,9 +62,6 @@ function checkWorkflow(text) {
 					'$manifestExit'
 				)
 			);
-			assert.match(script, /--scope windows-pac-full-url/);
-			assert.match(script, /--ahk-tap \$resultsFile --execution-manifest \$manifestFile/);
-			assert.match(script, /--qualification-profile=\$qualificationProfile/);
 		}
 	}
 	const validators = jobs

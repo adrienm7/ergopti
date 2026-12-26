@@ -49,6 +49,12 @@ local REQUESTS = {
 		answer = "luaExportResult", given = { true, "out" }, shown = { output = "out" }, needs = { "source_export_step" } },
 	{ action = "kbd_setup_stub", asks = { "studio_setup_stub" }, answer = "kbdSetupStub",
 		given = { true, "abc" }, shown = { data = "YWJj" }, needs = { "studio_setup_stub" } },
+	{ action = "source_saved", asks = { "source_saved", {} }, answer = "sourceSaved",
+		given = { true, { sources = { { file = "a.toml", name = "A" } } } },
+		shown = { sources = { { file = "a.toml", name = "A" } } }, needs = { "source_saved" } },
+	{ action = "source_saved", label = "one saved source", fields = { filename = "a.toml", id = "x" }, asks = { "source_saved", { filename = "a.toml" } },
+		answer = "sourceSaved", given = { true, { filename = "a.toml", text = "A" } },
+		shown = { filename = "a.toml", text = "A" }, needs = { "source_saved" } },
 	{ action = "studio_corpus", fields = { id = "fr" }, asks = { "studio_corpus", { id = "fr" } },
 		answer = "studioCorpus", given = { true, "tables()" }, runs = "tables()", shown = {},
 		needs = { "studio_corpus", "run_script" } },
@@ -81,7 +87,7 @@ end
 local function register_requests(helpers)
 	helpers.describe("Studio requests (shared contract)", function()
 		for _, request in ipairs(REQUESTS) do
-			helpers.it("answers " .. request.action .. " with its request number", function()
+			helpers.it("answers " .. (request.label or request.action) .. " with its request number", function()
 				local world = World.new({ editor_window = true })
 				local operation = request.asks[1]
 				World.assert_taken(helpers, world, message(request, 1), { request.asks })
@@ -97,7 +103,7 @@ local function register_requests(helpers)
 				helpers.assert_eq(world.levels, {})
 			end)
 
-			helpers.it("refuses " .. request.action .. " without a number, elsewhere or on a host without it", function()
+			helpers.it("refuses " .. (request.label or request.action) .. " without a number, elsewhere or on a host without it", function()
 				local world = World.new({ editor_window = true })
 				for _, number in ipairs({ 0, -1, 1.5, 0.5, "1", false }) do
 					World.assert_refused(helpers, world, message(request, number), tostring(number))
@@ -163,6 +169,7 @@ local function register_particulars(helpers)
 				{ { ok = true, ngrams = "a" }, { ok = false, code = "keystats_unreadable" } },
 				{ { ok = false, code = 5 }, { ok = false, code = "keystats_unreadable" } },
 				{ "a", { ok = false, code = "keystats_unreadable" } },
+				{ 5, { ok = false, code = "keystats_unreadable" } },
 			}
 			for _, answer in ipairs(answers) do
 				World.assert_completed(helpers, world, "read_keystats", { answer[1] }, { { "keystatsNgrams", answer[2] } })

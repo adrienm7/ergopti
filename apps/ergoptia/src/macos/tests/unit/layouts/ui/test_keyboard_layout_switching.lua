@@ -39,6 +39,11 @@ local function with_layout(run)
 			world.deferred[#world.deferred + 1] = { delay = delay, run = run_later, name = name }
 			return true
 		end }
+		world.errors, world.infos = 0, 0
+		local logger = helpers.make_logger_stub()
+		logger.error = function() world.errors = world.errors + 1 end
+		logger.info = function() world.infos = world.infos + 1 end
+		package.loaded["core.logger.engine.logger"] = logger
 		run(require("layouts.ui.menu.keyboard_layout"), world)
 	end)
 end
@@ -81,6 +86,14 @@ helpers.describe("keyboard layout: switching by stored name", function()
 		end)
 	end)
 
+	helpers.it("tells that quitting applies the pause layout, only then", function()
+		with_layout(function(layout, world)
+			helpers.assert_eq({ layout.apply_quit_layout({}), world.infos }, { "none", 0 })
+			helpers.assert_eq({ layout.apply_quit_layout(ON), world.infos }, { "pending", 1 })
+			helpers.assert_eq(world.switches[1].kl_name, "French")
+		end)
+	end)
+
 	helpers.it("lists the input sources again when primed", function()
 		with_layout(function(layout, world)
 			layout.prime()
@@ -100,7 +113,7 @@ helpers.describe("keyboard layout: the pause and resume switch", function()
 			helpers.assert_eq(#world.switches, 0)
 			world.deferred[1].run()
 			world.deferred[1].run()
-			helpers.assert_eq(#world.switches, 1, "one dispatch per schedule")
+			helpers.assert_eq({ #world.switches, world.errors }, { 1, 0 }, "one dispatch per schedule")
 			world.switches[1].done("later")
 			helpers.assert_eq(layout.scope_pending(), true)
 			world.switches[1].done(false)
@@ -133,6 +146,7 @@ helpers.describe("keyboard layout: the pause and resume switch", function()
 				helpers.assert_nil(layout.schedule_pause_layout_switch(true, ON, schedule))
 				helpers.assert_eq(layout.scope_pending(), false)
 			end
+			helpers.assert_eq(world.errors, 3, "each is told")
 			held_dispatch()
 			helpers.assert_eq(#world.switches, 0)
 			helpers.assert_nil(layout.schedule_pause_layout_switch(true, nil, held()))
@@ -146,6 +160,7 @@ helpers.describe("keyboard layout: the pause and resume switch", function()
 				local schedule, queue = held()
 				layout.schedule_pause_layout_switch(true, ON, schedule)
 				queue[1]()
+				helpers.assert_eq(world.errors, 1)
 				helpers.assert_eq(layout.scope_pending(), true)
 				helpers.assert_eq(layout.apply_scope({}, {}), false)
 				helpers.assert_eq(layout.restore_scope({}, {}), false)
@@ -203,7 +218,7 @@ helpers.describe("keyboard layout: the scope policy", function()
 			local ok, detail = pcall(layout.apply_scope, state,
 				{ { section = "layout", key = "on_pause", value = "Bepo" }, { section = "llm", key = "enabled", value = true } })
 			helpers.assert_eq(ok, false)
-			helpers.assert_contains(tostring(detail), "llm.enabled")
+			helpers.assert_contains(tostring(detail), "unexpected layout scope field: llm.enabled")
 			helpers.assert_eq(state.layout_on_pause, "French")
 		end)
 	end)

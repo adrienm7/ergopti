@@ -182,7 +182,7 @@ key size)` per axis, lateral ×2.0, vertical pinky 1.6 / ring 1.3 / middle 1.1
   and its per-finger tables, read on its site for texts written to isolate
   each term (`the`, `ee`, `th⏎⏎e`, `e␣`, one character at a time…) and for 14
   of its preset texts (2026-11-18). Its layout names map to our library in
-  `tools/dev/analyser-reference/klanext.json`.
+  `tools/dev/measure/klanext-reference.json`.
 - **Formula.** Lower is better, Overall = Distance + Same Finger + Same Hand,
   each over N, the characters of the text: Enter, Tab and the characters it
   cannot type included (they type nothing but count; one it cannot type joins
@@ -220,7 +220,7 @@ key size)` per axis, lateral ×2.0, vertical pinky 1.6 / ring 1.3 / middle 1.1
   rows, no Enter repeats): 4.96 % on average, 10.9 % at most. Gate: 11 of
   KLAnext's own values on short texts (Enter repeats, Tab, Shift, Space
   thumb, a character it cannot type, CR LF, Dvorak's number row), within the
-  0.005 of its rounding. `tools/dev/verify-analyser-scores.cjs` re-measures
+  0.005 of its rounding. `tools/dev/measure/verify-analyser-scores.cjs` re-measures
   the presets (it downloads them; their licence is unknown, so they are never
   stored here).
 
@@ -333,7 +333,8 @@ quiz, jumping!` on ten and twelve lines (across spaces and punctuation), ten
 - **Formula.** `3·finger speed + 1·LSB % + 0.3·|right index % − left index %|`,
   lower is better. Finger speed: `800 · Σ (SFB + 0.5·DSFB)·(1.4·dx² + dy² +
 0.02) / speed of the finger / letters` (speeds 1.5 / 3.6 / 4.8 / 5.5 from
-  pinky to index); LSB: adjacent fingers two columns or more apart. Corpus:
+  pinky to index); LSB: the middle and index fingers, or the pinky and ring
+  fingers, two columns or more apart (the ring and middle fingers never count). Corpus:
   lower case, `? : _ "` folded, only `a-z , . / ; - '` kept, anything else
   resets. Its ortho grid and column fingering (the layout's angle mod kept);
   base layer only.
@@ -637,10 +638,10 @@ all`, 2 decimals) on every built-in corpus, 2026-11-25: its 102 layouts
 
 ## Checking against the real tools
 
-`node tools/dev/verify-analyser-scores.cjs [--verbose]` (maintainer tool, needs
+`node tools/dev/measure/verify-analyser-scores.cjs [--verbose]` (maintainer tool, needs
 the network; never in CI) downloads KLAnext's presets and prints, per preset
 and layout, the gap to KLAnext's numbers recorded in
-`tools/dev/analyser-reference/klanext.json`, with our library's layouts and
+`tools/dev/measure/klanext-reference.json`, with our library's layouts and
 with KLAnext's own layout definitions. With `--oxeylyzer=<exe>
 --oxeylyzer-data=<its data folder>` it also runs a local Oxeylyzer build on our
 corpus texts (without the network, a checkout of its `data-files` branch with a

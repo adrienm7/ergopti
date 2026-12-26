@@ -49,7 +49,7 @@ ce qui a été vu.
 
 ## To confirm on Linux
 
-Every open line carries a `field-point` id; one `bash tools/dev/collect-linux-field-report.sh` run (or Débogage ›
+Every open line carries a `field-point` id; one `bash tools/dev/field-report/collect-linux-field-report.sh` run (or Débogage ›
 « Lancer le field report (tous les tests) », which runs the daemon's steps without the collector) answers each
 of them in `docs/field-reports/linux-<stamp>/todo_summary.md` (probe steps read the session, guided steps prompt the
 gestures in the terminal): coverage table, verdicts and what no run can test in
@@ -264,6 +264,8 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       driver's main loop, after the saved read is shown (0.75 s warm and 4.5 s with a cold page cache on a 1.1 GB
       Windows image); time how long typing stalls then on the largest store at hand, warm and after
       `echo 3 > /proc/sys/vm/drop_caches`. Past about one second, open an issue to move the read off the main loop.
+      « Partir de » (2026-12-25): save two layouts, choose « Nouvelle »: both are first in the list, « Ouvrir cette
+      disposition » opens one under its own name and saving updates that file, not a copy.
 - [ ] <!-- field-point: direct_xkb_levels --> Direct XKB compiler: the XKB export of
       `_shared/tests/corpus/layouts/source/direct_levels.toml` installed with the user layout installer types a, α
       (Right Ctrl, XKB's fifth level), æ (AltGr) and β (Right Ctrl) on a real GNOME or KDE session.

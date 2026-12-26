@@ -437,7 +437,6 @@ local function new_converter(layout, keycodes, hints, keysyms, private_states, p
 	local self = setmetatable({}, Converter)
 	self.layout = layout
 	self.type_name = plan.name
-	self.levels = plan.levels
 	-- Dead states whose trigger is borrowed instead of standard, see M.convert.
 	self.private_states = private_states
 	self.keycodes = keycodes
@@ -545,38 +544,27 @@ function Converter:state_keysyms(action_id)
 	if not has_base then return typed end
 	local result = { base }
 	for _, keysym in ipairs(typed) do
-		if keysym ~= base and (self.dead_trigger_values[keysym] or self:is_base_level_only_keysym(keysym)) then
-			result[#result + 1] = keysym
-		end
+		if keysym ~= base then result[#result + 1] = keysym end
 	end
 	return result
 end
 
---- True when `keysym` is what a base_level_only text (the magic key) types.
-function Converter:is_base_level_only_keysym(keysym)
-	for text in pairs(self.base_level_only) do
-		if ulen(text) == 1 and self:text_keysym(text) == keysym then return true end
-	end
-	return false
+--- The keysym a dead key can send without borrowing one.
+--- @return string|nil keysym nil for a state that keeps none of its own, see M.convert.
+function Converter:own_trigger(state)
+	if self.private_states[state] then return nil end
+	local terminator = self.layout.terminators[state] or ""
+	if self.borrowed.has(terminator) then return self.borrowed.get(terminator) end
+	if KNOWN_DEAD_KEYSYMS["dead_" .. state] then return "dead_" .. state end
+	if DEAD_KEYSYMS_BY_TERMINATOR[terminator] then return DEAD_KEYSYMS_BY_TERMINATOR[terminator] end
+	local named = ulen(terminator) == 1 and self.keysyms[terminator]
+	return named and not self.taken[named] and named or nil
 end
 
 --- Keysym a dead key entering `state` produces.
 function Converter:dead_trigger(state)
 	if self.dead_triggers[state] ~= nil then return self.dead_triggers[state] end
-	local terminator = self.layout.terminators[state] or ""
-	local keysym = nil
-	if self.private_states[state] then
-		keysym = nil
-	elseif self.borrowed.has(terminator) then
-		keysym = self.borrowed.get(terminator)
-	elseif KNOWN_DEAD_KEYSYMS["dead_" .. state] then
-		keysym = "dead_" .. state
-	elseif DEAD_KEYSYMS_BY_TERMINATOR[terminator] then
-		keysym = DEAD_KEYSYMS_BY_TERMINATOR[terminator]
-	elseif ulen(terminator) == 1 and self.keysyms[terminator] then
-		local named = self.keysyms[terminator]
-		if not self.taken[named] then keysym = named end
-	end
+	local keysym = self:own_trigger(state)
 	if keysym == nil or self.dead_trigger_values[keysym] then keysym = self:borrow() end
 	self.taken[keysym] = true
 	self.dead_triggers[state] = keysym
@@ -768,10 +756,6 @@ function Converter:compose()
 	end
 
 	local explicit = self:explicit_state_keysyms()
-	local chain_heads = {}
-	for _, seqs in pairs(sequences) do
-		for _, seq in ipairs(seqs) do chain_heads[table.concat(seq, " ")] = true end
-	end
 	local first = true
 	local emitted = {}
 	local conflicts = {}
@@ -801,12 +785,10 @@ function Converter:compose()
 				end
 				if is_printable(terminator) then
 					local explicit_here = explicit[state] or {}
-					local prefix_key = table.concat(prefix, " ")
 					for _, pair in ipairs(self:typed_texts()) do
 						local keysym, text = pair[1], pair[2]
 						local sequence = head .. " <" .. keysym .. ">"
-						if emitted[sequence] == nil and not explicit_here[keysym]
-							and not chain_heads[prefix_key .. " " .. keysym] then
+						if emitted[sequence] == nil and not explicit_here[keysym] then
 							emitted[sequence] = terminator .. text
 							lines[#lines + 1] = sequence .. "\t: " .. compose_string(terminator .. text)
 						end
@@ -839,21 +821,16 @@ function Converter:shadowed_states(extended)
 	return found
 end
 
---- { keysym, text } of every key/level typing text, in keyboard order. Inside a dead
+--- { keysym, text } of every key/level typing text, in keyboard order, one keysym as
+--- often as it is typed: compose() writes its first. Inside a dead
 --- state macOS types the dead key's terminator then what a key with no composition
 --- there types; compose() writes that fallback explicitly, since native Compose would
 --- cancel the sequence instead. Twin of _typed_texts in keylayout_to_xkb.py.
 function Converter:typed_texts()
-	local found, seen = {}, {}
+	local found = {}
 	for _, key in ipairs(self.keycodes) do
 		for _, cell in ipairs(self.grid[key[1]]) do
-			if cell.kind == "text" then
-				local keysym = self:text_keysym(cell.text)
-				if not seen[keysym] then
-					seen[keysym] = true
-					found[#found + 1] = { keysym, cell.text }
-				end
-			end
+			if cell.kind == "text" then found[#found + 1] = { self:text_keysym(cell.text), cell.text } end
 		end
 	end
 	return found
@@ -964,17 +941,13 @@ local function convert_once(canonical, options, private_states)
 		local rows_report = options.rows ~= nil and converter:apply_rows(options.rows) or nil
 		-- Dead triggers first, in state order, so borrowed keysyms do not depend on the
 		-- order keys happen to be listed in.
-		local states, seen = {}, {}
+		local dead = {}
 		for _, key in ipairs(options.keycodes) do
 			for _, cell in ipairs(converter.grid[key[1]]) do
-				if cell.kind == "dead" and not seen[cell.state] then
-					seen[cell.state] = true
-					states[#states + 1] = cell.state
-				end
+				if cell.kind == "dead" then dead[cell.state] = true end
 			end
 		end
-		table.sort(states)
-		for _, state in ipairs(states) do converter:dead_trigger(state) end
+		for _, state in ipairs(TableUtil.sorted_keys(dead)) do converter:dead_trigger(state) end
 		local symbols_text = converter:symbols(options.template, options.layout_id, options.display_name,
 			options.level5 and options.level5.keys)
 		local compose_text = converter:compose()

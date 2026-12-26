@@ -1,0 +1,1863 @@
+package keyboard;
+
+import android.content.*;
+import android.graphics.*;
+import android.os.*;
+import android.text.*;
+import android.view.*;
+import android.view.inputmethod.*;
+import android.widget.*;
+import java.io.*;
+import org.junit.*;
+import org.junit.runner.RunWith;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
+
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = 34)
+public class KeyboardTest {
+
+	static class Fake extends BaseInputConnection {
+
+		final Editable e = Editable.Factory.getInstance().newEditable("");
+
+		Fake(View v) {
+			super(v, true);
+			Selection.setSelection(e, 0);
+		}
+
+		public Editable getEditable() {
+			return e;
+		}
+
+		public boolean commitContent(android.view.inputmethod.InputContentInfo x, int f, Bundle o) {
+			sent = x.getContentUri();
+			return true;
+		}
+
+		public boolean sendKeyEvent(KeyEvent k) {
+			if (k.getAction() == 0) {
+				int p = Selection.getSelectionEnd(e);
+				if (k.getKeyCode() == 67 && p > 0) e.delete(Character.isLowSurrogate(e.charAt(p - 1)) ? p - 2 : p - 1, p);
+				if (k.getKeyCode() == 112 && p < e.length()) e.delete(p, p + 1);
+				if (k.getKeyCode() == 21) Selection.setSelection(e, Math.max(0, p - 1));
+				if (k.getKeyCode() == 22) Selection.setSelection(e, Math.min(e.length(), p + 1));
+			}
+			return true;
+		}
+
+		public int getCursorCapsMode(int m) {
+			return TextUtils.getCapsMode(e, Selection.getSelectionEnd(e), m);
+		}
+	}
+
+	static android.net.Uri sent;
+
+	static class K extends Clavier {
+
+		Fake f;
+		EditorInfo i = new EditorInfo();
+
+		{
+			i.inputType =
+				InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_MULTI_LINE;
+			i.imeOptions = EditorInfo.IME_ACTION_NONE;
+		}
+
+		public InputConnection getCurrentInputConnection() {
+			return f;
+		}
+
+		public EditorInfo getCurrentInputEditorInfo() {
+			return i;
+		}
+
+		public boolean isInputViewShown() {
+			return true;
+		}
+
+		public void sendDownUpKeyEvents(int c) {
+			f.sendKeyEvent(new KeyEvent(0, c));
+			f.sendKeyEvent(new KeyEvent(1, c));
+		}
+	}
+
+	K k;
+	KeyboardView v;
+	FrameLayout fr;
+	int W;
+
+	void start(int w) {
+		W = w;
+		k = Robolectric.buildService(K.class).create().get();
+		k.f = new Fake(new View(k));
+		fr = (FrameLayout) k.onCreateInputView();
+		lay();
+		k.onStartInput(k.i, false);
+		v = (KeyboardView) fr.getChildAt(1);
+		k.onStartInputView(k.i, false);
+		lay();
+	}
+
+	void lay() {
+		fr.measure(
+			View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(3000, View.MeasureSpec.AT_MOST)
+		);
+		fr.layout(0, 0, fr.getMeasuredWidth(), fr.getMeasuredHeight());
+	}
+
+	void shot(View x, String n) throws Exception {
+		Bitmap b = Bitmap.createBitmap(x.getWidth(), x.getHeight(), Bitmap.Config.ARGB_8888);
+		x.draw(new Canvas(b));
+		try (FileOutputStream o = new FileOutputStream("out/shots/" + n + ".png")) {
+			b.compress(Bitmap.CompressFormat.PNG, 100, o);
+		}
+	}
+
+	Object g(String n) throws Exception {
+		java.lang.reflect.Field f = KeyboardView.class.getDeclaredField(n);
+		f.setAccessible(true);
+		return f.get(v);
+	}
+
+	void ev(int a, float x, float y) {
+		long t = SystemClock.uptimeMillis();
+		MotionEvent e = MotionEvent.obtain(t, t, a, x, y, 0);
+		v.dispatchTouchEvent(e);
+		e.recycle();
+	}
+
+	float[] at(int kind, String code) throws Exception {
+		for (Board.Key q : ((Board) g("board")).keys)
+			if (q.kind == kind && (code == null || code.equals(q.code))) return new float[] {
+				(float) g("side") + (q.x + q.w / 2) * (float) g("unit"),
+				(float) g("bar") + (q.y + q.h / 2) * (float) g("rowH"),
+			};
+		throw new RuntimeException(kind + code);
+	}
+
+	void tap(int kind, String code) throws Exception {
+		float[] p = at(kind, code);
+		ev(0, p[0], p[1]);
+		ev(1, p[0], p[1]);
+		lay();
+	}
+
+	void chars(String s) throws Exception {
+		Layout l = (Layout) g("layout");
+		for (int i = 0; i < s.length(); i++) {
+			String c = s.substring(i, i + 1);
+			if (c.equals(" ")) {
+				tap(5, null);
+				continue;
+			}
+			if (c.equals("★")) {
+				tap(8, null);
+				continue;
+			}
+			boolean ok = false;
+			for (int lv : new int[] { 0, 1, 2 })
+				for (Board.Key q : ((Board) g("board")).keys)
+					if (!ok && q.kind == 0 && c.equals(l.at(q.code, lv))) {
+						int sh = v.shift;
+						if (lv == 1 && sh == 0) tap(2, null);
+						if (lv == 2) tap(3, null);
+						if (lv != 1 && sh == 1) v.shift = 0;
+						tap(0, q.code);
+						ok = true;
+					}
+			if (!ok) throw new RuntimeException("no " + c);
+		}
+	}
+
+	void eq(String w) {
+		Assert.assertEquals(w, k.f.e.toString());
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void open() throws Exception {
+		start(1838);
+		shot(fr, "hands");
+		Store.prefs(k).edit().putString("shapeOpen", "iso").putString("lastOpen", "show").commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		chars("bjr");
+		shot(fr, "open_night");
+		chars("★");
+		eq("bonjour");
+		chars(" il etait mel ");
+		eq("bonjour il était Je te rappelle dans cinq minutes. ");
+		tap(6, null);
+		eq("bonjour il était mel ");
+		tap(6, null);
+		eq("bonjour il était mel");
+		tap(0, "Backslash");
+		chars("a");
+		eq("bonjour il était melâ");
+		tap(14, null);
+		eq("bonjour il était ");
+		tap(14, null);
+		eq("bonjour il ");
+		chars("zz★");
+		eq("bonjour il zzz");
+		k.tool(8);
+		lay();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "emoji");
+		k.emoji("😀");
+		k.close();
+		tap(6, null);
+		tap(3, null);
+		chars("s");
+		tap(3, null);
+		tap(3, null);
+		tap(0, "KeyJ");
+		tap(0, "KeyK");
+		tap(3, null);
+		Assert.assertEquals(0, v.alt);
+		eq("bonjour il zzz(()");
+		float[] p = at(0, "KeyD");
+		ev(0, p[0], p[1]);
+		ShadowLooper.idleMainLooper(400, java.util.concurrent.TimeUnit.MILLISECONDS);
+		shot(fr, "long");
+		ev(1, p[0], p[1]);
+		Store.prefs(k).edit().putBoolean("digitsOpen", false).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "open_nodigits");
+		tap(4, null);
+		tap(1, "7");
+		shot(fr, "open_sym");
+		Assert.assertTrue(k.f.e.toString().contains("7"));
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void momentary() throws Exception {
+		start(1838);
+		v.shift = 0;
+		Store.prefs(k).edit().putBoolean("momentary", true).putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		float[] a = at(3, null),
+			n = at(0, "KeyJ");
+		long t = SystemClock.uptimeMillis();
+		MotionEvent.PointerProperties[] pp = { new MotionEvent.PointerProperties(), new MotionEvent.PointerProperties() };
+		pp[0].id = 0;
+		pp[1].id = 1;
+		MotionEvent.PointerCoords[] pc = { new MotionEvent.PointerCoords(), new MotionEvent.PointerCoords() };
+		pc[0].x = a[0];
+		pc[0].y = a[1];
+		pc[1].x = n[0];
+		pc[1].y = n[1];
+		ev(0, a[0], a[1]);
+		Assert.assertEquals(1, v.alt);
+		for (int i = 0; i < 2; i++) {
+			v.dispatchTouchEvent(MotionEvent.obtain(t, t, 5 | (1 << 8), 2, pp, pc, 0, 0, 1, 1, 0, 0, 0, 0));
+			v.dispatchTouchEvent(MotionEvent.obtain(t, t, 6 | (1 << 8), 2, pp, pc, 0, 0, 1, 1, 0, 0, 0, 0));
+		}
+		eq("((");
+		Assert.assertEquals(1, v.alt);
+		ev(1, a[0], a[1]);
+		Assert.assertEquals(0, v.alt);
+		tap(0, "KeyJ");
+		eq("((s");
+		tap(2, null);
+		tap(0, "KeyJ");
+		tap(0, "KeyJ");
+		eq("((sSs");
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void phys() throws Exception {
+		start(1838);
+		k.onKeyDown(KeyEvent.KEYCODE_Q, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_Q, 0, 0, 1, 16));
+		k.onKeyDown(KeyEvent.KEYCODE_E, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_E, 0, KeyEvent.META_SHIFT_ON, 1, 18));
+		eq("èO");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void folded() throws Exception {
+		start(1170);
+		shot(fr, "folded");
+		Store.choose(k, "azerty");
+		ShadowLooper.idleMainLooper();
+		lay();
+		chars("coeur ");
+		eq("cœur ");
+		shot(fr, "folded_azerty");
+		k.list();
+		lay();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "list");
+		k.list();
+		Bitmap b = Bitmap.createBitmap(800, 500, Bitmap.Config.ARGB_8888);
+		Canvas c = new Canvas(b);
+		Paint q = new Paint();
+		q.setShader(new LinearGradient(0, 0, 800, 500, 0xffff8a00, 0xff4b2bd6, Shader.TileMode.CLAMP));
+		c.drawPaint(q);
+		try (FileOutputStream o = new FileOutputStream(Fond.file(k))) {
+			b.compress(Bitmap.CompressFormat.PNG, 100, o);
+		}
+		Store.prefs(k)
+			.edit()
+			.putString("theme", "custom")
+			.putString("back", "image")
+			.putLong("backAt", 5)
+			.putInt("solid", 45)
+			.putInt("round", 20)
+			.putInt("space", 8)
+			.commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "folded_image");
+	}
+
+	Reglages page() {
+		org.robolectric.android.controller.ActivityController<Reglages> c = Robolectric.buildActivity(
+			Reglages.class
+		).setup();
+		return c.get();
+	}
+
+	void tabs(String n) throws Exception {
+		Reglages a = page();
+		ViewGroup all = (ViewGroup) ((ViewGroup) a.findViewById(android.R.id.content)).getChildAt(0);
+		for (int i = -1; i < Reglages.PAGES.length; i++) {
+			if (i < 0 && n.contains("open")) continue;
+			a.show(i);
+			ShadowLooper.idleMainLooper();
+			all.measure(
+				View.MeasureSpec.makeMeasureSpec(all.getWidth(), View.MeasureSpec.EXACTLY),
+				View.MeasureSpec.makeMeasureSpec(all.getHeight(), View.MeasureSpec.EXACTLY)
+			);
+			all.layout(0, 0, all.getWidth(), all.getHeight());
+			shot(all, n + (i + 1));
+		}
+		a.show(3);
+		a.onBackPressed();
+		Assert.assertEquals(n.contains("open"), a.isFinishing());
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void app() throws Exception {
+		Store.prefs(RuntimeEnvironment.getApplication()).edit().putString("theme", "custom").commit();
+		tabs("app");
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void appOpen() throws Exception {
+		tabs("appopen");
+	}
+
+	float x(String c) throws Exception {
+		return at(0, c)[0];
+	}
+
+	boolean has(String c) throws Exception {
+		for (Board.Key q : ((Board) g("board")).keys) if (c.equals(q.code)) return true;
+		return false;
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void columns() throws Exception {
+		start(1170);
+		for (String l : Board.LAST)
+			for (String m : Board.MIDDLE) {
+				Store.prefs(k).edit().putString("lastFold", l).putString("middleFold", m).commit();
+				ShadowLooper.idleMainLooper();
+				lay();
+				shot(fr, "col_" + l + "_" + m);
+				Assert.assertEquals(l + m, !l.equals("hide"), has("BracketRight"));
+				Assert.assertEquals(l + m, !m.equals("hide"), has("KeyB"));
+				if ((l.equals("show") || l.equals("hide")) && !m.equals("inline")) {
+					Assert.assertEquals(l + m, x("KeyJ"), x("KeyM"), 2);
+					Assert.assertEquals(l + m, x("KeyK"), x("Comma"), 2);
+					Assert.assertEquals(l + m, x("KeyF"), x("KeyC"), 2);
+				}
+				if (m.equals("right") && l.equals("show")) Assert.assertTrue(x("KeyB") > x("Slash"));
+			}
+		String[] order = {
+			"third B A",
+			"third-swapped A B",
+			"left B A",
+			"left-swapped A B",
+			"sides B A",
+			"sides-swapped A B",
+		};
+		for (String o : order) {
+			String[] w = o.split(" ");
+			Store.prefs(k).edit().putString("lastFold", w[0]).putString("middleFold", "right").commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			float low = x("Backslash"),
+				up = x("BracketRight"),
+				from = x("IntlBackslash"),
+				to = x("KeyB");
+			boolean swapped = w[1].equals("A");
+			Assert.assertEquals(o, swapped, up < low);
+			Assert.assertEquals(o, w[0].startsWith("third"), Math.min(low, up) > to);
+			Assert.assertEquals(o, w[0].startsWith("left"), Math.max(low, up) < from);
+		}
+		String[] names = Board.lastNames((Layout) g("layout"));
+		Assert.assertEquals("3e rangée : « ^ » à gauche, « ¨ » à droite", names[6]);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void looks() throws Exception {
+		start(1170);
+		for (String s : KeyboardView.LOOKS) {
+			Store.prefs(k).edit().putString("look", s).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "look_" + s);
+		}
+		Bottom.Cell c = new Bottom.Cell(Bottom.TEXT, 1.3f);
+		c.text = "a, b: c|d = €";
+		c.label = "moi";
+		java.util.List<Bottom.Cell> r = Bottom.parse(Bottom.COMPACT);
+		r.add(1, c);
+		String w = Bottom.write(r);
+		Assert.assertEquals(c.text, Bottom.parse(w).get(1).text);
+		r.add(2, new Bottom.Cell("voice", 1));
+		r.add(new Bottom.Cell("settings", 1));
+		int tall = fr.getHeight();
+		Store.prefs(k)
+			.edit()
+			.putString("look", "relief")
+			.putString("rowFold", Bottom.write(r))
+			.putBoolean("bar", false)
+			.putBoolean("bumps", true)
+			.putBoolean("capitals", true)
+			.putInt("lines", 14)
+			.putString("font", "serif")
+			.commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		Assert.assertTrue(fr.getHeight() < tall);
+		shot(fr, "look_own");
+		tap(Board.TEXT, c.text);
+		eq(c.text);
+		at(Board.VOICE, null);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void habits() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		chars("la  le");
+		eq("la. le");
+		Store.prefs(k).edit().putBoolean("point", false).putBoolean("undo", false).commit();
+		ShadowLooper.idleMainLooper();
+		k.f.e.clear();
+		chars("la  bjr★");
+		eq("la  bonjour");
+		tap(6, null);
+		eq("la  bonjou");
+		Store.prefs(k).edit().putInt("tips", 0).commit();
+		ShadowLooper.idleMainLooper();
+		chars(" bjr");
+		Assert.assertEquals("", bar());
+	}
+
+	@Test
+	public void backup() throws Exception {
+		Context c = RuntimeEnvironment.getApplication();
+		SharedPreferences p = Store.prefs(c);
+		p.edit()
+			.putInt("round", 20)
+			.putBoolean("bar", false)
+			.putString("mine", "a = b\n")
+			.putString("back", "image")
+			.commit();
+		String s = Backup.write(c);
+		Assert.assertFalse(s.contains("\"back\""));
+		p.edit().putInt("round", 3).putInt("space", 9).commit();
+		Backup.read(c, s);
+		Assert.assertEquals(20, p.getInt("round", 0));
+		Assert.assertFalse(p.getBoolean("bar", true));
+		Assert.assertFalse(p.contains("space"));
+		Assert.assertEquals("image", p.getString("back", ""));
+		p.edit().putInt("round", 4).commit();
+		try {
+			Backup.read(c, s.replace("\"texts\": {", "\"texts\": {\"layout\":\"nope\","));
+			Assert.fail();
+		} catch (org.json.JSONException e) {}
+		Assert.assertEquals(4, p.getInt("round", 0));
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void shapes() throws Exception {
+		start(1838);
+		for (String s : Store.SHAPES) {
+			Store.prefs(k).edit().putString("shapeOpen", s).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "shape_" + s);
+		}
+		Store.prefs(k)
+			.edit()
+			.putString("shapeOpen", "corne")
+			.putInt("widthOpen", 70)
+			.putInt("handOpen", 2)
+			.putString("own_ergopti", "{\"KeyJ\":[\"k!\",null,null,null]}")
+			.commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "shape_hand");
+		v.shift = 0;
+		tap(0, "KeyJ");
+		eq("k!");
+	}
+
+	static void idle() throws Exception {
+		for (int i = 0; i < 40; i++) {
+			Thread.sleep(20);
+			ShadowLooper.idleMainLooper();
+		}
+	}
+
+	Object f(Object o, String n) throws Exception {
+		java.lang.reflect.Field f = Clavier.class.getDeclaredField(n);
+		f.setAccessible(true);
+		return f.get(o);
+	}
+
+	String bar() {
+		StringBuilder b = new StringBuilder();
+		for (Tip t : v.tips) b.append(t.hint).append(":").append(t.label).append(";");
+		return b.toString();
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void words() throws Exception {
+		start(1838);
+		idle();
+		chars("bonj");
+		Assert.assertTrue(bar(), bar().contains(":bonjour;"));
+		v.tips.get(0).run();
+		eq("bonjour ");
+		chars("j'etai");
+		shot(fr, "words");
+		for (Tip t : v.tips)
+			if (t.label.equals("étais")) {
+				t.run();
+				break;
+			}
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().matches("bonjour j.étais "));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void clips() throws Exception {
+		start(1170);
+		android.content.ClipboardManager m = (android.content.ClipboardManager) k.getSystemService(
+			Context.CLIPBOARD_SERVICE
+		);
+		m.setPrimaryClip(ClipData.newPlainText("a", "premier texte"));
+		ClipData s = ClipData.newPlainText("a", "secret");
+		PersistableBundle x = new PersistableBundle();
+		x.putBoolean("android.content.extra.IS_SENSITIVE", true);
+		s.getDescription().setExtras(x);
+		m.setPrimaryClip(s);
+		m.setPrimaryClip(ClipData.newPlainText("a", "second"));
+		ShadowLooper.idleMainLooper();
+		k.captured();
+		Assert.assertEquals(Icons.CLIPS + ":second;", bar());
+		shot(fr, "clipbar");
+		v.tips.get(0).run();
+		eq("second");
+		Assert.assertEquals("", bar().replaceAll(":[^;]*;", ""));
+		Clips c = (Clips) f(k, "clips");
+		Assert.assertEquals(2, c.all.size());
+		c.all.get(1).pinned = true;
+		c.all.get(1).at -= 40L * 86400000;
+		c.save();
+		Clips again = new Clips(k);
+		Assert.assertEquals(2, again.all.size());
+		again.all.get(1).pinned = false;
+		again.save();
+		Assert.assertEquals(1, new Clips(k).all.size());
+		k.clips();
+		lay();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "clips");
+		k.close();
+		Store.prefs(k).edit().putInt("clipDays", -1).commit();
+		ShadowLooper.idleMainLooper();
+		Assert.assertFalse(Clips.file(k).exists());
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void capture() throws Exception {
+		start(1170);
+		File img = new File(k.getCacheDir(), "Screenshot_1.png");
+		Bitmap b = Bitmap.createBitmap(600, 900, Bitmap.Config.ARGB_8888);
+		b.eraseColor(0xff2266cc);
+		try (FileOutputStream o = new FileOutputStream(img)) {
+			b.compress(Bitmap.CompressFormat.PNG, 100, o);
+		}
+		Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Captures.PERMISSION);
+		Store.prefs(k).edit().putBoolean("captures", true).commit();
+		android.net.Uri u = ContentUris.withAppendedId(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, 7);
+		Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(u, () -> {
+			try {
+				return new FileInputStream(img);
+			} catch (IOException e) {
+				throw new RuntimeException(e);
+			}
+		});
+		android.database.MatrixCursor[] cur = { null };
+		org.robolectric.shadows.ShadowContentResolver.registerProviderInternal(
+			"media",
+			new ContentProvider() {
+				public boolean onCreate() {
+					return true;
+				}
+
+				public android.database.Cursor query(android.net.Uri q, String[] p, String s, String[] a, String o) {
+					android.database.MatrixCursor c = new android.database.MatrixCursor(p);
+					c.addRow(new Object[] { 7L, "/sdcard/DCIM/Screenshots/Screenshot_1.png", "image/png" });
+					return c;
+				}
+
+				public String getType(android.net.Uri q) {
+					return null;
+				}
+
+				public android.net.Uri insert(android.net.Uri q, ContentValues w) {
+					return null;
+				}
+
+				public int delete(android.net.Uri q, String s, String[] a) {
+					return 0;
+				}
+
+				public int update(android.net.Uri q, ContentValues w, String s, String[] a) {
+					return 0;
+				}
+			}
+		);
+		k.i.contentMimeTypes = new String[] { "image/*" };
+		k.onStartInputView(k.i, false);
+		idle();
+		Assert.assertTrue(bar(), bar().contains("Insérer la capture"));
+		lay();
+		shot(fr, "capture");
+		sent = null;
+		v.tips.get(0).run();
+		Assert.assertEquals(Partage.authority(k), sent.getAuthority());
+		ShadowLooper.idleMainLooper();
+		Assert.assertFalse(bar().contains("capture"));
+		Partage p = Robolectric.setupContentProvider(Partage.class);
+		try (InputStream in = new FileInputStream(p.openFile(sent, "r").getFileDescriptor())) {
+			Assert.assertEquals(0x89, in.read());
+		}
+		try {
+			p.openFile(android.net.Uri.parse("content://x/../shared_prefs/a"), "r");
+			Assert.fail();
+		} catch (FileNotFoundException e) {}
+		k.onStartInputView(k.i, false);
+		idle();
+		Assert.assertFalse(bar().contains("capture"));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void voice() throws Exception {
+		start(1170);
+		Shadows.shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(Dictee.PERMISSION);
+		org.robolectric.shadows.ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true);
+		chars("x");
+		k.voice();
+		ShadowLooper.idleMainLooper();
+		Assert.assertTrue(v.listening);
+		lay();
+		shot(fr, "voice");
+		k.heard("bonjour à", false);
+		k.heard("bonjour à tous", true);
+		eq("x bonjour à tous");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void swipe() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("swipe", true).putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		v.shift = 0;
+		float[] p = at(0, "KeyJ");
+		float h = (float) g("rowH");
+		ev(0, p[0], p[1]);
+		ev(2, p[0], p[1] - h);
+		ev(1, p[0], p[1] - h);
+		ev(0, p[0], p[1]);
+		ev(2, p[0], p[1] + h);
+		ev(1, p[0], p[1] + h);
+		tap(0, "KeyJ");
+		eq("S(s");
+	}
+
+	void tip(String typed, String hint, String label) throws Exception {
+		k.f.e.clear();
+		k.f.e.append(typed);
+		Selection.setSelection(k.f.e, typed.length());
+		k.onUpdateSelection(0, 0, typed.length(), typed.length(), -1, -1);
+		Assert.assertTrue(typed + " " + bar(), bar().startsWith(hint + ":" + label + ";"));
+		v.tips.get(0).run();
+		eq(label + " ");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void casing() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("words_fr", false).commit();
+		idle();
+		tip("ct", "ct★", "c’était");
+		tip("Ct", "Ct★", "C’était");
+		tip("CT", "CT★", "C’ÉTAIT");
+		tip("Bjr", "Bjr★", "Bonjour");
+		tip("BJR", "BJR★", "BONJOUR");
+		k.f.e.clear();
+		k.f.e.append("cT");
+		Selection.setSelection(k.f.e, 2);
+		k.onUpdateSelection(0, 0, 2, 2, -1, -1);
+		Assert.assertFalse(bar(), bar().contains("ct★") || bar().contains("cT★"));
+		k.f.e.clear();
+		k.f.e.append("CT");
+		Selection.setSelection(k.f.e, 2);
+		k.onUpdateSelection(0, 0, 2, 2, -1, -1);
+		lay();
+		shot(fr, "casing");
+		Store.prefs(k).edit().putBoolean("tipInput", true).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "casing_input");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void variant() throws Exception {
+		start(1170);
+		String r = Bottom.swap(Bottom.COMPACT, "shift", "enter");
+		Assert.assertNull(Bottom.swap("shift,space,back", "shift", "enter"));
+		Store.prefs(k).edit().putBoolean("deadFold", false).putString("rowFold", r).commit();
+		idle();
+		lay();
+		Board b = (Board) g("board");
+		Assert.assertEquals(11f, b.width, .01f);
+		for (Board.Key q : b.keys) Assert.assertFalse("Backslash".equals(q.code) || "BracketRight".equals(q.code));
+		Assert.assertTrue(at(Board.SHIFT, null)[0] > 1000);
+		Assert.assertTrue(at(Board.ENTER, null)[0] < 500);
+		shot(fr, "variant");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void models() throws Exception {
+		start(1170);
+		for (String[] m : Bottom.MODELS) {
+			Store.prefs(k).edit().putBoolean("deadFold", false).putString("rowFold", m[2]).commit();
+			idle();
+			v.shift = 0;
+			lay();
+			for (int q : new int[] { Board.SPACE, Board.BACK, Board.SHIFT, Board.STAR, Board.ENTER }) at(q, null);
+			shot(fr, "model_" + m[0].charAt(0));
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void icons() throws Exception {
+		start(1838);
+		StringBuilder r = new StringBuilder();
+		for (String id : Bottom.IDS) if (!id.equals("|")) r.append(id).append(":1,");
+		Store.prefs(k).edit().putString("rowOpen", r.toString()).putBoolean("words_fr", false).commit();
+		idle();
+		v.shift = 0;
+		lay();
+		shot(fr, "icons");
+	}
+
+	void many(int a, int n, float dx) throws Exception {
+		String[] c = { "KeyF", "KeyG", "KeyH" };
+		MotionEvent.PointerProperties[] pp = new MotionEvent.PointerProperties[n];
+		MotionEvent.PointerCoords[] pc = new MotionEvent.PointerCoords[n];
+		for (int i = 0; i < n; i++) {
+			pp[i] = new MotionEvent.PointerProperties();
+			pp[i].id = i;
+			pc[i] = new MotionEvent.PointerCoords();
+			float[] p = at(0, c[i]);
+			pc[i].x = p[0] + dx;
+			pc[i].y = p[1];
+		}
+		long t = SystemClock.uptimeMillis();
+		v.dispatchTouchEvent(MotionEvent.obtain(t, t, a, n, pp, pc, 0, 0, 1, 1, 0, 0, 0, 0));
+	}
+
+	void press(int n) throws Exception {
+		many(0, 1, 0);
+		for (int i = 1; i < n; i++) many(5 | (i << 8), i + 1, 0);
+	}
+
+	void lift(int n, float dx, int ms) throws Exception {
+		for (int i = n - 1; i > 0; i--) {
+			many(6 | (i << 8), i + 1, dx);
+			SystemClock.setCurrentTimeMillis(SystemClock.uptimeMillis() + ms);
+		}
+		many(1, 1, dx);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void gestures() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).putBoolean("words_fr", false).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		Layout l = (Layout) g("layout");
+		String two = l.at("KeyF", 0) + l.at("KeyG", 0);
+		press(2);
+		lift(2, 0, 10);
+		eq(two);
+		chars(" mot");
+		press(2);
+		many(2, 2, -200);
+		lift(2, -200, 10);
+		eq(two + " ");
+		Store.prefs(k)
+			.edit()
+			.putString(Gestes.key(2, Gestes.TAP), "text=Salut !")
+			.putString(Gestes.key(3, Gestes.RIGHT), "back")
+			.putString(Gestes.key(3, Gestes.TAP), "lock")
+			.commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		k.f.e.clear();
+		press(2);
+		lift(2, 0, 10);
+		eq("Salut !");
+		press(3);
+		many(2, 3, 200);
+		lift(3, 200, 10);
+		eq("Salut ");
+		press(3);
+		lift(3, 0, 10);
+		Assert.assertEquals(2, v.shift);
+		eq("Salut ");
+		v.shift = 0;
+		press(2);
+		lift(2, 0, 200);
+		eq("Salut " + two);
+		for (String a : Gestes.IDS)
+			if (!a.equals(Gestes.NONE) && !a.equals(Bottom.TEXT) && !a.equals("speak") && !a.equals("globe")) k.act(a);
+	}
+
+	void colors(String n) throws Exception {
+		Context c = RuntimeEnvironment.getApplication();
+		SharedPreferences p = Store.prefs(c);
+		Palette q = Palette.of(c);
+		Assert.assertEquals(q.page, c.getColor(R.color.page));
+		Assert.assertEquals(q.strong, c.getColor(R.color.accent));
+		for (String t : Palette.THEMES)
+			for (int[] s : Palette.SETS) {
+				p.edit().putString("theme", t).putInt("cBack", s[0]).putInt("cKey", s[1]).putInt("cHot", s[2]).commit();
+				q = Palette.of(c);
+				String w = n + t + Integer.toHexString(s[2]);
+				int[][] text = {
+					{ q.enterInk, q.enter },
+					{ q.contrastOnBack(), q.back },
+					{ q.text, q.page },
+					{ q.text, q.card },
+					{ q.help, q.card },
+					{ q.help, q.page },
+					{ q.strong, q.card },
+					{ q.strong, q.tint },
+				};
+				for (int[] x : text)
+					Assert.assertTrue(
+						w + Integer.toHexString(x[0]) + " on " + Integer.toHexString(x[1]) + " " + Palette.contrast(x[0], x[1]),
+						Palette.contrast(x[0], x[1]) >= Palette.TEXT - .05
+					);
+				int[][] sign = {
+					{ q.dim, q.key },
+					{ q.mark, q.key },
+					{ q.accentInk, q.accent },
+					{ q.strongInk, q.strong },
+					{ q.ink, q.key },
+					{ Palette.WHITE, q.deep },
+					{ q.paleInk, q.pale },
+				};
+				for (int[] x : sign)
+					Assert.assertTrue(
+						w + " sign " + Integer.toHexString(x[0]) + " on " + Integer.toHexString(x[1]),
+						Palette.contrast(x[0], x[1]) >= Palette.SIGN - .05
+					);
+			}
+	}
+
+	@Test
+	@Config(qualifiers = "notnight")
+	public void colorsDay() throws Exception {
+		colors("day ");
+	}
+
+	@Test
+	@Config(qualifiers = "night")
+	public void colorsNight() throws Exception {
+		colors("night ");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void spoken() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).putBoolean("words_fr", false).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		lay();
+		shot(fr, "x");
+		android.view.accessibility.AccessibilityNodeProvider n = v.getAccessibilityNodeProvider();
+		int all = n.createAccessibilityNodeInfo(-1).getChildCount(),
+			letter = -1,
+			up = -1;
+		Assert.assertTrue(all > 45);
+		for (int i = 0; i < all; i++) {
+			android.view.accessibility.AccessibilityNodeInfo x = n.createAccessibilityNodeInfo(i);
+			String s = x.getContentDescription().toString();
+			Assert.assertFalse("" + i, s.isEmpty());
+			if (s.equals("n")) letter = i;
+			if (s.equals("Majuscule")) up = i;
+		}
+		n.performAction(letter, 16, null);
+		eq("n");
+		n.performAction(up, 16, null);
+		Assert.assertEquals("Majuscule, active", n.createAccessibilityNodeInfo(up).getContentDescription());
+		Assert.assertEquals("N majuscule", n.createAccessibilityNodeInfo(letter).getContentDescription());
+		Rect r = new Rect();
+		n.createAccessibilityNodeInfo(letter).getBoundsInParent(r);
+		long t = SystemClock.uptimeMillis();
+		for (int a : new int[] { 9, 7, 10 }) v.dispatchHoverEvent(MotionEvent.obtain(t, t, a, r.centerX(), r.centerY(), 0));
+		eq("nN");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void aim() throws Exception {
+		start(1170);
+		idle();
+		Store.prefs(k).edit().putBoolean("caps", false).putString(Clavier.CORRECT, "off").commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		lay();
+		chars("bonjo");
+		float[] a = at(0, "KeyR"),
+			b = at(0, "KeyF");
+		Layout l = (Layout) g("layout");
+		String u = null,
+			no = null;
+		for (Board.Key q : ((Board) g("board")).keys) if ("u".equals(q.kind == 0 ? l.at(q.code, 0) : null)) u = q.code;
+		float[] p = at(0, u);
+		float w = (float) g("unit");
+		String side = null;
+		for (Board.Key q : ((Board) g("board")).keys)
+			if (q.kind == 0 && Math.abs(at(0, q.code)[0] - p[0] - w) < 2 && Math.abs(at(0, q.code)[1] - p[1]) < 2) side =
+				q.code;
+		float[] n = at(0, side);
+		String other = l.at(side, 0);
+		float x = n[0] - w * .4f;
+		ev(0, x, n[1]);
+		ev(1, x, n[1]);
+		eq("bonjou");
+		tap(6, null);
+		ev(0, n[0], n[1]);
+		ev(1, n[0], n[1]);
+		eq("bonjo" + other);
+		tap(6, null);
+		Store.prefs(k).edit().putInt("reach", 0).commit();
+		ShadowLooper.idleMainLooper();
+		ev(0, x, n[1]);
+		ev(1, x, n[1]);
+		eq("bonjo" + other);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void launcherIcon() throws Exception {
+		Context c = RuntimeEnvironment.getApplication();
+		android.graphics.drawable.AdaptiveIconDrawable icon =
+			(android.graphics.drawable.AdaptiveIconDrawable) c.getDrawable(R.mipmap.icon);
+		Bitmap b = Bitmap.createBitmap(432, 432, Bitmap.Config.ARGB_8888);
+		icon.setBounds(0, 0, 432, 432);
+		icon.draw(new Canvas(b));
+		try (FileOutputStream o = new FileOutputStream("out/shots/icon.png")) {
+			b.compress(Bitmap.CompressFormat.PNG, 100, o);
+		}
+		int star = b.getPixel(216, 216);
+		Assert.assertTrue(Palette.luminance(star) < .1);
+		Assert.assertNotEquals(star, b.getPixel(216, 340));
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void center() throws Exception {
+		start(1838);
+		for (String shape : Store.SHAPES)
+			for (String[] m : Center.MODELS) {
+				if (shape.equals("compact")) continue;
+				Store.prefs(k).edit().putString("shapeOpen", shape).putString("centerOpen", m[2]).commit();
+				ShadowLooper.idleMainLooper();
+				lay();
+				Board b = (Board) g("board");
+				int cells = 0;
+				for (Center.Row r : Center.parse(m[2]))
+					for (Bottom.Cell c : r.cells) cells += c.id.equals(Bottom.UP_DOWN) ? 2 : 1;
+				String w = shape + " " + m[0];
+				for (int i = 0; i < b.keys.size(); i++) {
+					Board.Key x = b.keys.get(i);
+					Assert.assertTrue(w, x.x > -.01f && x.x + x.w < b.width + .01f && x.y + x.h < b.height() + .01f);
+					if (i >= b.keys.size() - cells) for (int j = 0; j < i; j++) {
+						Board.Key y = b.keys.get(j);
+						Assert.assertFalse(
+							w + " " + x.kind + x.code + " on " + y.kind + y.code,
+							x.x + x.w > y.x + .01f && y.x + y.w > x.x + .01f && x.y + x.h > y.y + .01f && y.y + y.h > x.y + .01f
+						);
+					}
+				}
+				if (shape.equals("iso") || shape.equals("moonlander")) shot(fr, "center_" + shape + "_" + Center.model(m[2]));
+				Assert.assertEquals(m[2], Center.write(Center.parse(m[2])).replace(".0", ""), m[2].replace(".0", ""));
+			}
+		Store.prefs(k)
+			.edit()
+			.putString("shapeOpen", "iso")
+			.putString("centerOpen", Center.MODELS[6][2])
+			.putBoolean("caps", false)
+			.putBoolean("words_fr", false)
+			.commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		v.shift = 0;
+		k.f.e.append("un deux trois");
+		Selection.setSelection(k.f.e, 2);
+		tap(Board.DELETE_WORD, null);
+		eq("un trois");
+		tap(Board.DELETE, null);
+		eq("untrois");
+		tap(Board.UNDO, null);
+		Assert.assertEquals("Personnalisé", Center.name("back:3*2"));
+	}
+
+	/** One width on each side of Space, and Space wider and in the middle of the keyboard. */
+	void even(String shape) throws Exception {
+		Board b = (Board) g("board");
+		float y = 0,
+			from = 1e9f,
+			to = 0;
+		int spaces = 0;
+		for (Board.Key q : b.keys) if (q.kind == Board.SPACE) y = Math.max(y, q.y);
+		for (Board.Key q : b.keys)
+			if (q.y > y - .01f && q.kind == Board.SPACE) {
+				from = Math.min(from, q.x);
+				to = Math.max(to, q.x + q.w);
+				spaces++;
+			}
+		Assert.assertEquals(shape, b.width / 2, (from + to) / 2, .4f);
+		float[] one = { 0, 0 };
+		for (Board.Key q : b.keys) {
+			// What stands between the two hands is the user's own.
+			if (q.y < y - .01f || q.kind == Board.SPACE || (q.x > from && q.x < to)) continue;
+			int side = q.x < from ? 0 : 1;
+			if (one[side] == 0) one[side] = q.w;
+			Assert.assertEquals(shape, one[side], q.w, .01f);
+		}
+		if (spaces == 1) Assert.assertTrue(shape, to - from > Math.min(one[0], one[1]) * 1.4f);
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void evenOpen() throws Exception {
+		start(1838);
+		for (String shape : Store.SHAPES) {
+			Store.prefs(k).edit().putString("shapeOpen", shape).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			even(shape);
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void evenFolded() throws Exception {
+		start(1170);
+		for (String[] m : Bottom.MODELS) {
+			Store.prefs(k).edit().putString("rowFold", m[2]).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			even(m[0]);
+			shot(fr, "even_" + m[0].charAt(0));
+		}
+		tap(Board.ALT, null);
+		shot(fr, "even_alt");
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void modes() throws Exception {
+		start(1838);
+		Assert.assertEquals(Mode.SPLIT, Mode.now(Store.prefs(k), true));
+		float apart = x("KeyY") - x("KeyT");
+		k.act("hands");
+		ShadowLooper.idleMainLooper();
+		lay();
+		shot(fr, "mode_whole");
+		Assert.assertEquals(Mode.WHOLE, Mode.now(Store.prefs(k), true));
+		Assert.assertEquals(x("KeyT") - x("KeyR"), x("KeyY") - x("KeyT"), 2);
+		Assert.assertFalse(has("Backslash"));
+		Assert.assertTrue(apart > 1.5f * (x("KeyY") - x("KeyT")));
+		// Each mode keeps its own settings.
+		Store.prefs(k).edit().putInt("heightWhole", 70).commit();
+		ShadowLooper.idleMainLooper();
+		float tall = (float) g("rowH");
+		k.tool(8);
+		k.close();
+		k.act("hands");
+		ShadowLooper.idleMainLooper();
+		lay();
+		Assert.assertTrue(tall > (float) g("rowH"));
+		Store.prefs(k).edit().putString("shapeOpen", "compact").putInt("gapOpen", 25).commit();
+		for (int i = 0; i < Center.MODELS.length; i += 3) {
+			Store.prefs(k).edit().putString("centerOpen", Center.MODELS[i][2]).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "mode_split_" + i);
+			Assert.assertTrue(x("KeyY") - x("KeyT") > 2 * (x("KeyT") - x("KeyR")));
+			Assert.assertEquals(x("KeyJ"), x("KeyM"), 2);
+		}
+		Assert.assertEquals(Mode.NARROW, Mode.now(Store.prefs(k), false));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void mail() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("words_fr", false).commit();
+		ShadowLooper.idleMainLooper();
+		// In a sentence: the capital goes at the @, and no hotstring touches the rest.
+		Assert.assertEquals(1, v.shift);
+		k.value("E");
+		for (String c : "tait".split("")) k.value(c);
+		k.value("@");
+		eq("etait@");
+		lay();
+		shot(fr, "mail");
+		Assert.assertEquals("etait@gmail.com", v.tips.get(0).label);
+		for (String c : "exemple.fr".split("")) k.value(c);
+		k.value(" ");
+		eq("etait@exemple.fr ");
+		Assert.assertEquals("[etait@exemple.fr]", Mails.known(Store.prefs(k)).toString());
+		// A capital inside was meant; a mention alone is left as it is.
+		k.f.e.clear();
+		for (String c : "JeanP@".split("")) k.value(c);
+		eq("JeanP@");
+		k.f.e.clear();
+		k.value("@");
+		eq("@");
+		// In a field for an address: no capital, no space, the known one offered.
+		k.f.e.clear();
+		k.i.inputType =
+			InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
+		k.onStartInput(k.i, false);
+		k.onStartInputView(k.i, false);
+		Assert.assertEquals(0, v.shift);
+		Assert.assertEquals("etait@exemple.fr", v.tips.get(0).label);
+		v.tips.get(0).run();
+		k.value(" ");
+		eq("etait@exemple.fr");
+		// A field that asks for no learning, then a password: nothing is kept.
+		k.i.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
+		k.onStartInput(k.i, false);
+		k.f.e.clear();
+		for (String c : "x@exemple.fr".split("")) k.value(c);
+		k.onFinishInputView(true);
+		Assert.assertEquals(1, Mails.known(Store.prefs(k)).size());
+		EditorInfo hint = new EditorInfo();
+		hint.inputType = InputType.TYPE_CLASS_TEXT;
+		hint.hintText = "Votre e-mail";
+		Assert.assertTrue(Mails.field(hint));
+		hint.hintText = "Message";
+		Assert.assertFalse(Mails.field(hint));
+	}
+
+	void write(String t) {
+		for (int i = 0; i < t.length(); i++) k.value(t.substring(i, i + 1));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void learned() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("words_fr", false).putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		write("le Zorblax vert, ");
+		write("un zorb");
+		Assert.assertEquals("", bar());
+		write("i et le Zorblax vert ");
+		write("zor");
+		Assert.assertTrue(bar(), bar().contains(":Zorblax;"));
+		lay();
+		shot(fr, "learned");
+		v.tips.get(0).run();
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().endsWith("vert Zorblax "));
+		Assert.assertTrue(bar(), bar().contains(":vert;"));
+		// Kept on the phone, and forgotten on demand.
+		k.onFinishInputView(true);
+		Assert.assertEquals("[Zorblax, vert]", new Learned(k).known().toString());
+		// ★ ends the word only when asked to; Backspace gives back what was typed.
+		k.f.e.clear();
+		write("zor★");
+		eq("zorr");
+		Store.prefs(k).edit().putString(Learned.TAKE, "star").commit();
+		ShadowLooper.idleMainLooper();
+		k.f.e.clear();
+		write("zor★");
+		eq("Zorblax");
+		k.back();
+		eq("zor");
+		Store.prefs(k).edit().putString(Learned.TAKE, "space").commit();
+		ShadowLooper.idleMainLooper();
+		k.f.e.clear();
+		write("zor vert ");
+		eq("Zorblax vert ");
+		// Codes, passwords and fields without learning teach nothing.
+		k.f.e.clear();
+		write("abc123 abc123 abc123 ");
+		k.i.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
+		k.onStartInput(k.i, false);
+		write("secretix secretix secretix ");
+		k.i.inputType = InputType.TYPE_CLASS_TEXT;
+		k.i.imeOptions |= EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
+		k.onStartInput(k.i, false);
+		write("discret discret discret ");
+		k.onFinishInputView(true);
+		Assert.assertEquals(2, new Learned(k).known().size());
+		new Learned(k).forget("Zorblax");
+		Assert.assertEquals("[vert]", new Learned(k).known().toString());
+		Learned.clear(k);
+		Assert.assertEquals(0, new Learned(k).known().size());
+	}
+
+	void dressed(String when) throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		for (int i = 0; i < 9; i++) {
+			Store.prefs(k).edit().putString("theme", Palette.THEMES[i]).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "theme_" + when + "_" + i);
+		}
+		for (String style : Dress.STYLES) {
+			Store.prefs(k).edit().putString("theme", "system").putString("style", style).commit();
+			ShadowLooper.idleMainLooper();
+			v.shift = 0;
+			lay();
+			shot(fr, "style_" + when + "_" + style);
+			for (int kind = 0; kind < 30; kind++) for (boolean on : new boolean[] { true, false })
+				for (int at = 0; at < 5; at++) {
+					Dress d = Dress.of(style, v.colors, kind, at / 4f, on);
+					Assert.assertTrue(
+						style + kind + on + at + " " + Palette.contrast(d.ink, d.fill),
+						Palette.contrast(d.ink, d.fill) >= Palette.SIGN - .1
+					);
+				}
+		}
+		for (String sign : KeyboardView.WORD_SIGNS) {
+			Store.prefs(k)
+				.edit()
+				.putString("style", Dress.STYLES[0])
+				.putString("wordSign", sign)
+				.putString("rowFold", "shift,star,space,back,word,delete,deleteword")
+				.commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "sign_" + when + "_" + sign);
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void dressedNight() throws Exception {
+		dressed("night");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void dressedDay() throws Exception {
+		dressed("day");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void forward() throws Exception {
+		String on = Bottom.forward(Bottom.COMPACT, true);
+		Assert.assertTrue(Bottom.forward(on) && !Bottom.forward(Bottom.COMPACT));
+		Assert.assertEquals(Bottom.write(Bottom.parse(Bottom.COMPACT)), Bottom.forward(on, false));
+		start(1170);
+		Store.prefs(k).edit().putString("rowFold", on).putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		even("forward");
+		shot(fr, "forward");
+		at(Board.DELETE_WORD, null);
+		at(Board.LEFT, null);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void deadLayer() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		Store.choose(k, "ergol");
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		lay();
+		Layout l = (Layout) g("layout");
+		Assert.assertEquals("★", l.show(l.at("KeyO", 0)));
+		shot(fr, "ergol");
+		tap(0, "KeyO");
+		Assert.assertEquals("1dk", v.dead);
+		Assert.assertEquals("é", l.after(v.dead, "s"));
+		Assert.assertNull(l.after(v.dead, "w"));
+		shot(fr, "ergol_dead");
+		tap(0, "KeyS");
+		eq("é");
+		Assert.assertNull(v.dead);
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void hands() throws Exception {
+		start(1838);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		lay();
+		Board b = (Board) g("board");
+		int back = 0,
+			enter = 0;
+		for (Board.Key q : b.keys) {
+			Assert.assertNotEquals(Board.TAB, q.kind);
+			if (q.kind == Board.BACK) back++;
+			if (q.kind == Board.ENTER) enter++;
+			if (q.kind == Board.ARROW_UP || q.kind == Board.ARROW_DOWN) Assert.assertEquals(.5f, q.h, .01f);
+		}
+		Assert.assertEquals(1, back);
+		Assert.assertEquals(1, enter);
+		for (int kind : new int[] { Board.UNDO, Board.CUT, Board.COPY, Board.PASTE }) tap(kind, null);
+		Store.prefs(k).edit().putString("shapeOpen", "iso").commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		tap(Board.CAPS, null);
+		Assert.assertEquals(2, v.shift);
+		tap(Board.CAPS, null);
+		Assert.assertEquals(0, v.shift);
+	}
+
+	/** Every text of a page reads on what stands behind it. */
+	void reads(View w, int behind, String where) {
+		android.graphics.drawable.Drawable d = w.getBackground();
+		if (d instanceof android.graphics.drawable.ColorDrawable) behind = (
+			(android.graphics.drawable.ColorDrawable) d
+		).getColor();
+		if (d instanceof android.graphics.drawable.GradientDrawable) behind = (
+			(android.graphics.drawable.GradientDrawable) d
+		)
+			.getColor()
+			.getDefaultColor();
+		if (w instanceof TextView && ((TextView) w).getText().length() > 0) {
+			int ink = ((TextView) w).getCurrentTextColor();
+			Assert.assertTrue(
+				where + " " + ((TextView) w).getText() + " " + Palette.contrast(ink, behind),
+				Palette.contrast(ink, behind) >= Palette.SIGN
+			);
+		}
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) reads(
+			((ViewGroup) w).getChildAt(i),
+			behind,
+			where
+		);
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void pagesRead() throws Exception {
+		start(1170);
+		((Clips) f(k, "clips")).add("un texte");
+		for (int i = 0; i < Palette.THEMES.length; i++) {
+			Store.prefs(k).edit().putString("theme", Palette.THEMES[i]).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			for (int page = 0; page < 3; page++) {
+				if (page == 0) k.clips();
+				else if (page == 1) k.emojis();
+				else k.list();
+				lay();
+				ShadowLooper.idleMainLooper();
+				lay();
+				if (i == 0) shot(fr, "page_" + page);
+				reads(fr.getChildAt(2), v.colors.back, Palette.THEMES[i] + page);
+				k.close();
+			}
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void chooser() throws Exception {
+		start(1170);
+		SharedPreferences p = Store.prefs(k);
+		k.list();
+		lay();
+		Chooser c = (Chooser) fr.getChildAt(2);
+		int all = c.listed().size();
+		Assert.assertTrue(all > 800);
+		Assert.assertEquals("ergopti", c.listed().get(0).id);
+		k.close();
+		p.edit().putInt("pickFilter", 1).putInt("pickOrder", 2).commit();
+		k.list();
+		lay();
+		ShadowLooper.idleMainLooper();
+		lay();
+		c = (Chooser) fr.getChildAt(2);
+		shot(fr, "chooser");
+		Assert.assertTrue(c.listed().size() < all);
+		Scores s = Scores.of(k);
+		float last = Float.POSITIVE_INFINITY;
+		for (Store.Item t : c.listed()) {
+			Assert.assertEquals("fr", t.lang);
+			float v = s.value(t.id, "fr", Scores.TOTAL);
+			if (Float.isNaN(v)) continue;
+			Assert.assertTrue(t.id, v <= last);
+			last = v;
+		}
+		Assert.assertTrue(s.value("ergopti", "fr", Scores.TOTAL) > s.value("azerty", "fr", Scores.TOTAL));
+		k.close();
+		p.edit().putInt("pickFilter", 3).putInt("pickOrder", 3).commit();
+		k.list();
+		c = (Chooser) fr.getChildAt(2);
+		Assert.assertTrue(c.listed().size() > 20);
+		Assert.assertTrue(s.value(c.listed().get(0).id, "", 1) <= s.value(c.listed().get(1).id, "", 1));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void barWhileTyping() throws Exception {
+		start(1170);
+		chars("bjr");
+		shot(fr, "bar_typing");
+		Assert.assertTrue(((RectF) g("nameBox")).isEmpty());
+		RectF first = (RectF) ((java.util.List) g("tipBoxes")).get(0);
+		Assert.assertTrue(first.left < 60 * 3);
+		RectF more = (RectF) g("moreBox");
+		ev(0, more.centerX(), more.centerY());
+		ev(1, more.centerX(), more.centerY());
+		shot(fr, "bar_more");
+		Assert.assertFalse(((RectF) g("nameBox")).isEmpty());
+		Assert.assertFalse(((java.util.List) g("toolBoxes")).isEmpty());
+		k.value("★");
+		shot(fr, "x");
+		eq("bonjour");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+	public void layers() throws Exception {
+		start(1170);
+		// The capital of a sentence came by itself: Backspace stays Backspace.
+		k.value("a");
+		k.value(".");
+		k.value(" ");
+		Assert.assertEquals(1, v.shift);
+		tap(Board.BACK, null);
+		eq("a.");
+
+		SharedPreferences p = Store.prefs(k);
+		p.edit().putBoolean("caps", false).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		k.f.e.replace(0, k.f.e.length(), "un deux trois");
+		Selection.setSelection(k.f.e, 2);
+		v.shift = 0;
+		tap(Board.SHIFT, null);
+		shot(fr, "layer_shift");
+		tap(Board.BACK, null);
+		tap(Board.BACK, null);
+		eq("uneux trois");
+		Assert.assertEquals("the layer waits for a letter", 1, v.shift);
+		tap(Board.WORD, null);
+		eq("un trois");
+		tap(0, "KeyA");
+		Assert.assertEquals(0, v.shift);
+		Assert.assertTrue(Character.isUpperCase(k.f.e.charAt(2)));
+		tap(Board.BACK, null);
+		eq("un trois");
+
+		// Locked, Backspace corrects what is typed in capitals, unless the user wants the layer there too.
+		v.shift = 2;
+		tap(Board.BACK, null);
+		eq("u trois");
+		p.edit().putBoolean(Layers.LOCKED, true).commit();
+		tap(Board.BACK, null);
+		eq("utrois");
+		Assert.assertEquals(2, v.shift);
+
+		// A key of the user's own choice, then none at all.
+		v.shift = 0;
+		p.edit().putString(Layers.key(Layers.SHIFT, "back"), "text=!").commit();
+		tap(Board.SHIFT, null);
+		tap(Board.BACK, null);
+		eq("u!trois");
+		Assert.assertEquals(0, v.shift);
+		p.edit().putString(Layers.key(Layers.SHIFT, "back"), Gestes.NONE).commit();
+		tap(Board.SHIFT, null);
+		tap(Board.BACK, null);
+		eq("utrois");
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void layersOpen() throws Exception {
+		start(1838);
+		SharedPreferences p = Store.prefs(k);
+		p.edit().putBoolean("caps", false).putString("rowOpen", Bottom.WIDE).commit();
+		ShadowLooper.idleMainLooper();
+		v.shift = 0;
+		lay();
+		tap(Board.SHIFT, null);
+		shot(fr, "layer_shift_open");
+		tap(Board.SHIFT, null);
+		v.shift = 0;
+		tap(Board.ALT, null);
+		shot(fr, "layer_alt_open");
+	}
+
+	@Test
+	public void layerActions() {
+		for (String[] q : Layers.KEYS) {
+			Assert.assertTrue(q[0], Bottom.has(q[0]));
+			for (int i = 1; i < q.length; i++) Assert.assertTrue(q[i], java.util.Arrays.asList(Gestes.IDS).contains(q[i]));
+		}
+		Assert.assertEquals(Gestes.IDS.length, Gestes.NAMES.length);
+	}
+
+	static String text(String file) throws Exception {
+		return new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(file)), "UTF-8");
+	}
+
+	static Corrector corrector() throws Exception {
+		return new Corrector(
+			text("out/assets/words/charset.txt"),
+			new org.json.JSONObject(text("out/assets/words/correction.json"))
+		);
+	}
+
+	static Corrector.Book book(String l) throws Exception {
+		return new Corrector.Book(l, text("out/assets/words/" + l + ".txt"), text("out/assets/words/" + l + "-all.txt"));
+	}
+
+	/** The decisions of the computers, on the same words. */
+	@Test
+	public void correctionVectors() throws Exception {
+		String shared = "../../../../packages/features/dictionary/";
+		Corrector c = corrector();
+		java.util.Map<Character, String> near = new java.util.HashMap<Character, String>();
+		for (String line : text(shared + "catalog/common/keyboard_neighbours.txt").split("\n"))
+			if (!line.startsWith("#")) near.put(line.charAt(0), line.substring(2));
+		c.near = near;
+		java.util.Map<String, Corrector.Book> books = new java.util.HashMap<String, Corrector.Book>();
+		for (String l : new String[] { "fr", "en" }) books.put(l, book(l));
+		org.json.JSONObject all = new org.json.JSONObject(text(shared + "tests/common/unit/dictionary_vectors.json"));
+		org.json.JSONArray q = all.getJSONArray("correct");
+		int seen = 0;
+		for (int i = 0; i < q.length(); i++) {
+			org.json.JSONObject o = q.getJSONObject(i),
+				setup = all.getJSONObject("setups").getJSONObject(o.getString("setup"));
+			java.util.List<Corrector.Book> from = new java.util.ArrayList<Corrector.Book>(),
+				guards = new java.util.ArrayList<Corrector.Book>();
+			boolean whole = true;
+			for (String list : new String[] { "selected", "typed" })
+				for (int j = 0; j < setup.getJSONArray(list).length(); j++) {
+					Corrector.Book b = books.get(setup.getJSONArray(list).getString(j));
+					whole &= b != null;
+					if (list.equals("selected")) from.add(b);
+					guards.add(b);
+				}
+			// A language without a dictionary: the keyboard decides it from the layout, before asking.
+			if (!whole) continue;
+			seen++;
+			String typed = o.getString("typed");
+			Corrector.Answer a = c.correct(typed, from, guards);
+			Assert.assertEquals(typed, o.isNull("output") ? null : o.getString("output"), a.output);
+			Assert.assertEquals(typed, o.isNull("reason") ? null : o.getString("reason"), a.reason);
+		}
+		Assert.assertTrue(seen > 25);
+		long t = System.nanoTime();
+		for (int i = 0; i < 200; i++) c.near("developement", books(books), books(books), 3);
+		System.out.println("KeyboardTest correction " + (System.nanoTime() - t) / 200000 + " us");
+	}
+
+	private static java.util.List<Corrector.Book> books(java.util.Map<String, Corrector.Book> m) {
+		return new java.util.ArrayList<Corrector.Book>(m.values());
+	}
+
+	void ready() throws Exception {
+		for (int i = 0; i < 200 && f(k, "corrector") == null; i++) Thread.sleep(50);
+		Assert.assertNotNull(f(k, "corrector"));
+		ShadowLooper.idleMainLooper();
+	}
+
+	String after(String typed) {
+		k.f.e.clear();
+		write(typed);
+		return k.f.e.toString();
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void correction() throws Exception {
+		start(1170);
+		SharedPreferences p = Store.prefs(k);
+		p.edit().putBoolean("caps", false).commit();
+		ready();
+		Assert.assertEquals("la maison ", after("la maisno "));
+		Assert.assertEquals("la maison, ", after("la maisno, "));
+		Assert.assertEquals("Bonjour ", after("Bonjuor "));
+		Assert.assertEquals("l’appeler ", after("l’apeler "));
+		// Real words, English ones, names, codes and addresses stay.
+		for (String s : new String[] {
+			"la maison ",
+			"the ",
+			"avec Maisno ",
+			"x.maisno ",
+			"maisno2 ",
+			"chein ",
+			"bonj ",
+			"cœur ",
+		})
+			Assert.assertEquals(s, after(s));
+
+		Assert.assertEquals("cœur ", after("cœru "));
+
+		// The bar shows what Space will write, then a way to keep what was typed.
+		after("la maisno");
+		Assert.assertEquals("maison", v.tips.get(0).label);
+		Assert.assertTrue(v.tips.get(0).sure);
+		Assert.assertEquals("« maisno »", v.tips.get(1).label);
+		lay();
+		shot(fr, "correction");
+		v.tips.get(1).run();
+		eq("la maisno ");
+		Assert.assertEquals("la maisno ", after("la maisno "));
+
+		// Backspace gives back what was typed, and the word is then left alone.
+		after("un bonjuor ");
+		eq("un bonjour ");
+		k.back();
+		eq("un bonjuor ");
+		Assert.assertEquals("un bonjuor ", after("un bonjuor "));
+
+		// A doubt is only offered.
+		after("un chein");
+		Assert.assertTrue(bar(), bar().contains(":chien;"));
+		Assert.assertFalse(v.tips.get(0).sure);
+
+		p.edit().putString(Clavier.CORRECT, "offer").commit();
+		Assert.assertEquals("recevior ", after("recevior "));
+		after("recevior");
+		Assert.assertTrue(bar(), bar().contains(":recevoir;"));
+		p.edit().putString(Clavier.CORRECT, "off").commit();
+		after("recevior");
+		Assert.assertFalse(bar(), bar().contains(":recevoir;"));
+		p.edit().remove(Clavier.CORRECT).commit();
+
+		// A layout for a language without a dictionary, and a field that asks for no correction.
+		k.i.inputType |= InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+		k.onStartInput(k.i, false);
+		Assert.assertEquals("recevior ", after("recevior "));
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void neighbours() throws Exception {
+		start(1170);
+		Store.choose(k, "azerty");
+		ShadowLooper.idleMainLooper();
+		lay();
+		String a = v.neighbours().get('e');
+		Assert.assertTrue(a, a.indexOf('z') >= 0 && a.indexOf('r') >= 0 && a.indexOf('p') < 0);
+	}
+
+	/** The settings show a picture of the keyboard, except while the real one is open. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void onePicture() throws Exception {
+		Reglages a = page();
+		a.show(Reglages.SHAPE);
+		java.lang.reflect.Field f = Reglages.class.getDeclaredField("frame");
+		f.setAccessible(true);
+		View picture = (View) f.get(a),
+			root = (View) picture.getParent();
+		Assert.assertEquals(View.VISIBLE, picture.getVisibility());
+		for (boolean open : new boolean[] { true, false }) {
+			root.dispatchApplyWindowInsets(
+				new android.view.WindowInsets.Builder().setVisible(android.view.WindowInsets.Type.ime(), open).build()
+			);
+			Assert.assertEquals(open ? View.GONE : View.VISIBLE, picture.getVisibility());
+			a.show(Reglages.SHAPE);
+			Assert.assertEquals(open ? View.GONE : View.VISIBLE, picture.getVisibility());
+		}
+	}
+
+	/** The open keyboard erases and moves from its center; the last row gives the place to emojis and dictation. */
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void centerErases() throws Exception {
+		start(1838);
+		shot(fr, "center_default");
+		for (int kind : new int[] { Board.BACK, Board.WORD, Board.WORD_LEFT, Board.WORD_RIGHT, Board.EMOJI, Board.VOICE })
+			at(kind, null);
+		int backs = 0;
+		for (Board.Key q : ((Board) g("board")).keys) if (q.kind == Board.BACK) backs++;
+		Assert.assertEquals(1, backs);
+		// Without them in the center, Backspace comes back to the last row.
+		Store.prefs(k).edit().putString("centerOpen", "").commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		at(Board.BACK, null);
+		at(Board.WORD, null);
+	}
+
+	/** The dictation key asks for the microphone itself, then listens as soon as it is allowed. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void microAsked() throws Exception {
+		start(1170);
+		org.robolectric.shadows.ShadowApplication app = Shadows.shadowOf(
+			(android.app.Application) RuntimeEnvironment.getApplication()
+		);
+		k.voice();
+		android.content.Intent i = app.getNextStartedActivity();
+		Assert.assertEquals(Micro.class.getName(), i.getComponent().getClassName());
+		Micro m = Robolectric.buildActivity(Micro.class).setup().get();
+		Assert.assertEquals(Dictee.PERMISSION, Shadows.shadowOf(m).getLastRequestedPermission().requestedPermissions[0]);
+		// Refused for good, Android does not even ask: its own page of the application opens.
+		m.onRequestPermissionsResult(1, new String[] { Dictee.PERMISSION }, new int[] { -1 });
+		Assert.assertTrue(m.isFinishing());
+		Assert.assertEquals(
+			android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+			Shadows.shadowOf(m).getNextStartedActivity().getAction()
+		);
+
+		app.grantPermissions(Dictee.PERMISSION);
+		k.onStartInputView(k.i, false);
+		Assert.assertTrue(bar(), v.listening || bar().contains("Aucune dictée"));
+		if (!v.listening) {
+			v.tips.get(0).run();
+			Assert.assertEquals(Reglages.VOICE, app.getNextStartedActivity().getIntExtra(Reglages.PAGE, -1));
+		}
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void corners() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putBoolean("caps", false).commit();
+		v.shift = 0;
+		Bitmap[] drawn = new Bitmap[3];
+		for (int i = 0; i < drawn.length; i++) {
+			Store.prefs(k)
+				.edit()
+				.putBoolean(KeyboardView.CORNER_ALT, i > 0)
+				.putBoolean(KeyboardView.CORNER_BOTH, i > 1)
+				.commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			shot(fr, "corners_" + i);
+			drawn[i] = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+			v.draw(new Canvas(drawn[i]));
+		}
+		Assert.assertFalse(drawn[0].sameAs(drawn[1]));
+		Assert.assertFalse(drawn[1].sameAs(drawn[2]));
+	}
+
+	/** Each digit is one key wide, folded and open, with a key at the right of 0. */
+	private void digitsFit(String w) throws Exception {
+		Board b = (Board) g("board");
+		float undo = -1,
+			last = -1;
+		for (Board.Key q : b.keys) {
+			if (q.kind == Board.UNDO && q.y == 0) undo = q.x;
+			if (q.kind == Board.TEXT && q.code.matches("[0-9]")) {
+				Assert.assertEquals(w + q.code, 1, q.w, .001f);
+				if (q.code.equals("0")) last = q.x;
+			}
+		}
+		Assert.assertEquals(w, last + 1, undo, .001f);
+		shot(fr, "digits_" + w);
+	}
+
+	@Test
+	@Config(qualifiers = "w700dp-h780dp-night-420dpi")
+	public void digitsOpen() throws Exception {
+		start(1838);
+		digitsFit("open");
+	}
+
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void digitsFolded() throws Exception {
+		start(1170);
+		digitsFit("folded");
+	}
+
+	/** Without a picture behind them the keys are whole, whatever an earlier picture left in the settings. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void wholeKeys() throws Exception {
+		start(1170);
+		Store.prefs(k).edit().putInt("solid", 40).commit();
+		ShadowLooper.idleMainLooper();
+		lay();
+		Assert.assertEquals(255, g("solid"));
+		float[] p = at(Board.STAR, null);
+		for (String back : new String[] { "", "image" }) {
+			Store.prefs(k).edit().putString("back", back).commit();
+			ShadowLooper.idleMainLooper();
+			lay();
+			Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+			v.draw(new Canvas(b));
+			Assert.assertEquals(v.colors.pale, b.getPixel((int) p[0] - 50, (int) p[1] + 40));
+		}
+	}
+}

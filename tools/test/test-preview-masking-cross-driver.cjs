@@ -32,6 +32,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
@@ -70,17 +71,6 @@ const NOT_YET_WIRED = [];
 const errors = [];
 const notes = [];
 
-/** Recursively collects files with the given extensions. */
-function walk(dir, exts, out = []) {
-	if (!fs.existsSync(dir)) return out;
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) walk(full, exts, out);
-		else if (exts.some((e) => entry.name.endsWith(e))) out.push(full);
-	}
-	return out;
-}
-
 // ─── 1. The corpus itself must be present and non-trivial ────────────────────
 //
 // Every check below is relative to this file. If it were missing or empty the
@@ -111,7 +101,9 @@ const unwired = [];
 
 for (const driver of DRIVERS) {
 	const dir = path.join(ROOT, driver.testsRel.split('/').join(path.sep));
-	const files = walk(dir, driver.exts);
+	const files = fs.existsSync(dir)
+		? filesUnder(dir).filter((file) => driver.exts.some((ext) => file.endsWith(ext)))
+		: [];
 	if (files.length === 0) {
 		errors.push(
 			`${driver.label}: found no test files under ${driver.testsRel} — this scan is broken, not the tree.`

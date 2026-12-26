@@ -115,10 +115,12 @@ end
 --- @param size integer Captured source EOF.
 --- @param offset integer Previously committed offset.
 --- @param digest string|nil Durable digest of that exact prefix.
+--- @param refusal_of (fun(head: string): string|nil)|nil Why the ledger that starts
+--- with these bytes must not be read; nil when it may.
 --- @return table|nil reader
 --- @return string|nil failure Fixed failure category.
-function M.open(path, size, offset, digest)
-	local reader = { size = size, expected_offset = offset, expected_digest = digest,
+function M.open(path, size, offset, digest, refusal_of)
+	local reader = { refusal_of = refusal_of, size = size, expected_offset = offset, expected_digest = digest,
 		at = 0, step = "scan", scanner = new_scanner(), chunks = {}, status = "new", active = false }
 	local stage = "state"
 	local ok = pcall(function()
@@ -158,8 +160,9 @@ end
 
 --- Advance verification without exceeding one step's native byte budget.
 --- @param reader table Exact active source reader.
---- @return string status pending, ready or failed.
---- @return table|string|nil receipt Verified committed SQL or fixed failure category.
+--- @return string status pending, ready, refused or failed.
+--- @return table|string|nil receipt Verified committed SQL, the reason of a refusal
+--- or fixed failure category.
 function M.advance(reader)
 	local stage = "read"
 	local ok, status, receipt = pcall(function()
@@ -171,6 +174,15 @@ function M.advance(reader)
 				stage = "read"
 				local bytes = reader.handle:read(count)
 				assert(type(bytes) == "string" and #bytes == count, "short source read")
+				if reader.step == "scan" and reader.at == 0 and reader.refusal_of then
+					local refusal = reader.refusal_of(bytes)
+					if refusal then
+						stage = "close"
+						local _, accepted = close_stream(reader)
+						assert(accepted, "source close refused")
+						return "refused", refusal
+					end
+				end
 				stage = "hash"
 				verify_prefix(reader, bytes)
 				if reader.step == "hash" then
@@ -259,8 +271,9 @@ end
 
 --- Admit a completed receipt only after its exact cooperative job is settled.
 --- @param reader table Owned reader.
---- @return string status pending, ready, failed or cancelled.
---- @return table|string|nil receipt Verified SQL or fixed refusal category.
+--- @return string status pending, ready, refused, failed or canceled.
+--- @return table|string|nil receipt Verified SQL, the reason of a refusal or fixed
+--- failure category.
 function M.poll(reader)
 	if reader.status == "pending" then return "pending" end
 	if reader.job then
