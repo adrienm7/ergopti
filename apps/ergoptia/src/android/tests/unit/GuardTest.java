@@ -245,4 +245,30 @@ public class GuardTest {
 		b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
 		Assert.assertEquals(1000, Gifs.read(t.k, o.toByteArray()).getIntrinsicWidth());
 	}
+
+	/** Each site is named in the words it asks for, beside its pictures, with a way to its page. */
+	@Test
+	public void gifsNameTheirSite() throws Exception {
+		web((a, n) -> png());
+		String[] credits = { "Powered by KLIPY", "Powered by KLIPY", "Powered By GIPHY", "imgflip.com" };
+		Store.prefs(t.k)
+			.edit()
+			.putString(Web.KEY + "klipy", "k")
+			.commit();
+		for (Web.Source s : Web.Source.values()) {
+			Store.prefs(t.k).edit().putString(Web.SOURCE, s.name()).commit();
+			field(TEXT, 0);
+			Gifs g = gifs();
+			t.lay();
+			android.widget.TextView credit = (android.widget.TextView) get(g, Gifs.class, "credit");
+			Assert.assertEquals(credits[s.ordinal()], credit.getText().toString());
+			String hint = get(get(g, Gifs.class, "field"), Page.Field.class, "hint").toString();
+			Assert.assertEquals(s.name(), s.name.equals("Klipy"), hint.equals("Search KLIPY"));
+			Assert.assertTrue("in sight", credit.getRight() <= t.fr.getWidth() && credit.getWidth() > 0);
+			t.shot(t.fr, "gif_credit_" + s.name());
+			credit.performClick();
+			Assert.assertEquals(s.home, Shadows.shadowOf(t.k).getNextStartedActivity().getDataString());
+			settle();
+		}
+	}
 }

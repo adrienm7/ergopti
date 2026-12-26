@@ -1658,6 +1658,18 @@ public class Clavier
 	}
 
 	@Override
+	public void open(String address) {
+		requestHideSelf(0);
+		try {
+			startActivity(
+				new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(address)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+			);
+		} catch (android.content.ActivityNotFoundException e) {
+			said("Aucun navigateur sur ce téléphone");
+		}
+	}
+
+	@Override
 	public void emoji(String e) {
 		last = null;
 		view.buzz(HapticFeedbackConstants.KEYBOARD_TAP);

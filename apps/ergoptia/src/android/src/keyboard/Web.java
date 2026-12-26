@@ -37,18 +37,28 @@ final class Web {
 
 	/** A place to search. Those with a key ask for it on their own site; it is free for one person. */
 	enum Source {
-		KLIPY_GIF("Klipy", "GIF", "klipy", "https://partner.klipy.com"),
-		KLIPY_MEME("Klipy", "Mèmes", "klipy", "https://partner.klipy.com"),
-		GIPHY("GIPHY", "GIF", "giphy", "https://developers.giphy.com/dashboard"),
-		IMGFLIP("Imgflip", "Mèmes célèbres", null, null);
+		KLIPY_GIF("Klipy", "GIF", "klipy", "https://partner.klipy.com", "Powered by KLIPY", "https://klipy.com"),
+		KLIPY_MEME("Klipy", "Mèmes", "klipy", "https://partner.klipy.com", "Powered by KLIPY", "https://klipy.com"),
+		GIPHY(
+			"GIPHY",
+			"GIF",
+			"giphy",
+			"https://developers.giphy.com/dashboard",
+			"Powered By GIPHY",
+			"https://giphy.com"
+		),
+		IMGFLIP("Imgflip", "Mèmes célèbres", null, null, "imgflip.com", "https://imgflip.com");
 
-		final String name, kind, key, site;
+		/** The credit is in the words each site asks for, and opens its page. */
+		final String name, kind, key, site, credit, home;
 
-		Source(String name, String kind, String key, String site) {
+		Source(String name, String kind, String key, String site, String credit, String home) {
 			this.name = name;
 			this.kind = kind;
 			this.key = key;
 			this.site = site;
+			this.credit = credit;
+			this.home = home;
 		}
 
 		/** Whether it can be asked: it needs no key, or the user gave it. */
