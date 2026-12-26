@@ -432,4 +432,29 @@ public class GuardTest {
 		clips().add(screenshot(), "image/png");
 		Assert.assertTrue(clips().all.isEmpty());
 	}
+
+	// ----- What Android does around the keyboard -----
+
+	/** When the screen turns during a search, the keys go back to the application before Android asks where they write. */
+	@Test
+	public void turningTheScreenEndsTheSearch() throws Exception {
+		field(TEXT, 0);
+		t.k.emojis();
+		java.lang.reflect.Method search = Emojis.class.getDeclaredMethod("search");
+		search.setAccessible(true);
+		search.invoke(t.fr.getChildAt(2));
+		Assert.assertNotSame(t.k.f, t.k.getCurrentInputConnection());
+		android.content.res.Configuration turned = new android.content.res.Configuration(
+			t.k.getResources().getConfiguration()
+		);
+		t.k.onConfigurationChanged(turned);
+		Assert.assertSame(t.k.f, t.k.getCurrentInputConnection());
+		// The same while the bar takes the abbreviation of a hotstring.
+		write("un texte");
+		Selection.setSelection(t.k.f.e, 0, 8);
+		Assert.assertTrue(((Selected) part("selected")).make());
+		Assert.assertNotSame(t.k.f, t.k.getCurrentInputConnection());
+		t.k.onConfigurationChanged(turned);
+		Assert.assertSame(t.k.f, t.k.getCurrentInputConnection());
+	}
 }
