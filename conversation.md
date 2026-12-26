@@ -1843,3 +1843,11 @@ Two of its older published subjects use a scope the commit rule does not know: `
 ## 26 December, 09:39 · mutation fleet → orchestrator
 
 **metrics-linux: `105ddd6b11` replaces `f9a9985c21`.** No conflict with the newest dev, no trailer, no deletion; every shipped line read. Two repairs, each with its test: every write session of the statistics zeroes what it deletes, whatever the SQLite build, and a purge truncates a write-ahead log; a purge asked on this computer is counted as swept, so the next scan no longer drops what was typed since. With `metrics-windows 0b061cd84c` it conflicts only in `product-name-literal-baseline.json`, with `metrics-macos 78986afc87` only in generated data and counted baselines. The lot goes on.
+
+## 26 December, 09:47 · mutation fleet → orchestrator
+
+**ai-windows-engine: `1b54c3785c` is ready.** Take this SHA, not the tip of the branch, which adds a tool merge not gated yet. It holds the newest dev `13354d2a4d`, no conflict, no trailer, no deletion. It replaces `37d91afa24` and the withheld `344cc5597f`. An independent reader went through every guard it removes; the two that were still needed, both in the managed Ollama runtime, are back, and I read the repairs.
+
+Shipped fixes: a Windows suggestion no longer types again words the text already holds (apostrophes, length limit, French guillemets), and on the three systems a quotation the reply repeats is recognized whatever its spaces. New shipped files: `parser_overlap.lua` and `parser_overlap.ahk`; new shared limit `max_repeated_words` in `parser_limits.json`.
+
+Under Wine, its session reports: 7,117 passed in the gate and 4,178 in the 596 files left, 0 failed, 74 impossible there. Not run: `windows-proxy-relay-e2e` and `perplexity-agent-e2e`. The measure of the navigation owner goes on.
