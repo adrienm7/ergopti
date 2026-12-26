@@ -48,8 +48,10 @@ local function new_view(h, options)
 	function view:delete()
 		if h.delete_mode == "throw" then error("native delete raised") end
 		if h.delete_mode == "refuse" then return false end
+		self.deletes = (self.deletes or 0) + 1
 		self.deleted = true
 		if options.on_close then options.on_close() end
+		if h.delete_mode == "close_then_throw" then error("native delete raised after closing") end
 	end
 	return view
 end
@@ -98,7 +100,7 @@ local function new_host()
 	return {
 		views = {}, controllers = {}, logs = {}, prepared = {}, workflows = {}, providers = {},
 		receipt = { "receipt" }, fields = { "Declared title", "Declared label" }, current = true,
-		current_checks = 0, invalidations = 0,
+		current_checks = 0, invalidations = 0, discoveries = 0, workflow_reads = 0,
 	}
 end
 
@@ -116,11 +118,14 @@ local function install(h)
 		end
 	end })
 	package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
-	package.loaded["core.fs.engine.paths"] = { shared = function(relative) return "/shared/" .. relative end }
+	package.loaded["core.fs.engine.paths"] = { shared = function(relative)
+		if not h.no_shared then return "/shared/" .. relative end
+	end }
 	helpers.provide_timings()
 	package.loaded["core.process.adapters.program_providers"] = { create = function()
 		return {
 			discover = function()
+				h.discoveries = h.discoveries + 1
 				if h.on_discover then h.on_discover() end
 				return h.inventory or { choices = {} }
 			end,
@@ -138,7 +143,10 @@ local function install(h)
 			invalidate = function() return true end,
 		}
 	end }
-	package.loaded["shortcuts.engine.workflows"] = { choices = function() return h.workflows end }
+	package.loaded["shortcuts.engine.workflows"] = { choices = function()
+		h.workflow_reads = h.workflow_reads + 1
+		return h.workflows
+	end }
 	package.loaded["menu.ui.init"] = { published_tree = function() return h.tree end }
 	package.loaded["menu.engine.manifest_menu"] = { row_ref = "row_ref", resolve_menu_ref = "resolve_ref" }
 	package.loaded["menu.engine.item_ref"] = { picker_tree = function(tree, ref, resolve)
@@ -163,8 +171,10 @@ end
 
 --- Runs one case over a fresh picker and restores every module and global.
 --- @param body function body(picker, h)
-return function(body)
+--- @param setup function|nil setup(h), run before the picker is loaded.
+return function(body, setup)
 	local h = new_host()
+	if setup then setup(h) end
 	h.encoded = {}
 	return helpers.with_stub_scope(OWNED, function()
 		local previous_hs = _G.hs
