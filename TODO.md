@@ -768,6 +768,13 @@ Each names the default kept meanwhile; an answer moves into the item or into
       (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
       [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
       `private` flags go in one last commit, just before the maintainer publishes each first version.
+- [ ] **Phone keyboard on Google Play:** decide whether to publish there. A new application must come as an App Bundle
+      ([Android](https://developer.android.com/guide/app-bundle)), which our build does not make yet; the access to the
+      photos may be refused; the Data safety form has to name the words sent by the search of GIFs.
+- [ ] **Terms of GIPHY:** read them before publication, since their page refused to open from the cloud. Is « Powered By
+      GIPHY » in letters enough, or is the official mark needed? May each user bring a key?
+- [ ] **Phone keyboard on Android 15 or 16:** try it with the gestures and with the three buttons, upright and on its side:
+      the last row stays above the bar of Android, and Back returns to the menu of the settings.
 
 ## Coordination: the cloud agent and the Windows agent (set up on 2026-12-01)
 
