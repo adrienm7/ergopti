@@ -83,6 +83,9 @@ KL_FinishForeignPurges(metrics_dir) {
 		return Found
 	}
 	if Foreign {
+		; This run removed them when it first read the purge, with the metrics off
+		if !Found
+			KL_LedgerPurge_CopiesLooked()
 		KL_SaveState()
 		KL_LedgerPurge_Arm()
 	}

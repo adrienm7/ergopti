@@ -42,6 +42,8 @@ KL_FlushBuffer() => Called("typed")
 KL_Roi_Forget() => Called("counts")
 KL_LedgerPurge_Run() => Called("clean")
 KL_LedgerPurge_Arm() => Called("clean-soon")
+KL_LedgerPurge_CopiesLooked() => 1
+KL_LedgerPurge_KeepForCopies(Tombstone, Looked) => Called("keep", Looked)
 KL_LedgerPurge_WithJournal(Folder, Body) {
 	if !Called("open", Folder)
 		return 0
@@ -108,6 +110,7 @@ Case_NoStore() {
 			? "purge not finished: the reader image could not be built. Its row is in the journal and applies once it is stored."
 			: "export refused; the store is unchanged: the reader image could not be built."), Child.logs[2])
 		Same(0, InStr(Steps(), "close"))
+		Same(Kind == "purge" ? 1 : 0, InStr(Steps(), "clean-soon") > 0, "a purge that was not tried yet is soon")
 	}
 }
 
@@ -122,10 +125,12 @@ Case_WriterRefuses() {
 Case_CopiesThatStay() {
 	Child.answers["copies"] := 0
 	Same("1held|", Asked("purge"), "a copy in use")
+	Same(1, InStr(Steps(), "keep 1") > 0, "a stop does not forget it")
 	Same("warn Keystats Metrics purge applied; a saved copy is still in use and goes as soon as it is free.|success Keystats Metrics purge done.",
 		Child.logs[2] . "|" . Child.logs[3])
 	Child.answers["copies"] := (*) => Called("no such folder").Fail()
 	Same("1held|", Asked("purge"), "a copy nobody could look for")
+	Same(1, InStr(Steps(), "keep 0") > 0, "it is looked for again")
 	Same(1, InStr(Child.logs[2], "error Keystats Metrics purge applied, but its saved copies could not all be looked for: "), Child.logs[2])
 }
 
@@ -134,6 +139,7 @@ Case_FilesThatStay() {
 	Child.answers["clean"] := 0
 	Same("0recorded|", Asked("purge"))
 	Same(1, InStr(Steps(), "clean, copies C:\store") > 0, Steps())
+	Same(0, InStr(Steps(), "clean-soon"), "its own wait goes on")
 	Same("error Keystats Metrics purge not finished: the history file still holds what it deletes. Its row is in the journal and applies once it is stored.",
 		Child.logs[2])
 }

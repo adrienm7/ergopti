@@ -48,6 +48,10 @@ class KLLedgerPurge {
 	static PLACE := "-- === ingest batch [^\n]*\(offset \d+ -> \d+,"
 	static NEW_DAY := "m)^-- === day rollover .*$"
 	static active := false
+	; The request whose files are clean while a saved copy is still in use, and the one whose
+	; saved copies were looked for: neither is done again for it. A start knows of none.
+	static cleaned := ""
+	static copies_of := ""
 	; The folder to clean with the metrics off, when Keystats names none.
 	static metrics_dir := ""
 }
@@ -98,6 +102,23 @@ KL_LedgerPurge_Arm(DelayMs := 1) {
 	TimerArmOneShotMs(KL_LedgerPurge_Tick, DelayMs)
 }
 
+; The saved copies of the request that waits were all looked for: gone, or going once free.
+KL_LedgerPurge_CopiesLooked() {
+	KLLedgerPurge.copies_of := Keystats.ledger_purge
+}
+
+; Keeps a purge that is done on the list while a saved copy is in use: a stop would
+; otherwise forget that copy.
+; @param Tombstone {Map} The row of that purge.
+; @param Looked {Boolean} Whether every copy could be looked for.
+KL_LedgerPurge_KeepForCopies(Tombstone, Looked) {
+	KL_LedgerPurge_AskFor([Tombstone])
+	KLLedgerPurge.cleaned := Keystats.ledger_purge
+	KLLedgerPurge.copies_of := Looked ? Keystats.ledger_purge : ""
+	KL_SaveState()
+	KL_LedgerPurge_Arm(TimingsGet("keystats", "ledger_purge_retry_ms"))
+}
+
 KL_LedgerPurge_Tick() {
 	if !Keystats.initialized || Keystats._shutting_down || Keystats.ledger_purge == ""
 		return
@@ -128,7 +149,11 @@ KL_LedgerPurge_WithJournal(MetricsDir, Body) {
 	if !KL_Init(MetricsDir, true)
 		return 0
 	try return Body.Call()
-	finally KL_LiveStop()
+	finally {
+		; A stop that is refused, or work that is left: no timer of the open journal goes on
+		if !KL_LiveStop() || Keystats.ledger_purge != ""
+			KL_LedgerPurge_ArmWhileOff(MetricsDir, TimingsGet("keystats", "ledger_purge_retry_ms"))
+	}
 }
 
 ; With the metrics off: whether this device's files wait for a purge.
@@ -138,7 +163,9 @@ KL_LedgerPurge_WaitsWhileOff(DeviceDir, MetricsDir) {
 	if !FSExists(DeviceDir . "\data.sql")
 		return false
 	State := FSExists(DeviceDir . "\state.json") ? KL_JsonDecode(FSRead(DeviceDir . "\state.json")) : Map()
-	if KL_LedgerPurge_Load(State is Map ? State : Map()) != ""
+	if !(State is Map)
+		State := Map()
+	if KL_LedgerPurge_Load(State) != "" || _KL_LedgerPurge_IsUnread(DeviceDir . "\today.log", State.Get("today_log_offset", 0))
 		return true
 	SplitPath(DeviceDir, &DeviceId)
 	for Line in KLPF_NewPurges(MetricsDir)
@@ -147,24 +174,51 @@ KL_LedgerPurge_WaitsWhileOff(DeviceDir, MetricsDir) {
 	return false
 }
 
-; Cleans soon, with the metrics off: a purge of another device was read, or was waiting.
-KL_LedgerPurge_ArmWhileOff(MetricsDir) {
-	KLLedgerPurge.metrics_dir := MetricsDir
-	TimerArmOneShotMs(_KL_LedgerPurge_CleanWhileOff, KL_MIG_BOOT_DELAY_MS)
-}
-_KL_LedgerPurge_CleanWhileOff() {
-	if Keystats.initialized
-		return
-	KL_LedgerPurge_WithJournal(KLLedgerPurge.metrics_dir, () => (KL_FinishForeignPurges(Keystats.metrics_dir), KL_LedgerPurge_Run()))
+; Whether today.log holds a purge that was not stored yet.
+; @param Offset {Integer} The place state.json says it was read to.
+_KL_LedgerPurge_IsUnread(Path, Offset) {
+	if !(Offset is Integer) || !FSExists(Path)
+		return false
+	Count := FileGetSize(Path) - Offset
+	if Offset < 0 || Count <= 0
+		return false
+	Unread := FSReadRange(Path, Offset, Count, true)
+	; What cannot be read now may hold one: opening the journal tells
+	return !Unread["ok"] || InStr(StrGet(Unread["buffer"], Count, "UTF-8"), '"' . KLMaintenance.TOMBSTONE_ACTION . '"', true) > 0
 }
 
-; Removes what the newest purge deletes from every file of this device.
+; Cleans later, with the metrics off: a purge of another device was read, or one is waiting.
+KL_LedgerPurge_ArmWhileOff(MetricsDir, DelayMs := KL_MIG_BOOT_DELAY_MS) {
+	KLLedgerPurge.metrics_dir := MetricsDir
+	TimerArmOneShotMs(_KL_LedgerPurge_CleanWhileOff, DelayMs)
+}
+_KL_LedgerPurge_CleanWhileOff() {
+	Folder := KLLedgerPurge.metrics_dir
+	; Open: the metrics came back on, or the last cleaning could not close the journal
+	if Keystats.initialized && !Keystats._shutting_down
+		return
+	if Keystats.initialized && !KL_LiveStop() || !KL_LedgerPurge_WithJournal(Folder, _KL_LedgerPurge_CleanAll)
+		KL_LedgerPurge_ArmWhileOff(Folder, TimingsGet("keystats", "ledger_purge_retry_ms"))
+}
+_KL_LedgerPurge_CleanAll() {
+	KL_FinishForeignPurges(Keystats.metrics_dir)
+	; A purge the journal still holds is asked for once its row is stored
+	return KL_SettleMetricsWriter() && KL_LedgerPurge_Run()
+}
+
+; Removes what the newest purge deletes from every file of this device, and before them
+; this computer's saved copies, when nobody did: a purge that waited left them.
 ; @returns {Boolean} False when a file could not be cleaned: it stays to be done.
 KL_LedgerPurge_Run() {
 	if Keystats.ledger_purge == ""
 		return true
 	if KLLedgerPurge.active
 		return false
+	; The request that is running removes its own copies
+	if !KLMaintenance.active && LTrim(Keystats.ledger_purge, KLLedgerPurge.UNKNOWN) != "" && KLLedgerPurge.copies_of !== Keystats.ledger_purge
+		KL_DropPurgedCopies(Keystats.metrics_dir)
+	if KLLedgerPurge.cleaned == Keystats.ledger_purge
+		return _KL_LedgerPurge_EndWithCopies()
 	KLLedgerPurge.active := true
 	Scope := 0, Asked := "", Cleaned := false
 	try {
@@ -229,14 +283,35 @@ _KL_LedgerPurge_Clean(Token, Asked, Own) {
 	_KL_LedgerPurge_Rewrite(Keystats.data_sql_path, Asked, Own)
 }
 
-; Saved with the receipt of the new file: a stop before this does the work again.
+; The files are clean: whether the saved copies are gone too.
+; @returns {Boolean} False when that could not be written down.
+_KL_LedgerPurge_EndWithCopies() {
+	Said := Keystats.ledger_purge
+	if _KL_LedgerPurge_CopiesStay(Said)
+		return true
+	try _KL_LedgerPurge_Done(Said)
+	catch as Err {
+		LoggerError("Keystats", "The end of a metrics purge could not be recorded: {1}.", Err.Message)
+		return false
+	}
+	return true
+}
+_KL_LedgerPurge_CopiesStay(Said) {
+	return !KLMaintenance.active && LTrim(Said, KLLedgerPurge.UNKNOWN) != ""
+		&& (KLLedgerPurge.copies_of !== Said || KLPF_CopiesHeld())
+}
+
+; Saved with the receipt of the new file: a stop before this does the work again. A saved
+; copy in use keeps the request, for the next start to look for it.
 ; @param Said {String} What was asked for when the cleaning began: a later request stays.
 _KL_LedgerPurge_Done(Said) {
-	if Keystats.ledger_purge == Said
+	Kept := _KL_LedgerPurge_CopiesStay(Said)
+	if Keystats.ledger_purge == Said && !Kept
 		Keystats.ledger_purge := ""
+	KLLedgerPurge.cleaned := Kept ? Said : ""
 	if KL_SaveState()
 		return
-	Keystats.ledger_purge := Said
+	Keystats.ledger_purge := Said, KLLedgerPurge.cleaned := ""
 	throw Error("the journal state could not be saved")
 }
 

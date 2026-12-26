@@ -2164,7 +2164,12 @@ KLPF_ForgetPurged(metrics_dir, KeepImage := false) {
 				Forget(Path)
 				Forget(KLPF_PartialSnapshotPath(which, metrics_dir))
 		}
-		return _KLPF_CLEANUP_DEBTS.Count = 0
+		return !KLPF_CopiesHeld()
+}
+
+; Whether a copy that was to be removed is still in use.
+KLPF_CopiesHeld() {
+		return _KLPF_CLEANUP_DEBTS.Count > 0
 }
 
 ; Deletes a copy once none of these workers can write it again.

@@ -50,6 +50,8 @@ class KLMaintenance {
 	; Bumped when a Purge starts and when it ends, so a read that overlapped one
 	; is known to have read what the Purge deletes (KL_MetricsPurgeGeneration).
 	static purge_generation := 0
+	; Whether every saved copy could be looked for the last time: each goes once it is free.
+	static copies_looked := false
 }
 
 
@@ -118,8 +120,12 @@ KL_MetricsPurgeGeneration() {
 ; @param KeepImage {Boolean} True when the reader image has applied the purge.
 ; @returns {Boolean} False while a copy stays.
 _KL_ForgetPurgedCopies(MetricsDir, KeepImage := false) {
+	KLMaintenance.copies_looked := false
 	try {
-		if KLPF_ForgetPurged(MetricsDir, KeepImage)
+		Gone := KLPF_ForgetPurged(MetricsDir, KeepImage)
+		KLMaintenance.copies_looked := true
+		KL_LedgerPurge_CopiesLooked()
+		if Gone
 			return true
 		LoggerWarn("Keystats", "Metrics purge applied; a saved copy is still in use and goes as soon as it is free.")
 	} catch as err
@@ -171,7 +177,7 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 	LoggerStart("Keystats", "Metrics {1} requested; waiting for the writer to settle.", Kind)
 	HadImage := KLRCache.db != 0
 	db := 0
-	Tombstone := 0
+	Tombstone := 0, Tried := false
 	try {
 		if (Kind = "purge") {
 			KLMaintenance.purge_generation += 1
@@ -192,10 +198,13 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 				. SQLite_Q(KLMaintenance.TOMBSTONE_ACTION) . " AND ts=" . SQLite_Q(Tombstone["utc"]) . ";")
 			if (Rows.Length != 1 || Rows[1]["n"] < 1)
 				throw Error("the tombstone is not in the replayed ledger")
+			Tried := true
 			Cleaned := KL_LedgerPurge_Run()
 			State := _KL_ForgetPurgedCopies(MetricsDir) ? "" : "held"
 			if !Cleaned
 				throw Error("the history file still holds what it deletes")
+			if State == "held"
+				KL_LedgerPurge_KeepForCopies(Tombstone, KLMaintenance.copies_looked)
 		} else {
 			; The known folder follows a relocated Downloads (another drive, OneDrive).
 			Folder := RTrim(GetKnownFolderDownloads(, true), "\/")
@@ -210,6 +219,9 @@ KL_RunMetricsMaintenance(Kind, MetricsDir) {
 	} catch as err {
 		if Tombstone {
 			LoggerError("Keystats", "Metrics purge not finished: {1}. Its row is in the journal and applies once it is stored.", err.Message)
+			; Stored already, it waits for no later pass; a cleaning that was refused waits for its turn
+			if !Tried
+				KL_LedgerPurge_Arm()
 			return Map("ok", false, "path", "", "state", "recorded")
 		}
 		LoggerError("Keystats", "Metrics {1} refused; the store is unchanged: {2}.", Kind, err.Message)

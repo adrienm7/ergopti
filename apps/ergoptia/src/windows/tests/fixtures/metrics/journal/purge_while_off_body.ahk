@@ -18,6 +18,7 @@ global WORD := "zqprivatezq"
 KL_Roi_Forget() => Called("counts")
 KLWV_HistoryDeleted(Folder) => Called("pages")
 KLPF_ForgetPurged(Folder, KeepImage := false) => Called("copies")
+KLPF_CopiesHeld() => false
 KLPF_PrefetchPath(Which, Folder) => Child.root . "\app\x_" . Which . ".json"
 KLPF_WriteAtomic(Path, Text) => (KL_WriteAtomic(Path, Text), true)
 
@@ -111,6 +112,42 @@ Case_OlderVersion() {
 	Same(false, KL_LedgerPurge_WaitsWhileOff(Child.root . "\nowhere", Folder), "a device that never ran")
 }
 
+; A driver stopped after it wrote a purge down, before it stored its row.
+Case_UnreadPurge() {
+	Folder := Off()
+	Same(false, KL_LedgerPurge_WaitsWhileOff(RTrim(Keystats.by_device_dir, "\"), Folder), "nothing is left to do")
+	Row := KL_MetricsTombstone(KL_NowTimestamp())
+	Row["_event_id"] := 90, Row["app"] := "editor.exe"
+	FileAppend(KL_JsonEncode(Row) . "`n", Keystats.by_device_dir . "today.log", "UTF-8-RAW")
+	Calls()
+	KL_CleanWhileOff(Folder)
+	loop 100
+		if Holding() != ""
+			Sleep(20) ; host-bound: the driver's own timer does the work
+	Same(1, InStr(Calls(), "copies") > 0, "the saved copies go too")
+	Cleaned("unread")
+}
+
+; The history file is held while the purge is asked for: it is taken up again in this run.
+Case_HeldWhileOff() {
+	Folder := Off()
+	Times := _TimingsCache["keystats"], Wait := Times["ledger_purge_retry_ms"], Times["ledger_purge_retry_ms"] := 50
+	Held := 0
+	Ask() => (Held := FileOpen(Keystats.data_sql_path, "r-wd"), KL_AppendLog(KL_MetricsTombstone(KL_NowTimestamp())), KL_SettleMetricsWriter())
+	try {
+		try Same(false, KL_LedgerPurge_WithJournal(Folder, Ask), "its row cannot be stored")
+		finally {
+			; Still held at the first try
+			Sleep(100)
+			Held.Close()
+		}
+		loop 100
+			if Holding() != ""
+				Sleep(20) ; host-bound: the driver's own timer does the work
+		Cleaned("held")
+	} finally Times["ledger_purge_retry_ms"] := Wait
+}
+
 ; The window in front says nothing of a purge: it may be one that is never recorded.
 Case_AnyWindow() {
 	MetricsFocusCache.state := {valid: false, last_at: 0, hwnd: 0, process_name: "", app: "", title: "", class: "", failure_reason: "x", timed_out: false}
@@ -118,5 +155,5 @@ Case_AnyWindow() {
 	Same(true, KL_AppendLog(KL_MetricsTombstone(KL_NowTimestamp())))
 }
 
-Child_Main([Case_FoundWhileOff, Case_StartWhileOff, Case_OlderVersion, Case_AnyWindow])
+Child_Main([Case_FoundWhileOff, Case_StartWhileOff, Case_OlderVersion, Case_UnreadPurge, Case_HeldWhileOff, Case_AnyWindow])
 ExitApp(0)

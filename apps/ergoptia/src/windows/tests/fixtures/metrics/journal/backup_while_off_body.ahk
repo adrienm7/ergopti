@@ -17,6 +17,7 @@ global WORD := "zqprivatezq"
 KL_Roi_Forget() => Called("counts")
 KLWV_HistoryDeleted(Folder) => Called("pages")
 KLPF_ForgetPurged(Folder, KeepImage := false) => Called("copies")
+KLPF_CopiesHeld() => false
 KLPF_PrefetchPath(Which, Folder) => Child.root . "\app\x_" . Which . ".json"
 KLPF_WriteAtomic(Path, Text) => (KL_WriteAtomic(Path, Text), true)
 NotifierSend(Message, Options) => Called("told", Message)
