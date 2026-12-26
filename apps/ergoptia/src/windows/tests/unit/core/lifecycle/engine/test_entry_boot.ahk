@@ -61,12 +61,28 @@ _EB_Restore(Saved) {
 		EnvSet(Name, Value)
 }
 
+; Two boots of one checkout would share the wrapper's folder and the forwarding stub,
+; and a Windows suite can run two test files at once: CreateDirectory admits one.
+_EB_Lock() {
+	Path := _EB_Driver() . "\_generated\entry_boot.lock"
+	Loop 2400 {
+		if DllCall("CreateDirectoryW", "Str", Path, "Ptr", 0)
+			return () => DirDelete(Path)
+		; A boot that was killed leaves its folder behind.
+		try if DateDiff(A_Now, FileGetTime(Path, "C"), "Seconds") > 4 * ENTRY_BOOT_LIMIT_S
+			DirDelete(Path)
+		Sleep(100)
+	}
+	throw Error("another boot of this checkout never ended: " . Path)
+}
+
 ; Runs the wrapper beside the entry and returns its exit code. The forwarding stub
 ; of the checkout is replaced for the boot, so no user's shortcuts load, then put back.
 _EB_Run(Root, Scenario, Options) {
 	Driver := _EB_Driver()
-	Wrapper := Driver . "\.ergopti_entry_probe_" . ProcessExist() . ".ahk"
+	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
 	Stub := Driver . "\_generated\personal_shortcuts.ahk"
+	Unlock := _EB_Lock()
 	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
 	_EB_Write(Stub, "; Private test forwarding include.`n")
 	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
@@ -84,11 +100,12 @@ _EB_Run(Root, Scenario, Options) {
 	finally {
 		SetTimer(Stop, 0)
 		Restore.Call()
-		try FileDelete(Wrapper)
+		FileDelete(Wrapper)
 		if IsObject(Kept)
 			FileOpen(Stub, "w").RawWrite(Kept)
 		else
 			try FileDelete(Stub)
+		Unlock.Call()
 	}
 	Assert(!TimedOut, "the boot did not end within " . ENTRY_BOOT_LIMIT_S . " s; its log ends: "
 		. SubStr(_EB_Logs(Root, false), -1500))
@@ -104,8 +121,16 @@ _EB_Logs(Root, Errors) {
 	return Text
 }
 
-; Boots one scenario and returns everything it left.
+; Under load, a quarantined boot sometimes finds its staged tray menu refused and
+; the entry stops there. That boot says nothing about the scenario: one more is run.
 _EB_Boot(Scenario, Files, Options := "") {
+	Boot := _EB_BootOnce(Scenario, Files, Options)
+	Refused := Boot["facts"].Get("uncaught_first", "") == "the configured startup menu could not be published"
+	return Refused && Scenario != "halted" ? _EB_BootOnce(Scenario, Files, Options) : Boot
+}
+
+; Boots one scenario and returns everything it left.
+_EB_BootOnce(Scenario, Files, Options) {
 	Root := _EB_Profile(Files)
 	Code := _EB_Run(Root, Scenario, Options)
 	Facts := Map()

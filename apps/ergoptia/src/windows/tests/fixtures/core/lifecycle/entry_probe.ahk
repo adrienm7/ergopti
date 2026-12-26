@@ -88,6 +88,8 @@ EntryProbe_DeadAltGr() {
 EntryProbe_Uncaught(Thrown, *) {
 	EntryFact("uncaught_first", Thrown.Message)
 	EntryFact("uncaught", Thrown.Message . " " . Thrown.Extra . " " . Thrown.Stack)
+	; The lines still queued are what the test reads.
+	try _LoggerFlush(true)
 	DllCall("ExitProcess", "UInt", 3)
 }
 
