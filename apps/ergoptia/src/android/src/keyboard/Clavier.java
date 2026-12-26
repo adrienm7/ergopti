@@ -1405,7 +1405,7 @@ public class Clavier
 
 	@Override
 	public boolean secret() {
-		return secret;
+		return secret || !learns;
 	}
 
 	@Override
@@ -1414,6 +1414,7 @@ public class Clavier
 		// What is copied from now on comes from no field.
 		app = "";
 		secret = false;
+		learns = true;
 	}
 
 	@Override

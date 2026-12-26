@@ -61,7 +61,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener {
 	interface Place {
 		/** The package of the field in use, or an empty text. */
 		String app();
-		/** Whether this field hides what is typed. */
+		/** Whether this field keeps to itself what is written there: a password, or a private window. */
 		boolean secret();
 	}
 
