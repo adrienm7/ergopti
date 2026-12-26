@@ -23,12 +23,14 @@ Elsewhere(Change) {
 		case "swap": _ReloadTerminalHandoff := Map("id", 9, "state", "pending", "successor", 0, "stop_acknowledged", false, "refusal_observers", Map())
 		case "twin": _ReloadTerminalHandoff := Reload.Record.Clone()
 		case "odd": Reload.Record["state"] := "odd"
+		case "unended": Reload.Record["stop_acknowledged"] := false
+		case "told": Reload.Record["delivery_done"] := true
 	}
 	return 1
 }
-for Change in ["drop", "swap", "twin", "odd"]
+for Change in ["drop", "swap", "twin", "odd", "unended", "told"]
 	Play.DefineProp(Change, {call: ((Name, *) => Elsewhere(Name)).Bind(Change)})
-Play.DefineProp("watch", {call: Watched}), Play.DefineProp("release", {call: (*) => _ReloadTerminalHandoffReleaseOwner(Reload.Record)}), Play.DefineProp("close", {call: (*) => _ReloadTerminalHandoffCloseSuccessor(Reload.Record)}), Play.DefineProp("notice", {call: (*) => ReloadRefusedNotify()}), Play.DefineProp("rearm", {call: (*) => _ReloadTerminalHandoffStopWatch(Reload.Record)})
+Play.DefineProp("bare", {call: (*) => ReloadTerminalInvoke(Reload.Bundle, 0, Launch, ReloadPort())}), Play.DefineProp("watch", {call: Watched}), Play.DefineProp("release", {call: (*) => _ReloadTerminalHandoffReleaseOwner(Reload.Record)}), Play.DefineProp("close", {call: (*) => _ReloadTerminalHandoffCloseSuccessor(Reload.Record)}), Play.DefineProp("notice", {call: (*) => ReloadRefusedNotify()}), Play.DefineProp("rearm", {call: (*) => _ReloadTerminalHandoffStopWatch(Reload.Record)})
 Watched(*) {
 	Reload.Record := _ReloadTerminalHandoff, Reload.Record.DefineProp("__Item", {get: (Self, Name) => Map.Prototype.GetOwnPropDesc("__Item").get.Call(Self, Name),
 		set: (Self, Value, Name) => (Map.Prototype.GetOwnPropDesc("__Item").set.Call(Self, Value, Name), Name == "state" ? Story.Ask("<" . Value . ">", 0) : Name == "stop_busy" ? Story.Say("<busy " . Value . ">") : 0)})
@@ -46,7 +48,7 @@ for Change in ["drop", "swap", "twin", "odd"] {
 	for Launched in [0, 77]
 		Story.One("launched as " . Launched . ", " . Change . " meanwhile", Steps.Bind("invoke state"), Map("launch1", ((Name, Pid) => (Reload.Record := _ReloadTerminalHandoff, Elsewhere(Name), Map("pid", Pid))).Bind(Change, Launched)))
 }
-Story.One("the end watched after a drop", Steps.Bind("invoke refuse drop next next"), Map("alive2", 1)), Story.One("the end watched in no state", Steps.Bind("invoke refuse odd next next"), Map("alive2", 1)), Story.One("the refusal armed twice", Steps.Bind("invoke refuse rearm"))
+Story.One("the end watched after a drop", Steps.Bind("invoke refuse drop next next"), Map("alive2", 1)), Story.One("the end watched in no state", Steps.Bind("invoke refuse odd next next"), Map("alive2", 1)), Story.One("the refusal of an end not proved", Steps.Bind("invoke refuse unended next next")), Story.One("the refusal told already", Steps.Bind("invoke refuse told next next")), Story.One("the refusal nobody waits for", Steps.Bind("bare refuse next next")), Story.One("the refusal armed twice", Steps.Bind("invoke refuse rearm"))
 Story.One("the refusal that cannot be armed", Steps.Bind("invoke refuse next"), Map("arm2", Error("no timer"))), Story.One("the refusal that can never be armed", Steps.Bind("invoke refuse next next"), Map("arm2", Error("no timer"), "arm4", Error("no timer")))
 Retired(Change) {
 	Answer := Steps("invoke refuse"), _ReloadTerminalRetirements[1] := Reload.Record, Elsewhere(Change)

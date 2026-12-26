@@ -122,6 +122,9 @@ TODO-tests-windows.md and `tray_shortcut_hint` in TODO-tests-macos.md. Left:
   - The slow `Menu.deferred_build` of the AI and layout submenus has no known cause yet; the PC's
     `Deferred submenu '<list>' probe:` lines (`deferred_submenu_probe` in TODO-tests-windows.md) name the slowest
     parts.
+- **macOS "What's new" window on a slow start:** `updater/ui/changelog` still sends its queued texts after
+  `webview_ready_safety_flush_ms` even if the page has not loaded, which loses them. The download window had the same
+  fault; use its `javascript.lua` `when_loaded`.
 - **Runtime names still visible to users (left by `fix-hide-runtime-names`):**
   - [ ] **Rename the embedded Hammerspoon.app, with its TCC migration (maintainer decision, 2026-12-21).** The
         macOS embedded bundle and binary are still named Hammerspoon.app in Activity Monitor and in the permission lists.

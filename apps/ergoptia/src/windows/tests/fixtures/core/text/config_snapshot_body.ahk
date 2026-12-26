@@ -171,7 +171,22 @@ Served(Change, File) {
 }
 for Change in ["nothing", "the stretch ended", "another file", "another snapshot", "no snapshot", "another cache", "no cache", "no memory"]
 	Tell("served after " . Change, Served.Bind(Change))
-Tell("release of a file lost", (File) => (Served("nothing", File), _ConfigTomlBootReadMemo := 5, ConfigTomlBootReadsRelease(File)))
+Unread(File) {
+	global _ConfigTomlBootReadMemo
+	Served("nothing", File), _ConfigTomlBootReadMemo := {Cache: 1}
+	ConfigTomlReadSnapshot.DefineProp("Call", {call: (*) => Refuse()})
+	try return ConfigTomlBootReadsRelease(File) . IsObject(_ConfigTomlBootReadMemo)
+	finally ConfigTomlReadSnapshot.DeleteProp("Call")
+}
+Unserved(File) {
+	global _ConfigTomlBootReadMemo
+	Served("nothing", File), _ConfigTomlBootReadMemo := 5
+	return ConfigTomlBootReadsRelease(File)
+}
+Refuse() {
+	throw Error("no read")
+}
+Tell("release of a file nobody reads", Unread), Tell("release of a file lost", Unserved)
 
 ; The same text decoded once, and the document of a source.
 Shared(File) {
