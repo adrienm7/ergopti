@@ -463,7 +463,8 @@ enum OwnedAutomationQueryWorker {
 		var guardian = StoppedGuardianSystem()
 		/// The running image: whether it is unchanged, and whether a stopped child is that very image.
 		var image: (String) -> (current: () -> Bool, matches: (pid_t) -> Bool)? = { path in
-			OriginalQueryImage.capture(path).map { ($0.current, $0.stoppedChildMatches) }
+			guard let image = OriginalQueryImage.capture(path) else { return nil }
+			return (current: { image.current() }, matches: { child in image.stoppedChildMatches(child) })
 		}
 		var now: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
 	}

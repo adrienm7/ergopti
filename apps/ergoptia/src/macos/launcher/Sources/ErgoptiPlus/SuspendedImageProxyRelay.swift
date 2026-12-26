@@ -114,13 +114,13 @@ final class SuspendedImageProxyRelay {
 	}
 
 	/// Whether every slice of this program is validly signed, read without the network.
-	private static func signed(_ path: String) -> Bool {
+	private static func validlySigned(_ path: String) -> Bool {
 		var code: SecStaticCode?
 		guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &code) == errSecSuccess, let code else { return false }
 		return SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures).union(.noNetworkAccess), nil) == errSecSuccess
 	}
 	/// The bundle admission the launcher has: a regular, signed, non-writable image.
-	static func admitted(_ path: String, signed: (String) -> Bool = { signed($0) }) -> Bool {
+	static func admitted(_ path: String, signed: (String) -> Bool = { validlySigned($0) }) -> Bool {
 		var named = stat()
 		guard lstat(path, &named) == 0, (named.st_mode & S_IFMT) == S_IFREG,
 			named.st_uid == geteuid() || named.st_uid == 0, (named.st_mode & 0o6022) == 0,
