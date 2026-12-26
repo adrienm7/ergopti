@@ -539,6 +539,160 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "An exit already pending decides the refusal before the reload, writer and publication facts are read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua",
+			"source": "if type(raw) ~= \"string\" or #raw > M.maximum_bytes or raw:find(\"\\\\\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone backslash has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua",
+			"source": "local _, count = raw:gsub('\"' .. field .. '\"%s*:', \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The gsub result is discarded and only its match count is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua",
+			"source": "if not allowed[field] then return nil end",
+			"original": "not allowed[field]",
+			"replacement": "false",
+			"reason": "An unknown key can only replace a required one without changing the count, and every required value is checked."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua",
+			"source": "if not allowed[field] then return false end",
+			"original": "not allowed[field]",
+			"replacement": "false",
+			"reason": "An unknown key can only replace a required one without changing the count, and every required value is checked."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua",
+			"source": "observers = {}",
+			"original": "observers = {}",
+			"replacement": "do end",
+			"reason": "The handle joins once and registers no observer afterwards, so the drained list is never run again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua",
+			"source": "if type(callbacks.on_released) == \"function\" then pcall(callbacks.on_released, handle, why) end",
+			"original": "type(callbacks.on_released) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a missing observer is caught by the pcall around it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+			"source": "or max_protocol_bytes <= 0 or max_protocol_bytes >= math.huge or max_protocol_bytes % 1 ~= 0",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "An infinite budget leaves a NaN remainder, which the integer check refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+			"source": "if not status or #status > 3 or (status ~= \"0\" and status:sub(1, 1) == \"0\") then return refuse() end",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Four digits without a leading zero exceed 255, which the next line refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+			"source": "local boundary = buffer:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone backslash has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+			"source": "if type(exit_status) ~= \"number\" or exit_status % 1 ~= 0 or exit_status < 0 or exit_status > 255",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The status must equal the retired byte, an integer from 0 to 255, which refuses every such value too."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+			"source": "if type(exit_status) ~= \"number\" or exit_status % 1 ~= 0 or exit_status < 0 or exit_status > 255",
+			"original": "255",
+			"replacement": "256",
+			"reason": "The status must equal the retired byte, an integer from 0 to 255, which refuses every such value too."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+			"source": "if invalid or joined or received ~= 0 or type(was_start_attempted) ~= \"function\" then",
+			"original": "invalid or joined or received ~= 0 or type(was_start_attempted) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The same conditions are checked again after the predicates, which fail closed and answer 'pending'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+			"source": "if invalid or joined or received ~= 0 or type(was_start_attempted) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The same conditions are checked again after the predicates, which fail closed and answer 'pending'."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
+			"source": "if nonce_owners[nonce] == receiver then nonce_owners[nonce] = nil end",
+			"original": "nonce_owners[nonce] == receiver",
+			"replacement": "true",
+			"reason": "A receiver that is not joined still owns its nonce, so the test always holds here."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua",
+			"source": "if type(raw) ~= \"string\" or #raw > M.maximum_bytes or raw:find(\"\\\\\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone backslash has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua",
+			"source": "local _, count = raw:gsub('\"' .. field .. '\"%s*:', \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The gsub result is discarded and only its match count is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua",
+			"source": "if not allowed[field] then return false end",
+			"original": "not allowed[field]",
+			"replacement": "false",
+			"reason": "An unknown key can only replace a required one without changing the count, and every required value is checked."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua",
+			"source": "or type(nonce) ~= \"string\" or nonce == \"\" or not nonce:match(\"^[%w%-]+$\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The + of the pattern refuses an empty nonce too; only a nonce spelled 'mutated' would differ, and callers pass UUIDs."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua",
+			"source": "or not status(callback_status) or raw:find(\"\\\\\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone backslash has no pattern meaning on LuaJIT or Lua 5.4: plain and pattern search agree."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua",
+			"source": "local _, count = raw:gsub('\"' .. field .. '\"%s*:', \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The gsub result is discarded and only its match count is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua",
+			"source": "if allowed[field] ~= true then return false end",
+			"original": "allowed[field] ~= true",
+			"replacement": "false",
+			"reason": "An unknown key can only replace a required one without changing the count, and every required value is checked."
+		},
+		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/core/native_pty_receipt.lua",
+			"source": "if count ~= #FIELDS or type(receipt.version) ~= \"number\" or receipt.version ~= 1",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every required field is checked by value afterwards, so the key count refuses nothing on its own."
 		}
 	]
 }
