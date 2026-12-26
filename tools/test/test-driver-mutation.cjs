@@ -31,7 +31,7 @@ const { gitPaths } = require('../lib/git-paths.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { CONFIG_SUFFIX, readConfig } = require('../mutation/config.cjs');
 const { LuaLane } = require('../mutation/lua-lane.cjs');
-const { holds } = require('../mutation/verdicts.cjs');
+const { cappedByFile, holds } = require('../mutation/verdicts.cjs');
 const { applyMutant, listMutants } = require('../mutation/mutants.cjs');
 const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
 const { checkEquivalents } = require('./lib/equivalents-cases.cjs');
@@ -260,6 +260,13 @@ for (const [known, tests, expected] of [
 		holds(known, tests, (file) => states[file]),
 		expected
 	);
+
+const unjudged = (file, left, capped = true) => ({ file, left, capped });
+assert.deepEqual(cappedByFile([unjudged('a.ahk', 3, false)]), [], 'another reason is not named');
+assert.deepEqual(
+	cappedByFile([unjudged('a.ahk', 3), unjudged('b.ahk', 5), unjudged('b.ahk', 40)]).slice(1),
+	['  2 mutant(s), up to 40 tests not run: b.ahk', '  1 mutant(s), up to 3 tests not run: a.ahk']
+);
 
 checkMutationCache();
 checkEquivalents();
