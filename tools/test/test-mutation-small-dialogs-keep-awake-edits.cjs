@@ -114,6 +114,28 @@ test('without any preset, duplicate, delete, export and add text do nothing', ()
 	assert.deepEqual(page.confirms, []);
 });
 
+test('before the data lands, delete and duplicate ask and post nothing', () => {
+	const page = ready(null);
+	click(page, 'btn-duplicate');
+	click(page, 'btn-delete');
+	assert.deepEqual(posted(page), []);
+	assert.deepEqual(page.confirms, []);
+});
+
+test('the default distance is one, and a second text takes the next free number', () => {
+	const doc = fx.makeDoc();
+	doc.presets[0].texts = [{ id: 'text_1', variants: [], max_distance: 1 }];
+	const page = ready({ doc });
+	page.el('input-variants').value = 'Ok';
+	click(page, 'btn-add-text');
+	assert.deepEqual(posted(page)[0].args[2], {
+		id: 'text_2',
+		variants: ['Ok'],
+		max_distance: 1,
+		enabled: true
+	});
+});
+
 test('the other buttons post the selected preset', () => {
 	const page = ready();
 	fx.select(page, 1);

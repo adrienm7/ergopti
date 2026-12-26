@@ -69,6 +69,23 @@ test('the list shows every preset, marks the one in use and the one being edited
 	);
 });
 
+test('the lists hold one item per entry and nothing else', () => {
+	const doc = fx.makeDoc();
+	doc.presets[1].images = [{ id: 'img_1', file: 'a.png' }];
+	const page = fx.open({ doc });
+	fx.select(page, 1);
+	assert.equal(page.el('images-empty').hidden, true, 'one picture is not an empty list');
+	for (const id of ['preset-list', 'images', 'texts']) {
+		const list = page.el(id);
+		assert.ok(
+			list.children.every((item) => item.tagName === 'LI'),
+			id
+		);
+		assert.equal(list.textContent, list.children.map((item) => item.textContent).join(''), id);
+	}
+	assert.equal(page.el('preset-list').children[0].children[0].tagName, 'BUTTON');
+});
+
 test('the editor shows the selected preset, its switches and the applications of this system', () => {
 	const page = fx.open();
 	assert.equal(page.el('editor').hidden, false);
@@ -255,6 +272,7 @@ test('a document that cannot be drawn is refused and the shown one stays', () =>
 		);
 		assert.deepEqual(fx.status(page), ['refused: <reason.other>', true], what);
 		assert.ok(page.errors[0].includes(what), 'the code goes to the console: ' + what);
+		assert.ok(!page.errors[0].includes('Error:'), 'the message alone, not the error object');
 		assert.equal(page.el('editor-heading').textContent, 'First', what);
 		assert.equal(fx.presetButtons(page).length, 2, what);
 	}
