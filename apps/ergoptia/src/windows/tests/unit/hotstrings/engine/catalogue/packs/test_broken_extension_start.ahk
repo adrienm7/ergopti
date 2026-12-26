@@ -85,6 +85,30 @@ _BXS_Extensions() {
 }
 Test("broken start: a broken extension never stops the start (broken-start)", _BXS_Extensions)
 
+; Two extensions supply the same words: the first one found keeps them.
+_BXS_TwoOwners() {
+	Bound(Stem, Lines*) => "[extension.hotstring_bindings." . Stem . ']`ncategory = "magic_key"`nfeature_section = "hotstrings.magic_key"`nsource = "common"`n' . (Lines.Length ? Lines[1] : "")
+	Words := '[[repeat]]`n"a" = "b"`n[[near]]`n"c" = "d"`n'
+	Files := Map("first\zeta\manifest.toml", Bound("words", 'sections = ["repeat"]`n'), "first\zeta\hotstrings\words.toml", Words,
+		"second\alpha\manifest.toml", Bound("mine", 'sections = ["near", "repeat"]`n'), "second\alpha\hotstrings\mine.toml", Words,
+		"second\beta\manifest.toml", Bound("mine", 'sections = ["near"]`n'), "second\beta\hotstrings\mine.toml", Words)
+	_EXP_WithFiles(Files, Body)
+	Body(Folder) {
+		global _HotstringBoundSources
+		Told := [], Saved := _HotstringBoundSources
+		Say(Module, Said, Values*) => Told.Push(StrReplace(Format(Said, Values*), Folder))
+		try {
+			Packs := _HUI_With([[LoggerError, Say]], () => HotstringExtensions_Prepare(ManifestBuildFeaturesMap(), [Folder . "first", Folder . "second"]))
+			AssertExact("beta zeta", _HUI_Join([Packs*].Length == 2 ? [Packs[1].id, Packs[2].id] : [Packs.Length], " "), "the later one is left out whole")
+			Routes := _HotstringBoundSources["magickey"]["section_extensions"]
+			AssertExact("zeta beta", Routes["repeat"] . " " . Routes["near"], "the first found keeps its section, whatever its name")
+			AssertExact("The extension 'alpha' (second\alpha) is skipped, the others still load: Two extensions bind the same historical hotstring source: magic_key.repeat, which 'zeta' already supplies", _HUI_Join(Told, "`n"), "both are named")
+			AssertThrows(() => HotstringExtensions_RouteBound(HotstringExtensions_Scan([Folder . "first", Folder . "second"])), "an install or a refresh refuses them")
+		} finally _HotstringBoundSources := Saved
+	}
+}
+Test("broken start: two extensions that supply the same words do not stop the start (broken-start)", _BXS_TwoOwners)
+
 
 
 

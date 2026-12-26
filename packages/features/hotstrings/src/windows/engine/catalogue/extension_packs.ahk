@@ -109,10 +109,51 @@ HotstringExtensions_ShippedRoot(RegistryDir) {
  */
 HotstringExtensions_Prepare(Target, Roots) {
 	global _HotstringBoundSources
-	Packs := HotstringExtensions_Scan(Roots, _HotstringExtensions_LeftOut)
+	Packs := _HotstringExtensions_AcceptOwners(HotstringExtensions_Scan(Roots, _HotstringExtensions_LeftOut))
 	_HotstringBoundSources := HotstringExtensions_RouteBound(Packs)
 	HotstringExtensions_Seed(Target, Packs, ManifestDefaultFor)
 	return Packs
+}
+
+/**
+ * Keeps the packs whose bound sources no pack found before them owns, as
+ * accept_bound_owners does on macOS: two extensions that supply one category or
+ * section cost the later one, never the start.
+ * @param {Array} Packs Discovered packs; the refused ones are taken out of it.
+ * @returns {Array} Packs.
+ */
+_HotstringExtensions_AcceptOwners(Packs) {
+	Found := Map(), Accepted := [], Kept := Map(), Refused := []
+	for Pack in Packs
+		Found[Pack.HasOwnProp("found") ? Pack.found : A_Index] := Pack
+	for , Pack in Found {
+		Problem := _HotstringExtensions_OwnerProblem(Pack, Accepted)
+		if Problem != "" {
+			LoggerError("ExtensionPacks", "The extension '{1}' ({2}) is skipped, the others still load: {3}", Pack.id, Pack.dir, Problem)
+			continue
+		}
+		Accepted.Push(Pack), Kept[Pack.id] := Pack
+	}
+	loop Packs.Length
+		if !Kept.Has(Packs[Packs.Length - A_Index + 1].id)
+			Refused.Push(Packs.Length - A_Index + 1)
+	for Position in Refused
+		Packs.RemoveAt(Position)
+	return Packs
+}
+
+; Why a pack cannot load beside the accepted ones, with the name of the one that
+; already owns the source; "" when it can.
+_HotstringExtensions_OwnerProblem(Pack, Accepted) {
+	try HotstringExtensions_RouteBound([Pack])
+	catch as Err
+		return Err.Message
+	for Other in Accepted {
+		try HotstringExtensions_RouteBound([Other, Pack])
+		catch as Err
+			return Err.Message . ", which '" . Other.id . "' already supplies"
+	}
+	return ""
 }
 
 /**
@@ -190,8 +231,12 @@ HotstringExtensions_Scan(Roots, OnError := unset) {
 		}
 		for PackDir in PackDirs {
 			SplitPath PackDir, &Id
-			try ById[Id] := _HotstringExtensions_ReadPack(PackDir, Id, OnError?)
-			catch as Err {
+			try {
+				Pack := _HotstringExtensions_ReadPack(PackDir, Id, OnError?)
+				; Its rank: a copy found later takes the place of the first one.
+				Pack.found := ById.Has(Id) ? ById[Id].found : ById.Count + 1
+				ById[Id] := Pack
+			} catch as Err {
 				if !IsSet(OnError)
 					throw Err
 				OnError.Call(PackDir, Err)
