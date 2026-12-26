@@ -37,7 +37,7 @@ _LCT_LayoutText(Id) {
 }
 
 _LCT_TempDir() {
-	Dir := A_Temp . "\ergopti_layout_catalogue_" . A_TickCount . "_" . Random(1000, 9999) . "\"
+	Dir := TestLongTemp() . "\ergopti_layout_catalogue_" . A_TickCount . "_" . Random(1000, 9999) . "\"
 	DirCreate(Dir)
 	return Dir
 }

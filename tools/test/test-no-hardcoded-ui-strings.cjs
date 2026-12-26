@@ -73,7 +73,10 @@ const SKIPPED_DIRECTORIES = new Set(['tests', 'vendor', '_generated', 'node_modu
 
 // The product name and the names of the runtimes it drives read the same in
 // every language.
-const PROPER_NOUNS = /Ergopti(?:Plus|\+)?|\b(?:Ollama|MLX|HuggingFace|GitHub)\b/g;
+const PROPER_NOUNS = new RegExp(
+	String.raw`${require('../lib/products.cjs').brandSource()}|\b(?:Ollama|MLX|HuggingFace|GitHub)\b`,
+	'g'
+);
 
 // Literals that stay as written, each with its reason. An entry without `text`
 // covers every literal of that sink in that file. An entry that no longer

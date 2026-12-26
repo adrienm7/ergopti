@@ -866,8 +866,8 @@ function M.emit_key(code, value)
 		return false
 	end
 	if not _uinput or not _uinput.is_open() then
-		Logger.error(LOG, "emit_key(%s:%s): no uinput channel — the event cannot be put back.",
-			tostring(code), tostring(value))
+		Logger.error(LOG, "emit_key(value %s): no uinput channel — the event cannot be put back.",
+			tostring(value))
 		return false
 	end
 	-- The autorepeat value is passed through unchanged: under a grab this is a

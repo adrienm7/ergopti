@@ -63,7 +63,14 @@ Pages(Views*) {
 	return _ReadingPrefsViews.Count
 }
 Set(Key, Value, Rest*) => ReadingPrefs_Set(Key, Value, Rest*) . " " . State()
-Init(), Story.Reset(), Kept := Pages(Page("one"), Page("two"))
+; The driver keeps the pages by their address, which orders them.
+PagesInOrder(First, Second) {
+	Lower := Page(First), Higher := Page(Second)
+	if ObjPtr(Lower) > ObjPtr(Higher)
+		Lower.Name := Second, Higher.Name := First
+	return Pages(Lower, Higher)
+}
+Init(), Story.Reset(), Kept := PagesInOrder("one", "two")
 Story.Each("set", () => (Init(), Set("reading_font", "dyslexic")), , , [0])
 Story.One("set both", () => Set("reading_spacing", "wide", 0, 0, () => Story.Say("own menu"))), Story.One("set unknown", () => Set("reading_font", "bold")), Story.One("set a number", () => Set("reading_font", 5)), Story.One("a script refused", () => Set("reading_font", "plain"), Map("script1", Error("busy")))
 Story.One("pages", () => Pages(Views*) . " " . ReadingPrefs_PushToOpen()), Story.One("the same page twice", () => Pages(Views[1], Views[1])), Story.One("no page", () => Pages(0) . " " . ReadingPrefs_PushToOpen()), Story.One("a page closed since", () => (Late := Page("late"), Pages(Late), Late.Address := "closed", ReadingPrefs_PushToOpen()))

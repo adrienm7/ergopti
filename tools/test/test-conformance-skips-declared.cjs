@@ -39,6 +39,7 @@
 const fs = require('fs');
 const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
@@ -112,47 +113,40 @@ for (const suite of SUITES) {
 		errors.push(`${suite.driver}: no tests directory at ${path.relative(ROOT, suite.dir)}`);
 		continue;
 	}
-	(function collect(dir) {
-		for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-			const p = path.join(dir, e.name);
-			if (e.isDirectory()) {
-				if (e.name !== 'node_modules') collect(p);
-				continue;
-			}
-			if (path.extname(e.name) !== suite.ext) continue;
-			const rel = path.relative(SP, p).split(path.sep).join('/');
-			fs.readFileSync(p, 'utf8')
-				.split(/\r?\n/)
-				.forEach((line, i) => {
-					const m = line.match(SKIP_SITE);
-					if (!m) return;
-					siteCount++;
-					const where = `${rel}:${i + 1}`;
-					const idMatch = m[1].match(ID_IN_NAME);
-					if (!idMatch) {
-						errors.push(
-							`${where}: a skipped case with no ledger id. Add a row to ` +
-								'_shared/tests/conformance/manifest.json and name it here as "SKIP [ID] — …". ' +
-								'A skip that is only prose cannot be told apart from a test somebody disabled.'
-						);
-						return;
-					}
-					const id = idMatch[1];
-					const row = byId.get(id);
-					if (!row) {
-						errors.push(`${where}: names ledger id "${id}", which does not exist in the ledger`);
-						return;
-					}
-					if (row.entry.driver !== suite.driver) {
-						errors.push(
-							`${where}: names "${id}", whose ledger row is for driver "${row.entry.driver}" — ` +
-								`this site is in the ${suite.driver} suite`
-						);
-					}
-					row.sites.push(where);
-				});
-		}
-	})(suite.dir);
+	for (const p of filesUnder(suite.dir, (name) => name === 'node_modules')) {
+		if (path.extname(p) !== suite.ext) continue;
+		const rel = path.relative(SP, p).split(path.sep).join('/');
+		fs.readFileSync(p, 'utf8')
+			.split(/\r?\n/)
+			.forEach((line, i) => {
+				const m = line.match(SKIP_SITE);
+				if (!m) return;
+				siteCount++;
+				const where = `${rel}:${i + 1}`;
+				const idMatch = m[1].match(ID_IN_NAME);
+				if (!idMatch) {
+					errors.push(
+						`${where}: a skipped case with no ledger id. Add a row to ` +
+							'_shared/tests/conformance/manifest.json and name it here as "SKIP [ID] — …". ' +
+							'A skip that is only prose cannot be told apart from a test somebody disabled.'
+					);
+					return;
+				}
+				const id = idMatch[1];
+				const row = byId.get(id);
+				if (!row) {
+					errors.push(`${where}: names ledger id "${id}", which does not exist in the ledger`);
+					return;
+				}
+				if (row.entry.driver !== suite.driver) {
+					errors.push(
+						`${where}: names "${id}", whose ledger row is for driver "${row.entry.driver}" — ` +
+							`this site is in the ${suite.driver} suite`
+					);
+				}
+				row.sites.push(where);
+			});
+	}
 }
 
 if (siteCount < MIN_SITES) {

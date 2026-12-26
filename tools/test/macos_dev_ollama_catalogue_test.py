@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "tools/diagnostics"))
 from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
 
 sys.path.pop(0)
-STAGER = ROOT / "tools/dev/stage-macos-dev-ollama-catalogue.py"
+STAGER = ROOT / "tools/dev/run-app/stage-macos-dev-ollama-catalogue.py"
 SHARED = "apps/ergoptia/src/_shared"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
@@ -456,7 +456,7 @@ class PinnedGoTests(unittest.TestCase):
                 self.stager.HostPorts(self.go("go1.25.0", settings)).pinned_go("go1.26.12")
 
     def test_the_go_pins_follow_the_contract_version(self):
-        pins = json.loads((ROOT / "tools/dev/macos-dev-go.json").read_text())
+        pins = json.loads((ROOT / "tools/dev/run-app/macos-dev-go.json").read_text())
         contract = json.loads((ROOT / CONTRACT).read_text())
         self.assertEqual(pins["version"], contract["go_version"])
         self.assertEqual(set(pins["archives"]), set(self.stager.HOSTS))
@@ -474,7 +474,7 @@ class PinnedGoTests(unittest.TestCase):
             entry.mode = 0o755
             bundle.addfile(entry, io.BytesIO(script))
         data = buffer.getvalue()
-        (self.root / "tools/dev").mkdir(parents=True, exist_ok=True)
+        (self.root / "tools/dev/run-app").mkdir(parents=True, exist_ok=True)
         filename = "%s.darwin-arm64.tar.gz" % version
         pins = {
             "version": version,
@@ -487,7 +487,7 @@ class PinnedGoTests(unittest.TestCase):
                 }
             },
         }
-        (self.root / "tools/dev/macos-dev-go.json").write_text(json.dumps(pins))
+        (self.root / "tools/dev/run-app/macos-dev-go.json").write_text(json.dumps(pins))
         return data
 
     def host_without_go(self, served):

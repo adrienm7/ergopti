@@ -57,6 +57,7 @@ const studioControls = require('./studio-controls.cjs');
 const layoutLevels = require('./layout-levels.cjs');
 // A layout's own repeat and magic keys in the key panel (editor-context-keys).
 const contextKeys = require('./layout-editor-context-keys.cjs');
+const appStart = require('./layout-editor-app-start.cjs');
 const { TEXT_SPACING_CSS } = require('./site-reading.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
@@ -553,18 +554,7 @@ async function exerciseCompareEdited(browser, origin) {
 	const strings = fillCatalogue(
 		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
-	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript((strings) => {
-		window._i18n_strings = strings;
-		window.__posted = [];
-		window.webkit = {
-			messageHandlers: {
-				layout_editor_window_bridge: { postMessage: (payload) => window.__posted.push(payload) }
-			}
-		};
-	}, strings);
+	const { page, errors } = await appStart.newRecordedPage(browser, strings);
 	await page.goto(`${origin}/ui/layout_editor_window/index.html`);
 	await page.evaluate(() =>
 		window.initData({ strings: {}, state: { platform: 'linux' }, studio_store: true })
@@ -652,18 +642,7 @@ async function exerciseMyTypingRefresh(browser, origin) {
 	const strings = fillCatalogue(
 		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
-	const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-	const errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-	await page.addInitScript((strings) => {
-		window._i18n_strings = strings;
-		window.__posted = [];
-		window.webkit = {
-			messageHandlers: {
-				layout_editor_window_bridge: { postMessage: (payload) => window.__posted.push(payload) }
-			}
-		};
-	}, strings);
+	const { page, errors } = await appStart.newRecordedPage(browser, strings);
 	// A saved « mixed » text mode, which a built-in text must neither show nor apply.
 	await page.addInitScript(() =>
 		window.localStorage.setItem('ergopti.layout_analysis.v1', JSON.stringify({ textMode: 'mixed' }))
@@ -816,26 +795,7 @@ async function exerciseOpensOnErgopti(browser, origin) {
 		JSON.parse(fs.readFileSync(shared('core', 'i18n', 'data', 'locales', 'en.json'), 'utf8'))
 	);
 	const keylayout = fs.readFileSync(KEYLAYOUT, 'utf8');
-	const openWindow = async () => {
-		const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-		const errors = [];
-		page.on('pageerror', (error) => errors.push(error.message));
-		await page.addInitScript((strings) => {
-			window._i18n_strings = strings;
-			window.__posted = [];
-			window.webkit = {
-				messageHandlers: {
-					layout_editor_window_bridge: { postMessage: (payload) => window.__posted.push(payload) }
-				}
-			};
-		}, strings);
-		await page.goto(`${origin}/ui/layout_editor_window/index.html`);
-		await page.evaluate(() => window.initData({ strings: {}, state: { platform: 'linux' } }));
-		await page.evaluate(() => window.sourceData({ text: null, folder: 'layout_sources/' }));
-		await page.waitForSelector('#layout-editor #le-board');
-		await page.waitForFunction(() => window.__posted.some((p) => p.action === 'composer_open'));
-		return { page, errors };
-	};
+	const openWindow = () => appStart.openAppWindow(browser, origin, strings, {});
 	const answer = (page) =>
 		page.evaluate(
 			(text) =>
@@ -885,18 +845,7 @@ async function exerciseStudioNav(browser, origin) {
 	const keylayout = fs.readFileSync(KEYLAYOUT, 'utf8');
 	const layers = fs.readFileSync(shared('layouts', 'data', 'layers.recommended.toml'), 'utf8');
 	const openWindow = async (nav) => {
-		const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-		const errors = [];
-		page.on('pageerror', (error) => errors.push(error.message));
-		await page.addInitScript((strings) => {
-			window._i18n_strings = strings;
-			window.__posted = [];
-			window.webkit = {
-				messageHandlers: {
-					layout_editor_window_bridge: { postMessage: (payload) => window.__posted.push(payload) }
-				}
-			};
-		}, strings);
+		const { page, errors } = await appStart.newRecordedPage(browser, strings);
 		await page.goto(`${origin}/ui/layout_editor_window/index.html`);
 		await page.evaluate(() => window.initData({ strings: {}, state: { platform: 'linux' } }));
 		await page.evaluate((nav) => window.studioNav(nav), nav);
@@ -1208,7 +1157,7 @@ async function exerciseStartOwnLayout(page) {
 		const key = window.LAYOUT_ANALYSIS_FILES.SETTINGS_KEY;
 		const saved = JSON.parse(window.localStorage.getItem(key) || '{}');
 		const own = { ...rows, id: 'user_saved_test', name };
-		window.localStorage.setItem(key, JSON.stringify({ ...saved, imported: [own] }));
+		window.localStorage.setItem(key, JSON.stringify({ ...saved, imported: [{ id: 5 }, own] }));
 	}, ownName);
 	await page.click('#le-new');
 	await page.waitForSelector('#le-start-layout optgroup[data-group="own"] option');
@@ -1824,7 +1773,7 @@ async function exerciseComparerLayoutList(browser, origin) {
 	await page.fill('#la-filter', 'bepo');
 	const bepo = (await list()).flatMap((g) => g.names);
 	assert.ok(bepo.includes('bépo'), `« bepo » finds « bépo »: ${bepo.join(' | ')}`);
-	assert.match(await count(), new RegExp(`^${bepo.length}\\sof \\d+\\sshown, \\d+\\sticked$`));
+	assert.match(await count(), new RegExp(`^${bepo.length}\\sof \\d+\\sshown, \\d+\\schecked$`));
 	const byAuthor = await page.evaluate(() => {
 		const layout = window.LAYOUT_ANALYSIS.libraryLayouts().find(
 			(l) =>
@@ -1842,15 +1791,15 @@ async function exerciseComparerLayoutList(browser, origin) {
 	// Select the shown layouts only.
 	await page.fill('#la-filter', '');
 	await page.click('#la-clear');
-	assert.match(await count(), / 0\sticked$/, 'every layout unticked');
+	assert.match(await count(), / 0\schecked$/, 'every layout unchecked');
 	await page.fill('#la-filter', 'colemak');
 	const shown = (await list()).flatMap((g) => g.names);
 	assert.ok(shown.length > 1, `« colemak » shows the family: ${shown.join(' | ')}`);
 	await page.click('#la-all');
 	assert.match(
 		await count(),
-		new RegExp(`^${shown.length}\\sof \\d+\\sshown, ${shown.length}\\sticked$`),
-		'« Select all shown » ticks the shown layouts'
+		new RegExp(`^${shown.length}\\sof \\d+\\sshown, ${shown.length}\\schecked$`),
+		'« Select all shown » checks the shown layouts'
 	);
 	await page.fill('#la-filter', '');
 	assert.equal(
@@ -2064,7 +2013,7 @@ async function exerciseStudioBar(browser, origin) {
 			bar.tabs.map((tab) => [tab.id, tab.name, tab.hidden, tab.controls]),
 			[
 				['studio-tab-edit', 'Edit', true, true],
-				['studio-tab-compare', 'Analyse', true, true]
+				['studio-tab-compare', 'Analyze', true, true]
 			],
 			'two tabs, each with a hidden icon, named by its text, controlling its panels'
 		);
@@ -4579,6 +4528,7 @@ const SCENARIOS = [
 	exerciseEditor,
 	exerciseDownloadWithoutLuaVm,
 	exerciseOpensOnErgopti,
+	appStart.exerciseStartSavedInApp,
 	exerciseStudioNav,
 	exerciseStudioLayout,
 	exerciseWindowsStudioStrings,

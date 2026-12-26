@@ -61,6 +61,13 @@ local function blocking_tool()
 	script(TOOL, 'echo $$ > "' .. DIR .. '/blocked.pid"\nexec sleep 30')
 end
 
+--- The process number the blocking tool wrote. The shell creates the file before it
+--- fills it, so an empty one is a tool still starting.
+--- @return number|nil
+local function blocked_pid()
+	return tonumber(read(DIR .. "/blocked.pid") or "")
+end
+
 --- A secret-tool that stores: argv and stdin are recorded apart.
 local function working_tool()
 	script(TOOL, 'printf "%s\\n" "$*" >> "' .. DIR .. '/argv"\ncat > "' .. DIR .. '/stdin"\nexit 0')
@@ -257,8 +264,8 @@ helpers.describe("api_key_migration: a locked keyring never delays input readine
 			helpers.assert_eq(scheduler.pending()[1].delay_s, 0, "the first attempt waits for the next loop turn")
 			scheduler.fire()
 			helpers.assert_eq(migration.status(), "running")
-			run_loop(SETTLE_MS, function() return read(DIR .. "/blocked.pid") ~= nil end)
-			local pid = tonumber(read(DIR .. "/blocked.pid") or "")
+			run_loop(SETTLE_MS, function() return blocked_pid() ~= nil end)
+			local pid = blocked_pid()
 			helpers.assert_true(pid ~= nil, "the blocking store did run")
 			-- While the store blocks, input stays served: the loop keeps ticking
 			-- until the store's deadline settles the attempt.
@@ -331,8 +338,8 @@ helpers.describe("api_key_migration: a locked keyring never delays input readine
 			helpers.assert_eq(migration.start(), true)
 			helpers.assert_eq(migration.start(), false, "a second start is refused")
 			scheduler.fire()
-			run_loop(SETTLE_MS, function() return read(DIR .. "/blocked.pid") ~= nil end)
-			local pid = tonumber(read(DIR .. "/blocked.pid") or "")
+			run_loop(SETTLE_MS, function() return blocked_pid() ~= nil end)
+			local pid = blocked_pid()
 			helpers.assert_true(pid ~= nil, "the blocking store did run")
 			helpers.assert_eq(migration.shutdown(), true)
 			helpers.assert_eq(migration.status(), "stopped")

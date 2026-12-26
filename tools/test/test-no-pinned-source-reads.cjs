@@ -42,6 +42,7 @@ const { enforcePinnedLedger } = require('./lib/pinned-source-ledger.cjs');
 const { withOrdinals } = require('./lib/known-debt.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 const TESTS_DIR = repoPaths.abs('ergoptia.windows', 'tests');
 // The app folder's repository path, in either separator: a test that rebuilds
 // the app tree under a fixture root spells it, and its first segment (apps)
@@ -145,24 +146,6 @@ function sourcePathLiterals(line) {
 }
 
 /**
- * Recursively collects every test_*.ahk file under a directory.
- * @param {string} dir - Absolute directory to walk.
- * @param {string[]} acc - Accumulator for matched file paths.
- * @returns {string[]} The accumulator, populated with absolute paths.
- */
-function collectTests(dir, acc) {
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		const full = path.join(dir, entry.name);
-		if (entry.isDirectory()) {
-			collectTests(full, acc);
-		} else if (entry.isFile() && /^test_.*\.ahk$/.test(entry.name)) {
-			acc.push(full);
-		}
-	}
-	return acc;
-}
-
-/**
  * Drops every full-line `;` comment. Without this the scan counted PROSE: a
  * module docstring saying "source-introspection (FileRead + pattern match)"
  * plus an assertion message naming "core/ui/engine/webview/utils.ahk" was enough to book a
@@ -182,7 +165,9 @@ const pinned = [];
 const perFileReads = [];
 const readIds = [];
 let reads = 0;
-for (const file of collectTests(TESTS_DIR, [])) {
+for (const file of filesUnder(TESTS_DIR).filter((name) =>
+	/^test_.*\.ahk$/.test(path.basename(name))
+)) {
 	const src = stripComments(fs.readFileSync(file, 'utf8'));
 	const rel = path.relative(TESTS_DIR, file).replace(/\\/g, '/');
 

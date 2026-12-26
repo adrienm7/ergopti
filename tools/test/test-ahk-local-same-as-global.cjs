@@ -38,6 +38,7 @@ const {
 	hitsAmong,
 	localSameAsGlobal
 } = require('./lib/ahk-local-same-as-global.cjs');
+const { filesUnder } = require('../lib/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BASE = path.join(ROOT, 'apps', 'ergoptia', 'src');
@@ -62,14 +63,9 @@ function readAhk(file) {
 }
 
 function listAhk(directory, skip) {
-	const out = [];
-	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-		const full = path.join(directory, entry.name);
-		if (skip(full)) continue;
-		if (entry.isDirectory()) out.push(...listAhk(full, skip));
-		else if (entry.name.endsWith('.ahk')) out.push(full);
-	}
-	return out.sort();
+	return filesUnder(directory, (_name, full) => skip(full))
+		.filter((file) => file.endsWith('.ahk') && !skip(file))
+		.sort();
 }
 
 // ── 1. Self-test on the shapes that shipped ─────────────────────────────────

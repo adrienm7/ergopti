@@ -22,7 +22,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dev"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dev/tests"))
 
 from script_loading_mutation_test import BENCH, ROOT, rel  # noqa: E402
 

@@ -687,9 +687,9 @@ other owner, and prove a new file manager with
 
 ### project-linux-field-report-answers-its-todo-section
 
-`tools/dev/collect-linux-field-report.sh` runs, after the daemon's field run,
+`tools/dev/field-report/collect-linux-field-report.sh` runs, after the daemon's field run,
 the collector-side steps of `linux/diagnostics/data/field_guided_steps.json` through
-`tools/dev/field-guided.py`: probes (uinput, evdev, the user unit, a polkit
+`tools/dev/field-report/field-guided.py`: probes (uinput, evdev, the user unit, a polkit
 agent, the focus reporter's log line), observed gestures (Metrics rows by kind,
 day-log line counts) and attested ones (y, n, s). It ends with
 `field-todo-summary.py --os linux`: one verdict per point of TODO « To confirm

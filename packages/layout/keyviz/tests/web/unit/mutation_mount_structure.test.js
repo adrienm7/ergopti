@@ -416,14 +416,25 @@ test('the legend stays unfolded for the session once the reader opened it', (t) 
 	assert.equal(details().open, false);
 });
 
-test('without a session store the legend folds and unfolds, unremembered', (t) => {
+test('a view chosen before the browser tells the unfolding leaves the legend open', (t) => {
+	const { board, one } = mounted(t);
+	one('.keyviz-key-legend').open = true;
+	board.update({});
+	assert.equal(one('.keyviz-key-legend').open, true);
+	one('.keyviz-key-legend').open = false;
+	board.update({});
+	assert.equal(one('.keyviz-key-legend').open, false);
+});
+
+test('without a session store the legend keeps its state on its board alone', (t) => {
 	const { board, one } = mounted(t);
 	delete globalThis.sessionStorage;
 	const legend = one('.keyviz-key-legend');
 	legend.open = true;
 	send(legend, 'toggle', { bubbles: false });
 	board.update({});
-	assert.equal(one('.keyviz-key-legend').open, false);
+	assert.equal(one('.keyviz-key-legend').open, true);
+	assert.equal(mounted(t).one('.keyviz-key-legend').open, false, 'a new board starts folded');
 });
 
 // =========================

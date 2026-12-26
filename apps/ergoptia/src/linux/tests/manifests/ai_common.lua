@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.local_servers.test_model_catalogue_units_mutation",
 	"tests.unit.ai.engine.ollama.test_install_policy_fields_mutation",
 	"tests.unit.ai.engine.ollama.test_model_policy_uninstall_mutation",
 	"tests.unit.ai.engine.local_servers.test_ports_core_report_mutation",

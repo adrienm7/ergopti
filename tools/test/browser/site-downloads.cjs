@@ -14,9 +14,14 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { stageOf } = require('../../lib/platform-stages.cjs');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/products.cjs');
 
 const APP = products.name('app', 'display');
+const STAGE_WORDS = require(repoPaths.abs('site.learn', 'statuses.json')).en;
+/** The stage of the Android app in the words of the site, empty once stable. */
+const STAGE = STAGE_WORDS[stageOf('android').shown] ?? '';
 const LINUX = 'X11; Linux x86_64; rv:140.0';
 /** The first button of the pages, by what a browser says of its computer. */
 const VISITORS = Object.freeze([
@@ -28,7 +33,12 @@ const VISITORS = Object.freeze([
 	['Macintosh; Intel Mac OS X 10.15; rv:140.0', 'Download for macOS', /download\/macos$/],
 	[LINUX, 'Download for Linux', /download\/linux$/],
 	['X11; Linux aarch64; rv:140.0', `See ${APP} for Linux`, /download\/linux$/],
-	['Android 15; Mobile; rv:140.0', `See ${APP} for computers`, /\/download$/],
+	[
+		'Android 15; Mobile; rv:140.0',
+		`See ${APP} for Android${STAGE && ` (${STAGE})`}`,
+		/download\/android$/
+	],
+	['iPhone; CPU iPhone OS 18_0 like Mac OS X', `See ${APP} for computers`, /\/download$/],
 	['X11; FreeBSD amd64; rv:140.0', `Download ${APP}`, /\/download$/]
 ]);
 const METHODS = '.methods > article';
@@ -111,6 +121,52 @@ async function exerciseDistribution(browser, address) {
 	});
 }
 
+/**
+ * The Android button takes its file from the stable release, else from the newest prerelease that
+ * has it, and says when none does. When nothing answers it leads to the list of the releases,
+ * never to a file that may not exist.
+ */
+async function exerciseAndroid(browser, address, routes) {
+	const name = `${products.name('app', 'asset_stem')}-android.apk`;
+	const carrying = (tag, file = name) => ({
+		assets: [
+			{
+				name: file,
+				size: 2.5e6,
+				browser_download_url: `https://github.com/adrienm7/ergopti/releases/download/${tag}/${file}`
+			}
+		]
+	});
+	const without = carrying('v9.9.9', `${name}.sha256`);
+	const found = `Download for Android${STAGE && ` (${STAGE})`} 2.5 MB`;
+	const unknown = ['See the published files', /\/releases$/];
+	for (const [stable, newest, text, target] of [
+		[carrying('v9.9.9'), null, found, /\/v9\.9\.9\/[^/]+\.apk$/],
+		[without, [without, carrying('v9.9.9-dev.3'), carrying('v9.9.9-dev.2')], found, /-dev\.3\//],
+		[without, [without], 'No APK published yet', /^$/],
+		[without, null, ...unknown],
+		[null, null, ...unknown]
+	])
+		await withVisitor(browser, 'Android 15; Mobile; rv:140.0', {}, async (page) => {
+			await page.route('https://api.github.com/**', (route) => {
+				const json = route.request().url().endsWith('/latest') ? stable : newest;
+				return route.fulfill({
+					status: json ? 200 : 403,
+					json: json ?? {},
+					headers: { 'access-control-allow-origin': '*' }
+				});
+			});
+			for (const route of routes) {
+				await page.goto(address + route, { waitUntil: 'networkidle' });
+				const button = page.locator(`.button[data-files="${name}"]`);
+				assert.equal((await button.textContent()).trim(), text, route);
+				assert.match(await button.evaluate((element) => element.href), target, route);
+				const shown = await page.locator('main').textContent();
+				assert.match(shown, new RegExp(STAGE, 'i'), `${route} states the stage`);
+			}
+		});
+}
+
 /** Without a script the page offers everything, and asks nothing it could not answer. */
 async function exerciseWithoutScript(browser, address) {
 	await withVisitor(browser, LINUX, { javaScriptEnabled: false }, async (page) => {
@@ -134,6 +190,7 @@ async function exerciseSiteDownloads(page, origin, basePath, appRoute) {
 	const address = origin + basePath;
 	await exerciseMainButton(browser, address, ['/', appRoute]);
 	await exerciseDistribution(browser, address);
+	await exerciseAndroid(browser, address, ['/download', '/download/android', appRoute]);
 	await exerciseWithoutScript(browser, address);
 }
 

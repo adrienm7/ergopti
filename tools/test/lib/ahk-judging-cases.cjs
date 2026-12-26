@@ -16,7 +16,6 @@ const assert = require('node:assert/strict');
 const {
 	BatchJudge,
 	judging,
-	limitAfter,
 	openMutants,
 	readSteps,
 	refusedLine
@@ -34,8 +33,6 @@ function checkBatches() {
 				[5, 'survived']
 			]),
 			stopped: 6,
-			ready: true,
-			trying: null,
 			absent: false,
 			unusable: [1]
 		}
@@ -65,7 +62,6 @@ function checkBatches() {
 		'a refused line no mutant is known for condemns none of them'
 	);
 	assert.deepEqual(openMutants({ woven: [4], owners: [] }, { refusedLine: 1 }), [[]]);
-	checkPatience();
 	assert.match(judging('A()\nRunTests()\n'), /^A\(\)\nMutationJudge\(\)\n/);
 	assert.throws(() => judging('A()'), /RunTests/);
 
@@ -79,78 +75,6 @@ function checkBatches() {
 		'the slowest tests come last, and none is left out'
 	);
 	assert.deepEqual(shape([]), []);
-}
-
-/** How long a script may stay silent, and what a test that never ends leaves. */
-function checkPatience() {
-	const tests = [{ ms: 10 }, { ms: 90000 }];
-	const after = (steps) => limitAfter(readSteps(steps), tests, 7);
-	assert.equal(after(''), 120000, 'the script loads');
-	assert.equal(after('trying\t1\n'), 120060);
-	assert.equal(after('trying\t1\ntrying\t2\n'), 660000, 'a slow test has its own time, twice');
-	assert.equal(after('trying\t1\ntrying\t2\nready\n1\tstarted\n'), 7, 'then each mutant');
-	const blocked = readSteps('trying\t1\ntrying\t2\n');
-	assert.equal(blocked.trying, 1);
-	assert.deepEqual(
-		openMutants({ woven: [0, 2, 3], owners: [] }, { ...blocked, refusedLine: null, output: '' }),
-		[[0, 2, 3]],
-		'a test that never ends condemns no mutant and halves nothing'
-	);
-}
-
-/** A test that never ends is left out by its name, and the batch runs again whole, once. */
-async function checkBlockedTest() {
-	const source = 'F() {\n\treturn 1 + 2\n}\n';
-	const mutants = listMutants(source, 'ahk')
-		.slice(0, 3)
-		.map((mutant) => ({ ...mutant, source, file: 'f.ahk' }));
-	const tests = ['good', 'blocked'].map((test) => ({ file: `s/${test}.ahk`, test, ms: 1 }));
-	const batches = new BatchJudge({
-		roots: ['copy'],
-		suite: 's',
-		reaching: () => [tests, []],
-		each: async (list, work) => {
-			for (const item of list) await work(item, 0);
-		}
-	});
-	const ran = [];
-	const run = async (_worker, jobs, choose, { woven }) => {
-		const left = batches.withoutAside('f.ahk', choose(jobs[0].mutant));
-		ran.push(`${jobs.length}: ${left.map(({ test }) => test)}`);
-		const trying = left.length > 1 ? 1 : null;
-		if (trying !== null) batches.setAside('f.ahk', { file: 'blocked.ahk', test: 'blocked' });
-		const states = trying === null ? woven.map((index) => [index + 1, 'survived']) : [];
-		const spared = new Set(trying === null ? woven.map((index) => index + 1) : []);
-		return {
-			states: new Map(states),
-			stopped: null,
-			trying,
-			refusedLine: null,
-			output: '',
-			spared
-		};
-	};
-	batches.run = run;
-	const told = [];
-	const said = [];
-	const { log } = console;
-	// Other cases write to the log meanwhile.
-	console.log = (line) => (line.includes('f.ahk') ? said.push(line) : log(line));
-	try {
-		await batches.round(
-			mutants.map((mutant) => ({ mutant })),
-			(mutant) => batches.sorted(mutant),
-			(_job, state) => told.push(state),
-			null
-		);
-	} finally {
-		console.log = log;
-	}
-	assert.deepEqual(ran, ['3: good,blocked', '3: good'], 'the batch is not halved');
-	assert.deepEqual(told, ['survived', 'survived', 'survived']);
-	assert.equal(batches.met.size, 0, 'the test left out still has to judge them');
-	assert.equal(said.length, 1, said.join());
-	assert.match(said[0], /« blocked » \(blocked\.ahk\) never ends/);
 }
 
 /** A batch gives a mutant that lives every test entering its code before letting it go. */
@@ -179,7 +103,6 @@ async function checkRounds() {
 		return {
 			states: new Map(jobs.map((job, index) => [index + 1, verdict(job)])),
 			stopped: null,
-			trying: null,
 			refusedLine: null,
 			output: '',
 			// The last one met a test that fails without any mutant.
@@ -277,7 +200,6 @@ async function checkAlone() {
 async function checkVerdicts() {
 	checkBatches();
 	await checkRounds();
-	await checkBlockedTest();
 	await checkAlone();
 }
 

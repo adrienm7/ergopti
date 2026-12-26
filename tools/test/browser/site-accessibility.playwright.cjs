@@ -68,6 +68,7 @@ const AUDITED_ROUTES = Object.freeze([
 	'/404',
 	'/download/windows',
 	'/download/linux',
+	'/download/android',
 	'/learn/blog/rolls-or-alternation',
 	'/learn/glossary/same-finger-bigram'
 ]);
@@ -87,6 +88,7 @@ const EXERCISE_LOCALE = 'en';
 const UNFOLDED_DISCLOSURES = Object.freeze({
 	'/download/windows': 'details.fold',
 	'/download/linux': 'details.fold, details.unsure',
+	'/download/android': 'details.fold',
 	[`/${APP_ROUTE}/ai`]: 'details.providers',
 	[`/${APP_ROUTE}/text-expansion/french-autocorrection`]: 'details.part',
 	[`/${APP_ROUTE}/actions`]: 'details.part'
