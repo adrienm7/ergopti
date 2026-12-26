@@ -117,6 +117,9 @@ class Compile(Native):
                 stats.append(None)
                 if len(stats) == 2:
                     os.utime(self.parts() / "report.modulemap", ns=(1, 1))
+                    # A second drift, which the first child's check would report otherwise.
+                    header = self.lua / "lua-5.4.7/src/lua.h"
+                    os.utime(header, ns=(1, 1))
             return info
 
         with patch.object(product.os, "fstat", fstat):

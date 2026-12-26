@@ -132,6 +132,11 @@ class Admission(Revocable):
 
 
 class Claim(Revocable):
+    def test_a_claim_lost_while_compiling_stages_nothing(self):
+        self.tools.hooks["production_module_architectures"] = self.revoke
+        self.refused("claim revoked", self.package)
+        self.assertFalse(self.paths()[0].exists())
+
     def test_no_further_directory_after_revocation(self):
         products = self.paths()[1]
         actual = Path.mkdir
@@ -240,6 +245,16 @@ class Payload(Revocable):
         with self.after_write(lambda path: path == self.staged_module(), lambda: armed.append(1)):
             self.refused("claim revoked", lambda: self.package(**self.sdk_profile(check)))
         self.assertFalse(self.destination().exists())
+
+    def test_a_claim_lost_inside_the_last_payload_check(self):
+        armed = []
+
+        def check():
+            if armed:
+                self.revoke()
+
+        with self.after_last_validation(lambda: armed.append(True)):
+            self.refused("claim revoked", lambda: self.package(**self.sdk_profile(check)))
 
     def test_a_payload_revoked_before_the_handoff(self):
         with self.after_last_validation(self.revoke_payload):
