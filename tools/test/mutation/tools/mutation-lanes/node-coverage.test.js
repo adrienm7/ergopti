@@ -217,3 +217,9 @@ test("the repository's own path wins over a suffix", () => {
 		assert.equal(owner(path.join(root, 'x.cjs'), 1, base).file, 'x.cjs');
 	});
 });
+
+test('each script of a shared name keeps its own place, lengths counted in characters', () => {
+	const files = { 'a/x.cjs': 'é'.repeat(4), 'b/x.cjs': 'x'.repeat(5) };
+	const found = read(({ sandbox }) => [[script(path.join(sandbox, 'a/x.cjs'), 4)]], files);
+	assert.deepEqual(found, { 'a/x.cjs': { ranges: [[0, 4]] } });
+});
