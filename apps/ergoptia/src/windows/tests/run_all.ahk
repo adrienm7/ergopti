@@ -3149,6 +3149,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/core/test_page_actions.ahk
 #Include unit/diagnostics/ui/healthcheck/core/test_actions_normalized.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collectors_devices.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collectors_machine.ahk
 #Include unit/diagnostics/ui/healthcheck/test_probe_transport.ahk
 #Include unit/diagnostics/ui/healthcheck/test_healthcheck_delivery_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_page_action_limits_behaviour.ahk
