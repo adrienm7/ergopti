@@ -37,7 +37,8 @@ where it was measured to help phone messages, speech is added to what is written
 | French   | 25,000 | 2.55 MB | 1.02 MB    | 8.0 MB |
 | English  | 20,000 | 1.88 MB | 0.79 MB    | 4.1 MB |
 
-The files are not mounted in the desktop applications.
+The files are not mounted in the desktop applications. Neither are the `words.txt` of the languages below: only Android
+reads them.
 
 ## Measured quality
 
@@ -92,3 +93,50 @@ How to read it:
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.
+
+## German
+
+**Words**: the inflected forms of UniMorph (CC BY-SA 3.0, from the English
+Wiktionary) and the words at least three sentences of Tatoeba use, ranked by film
+subtitles (FrequencyWords, CC BY-SA 4.0): 200,817 words, 3.34 MB. **Pairs and
+triples**: Tatoeba (640,000 sentences, counting three times) and Global Voices
+(90,000): 2.62 MB, 1.11 MB compressed. In memory, 11.2 MB for the two.
+
+Measured on 2026-12-26 on a QWERTZ keyboard with « ü », « ö » and « ä », on sentences
+kept aside. The articles are 700 sentences of Global Voices, measured with data
+built without them. Nothing is measured on conversation or on messages: no free
+German text of that kind was found.
+
+|                                      | German | Articles |
+| ------------------------------------ | ------ | -------- |
+| Next word, first choice right        | 14.8   | 8.1      |
+| Next word, among three               | 25.3   | 16.7     |
+| Keys saved, one suggestion           | 29.5   | 19.0     |
+| Keys saved, three suggestions        | 39.7   | 27.5     |
+| Mistakes repaired                    | 78.1   | 75.8     |
+| Mistakes turned into another word    | 1.4    | 1.5      |
+| Accents restored                     | 68.6   | 74.0     |
+| Right words changed (15,265; 11,188) | 11     | 24       |
+
+What an engine should know:
+
+- A word is kept without its capital and shown with the one the sentences give it
+  most: « haus » is offered as « Haus ». « leben » and « Leben », « morgen » and « Morgen »
+  are one word, shown one way. A correction (« strasse ») gives the lower case.
+- « ß » reads « ss » without its accent, and its capital is « ẞ ». « gross », « weiss » and
+  « strasse » are not words here, nor is the old « daß »: they become « groß », « weiß »,
+  « straße » and « dass ». Swiss German, which never writes « ß », would need its own list.
+  Where both spellings are words, both stay: « Masse » and « Maße », « Busse » and « Buße »,
+  « schoss » and « Schoß », « floss » and « Floß ».
+- These bare spellings are common words themselves, so only the sentence can tell:
+  wurde/würde, hatte/hätte, schon/schön, konnte/könnte, wurden/würden, hatten/hätten,
+  lasst/lässt, waren/wären, war/wär, hattest/hättest, halt/hält, konnten/könnten,
+  warst/wärst, musst/müsst, musste/müsste, toten/töten, nahe/nähe, gute/Güte,
+  wusste/wüsste, konntest/könntest, fahrt/fährt, Bruder/Brüder, wurdest/würdest,
+  langer/länger, mussten/müssten, tote/töte, mochte/möchte, Falle/Fälle, Spuren/spüren,
+  zahlen/zählen, alter/älter.
+- These are words too, but so rare that the accented one is nearly always meant:
+  ware/wäre, gluck/Glück, Hort/hört, spat/spät, gefallt/gefällt, wahrend/während,
+  stuck/Stück, fallt/fällt, horte/hörte, mochtest/möchtest, schone/schöne, arger/Ärger,
+  fuhrt/führt, lugen/Lügen, rucken/Rücken, naher/näher, hangen/hängen, Losung/Lösung,
+  schoner/schöner, langst/längst, muhe/Mühe. « fur », « uber », « naturlich » are no words.

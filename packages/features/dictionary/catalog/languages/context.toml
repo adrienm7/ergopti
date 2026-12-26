@@ -144,3 +144,14 @@ chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your
 ligature = false
 elisions = []
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
+
+[languages.de]
+# A noun has a capital anywhere: « leben » and « Leben » are one word here, shown
+# the way the sentences write it most.
+pairs = { min_context = 4, min_count = 4 }
+triples = { min_context = 18, min_count = 6 }
+vocabulary = { max_words = 25000, capital_share = 0.5 }
+chatty = ["ich", "mich", "mir", "mein", "meine", "meinen", "du", "dich", "dir", "dein", "deine", "deinen", "wir", "uns", "ihr", "euch", "ja", "nein", "danke", "bitte", "hallo", "tschüss", "okay", "ok"]
+ligature = false
+elisions = []
+stock_names = ["boston", "elke", "johannes", "john", "layla", "liisa", "maria", "marias", "markku", "mary", "sami", "tom", "toms", "yanni", "ziri"]

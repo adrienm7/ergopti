@@ -44,5 +44,20 @@
 			"right_words_changed": 9,
 			"wrong_letters_noisy": 1.1
 		}
+	},
+	"de": {
+		"at_least": {
+			"next_first": 14.8,
+			"next_in_three": 25.3,
+			"keys_saved_one": 29.5,
+			"keys_saved_three": 39.7,
+			"repaired": 78.1,
+			"next_letter_first": 59.9
+		},
+		"at_most": {
+			"made_another_word": 1.4,
+			"right_words_changed": 11,
+			"wrong_letters_noisy": 1.3
+		}
 	}
 }

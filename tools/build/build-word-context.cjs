@@ -25,6 +25,7 @@
  * USAGE:
  *     npm run word-context:build -- --inputs <folder>
  *     npm run word-context:build -- --check [--inputs <folder>]
+ * Either takes --language <code>, to leave the other languages as they are.
  * The folder receives the downloads and is reused when they are already there.
  * ==============================================================================
  */
@@ -386,8 +387,10 @@ async function main(argv) {
 	if (!check && !folder) throw new Error('--inputs <folder> is required to build');
 	const constants = parse(fs.readFileSync(CONSTANTS, 'utf8'));
 	const document = JSON.parse(fs.readFileSync(SOURCES, 'utf8'));
+	const only = argv.includes('--language') ? argv[argv.indexOf('--language') + 1] : null;
 	const problems = [];
 	for (const source of document.languages) {
+		if (only && source.language !== only) continue;
 		const outputs = [source.context, source.held_out, source.spoken].filter(Boolean);
 		const files = outputs.map(({ path: template }) =>
 			path.join(repoPaths.REPO_ROOT, repoPaths.expand(template))

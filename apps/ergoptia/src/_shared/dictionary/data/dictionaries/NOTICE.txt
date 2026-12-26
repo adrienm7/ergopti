@@ -1,8 +1,10 @@
 Ergopti dictionaries: attribution and licences
 ==============================================
 
-The files of this folder are built by tools/build/build-dictionaries.cjs;
-sources.json records their inputs, SHA-256 pins and licences.
+The files of this folder, and the words.txt of a language in
+catalog/languages, are built by tools/build/build-dictionaries.cjs. The
+sources.json of this folder, and catalog/languages/words_sources.json, record
+their inputs, SHA-256 pins and licences.
 
 fr.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
   Adapted from Lexique 4.10 by B. New, C. Pallier, G. Schalchli, J. Bourgin
@@ -17,6 +19,16 @@ en.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
   FrequencyWords (CC BY-SA 4.0), computed from OpenSubtitles2018 via OPUS
   (P. Lison and J. Tiedemann, 2016). Changes: frequencies turned into Zipf
   values, completion indexes added.
+
+german/words.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  Inflected forms of UniMorph German (https://github.com/unimorph/deu), taken
+  from the English Wiktionary and distributed under CC BY-SA 3.0, adapted under
+  version 4.0; words of the sentences of the Tatoeba contributors
+  (https://tatoeba.org, CC BY 2.0 FR). Ranked with Hermit Dave's FrequencyWords
+  (CC BY-SA 4.0), computed from OpenSubtitles2018 via OPUS (P. Lison and
+  J. Tiedemann, 2016). Changes: missing endings of adjectives added, verb forms
+  no text has and the less usual of two spellings left out, frequencies turned
+  into Zipf values, accent restoration and completion indexes added.
 
 You may share and adapt these files under the terms of CC BY-SA 4.0: give
 the attribution above and distribute adaptations under the same licence.
