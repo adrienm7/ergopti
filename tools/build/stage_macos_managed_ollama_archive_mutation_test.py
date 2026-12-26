@@ -79,6 +79,18 @@ class Snapshot(Case):
         self.assertEqual(records["ollama"]["sha256"], sha(long))
         self.assertEqual(records["ollama"]["bytes"], len(long))
 
+    def test_the_archive_root_entry_under_an_empty_name_is_skipped(self):
+        records, _ = self.snapshot([directory(""), entry("a")])
+        self.assertEqual(list(records), ["a"])
+
+    def test_a_long_folder_name_keeps_no_trailing_separator(self):
+        # The reader strips only one separator of a long GNU name.
+        name = "folder" * 20
+        path = self.tmp / "long.tgz"
+        with tarfile.open(path, "w:gz", format=tarfile.GNU_FORMAT) as stream:
+            stream.addfile(directory(name + "//")[0])
+        self.assertEqual(list(CATALOGUE.archive_snapshot(path)[0]), [name])
+
     def test_two_members_of_one_name_are_refused(self):
         for first, second in (("a", "a"), ("a", "./a"), ("Lib", "lib"), ("a", "A")):
             with self.subTest(first=first, second=second):

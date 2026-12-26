@@ -38,7 +38,11 @@ CPU = {"arm64": bytes.fromhex("0c000001"), "amd64": bytes.fromhex("07000001")}
 LICENSE = b"synthetic upstream license\n"
 DYLIB = b"synthetic dynamic backend\n"
 METAL = b"synthetic shader library\n"
-PREIMAGES = {"server/images.go": b"package server\n", "go.mod": b"module fixture\n"}
+PREIMAGES = {
+    "server/images.go": b"package server\n",
+    "transfer/deep/redirect.go": b"package deep\n",
+    "go.mod": b"module fixture\n",
+}
 HOOK = "server/images.go"
 CAPABILITY_GO = b"package capability\n"
 FORMATTED = b"// formatted\n"
@@ -51,6 +55,10 @@ def apply_hooks(candidate, repository):
     target = Path(candidate) / "{HOOK}"
     target.write_bytes(target.read_bytes() + b"// hooked\\n")
     (Path(candidate) / "{CAPABILITY_FILE}").write_bytes({CAPABILITY_GO!r})
+"""
+GO_SOURCE = f"""#!/bin/sh
+[ "$*" = "env GOVERSION" ] || exit 3
+echo {GO_VERSION}
 """
 GOFMT_SOURCE = """#!/bin/sh
 [ "$1" = "-w" ] || exit 3
@@ -163,7 +171,7 @@ class World:
             write(self.source / name, data)
         write(self.source / "LICENSE", LICENSE)
         self.source_commit = commit(self.source)
-        self.go = script(self.tools / "go", f"#!/bin/sh\necho {GO_VERSION}\n")
+        self.go = script(self.tools / "go", GO_SOURCE)
         script(self.tools / "gofmt", GOFMT_SOURCE)
         self.node = script(
             self.tools / "node",

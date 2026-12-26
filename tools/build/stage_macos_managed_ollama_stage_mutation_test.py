@@ -97,6 +97,40 @@ class Stage(WorldCase):
         output = CATALOGUE.stage(options)
         self.assertEqual(list(json.loads(output.read_text())["assets"]), ["macos-amd64"])
 
+    def test_an_existing_output_folder_is_used(self):
+        self.world.output.parent.mkdir()
+        CATALOGUE.stage(self.world.options(("arm64",)))
+        self.assertTrue(self.world.output.is_file())
+
+    def test_the_whole_catalogue_is_synced_from_a_hidden_file_beside_it(self):
+        seen = []
+        real = os.fsync
+
+        def fsync(descriptor):
+            names = [path.name for path in self.world.output.parent.iterdir()]
+            seen.append((names, os.fstat(descriptor).st_size))
+            real(descriptor)
+
+        with mock.patch.object(CATALOGUE.os, "fsync", fsync):
+            CATALOGUE.stage(self.world.options(("arm64",)))
+        [([name], size)] = seen
+        self.assertTrue(name.startswith(".managed-ollama-catalogue-"), name)
+        self.assertEqual(size, self.world.output.stat().st_size)
+
+    def test_the_path_projection_wins_over_a_module_of_the_same_name(self):
+        write(self.tmp / "decoy" / "repo_paths.py", "raise SystemExit('decoy imported')\n")
+        code = (
+            "import runpy, sys; sys.path.insert(0, sys.argv[1]); "
+            "runpy.run_path(sys.argv[2], run_name='loaded')"
+        )
+        done = subprocess.run(
+            [sys.executable, "-I", "-c", code, str(self.tmp / "decoy"), str(TOOL)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+
     def test_the_named_commit_of_a_reused_archive_is_admitted(self):
         archive, receipt = self.world.pair("arm64", {"repository_commit": "a" * 40})
         options = self.world.options(
@@ -182,6 +216,10 @@ class Stage(WorldCase):
     def test_an_input_that_changes_during_generation_is_refused(self):
         self.reason = CHANGED
         self.after_admission(lambda: write(self.world.official, b"changed"))
+
+    def test_an_edited_source_is_reported_as_the_changed_input(self):
+        self.reason = CHANGED
+        self.after_admission(lambda: write(self.world.source / "go.mod", b"edited\n"))
 
     def test_an_input_that_changes_while_writing_is_refused(self):
         options = self.world.options(("arm64",))

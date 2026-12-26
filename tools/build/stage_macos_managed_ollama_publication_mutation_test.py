@@ -171,6 +171,25 @@ class SourceOutputs(WorldCase):
         expected += [self.world.go, self.world.go.with_name("gofmt")]
         self.assertEqual(sorted(inputs.files), sorted(expected))
 
+    def test_the_private_copy_is_named_after_its_owner(self):
+        seen = []
+        real = CATALOGUE.digest
+
+        def digest(path):
+            seen.append(path)
+            return real(path)
+
+        with mock.patch.object(CATALOGUE, "digest", digest):
+            self.outputs()
+        private = [path for path in seen if path.name == Path(HOOK).name][-1]
+        self.assertTrue(private.parents[1].name.startswith("managed-ollama-catalogue-"))
+
+    def test_a_go_that_links_to_itself_is_an_operating_system_failure(self):
+        loop = self.tmp / "go"
+        loop.symlink_to(loop)
+        with self.assertRaises(OSError):
+            self.outputs(go=loop)
+
     def test_a_linked_go_is_followed_to_the_formatter_beside_it(self):
         link = self.tmp / "elsewhere" / "go"
         link.parent.mkdir()
