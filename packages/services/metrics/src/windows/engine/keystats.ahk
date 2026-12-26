@@ -1339,7 +1339,7 @@ KL_CleanWhileOff(MetricsDir) {
 		Host := KL_HostSignature()
 		loop files MetricsDir . "\by_device\*", "D" {
 			Document := A_LoopFileFullPath . "\device.json"
-			Device := FSExists(Document) ? KL_JsonDecode(FileRead(Document, "UTF-8")) : 0
+			Device := FSExists(Document) ? KL_JsonDecode(FSRead(Document)) : 0
 			; Another computer writes its own state.
 			if Device is Map && Device.Get("host_signature", "") == Host
 				KL_ForgetTypedState(A_LoopFileFullPath . "\state.json")

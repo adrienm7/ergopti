@@ -59,7 +59,7 @@ KL_ForgetTypedState(Path) {
 	Gone := _KLPF_DropLeftWrites(Path)
 	if !FSExists(Path)
 		return Gone
-	State := KL_JsonDecode(FileRead(Path, "UTF-8"))
+	State := KL_JsonDecode(FSRead(Path))
 	if !(State is Map) || !State.Has("ngram_ctx")
 		return Gone
 	; An open journal knows newer positions than its file.
