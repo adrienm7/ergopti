@@ -2,9 +2,11 @@
 package ergopti.dictionary;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,9 +36,16 @@ public final class ReplayContextCases {
 		user = new UserWords(letters, rules);
 		for (String source : sources) {
 			String[] sides = source.split("=");
-			languages.put(sides[0], new Vocabulary(Files.readAllBytes(catalog.resolve("common/dictionaries/" + sides[0] + ".txt")),
-				Files.readAllBytes(catalog.resolve("languages/" + sides[1] + "/context.txt")), letters));
+			languages.put(sides[0], prepared(new Vocabulary(Files.readAllBytes(catalog.resolve("common/dictionaries/" + sides[0] + ".txt")),
+				Files.readAllBytes(catalog.resolve("languages/" + sides[1] + "/context.txt")), letters)));
 		}
+	}
+
+	/** The cases go through the prepared form, as in the app; Measure reads the sources themselves. */
+	private Vocabulary prepared(Vocabulary read) throws IOException {
+		ByteArrayOutputStream file = new ByteArrayOutputStream();
+		read.write(file);
+		return new Vocabulary(ByteBuffer.wrap(file.toByteArray()), letters);
 	}
 
 	private static String read(Path path) throws IOException {
