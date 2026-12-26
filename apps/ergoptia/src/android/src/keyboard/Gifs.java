@@ -39,7 +39,8 @@ final class Gifs extends Page {
 	private static final int PAUSE_MS = 450,
 		CELL = 108,
 		GAP = 4,
-		FOUND_ROWS = 2;
+		FOUND_ROWS = 2,
+		KEPT_MOST = 8 << 20;
 	private final Host host;
 	private final SharedPreferences prefs;
 	private final PageInput search;
@@ -52,6 +53,13 @@ final class Gifs extends Page {
 	private final ExecutorService work = Executors.newFixedThreadPool(4);
 	private List<Web.Item> items = new ArrayList<Web.Item>();
 	private Web.Source source;
+	/** The pictures of this page, so that a cell seen again asks nothing: in memory, and gone with the page. */
+	private final android.util.LruCache<String, byte[]> kept = new android.util.LruCache<String, byte[]>(KEPT_MOST) {
+		@Override
+		protected int sizeOf(String address, byte[] b) {
+			return b.length;
+		}
+	};
 	/** The number of the last question: an older answer is dropped. */
 	private int asked;
 
@@ -337,7 +345,9 @@ final class Gifs extends Page {
 			new Runnable() {
 				public void run() {
 					try {
-						final byte[] b = Web.picture(getContext(), address);
+						byte[] known = kept.get(address);
+						final byte[] b = known == null ? Web.picture(address) : known;
+						if (known == null) kept.put(address, b);
 						final Drawable d = read(getContext(), b);
 						hand.post(
 							new Runnable() {

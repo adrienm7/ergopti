@@ -11,8 +11,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import org.json.JSONArray;
@@ -36,7 +34,6 @@ final class Web {
 		/** The width of a preview, in pixels: the nearest one is shown. */
 		PREVIEW = 220,
 		FULL = 480;
-	private static final long CACHE_MOST = 24L << 20;
 
 	/** A place to search. Those with a key ask for it on their own site; it is free for one person. */
 	enum Source {
@@ -234,22 +231,14 @@ final class Web {
 		return "image/jpeg";
 	}
 
+	/** Where the versions up to 0.32 kept the pictures; the sites allow no copy to be kept. */
 	private static File folder(Context c) {
 		return new File(c.getCacheDir(), "web");
 	}
 
-	/** The bytes of a picture, kept a while so that it is not asked twice. Never called on the main thread. */
-	static byte[] picture(Context c, String address) throws IOException {
-		File f = new File(folder(c), Integer.toHexString(address.hashCode()) + "-" + address.length());
-		if (f.exists()) {
-			f.setLastModified(System.currentTimeMillis());
-			return java.nio.file.Files.readAllBytes(f.toPath());
-		}
-		byte[] b = net.read(address, PICTURE_MOST);
-		folder(c).mkdirs();
-		write(f, b);
-		trim(c);
-		return b;
+	/** The bytes of a picture. Never called on the main thread. */
+	static byte[] picture(String address) throws IOException {
+		return net.read(address, PICTURE_MOST);
 	}
 
 	/** The picture as a file that an application may read (Partage). */
@@ -268,25 +257,12 @@ final class Web {
 		}
 	}
 
-	private static void trim(Context c) {
-		File[] l = folder(c).listFiles();
-		if (l == null) return;
-		Arrays.sort(
-			l,
-			new Comparator<File>() {
-				public int compare(File a, File b) {
-					return Long.compare(b.lastModified(), a.lastModified());
-				}
-			}
-		);
-		long sum = 0;
-		for (File f : l) if ((sum += f.length()) > CACHE_MOST) f.delete();
-	}
-
-	/** Forgets every picture kept. */
+	/** Removes the pictures an older version kept. */
 	static void clear(Context c) {
 		File[] l = folder(c).listFiles();
-		if (l != null) for (File f : l) f.delete();
+		if (l == null) return;
+		for (File f : l) if (!f.delete()) android.util.Log.w("Clavier", "old picture not deleted");
+		if (!folder(c).delete()) android.util.Log.w("Clavier", "old folder not deleted");
 	}
 
 	/** The words to search for a text: those that end it, four at most, without crossing a stop. */
