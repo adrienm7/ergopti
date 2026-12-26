@@ -83,6 +83,11 @@ _TAPT_Subscribable() {
 		Host: _ActPickWeb_BeginSubscriptions(_ActPickWeb_SessionEpoch, _ActPickWeb_Gui, Browser, Browser)}
 }
 
+_TAPT_Supersede() {
+	global _ActPickWeb_SessionEpoch
+	_ActPickWeb_SessionEpoch += 1
+}
+
 _TAPT_Subscribe(F) {
 	global _ActPickWeb_Gui, _ActPickWeb_SubscriptionOwner, _ActPickWeb_ResetDone, _ActPickWeb_RetiredHosts
 	Handler := (*) => 0
@@ -129,6 +134,13 @@ _TAPT_Subscribe(F) {
 		AssertFalse(_ActPickWeb_Subscribe(Record, "navigation", Handler))
 		AssertEqual(1, F.Logged("ERROR", "Browser subscription failed (error_type=TypeError)."))
 		AssertEqual(0, Record.navigation)
+
+		; A newer session consumes the older one's late failure.
+		Made := _TAPT_Subscribable()
+		Made.Browser.Hooks["subscribe message"] := _TAPT_Supersede
+		Made.Browser.Fail["subscribe message"] := ValueError("late")
+		AssertFalse(_ActPickWeb_Subscribe(Made.Host, "message", Handler))
+		AssertEqual(1, F.Logged("ERROR", "Browser subscription failed (error_type=ValueError)."))
 	} finally _ActPickWeb_Gui := 0
 }
 Test("action picker teardown: subscriptions are kept only for a live session (action-picker-ui-teardown)",
@@ -208,6 +220,16 @@ _TAPT_Retry(F) {
 	AssertEqual("destroy closed,close failing,destroy failing,close late,destroy late", _TAPT_Join(Log))
 	AssertEqual(0, _ActPickWeb_RetiredHosts.Length)
 	AssertEqual(0, Late.gui)
+
+	; A close that arrives after the record was read is served by a second pass.
+	Between := _TAPT_Host(Log, "between")
+	Reads := {Count: 0}
+	Between.DefineProp("destroy", {Get: (Self) => ++Reads.Count > 1})
+	_ActPickWeb_RetiredHosts := [Between]
+	_ActPickWeb_RetryRetiredHosts()
+	AssertContains(_TAPT_Join(Log), "close between,destroy between")
+	AssertEqual(0, _ActPickWeb_RetiredHosts.Length)
+	AssertEqual(0, Between.gui)
 }
 Test("action picker teardown: a refused close stays pending and is retried (action-picker-ui-teardown)",
 	(*) => TAPW_With(TAPW_Scope(), _TAPT_Retry))

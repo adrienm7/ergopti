@@ -24,6 +24,21 @@ _TAPR_Replaces(F) {
 Test("action picker singleton: a second open replaces the first (action-picker-ui-reopen)",
 	(*) => TAPW_With(TAPW_Host(), _TAPR_Replaces))
 
+; A reset keeps its window; the next request still replaces it.
+_TAPR_AfterReset(F) {
+	global _ActPickWeb_Gui, _ActPickWeb_OnConfirm
+	AssertTrue(F.Open())
+	OldWindow := _ActPickWeb_Gui.Hwnd
+	_ActPickWeb_Reset()
+	Next := (Id) => 1
+	AssertTrue(F.Open(Map("confirm", Next)))
+	AssertFalse(DllCall("IsWindow", "Ptr", OldWindow))
+	AssertEqual(Next, _ActPickWeb_OnConfirm, "the new request opens")
+	AssertEqual(2, F.Creations.Length)
+}
+Test("action picker singleton: a reset window is still replaced (action-picker-ui-reopen)",
+	(*) => TAPW_With(TAPW_Host(), _TAPR_AfterReset))
+
 ; A request made while the older browser is being built wins.
 _TAPR_OvertakenBuild(F) {
 	global _ActPickWeb_Gui, _ActPickWeb_OnConfirm
