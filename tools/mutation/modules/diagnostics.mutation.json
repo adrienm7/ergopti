@@ -708,13 +708,6 @@
 		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
 			"source": "at = at + 1",
-			"original": "at = at + 1",
-			"replacement": "",
-			"reason": "the second dash is then read inside the comment, where it changes nothing"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
-			"source": "at = at + 1",
 			"original": "+",
 			"replacement": "-",
 			"reason": "the same dash is then read again inside the comment, where it changes nothing"
@@ -725,13 +718,6 @@
 			"original": "false, false",
 			"replacement": "nil",
 			"reason": "callers test the settled flag only for truth, and an unaccepted close fails either way"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
-			"source": "return false, false",
-			"original": "false",
-			"replacement": "nil",
-			"reason": "callers test both answers only for truth"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
@@ -781,20 +767,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "bytes before the offset cut to an empty chunk, which concatenation ignores"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
-			"source": "stage = \"framing\"",
-			"original": "stage = \"framing\"",
-			"replacement": "",
-			"reason": "scanning raises nothing, so this stage is never the one reported"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
-			"source": "stage = \"framing\"",
-			"original": "\"framing\"",
-			"replacement": "\"\"",
-			"reason": "scanning raises nothing, so this stage is never the one reported"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
@@ -853,13 +825,6 @@
 			"reason": "the filler only meets a literal, a prefix and a number pattern, none of which the other word satisfies either"
 		},
 		{
-			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/share.lua",
-			"source": "and not base:find(\"..\", 1, true) then return value end",
-			"original": "1",
-			"replacement": "2",
-			"reason": "a version starting with two dots has already failed the leading digit match"
-		},
-		{
 			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
 			"source": "local observation_revision, observing, retired = 0, false, false",
 			"original": "0",
@@ -911,13 +876,6 @@
 		{
 			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
 			"source": "if row.state ~= \"suspended\" then debt = true; return nil end",
-			"original": "debt = true",
-			"replacement": "",
-			"reason": "a row leaves suspended only on the restore paths, which drop the table holding it: this guard cannot be reached"
-		},
-		{
-			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
-			"source": "if row.state ~= \"suspended\" then debt = true; return nil end",
 			"original": "true",
 			"replacement": "false",
 			"reason": "a row leaves suspended only on the restore paths, which drop the table holding it: this guard cannot be reached"
@@ -956,34 +914,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "the epoch is only compared for equality: any new value retires the previous action"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "completed = true",
-			"original": "completed = true",
-			"replacement": "",
-			"reason": "the failure was just reported, and the reported flag refuses a later completion"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "completed = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "the failure was just reported, and the reported flag refuses a later completion"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "session.controller = nil",
-			"original": "session.controller = nil",
-			"replacement": "",
-			"reason": "the retired session is dropped as a whole: only the garbage collector could tell"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
-			"source": "NativeClose.disarm(webview)",
-			"original": "NativeClose.disarm(webview)",
-			"replacement": "",
-			"reason": "binding the close owner disarms the same view again before it is shown"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
@@ -1078,20 +1008,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
-			"source": "session.probes = nil",
-			"original": "session.probes = nil",
-			"replacement": "",
-			"reason": "the retired session is dropped as a whole: only the garbage collector could tell"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
-			"source": "session.controller = nil",
-			"original": "session.controller = nil",
-			"replacement": "",
-			"reason": "the retired session is dropped as a whole: only the garbage collector could tell"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
 			"source": "if controller then",
 			"original": "controller",
 			"replacement": "true",
@@ -1117,13 +1033,6 @@
 			"original": "_window == webview",
 			"replacement": "true",
 			"reason": "no window can be opened while this one is closing: the published one is this one"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
-			"source": "_window_generation = _window_generation + 1",
-			"original": "_window_generation = _window_generation + 1",
-			"replacement": "",
-			"reason": "each view is new, and every callback also requires it to be the published one"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
@@ -1197,20 +1106,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
-			"source": "run.timers = {}",
-			"original": "run.timers = {}",
-			"replacement": "",
-			"reason": "a run cancels its timers once, when it is abandoned: nothing reads the set afterwards"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
-			"source": "timer = nil",
-			"original": "timer = nil",
-			"replacement": "",
-			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
 			"source": "if timer then run.timers[timer] = nil end",
 			"original": "timer",
 			"replacement": "true",
@@ -1221,13 +1116,6 @@
 			"source": "if timer then run.timers[timer] = nil end",
 			"original": "timer",
 			"replacement": "false",
-			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
-			"source": "if timer then run.timers[timer] = nil end",
-			"original": "run.timers[timer] = nil",
-			"replacement": "",
 			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
 		},
 		{
@@ -1243,13 +1131,6 @@
 			"original": "finished",
 			"replacement": "nil",
 			"reason": "no caller reads the answer of the guard"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
-			"source": "run.after_run = {}",
-			"original": "run.after_run = {}",
-			"replacement": "",
-			"reason": "a run ends once, so its queued work is read once"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_check/probes.lua",
@@ -1520,13 +1401,6 @@
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
 			"source": "forced_error, retiring = detail, true",
-			"original": "forced_error, retiring = detail, true",
-			"replacement": "",
-			"reason": "the completion that follows carries the same detail, fails on its missing code and marks the opener retiring"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
-			"source": "forced_error, retiring = detail, true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "the completion that follows carries the same detail, fails on its missing code and marks the opener retiring"
@@ -1536,13 +1410,6 @@
 			"source": "stem, extension = stem or name, extension or \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "every saved name carries an extension, so the fallback is never taken"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
-			"source": "stem, extension = stem or name, extension or \"\"",
-			"original": "stem, extension = stem or name, extension or \"\"",
-			"replacement": "",
 			"reason": "every saved name carries an extension, so the fallback is never taken"
 		},
 		{
@@ -1565,13 +1432,6 @@
 			"original": "\"Original diagnostic clock is not current\"",
 			"replacement": "\"\"",
 			"reason": "the message never leaves the pcall that runs it: the refusal is one fixed detail"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
-			"source": "assert(type(uuid) == \"string\", \"Native nonce unavailable\")",
-			"original": "assert(type(uuid) == \"string\", \"Native nonce unavailable\")",
-			"replacement": "",
-			"reason": "a missing nonce raises at the next line inside the same pcall, with the same refusal"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
@@ -1618,13 +1478,6 @@
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
 			"source": "owner.process_creating = true",
-			"original": "owner.process_creating = true",
-			"replacement": "",
-			"reason": "a retirement is refused while the probe is preparing, which covers the whole spawn"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/appleevents.lua",
-			"source": "owner.process_creating = true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "a retirement is refused while the probe is preparing, which covers the whole spawn"
@@ -1642,27 +1495,6 @@
 			"original": "\"Native diagnostic clock unavailable\"",
 			"replacement": "\"\"",
 			"reason": "every reader of the clock runs it under pcall and reads only that it failed"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "local KIND_PREVIEW_PROVIDER = \"preview_provider\"",
-			"original": "preview_provider",
-			"replacement": "",
-			"reason": "A private record tag, only compared with itself; the empty string is still distinct from the other kind."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "local KIND_DYNAMIC_RESOLVER = \"dynamic_resolver\"",
-			"original": "dynamic_resolver",
-			"replacement": "",
-			"reason": "A private record tag; every record not tagged as a preview is read as a resolver one."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "local _pump_committed = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Before the first start there is no handle, and every reader of the flag also requires one."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
@@ -2001,32 +1833,11 @@
 			"reason": "The completion was already delivered inline, so the handle is never used."
 		},
 		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
-			"source": "return true -- finished here",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The action is already finished, so the next step finds no current owner."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/field_check_ports.lua",
-			"source": "if timer then Timer.cancel(timer) end",
-			"original": "timer",
-			"replacement": "true",
-			"reason": "Timer.cancel answers true for a nil handle and does nothing."
-		},
-		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/field_check_ports.lua",
 			"source": "if not ok then return nil, nil end",
 			"original": "nil, nil",
 			"replacement": "nil",
 			"reason": "One nil and two nils read alike in both named results."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_capture_port.lua",
-			"source": "local lost_reported = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "start clears the flag before anything can report a loss."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_capture_port.lua",
@@ -2237,20 +2048,6 @@
 			"original": "<=",
 			"replacement": "<",
 			"reason": "At the bound the loop below copies the same lines."
-		},
-		{
-			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/snapshot.lua",
-			"source": "if #entries <= max_entries then return entries end",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "At the bound the loop below copies the same entries."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
-			"source": "stage = \"framing\" -- of this read",
-			"original": "stage = \"framing\"",
-			"replacement": "do end",
-			"reason": "The stage only names a failure, and a scan of a string cannot raise."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_owner_ports.lua",
@@ -2498,13 +2295,6 @@
 			"reason": "a doubled quote read as closing and reopening the string leaves the same state at the next character"
 		},
 		{
-			"file": "{ergoptia.shared}/platform/input/modifier_custody.lua",
-			"source": "if not edge(token, row[1], row[2], row[3], row[4]).ok then debt = true end",
-			"original": "debt = true",
-			"replacement": "",
-			"reason": "a queued release fails only on the wire, which records the debt itself"
-		},
-		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
 			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
 			"original": "_window_generation == generation",
@@ -2528,13 +2318,6 @@
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
 			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
-			"original": "_window_generation = generation + 1",
-			"replacement": "",
-			"reason": "every callback also requires its view to be the published one, which closing clears"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
-			"source": "if _window_generation == generation then _window_generation = generation + 1 end",
 			"original": "+",
 			"replacement": "-",
 			"reason": "every callback also requires its view to be the published one, which closing clears"
@@ -2545,34 +2328,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "every callback also requires its view to be the published one, which closing clears"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
-			"source": "local ok, resume = pcall(Json.decode, text or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "neither the empty text nor the other word decodes to a table: both are refused alike"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
-			"source": "local running_ok, running = pcall(Json.decode, running_text or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "neither the empty text nor the other word decodes to a table: both are refused alike"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_run/field_run.lua",
-			"source": "if timer then pcall(ports.cancel, timer); run.timers[timer] = nil; timer = nil end",
-			"original": "timer = nil",
-			"replacement": "",
-			"reason": "the handle of a fired timer is never used again: canceling it later changes nothing"
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
-			"source": "active = false",
-			"original": "active = false",
-			"replacement": "",
-			"reason": "the terminal flag set just before already refuses every later callback"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
@@ -3238,13 +2993,6 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "An absent or unknown display server indexes the names to nil, and appending nil leaves the list unchanged"
-		},
-		{
-			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/snapshot.lua",
-			"source": "if #entries <= max_entries then return entries end",
-			"original": "#entries <= max_entries",
-			"replacement": "false",
-			"reason": "With no more entries than the limit the copy loop reads only absent indexes before the first and returns an equal list"
 		},
 		{
 			"file": "{ergoptia.shared}/diagnostics/engine/reports/issue_report.lua",
