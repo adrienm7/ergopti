@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 00:36 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 00:38 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -27,7 +27,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - The other session (« mutation fleet ») takes the lots to finish from the end of the README table: `metrics-linux` (`metrics-linux-end`), then `core-shared`, `hotstrings-linux`, `updater-windows`, going up. Never give those here.
 - `web-imports-palette`: tests for every source pushed (`d36028dd15`, hook green), 11 bugs fixed, NOT measured. Being fixed: the report of an unrecognized import file lists JSON key names, so it can hold triggers (`hotstring_import/core/diagnose.js`). Bring the lot as one squashed commit.
 - `shortcuts-macos` pushed `5994ed06`, with the lone modifier fix for macOS (`55b8b4b1`).
-- Read only: a workflow step can still run after a cancel that falls between `on_step` and `perform` (`runner.ahk`: `actions-workflows-windows`; common `runner.lua`: `actions-workflows-lua`).
+- Workflow run going on after a cancel (between `on_step` and `perform`) or after a deadline (`ports.cancel` called before the token is spent): fixed in Lua (`411b385c`, `b041f9bb`, `actions-workflows-lua`, local at 00:38); `runner.ahk` with `actions-workflows-windows`.
 
 ## Branches
 
