@@ -29,7 +29,16 @@ _SRD_State() {
 		return State
 }
 
-_SRD_Log(Fn) => StrReplace(UpdaterLog_Of(Fn), "[adapters.shell_runner] ")
+; What the work writes in the log. The first capture of a process also names the
+; folders earlier processes left on this computer, which no test here is about.
+_SRD_Log(Fn) {
+	global _SR_CaptureSweepDone
+	Saved := _SR_CaptureSweepDone, _SR_CaptureSweepDone := true
+	try
+		return StrReplace(UpdaterLog_Of(Fn), "[adapters.shell_runner] ")
+	finally
+		_SR_CaptureSweepDone := Saved
+}
 
 _SRD_Lines(Text) => StrSplit(RTrim(Text, "`n"), "`n")
 
