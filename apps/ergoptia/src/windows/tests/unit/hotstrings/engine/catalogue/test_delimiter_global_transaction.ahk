@@ -77,7 +77,9 @@ _HSDT_SaveState() {
 ; tests, so the file only has to exist and be admitted.
 _HSDT_Seed(Name, Extra := "") {
 	global ConfigurationFile, _HotstringsTerminatorRecords
-	Path := A_Temp . "\ergopti_hs_delimiter_" . Name . "_" . A_ScriptHwnd . ".toml"
+	; A boot is owned by its path for the whole process: a case run again needs its own.
+	static Seeded := 0
+	Path := A_Temp . "\ergopti_hs_delimiter_" . Name . "_" . A_ScriptHwnd . "_" . ++Seeded . ".toml"
 	if FileExist(Path)
 		FileDelete(Path)
 	Source := "_meta.schema_version = " . ConfigMigrateCurrentVersion() . "`n" . Extra
