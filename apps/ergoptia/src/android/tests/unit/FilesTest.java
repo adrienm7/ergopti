@@ -127,8 +127,6 @@ public class FilesTest extends Bench {
 			good.replace("\"layouts\": {}", "\"layouts\": {\"../evil\":" + own + "}"),
 			good.replace("\"layouts\": {}", "\"layouts\": {\"own-a\":{}}"),
 			good.replace("\"texts\": {", "\"texts\": {\"layout\":\"own-gone\","),
-			good.replace("\"texts\": {", "\"texts\": {\"own_ergopti\":\"{\","),
-			good.replace("\"round\": 7", "\"round\": \"wide\""),
 		};
 		for (String s : settings) {
 			Assert.assertNotEquals("the file is damaged", good, s);
@@ -183,7 +181,9 @@ public class FilesTest extends Bench {
 			"\"texts\":{\"lastEmoji\":\"😀,😁\",\"layout\":\"azerty\",\"last\":\"azerty,ergopti\",\"shapeOpen\":\"corne\"," +
 			"\"rowFold\":\"sym:1.5,gone:1,space:4,back:1.5,enter:1.5\",\"theme\":\"gone\",\"look\":\"gone\",\"style\":\"gone\"," +
 			"\"centerOpen\":\"gone:1*2\",\"font\":\"gone\",\"third\":\"gone\",\"wordSign\":\"gone\",\"back\":\"image\"},\"layouts\":{}}";
-		Assert.assertEquals("Réglages importés", bring(a, RESTORE, utf(old)));
+		Assert.assertEquals("Réglages importés, sauf 10 que cette version ne connaît pas", bring(a, RESTORE, utf(old)));
+		Assert.assertEquals(12, Store.prefs(app()).getInt("round", 0));
+		Assert.assertEquals("corne", Store.prefs(app()).getString("shapeOpen", ""));
 		for (int i = Reglages.MENU; i < Reglages.PAGES.length; i++) a.show(i);
 		start(1170);
 		v.shift = 0;
@@ -192,6 +192,85 @@ public class FilesTest extends Bench {
 		shot(fr, "x");
 		start(1838);
 		shot(fr, "x");
+	}
+
+	/** Names, kinds and values that are none of this version's: { section, name, value }. */
+	static Object[][] bad() throws JSONException {
+		return new Object[][] {
+			{ "numbers", "look", 5 },
+			{ "numbers", "bar", 1 },
+			{ "numbers", "round", 31 },
+			{ "numbers", "round", -1 },
+			{ "numbers", "captureSeen", 3 },
+			{ "numbers", "clipDays", 12 },
+			{ "numbers", "round", 1L << 40 },
+			{ "numbers", "round", 1.5 },
+			{ "booleans", "round", true },
+			{ "booleans", "unheard", true },
+			{ "texts", "tips", "3" },
+			{ "texts", "shapeFold", "round" },
+			{ "texts", "lastFold", "up" },
+			{ "texts", "theme", "mauve" },
+			{ "texts", "back", "image" },
+			{ "texts", "own_ergopti", "{" },
+			{ "texts", "own_ergopti", "[]" },
+			{ "texts", "own_ergopti", "{\"KeyJ\":\"x\"}" },
+			{ "texts", "own_ergopti", "{\"KeyJ\":[\"x\"]}" },
+			{ "texts", "own_ergopti", "{\"KeyJ\":[1,null,null,null]}" },
+			{ "texts", "dictation", "nowhere" },
+			{ "texts", "gesture_2_tap", "dance" },
+			{ "texts", "on_shift_back", "" },
+			{ "texts", "round", "wide" },
+			{ "texts", "gifKey_giphy", "stolen" },
+		};
+	}
+
+	/** One bad setting is left out and told; the others of the file are taken. */
+	@Test
+	public void unknownSettings() throws Exception {
+		Reglages a = page();
+		SharedPreferences p = Store.prefs(app());
+		for (Object[] x : bad()) {
+			p.edit().clear().putInt("space", 9).commit();
+			JSONObject file = new JSONObject(Backup.write(app()));
+			file.getJSONObject("numbers").put("space", 5);
+			file.getJSONObject((String) x[0]).put((String) x[1], x[2]);
+			String said = bring(a, RESTORE, utf(file.toString()));
+			Assert.assertEquals(x[1] + " " + x[2], "Réglages importés, sauf 1 que cette version ne connaît pas", said);
+			Assert.assertEquals(5, p.getInt("space", 0));
+			Assert.assertFalse(x[1] + " " + x[2], p.contains((String) x[1]));
+		}
+	}
+
+	/** Bad values already stored, by an older version or a damaged file: the keyboard starts and each is again the usual one. */
+	@Test
+	public void storedBadly() throws Exception {
+		SharedPreferences p = Store.prefs(app());
+		int tried = 0;
+		for (Object[] x : bad()) {
+			Object v = x[2] instanceof Double ? (Object) "1.5" : x[2];
+			String name = (String) x[1];
+			if (v.equals("stolen") || v.equals("image") || name.equals("unheard")) continue;
+			SharedPreferences.Editor e = p.edit().clear().putInt("space", 5).putString("lastEmoji", "😀");
+			if (v instanceof Integer) e.putInt(name, (Integer) v);
+			else if (v instanceof Boolean) e.putBoolean(name, (Boolean) v);
+			else if (v instanceof Long) e.putLong(name, (Long) v);
+			else e.putString(name, (String) v);
+			e.commit();
+			start(1170);
+			Assert.assertFalse(name, p.contains(name));
+			Assert.assertEquals("the good ones stay", 5, p.getInt("space", 0));
+			Assert.assertTrue("another version's too", p.contains("lastEmoji"));
+			shot(fr, "x");
+			k.value("a");
+			Assert.assertEquals(name, 1, k.f.e.length());
+			k.onDestroy();
+			tried++;
+		}
+		Assert.assertTrue(tried > 18);
+		p.edit().clear().putInt("theme", 4).commit();
+		Reglages a = page();
+		for (int i = Reglages.MENU; i < Reglages.PAGES.length; i++) a.show(i);
 	}
 
 	/** A picture, an animation, a film or something else behind the keys. */

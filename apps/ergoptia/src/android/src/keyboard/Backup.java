@@ -54,8 +54,13 @@ final class Backup {
 			.toString(1);
 	}
 
-	/** Replaces the settings by those of the file. Everything is read before anything is changed. */
-	static void read(Context c, String file) throws IOException, JSONException {
+	/**
+	 * Replaces the settings by those of the file, read whole before anything is changed. A setting this version does not
+	 * have, or that holds something else here, is left out.
+	 *
+	 * @return How many were left out.
+	 */
+	static int read(Context c, String file) throws IOException, JSONException {
 		JSONObject o = new JSONObject(file),
 			yes = o.getJSONObject("booleans"),
 			numbers = o.getJSONObject("numbers"),
@@ -65,20 +70,16 @@ final class Backup {
 		SharedPreferences p = Store.prefs(c);
 		SharedPreferences.Editor e = p.edit();
 		for (String k : p.getAll().keySet()) if (!LOCAL.contains(k)) e.remove(k);
-		for (Iterator<String> i = yes.keys(); i.hasNext(); ) {
-			String k = i.next();
-			e.putBoolean(k, yes.getBoolean(k));
-		}
-		for (Iterator<String> i = numbers.keys(); i.hasNext(); ) {
-			String k = i.next();
-			e.putInt(k, numbers.getInt(k));
-		}
-		for (Iterator<String> i = texts.keys(); i.hasNext(); ) {
-			String k = i.next();
-			String v = texts.getString(k);
-			if (k.startsWith("own_")) new JSONObject(v);
-			e.putString(k, v);
-		}
+		int left = 0;
+		for (JSONObject kind : new JSONObject[] { yes, numbers, texts })
+			for (Iterator<String> i = kind.keys(); i.hasNext(); ) {
+				String k = i.next();
+				Object v = kind.get(k);
+				if (LOCAL.contains(k) || !Known.takes(k, v)) left++;
+				else if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
+				else if (v instanceof Integer) e.putInt(k, (Integer) v);
+				else e.putString(k, (String) v);
+			}
 		for (Iterator<String> i = layouts.keys(); i.hasNext(); ) {
 			String k = i.next();
 			if (!k.matches("own-[a-z0-9-]*")) throw new JSONException("nom de disposition");
@@ -93,5 +94,6 @@ final class Backup {
 			Store.write(new File(Store.imported(c), k + ".json"), layouts.getJSONObject(k).toString());
 		}
 		e.apply();
+		return left;
 	}
 }

@@ -78,6 +78,7 @@ public class Clavier
 	public void onCreate() {
 		setTheme(R.style.App);
 		super.onCreate();
+		Known.mend(this);
 		hotstrings = Store.reading(this);
 		captures = new Captures(this, this);
 		readEmojis();
