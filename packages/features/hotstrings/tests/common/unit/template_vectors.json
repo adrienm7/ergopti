@@ -1248,6 +1248,76 @@
 			"commits": []
 		},
 		{
+			"name": "calc-large-decimal",
+			"template": "{calc:1234567.89}",
+			"ops": [
+				{
+					"text": "1234567.89"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-power-21",
+			"template": "{calc:10^21}",
+			"ops": [
+				{
+					"text": "1000000000000000000000"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-power-30",
+			"template": "{calc:10^30}",
+			"ops": [
+				{
+					"text": "1000000000000000019884624838656"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-rounded-product",
+			"template": "{calc:floor(4000000000)*floor(4000000000)}",
+			"ops": [
+				{
+					"text": "16000000000000000000"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-half-up-tenth-decimal",
+			"template": "{calc:1/2048}",
+			"ops": [
+				{
+					"text": "0.0004882813"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-half-up-negative",
+			"template": "{calc:0-1/2048}",
+			"ops": [
+				{
+					"text": "-0.0004882812"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-round-negative-half",
+			"template": "{calc:round(0-2.5)}",
+			"ops": [
+				{
+					"text": "-2"
+				}
+			],
+			"commits": []
+		},
+		{
 			"name": "choose-first-option",
 			"template": "{choose:Hi|Hello|Hey}",
 			"ops": [

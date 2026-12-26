@@ -19,7 +19,8 @@
 ;    base with a fractional exponent, zero to a negative power); _HsTplPow
 ;    returns what pow returns, so the final check refuses what Lua refuses.
 ; 4. The result is rounded to ten decimals and printed without trailing zeros,
-;    the same text as Lua and JavaScript.
+;    with fifteen significant digits at most: past them the decimals are the
+;    noise of the binary form. The same text as Lua and JavaScript.
 ;
 ; Pure: no logger, no clock, no I/O.
 ; ==============================================================================
@@ -28,6 +29,9 @@
 
 ; The decimals the result keeps, as a scale.
 global HSTPL_CALC_DECIMALS_SCALE := 1e10
+global HSTPL_CALC_DECIMALS := 10
+; The digits a double holds faithfully.
+global HSTPL_CALC_SIGNIFICANT_DIGITS := 15
 ; Doubles at or above this magnitude are integral.
 global HSTPL_CALC_INTEGRAL_FLOOR := 9007199254740992.0
 
@@ -294,16 +298,25 @@ _HsTplCalcEvaluate(Node) {
 	return Mod(Left, Right)
 }
 
-; Prints a number: ten decimals at most, no trailing zeros, no exponent. Below
+; Prints a number: ten decimals and fifteen significant digits at most, no
+; trailing zeros, no exponent. Below
 ; IntegerMax (the registry's limits.calc_integer_max) an integral result prints
 ; without decimals.
 _HsTplCalcFormat(Value, IntegerMax) {
-	Rounded := _HsTplFloorF(Value * HSTPL_CALC_DECIMALS_SCALE + 0.5) / HSTPL_CALC_DECIMALS_SCALE
+	; A double that large holds no decimals, and rounding them would only blur it.
+	Rounded := Value
+	if (Abs(Value) < HSTPL_CALC_INTEGRAL_FLOOR)
+		Rounded := _HsTplFloorF(Value * HSTPL_CALC_DECIMALS_SCALE + 0.5) / HSTPL_CALC_DECIMALS_SCALE
 	if (Rounded == 0)
 		return "0"
 	if (Rounded == _HsTplFloorF(Rounded) && Abs(Rounded) < IntegerMax)
 		return Format("{:.0f}", Rounded)
-	return RegExReplace(RegExReplace(Format("{:.10f}", Rounded), "0+\z"), "\.\z")
+	IntegerDigits := StrLen(Format("{:.0f}", _HsTplFloorF(Abs(Rounded))))
+	Decimals := Max(0, Min(HSTPL_CALC_DECIMALS, HSTPL_CALC_SIGNIFICANT_DIGITS - IntegerDigits))
+	Text := Format("{:." . Decimals . "f}", Rounded)
+	if (Decimals == 0)
+		return Text
+	return RegExReplace(RegExReplace(Text, "0+\z"), "\.\z")
 }
 
 ; Evaluates a parsed expression to its printed result.

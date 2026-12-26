@@ -45,6 +45,7 @@ var HOTSTRING_TEMPLATE = (function () {
 	// A double holds this many digits faithfully: past them the decimals are noise.
 	const SIGNIFICANT_DIGITS = 15;
 	const INTEGRAL_FLOOR = 2 ** 52;
+	const EXPONENT_FLOOR = 1e21;
 	const FILTERABLE_FAMILY = new Set(['text', 'time', 'generators']);
 	const ACTIONS = new Set([
 		'key',
@@ -654,6 +655,10 @@ var HOTSTRING_TEMPLATE = (function () {
 		return left % right;
 	}
 
+	// From 1e21 on toFixed answers an exponent; a double that large is integral.
+	const fixed = (value, decimals) =>
+		Math.abs(value) < EXPONENT_FLOOR ? value.toFixed(decimals) : BigInt(value).toString();
+
 	function formatNumber(value, integerMax) {
 		// From 2^52 on a double holds no decimals, and rounding them would only blur it.
 		const rounded =
@@ -661,12 +666,11 @@ var HOTSTRING_TEMPLATE = (function () {
 				? Math.floor(value * DECIMALS_SCALE + 0.5) / DECIMALS_SCALE
 				: value;
 		if (rounded === 0) return '0';
-		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax)
-			return rounded.toFixed(0);
-		const integerDigits = Math.floor(Math.abs(rounded)).toFixed(0).length;
+		if (rounded === Math.floor(rounded) && Math.abs(rounded) < integerMax) return fixed(rounded, 0);
+		const integerDigits = fixed(Math.floor(Math.abs(rounded)), 0).length;
 		const decimals = Math.max(0, Math.min(DECIMALS, SIGNIFICANT_DIGITS - integerDigits));
-		const text = rounded.toFixed(decimals);
-		return decimals === 0 ? text : text.replace(/0+$/, '').replace(/\.$/, '');
+		const text = fixed(rounded, decimals);
+		return text.includes('.') ? text.replace(/0+$/, '').replace(/\.$/, '') : text;
 	}
 
 	function runCalc(tree, integerMax) {
