@@ -34,8 +34,9 @@ local function with_window(scenario)
 			function native:delete()
 				if records.delete_throws then error("injected native delete failure") end
 			end
-			function native:evaluateJavaScript(code)
+			function native:evaluateJavaScript(code, callback)
 				self.codes[#self.codes + 1] = code
+				self.answer = callback
 				return self
 			end
 			records.windows[#records.windows + 1] = native
@@ -175,6 +176,24 @@ helpers.describe("download window exact native owners", function()
 			retired.opts.on_close()
 			helpers.assert_eq(cancelled, 0)
 			helpers.assert_true(window.is_active())
+		end)
+	end)
+
+	helpers.it("keeps the payload until a page that loads slowly can show it", function()
+		with_window(function(window, records)
+			helpers.assert_true(window.show({ kind = "mlx_install", title = "Installing" }))
+			local native = records.windows[1]
+			records.timers[1]()
+			helpers.assert_eq(native.codes, { "typeof setKind" }, "the page is asked, and sent nothing yet")
+			native.answer("undefined")
+			records.timers[2]()
+			helpers.assert_eq(native.codes, { "typeof setKind", "typeof setKind" }, "a blank page loses nothing")
+			native.answer("function")
+			helpers.assert_true(native.codes[3]:find('setKind("mlx_install","Installing"', 1, true) == 1,
+				"the loaded page receives the window's kind and title")
+			local delivered = #native.codes
+			native.opts.on_navigation("didFinishNavigation")
+			helpers.assert_eq(#native.codes, delivered, "a late navigation event sends nothing twice")
 		end)
 	end)
 

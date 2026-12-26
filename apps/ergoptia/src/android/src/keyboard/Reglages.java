@@ -1261,6 +1261,15 @@ public final class Reglages
 			Clavier.CORRECTS[0],
 			null
 		);
+		ui.choice(
+			"Audace",
+			"Pour les corrections et les mots proposés",
+			Predictor.BOLD,
+			Predictor.BOLDS,
+			Predictor.BOLD_NAMES,
+			Predictor.BOLDS[1],
+			null
+		);
 		ui.card(
 			"Ce que je tape souvent",
 			"Un mot tapé plusieurs fois est proposé ensuite. Tout reste dans l’application ; rien ne vient des mots de passe, des adresses ni des codes."
@@ -1911,6 +1920,9 @@ public final class Reglages
 	}
 
 	// A picture types nothing.
+	@Override
+	public void touched(String v, float x, float y) {}
+
 	@Override
 	public void value(String v) {}
 
